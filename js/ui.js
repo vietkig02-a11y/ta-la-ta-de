@@ -1,16 +1,16 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=521663';
-import { audio, toggleMute } from './sfx.js?v=521663';
-import { CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=521663';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=521663';
-import { atlases } from './entities.js?v=521663';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=521663';
-import { drawEquip } from './equip.js?v=521663';
-import { drawArenaPanel } from './arena.js?v=521663';
-import { drawPvpPanel } from './pvp.js?v=521663';
-import { drawBCPanel } from './bicanh.js?v=521663';
-import { drawDaoPanel, drawSheetUI } from './dao.js?v=521663';
-import { drawPetPanel } from './pets.js?v=521663';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=522960';
+import { audio, toggleMute } from './sfx.js?v=522960';
+import { heroCls, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=522960';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=522960';
+import { atlases } from './entities.js?v=522960';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=522960';
+import { drawEquip } from './equip.js?v=522960';
+import { drawArenaPanel } from './arena.js?v=522960';
+import { drawPvpPanel } from './pvp.js?v=522960';
+import { drawBCPanel } from './bicanh.js?v=522960';
+import { drawDaoPanel, drawSheetUI } from './dao.js?v=522960';
+import { drawPetPanel } from './pets.js?v=522960';
 
 export const FONT = '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -298,6 +298,7 @@ function hudRest(ctx, game) {
   const cards = HR ? [
     ['td.basic', HK('j', 'Đánh thường'), 'J', true, HR.j && HR.j.art], ['hero.k', HK('k', 'Chiêu'), 'K', true, HR.k && HR.k.art], ['hero.l', HK('l', 'Bí kĩ'), 'L', true, HR.l && HR.l.art],
     ['hero.g', HK('g', 'Tuyệt kĩ'), 'G', true, HR.g && HR.g.art], ['td.dodge', 'Né', 'Space', true, null], ['hero.f', HK('f', 'Hộ thân'), 'F', true, HR.f && HR.f.art],
+    ...(HR.r ? [['hero.r', HK('r', 'Vạn Kiếm'), 'R', true, HR.r.art]] : []),
   ] : cmw ? [
     ['td.basic', 'Thần Quyền', 'J', true], ['tq.kick', 'Xuyên Đồi', 'K', true], ['td.nbc', 'Niết Bàn', 'L', !!L['td.nbc']],
     ['pt', 'Pháp tướng', 'R', true], ['td.dodge', 'Né', 'Space', true], ['tq.shoulder', 'Thiết Sơn', 'F', true],
@@ -649,6 +650,18 @@ export function drawPanel(ctx, game) {
       text(ctx, 'Đã tìm thấy: Quần Hùng thế giới.', cx + 288, yy + 26, 14, SYS);
       button(ctx, 'Xuyên giới (50 điểm)', cx + 600, yy + 6, 220, 34, () => { if (st.points < 50) toast('Nguyên điểm không đủ.'); else { ui.panel = false; bus.emit('cross_qh'); } }, { primary: true, size: 14 });
     } else text(ctx, 'Đã mở. Mỗi lần ngẫu nhiên tìm một thế giới; chi phí tùy thế giới.', cx + 288, yy + 26, 14, DIM);
+  } else if (ui.tab === 1 && p.hero && st.hero && st.hero !== 'tadiem') {
+    // nhân vật khác: hệ tu + bộ chiêu thứ nhất (độc quyền) kèm chỉ số; bộ chiêu thứ hai (kĩ năng phụ) ở bên dưới
+    const C = heroCls(st), rows = [[`Hệ tu · ${C.name}`, `Mạnh: ${C.pros.join(' · ')}  ·  Yếu: ${C.cons.join(' · ')}`, 'Hệ tu', C.col], ...(globalThis.__heroKitRows ? globalThis.__heroKitRows(p) : [])];
+    ui._nrows = rows.length;
+    rows.forEach(([n, d, stt, col], i) => {
+      const yy = cy - 4 + i * 58;
+      ctx.fillStyle = i === 0 ? `rgba(${col.join(',')},0.22)` : 'rgba(120,40,55,0.45)'; ctx.beginPath(); ctx.roundRect(cx, yy, 860, 50, 6); ctx.fill();
+      if (i > 0) { const H = p.hero, key = 'jklfgr'[i - 1], S = H[key], art = S && S.art; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.roundRect(cx + 6, yy + 3, 44, 44, 6); ctx.fill(); ctx.clip(); if (art) try { drawSheetUI(ctx, art, cx + 28, yy + 25, 50, (performance.now() / 1000 + i * 0.37) % 3, true, 1); } catch (e) {} ctx.restore(); }
+      if (i === 0) { text(ctx, n, cx + 16, yy + 18, 16, `rgb(${col.join(',')})`, { bold: true }); fitText(ctx, 'Mạnh: ' + C.pros.join(' · '), cx + 16, yy + 33, 12, '#bfe8b0', 740); fitText(ctx, 'Yếu: ' + C.cons.join(' · '), cx + 16, yy + 47, 12, '#ffaa9a', 740); }
+      else { text(ctx, n, cx + 60, yy + 22, 17, INK, { bold: true, max: 640 }); fitText(ctx, d, cx + 60, yy + 42, 12, DIM, 680); }
+      text(ctx, stt, cx + 844, yy + 30, 13, '#ffe7a8', { align: 'right' });
+    });
   } else if (ui.tab === 1 && game.scene.def.world === 'quanhung') {
     const rows = [
       ['Thái Cực Chân Thiên (thân nguyên chủ)', `LV6 đặc cách · bị động dội lại 40% đòn cận chiến; F dựng khiên thái cực dội lại ${st.flags.quochon ? '200% (Quốc Hồn)' : '100%'}.`, 'Đã học'],
@@ -686,8 +699,10 @@ export function drawPanel(ctx, game) {
     });
   } else if (ui.tab === 1) {
     const L = st.learned, lv = st.skills['td.cdc'], NB = SKILLS['td.nbc'], nlv = st.skills['td.nbc'] || 0;
+    const C0 = heroCls(st);
     const rows = [
-      ['Quyền cước cơ bản', 'Chuỗi 5 đòn quyền cước (J). Võ nghệ phàm tục, ai cũng có.', 'Đã nắm vững'],
+      [`Hệ tu · ${C0.name}`, `Mạnh: ${C0.pros.join(' · ')} · Yếu: ${C0.cons.join(' · ')}`, 'Hệ tu'],
+      ['Quyền cước cơ bản', `Chuỗi 5 đòn quyền cước (J) · sát thương ×${C0.basic} theo hệ tu, đánh lén ×${C0.assassin}.`, 'Đã nắm vững'],
       ['Cố Dương Công', lv ? SKILLS['td.cdc'].levels[lv - 1].desc : 'Bổ thận sinh tinh, có chút công hiệu tráng dương.', `Bị động · LV${lv}`],
       ['Niết Bàn Chỉ', L['td.nbc'] ? `LV${nlv} · Y thuật tiên đạo. Hồi ${NB.levels[nlv].heal} khí huyết, tốn ${NB.cost} chân khí (L).` : 'Truyền thừa tiên đạo trong ngọc điệp Tạ gia (thế giới Vân Sơn).', L['td.nbc'] ? (NB.levels[nlv + 1] ? 'nbc_up' : 'Đã học') : 'Chưa học'],
       (() => { const H = SKILLS['td.hgkc'], hl = st.skills['td.hgkc'] || 0, cur = H.levels[hl - 1];
@@ -697,13 +712,13 @@ export function drawPanel(ctx, game) {
       ['Thiên Quan Thủ', st.tqt ? `Hộ thể LV${st.tqt}: giảm ${Math.round(Math.min(0.7, st.tqt * 0.11) * 100)}% sát thương. F dựng khiên chuông vàng ${(SKILLS['td.tqct'].dur + SKILLS['td.tqct'].durLv * st.tqt).toFixed(2)}s: chặn 70% đòn cận chiến, 85% đạn; đỡ ngay đầu khiên thì phản chấn.` : 'Công pháp phòng thủ của Ma Tình Tông: đỡ đúng lúc để dội ngược sát thương (F). Chưa nhập môn.', st.tqt ? `Bị động · LV${st.tqt}` : L['td.tqct'] ? 'Đã học' : 'Chưa học'],
     ];
     if (st.flags.tqt_fused) { const r = rows.find(x => x[0] === 'Thiên Quan Thủ'); if (r) { r[0] = 'Thiên Quan Thủ · dung hợp Thái Cực'; r[1] = r[1].replace('đỡ ngay đầu khiên thì phản chấn.', 'khiên dội lại 50% lực đánh.'); } }
-    if (st.learned['td.tmcl']) rows.shift(), rows.push(['Thiên Ma Cực Lạc công', 'Bản đủ (suy diễn nhờ Ngọc Giác). G: kẻ luyện ma công này mà cảnh giới không cao hơn bị phản phệ, trọng thương.', 'Đã học']);
+    if (st.learned['td.tmcl']) rows.splice(1, 1), rows.push(['Thiên Ma Cực Lạc công', 'Bản đủ (suy diễn nhờ Ngọc Giác). G: kẻ luyện ma công này mà cảnh giới không cao hơn bị phản phệ, trọng thương.', 'Đã học']);
     // chỉ số mà mỗi chiêu đang cộng cho Tạ Diệm (tăng theo cấp)
     { const SID = { 'Niết Bàn Chỉ': 'td.nbc', 'Hoa Gian Kiếm Chỉ': 'td.hgkc', 'Kinh Hồng độn': 'td.khd', 'Thiên Ma Cực Lạc công': 'td.tmcl' };
       rows.forEach(r => { const id = SID[r[0]] || (r[0].startsWith('Thiên Quan Thủ') ? 'td.tqct' : null); if (!id) return; const lvx = id === 'td.tqct' ? (st.tqt || 0) : (st.skills[id] || 0); if (!(L[id] || (id === 'td.tqct' && lvx))) return; const t = fmtStat(SKILL_STATS[id](lvx)); if (t) r[3] = t; }); }
     ui._nrows = rows.length;
     rows.forEach(([n, d, stt, sb], i) => {
-      const yy = cy - 4 + i * 58, on = stt.startsWith('Đã') || stt.startsWith('Bị') || stt === 'nbc_up' || stt === 'hgkc_up';
+      const yy = cy - 4 + i * 58, on = stt === 'Hệ tu' || stt.startsWith('Đã') || stt.startsWith('Bị') || stt === 'nbc_up' || stt === 'hgkc_up';
       ctx.fillStyle = on ? 'rgba(120,40,55,0.45)' : 'rgba(30,24,18,0.6)'; ctx.beginPath(); ctx.roundRect(cx, yy, 860, 50, 6); ctx.fill();
       text(ctx, n, cx + 16, yy + 22, 17, on ? INK : DIM, { bold: true });
       if (sb) { ctx.font = `bold 17px ${FONT}`; text(ctx, '▲ ' + sb, cx + 30 + ctx.measureText(n).width, yy + 21, 12, SYS); }

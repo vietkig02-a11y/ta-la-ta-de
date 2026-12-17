@@ -1,10 +1,10 @@
 // ADMIN mở rộng: học mọi chiêu (kể cả chiêu độc quyền của boss), dùng mọi pháp tướng, sân thử chiêu riêng, hình nhân Cơ Vân Đạo.
-import { W, H, bus, input, assets } from './core.js?v=521663';
-import { ENEMIES, CHARACTERS, QUYEN } from './data.js?v=521663';
-import { BOSS_EVO, CHAR_PT, TD_PT2, PT_LIB, HELL_SKILLS, BOSS_SUPPORT } from './entities.js?v=521663';
-import { damage, addText, addFx, pfx, pfxDir, fitS, applyStatus, clearDebuffs, fx, hitFx, PFX, STATUS } from './combat.js?v=521663';
-import { button, FONT } from './ui.js?v=521663';
-import { ptOn, ttOf, ttLines } from './thanthong.js?v=521663';
+import { W, H, bus, input, assets } from './core.js?v=522960';
+import { ENEMIES, CHARACTERS, QUYEN } from './data.js?v=522960';
+import { BOSS_EVO, CHAR_PT, TD_PT2, PT_LIB, HELL_SKILLS, BOSS_SUPPORT } from './entities.js?v=522960';
+import { damage, addText, addFx, pfx, pfxDir, fitS, applyStatus, clearDebuffs, fx, hitFx, PFX, STATUS } from './combat.js?v=522960';
+import { button, FONT } from './ui.js?v=522960';
+import { ptOn, ttOf, ttLines } from './thanthong.js?v=522960';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
@@ -86,7 +86,7 @@ export function updateAdmin(game, dt) {
   // Tạ Diệm tự có pháp tướng khi đã vào Tiên Thiên (hồi 90 giây); bật Admin thì dùng được mọi lúc, mọi loại
   if (game.pvp) return;   // 1 đấu 1: pháp tướng do pvp.js điều khiển
   // pháp tướng (phím O, R hoặc 4): không còn cần Tiên Thiên; mỗi lần hiện thân hồi 90 giây
-  if (!A) { p.ptCd = (p.ptCd || 0) - dt; if (!game.cutscene && game.mode === 'play' && !p.dead && (input.hit('o') || input.hit('r') || input.hit('4'))) {
+  if (!A) { p.ptCd = (p.ptCd || 0) - dt; if (!game.cutscene && game.mode === 'play' && !p.dead && (input.hit('o') || input.hit('4') || (input.hit('r') && !(p.hero && p.hero.r)))) {
       if (p.ptT > 0) {} else if (p.ptCd > 0) addText(p.x, p.y - 150, `Pháp tướng hồi lại sau ${Math.ceil(p.ptCd)}s`, DIM, 14); else if (playerPT(game, (p.hero && p.hero.pt && allPT().find(x => x.art === p.hero.pt)) || allPT().find(x => x.art === 'pt_td'))) p.ptCd = 90; } return; }
   if (game.cutscene || game.mode !== 'play') return;
   const L = allBossSkills();

@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=521663';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf } from './data.js?v=521663';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=521663';
-import { ptOn } from './thanthong.js?v=521663';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=521663';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=522960';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=522960';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=522960';
+import { ptOn } from './thanthong.js?v=522960';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=522960';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -169,12 +169,12 @@ export class Player extends Actor {
       } else pfxDir(s.sfx === 'kick' ? 'g_cuoc' : 'g_quyen', hx, hy - 50, c.ang, { s: fitS('g_quyen', s.reach * 2), speed: 1.5, world: true });
       if (s.knock && this.world === 'quanhung') pfx('g_thaicuc', hx, hy - 50, { s: fitS('g_thaicuc', s.reach * 2), speed: 1.3, world: true });
       bus.emit('sfx', s.sfx);
-      let any = false; const Q = QS, qr = own ? s.reach : s.reach * ((Q && Q.reach) || 1);
+      let any = false; const Q = QS, RK = heroCls(this.state).reach, qr = (own ? s.reach : s.reach * ((Q && Q.reach) || 1)) * RK;
       if (Q && !own && Q.fx) pfxDir(Q.fx, hx - Math.cos(c.ang) * 20, hy - 50, c.ang, { s: fitS(Q.fx, qr * (s.knock ? 2.4 : 1.9)), speed: 1.6, world: true, alpha: 0.9 });
       // vùng trúng: quanh điểm đánh · quét quanh thân (around) · dải thẳng (line)
       const inHit = e => { if (s.at) return Math.hypot(e.x - (this.x + Math.cos(c.ang) * s.at), (e.y - (this.y + Math.sin(c.ang) * s.at * 0.7)) * 1.4) < s.r;
-        if (s.around) return Math.hypot(e.x - this.x, (e.y - this.y) * 1.4) < s.around;
-        if (s.line) { const dx = e.x - this.x, dy = (e.y - this.y) * 1.3, al = dx * Math.cos(c.ang) + dy * Math.sin(c.ang), sd = Math.abs(-dx * Math.sin(c.ang) + dy * Math.cos(c.ang)); return al > -10 && al < s.line && sd < 70; }
+        if (s.around) return Math.hypot(e.x - this.x, (e.y - this.y) * 1.4) < s.around * RK;
+        if (s.line) { const dx = e.x - this.x, dy = (e.y - this.y) * 1.3, al = dx * Math.cos(c.ang) + dy * Math.sin(c.ang), sd = Math.abs(-dx * Math.sin(c.ang) + dy * Math.cos(c.ang)); return al > -10 && al < s.line * RK && sd < 70; }
         return Math.hypot(e.x - hx, e.y - hy) < qr; };
       for (const e of game.enemies) if (!e.dead && inHit(e)) {
         any = true; const ok = damage(e, s.dmg * (own ? 1 : (Q && Q.dmg) || 1), this, { stagger: s.knock ? 0.6 : 0.3 }); if (ok && this.hero) heroOnHit(this, e);
@@ -202,7 +202,7 @@ export class Player extends Actor {
     const pm = (this.state && this.state.perm) || {};
     if (!soul) { this.maxHp = Math.round(this.maxHp * (1 + 0.08 * (pm.hp || 0))); this.maxQi = 100 + 10 * (pm.qi || 0); }
     // chiêu thức đã học / nâng cấp cộng chỉ số theo mô tả chiêu (khí huyết, chân khí, thân pháp)
-    const sb = skillBonus(this.state); this.maxHp = Math.round(this.maxHp * (1 + sb.hp) * (soul ? 1 : PLAYER_HP_K)); this.maxQi = Math.round((this.maxQi || 100) + sb.qi); this.speed = Math.round(250 * (1 + sb.spd));
+    const sb = skillBonus(this.state), HC = soul ? { hp: 1, qi: 1, spd: 1 } : heroCls(this.state); this.maxHp = Math.round(this.maxHp * (1 + sb.hp) * (soul ? 1 : PLAYER_HP_K) * HC.hp); this.maxQi = Math.round(((this.maxQi || 100) + sb.qi) * HC.qi); this.speed = Math.round(250 * (1 + sb.spd) * HC.spd);
     this.hp = this.maxHp; this.qi = this.maxQi;
   }
   // bậc cảnh giới L (0 = phàm) dùng cho chỉ số và áp chế; null = không tính cảnh giới
@@ -355,7 +355,7 @@ export class Player extends Actor {
     const dodgeId = !this.hero && know('td.khd') ? 'td.khd' : 'td.dodge';
     if ((input.hit(' ') || input.hit('shift') || input.hit('5')) && this.ready(dodgeId)) {
       const s = SKILLS[dodgeId]; this.dashSp = s.speed;
-      this.cd[dodgeId] = s.cd * (globalThis.__auraDodgeK || 1) * (globalThis.__gearDodgeK || 1); this.justDodged = true;
+      this.cd[dodgeId] = s.cd * (globalThis.__auraDodgeK || 1) * (globalThis.__gearDodgeK || 1) * heroCls(this.state).dodgeCd; this.justDodged = true;
       const v = l ? [mx, my] : DIRV[this.dir];
       this.dashV = v; this.dashT = s.dur; this.invuln = s.dur + 0.08;
       addFx('mist', this.x, this.y - 40, { life: 0.4 }); if (dodgeId === 'td.khd') pfxDir('khd', this.x, this.y - 44, Math.atan2(v[1], v[0]), { s: 1.1, speed: 1.3, fb: 'g_dash', fbS: 0.9 }); bus.emit('sfx', 'dash');
@@ -1255,7 +1255,7 @@ export function castSide(p, id, game, noAtk) {
   const needAtk = !['thanhanh', 'kimchung', 'thanhtam', 'cuuduong', 'thaicuc'].includes(id);
   if (needAtk && noAtk) return;
   if (p.qi < s.cost) { addText(p.x, p.y - 130, 'Không đủ chân khí', '#9fc8ff', 16); return; }
-  p.qi -= s.cost; p.cd[key] = s.cd;
+  p.qi -= s.cost; p.cd[key] = s.cd; p.sideId = id;
   const slv = Math.min(SIDE_MAX, (p.state.side && p.state.side[id]) || 1); p.sideMul = 1 + 0.25 * (slv - 1); p.sideT = 1.2;
   const a0 = p.aim(game), col = s.col, b = p.bf = p.bf || {};
   addText(p.x, p.y - 145, s.name + (slv > 1 ? ' · LV' + slv : ''), `rgb(${col.join(',')})`, 18);

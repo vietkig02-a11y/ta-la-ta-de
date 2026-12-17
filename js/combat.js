@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=521663';
-import { suppress, realmAtk, REALM_RULE, skillBonus } from './data.js?v=521663';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=521663';
+import { assets, bus, dist, rand } from './core.js?v=522960';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=522960';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=522960';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -53,6 +53,13 @@ export function damage(target, amount, source, opts = {}) {
   // chỉ số từ chiêu thức đã học/nâng (công lực, hộ thể) và cấp kĩ năng phụ vừa thi triển
   if (!fin && source && source.isPlayer && source.state) { const b = skillBonus(source.state); amount *= 1 + b.atk; if (source.sideT > 0 && !source.combo) amount *= source.sideMul || 1; }
   if (target && target.isPlayer && target.state) amount *= 1 - skillBonus(target.state).def;
+  // HỆ TU: chỉ số của nhân vật khởi đầu
+  if (!fin && !pv && source && source.isPlayer && source.state && target && !target.isPlayer) { const C = heroCls(source.state);
+    if (source.combo) { const qid = source.state.quyen, B = qid && BINH_BY[qid]; amount *= C.basic * (B ? (C.weapon[B.wp] ?? C.wpOther) : 1); }
+    else if (source.sideT > 0 && source.sideId) amount *= SWORD_SIDE.has(source.sideId) ? C.sideSword : C.side;
+    if (C.assassin > 1 && target.d && !target.dead) { const v = [[0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1]][target.dir || 0], dx = source.x - target.x, dy = source.y - target.y, l = Math.hypot(dx, dy) || 1;
+      if (target.st === 'idle' || (v[0] * dx + v[1] * dy) / (Math.hypot(v[0], v[1]) * l) < -0.35) { amount *= C.assassin; if (!(source._asT > performance.now())) { source._asT = performance.now() + 700; addText(target.x, target.y - 170 * (target.scale || 1), 'Ám sát!', '#ffb070', 18); } } } }
+  if (!pv && target && target.isPlayer && target.state && source && source !== target) { const C = heroCls(target.state); amount *= C.taken * (opts.projectile ? C.ranged : C.melee); }
   amount *= (fin ? 1 : statusMul(source, 'atk')) * statusMul(target, 'taken');
   amount = ttMul(target, amount, pv ? null : source);   // thần thông pháp tướng: công / thủ / bạo kích (1 đấu 1: phía đánh đã tính)
   // (đã bỏ áp chế cảnh giới theo yêu cầu: chênh lệch cảnh giới không còn giảm sát thương)
@@ -89,6 +96,7 @@ export function damage(target, amount, source, opts = {}) {
   amount = ttShield(target, amount);
   if (amount <= 0) return true;
   const hp0 = target.hp; target.hurt(amount, source, opts);
+  if (source && source.isPlayer && source.state && !target.isPlayer && !pv) { const st = heroCls(source.state).steal; if (st > 0 && source.hp < source.maxHp) source.hp = Math.min(source.maxHp, source.hp + Math.max(0, hp0 - target.hp) * st); }
   ttAfter(target, target._dealt != null ? target._dealt : Math.max(0, hp0 - target.hp) || amount, source, opts); target._dealt = null;
   if (globalThis.__daoAfter) globalThis.__daoAfter(target, amount, source, opts);
   if (!opts.projectile) bus.emit('sfx', target.isPlayer ? 'hurt' : 'hit');
@@ -394,8 +402,9 @@ export function pfx(name, x, y, o = {}) {
 }
 // HIỆU ỨNG RIÊNG CỦA NGỤY KHI SƯƠNG (người dùng vẽ bằng Gemini, 4×4 khung, nền đen vẽ cộng sáng)
 Object.assign(PFX, {
-  nks_ult: { fw: 256, fh: 256, cols: 4, n: 16, fps: 14, pivot: [128, 222] },        // Tịch Tử Kiếm Quyết · Đạo Yên Vạn Pháp Kiếp: kiếm trời giáng
-  nks_kiemlac: { fw: 256, fh: 256, cols: 4, n: 16, fps: 15, pivot: [128, 222] },    // Huyết Kiếm Lạc: chém vòng rồi cắm kiếm nổ đất
+  nks_ult: { fw: 512, fh: 512, cols: 4, n: 16, fps: 14, pivot: [256, 444] },        // Tịch Tử Kiếm Quyết · Đạo Yên Vạn Pháp Kiếp: kiếm trời giáng (độ phân giải đầy đủ, không mờ)
+  nks_vankiem: { fw: 512, fh: 512, cols: 4, n: 16, fps: 13, pivot: [256, 256] },    // Vạn Kiếm Quy Tông: vạn kiếm xoáy về một mối rồi nổ thành vòng kiếm
+  nks_kiemlac: { fw: 384, fh: 384, cols: 4, n: 16, fps: 15, pivot: [192, 333] },    // Huyết Kiếm Lạc: chém vòng rồi cắm kiếm nổ đất
   nks_kiemtran: { fw: 256, fh: 256, cols: 4, n: 16, fps: 16, pivot: [128, 200] },   // Kiếm Trận: chém chữ thập, vạn kiếm tỏa ra
   nks_slash: { fw: 256, fh: 256, cols: 4, n: 4, fps: 18, pivot: [128, 128] },       // đánh thường: 4 khung chém đầu của sheet kiếm trận
 });
@@ -425,7 +434,9 @@ export const hasSwordAura = a => !!a && ((a.isPlayer && a.heroId === 'nguykhisuo
 export const RED_ARTS = ['kiemvu', 'w_kiem_h', 'w_kiem_f', 'c_vankiemam', 'g_dash', 'c_kiemlinh', 'nguyetnha', 'g_kiem_fly', 'g_kiem_hit'];
 for (const n of RED_ARTS) if (PFX[n]) PFX[n + '_r'] = { ...PFX[n] };
 export function makeRedArts() {
-  if (assets.img['pfx/pfx_nks_kiemtran']) assets.img['pfx/pfx_nks_slash'] = assets.img['pfx/pfx_nks_kiemtran']; if (assets.img['pfx/pfx_nks_kiemtran_b']) assets.img['pfx/pfx_nks_slash_b'] = assets.img['pfx/pfx_nks_kiemtran_b'];
+  if (assets.img['pfx/pfx_nks_kiemtran']) assets.img['pfx/pfx_nks_slash'] = assets.img['pfx/pfx_nks_kiemtran'];
+  // hiệu ứng của Ngụy Khi Sương đã có kênh trong suốt: lớp thường (rõ nét) + lớp cộng sáng (phát quang) dùng chung một ảnh
+  for (const n of ['nks_ult', 'nks_vankiem', 'nks_kiemlac', 'nks_kiemtran', 'nks_slash']) if (assets.img['pfx/pfx_' + n]) assets.img['pfx/pfx_' + n + '_b'] = assets.img['pfx/pfx_' + n];
   for (const n of RED_ARTS) for (const suf of ['', '_b']) {
     const src = assets.img['pfx/pfx_' + n + suf]; if (!src || !src.width) continue;
     try {
@@ -880,7 +891,7 @@ export const sigOf = a => a && !a.mild && (a.isPlayer ? (a.heroId && SIG[a.heroI
 function sigHit(target, source) {
   if (!source || !target || target.dead || target === source || !!target.isPlayer === !!source.isPlayer) return;
   const S = sigOf(source); if (!S || !S.debuff) return;
-  const now = performance.now(); if (source.sigHitT > now || Math.random() > S.p * (source.isPlayer ? 0.8 : 1)) return;
+  const now = performance.now(); if (source.sigHitT > now || Math.random() > S.p * (source.isPlayer ? 0.8 * heroCls(source.state).status : 1)) return;
   source.sigHitT = now + (source.isPlayer ? 2500 : 3500);
   applyStatus(target, S.debuff[0], S.debuff[1]);
 }
@@ -959,3 +970,4 @@ export function artStatus(target, art) {
   else if (/^u_/.test(art)) applyStatus(target, 'yeu', 4);
 }
 globalThis.__Proj = Projectile;
+globalThis.__STATUS = STATUS;
