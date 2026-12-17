@@ -1,0 +1,91 @@
+// Lõi: EventBus, Input, Assets, tiện ích.
+export const W = 1280, H = 720;
+
+export const bus = {
+  map: new Map(),
+  on(ev, fn) { if (!this.map.has(ev)) this.map.set(ev, []); this.map.get(ev).push(fn); },
+  emit(ev, data) { (this.map.get(ev) || []).slice().forEach(fn => fn(data)); },
+};
+
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const rand = (a, b) => a + Math.random() * (b - a);
+
+// 0=S 1=SW 2=W 3=NW 4=N 5=NE 6=E 7=SE (trục y hướng xuống)
+export function dir8(dx, dy) {
+  const a = Math.atan2(dy, dx) * 180 / Math.PI;
+  return ((Math.round((a - 90) / 45) % 8) + 8) % 8;
+}
+export const DIRV = [[0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1]].map(([x, y]) => { const l = Math.hypot(x, y); return [x / l, y / l]; });
+
+// ---------- cài phím: hành động (phím gốc) -> phím người chơi chọn ----------
+export const KEY_ACTIONS = [
+  ['w', 'Đi lên'], ['s', 'Đi xuống'], ['a', 'Sang trái'], ['d', 'Sang phải'],
+  ['j', 'Đánh thường'], ['k', 'Hoa Gian Kiếm Chỉ'], ['l', 'Niết Bàn Chỉ'], [' ', 'Né · Kinh Hồng Độn'], ['f', 'Thiên Quan Thủ'], ['g', 'Thiên Ma Cực Lạc'], ['r', 'Thần Thông'],
+  ['z', 'Kỹ năng phụ 1'], ['x', 'Kỹ năng phụ 2'], ['c', 'Kỹ năng phụ 3'], ['v', 'Kỹ năng phụ 4'], ['q', 'Dùng Hồi Xuân Đan'], ['t', 'Đạo kỹ 1'], ['p', 'Đạo kỹ 2'],
+  ['e', 'Nói chuyện · tiếp lời'], ['tab', 'Bảng hệ thống'], ['i', 'Túi đồ'], ['m', 'Bản đồ'], ['b', 'Đổi nhánh chiêu'], ['h', 'Ẩn thanh chiêu'], ['u', 'Ẩn nhiệm vụ'], ['y', 'Chỉ đường'], ['n', 'Bật/tắt âm'],
+];
+export const keymap = { bind: {}, rev: {}, };
+keymap.load = function () { try { this.bind = JSON.parse(localStorage.getItem('tld_keys') || '{}') || {}; } catch (e) { this.bind = {}; } this.build(); };
+keymap.build = function () { this.rev = {}; for (const [act, ph] of Object.entries(this.bind)) { if (ph && ph !== act) { this.rev[ph] = act; if (!(act in this.rev)) this.rev[act] = '__none'; } } for (const [act, ph] of Object.entries(this.bind)) if (ph === act) delete this.rev[act]; };
+keymap.set = function (act, ph) { for (const [a, p] of Object.entries(this.bind)) if (p === ph && a !== act) delete this.bind[a]; if (ph === act) delete this.bind[act]; else this.bind[act] = ph; try { localStorage.setItem('tld_keys', JSON.stringify(this.bind)); } catch (e) {} this.build(); };
+keymap.reset = function () { this.bind = {}; try { localStorage.removeItem('tld_keys'); } catch (e) {} this.build(); };
+keymap.of = function (act) { return this.bind[act] || act; };
+keymap.label = function (k) { const N = { ' ': 'Space', tab: 'Tab', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', shift: 'Shift', control: 'Ctrl', alt: 'Alt', enter: 'Enter', backspace: '⌫' }; return N[k] || (k.length === 1 ? k.toUpperCase() : k.replace(/^./, c => c.toUpperCase())); };
+keymap.load();
+
+export const input = {
+  keys: new Set(), pressed: new Set(), capture: null,
+  mouse: { x: 0, y: 0, down: false, right: false, clicked: false, rclicked: false, moved: 0 },
+  init(canvas) {
+    const tr = k => { const m = keymap.rev[k]; return m === '__none' ? '\u0000' + k : m || k; };
+    addEventListener('keydown', e => {
+      const raw = e.key.toLowerCase();
+      if (this.capture) { e.preventDefault(); const f = this.capture; this.capture = null; f(raw); return; }
+      if (['tab', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(raw)) e.preventDefault();
+      const k = tr(raw);
+      if (!this.keys.has(k)) this.pressed.add(k);
+      this.keys.add(k);
+    });
+    addEventListener('keyup', e => this.keys.delete(tr(e.key.toLowerCase())));
+    addEventListener('blur', () => this.keys.clear());
+    const pos = e => {
+      const r = canvas.getBoundingClientRect();
+      this.mouse.x = (e.clientX - r.left) * W / r.width;
+      this.mouse.y = (e.clientY - r.top) * H / r.height;
+    };
+    canvas.addEventListener('mousemove', e => { pos(e); this.mouse.moved = performance.now(); });
+    canvas.addEventListener('mousedown', e => {
+      pos(e);
+      if (e.button === 2) { this.mouse.right = true; this.mouse.rclicked = true; }
+      else { this.mouse.down = true; this.mouse.clicked = true; }
+    });
+    addEventListener('mouseup', e => { if (e.button === 2) this.mouse.right = false; else this.mouse.down = false; });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+  },
+  hit(k) { return this.pressed.has(k); },
+  down(k) { return this.keys.has(k); },
+  endFrame() { this.pressed.clear(); this.mouse.clicked = false; this.mouse.rclicked = false; },
+};
+
+export const assets = {
+  img: {}, json: {},
+  loadImage(name, src) {
+    return new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => { this.img[name] = im; res(im); };
+      im.onerror = () => rej(new Error('Không tải được ' + src));
+      im.src = src;
+    });
+  },
+  async loadJSON(name, src) { const r = await fetch(src); this.json[name] = await r.json(); },
+};
+
+// ---------- chất lượng đồ họa: tự hạ khi máy yếu (điện thoại / khung hình chậm) ----------
+export const gfx = { mode: (() => { try { return localStorage.getItem('tld_gfx') || 'auto'; } catch (e) { return 'auto'; } })(), low: false, ft: 16, n: 0 };
+gfx.touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+gfx.apply = () => { gfx.low = gfx.mode === 'low' || (gfx.mode === 'auto' && (gfx.touch || gfx.ft > 24)); globalThis.__lowGfx = gfx.low; };
+gfx.set = m => { gfx.mode = m; try { localStorage.setItem('tld_gfx', m); } catch (e) {} gfx.apply(); };
+gfx.sample = ms => { gfx.ft = gfx.ft * 0.97 + ms * 0.03; if (++gfx.n % 60 === 0) gfx.apply(); };
+gfx.apply();

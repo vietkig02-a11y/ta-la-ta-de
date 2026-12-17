@@ -1,0 +1,244 @@
+// Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
+import { W, H, assets, clamp, rand } from './core.js?v=511798';
+import { SCENES } from './data.js?v=511798';
+
+function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+export class Scene {
+  constructor(id) {
+    this.id = id;
+    this.def = SCENES[id];
+    this.w = this.def.w; this.h = this.def.h;
+    this.props = this.def.props.map(p => {
+      const im = assets.img[p.img];
+      return { ...p, im, pw: im.width * p.s, ph: im.height * p.s, sway: /sakura|pine|oak|willow|cypress|bamboo|bush/.test(p.img) };
+    });
+    this.water = [];
+    this.indoor = !!this.def.interior;
+    this.zoom = this.def.zoom || 1;
+    this.ground = this.def.art ? this.artGround() : this.buildGround();
+    this.mini = this.buildMini();
+    this.initAmbient();
+    this.cam = { x: 0, y: 0 };
+  }
+
+  // Nền ngoài trời: chỉ dùng ảnh người dùng gửi (bản đồ vẽ tay + decal địa hình), không vẽ cỏ/hoa/sỏi/đường bằng code
+  buildGround() {
+    const d = this.def, w = d.w, h = d.h;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    const im = assets.img[d.groundArt] || assets.img[d.groundFb || 'gr_dongco'];
+    const k = Math.max(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k;
+    g.save();
+    if (d.groundFlip) { g.translate(w, 0); g.scale(-1, 1); }
+    g.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih); g.restore();
+    for (const [img, x, y, s] of d.decals) {
+      const dm = assets.img[img];
+      g.drawImage(dm, x - dm.width * s / 2, y - dm.height * s / 2, dm.width * s, dm.height * s);
+    }
+    if (d.tint) { g.fillStyle = d.tint; g.fillRect(0, 0, w, h); }
+    // bóng đổ của công trình để khối nhà đứng vững trên nền ảnh
+    const sh = document.createElement('canvas'), sg = sh.getContext('2d');
+    for (const p of this.props) {
+      sh.width = p.im.width; sh.height = p.im.height;
+      sg.globalCompositeOperation = 'source-over'; sg.drawImage(p.im, 0, 0);
+      sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#0c1406'; sg.fillRect(0, 0, sh.width, sh.height);
+      g.save(); g.globalAlpha = 0.25; g.translate(p.x, p.y - 4);
+      g.transform(1, 0, -0.9, 0.42, 0, 0);
+      g.drawImage(sh, -p.pw / 2, -p.ph, p.pw, p.ph); g.restore();
+    }
+    return c;
+  }
+
+  // Nội thất dùng ảnh vẽ sẵn (lớp nền: phong cảnh cửa sổ + phòng + đệm)
+  artGround() {
+    const c = document.createElement('canvas'); c.width = this.w; c.height = this.h;
+    const g = c.getContext('2d'), im = assets.img[this.def.art] || assets.img[this.def.artFb];
+    if (im) g.drawImage(im, 0, 0, this.w, this.h); else { g.fillStyle = '#2a2420'; g.fillRect(0, 0, this.w, this.h); }
+    if (this.def.tint) { g.fillStyle = this.def.tint; g.fillRect(0, 0, this.w, this.h); }
+    return c;
+  }
+
+  // bản đồ thu nhỏ: nền + công trình, vẽ một lần
+  buildMini() {
+    const k = Math.min(200 / this.w, 150 / this.h), c = document.createElement('canvas');
+    c.width = Math.round(this.w * k); c.height = Math.round(this.h * k);
+    const g = c.getContext('2d');
+    g.drawImage(this.ground, 0, 0, c.width, c.height);
+    for (const p of this.props) g.drawImage(p.im, (p.x - p.pw / 2) * k, (p.y - p.ph) * k, p.pw * k, p.ph * k);
+    this.miniK = k; return c;
+  }
+
+  // hệ số phóng nhân vật theo chiều sâu (chỉ cảnh vẽ chính diện)
+  scaleAt(y) {
+    const d = this.def.depth; if (!d) return 1;
+    const t = Math.max(0, Math.min(1, (y - d[0]) / (d[2] - d[0])));
+    return d[1] + (d[3] - d[1]) * t;
+  }
+
+  // hiệu ứng môi trường: cánh hoa rơi, bóng mây trôi, mặt nước lấp lánh
+  initAmbient() {
+    this.clouds = [];
+    for (let i = 0; i < (this.indoor ? 0 : 5); i++) this.clouds.push({ x: Math.random() * this.w, y: Math.random() * this.h, r: 260 + Math.random() * 260, v: 14 + Math.random() * 10 });
+    const v = document.createElement('canvas'); v.width = W; v.height = H;
+    const vg = v.getContext('2d');
+    const grad = vg.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.72);
+    grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(8,4,16,0.55)');
+    vg.fillStyle = grad; vg.fillRect(0, 0, W, H);
+    const top = vg.createLinearGradient(0, 0, 0, H * 0.35);
+    top.addColorStop(0, this.def.soul ? 'rgba(200,215,255,0.22)' : 'rgba(255,225,200,0.2)'); top.addColorStop(1, 'rgba(255,255,255,0)');
+    vg.fillStyle = top; vg.fillRect(0, 0, W, H * 0.35);
+    this.vignette = v;
+    this.lastT = performance.now();
+  }
+
+  drawAmbientWorld(ctx, t) {
+    // bóng mây phủ cả nhân vật lẫn công trình
+    for (const c of this.clouds) {
+      const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r);
+      g.addColorStop(0, 'rgba(10,20,30,0.16)'); g.addColorStop(1, 'rgba(10,20,30,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(c.x, c.y, c.r * 1.4, c.r * 0.8, 0, 0, 7); ctx.fill();
+    }
+  }
+
+  drawAmbientScreen(ctx, dt) {
+    for (const c of this.clouds) { c.x += c.v * dt; c.y += c.v * 0.35 * dt; if (c.x - c.r * 1.4 > this.w) { c.x = -c.r * 1.4; c.y = Math.random() * this.h; } if (c.y - c.r > this.h) c.y = -c.r; }
+    const cdx = (this.cam.x - (this.pcx ?? this.cam.x)) * this.zoom, cdy = (this.cam.y - (this.pcy ?? this.cam.y)) * this.zoom;
+    this.pcx = this.cam.x; this.pcy = this.cam.y;
+    ctx.drawImage(this.vignette, 0, 0);
+  }
+
+  // đẩy thực thể ra khỏi vật cản (hình elip ở chân vật thể)
+  collide(e) {
+    for (const p of this.props) {
+      if (!p.col) continue;
+      const cx = p.x, cy = p.y - p.col.oy, rx = p.col.rx + e.r, ry = p.col.ry + e.r * 0.6;
+      const dx = (e.x - cx) / rx, dy = (e.y - cy) / ry, d = Math.hypot(dx, dy);
+      if (d < 1 && d > 0.0001) { e.x = cx + dx / d * rx; e.y = cy + dy / d * ry; }
+    }
+    for (const [x1, y1, x2, y2] of this.def.blocks || []) {
+      const ex1 = x1 - e.r, ex2 = x2 + e.r, ey1 = y1 - e.r * 0.5, ey2 = y2 + e.r * 0.5;
+      if (e.x > ex1 && e.x < ex2 && e.y > ey1 && e.y < ey2) {
+        const pen = [[e.x - ex1, -1, 0], [ex2 - e.x, 1, 0], [e.y - ey1, 0, -1], [ey2 - e.y, 0, 1]].sort((a, b) => a[0] - b[0])[0];
+        if (pen[1] < 0) e.x = ex1; else if (pen[1] > 0) e.x = ex2; else if (pen[2] < 0) e.y = ey1; else e.y = ey2;
+      }
+    }
+    e.x = clamp(e.x, 40, this.w - 40); e.y = clamp(e.y, this.def.minY || 260, this.h - 16);
+    // bản đồ có vùng đi được dạng đa giác (cầu, bệ đình): ra ngoài thì trượt dọc mép hoặc quay về điểm hợp lệ gần nhất
+    const wk = this.def.walk;
+    if (wk) {
+      if (e._wsc !== this) { e._wsc = this; e._wx = null; }
+      if (inWalk(wk, e.x, e.y)) { e._wx = e.x; e._wy = e.y; }
+      else if (e._wx != null) {
+        if (inWalk(wk, e.x, e._wy)) e.y = e._wy; else if (inWalk(wk, e._wx, e.y)) e.x = e._wx; else { e.x = e._wx; e.y = e._wy; }
+        e._wx = e.x; e._wy = e.y;
+      }
+    }
+  }
+
+  follow(t, dt) {
+    const vw = W / this.zoom, vh = H / this.zoom;
+    const tx = vw >= this.w ? (this.w - vw) / 2 : clamp(t.x - vw / 2, 0, this.w - vw);
+    const ty = vh >= this.h ? (this.h - vh) / 2 : clamp(t.y - vh / 2 - 40, 0, this.h - vh);
+    const k = 1 - Math.pow(0.001, dt);
+    this.cam.x += (tx - this.cam.x) * k; this.cam.y += (ty - this.cam.y) * k;
+  }
+
+  setZoom(z) { this.zoom = clamp(z, 0.6, 1.8); }
+  toScreen(x, y) { return [(x - this.cam.x) * this.zoom, (y - this.cam.y) * this.zoom]; }
+  toWorld(sx, sy) { return [sx / this.zoom + this.cam.x, sy / this.zoom + this.cam.y]; }
+  snap(t) { // đặt camera ngay vào mục tiêu
+    this.follow(t, 100);
+  }
+
+  // bản đồ tối (hang, rừng đêm, nhà ma…): đo độ sáng ảnh nền một lần; def.dark ép bật/tắt
+  isDark() {
+    if (this._dark != null) return this._dark;
+    if (this.def.dark != null) return (this._dark = !!this.def.dark);
+    const im = assets.img[this.def.groundArt] || assets.img[this.def.art]; if (!im) return (this._dark = false);
+    try { const c = document.createElement('canvas'); c.width = 48; c.height = 36; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 48, 36);
+      const d = g.getImageData(0, 0, 48, 36).data; let L = 0; for (let i = 0; i < d.length; i += 4) L += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      this._lum = L / (d.length / 4); this._dark = this._lum < 85; } catch (e) { this._dark = false; }
+    return this._dark;
+  }
+  draw(ctx, actors, under, over, player) {
+    const z = this.zoom, vw = W / z, vh = H / z;
+    const cx = this.cam.x, cy = this.cam.y;
+    const now = performance.now(), t = now / 1000, dt = Math.min(0.05, (now - this.lastT) / 1000); this.lastT = now;
+    ctx.fillStyle = '#120c08'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.scale(z, z); ctx.translate(-cx, -cy);
+    { const sx = Math.max(0, Math.floor(cx)), sy = Math.max(0, Math.floor(cy)), sw = Math.min(this.w, Math.ceil(cx + vw) + 1) - sx, sh = Math.min(this.h, Math.ceil(cy + vh) + 1) - sy;
+      ctx.drawImage(this.ground, sx, sy, sw, sh, sx, sy, sw, sh); }
+    under(ctx);
+    const list = [];
+    for (const p of this.props) {
+      if (p.x + p.pw / 2 < cx || p.x - p.pw / 2 > cx + vw || p.y - p.ph > cy + vh || p.y < cy) continue;
+      list.push({ y: p.y, draw: () => {
+        // nhân vật đứng sau nhà/cây thì làm mờ vật che
+        let a = 1;
+        if (!p.nofade) {
+        if (player && player.y < p.y - 10 && player.y > p.y - p.ph * 0.85 && Math.abs(player.x - p.x) < p.pw * 0.42) a = 0.5;
+        }
+        ctx.globalAlpha = a;
+        if (p.sway) {
+          // cây đung đưa theo gió, gốc đứng yên
+          const k = Math.sin(t * 1.3 + p.x * 0.013) * 0.018 + Math.sin(t * 2.9 + p.y * 0.02) * 0.006;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.transform(1, 0, -k, 1, 0, 0);
+          ctx.drawImage(p.im, -p.pw / 2, -p.ph, p.pw, p.ph); ctx.restore();
+        } else ctx.drawImage(p.im, p.x - p.pw / 2, p.y - p.ph, p.pw, p.ph);
+        ctx.globalAlpha = 1;
+      } });
+    }
+    for (const a of actors) list.push({ y: a.y, draw: () => {
+      const m = a.noDepth ? 1 : this.scaleAt(a.y);
+      if (m === 1) return a.draw(ctx);
+      ctx.save(); ctx.translate(a.x, a.y); ctx.scale(m, m); ctx.translate(-a.x, -a.y); a.draw(ctx); ctx.restore();
+    } });
+    list.sort((a, b) => a.y - b.y);
+    for (const d of list) d.draw();
+    this.drawAmbientWorld(ctx, t);
+    over(ctx);
+    ctx.restore();
+    if (player && this.isDark() && !player.hidden) drawTorch(ctx, this, player, t);
+    if (this.night) {
+      // ban đêm: phủ xanh tối, đèn sen và đèn lồng tỏa sáng
+      ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(70,80,150)'; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      for (const [lx, ly, r, a] of this.def.lights || []) {
+        const [sx, sy] = this.toScreen(lx, ly), R = r * this.zoom;
+        const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, R);
+        g.addColorStop(0, `rgba(255,190,120,${a})`); g.addColorStop(1, 'rgba(255,190,120,0)');
+        ctx.fillStyle = g; ctx.fillRect(sx - R, sy - R, R * 2, R * 2);
+      }
+      ctx.restore();
+    }
+    this.drawAmbientScreen(ctx, dt);
+  }
+}
+
+function inPoly(P, x, y) {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [xi, yi] = P[i], [xj, yj] = P[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+export function inWalk(polys, x, y) { for (const P of polys) if (inPoly(P, x, y)) return true; return false; }
+
+// ---------- ánh đuốc quanh Tạ Diệm ở bản đồ tối ----------
+let torchCv = null, holeCv = null;
+function drawTorch(ctx, sc, p, t) {
+  if (!torchCv) { torchCv = document.createElement('canvas'); torchCv.width = W; torchCv.height = H;
+    holeCv = document.createElement('canvas'); holeCv.width = holeCv.height = 256; const g = holeCv.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
+  const [sx, sy0] = sc.toScreen(p.x, p.y), sy = sy0 - 50 * sc.zoom, fl = 1 + Math.sin(t * 11) * 0.025 + Math.sin(t * 17.3) * 0.02, R = 300 * sc.zoom * fl;
+  const g = torchCv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
+  g.fillStyle = 'rgba(4,4,14,0.62)'; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'destination-out'; g.drawImage(holeCv, sx - R, sy - R * 0.8, R * 2, R * 1.6);
+  ctx.drawImage(torchCv, 0, 0);
+  // quầng lửa ấm quanh người
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const w = ctx.createRadialGradient(sx, sy, 0, sx, sy, R * 0.75); w.addColorStop(0, `rgba(255,170,80,${0.2 * fl})`); w.addColorStop(1, 'rgba(255,140,60,0)');
+  ctx.fillStyle = w; ctx.fillRect(sx - R, sy - R, R * 2, R * 2); ctx.restore();
+}

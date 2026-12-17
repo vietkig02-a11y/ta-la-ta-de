@@ -1,0 +1,79 @@
+// Atlas nhân vật: 5 hướng gốc (S, SW, W, NW, N), 3 hướng còn lại lật gương.
+const ROWDIR = [0, 1, 2, 3, 4, 3, 2, 1];
+const LV = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]];
+const FLIP = [false, false, false, false, false, true, true, true];
+
+export class Atlas {
+  constructor(img, meta) { this.img = img; this.m = meta; this.tints = new Map(); }
+  frames(anim) { return this.m.anims[anim]['0'].n; }
+  source(tint) {
+    if (!tint) return this.img;
+    if (!this.tints.has(tint)) {
+      const c = document.createElement('canvas');
+      c.width = this.img.width; c.height = this.img.height;
+      const g = c.getContext('2d');
+      g.drawImage(this.img, 0, 0);
+      // nhuộm màu giữ nguyên độ sáng tối (không biến nhân vật thành bóng đen), rồi cắt theo hình gốc
+      g.globalCompositeOperation = 'color';
+      g.fillStyle = tint; g.fillRect(0, 0, c.width, c.height);
+      g.globalCompositeOperation = 'destination-in'; g.drawImage(this.img, 0, 0);
+      this.tints.set(tint, c);
+    }
+    return this.tints.get(tint);
+  }
+  draw(ctx, anim, dir, frame, x, y, scale = 0.85, opts = {}) {
+    // atlas chỉ có đi/đứng (bộ 65 ảnh): đòn đánh dùng khung sải bước + lao người tới trước cho ra động tác ra đòn
+    let lunge = 0;
+    if (!this.m.anims[anim] && anim !== 'walk' && anim !== 'run' && anim !== 'idle' && this.m.anims.walk) { const k = (frame % 6) / 6; lunge = Math.sin(Math.min(1, k * 1.6) * Math.PI); frame = 2; }
+    const a = this.m.anims[anim] || this.m.anims.walk;
+    const full = this.m.full8; // atlas đủ 8 hướng thì không lật gương
+    const info = a[String(full ? dir : ROWDIR[dir])];
+    scale *= this.m.res || 1;
+    const f = Math.floor(frame) % info.n;
+    const { cellW: cw, cellH: chh, ax, ay } = this.m;
+    const src = this.source(opts.tint);
+    ctx.save();
+    ctx.translate(x, y);
+    // model chỉ có sheet tấn công: đi lại dùng dáng đứng, nhún nhẹ theo bước
+    if (this.m.bob && a === this.m.anims.walk && frame) ctx.translate(0, -Math.abs(Math.sin(frame * Math.PI / 4)) * 4 * scale);
+    if (lunge) { const v = LV[dir] || [0, 1]; ctx.translate(v[0] * 14 * lunge, v[1] * 7 * lunge); ctx.rotate(v[0] * 0.12 * lunge); ctx.scale(1 + 0.06 * lunge, 1 - 0.04 * lunge); }
+    // atlas 5 hướng vẽ sẵn hướng phải (S, SE, E, NE, N) thì lật ngược lại
+    if (!full && (this.m.mirrored ? dir >= 1 && dir <= 3 : FLIP[dir])) ctx.scale(-1, 1);
+    if (opts.alpha != null) ctx.globalAlpha = opts.alpha;
+    ctx.drawImage(src, f * cw, info.row * chh, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale);
+    // chớp trắng khi trúng đòn: vẽ chồng cộng sáng (filter brightness rất nặng trên điện thoại)
+    if (opts.flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (opts.alpha ?? 1) * 0.75; ctx.drawImage(src, f * cw, info.row * chh, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale); }
+    ctx.restore();
+  }
+  // chân dung: tìm đầu nhân vật trong khung nhìn thẳng một lần, cắt vuông quanh đầu và vai
+  // để mọi nhân vật hiện cùng cỡ mặt, cố định, không nhún theo bước đi
+  headBox() {
+    if (this._head) return this._head;
+    if (this.m.head) { const h = this.m.head, row = this.m.anims.walk['0'].row; return (this._head = { x: h.x, y: h.y + row * this.m.cellH, s: h.s }); }
+    const { cellW: cw, cellH: chh } = this.m, row = this.m.anims.walk['0'].row;
+    const c = document.createElement('canvas'); c.width = cw; c.height = chh;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(this.img, 0, row * chh, cw, chh, 0, 0, cw, chh);
+    let box = null;
+    try {
+      const d = g.getImageData(0, 0, cw, chh).data; let y0 = -1, y1 = -1;
+      for (let y = 0; y < chh && y0 < 0; y++) for (let x = 0; x < cw; x++) if (d[(y * cw + x) * 4 + 3] > 60) { y0 = y; break; }
+      for (let y = chh - 1; y >= 0 && y1 < 0; y--) for (let x = 0; x < cw; x++) if (d[(y * cw + x) * 4 + 3] > 60) { y1 = y; break; }
+      if (y0 >= 0) {
+        const fh = y1 - y0, hy = y0 + fh * 0.11; let sx = 0, n = 0;
+        // tâm ngang của đầu: trung bình các điểm có màu trong dải đầu
+        for (let y = Math.round(y0 + fh * 0.04); y < y0 + fh * 0.17; y++) for (let x = 0; x < cw; x++) if (d[(y * cw + x) * 4 + 3] > 60) { sx += x; n++; }
+        const hx = n ? sx / n : cw / 2, side = fh * 0.34;
+        box = { x: hx - side / 2, y: hy - side * 0.46, s: side };
+      }
+    } catch (e) {}
+    if (!box) box = { x: 20, y: 4, s: cw - 40 };
+    box.y += row * chh;
+    return (this._head = box);
+  }
+  portrait(ctx, x, y, size, tint) {
+    const b = this.headBox();
+    ctx.save(); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(this.source(tint), b.x, b.y, b.s, b.s, x - size / 2, y - size / 2, size, size);
+    ctx.restore();
+  }
+}
