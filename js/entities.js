@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=525665';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=525665';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=525665';
-import { ptOn } from './thanthong.js?v=525665';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=525665';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=528149';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=528149';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=528149';
+import { ptOn } from './thanthong.js?v=528149';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=528149';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -27,7 +27,7 @@ class Actor {
     if (opts.stagger) this.stagger = Math.max(this.stagger, opts.stagger);
     if (src && !opts.projectile) { const d = Math.hypot(this.x - src.x, this.y - src.y) || 1; this.kx = (this.x - src.x) / d * 260; this.ky = (this.y - src.y) / d * 260; }
     if (this.onHurt) this.onHurt(n);
-    if (this.hp <= 0 && !this.dead) { this.hp = 0; this.dead = true; bus.emit('sfx', 'death'); this.anim = 'fall'; this.frame = 3; this.onDeath && this.onDeath(); }
+    if (this.hp <= 0 && !this.dead) { this.hp = 0; this.dead = true; bus.emit('sfx', 'death'); this.anim = 'fall'; this.frame = 3; this.onDeath && this.onDeath(); if (!this.isPlayer && this.d) bus.emit('enemy_dead', { e: this, src, opts }); }
   }
   stepAnim(dt) { this.frame += dt * this.animSpeed; }
   // quay mặt có quán tính: lệch ít (< 30°) giữ hướng cũ, đổi hướng xa thì xoay từng nấc 45° (không bật ngược)
@@ -204,6 +204,7 @@ export class Player extends Actor {
     if (!soul) { this.maxHp = Math.round(this.maxHp * (1 + 0.08 * (pm.hp || 0))); this.maxQi = 100 + 10 * (pm.qi || 0); }
     // chiêu thức đã học / nâng cấp cộng chỉ số theo mô tả chiêu (khí huyết, chân khí, thân pháp)
     const sb = skillBonus(this.state), HC = soul ? { hp: 1, qi: 1, spd: 1 } : heroCls(this.state); this.maxHp = Math.round(this.maxHp * (1 + sb.hp) * (soul ? 1 : PLAYER_HP_K) * HC.hp); this.maxQi = Math.round(((this.maxQi || 100) + sb.qi) * HC.qi); this.speed = Math.round(250 * (1 + sb.spd) * HC.spd);
+    if (!soul && globalThis.__dpHp) { const bk = globalThis.__bondK ? globalThis.__bondK(this.state) : { hp: 0, qi: 0 }; this.maxHp = Math.round(this.maxHp * (1 + globalThis.__dpHp(this.state) + bk.hp)); this.maxQi += bk.qi; }   // động phủ + hảo cảm
     this.hp = this.maxHp; this.qi = this.maxQi;
   }
   // bậc cảnh giới L (0 = phàm) dùng cho chỉ số và áp chế; null = không tính cảnh giới

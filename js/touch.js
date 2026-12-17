@@ -1,7 +1,7 @@
 // Điều khiển cảm ứng cho điện thoại / máy tính bảng: cần điều hướng ảo bên trái, nút kỹ năng bên phải.
 // Phát ra đúng các phím game đang đọc (w a s d, j k l, space, e, f, g, z x c v, q, tab, i, m, y, escape),
 // nên PC vẫn chơi bằng bàn phím/chuột như cũ. Tự bật khi máy có cảm ứng; nút "🎮" góc trên để bật/tắt.
-import { input } from './core.js?v=525665';
+import { input } from './core.js?v=528149';
 
 // phím một ký tự còn phát thêm sự kiện keydown để các đoạn QTE (bấm nhanh, bấm liên tục) nhận được trên điện thoại
 const press = k => { if (!input.keys.has(k)) { input.pressed.add(k); if (k.length === 1) window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k === ' ' ? 'Space' : 'Key' + k.toUpperCase() })); } input.keys.add(k); };
@@ -83,10 +83,11 @@ export function initTouch(canvas) {
   const btns = [
     { k: 'j', t: 'Đánh', x: 64, y: 64, s: 34 },
     { k: ' ', t: 'Né', x: 30, y: 78, s: 22, c: 'sm' },
-    { k: 'k', t: 'Cước', x: 84, y: 34, s: 22 },
-    { k: 'l', t: 'Chiêu', x: 54, y: 30, s: 22 },
-    { k: 'f', t: 'Chấn', x: 26, y: 48, s: 20 },
+    { k: 'k', t: 'Thức<br>1', x: 84, y: 34, s: 22 },
+    { k: 'l', t: 'Thức<br>2', x: 54, y: 30, s: 22 },
+    { k: 'f', t: 'Thức<br>3', x: 26, y: 48, s: 20 },
     { k: 'g', t: 'Tuyệt', x: 88, y: 8, s: 18, c: 'rd' },
+    { k: 'r', t: 'Pháp<br>tướng', x: 8, y: 50, s: 15, c: 'rd' },
     { k: 'e', t: 'Nói<br>Mở', x: 6, y: 20, s: 18, c: 'sm' },
     { k: 'q', t: 'Thuốc', x: 4, y: 82, s: 16, c: 'rd' },
     { k: 'z', t: 'Z', x: 22, y: 6, s: 14, c: 'sm' }, { k: 'x', t: 'X', x: 40, y: 2, s: 14, c: 'sm' },

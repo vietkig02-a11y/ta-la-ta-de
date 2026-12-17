@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=525665';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=525665';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=525665';
+import { assets, bus, dist, rand } from './core.js?v=528149';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=528149';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=528149';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -31,7 +31,8 @@ export function damage(target, amount, source, opts = {}) {
   if (!pv && target && target.isPlayer && source && source.arK) amount *= source.arK;   // đấu trường: độ khó riêng 1–10
   if (!pv && target && target.isPlayer && source && source.gearK) amount *= source.gearK;
   if (!pv && target && target.isPlayer && source && !source.isPlayer) { if (source.ptT > 0) amount *= 1.2; if (source.btT > 0) amount *= 1.15; }   // pháp tướng / biến thân của boss
-  if (source && source.ptT > 0 && !(target && target.isPlayer)) amount *= 1.2;   // Tạ Diệm / đồng đội đang mở pháp tướng: công +20%
+  if (source && source.ptT > 0 && !(target && target.isPlayer)) amount *= 1.2;
+  if (!pv && source && source.isPlayer && globalThis.__dpAtk) amount *= globalThis.__dpAtk(source) + (globalThis.__bondK ? globalThis.__bondK(source.state).atk : 0);   // Luyện khí thất (động phủ)   // Tạ Diệm / đồng đội đang mở pháp tướng: công +20%
   if (target && target.ptT > 0 && (target.isPlayer || !target.d)) amount *= 0.8;   // và thủ +20%
   // Địa ngục: lướt né đúng lúc trúng đòn → phản đòn (cách duy nhất gây sát thương khi địch bất hoại)
   if (!pv && DIFF.i === 3 && target && target.isPlayer && source && !source.isPlayer && source.hurt && target.dashT > 0 && !opts.projectile && !source.dead) {
@@ -58,7 +59,7 @@ export function damage(target, amount, source, opts = {}) {
     if (source.combo) { const qid = source.state.quyen, B = qid && BINH_BY[qid]; amount *= C.basic * (B ? (C.weapon[B.wp] ?? C.wpOther) : 1); }
     else if (source.sideT > 0 && source.sideId) amount *= SWORD_SIDE.has(source.sideId) ? C.sideSword : C.side;
     if (C.assassin > 1 && target.d && !target.dead) { const v = [[0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1]][target.dir || 0], dx = source.x - target.x, dy = source.y - target.y, l = Math.hypot(dx, dy) || 1;
-      if (target.st === 'idle' || (v[0] * dx + v[1] * dy) / (Math.hypot(v[0], v[1]) * l) < -0.35) { amount *= C.assassin; if (!(source._asT > performance.now())) { source._asT = performance.now() + 700; addText(target.x, target.y - 170 * (target.scale || 1), 'Ám sát!', '#ffb070', 18); } } } }
+      if (target.st === 'idle' || (v[0] * dx + v[1] * dy) / (Math.hypot(v[0], v[1]) * l) < -0.35) { amount *= C.assassin; if (!(source._asT > performance.now())) { source._asT = performance.now() + 700; bus.emit('assassin'); addText(target.x, target.y - 170 * (target.scale || 1), 'Ám sát!', '#ffb070', 18); } } } }
   if (!pv && target && target.isPlayer && target.state && source && source !== target) { const C = heroCls(target.state); amount *= C.taken * (opts.projectile ? C.ranged : C.melee); }
   amount *= (fin ? 1 : statusMul(source, 'atk')) * statusMul(target, 'taken');
   amount = ttMul(target, amount, pv ? null : source);   // thần thông pháp tướng: công / thủ / bạo kích (1 đấu 1: phía đánh đã tính)

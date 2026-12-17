@@ -1,11 +1,11 @@
 // Đấu trường Thiên Kiêu: khiêu chiến lại các boss và cao thủ đã gặp, độ khó 1–10, thắng nhận trang bị.
-import { W, H, assets, bus } from './core.js?v=525665';
-import { ENEMIES, ARENA, AR_LV, arLv, AR_MAX, CHARACTERS, makeEquip, eqName, EQ_Q, realmName, AURA_CLS, EX_BY, REALM_RULE } from './data.js?v=525665';
-import { Enemy, Player, HELL_SKILLS, atlases, bossEvolve, BOSS_HP } from './entities.js?v=525665';
-import { Scene } from './world.js?v=525665';
-import { DIFF, DIFF_K, addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=525665';
-import { ui, button, toast, note, FONT } from './ui.js?v=525665';
-import { save } from './quest.js?v=525665';
+import { W, H, assets, bus } from './core.js?v=528149';
+import { ENEMIES, ARENA, AR_LV, arLv, AR_MAX, CHARACTERS, makeEquip, eqName, EQ_Q, realmName, AURA_CLS, EX_BY, REALM_RULE } from './data.js?v=528149';
+import { Enemy, Player, HELL_SKILLS, atlases, bossEvolve, BOSS_HP } from './entities.js?v=528149';
+import { Scene } from './world.js?v=528149';
+import { DIFF, DIFF_K, addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=528149';
+import { ui, button, toast, note, FONT } from './ui.js?v=528149';
+import { save } from './quest.js?v=528149';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const LV_NAME = ['Sơ Nhập', 'Luyện Thủ', 'Tiểu Thành', 'Tinh Anh', 'Đại Thành', 'Tông Sư', 'Thiên Kiêu', 'Tuyệt Thế', 'Vô Song', 'Thiên Đạo'];
@@ -103,7 +103,7 @@ export function startArena(game, i, lv) {
   bus.emit('music', 'boss'); bus.emit('sfx', 'soul');
   pfx('g_rong', sp[0], sp[1] - 40, { s: 1, world: true });
 }
-function finish(game, win) {
+function finish(game, win) { if (win) bus.emit('arena_win', game.arena && game.arena.name);
   const a = game.arena, st = game.state, s = arState(st); if (a.phase === 'end') return;
   a.phase = 'end'; a.win = win; a.loot = [];
   if (win) {

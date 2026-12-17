@@ -1,16 +1,17 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=525665';
-import { audio, toggleMute } from './sfx.js?v=525665';
-import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=525665';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=525665';
-import { atlases } from './entities.js?v=525665';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=525665';
-import { drawEquip } from './equip.js?v=525665';
-import { drawArenaPanel } from './arena.js?v=525665';
-import { drawPvpPanel } from './pvp.js?v=525665';
-import { drawBCPanel } from './bicanh.js?v=525665';
-import { drawDaoPanel, drawSheetUI } from './dao.js?v=525665';
-import { drawPetPanel } from './pets.js?v=525665';
+import { drawSectPanel } from './sect.js?v=528149';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=528149';
+import { audio, toggleMute } from './sfx.js?v=528149';
+import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=528149';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=528149';
+import { atlases } from './entities.js?v=528149';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=528149';
+import { drawEquip } from './equip.js?v=528149';
+import { drawArenaPanel } from './arena.js?v=528149';
+import { drawPvpPanel } from './pvp.js?v=528149';
+import { drawBCPanel } from './bicanh.js?v=528149';
+import { drawDaoPanel, drawSheetUI } from './dao.js?v=528149';
+import { drawPetPanel } from './pets.js?v=528149';
 
 export const FONT = '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -234,6 +235,7 @@ function drawStatusStrip(ctx, a, x, y) {
 }
 
 // biểu tượng đan dược (ảnh Gemini ui_dan: 8 ô 128px), không có ảnh thì vẽ bình đan
+globalThis.__drawDan = (...a) => drawDan(...a);
 export function drawDan(ctx, id, x, y, sz) {
   const it = ITEMS[id], im = assets.img['ui_dan'];
   if (im && it && it.ic != null) { ctx.drawImage(im, it.ic * 128, 0, 128, 128, x - sz / 2, y - sz / 2, sz, sz); return; }
@@ -606,13 +608,13 @@ export function drawPanel(ctx, game) {
   const st = game.state, p = game.player;
   if (ui.tab === 4) { drawEquip(ctx, game); return; }
   const x = 140, y = 70, w = 1000, h = 622;
-  const tabs = ['Trang chủ', 'Kĩ năng', 'Túi đồ', 'Nhiệm vụ', 'Trang bị', 'Thiên Kiêu', 'Tu Luyện', 'Cài đặt', 'Linh Sủng', 'Đồ Phổ'];
+  const tabs = ['Trang chủ', 'Kĩ năng', 'Túi đồ', 'Nhiệm vụ', 'Trang bị', 'Thiên Kiêu', 'Tu Luyện', 'Cài đặt', 'Linh Sủng', 'Đồ Phổ', 'Tông môn'];
   frame2(ctx, tabs[ui.tab] || 'Hệ thống', () => { ui.panel = null; });
-  tabs.forEach((t, i) => button(ctx, t, 196 + i * 92, 102, 88, 30, () => { ui.tab = i; ui.scroll = 0; bus.emit('panel_open', i); }, { primary: ui.tab === i, size: 13 }));
+  tabs.forEach((t, i) => button(ctx, t, 172 + i * 86, 102, 82, 30, () => { ui.tab = i; ui.scroll = 0; bus.emit('panel_open', i); }, { primary: ui.tab === i, size: 12 }));
   text(ctx, `Nguyên điểm: ${fmtPts(st.points)}`, 1188, 166, 15, SYS, { align: 'right', bold: true });
   // vùng nội dung cuộn được (lăn chuột), chữ không tràn khỏi bảng
   if (ui.tab !== ui._lastTab) { ui._lastTab = ui.tab; ui.scroll = 0; }
-  const view = ui._view = [y + 140, y + h - 52], scrollable = ui.tab !== 0 && ui.tab !== 5 && ui.tab !== 6 && ui.tab !== 7 && ui.tab !== 8 && ui.tab !== 9;
+  const view = ui._view = [y + 140, y + h - 52], scrollable = ui.tab !== 0 && ui.tab !== 5 && ui.tab !== 6 && ui.tab !== 7 && ui.tab !== 8 && ui.tab !== 9 && ui.tab !== 10;
   ui.scroll = scrollable ? Math.min(ui.scroll || 0, ui._maxScroll || 0) : 0;
   const cx = x + 70, cy = y + 156 - (scrollable ? ui.scroll : 0);
   ctx.save();
@@ -627,6 +629,8 @@ export function drawPanel(ctx, game) {
     drawDaoPanel(ctx, game, cx, cy - 10);
   } else if (ui.tab === 8) {
     drawPetPanel(ctx, game, cx, cy - 10);
+  } else if (ui.tab === 10) {
+    drawSectPanel(ctx, game, cx, cy - 10);
   } else if (ui.tab === 9) {
     if (globalThis.__drawCodex) globalThis.__drawCodex(ctx, game, cx, cy - 10);
 } else if (ui.tab === 7) {
@@ -949,4 +953,5 @@ function drawSettings(ctx, game, x0, y0) {
   button(ctx, 'Nhận quà thử nghiệm', x0 + 220, y, 220, 32, () => game.testGift && game.testGift(), { size: 13 });
   text(ctx, '+1000 nguyên điểm, +300 đá, +60 mỗi loại linh tài, +10 lượt Bảo Khố: thử ngay trang bị, Vạn Đạo, Bảo Khố, Thiên Kiêu.', x0 + 220, y + 50, 12, DIM, { max: 640 }); y += 62;
   row('Lưu trữ', y); button(ctx, 'Lưu game', x0 + 220, y, 140, 32, () => { ui.panel = null; ui.saves = { mode: 'save' }; }, { size: 13 }); button(ctx, 'Về màn tiêu đề', x0 + 370, y, 160, 32, () => game.goHome(), { size: 13 });
+  button(ctx, 'Xuất mã lưu', x0 + 545, y, 130, 32, () => globalThis.__sect && globalThis.__sect.openExport(game), { size: 13, primary: true }); button(ctx, 'Nhập mã lưu', x0 + 685, y, 130, 32, () => globalThis.__sect && globalThis.__sect.openImport(game), { size: 13 });
 }
