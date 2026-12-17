@@ -1,17 +1,18 @@
 // BOSS THẾ GIỚI: mỗi bản đồ lớn (hub) có một boss khổng lồ ngự ở góc xa cổng.
 // Ngủ yên cho tới khi Tạ Diệm tới gần (không chặn đường đi nhiệm vụ); rời xa / bị cắt cảnh thì nó về hang và hồi đầy.
 // Hạ được: trang bị, đá cường hóa, linh tài, nguyên điểm. Hồi sinh sau 15 phút.
-import { bus } from './core.js?v=528149';
-import { ENEMIES, REALM_RULE, makeEquip, eqName, EQ_Q } from './data.js?v=528149';
-import { Enemy, HELL_SKILLS, BOSS_HP } from './entities.js?v=528149';
-import { DIFF, addText, addFx, fx, pfx } from './combat.js?v=528149';
-import { inWalk } from './world.js?v=528149';
-import { ui, toast, note, FONT } from './ui.js?v=528149';
-import { save } from './quest.js?v=528149';
+import { bus } from './core.js?v=539679';
+import { ENEMIES, REALM_RULE, makeEquip, eqName, EQ_Q } from './data.js?v=539679';
+import { Enemy, HELL_SKILLS, BOSS_HP } from './entities.js?v=539679';
+import { DIFF, addText, addFx, fx, pfx } from './combat.js?v=539679';
+import { inWalk } from './world.js?v=539679';
+import { ui, toast, note, FONT } from './ui.js?v=539679';
+import { save } from './quest.js?v=539679';
 
 // hub → boss (dùng model nhân vật sẵn có, phóng to) · hpK: hệ số máu so với boss thường · need: cờ mở khóa
 export const WORLD_BOSS = {
-  matinh: { key: 'ar_olinhtien', name: 'Hắc Long Ma Quân · Ô Linh Tiên', hpK: 4, need: 'ch42_done' },
+  // Ma Tình Tông (thế giới chính) không có boss thế giới
+  _matinh_off: { key: 'ar_olinhtien', name: 'Hắc Long Ma Quân · Ô Linh Tiên', hpK: 4, need: 'ch42_done' },
   gl_hub: { key: 'mm_thienngu', name: 'Huyết Y Ma Tôn · Thiên Ngũ', hpK: 3.5 },
   kp_hub: { key: 'ar_hoangdinhtien', name: 'Cự Lực Thần Quân · Hoàng Đình Tiên', hpK: 4 },
   dt_hub: { key: 'ar_diemmilinh', name: 'Huyết Tiên Ma Cơ · Diễm Mi Linh', hpK: 4 },

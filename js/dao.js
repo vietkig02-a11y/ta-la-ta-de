@@ -1,18 +1,21 @@
 // Vạn Đạo: 10 con đường tu luyện phụ (Cổ Trùng, Hồn Tu, Ngự Thú, Luyện Thi, Trận Pháp, Luyện Đan, Phù Lục, Kiếm Tu, Huyết Mạch, Thiên Cơ).
 // Phần chạy trong trận: đạo kỹ (phím T / P), phi kiếm hộ thân, linh thú, âm thi, trận pháp, hút máu, bạo kích, né tránh.
-import { W, H, assets, bus, input } from './core.js?v=528149';
-import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=528149';
-import { Ally, atlases } from './entities.js?v=528149';
-import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX } from './combat.js?v=528149';
-import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=528149';
-import { save } from './quest.js?v=528149';
-import { drawEqIcon } from './arena.js?v=528149';
-import { equipItem, exText } from './equip.js?v=528149';
-import { adminDo, ADMIN_TOGGLES } from './gear.js?v=528149';
-import { drawAdminExtra, adminTab } from './admin.js?v=528149';
+import { W, H, assets, bus, input } from './core.js?v=539679';
+import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=539679';
+import { Ally, atlases } from './entities.js?v=539679';
+import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX } from './combat.js?v=539679';
+import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=539679';
+import { save } from './quest.js?v=539679';
+import { drawEqIcon } from './arena.js?v=539679';
+import { equipItem, exText } from './equip.js?v=539679';
+import { adminDo, ADMIN_TOGGLES } from './gear.js?v=539679';
+import { drawAdminExtra, adminTab } from './admin.js?v=539679';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
+// biểu tượng lưu phái (Gemini vẽ) · không có thì vẽ quầng màu
+function lpIcon(ctx, id, col, x, y, s) { const im = assets.img['lp/lp_' + id]; if (im) { ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, s, s, 6); ctx.clip(); ctx.drawImage(im, x, y, s, s); ctx.restore(); return; }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x + s / 2, y + s / 2, 2, x + s / 2, y + s / 2, s * 0.45); g.addColorStop(0, rgb(col, 0.9)); g.addColorStop(1, rgb(col, 0)); ctx.fillStyle = g; ctx.fillRect(x, y, s, s); ctx.restore(); }
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
 function wrapText(ctx, s, x, y, maxW, sz, col, lh) { ctx.font = `${sz}px ${FONT}`; let line = '', yy = y; for (const w of s.split(' ')) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { text(ctx, line, x, yy, sz, col); line = w; yy += lh; } else line = t; } if (line) text(ctx, line, x, yy, sz, col); return yy + lh; }
 const alive = game => game.enemies.filter(e => !e.dead && !e.yielded && !(e.ch && e.ch.hidden) && e.group !== 'rock');
@@ -300,7 +303,7 @@ function drawAuraPanel(ctx, game, x0, y0) {
     const cx = i % 2, r = Math.floor(i / 2), bx = x0 + cx * 196, by = y0 + 48 + r * 50, on = i === sel, mine = cur && cur.cls === k.id;
     ctx.fillStyle = on ? 'rgba(150,50,60,0.6)' : 'rgba(30,24,18,0.6)'; ctx.beginPath(); ctx.roundRect(bx, by, 188, 44, 8); ctx.fill();
     if (on || mine) { ctx.strokeStyle = mine ? rgb(k.col) : GOLD; ctx.lineWidth = 2; ctx.stroke(); }
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(bx + 22, by + 22, 2, bx + 22, by + 22, 20); g.addColorStop(0, rgb(k.col, 0.9)); g.addColorStop(1, rgb(k.col, 0)); ctx.fillStyle = g; ctx.fillRect(bx, by, 44, 44); ctx.restore();
+    lpIcon(ctx, k.id, k.col, bx + 4, by + 4, 36);
     text(ctx, k.name, bx + 48, by + 19, 14, INK, { bold: true, max: 135 });
     text(ctx, mine ? 'Đang theo' : k.auras.map(a => AURA_NAME[a]).join(' · '), bx + 48, by + 36, 10, mine ? rgb(k.col) : DIM, { max: 135 });
     ui.buttons.push({ x: bx, y: by, w: 188, h: 44, onClick: () => { ui.auraSel = i; ui.auraKind = null; } });
@@ -505,7 +508,8 @@ function drawVoHoc(ctx, game, x0, y0) {
     const by = y0 + 58 + i * 31, on = c.id === sel, n = CLS_MOVES.filter(id => (SIDE_CLS[id] || []).includes(c.id) && (st.side || {})[id]).length, tot = CLS_MOVES.filter(id => (SIDE_CLS[id] || []).includes(c.id)).length;
     ctx.fillStyle = on ? 'rgba(150,50,60,0.6)' : 'rgba(30,24,18,0.6)'; ctx.beginPath(); ctx.roundRect(x0, by, 200, 27, 6); ctx.fill();
     if (c.id === mine) { ctx.strokeStyle = rgb(c.col); ctx.lineWidth = 1.5; ctx.stroke(); }
-    text(ctx, c.name + (c.id === mine ? ' ★' : ''), x0 + 10, by + 18, 13, rgb(c.col), { bold: true });
+    lpIcon(ctx, c.id, c.col, x0 + 4, by + 2, 23);
+    text(ctx, c.name + (c.id === mine ? ' ★' : ''), x0 + 32, by + 18, 13, rgb(c.col), { bold: true });
     text(ctx, `${n}/${tot}`, x0 + 190, by + 18, 11, DIM, { align: 'right' });
     ui.buttons.push({ x: x0, y: by, w: 200, h: 27, onClick: () => { ui.vhCls = c.id; } });
   });
@@ -559,7 +563,7 @@ function drawBaoKhi(ctx, game, x0, y0) {
     const items = EX_EQ.filter(x => x.own === w.id), got = items.filter(x => exHave(st, x.id)).length;
     ctx.fillStyle = on ? 'rgba(150,50,60,0.6)' : 'rgba(30,24,18,0.6)'; ctx.beginPath(); ctx.roundRect(bx, by, 188, 44, 8); ctx.fill();
     if (on) { ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.stroke(); }
-    if (tab) drawDaoIcon(ctx, w.i, bx + 4, by + 4, 36); else { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(bx + 22, by + 22, 2, bx + 22, by + 22, 18); g.addColorStop(0, rgb(w.col, 0.9)); g.addColorStop(1, rgb(w.col, 0)); ctx.fillStyle = g; ctx.fillRect(bx + 2, by + 2, 40, 40); ctx.restore(); }
+    if (tab) drawDaoIcon(ctx, w.i, bx + 4, by + 4, 36); else lpIcon(ctx, w.id, w.col, bx + 4, by + 4, 36);
     text(ctx, w.name, bx + 46, by + 19, 13, INK, { bold: true, max: 136 });
     text(ctx, `Bảo khí ${got}/${items.length}`, bx + 46, by + 36, 11, got ? rgb(w.col) : DIM, { max: 136 });
     ui.buttons.push({ x: bx, y: by, w: 188, h: 44, onClick: () => { ui.bkSel = i; } });
@@ -596,6 +600,8 @@ function drawBaoKhi(ctx, game, x0, y0) {
 function drawBinh(ctx, game, x0, y0) {
   const st = game.state, q = st.quyen = st.quyen || { cur: 'coban', own: { coban: 1 } }, cur = quyenOf(st), ws = assets.img.wp_icons, t = performance.now() / 1000;
   text(ctx, `Binh khí pháp · đang dùng: ${cur.wp ? cur.weapon + ' (' + cur.name + ')' : cur.name} · nguyên điểm ${fmtPts(st.points)}`, x0, y0 + 46, 13, DIM, { max: 560 });
+  if (cur.wp) button(ctx, 'Tháo binh khí', x0 + 600, y0 + 30, 120, 26, () => { q.cur = 'coban'; bus.emit('sfx', 'click'); note('Đã tháo binh khí · đánh tay không', [220, 220, 220]); save(st); }, { size: 12 });
+  if (ui.binhForget) text(ctx, 'Bấm "Bỏ học" lần nữa để xóa binh khí pháp (hoàn 50% nguyên điểm).', x0 + 730, y0 + 46, 10, '#ff9a8a', { max: 140 });
   BINH.forEach((k, i) => {
     const bx = x0 + (i % 5) * 174, by = y0 + 56 + Math.floor(i / 5) * 214, own = !!q.own[k.id], on = cur.id === k.id, U = SIDE[k.ult], lv = (st.side || {})[k.ult] || 0;
     ctx.fillStyle = on ? 'rgba(150,50,60,0.65)' : 'rgba(30,24,18,0.75)'; ctx.beginPath(); ctx.roundRect(bx, by, 168, 208, 8); ctx.fill();
@@ -610,6 +616,11 @@ function drawBinh(ctx, game, x0, y0) {
     text(ctx, `Tuyệt chiêu: ${U.name}${lv ? ' · LV' + lv : ''}`, bx + 6, by + 148, 10, '#ffd27a', { max: 156 });
     text(ctx, `${U.desc.split('.')[0]}.`, bx + 6, by + 162, 9, DIM, { max: 156 });
     if (on) text(ctx, 'Đang dùng', bx + 44, by + 190, 12, GOLD, { align: 'center', bold: true });
+    if (own && k.id !== 'coban') button(ctx, ui.binhForget === k.id ? 'Xác nhận' : 'Bỏ học', bx + 112, by + 46, 52, 18, () => {
+      if (ui.binhForget !== k.id) { ui.binhForget = k.id; return; } ui.binhForget = null;
+      delete q.own[k.id]; if (q.cur === k.id) q.cur = 'coban'; if (!st.admin) st.points = Math.round((st.points + k.cost * 0.5) * 1000) / 1000;
+      const sl = st.sideSlots || []; sl.forEach((x, j) => { if (x === k.ult) sl[j] = null; });
+      note(`Đã bỏ ${k.name}`, k.col); bus.emit('sfx', 'click'); save(st); }, { size: 9, danger: true });
     else button(ctx, own ? 'Cầm' : `Học · ${k.cost}`, bx + 6, by + 176, 76, 24, () => {
       if (!own) { if (st.points < k.cost && !st.admin) { toast(`Cần ${k.cost} nguyên điểm.`, false); return; } if (!st.admin) st.points = Math.round((st.points - k.cost) * 1000) / 1000; q.own[k.id] = 1; note(`Học được ${k.name} · ${k.weapon}`, k.col); }
       q.cur = k.id; bus.emit('sfx', 'upgrade'); save(st); }, { primary: !own && st.points >= k.cost, size: 11 });

@@ -1,28 +1,28 @@
 // Điều phối: tải tài nguyên, vòng lặp game, chuyển cảnh, nối các hệ thống qua trạng thái và sự kiện.
-import { initSect } from './sect.js?v=528149';
-import { W, H, assets, input, bus, dist, gfx } from './core.js?v=528149';
-import { Atlas } from './sprites.js?v=528149';
-import { Scene } from './world.js?v=528149';
-import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=528149';
-import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather, SIG, STATUS, makeRedArts } from './combat.js?v=528149';
-import { HERO_CLS, DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=528149';
-import { toggleMute } from './sfx.js?v=528149';
-import { initTouch } from './touch.js?v=528149';
-import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=528149';
-import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot } from './quest.js?v=528149';
-import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=528149';
-import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=528149';
-import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=528149';
-import { updatePets, petActors, drawPetHud } from './pets.js?v=528149';
-import { initChieu, updateChieu, chieuActors } from './chieu.js?v=528149';
-import { daoLv } from './data.js?v=528149';
-import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=528149';
-import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan } from './ui.js?v=528149';
-import { updateGear, drawAdminHud } from './gear.js?v=528149';   // nạp sau dao.js: nối tiếp móc sát thương
-import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=528149';
-import { tickThanThong } from './thanthong.js?v=528149';
-import { applyHero, updateHero, heroActors, HEROES, HERO_IDS } from './hero.js?v=528149';
-import { updateWorldBoss, wbActors, drawWorldBossTag } from './worldboss.js?v=528149';
+import { initSect } from './sect.js?v=539679';
+import { W, H, assets, input, bus, dist, gfx } from './core.js?v=539679';
+import { Atlas } from './sprites.js?v=539679';
+import { Scene } from './world.js?v=539679';
+import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=539679';
+import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather, SIG, STATUS, makeRedArts } from './combat.js?v=539679';
+import { HERO_CLS, DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=539679';
+import { toggleMute } from './sfx.js?v=539679';
+import { initTouch } from './touch.js?v=539679';
+import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=539679';
+import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot } from './quest.js?v=539679';
+import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=539679';
+import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=539679';
+import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=539679';
+import { updatePets, petActors, drawPetHud } from './pets.js?v=539679';
+import { initChieu, updateChieu, chieuActors } from './chieu.js?v=539679';
+import { daoLv } from './data.js?v=539679';
+import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=539679';
+import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan } from './ui.js?v=539679';
+import { updateGear, drawAdminHud } from './gear.js?v=539679';   // nạp sau dao.js: nối tiếp móc sát thương
+import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=539679';
+import { tickThanThong } from './thanthong.js?v=539679';
+import { applyHero, updateHero, heroActors, HEROES, HERO_IDS } from './hero.js?v=539679';
+import { updateWorldBoss, wbActors, drawWorldBossTag } from './worldboss.js?v=539679';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -30,7 +30,7 @@ input.init(canvas); initTouch(canvas);
 
 const game = { mode: 'loading', state: null, scene: null, player: null, enemies: [], npcs: [], allies: [], projectiles: [], extras: [], zoomMul: 1, cutscene: false };
 globalThis.__tldGame = game;
-window.__game = game; window.__ui = ui;
+window.__game = game; window.__ui = ui; globalThis.__pfx = pfx;
 game.loadScene = (...a) => loadScene(...a);
 // đổi nhân vật điều khiển giữa chừng (Cài đặt): không cần chơi lại, giữ nguyên cảnh và mạch truyện
 game.swapHero = id => {
@@ -418,6 +418,15 @@ game.upgradeNbc = () => {
 game.returnHome = () => {};
 // kĩ năng phụ: học bằng nguyên điểm (chưa nhặt được sách) hoặc nâng cấp LV1→LV5.
 // Không được tiêu lấn vào phần nguyên điểm giữ cho nhiệm vụ cốt truyện.
+// quên một kĩ năng phụ: gỡ khỏi phím, hoàn 50% nguyên điểm đã nâng cấp
+game.sideForget = (id) => {
+  const st = game.state, s = SIDE[id], lv = (st.side || {})[id] || 0; if (!s || !lv) return;
+  let back = 0; for (let l = 1; l < lv; l++) back += sideCost(id, l); back = Math.round(back * 0.5 * 1000) / 1000;
+  delete st.side[id]; (st.sideSlots || []).forEach((x, i) => { if (x === id) st.sideSlots[i] = null; });
+  st.points = Math.round((st.points + back) * 1000) / 1000;
+  const p = game.player, k = p.hp / p.maxHp; if (p.applySoul) { p.applySoul(!!game.scene.def.soul); p.hp = Math.min(p.maxHp, p.maxHp * k); }
+  bus.emit('sfx', 'click'); toast(`Đã quên ${s.name}${back ? ' · hoàn ' + fmtPts(back) + ' nguyên điểm' : ''}.`); save(st);
+};
 game.sideUp = (id) => {
   const st = game.state, s = SIDE[id]; if (!s) return;
   st.side = st.side || {}; const lv = st.side[id] || 0;
@@ -898,6 +907,8 @@ function render() {
   if (game.near && !ui.dialog && !game.cutscene && game.mode === 'play' && !ui.panel && !ui.map) {
     const o = game.near.o;
     drawPrompt(ctx, game, o.x, o.y - (game.near.kind === 'npc' ? 150 * game.scene.scaleAt(o.y) : game.scene.indoor ? 60 : 120), game.near.kind === 'npc' ? `Nói chuyện · ${o.label}` : '⇧ ' + o.label, game.near.kind === 'npc' ? 'E' : null);
+    // NPC chính trong cốt truyện: xem thông tin nhân vật (phím O hoặc bấm nút)
+    if (game.near.kind === 'npc') { const S = globalThis.__sect, key = S && S.npcKey(o); if (key) { const [sx, sy] = game.scene.toScreen(o.x, o.y - 150 * game.scene.scaleAt(o.y)); button(ctx, 'ⓘ Thông tin (O)', sx - 70, sy + 18, 140, 26, () => { ui.npcInfo = key; }, { size: 12 }); if (input.hit('o')) ui.npcInfo = key; } }
   }
   if (game.spot && !ui.dialog && !game.cutscene && game.mode === 'play' && !ui.panel && !ui.quiz) {
     const s = game.spot; drawPrompt(ctx, game, s.x, s.y - (s.kind === 'bia' ? 150 : 110), s.need && !game.state.done[s.need] ? s.label + ' (bị khóa)' : s.label, 'E');
@@ -916,6 +927,7 @@ function render() {
   if (ui.menu) drawMenu(ctx, game);
   drawDialog(ctx);
   if (ui.map) drawMap(ctx, game);
+  if (ui.npcInfo && globalThis.__sect) { globalThis.__sect.drawNpcInfo(ctx, game, W, H); if (input.hit('escape')) ui.npcInfo = null; }
   if (ui.heroSel) drawHeroSelect(ctx, null);
   if (game.mode === 'dead' && !game.arena && !game.pocket && !game.pvp) overlay('Trọng thương', 'Tạ Diệm gục ngã. Hệ thống đưa ký chủ về điểm xuất phát.', 'Thử lại', () => {
     const F = game.state.flags;
@@ -938,14 +950,42 @@ function overlay(title, sub, btn, fn) {
   if (input.hit('e') || input.hit('enter')) fn();
 }
 
+// ---------- tua nhanh khi "Bỏ qua": vẫn chạy cốt truyện như tự chơi, chỉ nhanh hơn ----------
+function ffStop(msg) { ui.ffwd = null; globalThis.__autoMove = null; if (msg) toast(msg); }
+bus.on('ffwd_start', () => { const q = currentQuest(game.state); ui.ffwd.q0 = q ? q.id + '|' + (q.step ?? '') : ''; ui.ffwd.calm = 0; ui.ffwd.stuck = 0; ui.ffwd.age = 0; ui.ffwd.last = null; toast('Tua nhanh ×5 · bấm Esc lần nữa để bỏ hẳn, bấm phím di chuyển để tự điều khiển.'); });
+function autoPilot(dt) {
+  const F = ui.ffwd, p = game.player; if (!F || !p) return;
+  globalThis.__autoMove = null; F.age += dt;
+  if (game.mode !== 'play' || F.age > 240) { ffStop(F.age > 240 ? 'Dừng tua nhanh.' : null); return; }
+  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].some(k => input.down(k))) { ffStop('Dừng tua nhanh · bạn tự điều khiển.'); return; }
+  if (ui.dialog || game.cutscene || ui.panel || cine.mode) { F.calm = 0; return; }
+  F.calm += dt;
+  const q = currentQuest(game.state), qk = q ? q.id + '|' + (q.step ?? '') : '';
+  // đánh địch gần nhất
+  let foe = null, fd = 760; for (const e of game.enemies || []) { if (e.dead || e.friendly) continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < fd) { fd = d; foe = e; } }
+  let tx = null, ty = null;
+  if (foe) { tx = foe.x; ty = foe.y; if (fd < 110) { const a = Math.atan2(foe.y - p.y, foe.x - p.x); const [sx, sy] = game.scene.toScreen(p.x, p.y - 40); input.mouse.x = sx + Math.cos(a) * 120; input.mouse.y = sy + Math.sin(a) * 120; input.pressed.add('j'); globalThis.__autoMove = [0, 0]; return; } }
+  else { if (qk !== F.q0 && F.calm > 1.2) { ffStop('Đã tua xong đoạn nhiệm vụ.'); return; } const t = guideTarget(); if (t) { tx = t.x; ty = t.y; } }
+  if (tx == null) { if (F.calm > 3) ffStop('Tua nhanh xong · không còn mục tiêu.'); return; }
+  const dx = tx - p.x, dy = ty - p.y, L = Math.hypot(dx, dy);
+  if (L < 70) { input.pressed.add('e'); globalThis.__autoMove = [0, 0]; return; }
+  globalThis.__autoMove = [dx / L, dy / L];
+  // kẹt: không nhích được thì thử né sang ngang, quá lâu thì dừng
+  if (F.last && Math.hypot(p.x - F.last[0], p.y - F.last[1]) < 0.5) { F.stuck += dt; if (F.stuck > 0.6) globalThis.__autoMove = [-dy / L, dx / L]; if (F.stuck > 4) ffStop('Dừng tua nhanh · đường bị chặn.'); } else F.stuck = Math.max(0, F.stuck - dt);
+  F.last = [p.x, p.y];
+}
 let last = performance.now();
 function frame(now) {
   if (last && game.mode === 'play' && !document.hidden) gfx.sample(Math.min(80, now - last));
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   render();          // vẽ trước để nút bấm trong khung này nhận click
   handleClicks();
+  if (ui.ffwd) autoPilot(dt);
   update(dt);
   input.endFrame();
+  // tua nhanh: chạy thêm 4 nhịp cập nhật mỗi khung (×5), nhân vật tự đi / tự đánh / tự nói chuyện
+  if (ui.ffwd && game.mode === 'play') for (let i = 0; i < 4 && ui.ffwd; i++) { autoPilot(dt); update(dt); input.endFrame(); }
+  if (!ui.ffwd) globalThis.__autoMove = null;
   requestAnimationFrame(frame);
 }
 boot().then(() => requestAnimationFrame(frame)).catch(err => {

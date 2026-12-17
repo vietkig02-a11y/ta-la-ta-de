@@ -2,13 +2,13 @@
 // Lời thoại lấy nguyên từ file; code chỉ gắn hiệu ứng, di chuyển, âm thanh, lối chơi vào từng dòng theo mã dòng.
 // Sửa chữ trong file JSON là game đổi theo; dòng mới thêm vào cũng tự hiện đúng thứ tự.
 // Nguyên tắc: chỉ Tạ Diệm nhìn thấy Hệ thống, không nhân vật nào khác biết.
-import { W, H, assets, bus, dir8 } from './core.js?v=528149';
-import { ui, startDialog, toast, FONT } from './ui.js?v=528149';
-import { atlases, NPC, Enemy, Ally } from './entities.js?v=528149';
-import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=528149';
-import { setFlag, save } from './quest.js?v=528149';
-import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=528149';
-import { Scene, inWalk } from './world.js?v=528149';
+import { W, H, assets, bus, dir8 } from './core.js?v=539679';
+import { ui, startDialog, toast, FONT } from './ui.js?v=539679';
+import { atlases, NPC, Enemy, Ally } from './entities.js?v=539679';
+import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=539679';
+import { setFlag, save } from './quest.js?v=539679';
+import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=539679';
+import { Scene, inWalk } from './world.js?v=539679';
 
 export const cine = { mode: null, t: 0, fade: 0, fadeTo: 0, fadeSp: 2, flash: 0, flashCol: '255,255,255', caption: null, capT: 0, realm: false, hearts: false, phone: false, actors: [], memScene: null };
 let G = null, API = null, timers = [];
@@ -3501,6 +3501,7 @@ function rainFx(sec) { setWeather('storm', sec); return () => { weather.temp = n
 // chờ người chơi bấm một phím trong khoảng thời gian (QTE)
 function waitKey(tok, key, sec) {
   G.waitPlayer = (G.waitPlayer || 0) + 1;
+  if (globalThis.__ui && globalThis.__ui.ffwd) { G.waitPlayer = Math.max(0, G.waitPlayer - 1); return Promise.resolve(true); }
   return new Promise(res => {
     const on = e => { if (G.arena || G.pocket) return; if (e.key === key || (key === ' ' && e.code === 'Space')) { done(true); } };
     const tm = setTimeout(() => done(false), sec * 1000);

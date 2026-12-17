@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=528149';
-import { SCENES } from './data.js?v=528149';
+import { W, H, assets, clamp, rand } from './core.js?v=539679';
+import { SCENES } from './data.js?v=539679';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -11,7 +11,7 @@ export class Scene {
     this.w = this.def.w; this.h = this.def.h;
     this.props = this.def.props.map(p => {
       const im = assets.img[p.img];
-      return { ...p, im, pw: im.width * p.s, ph: im.height * p.s, sway: /sakura|pine|oak|willow|cypress|bamboo|bush/.test(p.img) };
+      return { ...p, im, pw: im.width * p.s, ph: im.height * p.s, sway: /sakura|pine|oak|willow|cypress|bamboo|bush|maple|juniper|broadleaf|grass|fern|reed|iris|lily|azalea|hydrangea/.test(p.img) };
     });
     this.water = [];
     this.indoor = !!this.def.interior;
@@ -29,7 +29,7 @@ export class Scene {
     const g = c.getContext('2d');
     const im = assets.img[d.groundArt] || assets.img[d.groundFb || 'gr_dongco'];
     const k = Math.max(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k;
-    g.save();
+    g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (d.groundFlip) { g.translate(w, 0); g.scale(-1, 1); }
     g.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih); g.restore();
     for (const [img, x, y, s] of d.decals) {
@@ -196,6 +196,10 @@ export class Scene {
     } });
     list.sort((a, b) => a.y - b.y);
     for (const d of list) d.draw();
+    // phối cảnh không khí (xa – gần): phần xa phía trên phủ một lớp sương nhạt xanh lam, càng gần càng trong
+    if (this.def.haze) { const hz = this.def.haze, g = ctx.createLinearGradient(0, hz.y0 || 0, 0, hz.y1);
+      g.addColorStop(0, `rgba(${hz.col},${hz.a})`); g.addColorStop(0.55, `rgba(${hz.col},${hz.a * 0.35})`); g.addColorStop(1, `rgba(${hz.col},0)`);
+      ctx.fillStyle = g; ctx.fillRect(Math.max(0, cx - 10), hz.y0 || 0, vw + 20, hz.y1 - (hz.y0 || 0)); }
     this.drawAmbientWorld(ctx, t);
     over(ctx);
     ctx.restore();

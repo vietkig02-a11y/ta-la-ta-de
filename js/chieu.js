@@ -4,13 +4,13 @@
 // - Chiêu riêng của Tạ Diệm theo tiến độ truyện: tới chương nào thì lĩnh ngộ chiêu đó (Ngũ Thập Liên Trảm, Bát Nạn Ma Công, Thiên Ma Bảo Luân Vũ, Hồng Quang Độn, Kiếm Sinh Nguyên Linh…).
 // - Đồ phổ chiêu thức (Hệ thống → Đồ Phổ): xem toàn bộ chiêu của từng nhân vật, xem hiệu ứng, khiêu chiến ngay.
 // Hiệu ứng mới (c_*) do Gemini vẽ, gửi kèm ảnh mẫu từ truyện để giữ đúng nét màu.
-import { W, H, assets, bus } from './core.js?v=528149';
-import { ENEMIES, SIDE, SKILLS, CHARACTERS, ARENA, SIDE_MAX, QUYEN, QUYEN_BY, quyenOf } from './data.js?v=528149';
-import { damage, addText, addFx, pfx, pfxDir, fitS, applyStatus, fx, PFX, STATUS } from './combat.js?v=528149';
-import { ui, button, toast, note, FONT } from './ui.js?v=528149';
-import { atlases } from './entities.js?v=528149';
-import { drawSheetUI } from './dao.js?v=528149';
-import { startArena } from './arena.js?v=528149';
+import { W, H, assets, bus } from './core.js?v=539679';
+import { ENEMIES, SIDE, SKILLS, CHARACTERS, ARENA, SIDE_MAX, QUYEN, QUYEN_BY, quyenOf } from './data.js?v=539679';
+import { damage, addText, addFx, pfx, pfxDir, fitS, applyStatus, fx, PFX, STATUS } from './combat.js?v=539679';
+import { ui, button, toast, note, FONT } from './ui.js?v=539679';
+import { atlases } from './entities.js?v=539679';
+import { drawSheetUI } from './dao.js?v=539679';
+import { startArena } from './arena.js?v=539679';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
@@ -119,7 +119,7 @@ export function patchEnemies() {
   AR('ar_nguykhisuong', { char: 'nguykhisuong', realm: 12, hp: 1500, dmg: 27, speed: 195, auraKind: 'huyet', name: 'Ngụy Khi Sương · Vấn Đạo Tông', fx: { col: [235, 40, 60], kind: 'slash' }, ai: { dodge: 0.4, combo: 3 },
     phases: [
       { hp: 1, name: 'Ngụy Khi Sương · Vấn Đạo Kiếm Pháp', skills: [
-        { type: 'wave', art: art('w_kiem_h_r', 'g_slash'), cd: 4, dmg: 20, speed: 760, range: 780, maxR: 760, minR: 100, count: 1, s: 1.4, tele: 0.45, name: 'Vấn Đạo Kiếm Khí' },
+        { type: 'wave', art: art('nks_kiemkhi', art('w_kiem_h_r', 'g_slash')), cd: 4, dmg: 20, speed: 760, range: 780, maxR: 760, minR: 100, count: 1, s: 1.4, tele: 0.45, name: 'Vấn Đạo Kiếm Khí' },
         { type: 'dash', art: 'g_slash', cd: 6, maxR: 480, minR: 140, tele: 0.4, name: 'Kiếm Luật Truy Hình' },
         { type: 'blink', art: 'g_dash_r', dmg: 20, cd: 8, tele: 0.35, maxR: 640, minR: 150, name: 'Huyết Ảnh Bộ' },
         { type: 'aoe', art: art('nks_kiemlac', 'g_huyet'), r: 150, dmg: 20, cd: 9, tele: 0.75, maxR: 620, name: 'Vấn Đạo Trảm · Huyết Kiếm Lạc', st: [['nghichhuyet', 4]], maK: 1.25 }] },

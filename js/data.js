@@ -507,7 +507,7 @@ export const BINH = [
     combo: ((H, F) => [QS('Liệt Nhật Trảm', [6], 0.4, 14, 110, { fx: H, sfx: 'swing', lunge: 40 }), QS('Hoành Tảo', [2], 0.42, 15, 118, { fx: H, sfx: 'swing' }), QS('Phá Sơn Đao', [7], 0.46, 17, 120, { fx: H, sfx: 'swing', knock: true }), QS('Khai Thiên Đao', [6, 7], 0.62, 28, 140, { around: 140, fxA: F, sfx: 'crash', knock: true, st: 'pha', p: 1, dur2: 3 })])('w_dao_h', 'w_dao_f') },
   { id: 'wp_thuong', wp: 'thuong', name: 'Long Đảm Thương Pháp', weapon: 'Long Đảm Ngân Thương', col: [230, 90, 80], icon: 2, cost: 45, ult: 'wu_thuong', st: 'choang', p: 0.1, dur: 0.6, d: 'Thương dài đâm thẳng một dải, tầm xa nhất cận chiến; đòn cuối rồng xoáy.',
     combo: ((H, F) => [QS('Độc Long Thứ', [0], 0.3, 10, 150, { line: 220, fx: H, sfx: 'swing', lunge: 50 }), QS('Bạch Xà Thổ Tín', [2], 0.3, 10, 150, { line: 230, fx: H, sfx: 'swing' }), QS('Hoành Thương Tảo', [3], 0.38, 12, 150, { line: 250, fx: H, sfx: 'swing', knock: true }), QS('Liên Hoàn Thất Thứ', [0], 0.3, 11, 150, { line: 240, fx: H, sfx: 'swing' }), QS('Long Đằng Xuyên Vân', [6, 7], 0.52, 24, 160, { line: 380, fx: F, sfx: 'crash', knock: true })])('w_thuong_h', 'w_thuong_f') },
-  { id: 'wp_cung', wp: 'cung', name: 'Lạc Nhật Cung Pháp', weapon: 'Xạ Nhật Thần Cung', col: [255, 215, 110], icon: 3, cost: 45, ult: 'wu_cung', st: 'cham', p: 0.2, dur: 1.5, d: 'Đánh từ xa: mũi tên xuyên thẳng; đòn cuối mưa tên giáng ở điểm ngắm.',
+  { id: 'wp_cung', wp: 'cung', name: 'Lạc Nhật Cung Pháp', weapon: 'Xạ Nhật Thần Cung', col: [255, 215, 110], icon: 3, cost: 45, ult: 'wu_cung', st: 'cham', p: 0.2, dur: 1.5, d: 'Đánh từ xa: mũi tên xuyên thẳng, tầm bắn xa nhất; đổi lại kém chính xác (trượt 12–32%, càng xa càng dễ trượt). Đòn cuối mưa tên giáng ở điểm ngắm, không trượt.',
     combo: ((H, F) => [QS('Truy Tinh Tiễn', [0], 0.32, 9, 150, { line: 380, fx: H, sfx: 'swing', lunge: 0 }), QS('Liên Châu Tiễn', [0], 0.3, 9, 150, { line: 380, fx: H, sfx: 'swing', lunge: 0 }), QS('Phá Giáp Tiễn', [2], 0.36, 12, 150, { line: 420, fx: H, sfx: 'swing', lunge: 0 }), QS('Lạc Nhật Tiễn Vũ', [6, 7], 0.56, 20, 150, { at: 230, r: 150, fxA: F, sfx: 'crash', lunge: 0, st: 'cham', p: 1, dur2: 2 })])('w_cung_h', 'w_cung_f') },
   { id: 'wp_phien', wp: 'phien', name: 'Bách Hoa Phiến Pháp', weapon: 'Ngọc Cốt Bách Hoa Phiến', col: [255, 160, 200], icon: 4, cost: 45, ult: 'wu_phien', st: 'cham', p: 0.15, dur: 1.5, d: 'Quạt gió hoa mai: tầm vừa, làm chậm, đòn xoay quét quanh thân.',
     combo: ((H, F) => [QS('Phiến Phong Thức', [0], 0.3, 9, 115, { fx: H, sfx: 'palm', lunge: 40 }), QS('Lạc Hoa Phiêu Linh', [2], 0.3, 9, 120, { fx: H, sfx: 'palm' }), QS('Hồi Phong Chiết Liễu', [6], 0.32, 10, 125, { fx: H, sfx: 'palm' }), QS('Bách Hoa Toàn Vũ', [3], 0.42, 14, 140, { around: 140, fxA: F, sfx: 'palm', lunge: 20, st: 'cham', p: 1, dur2: 2 }), QS('Mai Ảnh Phi Phiến', [6, 7], 0.48, 18, 140, { line: 320, fx: H, sfx: 'palm', knock: true })])('w_phien_h', 'w_phien_f') },
@@ -899,18 +899,47 @@ Object.assign(QUIZ, {
   chientruong_bia: { items: { taytuy: 1, kimcuong: 1 }, qs: [['Diệp Cô Thôn luyện quyền pháp gì?', ['Thanh Giao Quyền', 'Thái Cực Quyền', 'Hỏa Long Chưởng', 'Kim Cương Quyền'], 0], ['Ma Tình Tông giao cho Tạ Diệm chức gì ở Khúc Phong?', ['Phân đà chủ', 'Bang chủ Trường Hà', 'Thành chủ', 'Huyện lệnh'], 0]] },
   vandinh_bia: { items: { ngungkhi: 1, taytuy: 1 }, qs: [['Mỗi lần xuyên thế giới, Tạ Diệm làm gì?', ['Lấy sức mạnh rồi quay về thế giới chính', 'Ở lại mãi mãi', 'Quên hết ký ức', 'Đổi hệ thống'], 0], ['Ngoài Tạ Diệm, ai biết hắn có Hệ thống?', ['Không ai cả', 'Cơ Vân Đạo', 'Tông chủ', 'Tần Tâm Từ'], 0], ['Ngũ diễm quỷ ở thế giới Thông Linh có mấy người?', ['3', '4', '5', '7'], 2]] },
 });
+// cây cỏ Ma Tình tông (ChatGPT vẽ): càng xa (y nhỏ) càng thu nhỏ để tạo chiều sâu
+const VG = (n, x, y, k = 1, col = C(26, 12)) => P('veg/' + n, x, y, k * (0.42 + 0.34 * Math.max(0, Math.min(1, (y - 330) / 1370))), col);
+const VD = (n, x, y, k = 1) => ({ ...VG(n, x, y, k, null), nofade: true });
+const MT_VEG = [
+  // dải xa
+  VG('t_pine', 300, 390), VG('t_broadleaf', 640, 360, 0.9), VG('t_cypress', 860, 470), VG('t_cypress', 1540, 470),
+  VG('t_maple', 1790, 390, 0.9), VG('t_juniper', 2130, 410), VG('t_pine', 2330, 520, 0.95),
+  // tầm giữa
+  VG('t_sakura', 820, 640), VG('t_maple', 1610, 640), VG('t_willow', 220, 1010), VG('t_sakura', 130, 790, 0.95),
+  VG('t_juniper', 2280, 700), VG('t_willow', 1650, 1200), VG('t_broadleaf', 700, 1390), VG('t_maple', 2360, 1290, 0.95),
+  // tiền cảnh: cây lớn ôm hai mép làm khung
+  VG('t_bamboo', 110, 1610), VG('t_bamboo', 2300, 1630), VG('t_sakura', 1950, 1590), VG('t_sakura', 480, 1650),
+  VG('t_pine', 30, 1380, 1.05), VG('t_broadleaf', 2390, 1480, 1.05),
+  // chi tiết nhỏ: đèn đá hai bên đường chính, bụi hoa, cỏ, sen ven hồ, đá, nấm, cánh hoa rụng
+  VG('d_lantern', 1100, 790, 0.7, C(18, 8)), VG('d_lantern', 1275, 790, 0.7, C(18, 8)),
+  VG('d_lantern', 1100, 1160, 0.7, C(18, 8)), VG('d_lantern', 1275, 1160, 0.7, C(18, 8)),
+  VD('d_azalea', 800, 790, 0.7), VD('d_bush', 280, 840, 0.75), VD('d_hydrangea', 1640, 1610, 0.7), VD('d_hydrangea', 770, 1610, 0.7),
+  VD('d_wildflower', 900, 760, 0.6), VD('d_iris', 1640, 740, 0.6), VD('d_bush', 1600, 1000, 0.6), VD('d_azalea', 2280, 1120, 0.7),
+  VD('d_lily', 700, 1150, 0.6), VD('d_lily', 1720, 1080, 0.6), VD('d_lily', 380, 1500, 0.65), VD('d_lily', 2010, 1460, 0.65),
+  VD('d_lotus', 60, 690, 0.6), VD('d_lotus', 85, 930, 0.6), VD('d_lotus', 2300, 430, 0.55), VD('d_lotus', 2370, 575, 0.55),
+  VD('d_reed', 175, 640, 0.6), VD('d_reed', 60, 1070, 0.6), VD('d_reed', 2200, 480, 0.55),
+  VG('d_boulder', 1570, 1185, 0.7, C(34, 14)), VD('d_rocks', 820, 1245, 0.6), VD('d_rocks', 1670, 1650, 0.7), VG('d_boulder', 560, 1080, 0.6, C(30, 12)),
+  VD('d_mushroom', 730, 1425, 0.55), VD('d_mushroom', 1685, 1235, 0.55),
+  VD('d_petals', 820, 652, 0.7), VD('d_petals', 480, 1662, 0.8), VD('d_petals', 1950, 1602, 0.8), VD('d_petals', 130, 802, 0.7),
+  VD('d_grass', 1000, 1000, 0.55), VD('d_grass', 1380, 1050, 0.55), VD('d_fern', 600, 1250, 0.6), VD('d_grass', 1800, 1300, 0.6),
+  VD('d_fern', 310, 1160, 0.6), VD('d_grass', 2150, 1170, 0.6), VD('d_grass', 1050, 1460, 0.6), VD('d_grass', 1350, 1460, 0.6),
+  VD('d_grass', 500, 1050, 0.55), VD('d_fern', 1900, 700, 0.55), VD('d_grass', 700, 560, 0.5), VD('d_grass', 1700, 560, 0.5),
+  VD('d_shoots', 170, 1570, 0.6), VD('d_shoots', 2240, 1590, 0.6), VD('d_fern', 1600, 1510, 0.65), VD('d_fern', 790, 1530, 0.65),
+  VD('d_wildflower', 1000, 1660, 0.7), VD('d_iris', 1420, 1680, 0.7),
+];
 export const SCENES = {
   matinh: {
     name: 'Ma Tình tông', chapter: 'CH00–CH01', w: 2400, h: 1700, ground: '#5f7c3c',
     chests: [{ id: 'mt2', x: 160, y: 1050, book: 'phonglong', items: { hoixuan: 1 }, guard: [['tcm_de', -140, 30], ['tcm_de', 140, 30]], guardMsg: 'Kẻ lạ mặt rình rương sau núi! Hạ chúng.' }, { id: 'mt3', x: 2300, y: 760, items: { tukhi: 2, hoixuan: 1 }, pts: 3, guard: [] },
       { id: 'mt1', x: 2250, y: 1560, book: 'luutinh', pts: 8, guard: [['de_tu_diep', -160, 0], ['de_tu_diep', 160, 20]], guardMsg: 'Đệ tử gian tế canh rương! Hạ chúng mới mở được.' }],
     paths: [[[1200, 1600], [1200, 1250], [1180, 900], [1200, 560]], [[1180, 900], [700, 980], [420, 1180]], [[1180, 900], [1700, 960], [2050, 1180]]],
-    decals: [], groundArt: 'gr_dongco',
+    decals: [], groundArt: 'mt_ground', groundFb: 'gr_dongco',
+    // phối cảnh xa – gần: sương lam phủ dải núi xa phía trên, nhạt dần về gần
+    haze: { y0: 0, y1: 760, col: '196,218,236', a: 0.42 },
     props: [
-      P('t_mountain', 160, 230, 1.5, C(200, 70)), P('t_mountain', 520, 200, 1.4, C(190, 60)), P('t_cliff', 860, 190, 1.3, C(180, 50)),
-      P('t_mountain', 1560, 190, 1.4, C(190, 60)), P('t_cliff', 1900, 220, 1.3, C(180, 50)), P('t_mountain', 2260, 230, 1.5, C(200, 70)),
       P('mt_dien', 1200, 520, 0.7692, C(290, 70, 20)),
-      P('cypress', 860, 470, 1.1, C(30, 14)), P('cypress', 1540, 470, 1.1, C(30, 14)),
       P('mt_tongchu', 560, 800, 0.7692, C(200, 55, 10)),
       P('mt_phong', 1860, 820, 0.7692, C(300, 55, 10)),
       P('mt_chuong', 1470, 920, 0.7692, C(100, 32)),
@@ -918,12 +947,7 @@ export const SCENES = {
       P('mt_nghisu', 330, 1330, 0.7692, C(260, 50, 10)),
       P('mt_diep', 2060, 1320, 0.7692, C(200, 48)),
       P('mt_vandai', 2240, 1000, 0.7692, C(140, 36)),
-      P('sakura1', 820, 620, 1.2, C(40, 18)), P('sakura2', 1600, 620, 1.2, C(40, 18)),
-      P('sakura3', 130, 820, 1.2, C(40, 18)), P('pine', 2280, 640, 1.2, C(40, 18)),
-      P('willow', 1650, 1200, 1.2, C(40, 18)), P('oak', 700, 1380, 1.2, C(45, 20)),
-      P('bamboo', 110, 1600, 1.2, C(110, 30)), P('bamboo', 2300, 1620, 1.2, C(110, 30)),
-      P('bush', 1000, 1500, 0.9, C(70, 22)), P('bush', 1420, 1500, 0.9, C(70, 22)),
-      P('sakura1', 1950, 1580, 1.1, C(40, 18)), P('sakura2', 480, 1640, 1.1, C(40, 18)),
+      ...MT_VEG,
       P('mt_congchinh', 1200, 1590, 0.7692),
     ],
     // NPC hiện theo tiến trình: when = cờ cần có, until = cờ làm NPC biến mất
@@ -949,7 +973,7 @@ export const SCENES = {
       { id: 'ttc', x: 110, y: 1240, r: 90, to: 'tangthu', at: 'start', label: 'Tàng Thư Cốc', when: 'system_on' }],
     tuduong: { x: 1200, y: 560 },
     // tường hai bên cổng chính (ảnh có tường nhưng trước đây đi xuyên qua được)
-    blocks: [[830, 1400, 1010, 1560], [1400, 1400, 1580, 1560]],
+    blocks: [[830, 1400, 1010, 1560], [1400, 1400, 1580, 1560], [0, 0, 2400, 290]],
     spawn: { ttc: [260, 1240], tangkim: [1360, 700], cong: [1200, 1180], start: [1860, 930], phong: [1860, 930], return: [1200, 1150], tuduong: [1200, 740], tongchu: [560, 950], diep: [2060, 1460], goc: [720, 1180], nghisu: [330, 1480], vandai: [2240, 1140], cong: [1200, 1460] },
     enemies: [],
   },
@@ -957,7 +981,7 @@ export const SCENES = {
     name: 'Thành Vân Sơn', chapter: 'Thế giới 1', world: 'vanson', w: 2800, h: 2000, ground: '#6a8a40', soul: true,
     chests: [{ id: 'vs1', x: 2620, y: 1820, book: 'thanhanh', pts: 6, guard: [['thophi', -150, 0], ['thophi', 150, 10], ['thophi', 0, 120]] }],
     paths: [[[620, 1990], [640, 1700], [900, 1500], [1350, 1400], [1750, 1500]], [[900, 1500], [800, 1050], [650, 760]], [[1350, 1400], [1450, 950], [1460, 640], [2000, 640], [2350, 700]]],
-    decals: [], groundArt: 'gr_dongco', groundFlip: true,
+    decals: [], groundArt: 'vs_ground', groundFb: 'gr_dongco', haze: { y0: 0, y1: 700, col: '196,214,232', a: 0.36 },
     // nhà phố Vân Sơn: 24 kiểu nhà trong thư mục 'kiến trúc trên bản đồ thế giới mới'
     props: [
       P('t_mountain', 200, 200, 1.5, C(200, 70)), P('t_bamboo_hill', 560, 220, 1.4, C(190, 60)), P('t_mountain', 980, 200, 1.4, C(190, 60)),
@@ -1079,15 +1103,19 @@ SCENES.nguchi = {
 // Rừng sau núi Ma Tình (chương 52–54): bản đồ mở, nửa nam là rừng rậm có khoảng trống để giao đấu, nửa bắc là hẻm núi
 SCENES.hauson = (() => {
   let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const W = 2800, H = 2000, props = [], trees = ['pine', 'oak', 'willow', 'cypress', 'bamboo', 'pine', 'oak', 'bush'];
+  const W = 2800, H = 2000, props = [], trees = ['t_pine', 't_broadleaf', 't_willow', 't_cypress', 't_bamboo', 't_pine', 't_juniper', 't_maple', 'd_bush', 't_broadleaf'];
   // rừng: rải cây theo lưới lệch, chừa khoảng trống ở giữa và lối đi từ nam lên bắc
   for (let y = 900; y < H - 40; y += 120) for (let x = 60; x < W - 40; x += 150) {
     const px = x + (r() - 0.5) * 110, py = y + (r() - 0.5) * 70;
     const clear = Math.hypot((px - 1400) / 1.5, py - 1320) < 470, lane = Math.abs(px - 1400) < 150 && py > 1500;
     if (clear || lane || r() < 0.18) continue;
     const t = trees[Math.floor(r() * trees.length)];
-    props.push(P(t, px, py, 1.15 + r() * 0.5, C(t === 'bush' ? 60 : 36, 16)));
+    const k = (0.48 + 0.3 * (py - 900) / 1100) * (0.9 + r() * 0.25) * (t === 'd_bush' ? 0.8 : 1);
+    props.push(P('veg/' + t, px, py, k, C(t === 'd_bush' ? 50 : 30, 14)));
   }
+  // cỏ, dương xỉ, nấm, hoa quanh mép trảng (không chặn đường)
+  const DET = ['d_fern', 'd_grass', 'd_mushroom', 'd_wildflower', 'd_fern', 'd_lily', 'd_rocks', 'd_grass'];
+  for (let i = 0; i < 46; i++) { const a = r() * 6.28, d = 380 + r() * 260, x = 1400 + Math.cos(a) * d * 1.5, y = 1320 + Math.sin(a) * d * 0.8; if (y < 900 || y > H - 50 || x < 80 || x > W - 80) continue; const t = DET[Math.floor(r() * DET.length)]; props.push({ ...P('veg/' + t, x, y, 0.45 + 0.2 * (y - 900) / 1100, null), nofade: true }); }
   for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = 480 + r() * 120; props.push(P(r() < 0.5 ? 't_rocks_small' : 't_rocks_big', 1400 + Math.cos(a) * d * 1.5, 1320 + Math.sin(a) * d * 0.8, 0.7 + r() * 0.4, C(60, 18))); }
   // hẻm núi: hai vách đá chạy dọc, khe ở giữa
   for (let x = 0; x < W; x += 260) {
@@ -1097,7 +1125,7 @@ SCENES.hauson = (() => {
   }
   for (let i = 0; i < 8; i++) props.push(P('t_rocks_big', 1150 + r() * 500, 380 + r() * 360, 0.6 + r() * 0.3, C(50, 16)));
   return {
-    name: 'Rừng sau núi Ma Tình', chapter: 'Chương 52–54', w: W, h: H, ground: '#3e5a2c', groundArt: 'gr_dongco', tint: 'rgba(18,40,16,0.32)',
+    name: 'Rừng sau núi Ma Tình', chapter: 'Chương 52–54', w: W, h: H, ground: '#3e5a2c', groundArt: 'hs_ground', groundFb: 'gr_dongco', tint: 'rgba(18,40,16,0.18)', haze: { y0: 0, y1: 900, col: '190,212,230', a: 0.38 },
     paths: [], decals: [], props, npcs: [], enemies: [], portals: [], minY: 250,
     blocks: [[0, 0, W, 250], [0, 0, 60, H], [W - 60, 0, W, H], [0, H - 40, W, H]],
     spawn: { start: [1400, 1880], clearing: [1400, 1500], canyon: [1400, 820] },
@@ -1214,7 +1242,7 @@ SCENES.cm_cang = {
 SCENES.tuduong_ngoai = {
   name: 'Từ đường phái Ma Tình', chapter: 'Chương 3', w: 1200, h: 1840, art: 'td_out_bg', zoom: 1.07,
   paths: [], decals: [], npcs: [], enemies: [],
-  props: [P('td_out_thap_0', 600, 1522), P('td_out_cay_0', 351, 1525), P('td_out_cay_1', 857, 1525), P('td_out_tru_0', 307, 1628), P('td_out_tru_1', 895, 1628), { ...P('td_out_cong_0', 600, 1744), nofade: true }],
+  props: [P('td_out_thap_0', 600, 1522), P('veg/t_pine', 345, 1525, 0.42), P('veg/t_maple', 860, 1525, 0.4), { ...P('veg/d_lantern', 455, 1575, 0.26), nofade: true }, { ...P('veg/d_lantern', 745, 1575, 0.26), nofade: true }, { ...P('veg/d_fern', 150, 1720, 0.32), nofade: true }, { ...P('veg/d_azalea', 1060, 1700, 0.32), nofade: true }, P('td_out_tru_0', 307, 1628), P('td_out_tru_1', 895, 1628), { ...P('td_out_cong_0', 600, 1744), nofade: true }],
   blocks: [[0, 0, 1200, 1100], [250, 1100, 560, 1512], [640, 1100, 950, 1512], [560, 1100, 640, 1490], [290, 1612, 325, 1630], [878, 1612, 912, 1630], [320, 1505, 380, 1528], [826, 1505, 886, 1528]],
   minY: 1100, depth: [1100, 1.55, 1840, 1.8],
   door: { x: 600, y: 1515 },
@@ -2411,3 +2439,11 @@ HUB('kd_hub', { name: 'Kỳ Dã · trấn nhỏ dưới chân di tích', short: 
 
 // Ma Tình Tông cũng là bản đồ lớn: đi giữa các điện, phòng trong truyện phải đi bộ qua sân tông môn
 for (const p of SCENES.matinh.portals) if (SCENES[p.to] && !SCENES[p.to].hub) SCENES[p.to].hub = 'matinh';
+
+// Sân Luận Kiếm (bản đồ thử do ChatGPT vẽ theo ảnh truyện): dịch chuyển tới từ Cài đặt › Thế giới
+SCENES.san_luankiem = { name: 'Sân Luận Kiếm · Ma Tình Tông', chapter: 'Bản đồ thử', world: 'main', w: 1900, h: 1069, ground: '#8a8478',
+  groundArt: 'gpt_san', groundFb: 'gr_dongco', minY: 40, chests: [], paths: [], decals: [], props: [], npcs: [], enemies: [],
+  blocks: [[0,0,1900,38],[0,38,1900,76],[0,76,1900,114],[0,114,1900,152],[0,152,1900,190],[0,190,1900,228],[0,228,874,266],[1026,228,1900,266],[0,266,684,304],[722,266,836,304],[1254,266,1900,304],[0,304,456,342],[1406,304,1900,342],[0,342,418,380],[1520,342,1710,380],[1824,342,1900,380],[0,380,342,418],[1558,380,1672,418],[1786,380,1900,418],[0,418,190,456],[228,418,266,456],[1596,418,1634,456],[1748,418,1900,456],[0,456,190,494],[1710,456,1900,494],[0,494,190,532],[1748,494,1900,532],[0,532,190,570],[1710,532,1900,570],[0,570,228,608],[1710,570,1900,608],[0,608,228,646],[1710,608,1900,646],[0,646,228,684],[1710,646,1900,684],[0,684,228,722],[1672,684,1900,722],[0,722,266,760],[1672,722,1900,760],[0,760,304,798],[1710,760,1900,798],[0,798,304,836],[1748,798,1900,836],[0,836,342,874],[1520,836,1558,874],[1596,836,1634,874],[1748,836,1900,874],[0,874,304,912],[380,874,532,912],[1406,874,1672,912],[1710,874,1900,912],[0,912,266,950],[342,912,570,950],[1368,912,1900,950],[0,950,266,988],[304,950,608,988],[1330,950,1900,988],[0,988,1900,1026],[0,1026,1900,1064]],
+  spawn: { start: [950, 934] },
+  portals: [{ id: 'ra_san', x: 950, y: 1020, r: 70, to: 'matinh', at: 'start', label: 'Về Ma Tình Tông' }] };
+globalThis.__CHARS = CHARACTERS;

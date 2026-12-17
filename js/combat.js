@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=528149';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=528149';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=528149';
+import { assets, bus, dist, rand } from './core.js?v=539679';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=539679';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=539679';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -144,7 +144,7 @@ export class Projectile {
   }
   draw(ctx) {
     if (this.heroArt) { const m = PFX[this.heroArt], im = assets.img['pfx/pfx_' + this.heroArt + '_b'] || assets.img['pfx/pfx_' + this.heroArt];
-      if (m && im) { const i = Math.floor((this.age || 0) * m.fps) % m.n, sx = (i % m.cols) * m.fw, sy = Math.floor(i / m.cols) * m.fh, s = 150 / m.fw * (this.vscale || 0.8) * 1.3, a = Math.min(1, this.life * 6, (this.age || 0) * 14);
+      if (m && im) { const f0 = Math.floor((this.age || 0) * m.fps), i = m.fly ? (f0 < m.fly[0] ? f0 : m.fly[0] + (f0 - m.fly[0]) % (m.fly[1] - m.fly[0])) : f0 % m.n, sx = (i % m.cols) * m.fw, sy = Math.floor(i / m.cols) * m.fh, s = 150 / m.fw * (this.vscale || 0.8) * 1.3 * (m.k || 1), a = Math.min(1, this.life * 6, (this.age || 0) * 14);
         ctx.save(); ctx.globalAlpha = a; ctx.translate(this.x, this.y); ctx.rotate(this.ang); if (m.add !== false) ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, sx, sy, m.fw, m.fh, -m.pivot[0] * s, -m.pivot[1] * s, m.fw * s, m.fh * s); ctx.restore(); }
       return; }
     // ảnh kiếm khí Gemini vẽ theo truyện (đỏ thẫm, lõi trắng, cánh đào bay theo) đè lên đường bay
@@ -407,7 +407,8 @@ export function pfx(name, x, y, o = {}) {
 Object.assign(PFX, {
   nks_ult: { fw: 512, fh: 512, cols: 4, n: 16, fps: 14, pivot: [256, 444] },        // Tịch Tử Kiếm Quyết · Đạo Yên Vạn Pháp Kiếp: kiếm trời giáng (độ phân giải đầy đủ, không mờ)
   nks_vankiem: { fw: 512, fh: 512, cols: 4, n: 16, fps: 13, pivot: [256, 256] },    // Vạn Kiếm Quy Tông: vạn kiếm xoáy về một mối rồi nổ thành vòng kiếm
-  nks_kiemlac: { fw: 384, fh: 384, cols: 4, n: 16, fps: 15, pivot: [192, 333] },    // Huyết Kiếm Lạc: chém vòng rồi cắm kiếm nổ đất
+  nks_kiemlac: { fw: 384, fh: 384, cols: 4, n: 16, fps: 15, pivot: [192, 333] },
+  nks_kiemkhi: { fw: 384, fh: 384, cols: 4, n: 16, fps: 16, pivot: [232, 192], fly: [3, 12], k: 1.55 },   // Vấn Đạo Kiếm Khí (Gemini vẽ lại): trăng lưỡi liềm huyết sắc có bóng kiếm    // Huyết Kiếm Lạc: chém vòng rồi cắm kiếm nổ đất
   nks_kiemtran: { fw: 256, fh: 256, cols: 4, n: 16, fps: 16, pivot: [128, 200] },   // Kiếm Trận: chém chữ thập, vạn kiếm tỏa ra
   nks_slash: { fw: 256, fh: 256, cols: 4, n: 4, fps: 18, pivot: [128, 128] },       // đánh thường: 4 khung chém đầu của sheet kiếm trận
 });
@@ -443,7 +444,7 @@ for (const n of RED_ARTS) if (PFX[n]) PFX[n + '_r'] = { ...PFX[n] };
 export function makeRedArts() {
   if (assets.img['pfx/pfx_nks_kiemtran']) assets.img['pfx/pfx_nks_slash'] = assets.img['pfx/pfx_nks_kiemtran'];
   // hiệu ứng của Ngụy Khi Sương đã có kênh trong suốt: lớp thường (rõ nét) + lớp cộng sáng (phát quang) dùng chung một ảnh
-  for (const n of ['nks_ult', 'nks_vankiem', 'nks_kiemlac', 'nks_kiemtran', 'nks_slash']) if (assets.img['pfx/pfx_' + n]) assets.img['pfx/pfx_' + n + '_b'] = assets.img['pfx/pfx_' + n];
+  for (const n of ['nks_ult', 'nks_vankiem', 'nks_kiemlac', 'nks_kiemtran', 'nks_slash', 'nks_kiemkhi']) if (assets.img['pfx/pfx_' + n]) assets.img['pfx/pfx_' + n + '_b'] = assets.img['pfx/pfx_' + n];
   for (const n of RED_ARTS) for (const suf of ['', '_b']) {
     const src = assets.img['pfx/pfx_' + n + suf]; if (!src || !src.width) continue;
     try {

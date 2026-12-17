@@ -1,9 +1,9 @@
 // CHỌN NHÂN VẬT: đổi người điều khiển (cốt truyện vẫn của Tạ Diệm; Tạ Diệm đi cùng và vẫn có mặt trong các cảnh).
 // Mỗi nàng dùng model đi lại + model chiến đấu riêng, bộ chiêu riêng (tên, hiệu ứng, trạng thái) trên khung phím của Tạ Diệm.
-import { atlases, NPC } from './entities.js?v=528149';
-import { CHARACTERS, heroCls } from './data.js?v=528149';
-import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather, SIG, Projectile } from './combat.js?v=528149';
-import { bus, dir8 } from './core.js?v=528149';
+import { atlases, NPC } from './entities.js?v=539679';
+import { CHARACTERS, heroCls } from './data.js?v=539679';
+import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather, SIG, Projectile } from './combat.js?v=539679';
+import { bus, dir8 } from './core.js?v=539679';
 
 export const HEROES = {
   tadiem: { name: 'Tạ Diệm', sub: 'Ký chủ Hệ thống · đệ tử Ma Tình Tông', walk: 'tadiem', col: [255, 150, 200],
@@ -32,7 +32,7 @@ export const HEROES = {
   nguykhisuong: { name: 'Ngụy Khi Sương', sub: 'Vấn Đạo Tông · thiên sinh kiếm chủng', walk: 'nv_nguykhisuong', fight: 'cb_nguykhisuong', col: [235, 40, 60], aura: 'huyet', pt: 'pt_nks',
     desc: 'Thiên sinh kiếm chủng, dùng trường kiếm, hào quang kiếm khí huyết sắc. Huyết kiếm Vấn Đạo Tông: vết thương làm huyết mạch chảy ngược (Huyết Mạch Nghịch Lưu).',
     j: { art: 'nks_slash', name: 'Vấn Đạo Kiếm Pháp', st: 'nghichhuyet', p: 0.2, big: 1.6 },
-    k: { name: 'Vấn Đạo Kiếm Khí', art: 'w_kiem_h_r', hit: 'g_huyet', st: 'nghichhuyet' },
+    k: { name: 'Vấn Đạo Kiếm Khí', art: 'nks_kiemkhi', hit: 'g_huyet', st: 'nghichhuyet' },
     l: { name: 'Vấn Đạo Trảm · Huyết Kiếm Lạc', art: 'nks_kiemlac', kind: 'strike', r: 170, dmg: 4.5, st: 'nghichhuyet', drain: 0.35 },
     f: { name: 'Kiếm Trận Hộ Thân', art: 'nks_kiemtran', st: 'kien', r: 160, dmg: 2.4 },
     g: { name: 'Tịch Tử Kiếm Quyết · Đạo Yên Vạn Pháp Kiếp', art: 'nks_ult', r: 330, k: 2.9, st: 'nghichhuyet', weather: 'embers', hits: 2 },

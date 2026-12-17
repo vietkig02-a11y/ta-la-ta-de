@@ -1,10 +1,10 @@
 // Tông môn ở thế giới chính: Động phủ của Tạ Diệm (công trình nâng cấp bằng vật liệu mang về từ các thế giới).
 // Xuyên giới để lấy sức mạnh → mang vật liệu về → xây động phủ ở Ma Tình Tông. Chỉ xây / thu / luyện khi đang ở thế giới chính.
-import { bus, assets } from './core.js?v=528149';
-import { ITEMS, SIDE } from './data.js?v=528149';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=528149';
-import { Ally } from './entities.js?v=528149';
-import { save } from './quest.js?v=528149';
+import { bus, assets } from './core.js?v=539679';
+import { ITEMS, SIDE } from './data.js?v=539679';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=539679';
+import { Ally } from './entities.js?v=539679';
+import { save } from './quest.js?v=539679';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', OK = '#8ff09a', BAD = '#ff8f80';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
@@ -147,7 +147,8 @@ function drawDan(ctx, game, x0, y0) {
 // ================= HẢO CẢM với người trong Ma Tình Tông =================
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 export const BONDS = [
-  { id: 'tantamtu', name: 'Tần Tâm Từ', when: 'back_hub', likes: ['baokhi', 'kimcuong', 'chienhon'], buff: 'Chân khí +15', buffK: { qi: 15 },
+  { id: 'tantamtu', name: 'Tần Tâm Từ', when: 'back_hub', dual: { k: { atk: 0.1, qi: 25 }, txt: 'Công lực +10%, chân khí +25',
+    lines: [['tantamtu', 'Chỉ là cùng vận công thôi đấy. Ngồi xuống, tĩnh tâm.'], ['tadiem', 'Theo ý nàng.'], ['tadiem', '(Hai luồng chân khí hòa vào nhau, chạy trọn một vòng chu thiên.)'], ['tantamtu', '...Chân khí của ngươi vững hơn trước nhiều. Đừng có đắc ý.']] }, likes: ['baokhi', 'kimcuong', 'chienhon'], buff: 'Chân khí +15', buffK: { qi: 15 },
     react: ['Hừ, cũng biết điều đấy.', 'Thứ này... tạm được.', 'Đừng tưởng tặng đồ là ta bỏ qua chuyện hôm trước.'],
     scenes: { 1: [['tantamtu', 'Lại mang đồ tới? Đừng tưởng chút đan dược là mua được lòng ta.'], ['tadiem', 'Không mua gì cả. Chỉ thấy hợp với nàng.'], ['tantamtu', '...Hừ. Để đó đi.']],
       3: [['tantamtu', 'Dạo này ngươi hay biến mất mấy ngày liền. Đi đâu?'], ['tadiem', 'Bế quan một chút.'], ['tantamtu', 'Lần sau bế quan thì nói một tiếng. Ta không thích phải đi tìm.']],
@@ -157,7 +158,8 @@ export const BONDS = [
     scenes: { 1: [['nguyetnhu', 'Cô gia cho nô tỳ thật sao? Tiểu thư mà thấy chắc lại cằn nhằn mất.'], ['tadiem', 'Cứ nói là ta ép nhận.']],
       3: [['nguyetnhu', 'Cô gia dạo này khác trước nhiều lắm. Người trong tông không còn dám chê cười nữa.'], ['nguyetnhu', 'Nô tỳ... thấy mừng cho cô gia.']],
       5: [['nguyetnhu', 'Sau này cô gia đi đâu xa, nhớ để nô tỳ chuẩn bị hành lý.'], ['nguyetnhu', 'Có người lo cơm nước, cô gia đỡ vất vả.'], ['tadiem', 'Được, giao cho ngươi.']] } },
-  { id: 'duchongnhan', name: 'Dục Hồng Nhan', when: 'c10_write', likes: ['taytuy', 'ngungkhi', 'thaicuc', 'thuhon'], buff: 'Công lực +4%', buffK: { atk: 0.04 },
+  { id: 'duchongnhan', name: 'Dục Hồng Nhan', when: 'c10_write', dual: { k: { atk: 0.12, hp: 0.05 }, txt: 'Công lực +12%, khí huyết +5%',
+    lines: [['duchongnhan', 'Bổn tọa cho ngươi mượn một tia hỏa khí luyện thân. Vận công theo ta.'], ['tadiem', 'Đa tạ tông chủ.'], ['tadiem', '(Hỏa khí ấm nóng theo kinh mạch tràn khắp người, chân nguyên cuộn lên một tầng.)'], ['duchongnhan', 'Hừ. Lần sau tự mà ngộ, đừng trông vào bổn tọa.']] }, likes: ['taytuy', 'ngungkhi', 'thaicuc', 'thuhon'], buff: 'Công lực +4%', buffK: { atk: 0.04 },
     react: ['Ngươi cũng có mắt nhìn.', 'Bổn tọa nhận.', 'Lần sau mang thứ gì quý hơn.'],
     scenes: { 1: [['duchongnhan', 'Ngươi tặng bổn tọa thứ này? Gan cũng không nhỏ.'], ['tadiem', 'Đệ tử chỉ muốn tỏ lòng kính trọng.'], ['duchongnhan', 'Lời hay thì ai cũng nói được. Để xem ngươi làm được gì.']],
       3: [['duchongnhan', 'Tu vi ngươi tăng nhanh hơn bổn tọa tưởng.'], ['duchongnhan', 'Cứ giữ nhịp này. Ma Tình Tông cần người như ngươi.']],
@@ -170,7 +172,7 @@ function bondState(st) { st.bond = st.bond || {}; for (const b of BONDS) st.bond
 const bondOpen = (st, b) => !!(st.flags[b.when] || st.admin);
 function bondDay(o) { const d = today(); if (o.day !== d) { o.day = d; o.gifts = 0; o.talked = false; } }
 // phần cộng bị động từ hảo cảm (tầng 2 trở lên)
-globalThis.__bondK = st => { const out = { hp: 0, qi: 0, atk: 0 }; if (!st || !st.bond) return out; for (const b of BONDS) { const o = st.bond[b.id]; if (o && bondLv(o.v) >= 2) for (const [k, v] of Object.entries(b.buffK)) out[k] += v; } return out; };
+globalThis.__bondK = st => { const out = { hp: 0, qi: 0, atk: 0 }; if (!st || !st.bond) return out; if (st.dualBuff && st.dualBuff.until > Date.now()) for (const [k, v] of Object.entries(st.dualBuff.k)) out[k] += v; for (const b of BONDS) { const o = st.bond[b.id]; if (o && bondLv(o.v) >= 2) for (const [k, v] of Object.entries(b.buffK)) out[k] += v; } return out; };
 function addBond(game, b, n) {
   const st = game.state, o = bondState(st)[b.id], l0 = bondLv(o.v); o.v += n; const l1 = bondLv(o.v);
   note(`${b.name} · hảo cảm +${n}`, [255, 150, 190]);
@@ -182,6 +184,43 @@ function addBond(game, b, n) {
     if (sc) { o.seen = sc; ui.panel = null; startDialog(b.scenes[sc]); }
   }
   save(st);
+}
+// song tu: cùng vận công một vòng chu thiên, nhận phần cộng 20 phút + chút nguyên điểm, hảo cảm +2
+function dualDone(game, b) {
+  const st = game.state, p = game.player; st.dualBuff = { until: Date.now() + 20 * 60 * 1000, k: b.dual.k, who: b.id };
+  st.points = Math.round((st.points + 0.5) * 1000) / 1000;
+  if (p && p.applySoul) { const k = p.hp / p.maxHp; p.applySoul(false); p.hp = Math.min(p.maxHp, p.maxHp * k + p.maxHp * 0.3); p.qi = p.maxQi; }
+  bus.emit('sfx', 'upgrade'); bus.emit('dual_done', b.id);
+  try { const P = globalThis.__PFX || {}, art = ['lp_huyet', 'g_glow', 'portal_open'].find(n => P[n]); if (art && p && globalThis.__pfx) globalThis.__pfx(art, p.x, p.y - 40, { s: 1.2 }); } catch (e) {}
+  toast(`Song tu với ${b.name}: ${b.dual.txt} trong 20 phút · +0.5 nguyên điểm.`, false); addBond(game, b, 2);
+}
+// ---------- thông tin nhân vật chính trong cốt truyện ----------
+export const NPC_INFO = {
+  tantamtu: { title: 'Ma Tình Tông · thê tử của Tạ Diệm', desc: 'Con gái nhà họ Tần, nơi Tạ Diệm ở rể. Ngoài lạnh trong nóng, kiêu ngạo nhưng rất bênh người nhà. Tu luyện công pháp Ma Tình Tông.', bond: 'tantamtu' },
+  nguyetnhu: { title: 'Nha hoàn thân cận của Tần Tâm Từ', desc: 'Gọi Tạ Diệm là "cô gia". Chu đáo, hay lo chuyện cơm nước, sách vở cho cả hai.', bond: 'nguyetnhu' },
+  duchongnhan: { title: 'Tông chủ Ma Tình Tông', desc: 'Tự xưng "bổn tọa", tính tình cao ngạo, tu hỏa hệ công pháp với hình thái phượng hoàng. Người nắm quyền cao nhất trong tông.', bond: 'duchongnhan' },
+  tongchu: { title: 'Tông chủ Ma Tình Tông', desc: 'Tự xưng "bổn tọa", tính tình cao ngạo, tu hỏa hệ công pháp với hình thái phượng hoàng. Người nắm quyền cao nhất trong tông.', bond: 'duchongnhan', name: 'Dục Hồng Nhan' },
+  diephophap: { title: 'Hộ pháp Ma Tình Tông', desc: 'Một trong những người giữ kỷ cương của tông môn, có phòng riêng trong tông. Công pháp thiên về hàn băng.' },
+  truyencong: { title: 'Truyền công trưởng lão', desc: 'Trưởng lão phụ trách truyền thụ công pháp cho đệ tử Ma Tình Tông.' },
+  olinhtien: { title: 'Chủ nhân Xà điện', desc: 'Cao thủ có xà điện riêng. Có nhiều hình thái chiến đấu, khí tức tím tà dị.' },
+};
+function npcKey(o) { const k = o && ((o.def && o.def.id) || o.charId || o.id); return NPC_INFO[k] ? k : (o && o.ch && Object.keys(NPC_INFO).find(n => (NPC_INFO[n].name || '') === o.ch.name)) || null; }
+globalThis.__npcInfoKey = npcKey;
+export function drawNpcInfo(ctx, game, W, H) {
+  const k = ui.npcInfo; if (!k) return; const I = NPC_INFO[k]; if (!I) { ui.npcInfo = null; return; }
+  const st = game.state, CH = globalThis.__CHARS || {}, name = I.name || (CH[k] && CH[k].name) || k;
+  ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, H);
+  const w = 620, h = 330, x = (W - w) / 2, y = (H - h) / 2; box(ctx, x, y, w, h, 0.92);
+  ui.buttons.push({ x: 0, y: 0, w: W, h: H, onClick: () => {} });
+  portrait(ctx, I.bond || k, x + 110, y + 120, 170, 'diamond_ink');
+  text(ctx, name, x + 220, y + 46, 24, GOLD, { bold: true });
+  text(ctx, I.title, x + 220, y + 72, 14, '#ffcf7a', { max: 380 });
+  let yy = y + 104; ctx.font = `13px ${FONT}`; let line = '';
+  for (const wd of I.desc.split(' ')) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > 370 && line) { text(ctx, line, x + 220, yy, 13, INK); line = wd; yy += 19; } else line = t; } if (line) { text(ctx, line, x + 220, yy, 13, INK); yy += 19; }
+  if (I.bond) { const o = bondState(st)[I.bond], l = bondLv(o.v); yy += 10; text(ctx, `Hảo cảm: ${'♥'.repeat(l)}${'♡'.repeat(5 - l)}  (${o.v})`, x + 220, yy, 14, '#ff8fb5', { bold: true }); yy += 20;
+    const b = BONDS.find(z => z.id === I.bond); if (b && b.dual) text(ctx, l >= 4 ? 'Song tu: đã mở (Tông môn › Hảo cảm)' : 'Song tu: mở ở hảo cảm tầng 4', x + 220, yy, 12, l >= 4 ? OK : DIM);
+    if (st.dualBuff && st.dualBuff.who === I.bond && st.dualBuff.until > Date.now()) text(ctx, `Đang hưởng song tu: còn ${Math.ceil((st.dualBuff.until - Date.now()) / 60000)} phút`, x + 220, yy + 18, 12, OK); }
+  button(ctx, 'Đóng', x + w - 110, y + h - 46, 90, 32, () => { ui.npcInfo = null; }, { size: 13 });
 }
 function drawBonds(ctx, game, x0, y0) {
   const st = game.state, B = bondState(st), here = inMain(game);
@@ -204,7 +243,11 @@ function drawBonds(ctx, game, x0, y0) {
       o.talked = true; ui.panel = null; startDialog([[b.id, b.react[Math.floor(Math.random() * b.react.length)]]], () => addBond(game, b, 3)); }, { size: 12, primary: !o.talked && here });
     button(ctx, `Tặng quà (${3 - o.gifts})`, x + 144, y + 286, 116, 30, () => {
       if (!here) return toast('Phải về Ma Tình Tông mới gặp được.', false); if (o.gifts >= 3) return toast('Hôm nay đã tặng đủ 3 món.', false); view.gift = b.id; }, { size: 12, primary: o.gifts < 3 && here });
-    if (l >= 1) button(ctx, 'Xem lại cảnh', x + 70, y + 322, 140, 26, () => { ui.panel = null; startDialog([1, 3, 5].filter(k => k <= l).flatMap(k => b.scenes[k])); }, { size: 11 });
+    if (l >= 1) button(ctx, 'Xem lại cảnh', b.dual ? x + 20 : x + 70, y + 322, b.dual ? 116 : 140, 26, () => { ui.panel = null; startDialog([1, 3, 5].filter(k => k <= l).flatMap(k => b.scenes[k])); }, { size: 11 });
+    if (b.dual) { const ok = l >= 4, done = o.dual === today();
+      button(ctx, !ok ? 'Song tu · tầng 4' : done ? 'Đã song tu' : 'Song tu', x + 144, y + 322, 116, 26, () => {
+        if (!ok) return toast(`Song tu mở khi hảo cảm với ${b.name} đạt tầng 4.`, false); if (!here) return toast('Phải về Ma Tình Tông mới gặp được.', false); if (done) return toast('Mỗi ngày song tu một lần.', false);
+        o.dual = today(); ui.panel = null; startDialog(b.dual.lines, () => dualDone(game, b)); }, { size: 11, primary: ok && !done && here }); }
   });
 }
 function drawGift(ctx, game, x0, y0) {
@@ -408,4 +451,68 @@ export function openImport(game) {
 }
 // ---------- tải trước & lưu đệm tài nguyên cho lần sau (chỉ trên trang GitHub, nơi cho phép service worker) ----------
 try { if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
-globalThis.__sect = { MATS, DP, view, accrued, BONDS, sqState, bondState, hqState, exportSave, importSave, openExport, openImport };
+
+
+// ================= GIẢI THÍCH HIỆU ỨNG + CHI TIẾT KĨ NĂNG NHÁNH 2 =================
+const pct = v => `${v > 0 ? '+' : ''}${Math.round(v * 100)}%`;
+export function statusLines(id) {
+  const S = (globalThis.__STATUS || {})[id]; if (!S) return [];
+  const L = [];
+  if (S.atk) L.push(`Công lực ${pct(S.atk - 1)}`);
+  if (S.taken) L.push(`Sát thương phải nhận ${pct(S.taken - 1)}`);
+  if (S.speed) L.push(`Tốc độ di chuyển ${pct(S.speed - 1)}`);
+  if (S.dot) L.push(`Mất ${(S.dot * 100).toFixed(1)}% khí huyết tối đa mỗi giây (quái thường ×1,5; boss ×0,1)`);
+  if (S.regen) L.push(`Hồi ${S.regen * 2} khí huyết mỗi giây`);
+  if (S.qiDrain) L.push(`Mất ${S.qiDrain} chân khí mỗi giây`);
+  if (S.stun) L.push('Không thể di chuyển hay ra đòn');
+  if (S.silence) L.push('Không dùng được chiêu thức');
+  return L;
+}
+const ST_WORD = [[/đóng băng/i, 'bang'], [/choáng/i, 'choang'], [/làm chậm|trói chân/i, 'cham'], [/chảy máu/i, 'chay'], [/thiêu đốt/i, 'bong'], [/độc/i, 'doc'], [/phá giáp/i, 'pha'], [/suy yếu/i, 'yeu'], [/phong ấn/i, 'tram'], [/nghịch lưu/i, 'nghichhuyet']];
+export function skillStatuses(s) { const out = new Set(); if (s.st) out.add(s.st); for (const [re, id] of ST_WORD) if (re.test(s.desc || '')) out.add(id); return [...out].filter(id => (globalThis.__STATUS || {})[id]); }
+function wrap(ctx, str, max, sz) { ctx.font = `${sz}px ${FONT}`; const out = []; let line = ''; for (const w of String(str).split(' ')) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; }
+const STAT_NAME = { hp: 'Khí huyết', atk: 'Công lực', def: 'Hộ thể', qi: 'Chân khí', spd: 'Thân pháp' };
+// bảng chi tiết khi bấm vào một kĩ năng nhánh 2 (vẽ đè lên bảng)
+export function drawSideInfo(ctx, game, id) {
+  const SIDE0 = SIDE, s = SIDE0[id]; if (!s) return;
+  const st = game.state, lv = (st.side && st.side[id]) || 0, X = 190, Y = 150, Wd = 900, Hh = 470;
+  ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, 1280, 720); ui.buttons.push({ x: 0, y: 0, w: 1280, h: 720, onClick: () => { ui.sideInfo = null; } });
+  box(ctx, X, Y, Wd, Hh, 0.96, '28,18,14');
+  const im = assets.img['sk/sk_' + id];
+  if (im) { ctx.save(); ctx.beginPath(); ctx.roundRect(X + 20, Y + 20, 300, 300, 10); ctx.clip(); ctx.drawImage(im, X + 20, Y + 20, 300, 300); ctx.restore(); }
+  else { ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(X + 20, Y + 20, 300, 300); }
+  text(ctx, s.name, X + 340, Y + 44, 24, INK, { bold: true, max: 540 });
+  text(ctx, (s.ult ? 'Tuyệt kĩ · ' : '') + (lv ? `Đã học · LV${lv}/5` : 'Chưa học (nhặt sách thần thông để học)') + (s.wp ? ' · cần cầm đúng binh khí' : '') + (s.cls ? ' · lưu phái riêng' : ''), X + 340, Y + 68, 13, lv ? OK : DIM, { max: 540 });
+  let y = Y + 96;
+  for (const l of wrap(ctx, s.desc, 530, 15)) { text(ctx, l, X + 340, y, 15, '#ffe3b0'); y += 22; }
+  y += 6;
+  const lvK = 1 + 0.25 * Math.max(0, lv - 1), rows = [];
+  if (s.dmg) rows.push(`Sát thương: ${Math.round(s.dmg * lvK)}${s.waves ? ` × ${s.waves} đợt` : ''}${lv ? ' (theo cấp hiện tại)' : ''} · mỗi cấp +25%`);
+  if (s.r) rows.push(`Phạm vi: ${s.r}${s.k === 'at' ? ' · đánh vào điểm ngắm' : s.k === 'self' ? ' · quanh thân' : ''}`);
+  rows.push(`Tốn ${s.cost} chân khí · hồi chiêu ${s.cd} giây`);
+  if (s.steal) rows.push(`Hút ${Math.round(s.steal * 100)}% sát thương thành khí huyết`);
+  if (s.stat) rows.push('Mỗi cấp cộng vĩnh viễn: ' + Object.entries(s.stat).map(([k, v]) => `${STAT_NAME[k] || k} ${k === 'qi' ? '+' + v : pct(v)}`).join(', '));
+  for (const r of rows) { text(ctx, '• ' + r, X + 340, y, 13, INK, { max: 540 }); y += 20; }
+  const sts = skillStatuses(s);
+  if (sts.length) { y += 8; text(ctx, 'Hiệu ứng gây ra', X + 340, y, 14, GOLD, { bold: true }); y += 20;
+    for (const k of sts) { const S = globalThis.__STATUS[k]; text(ctx, `${S.name}${s.st === k && s.stD ? ` (${s.stD} giây)` : ''}: ${statusLines(k).join(' · ')}`, X + 340, y, 12, `rgb(${S.col.join(',')})`, { max: 540 }); y += 18; } }
+  button(ctx, 'Đóng', X + Wd - 120, Y + Hh - 50, 100, 34, () => { ui.sideInfo = null; }, { size: 14 });
+  text(ctx, 'Xem mọi hiệu ứng: nút "Hiệu ứng" ở tab Kĩ năng', X + 20, Y + Hh - 24, 12, DIM);
+}
+// bảng giải thích mọi hiệu ứng (buff / debuff)
+export function drawStatusGlossary(ctx, game) {
+  const S = globalThis.__STATUS || {}, ids = Object.keys(S), X = 150, Y = 110, Wd = 980, Hh = 540;
+  ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, 1280, 720); ui.buttons.push({ x: 0, y: 0, w: 1280, h: 720, onClick: () => {} });
+  box(ctx, X, Y, Wd, Hh, 0.96, '28,18,14');
+  text(ctx, 'Hiệu ứng trạng thái', X + 20, Y + 34, 22, INK, { bold: true });
+  text(ctx, 'Xanh lá: có lợi (buff) · đỏ: bất lợi (debuff). Biểu tượng chữ nhỏ hiện cạnh thanh máu khi đang dính hiệu ứng.', X + 260, Y + 32, 12, DIM, { max: 700 });
+  const per = 26, page = ui.stPage || 0, pages = Math.ceil(ids.length / per);
+  ids.slice(page * per, page * per + per).forEach((k, i) => { const s = S[k], x = X + 20 + (i % 2) * 475, y = Y + 56 + Math.floor(i / 2) * 34;
+    ctx.fillStyle = `rgba(${s.col.join(',')},0.9)`; ctx.beginPath(); ctx.roundRect(x, y, 30, 24, 5); ctx.fill();
+    text(ctx, s.g || '', x + 15, y + 17, 11, '#111', { align: 'center', bold: true });
+    text(ctx, s.name, x + 38, y + 12, 13, s.buff ? OK : BAD, { bold: true, max: 160 });
+    text(ctx, statusLines(k).join(' · ') || '—', x + 38, y + 27, 11, INK, { max: 425 }); });
+  if (pages > 1) { button(ctx, '◀', X + 20, Y + Hh - 46, 50, 30, () => { ui.stPage = (page + pages - 1) % pages; }, { size: 13 }); text(ctx, `${page + 1}/${pages}`, X + 100, Y + Hh - 25, 13, INK, { align: 'center' }); button(ctx, '▶', X + 130, Y + Hh - 46, 50, 30, () => { ui.stPage = (page + 1) % pages; }, { size: 13 }); }
+  button(ctx, 'Đóng', X + Wd - 120, Y + Hh - 46, 100, 34, () => { ui.stGloss = false; }, { size: 14 });
+}
+globalThis.__sect = { NPC_INFO, drawNpcInfo, npcKey, dualDone, MATS, DP, view, accrued, BONDS, sqState, bondState, hqState, exportSave, importSave, openExport, openImport, drawSideInfo, drawStatusGlossary, statusLines };

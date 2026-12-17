@@ -1,17 +1,17 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { drawSectPanel } from './sect.js?v=528149';
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=528149';
-import { audio, toggleMute } from './sfx.js?v=528149';
-import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=528149';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=528149';
-import { atlases } from './entities.js?v=528149';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=528149';
-import { drawEquip } from './equip.js?v=528149';
-import { drawArenaPanel } from './arena.js?v=528149';
-import { drawPvpPanel } from './pvp.js?v=528149';
-import { drawBCPanel } from './bicanh.js?v=528149';
-import { drawDaoPanel, drawSheetUI } from './dao.js?v=528149';
-import { drawPetPanel } from './pets.js?v=528149';
+import { drawSectPanel } from './sect.js?v=539679';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=539679';
+import { audio, toggleMute } from './sfx.js?v=539679';
+import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=539679';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=539679';
+import { atlases } from './entities.js?v=539679';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=539679';
+import { drawEquip } from './equip.js?v=539679';
+import { drawArenaPanel } from './arena.js?v=539679';
+import { drawPvpPanel } from './pvp.js?v=539679';
+import { drawBCPanel } from './bicanh.js?v=539679';
+import { drawDaoPanel, drawSheetUI } from './dao.js?v=539679';
+import { drawPetPanel } from './pets.js?v=539679';
 
 export const FONT = '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -49,6 +49,7 @@ export function skIcon(ctx, id, x, y, sz, ring) {
 }
 function img(ctx, name, x, y, w, h) { const im = assets.img[name]; if (im) ctx.drawImage(im, x, y, w, h); }
 function panelBox(ctx, x, y, w, h, a = 0.78) {
+  const r = assets.img['uk/uk_row']; if (r && h <= 120) { ctx.save(); ctx.globalAlpha = Math.min(1, a + 0.15); slice3(ctx, r, x, y, w, h, 0.5); ctx.restore(); return; }
   ctx.fillStyle = `rgba(18,14,10,${a})`; ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke();
 }
@@ -67,11 +68,32 @@ function obar(ctx, name, x, y, w, h, k, label) {
   if (label) text(ctx, label, x + w / 2, y + h / 2 + 5, 13, '#fff', { align: 'center', bold: true });
 }
 
+// bộ giao diện đồng nhất (ChatGPT vẽ): gỗ sơn mài đỏ nâu + viền vàng chạm mây, có chiều sâu 3D
+const UK = n => assets.img['uk/uk_' + n];
+// kéo giãn 3 khúc theo chiều ngang: giữ nguyên hai đầu chạm trổ
+export function slice3(ctx, im, x, y, w, h, capK = 0.6) {
+  const sh = im.height, sw = im.width, cs = Math.min(sw * 0.45, sh * capK), cd = Math.min(w / 2, cs * h / sh);
+  ctx.drawImage(im, 0, 0, cs, sh, x, y, cd, h); ctx.drawImage(im, sw - cs, 0, cs, sh, x + w - cd, y, cd, h);
+  if (w - 2 * cd > 0) ctx.drawImage(im, cs, 0, sw - 2 * cs, sh, x + cd, y, w - 2 * cd, h);
+}
+// kéo giãn 9 khúc: bốn góc giữ nguyên tỉ lệ
+export function slice9(ctx, im, x, y, w, h, cx, cy, k = 1) {
+  const sw = im.width, sh = im.height, dx = cx * k, dy = cy * k, mw = sw - 2 * cx, mh = sh - 2 * cy, dw = w - 2 * dx, dh = h - 2 * dy;
+  const P = [[0, cx, 0, dx], [cx, mw, dx, dw], [sw - cx, cx, w - dx, dx]], Q = [[0, cy, 0, dy], [cy, mh, dy, dh], [sh - cy, cy, h - dy, dy]];
+  for (const [sx, ssw, ddx, ddw] of P) for (const [sy, ssh, ddy, ddh] of Q) if (ddw > 0 && ddh > 0) ctx.drawImage(im, sx, sy, ssw, ssh, x + ddx, y + ddy, ddw, ddh);
+}
 export function button(ctx, label, x, y, w, h, onClick, opts = {}) {
   const hov = input.mouse.x > x && input.mouse.x < x + w && input.mouse.y > y && input.mouse.y < y + h;
+  const skin = opts.tab ? UK(opts.primary ? 'tab_on' : 'tab') : UK(opts.primary ? 'btn_on' : 'btn');
+  if (skin && h >= 16) {
+    const ck = opts.tab ? 0.4 : 0.6; ctx.save(); if (opts.disabled) ctx.globalAlpha = 0.55; slice3(ctx, skin, x, y, w, h, ck);
+    if (hov && !opts.disabled) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.18; slice3(ctx, skin, x, y, w, h, ck); }
+    if (opts.danger) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(230,90,80,0.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x + 2, y + 2, w - 4, h - 4, 6); ctx.stroke(); }
+    ctx.restore();
+  } else {
   ctx.fillStyle = opts.primary ? (hov ? '#a8344a' : '#8a2a3d') : (hov ? 'rgba(80,60,35,0.95)' : 'rgba(40,30,20,0.9)');
-  ctx.strokeStyle = opts.disabled ? '#6b5d45' : GOLD; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = opts.disabled ? '#6b5d45' : opts.danger ? '#d0605a' : GOLD; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill(); ctx.stroke(); }
   text(ctx, label, x + w / 2, y + h / 2 + 6, opts.size || 17, opts.disabled ? '#8d806a' : opts.col || INK, { align: 'center', bold: true, max: w - 4 });
   if (!opts.disabled && !(ui.clipY && (y < ui.clipY[0] || y + h > ui.clipY[1]))) ui.buttons.push({ x, y, w, h, onClick });
 }
@@ -252,14 +274,14 @@ function hudRest(ctx, game) {
   obar(ctx, 'bar_red', bx0, 62, bw0, 34, p.hp / p.maxHp, `Khí huyết ${Math.ceil(p.hp)} / ${p.maxHp}`);
   obar(ctx, 'ui_a_4', bx0, 94, bw0, 32, p.qi / p.maxQi, `Chân khí ${Math.ceil(p.qi)} / ${p.maxQi}`);
   const ih = p.tqtLv ? 64 : 46;
-  if (!ui.hideMenu) {
+  if (ui.showRealm) {   // bảng cảnh giới / nguyên điểm dưới thanh máu: ẩn (xem ở Tab › Trang chủ)
   panelBox(ctx, bx0 + 8, 130, bw0 - 16, ih, 0.66);
   text(ctx, realmLabel(game), bx0 + 20, 149, 14, GOLD, { bold: true });
   if (p.tqtLv) text(ctx, sc.world === 'quanhung' ? 'Thái Cực Chân Thiên · LV6 đặc cách' : `Thiên Quan Thủ · hộ thể LV${p.tqtLv}${st.flags.tqt_fused && sc.world !== 'canminh' ? ' · dung hợp' : ''}`, bx0 + 20, 168, 13, '#ffe7a8');
   const py = p.tqtLv ? 187 : 169;
   text(ctx, 'Nguyên điểm', bx0 + 20, py, 13, DIM); text(ctx, fmtPts(st.points), bx0 + bw0 - 20, py, 15, '#9fe6ff', { align: 'right', bold: true });
   }
-  drawStatusStrip(ctx, p, bx0 + 10, ui.hideMenu ? 140 : (p.tqtLv ? 187 : 169) + 30);
+  drawStatusStrip(ctx, p, bx0 + 10, !ui.showRealm ? 140 : (p.tqtLv ? 187 : 169) + 30);
 
   // boss
   const boss = game.arena && game.arena.e && !game.arena.e.dead ? game.arena.e : game.enemies.find(e => e.d.boss && !e.dead && !(e.ch && e.ch.hidden));
@@ -455,7 +477,11 @@ export function updateDialog(dt) {
   const L = d.lines[d.i], line = L.text;
   const m = input.mouse, sr = SKIP_RECT;
   // Bỏ qua (Esc / nút): kết thúc ngay đoạn hội thoại đang mở như mọi game, không tua nhanh cả cảnh phim
-  if (input.hit('escape') || (m.clicked && m.x > sr.x && m.x < sr.x + sr.w && m.y > sr.y && m.y < sr.y + sr.h)) { m.clicked = false; bus.emit('sfx', 'click'); ui.skipScene = true; ui.dialog = null; d.done && d.done(); return; }
+  if (input.hit('escape') || (m.clicked && m.x > sr.x && m.x < sr.x + sr.w && m.y > sr.y && m.y < sr.y + sr.h)) { m.clicked = false; bus.emit('sfx', 'click');
+    if (!ui.ffwd) { ui.ffwd = { t0: performance.now() }; bus.emit('ffwd_start'); return; }
+    ui.skipScene = true; ui.dialog = null; d.done && d.done(); return; }
+  // đang tua nhanh: hiện trọn câu rồi tự sang câu sau
+  if (ui.ffwd) { if (L.type === 'sfx' ? d.t > 0.3 : d.t > 0.45) advance(d); return; }
   const adv = input.hit('e') || input.hit(' ') || input.hit('enter') || input.mouse.clicked;
   if (L.type === 'sfx') { if (d.t > (line ? 1.0 : 0.55) || (adv && d.t > 0.25)) advance(d); return; }
   if (adv) {
@@ -474,8 +500,8 @@ const SKIP_RECT = { x: W - 300, y: H - 236, w: 156, h: 36 };
 function drawSkip(ctx) {
   const r = SKIP_RECT;
   img(ctx, 'ui_a_5', r.x, r.y, r.w, r.h);
-  text(ctx, 'Bỏ qua  ▶▶', r.x + r.w / 2, r.y + 23, 14, INK, { align: 'center', bold: true });
-  text(ctx, 'Esc', r.x + r.w + 8, r.y + 23, 12, DIM);
+  text(ctx, ui.ffwd ? 'Bỏ hẳn  ⏭' : 'Bỏ qua  ▶▶', r.x + r.w / 2, r.y + 23, 14, INK, { align: 'center', bold: true });
+  text(ctx, ui.ffwd ? 'Esc · đang tua ×5' : 'Esc', r.x + r.w + 8, r.y + 23, 12, ui.ffwd ? '#ffd27a' : DIM);
 }
 export function drawDialog(ctx) {
   const d = ui.dialog; if (!d) return;
@@ -539,6 +565,8 @@ function drawClsBlock(ctx, C, x, y, icon) {
     text(ctx, n, cx2, cy2, 13, '#d8ccb0', { max: 150 }); text(ctx, '×' + v, cx2 + 196, cy2, 13, good == null ? '#bfb49a' : good ? '#8ff09a' : '#ff8f80', { align: 'right', bold: true }); });
   return h;
 }
+// chiêu của Tạ Diệm có ảnh minh họa mới (Gemini) thay cho hiệu ứng tối; các chiêu còn lại giữ ảnh cũ
+const PREFER_SK = new Set(['td_lientram', 'td_ngaquy', 'td_phattien', 'td_baoluan', 'td_hongquang', 'td_nguyenlinh']);
 const SIDE_ART = {"luutinh": "sd_luutinh", "thanhanh": "sd_thanhanh", "baoviem": "g_fire", "hanbang": "g_ice", "loiquang": "sd_loiquang", "kimchung": "kimchung", "hapthu": "sd_hapthu", "phonglong": "sd_phonglong", "vanxa": "g_doc", "thienla": "sd_thienla", "huyetsat": "sd_huyetsat", "thanhtam": "sd_thanhtam", "loiquyen": "loiquyen", "tcquyen": "tc_xoay", "tckiem": "tc_kiem", "nguyetnha": "nguyetnha", "bangthuong": "bangthuong", "phongquyen": "phongquyen", "hacdiem": "hacdiem", "thaicuc": "thaicuc", "thienloi": "thienloi", "tinhlac": "tinhlac", "hoalong": "hoalong", "vankiem": "kiemvu", "cuuduong": "sd_cuuduong"};
 // phóng to khung nhân vật một lần (nội suy cao + làm nét nhẹ), lưu đệm
 const _sharp = new Map();
@@ -576,6 +604,7 @@ function drawSideSection(ctx, game, cx, y0) {
   const st = game.state, slots = st.sideSlots = st.sideSlots || [null, null, null, null], all = Object.keys(SIDE), learned = all.filter(k => st.side && st.side[k]);
   const b = skillBonus(st);
   text(ctx, `Nhánh 2 · Kĩ năng phụ (${learned.length}/${all.length})`, cx, y0 + 18, 18, GOLD, { bold: true });
+  button(ctx, 'Hiệu ứng là gì?', cx + 700, y0 + 2, 160, 28, () => { ui.stGloss = true; }, { size: 12 });
   text(ctx, `Chỉ số từ chiêu thức: ${fmtStat(b) || 'chưa có'} · Giữ lại ${fmtPts(storyReserve(st))} nguyên điểm cho nhiệm vụ cốt truyện.`, cx, y0 + 38, 12, SYSD);
   let yy = y0 + 50;
   for (const id of all) {
@@ -584,14 +613,20 @@ function drawSideSection(ctx, game, cx, y0) {
     ctx.fillStyle = `rgb(${s.col.join(',')})`; ctx.fillRect(cx, yy, 4, 58);
     // hình mô tả: biểu tượng + hiệu ứng chiêu đang chạy
     ctx.save(); if (!have) ctx.globalAlpha = 0.55; skIcon(ctx, id, cx + 10, yy + 6, 46, s.ult ? '#ffd27a' : `rgb(${s.col.join(',')})`); ctx.restore();
-    { const P0 = globalThis.__PFX || {}, art = SIDE_ART[id] || (s.art && P0[s.art] ? s.art : s.fb); ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.roundRect(cx + 430, yy + 4, 66, 50, 6); ctx.fill(); ctx.clip();
-      if (art) { try { drawSheetUI(ctx, art, cx + 463, yy + 29, 62, (performance.now() / 1000 + yy * 0.013) % 3, true, have ? 1 : 0.5); } catch (e) {} } ctx.restore(); }
+    { const P0 = globalThis.__PFX || {}, pref = PREFER_SK.has(id) && assets.img['sk/sk_' + id], own = pref ? null : SIDE_ART[id] || (s.art && P0[s.art] ? s.art : null), skim = own ? null : assets.img['sk/sk_' + id], art = own || s.fb; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.roundRect(cx + 430, yy + 4, 66, 50, 6); ctx.fill(); ctx.clip();
+      if (skim) { if (!have) ctx.globalAlpha = 0.6; ctx.drawImage(skim, 0, skim.height * 0.12, skim.width, skim.height * 0.76, cx + 430, yy + 4, 66, 50); }
+      else if (art) { try { drawSheetUI(ctx, art, cx + 463, yy + 29, 62, (performance.now() / 1000 + yy * 0.013) % 3, true, have ? 1 : 0.5); } catch (e) {} } ctx.restore(); }
     text(ctx, s.name + (s.ult ? ' · tuyệt kĩ' : '') + (have ? ` · LV${lv}/${SIDE_MAX}` : ' · chưa học'), cx + 66, yy + 24, 16, have ? INK : DIM, { bold: true, max: 360 });
     fitText(ctx, `${s.desc} Mỗi cấp: uy lực +25%, ${fmtStat(s.stat)}. Tốn ${s.cost} chân khí, hồi ${s.cd}s.`, cx + 66, yy + 44, 12, DIM, 358);
+    text(ctx, 'ⓘ chi tiết', cx + 424, yy + 24, 11, '#9fe6ff', { align: 'right' });
+    { const sid = id, ry = yy; if (!ui.clipY || (ry + 58 > ui.clipY[0] && ry < ui.clipY[1])) ui.buttons.push({ x: cx, y: Math.max(ry, ui.clipY ? ui.clipY[0] : 0), w: 500, h: 58, onClick: () => { ui.sideInfo = sid; } }); }
     // nút học / nâng cấp bằng nguyên điểm
     if (!have) text(ctx, 'Nhặt thần thông', cx + 566, yy + 33, 12, DIM, { align: 'center' });
-    else if (lv < SIDE_MAX) { const c = sideCost(id, lv), ok = st.points - c >= storyReserve(st); button(ctx, `Nâng · ${fmtPts(c)}`, cx + 504, yy + 12, 124, 34, () => game.sideUp && game.sideUp(id), { primary: ok, size: 13 }); }
-    else text(ctx, 'Tối đa', cx + 566, yy + 33, 13, GOLD, { align: 'center', bold: true });
+    else if (lv < SIDE_MAX) { const c = sideCost(id, lv), ok = st.points - c >= storyReserve(st); button(ctx, `Nâng · ${fmtPts(c)}`, cx + 504, yy + 4, 124, 28, () => game.sideUp && game.sideUp(id), { primary: ok, size: 13 }); }
+    else text(ctx, 'Tối đa', cx + 566, yy + 22, 13, GOLD, { align: 'center', bold: true });
+    // quên chiêu: bấm hai lần để xác nhận, hoàn lại một nửa nguyên điểm đã nâng cấp
+    if (have) { const ask = ui.forgetAsk === id; button(ctx, ask ? 'Bấm lần nữa để quên' : '✕ Quên chiêu', cx + 504, yy + 35, 124, 20, () => {
+      if (!ask) { ui.forgetAsk = id; return; } ui.forgetAsk = null; game.sideForget && game.sideForget(id); }, { size: 10, danger: true }); }
     if (have) SIDE_KEYS.forEach((k, i) => button(ctx, k, cx + 640 + i * 52, yy + 12, 44, 34, () => { const j = slots.indexOf(id), old = slots[i]; if (j >= 0) slots[j] = old; slots[i] = slots[i] === id ? null : id; }, { primary: slots[i] === id, size: 15 }));
     yy += 64;
   }
@@ -600,9 +635,16 @@ function drawSideSection(ctx, game, cx, y0) {
 // khung giao diện chung (Gemini, cùng bộ với bảng Trang bị): nền 1280×720, biển tiêu đề giữa, dải tab, ô nội dung tối
 export function frame2(ctx, title, onClose) {
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H);
+  const fr = UK('frame'), pl = UK('plaque'), cl = UK('close');
+  if (fr) {
+    slice9(ctx, fr, 48, 34, W - 96, H - 52, 250, 190, 0.62);
+    if (pl) ctx.drawImage(pl, 640 - 200, 8, 400, 400 * pl.height / pl.width);
+    text(ctx, title, 640, 8 + 200 * pl.height / pl.width + 8, 22, '#ffe7a8', { align: 'center', bold: true });
+    if (onClose) { if (cl) ctx.drawImage(cl, 1196, 22, 52, 52); ui.buttons.push({ x: 1196, y: 22, w: 52, h: 52, onClick: onClose }); }
+  } else {
   if (assets.img.ui_panel2) ctx.drawImage(assets.img.ui_panel2, 0, 0, W, H); else img(ctx, 'ui_b_0', 140, 70, 1000, 570);
   text(ctx, title, 640, 58, 22, '#5a2a12', { align: 'center', bold: true, shadow: false });
-  if (onClose) button(ctx, '✕', 1210, 26, 40, 40, onClose, { size: 16 });
+  if (onClose) button(ctx, '✕', 1210, 26, 40, 40, onClose, { size: 16 }); }
 }
 export function drawPanel(ctx, game) {
   const st = game.state, p = game.player;
@@ -610,7 +652,7 @@ export function drawPanel(ctx, game) {
   const x = 140, y = 70, w = 1000, h = 622;
   const tabs = ['Trang chủ', 'Kĩ năng', 'Túi đồ', 'Nhiệm vụ', 'Trang bị', 'Thiên Kiêu', 'Tu Luyện', 'Cài đặt', 'Linh Sủng', 'Đồ Phổ', 'Tông môn'];
   frame2(ctx, tabs[ui.tab] || 'Hệ thống', () => { ui.panel = null; });
-  tabs.forEach((t, i) => button(ctx, t, 172 + i * 86, 102, 82, 30, () => { ui.tab = i; ui.scroll = 0; bus.emit('panel_open', i); }, { primary: ui.tab === i, size: 12 }));
+  tabs.forEach((t, i) => button(ctx, t, 168 + i * 86, 98, 84, 36, () => { ui.tab = i; ui.scroll = 0; bus.emit('panel_open', i); }, { primary: ui.tab === i, size: 12, tab: true }));
   text(ctx, `Nguyên điểm: ${fmtPts(st.points)}`, 1188, 166, 15, SYS, { align: 'right', bold: true });
   // vùng nội dung cuộn được (lăn chuột), chữ không tràn khỏi bảng
   if (ui.tab !== ui._lastTab) { ui._lastTab = ui.tab; ui.scroll = 0; }
@@ -806,6 +848,8 @@ export function drawPanel(ctx, game) {
     text(ctx, 'Lăn chuột để xem thêm', x + w - 64, view[1] + 14, 12, DIM, { align: 'right' });
   }
   text(ctx, 'Tab / Esc · đóng', 640, 688, 13, DIM, { align: 'center' });
+  if (ui.sideInfo && globalThis.__sect) globalThis.__sect.drawSideInfo(ctx, game, ui.sideInfo);
+  else if (ui.stGloss && globalThis.__sect) globalThis.__sect.drawStatusGlossary(ctx, game);
 }
 
 // ---------------- bản đồ thế giới ----------------
@@ -948,6 +992,7 @@ function drawSettings(ctx, game, x0, y0) {
   row('Thế giới', y);
   button(ctx, 'Quay về thế giới ban đầu', x0 + 220, y, 220, 32, () => game.returnMain && game.returnMain(), { primary: true, size: 13 });
   button(ctx, 'Tiếp tục mạch truyện', x0 + 450, y, 200, 32, () => game.continueStory && game.continueStory(), { size: 13 });
+  button(ctx, 'Tới Sân Luận Kiếm', x0 + 660, y, 196, 32, () => { if (game.arena || game.pocket || game.pvp) return toast('Rời đấu trường / bí cảnh trước đã.', false); if (game.returnMain) game.returnMain(); ui.panel = null; globalThis.__tldLoadScene('san_luankiem', 'start'); toast('Đã tới Sân Luận Kiếm (bản đồ thử). Cổng phía dưới để về Ma Tình Tông.', false); }, { size: 13 });
   text(ctx, st.freeRoam ? 'Đang tự do ở Ma Tình Tông · mạch truyện tạm dừng' : 'Về Ma Tình Tông (thế giới chính), mạch truyện tạm dừng tới khi bấm tiếp tục.', x0 + 220, y + 50, 12, DIM, { max: 640 }); y += 62;
   row('Thử nghiệm', y);
   button(ctx, 'Nhận quà thử nghiệm', x0 + 220, y, 220, 32, () => game.testGift && game.testGift(), { size: 13 });
