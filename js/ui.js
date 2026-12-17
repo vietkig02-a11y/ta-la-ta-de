@@ -1,16 +1,16 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=511798';
-import { audio, toggleMute } from './sfx.js?v=511798';
-import { CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=511798';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=511798';
-import { atlases } from './entities.js?v=511798';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=511798';
-import { drawEquip } from './equip.js?v=511798';
-import { drawArenaPanel } from './arena.js?v=511798';
-import { drawPvpPanel } from './pvp.js?v=511798';
-import { drawBCPanel } from './bicanh.js?v=511798';
-import { drawDaoPanel } from './dao.js?v=511798';
-import { drawPetPanel } from './pets.js?v=511798';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=516596';
+import { audio, toggleMute } from './sfx.js?v=516596';
+import { CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=516596';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=516596';
+import { atlases } from './entities.js?v=516596';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=516596';
+import { drawEquip } from './equip.js?v=516596';
+import { drawArenaPanel } from './arena.js?v=516596';
+import { drawPvpPanel } from './pvp.js?v=516596';
+import { drawBCPanel } from './bicanh.js?v=516596';
+import { drawDaoPanel } from './dao.js?v=516596';
+import { drawPetPanel } from './pets.js?v=516596';
 
 export const FONT = '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -243,10 +243,10 @@ export function drawDan(ctx, id, x, y, sz) {
 function hudRest(ctx, game) {
   const p = game.player, st = game.state, sc = game.scene.def;
   // nhân vật: khung kim cương mực, bảng tên, thanh máu và chân khí trang trí
-  portrait(ctx, sc.world === 'vanson' ? 'tadiem_vs' : sc.world === 'canminh' ? 'tadiem_cm' : sc.world === 'quanhung' ? 'tadiem_qh' : sc.world === 'chien_than' ? 'tadiem_ct' : 'tadiem', 86, 82, 150, 'diamond_ink');
+  portrait(ctx, p.hero ? p.heroId : sc.world === 'vanson' ? 'tadiem_vs' : sc.world === 'canminh' ? 'tadiem_cm' : sc.world === 'quanhung' ? 'tadiem_qh' : sc.world === 'chien_than' ? 'tadiem_ct' : 'tadiem', 86, 82, 150, 'diamond_ink');
   const bx0 = 166, bw0 = 268;
   img(ctx, 'ui_a_5', bx0, 12, bw0, 50);
-  text(ctx, sc.soul ? 'Tạ Diệm · nhập hồn' : 'Tạ Diệm', bx0 + bw0 / 2, 44, 18, INK, { bold: true, align: 'center' });
+  text(ctx, sc.soul ? 'Tạ Diệm · nhập hồn' : p.hero ? p.hero.name : 'Tạ Diệm', bx0 + bw0 / 2, 44, 18, INK, { bold: true, align: 'center' });
   obar(ctx, 'bar_red', bx0, 62, bw0, 34, p.hp / p.maxHp, `Khí huyết ${Math.ceil(p.hp)} / ${p.maxHp}`);
   obar(ctx, 'ui_a_4', bx0, 94, bw0, 32, p.qi / p.maxQi, `Chân khí ${Math.ceil(p.qi)} / ${p.maxQi}`);
   const ih = p.tqtLv ? 64 : 46;
@@ -293,12 +293,13 @@ function hudRest(ctx, game) {
 
   // thẻ kỹ năng: chỉ quyền cước và né lúc đầu, các thẻ khác khóa đến khi học
   const L = st.learned, cmw = sc.world === 'canminh';
+  const HK = (k, d) => globalThis.__heroKeyName ? globalThis.__heroKeyName(st, k, d, true) : d;
   const cards = cmw ? [
     ['td.basic', 'Thần Quyền', 'J', true], ['tq.kick', 'Xuyên Đồi', 'K', true], ['td.nbc', 'Niết Bàn', 'L', !!L['td.nbc']],
     [null, 'Thần Thông', 'R', false], ['td.dodge', 'Né', 'Space', true], ['tq.shoulder', 'Thiết Sơn', 'F', true],
   ] : [
-    ['td.basic', 'Quyền cước', 'J', true], ['td.hgkc', 'Kiếm Chỉ', 'K', !!L['td.hgkc']], ['td.nbc', 'Niết Bàn', 'L', !!L['td.nbc']],
-    L['td.tmcl'] ? ['td.tmcl', 'Cực Lạc', 'G', true] : [null, 'Thần Thông', 'R', false], [L['td.khd'] ? 'td.khd' : 'td.dodge', L['td.khd'] ? 'Lướt' : 'Né', 'Space', true],
+    ['td.basic', HK('j', 'Quyền cước'), 'J', true], ['td.hgkc', HK('k', 'Kiếm Chỉ'), 'K', !!L['td.hgkc']], ['td.nbc', HK('l', 'Niết Bàn'), 'L', !!L['td.nbc']],
+    st.hero && st.hero !== 'tadiem' ? ['hero.g', HK('g', 'Tuyệt kĩ'), 'G', true] : L['td.tmcl'] ? ['td.tmcl', 'Cực Lạc', 'G', true] : [null, 'Thần Thông', 'R', false], [L['td.khd'] ? 'td.khd' : 'td.dodge', L['td.khd'] ? 'Lướt' : 'Né', 'Space', true],
     sc.world === 'quanhung' ? ['td.tqct', 'Thái Cực', 'F', true] : ['td.tqct', st.flags.tqt_fused ? 'Đỡ·Phản' : 'Đỡ', 'F', !!L['td.tqct']],
   ];
   // thanh chiêu thức nằm sát góc trái dưới, có nút thu gọn (H)
@@ -311,7 +312,7 @@ function hudRest(ctx, game) {
     panelBox(ctx, x0 - 10, y0 + chh + 1, n * (cw + gap) + 12, 32, 0.66);
     cards.forEach(([id, label, key, on], i) => {
       const x = x0 + i * (cw + gap);
-      const s = id && (SKILLS[id] || { cd: id === 'tq.kick' ? 1.1 : 2.4, cost: id === 'tq.kick' ? 15 : 22 }), cd = on && id ? (p.cd[id] || 0) : 0;
+      const s = id && (SKILLS[id] || (id === 'hero.g' ? { cd: 10, cost: 35 } : null) || { cd: id === 'tq.kick' ? 1.1 : 2.4, cost: id === 'tq.kick' ? 15 : 22 }), cd = on && id ? (p.cd[id] || 0) : 0;
       { const mode = !on ? 'off' : s.cost && p.qi < s.cost ? 'dim' : null, src = assets.img['card_' + (i + 1)];
         if (src) ctx.drawImage(mode ? cardVariant(src, mode) : src, x, y0, cw, chh); }
       if (!on) text(ctx, 'Chưa học', x + cw / 2, y0 + chh / 2 + 5, 12, '#d8cdb8', { align: 'center', bold: true });
@@ -745,7 +746,7 @@ export function drawMap(ctx, game) {
 }
 
 // ---------------- tiêu đề ----------------
-export function drawTitle(ctx, hasSave, onNew, onContinue) {
+export function drawTitle(ctx, hasSave, onNew, onContinue, onHero, heroName) {
   const t = performance.now() / 1000;
   // ảnh bìa người dùng gửi, trôi chậm
   const bg = assets.img.title_bg, k = Math.max(W / bg.width, H / bg.height) * 1.06;
@@ -773,11 +774,12 @@ export function drawTitle(ctx, hasSave, onNew, onContinue) {
     text(ctx, label, mx + 150 + (hov ? 8 : 0), y + 34, 21, on ? (hov || primary ? '#ffe7a8' : INK) : DIM, { align: 'center', bold: true });
     if (on) ui.buttons.push({ x: mx, y, w: 300, h: 54, onClick: fn });
   };
-  item('Chơi mới', my, onNew, true, true);
-  item('Tiếp tục', my + 66, onContinue, hasSave);
-  item('Thư mục lưu', my + 132, () => { ui.saves = { mode: 'load' }; });
-  item(ui.showKeys ? 'Ẩn hướng dẫn' : 'Hướng dẫn phím', my + 198, () => { ui.showKeys = !ui.showKeys; });
-  item('Cài phím', my + 264, () => { ui.keys = {}; ui.showKeys = false; });
+  item('Chơi mới', my - 10, onNew, true, true);
+  item('Tiếp tục', my + 56, onContinue, hasSave);
+  item('Nhân vật: ' + (heroName || 'Tạ Diệm'), my + 116, onHero || (() => {}), hasSave && !!onHero);
+  item('Thư mục lưu', my + 176, () => { ui.saves = { mode: 'load' }; });
+  item(ui.showKeys ? 'Ẩn hướng dẫn' : 'Hướng dẫn phím', my + 236, () => { ui.showKeys = !ui.showKeys; });
+  item('Cài phím', my + 296, () => { ui.keys = {}; ui.showKeys = false; });
   if (ui.showKeys) {
     const px = 460, py = 330;
     img(ctx, 'ui_a_6', px, py, 520, 330);

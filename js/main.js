@@ -1,25 +1,26 @@
 // Điều phối: tải tài nguyên, vòng lặp game, chuyển cảnh, nối các hệ thống qua trạng thái và sự kiện.
-import { W, H, assets, input, bus, dist, gfx } from './core.js?v=511798';
-import { Atlas } from './sprites.js?v=511798';
-import { Scene } from './world.js?v=511798';
-import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=511798';
-import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather } from './combat.js?v=511798';
-import { DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=511798';
-import { toggleMute } from './sfx.js?v=511798';
-import { initTouch } from './touch.js?v=511798';
-import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=511798';
-import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot } from './quest.js?v=511798';
-import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=511798';
-import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=511798';
-import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=511798';
-import { updatePets, petActors, drawPetHud } from './pets.js?v=511798';
-import { initChieu, updateChieu, chieuActors } from './chieu.js?v=511798';
-import { daoLv } from './data.js?v=511798';
-import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=511798';
-import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan } from './ui.js?v=511798';
-import { updateGear, drawAdminHud } from './gear.js?v=511798';   // nạp sau dao.js: nối tiếp móc sát thương
-import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=511798';
-import { tickThanThong } from './thanthong.js?v=511798';
+import { W, H, assets, input, bus, dist, gfx } from './core.js?v=516596';
+import { Atlas } from './sprites.js?v=516596';
+import { Scene } from './world.js?v=516596';
+import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=516596';
+import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather } from './combat.js?v=516596';
+import { DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=516596';
+import { toggleMute } from './sfx.js?v=516596';
+import { initTouch } from './touch.js?v=516596';
+import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=516596';
+import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot } from './quest.js?v=516596';
+import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=516596';
+import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=516596';
+import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=516596';
+import { updatePets, petActors, drawPetHud } from './pets.js?v=516596';
+import { initChieu, updateChieu, chieuActors } from './chieu.js?v=516596';
+import { daoLv } from './data.js?v=516596';
+import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=516596';
+import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan } from './ui.js?v=516596';
+import { updateGear, drawAdminHud } from './gear.js?v=516596';   // nạp sau dao.js: nối tiếp móc sát thương
+import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=516596';
+import { tickThanThong } from './thanthong.js?v=516596';
+import { applyHero, updateHero, heroActors, HEROES, HERO_IDS } from './hero.js?v=516596';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -73,6 +74,9 @@ function drawLoading(k) {
   ctx.fillText('Đang tải tài nguyên…', W / 2, H / 2 - 16); ctx.textAlign = 'left';
 }
 
+// cổng mở khi đủ cờ: when (một cờ) và whenAny (một trong các cờ)
+const portalOn = (g, f) => (g.to && f['hubgo_' + g.to]) || ((!g.when || !!f[g.when]) && (!g.whenAny || g.whenAny.some(k => f[k])));
+globalThis.__portalOn = portalOn;
 // ---------- cảnh ----------
 globalThis.__tldLoadScene = (id, k) => loadScene(id, k);
 function loadScene(id, spawnKey) {
@@ -94,6 +98,7 @@ function loadScene(id, spawnKey) {
   if (def.world === 'thonglinh') game.player.atlas = atlases.tadiem_tl || atlases.tadiem_cm || game.player.atlas;
   if (def.world === 'chien_than' && atlases.m_tadiem_ct) game.player.atlas = atlases.m_tadiem_ct;
   if (def.world === 'quanhung') game.player.atlas = atlases.tadiem_vl || atlases.tadiem_qh || atlases.tadiem_cm || game.player.atlas;
+  applyHero(game);
   game.eproj = [];
   clearLoops(); for (const [x, y, s] of def.fires || []) pfx('campfire', x, y, { loop: true, s: s || 1.4 });
   if (keepHp) game.player.hp = Math.min(keepHp, game.player.maxHp);
@@ -137,7 +142,7 @@ function onEnemyDeath(e) {
 // cổng ra vào: bước vào vòng cổng là chuyển cảnh, không cần bấm E.
 // Chỉ kích hoạt khi vừa bước vào vòng (đứng sẵn trong vòng lúc xuất hiện thì phải bước ra rồi vào lại).
 function portalAt(p) {
-  for (const g of game.scene.def.portals) { if (g.when && !game.state.flags[g.when]) continue; if (Math.hypot(p.x - g.x, p.y - g.y) < g.r * 0.75) return g.id || g.to; }
+  for (const g of game.scene.def.portals) { if (!portalOn(g, game.state.flags)) continue; if (Math.hypot(p.x - g.x, p.y - g.y) < g.r * 0.75) return g.id || g.to; }
   return null;
 }
 // học công pháp phụ: tự lắp vào ô trống của nhánh 2 (Z X C V)
@@ -343,7 +348,7 @@ function flashBia(s) { addFx('shock', s.x, s.y, { life: 0.7, R: 160, col: [255, 
 function nearestInteract() {
   const p = game.player; let best = null, bd = 95;
   for (const n of game.npcs) { if (!n.def.talk && !n.def.act) continue; const d = dist(p, n); if (d < bd) { bd = d; best = { kind: 'npc', o: n }; } }
-  for (const g of game.scene.def.portals) { if (g.when && !game.state.flags[g.when]) continue; const d = Math.hypot(p.x - g.x, p.y - g.y); if (d < g.r) best = { kind: 'portal', o: g }; }
+  for (const g of game.scene.def.portals) { if (!portalOn(g, game.state.flags)) continue; const d = Math.hypot(p.x - g.x, p.y - g.y); if (d < g.r) best = { kind: 'portal', o: g }; }
   return best;
 }
 
@@ -557,7 +562,7 @@ function update(dt) {
   fxRec(true); game.projectiles = game.projectiles.filter(pr => pr.update(dt, game.enemies)); fxRec(false);
   game.eproj = (game.eproj || []).filter(b => b.update(dt, [game.player, ...game.allies]));
   game.enemies = game.enemies.filter(e => !e.dead || e.deadT < 2.5);
-  updateDuel(dt); updateTraining(dt, input); updateArena(game, dt); updateBC(game, dt); updateDao(game, dt); updatePets(game, dt); updateChieu(game, dt); updateGear(game, dt); updatePvp(game, dt); tickThanThong(game, dt);
+  updateDuel(dt); updateTraining(dt, input); updateArena(game, dt); updateBC(game, dt); updateDao(game, dt); updatePets(game, dt); updateHero(game, dt); updateChieu(game, dt); updateGear(game, dt); updatePvp(game, dt); tickThanThong(game, dt);
 
   // Phan Uy: còn ít máu thì vào đoạn kết chương 8
   const boss = game.enemies.find(e => e.d.boss && !e.dead);
@@ -639,7 +644,7 @@ function guideTarget() {
   for (const s of sc.def.spots2 || []) if (!st.done[s.id] && !s.hidden && s.kind !== 'gate') consider(s.x, s.y, s.label);
   if (!game.cutscene) for (const c of game.chests || []) consider(c.x, c.y, 'Rương báu');
   if (best) return best;
-  for (const g of sc.def.portals || []) if (!g.when || st.flags[g.when]) consider(g.x, g.y, g.label || 'Lối đi');
+  for (const g of sc.def.portals || []) if (portalOn(g, st.flags)) consider(g.x, g.y, g.label || 'Lối đi');
   return best;
 }
 function drawGuide(ctx) {
@@ -772,14 +777,50 @@ function drawChest(g, c) {
   if (open) { g.font = `bold 16px ${FONT}`; g.textAlign = 'center'; g.fillStyle = '#ffe7a8'; g.fillText('E · mở rương', 0, -96); }
   g.restore();
 }
+// màn chọn nhân vật (Chơi mới: bắt đầu với nhân vật đã chọn · Nhân vật: đổi người điều khiển cho bản lưu đang có)
+function drawHeroSelect(ctx, sv) {
+  const hs = ui.heroSel, t = performance.now() / 1000, bg = assets.img.title_bg;
+  if (bg) { const k = Math.max(W / bg.width, H / bg.height); ctx.drawImage(bg, (W - bg.width * k) / 2, (H - bg.height * k) / 2, bg.width * k, bg.height * k); }
+  ctx.fillStyle = 'rgba(10,4,12,0.78)'; ctx.fillRect(0, 0, W, H);
+  const T = (s, x, y, size, col, al = 'center', bold = true) => { ctx.font = `${bold ? '800 ' : ''}${size}px ${FONT}`; ctx.textAlign = al; ctx.fillStyle = col; ctx.fillText(s, x, y); ctx.textAlign = 'left'; };
+  T(hs.mode === 'new' ? 'Chọn nhân vật' : 'Đổi nhân vật cho bản lưu', W / 2, 62, 34, '#ffe7a8');
+  T('Cốt truyện vẫn là của Tạ Diệm: hắn đi cùng và có mặt trong mọi cảnh. Bạn điều khiển nhân vật đã chọn khi đi lại và chiến đấu.', W / 2, 92, 15, '#e8d6ad', 'center', false);
+  const cw = 196, ch = 300, gap = 8, x0 = (W - HERO_IDS.length * (cw + gap) + gap) / 2, y0 = 118;
+  HERO_IDS.forEach((id, i) => {
+    const Hh = HEROES[id], x = x0 + i * (cw + gap), on = hs.sel === id, hov = input.mouse.x > x && input.mouse.x < x + cw && input.mouse.y > y0 && input.mouse.y < y0 + ch;
+    ctx.save(); ctx.fillStyle = on ? 'rgba(90,40,60,0.92)' : hov ? 'rgba(60,34,44,0.9)' : 'rgba(30,20,24,0.88)'; ctx.fillRect(x, y0, cw, ch);
+    ctx.strokeStyle = on ? `rgb(${Hh.col.join(',')})` : 'rgba(200,170,110,0.5)'; ctx.lineWidth = on ? 3 : 1.5; ctx.strokeRect(x + 1, y0 + 1, cw - 2, ch - 2); ctx.restore();
+    const A = atlases[Hh.walk]; if (A) { const fr = on ? (t * 8) % 8 : 0; A.draw(ctx, 'walk', on ? Math.floor(t * 0.7) % 8 : 0, fr, x + cw / 2, y0 + 228, 1.05); }
+    T(Hh.name, x + cw / 2, y0 + 256, 19, on ? '#ffe7a8' : '#f3e3c0');
+    T(Hh.sub, x + cw / 2, y0 + 280, 11.5, '#cbb894', 'center', false);
+    ui.buttons.push({ x, y: y0, w: cw, h: ch, onClick: () => { hs.sel = id; } });
+  });
+  const Hs = HEROES[hs.sel], bx = 120, by = y0 + ch + 22;
+  ctx.fillStyle = 'rgba(30,20,24,0.88)'; ctx.fillRect(bx - 20, by - 6, W - 2 * bx + 40, 168);
+  T(Hs.name + ' · ' + Hs.sub, bx, by + 22, 19, `rgb(${Hs.col.join(',')})`, 'left');
+  T(Hs.desc, bx, by + 48, 15, '#efe2c4', 'left', false);
+  const keys = hs.sel === 'tadiem' ? [['J', 'Quyền cước'], ['K', 'Hoa Gian Kiếm Chỉ'], ['L', 'Niết Bàn Chỉ'], ['F', 'Thiên Quan Thủ'], ['G', 'Thiên Ma Cực Lạc công']]
+    : [['J', Hs.j.name], ['K', Hs.k.name], ['L', Hs.l.name], ['F', Hs.f.name], ['G', Hs.g.name]];
+  keys.forEach(([k, n], i) => { const cx = bx + (i % 3) * 360, cy = by + 82 + Math.floor(i / 3) * 28; T(k, cx, cy, 15, GOLD_C, 'left'); T(n, cx + 26, cy, 15, '#f3e9d2', 'left', false); });
+  T('K, L, F mở theo tiến độ truyện như Tạ Diệm; G (tuyệt kĩ riêng) dùng được ngay, tốn 35 chân khí.', bx, by + 146, 13, '#bfae8a', 'left', false);
+  button(ctx, hs.mode === 'new' ? 'Bắt đầu' : 'Chọn và tiếp tục', W / 2 + 10, H - 56, 220, 42, () => {
+    const id = hs.sel; ui.heroSel = null;
+    if (hs.mode === 'new') { clearSave(); game.state = newState(); game.state.hero = id; save(game.state); loadScene('phong', 'start'); game.mode = 'play'; prologue(); }
+    else { const s = load(); if (s) { s.hero = id; save(s); startFrom(s); } }
+  }, { primary: true, size: 18 });
+  button(ctx, 'Quay lại', W / 2 - 230, H - 56, 200, 42, () => { ui.heroSel = null; }, { size: 17 });
+}
+const GOLD_C = '#f0c674';
 function render() {
   ui.buttons = [];
   if (game.mode === 'loading') return;
   if (game.mode === 'title') {
-    drawTitle(ctx, !!load(), () => { clearSave(); game.state = newState(); loadScene('phong', 'start'); game.mode = 'play'; prologue(); },
-      () => startFrom(load()));
+    const sv = load();
+    if (ui.heroSel) { drawHeroSelect(ctx, sv); return; }
+    drawTitle(ctx, !!sv, () => { ui.heroSel = { mode: 'new', sel: 'tadiem' }; },
+      () => startFrom(load()), () => { ui.heroSel = { mode: 'cont', sel: (sv && sv.hero) || 'tadiem' }; }, sv && HEROES[sv.hero || 'tadiem'] ? HEROES[sv.hero || 'tadiem'].name : 'Tạ Diệm');
     // chọn độ khó ngay ở màn hình đầu
-    DIFF_NAME.forEach((nm, i) => button(ctx, nm, W / 2 - 250 + i * 128, H - 64, 116, 34, () => setDiff(i), { primary: DIFF.i === i, size: 15 }));
+    DIFF_NAME.forEach((nm, i) => button(ctx, nm, W / 2 - 200 + i * 128, H - 64, 116, 34, () => setDiff(i), { primary: DIFF.i === i, size: 15 }));
     ctx.save(); ctx.font = `14px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#f0d9a0'; ctx.fillText('Độ khó · Địa ngục: boss có thêm nhiều chiêu ngoài truyện', W / 2, H - 76); ctx.restore();
     if (ui.saves) drawSaves(ctx, game);
     if (ui.keys) drawKeys(ctx, game);
@@ -790,7 +831,7 @@ function render() {
   if (fx.shake > 0) { const a = Math.min(fx.shake, 14) * 0.28, t = performance.now() / 1000; ctx.translate(Math.sin(t * 41) * a, Math.cos(t * 33) * a * 0.6); }
   const full = ['city', 'crash', 'void', 'world', 'tuduong', 'vs_city', 'still'].includes(cine.mode);
   const memory = cine.mode === 'memory' || cine.mode === 'memory_room';
-  const actors = cine.mode === 'memory' ? cine.actors : cine.mode === 'memory_room' ? game.extras : [...game.npcs, ...game.enemies, ...game.allies, ...game.extras, ...petActors(), ...chieuActors(game), game.player];
+  const actors = cine.mode === 'memory' ? cine.actors : cine.mode === 'memory_room' ? game.extras : [...game.npcs, ...game.enemies, ...game.allies, ...game.extras, ...petActors(), ...heroActors(game), ...chieuActors(game), game.player];
   const S = cine.mode === 'memory' ? cine.memScene : game.scene;
   if (memory) ctx.filter = 'sepia(0.85) brightness(0.88) contrast(1.05)';
   if (full) drawCine(ctx);

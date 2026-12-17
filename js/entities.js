@@ -1,8 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=511798';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf } from './data.js?v=511798';
-import { damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=511798';
-import { ptOn } from './thanthong.js?v=511798';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=516596';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf } from './data.js?v=516596';
+import { damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=516596';
+import { ptOn } from './thanthong.js?v=516596';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt } from './hero.js?v=516596';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -150,7 +151,8 @@ export class Player extends Actor {
     if (!c.hit && k >= (s.hitAt ?? 0.42)) {
       c.hit = true;
       const hx = this.x + Math.cos(c.ang) * 52, hy = this.y + Math.sin(c.ang) * 34;
-      if (this.world === 'quanhung') {
+      if (this.hero) heroHitFx(this, hx, hy, c, s);
+      else if (this.world === 'quanhung') {
         // kiếm: vệt kiếm khí xanh bạc đúng tầm đánh
         fx.list.push({ kind: 'crescent', x: hx, y: hy - 46, t: 0, life: 0.26, ang: c.ang, R: s.reach * 0.9, w: s.knock ? 26 : 18, col: [170, 225, 255], flip: c.i % 2 === 1, world: true });
         if (s.knock) pfxDir('g_kiem_hit', hx, hy - 46, c.ang, { s: fitS('g_kiem_hit', s.reach * 1.8), speed: 1.4, world: true });
@@ -175,7 +177,7 @@ export class Player extends Actor {
         if (s.line) { const dx = e.x - this.x, dy = (e.y - this.y) * 1.3, al = dx * Math.cos(c.ang) + dy * Math.sin(c.ang), sd = Math.abs(-dx * Math.sin(c.ang) + dy * Math.cos(c.ang)); return al > -10 && al < s.line && sd < 70; }
         return Math.hypot(e.x - hx, e.y - hy) < qr; };
       for (const e of game.enemies) if (!e.dead && inHit(e)) {
-        any = true; const ok = damage(e, s.dmg * (own ? 1 : (Q && Q.dmg) || 1), this, { stagger: s.knock ? 0.6 : 0.3 });
+        any = true; const ok = damage(e, s.dmg * (own ? 1 : (Q && Q.dmg) || 1), this, { stagger: s.knock ? 0.6 : 0.3 }); if (ok && this.hero) heroOnHit(this, e);
         if (s.knock || (Q && Q.knock)) { const kk = s.knock ? 1 : 0.5, ka = s.around ? Math.atan2(e.y - this.y, e.x - this.x) : c.ang; e.kx = Math.cos(ka) * 520 * kk; e.ky = Math.sin(ka) * 360 * kk; }
         if (ok && Q) { if (Q.st && Math.random() < Q.p) applyStatus(e, Q.st, Q.dur); if (s.st && Math.random() < (s.p ?? 1)) applyStatus(e, s.st, s.dur2 || 2);
           if (s.freeze) { applyStatus(e, 'bang', s.freeze, { quiet: true }); e.frozenT = Math.max(e.frozenT || 0, s.freeze); }
@@ -312,6 +314,7 @@ export class Player extends Actor {
     return false;
   }
   update(dt, game) {
+    if (this.heroPose) { this.heroPose.t += dt; if (this.heroPose.t >= this.heroPose.dur) this.heroPose = null; }
     for (const k in this.cd) this.cd[k] -= dt;
     this.comboGap -= dt; this.bob = (this.bob || 0) + dt;
     if (this.locked) { this.combo = null; if (!this.pose) { this.anim = 'walk'; this.animSpeed = 0; this.frame = 0; } return; }
@@ -367,7 +370,7 @@ export class Player extends Actor {
       const s = SKILLS['td.tqct'], fl = this.state.flags, cost = s.cost * (fl.quochon ? 0.1 : 1);
       if (this.qi < cost) { addText(this.x, this.y - 130, 'Không đủ chân khí', '#9fc8ff', 16); return; }
       this.qi -= cost; this.shieldDur = this.shieldT = (s.dur + s.durLv * this.tqtLv) * (fl.quochon2 ? 1.5 : 1);
-      this.parryT = s.window; this.cd['td.tqct'] = s.cd;
+      this.parryT = s.window; this.cd['td.tqct'] = s.cd; if (this.hero) heroCast(this, 'f');
       addFx('ring', this.x, this.y - 40, { color: '#ffe08a', life: 0.3 }); pfx('tqcs', this.x, this.y - 50, { s: 1.15, speed: 1.4, alpha: 0.9, fb: 'g_shield', fbS: 0.9 }); bus.emit('sfx', 'parry');
     }
     // tỷ võ chương 15: Tạ Diệm không ra đòn; luyện tập chương 14: chỉ quyền cước
@@ -387,7 +390,7 @@ export class Player extends Actor {
         this.qi -= s.cost; this.cd['td.hgkc'] = s.cd; this.atkT = 0.3; this.frame = 2; this.anim = 'attack'; this.animSpeed = 20;
         const a = this.aim(game); this.dir = dir8(Math.cos(a), Math.sin(a));
         const lvn = this.state.skills['td.hgkc'];
-        game.projectiles.push(new Projectile(this.x + Math.cos(a) * 30, this.y - 45 + Math.sin(a) * 20, a, { dmg: lv.dmg, pierce: lv.pierce, homing: lv.homing, life: lv.life || 0.9, owner: this, vscale: [0.62, 0.78, 0.92, 1, 1.08][lvn - 1] || 1, speed: 820, bloom: !!lv.bloom }));
+        { const pj = new Projectile(this.x + Math.cos(a) * 30, this.y - 45 + Math.sin(a) * 20, a, { dmg: lv.dmg, pierce: lv.pierce, homing: lv.homing, life: lv.life || 0.9, owner: this, vscale: [0.62, 0.78, 0.92, 1, 1.08][lvn - 1] || 1, speed: 820, bloom: !!lv.bloom }); if (this.hero) { heroProj(this, pj); heroCast(this, 'k'); } game.projectiles.push(pj); }
         if (lvn === 1) pfxDir(PFX.c_hgmang ? 'c_hgmang' : 'g_kiem_on', this.x + Math.cos(a) * 30, this.y - 45 + Math.sin(a) * 20, a, { s: fitS(PFX.c_hgmang ? 'c_hgmang' : 'g_kiem_on', 170), speed: 1.5, world: true });
         bus.emit('sfx', 'hgkc'); addFx('charge', this.x + Math.cos(a) * 30, this.y - 45 + Math.sin(a) * 20, { life: 0.25 }); pfxDir('g_kiem_on', this.x + Math.cos(a) * 40, this.y - 45 + Math.sin(a) * 24, a, { s: 0.7, speed: 1.6 }); if (lvn >= 3) { (this.bf = this.bf || {}).ultT = Math.max(this.bf.ultT || 0, 0.9); setWeather('petals', 6); } if (lvn >= 3) pfxDir('g_hgkc3', this.x + Math.cos(a) * 110, this.y - 45 + Math.sin(a) * 50, a, { s: 1, speed: 1.4, alpha: 0.85 }); bus.emit('sfx', 'qi' + lvn);
       } else addText(this.x, this.y - 130, 'Không đủ chân khí', '#9fc8ff', 16);
@@ -396,7 +399,7 @@ export class Player extends Actor {
     if (!basic && (input.hit('l') || input.hit('3')) && know('td.nbc') && this.ready('td.nbc')) {
       const s = SKILLS['td.nbc'];
       if (this.qi >= s.cost) {
-        this.qi -= s.cost; this.cd['td.nbc'] = s.cd;
+        this.qi -= s.cost; this.cd['td.nbc'] = s.cd; if (this.hero) heroCast(this, 'l');
         const L = s.levels[this.state.skills['td.nbc'] || 0], heal = Math.round(Math.min(this.maxHp - this.hp, this.maxHp * 0.1, Math.max(L.heal, (L.pct || 0) * this.maxHp))); this.hp += heal; if ((this.state.skills['td.nbc'] || 0) >= 3) this.qi = Math.min(this.maxQi, this.qi + this.maxQi * 0.15);
         addText(this.x, this.y - 130, '+' + heal, '#9ff0b0', 22); addFx('heal', this.x, this.y, { dirX: DIRV[this.dir][0] }); if ((this.state.skills['td.nbc'] || 0) >= 3) pfx('g_nbc2', this.x, this.y - 40, { s: 0.95, speed: 1.1, fb: 'g_nbc' }); else pfx('g_nbc', this.x, this.y - 40, { s: 0.9, speed: 1.1, alpha: 0.9 }); this.atkT = 0.35; this.anim = 'attack'; this.frame = 2; bus.emit('sfx', 'heal');
       } else addText(this.x, this.y - 130, 'Không đủ chân khí', '#9fc8ff', 16);
@@ -408,7 +411,8 @@ export class Player extends Actor {
     if (this.sideT > 0) this.sideT -= dt;
     this.updateBuffs(dt, game);
     // Thiên Ma Cực Lạc công: kẻ luyện công này (cảnh giới không cao hơn) bị chân khí ma công phản phệ
-    if ((input.hit('g') || input.hit('7')) && !noAtk) {
+    if ((input.hit('g') || input.hit('7')) && !noAtk && this.hero && this.hero.g && this.world !== 'canminh') { if (this.ready('hero.g')) heroUlt(this, game); else addText(this.x, this.y - 130, 'Tuyệt kĩ đang hồi', '#c9b8d8', 15); }
+    else if ((input.hit('g') || input.hit('7')) && !noAtk) {
       if (!know('td.tmcl')) { if (this.state.flags.c32_cross) addText(this.x, this.y - 130, 'Thiên Ma Cực Lạc công còn khuyết, kẹt ở LV0', '#e88', 16); }
       else if (this.ready('td.tmcl')) {
         const s = SKILLS['td.tmcl'];
@@ -466,7 +470,8 @@ Player.prototype.drawBody = function (ctx) {
     const c = this.combo, k = Math.min(0.999, c.t / c.step.dur);
     this.shadow(ctx); atlases.tadiem_vl_a.draw(ctx, 'walk', this.dir, Math.floor(k * 8), this.x, this.y, this.scale, { alpha: this.invuln > 0 ? 0.6 : 1 }); return;
   }
-  if (this.combo && this.atlas !== atlases.tadiem) { const c = this.combo, k = Math.min(0.999, c.t / (c.step.dur || 0.3)); this.shadow(ctx); this.atlas.draw(ctx, this.atlas.m.anims.attack ? 'attack' : 'strike', this.dir, k * 6, this.x, this.y, this.scale, { flash: this.flash > 0 }); drawWeapon(ctx, this, c); return; }
+  if (this.heroPose && !this.combo) { const hp = this.heroPose, FA = this.fightAtlas || this.atlas; if (FA.m.anims[hp.anim] || FA.m.anims.cast) { this.shadow(ctx); FA.draw(ctx, FA.m.anims[hp.anim] ? hp.anim : 'cast', this.dir, Math.min(7.99, hp.t / hp.dur * 8), this.x, this.y, this.scale, { alpha: this.invuln > 0 ? 0.6 : 1 }); return; } }
+  if (this.combo && this.atlas !== atlases.tadiem) { const c = this.combo, k = Math.min(0.999, c.t / (c.step.dur || 0.3)), FA = this.fightAtlas || this.atlas; this.shadow(ctx); FA.draw(ctx, FA.m.anims.attack ? 'attack' : 'strike', this.dir, k * 6, this.x, this.y, this.scale, { flash: this.flash > 0 }); drawWeapon(ctx, this, c); return; }
   if (this.combo) {
     // thân thế giới chủ: bộ 5 đòn liên hoàn (đánh ngang) hoặc thế công 8 hướng (đánh lên/xuống)
     const c = this.combo, s = c.step, k = Math.min(0.999, c.t / s.dur), vert = Math.abs(Math.sin(c.ang)) > 0.8;
@@ -1214,7 +1219,7 @@ function drawRock(ctx, e) {
 // ---------- kỹ năng phụ ----------
 // đánh thường: pháp tướng hiện mờ sau lưng (người đã có pháp tướng: Tiên Thiên trở lên / Admin / boss có pháp tướng)
 function ghostArt(e) {
-  if (e.isPlayer) { const st = e.state || {}; if (e.ptArt && PFX[e.ptArt]) return e.ptArt; const A = st.admin; if (A && A.pt && PFX[A.pt]) return A.pt; return (st.realm ?? e.realmL ?? 0) >= 10 ? 'pt_td' : null; }
+  if (e.isPlayer) { const st = e.state || {}; if (e.ptArt && PFX[e.ptArt]) return e.ptArt; const A = st.admin; if (A && A.pt && PFX[A.pt]) return A.pt; return (st.realm ?? e.realmL ?? 0) >= 10 ? ((e.hero && e.hero.pt && PFX[e.hero.pt]) ? e.hero.pt : 'pt_td') : null; }
   const E = BOSS_EVO[e.d && e.d.char] || CHAR_PT[e.d && e.d.char]; const P = E && (E.pts ? E.pts[0] : E); return e.ptArt || (P && P.pt) || null;
 }
 function ghostPT(ctx, e) {

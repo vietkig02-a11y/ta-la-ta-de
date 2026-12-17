@@ -2,13 +2,13 @@
 // Lời thoại lấy nguyên từ file; code chỉ gắn hiệu ứng, di chuyển, âm thanh, lối chơi vào từng dòng theo mã dòng.
 // Sửa chữ trong file JSON là game đổi theo; dòng mới thêm vào cũng tự hiện đúng thứ tự.
 // Nguyên tắc: chỉ Tạ Diệm nhìn thấy Hệ thống, không nhân vật nào khác biết.
-import { W, H, assets, bus, dir8 } from './core.js?v=511798';
-import { ui, startDialog, toast, FONT } from './ui.js?v=511798';
-import { atlases, NPC, Enemy, Ally } from './entities.js?v=511798';
-import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=511798';
-import { setFlag, save } from './quest.js?v=511798';
-import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=511798';
-import { Scene, inWalk } from './world.js?v=511798';
+import { W, H, assets, bus, dir8 } from './core.js?v=516596';
+import { ui, startDialog, toast, FONT } from './ui.js?v=516596';
+import { atlases, NPC, Enemy, Ally } from './entities.js?v=516596';
+import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=516596';
+import { setFlag, save } from './quest.js?v=516596';
+import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=516596';
+import { Scene, inWalk } from './world.js?v=516596';
 
 export const cine = { mode: null, t: 0, fade: 0, fadeTo: 0, fadeSp: 2, flash: 0, flashCol: '255,255,255', caption: null, capT: 0, realm: false, hearts: false, phone: false, actors: [], memScene: null };
 let G = null, API = null, timers = [];
@@ -1273,7 +1273,30 @@ async function chestBreak(tok) {
   finally { G.freeRoam = null; }
   if (!G.chests.length) toast('Đã mở hết rương báu ở đây.', false);
 }
+// ĐI TRÊN BẢN ĐỒ LỚN: đầu mỗi bước truyện, nếu cảnh tiếp theo là bản đồ phụ của bản đồ lớn mà người chơi đang đứng
+// (hay đang ở một bản đồ phụ khác của nó) thì phải tự đi qua bản đồ lớn tới cổng đó, không dịch chuyển thẳng.
+let lbFresh = false;
+async function hubTravel(tok, id) {
+  const D = SCENES[id], H = D && D.hub, cur = G.scene && G.scene.id;
+  if (!H || !cur || cur === id || !SCENES[H]) return;
+  if (!(cur === H || (SCENES[cur] && SCENES[cur].hub === H))) return;   // vừa tới khu này (xuyên giới, chuyển arc): tới thẳng
+  if (G.skipTravel != null && G.skipTravel === G.state.lb) return;
+  const hub = SCENES[H], g = hub.portals.find(q => q.to === id); if (!g) return;
+  const st = G.state; st.flags['hubgo_' + id] = true; st.flags['hub_' + H] = true;
+  if (cur !== H) {
+    if (cine.fade < 1) await fade(1, 0.45);
+    lbAlive(tok); G.enemies = []; G.eproj = []; G.zones = null; G.camFocus = null;
+    const back = hub.portals.find(q => q.to === cur), sk = hub.spawn['p_' + cur] ? 'p_' + cur : back && hub.spawn[back.id] ? back.id : 'start';
+    API.loadScene(H, sk); G.player.hidden = false;
+    await fade(0, 0.6); caption(hub.name);
+  }
+  G.zones = [{ x: g.x, y: g.y + 30, r: 95, label: g.label }];
+  lock(false); toast('Đi tới ' + g.label + ' trên bản đồ.', false);
+  await lbUntil(tok, () => G.scene.id === id, 0.1, false);
+  G.zones = null; delete st.flags['hubgo_' + id];
+}
 async function lbScene(tok, id, spawn = 'start', o = {}) {
+  if (lbFresh && !o.hidden) { lbFresh = false; await hubTravel(tok, id); }
   if (G.scene && G.scene.id !== id) await chestBreak(tok);
   if (cine.fade < 1) await fade(1, o.fadeOut ?? 0.5);
   lbAlive(tok);
@@ -3513,7 +3536,9 @@ async function lbRun() {
   try {
     while (st.lb < LB_STEPS.length) {
       const k = st.lb;
+      lbFresh = true;
       await LB_STEPS[k](tok);
+      lbFresh = false; if (G.skipTravel === k) G.skipTravel = null;
       lbAlive(tok);
       await chestBreak(tok); lbAlive(tok);
       st.lb = k + 1; save(st);
@@ -3942,6 +3967,7 @@ async function autoChapter(tok, n) {
 // dịch dung thành Thần Tú pháp sư (chỉ đổi ngoại hình; người khác không biết đó là Tạ Diệm)
 function disguise(on) {
   const p = G.player; if (!p) return;
+  if (on && p.hero) return;   // đang điều khiển nhân vật khác: Tạ Diệm (người đi cùng) giữ nguyên dáng
   if (on) { const C = CHARACTERS.thantu, A = atlases[C.atlas]; if (A && p.atlas !== A) { p._realAtlas = p._realAtlas || p.atlas; p.atlas = A; p.tint = C.tint || null; p.disguised = true; } }
   else if (p.disguised) { p.atlas = p._realAtlas || atlases.tadiem; p._realAtlas = null; p.tint = null; p.disguised = false; }
 }
@@ -4074,7 +4100,7 @@ export function skipChapters(n = 10) {
   if (last > 37 && !st.learned['td.tmcl']) { st.learned['td.tmcl'] = true; st.skills['td.tmcl'] = 1; }
   // dừng mạch truyện đang chạy, dọn cảnh rồi chạy tiếp từ bước mới
   lbTok++; ui.dialog = null; cine.mode = null; cine.card = null; cine.fade = 0; cine.fadeTo = 0;
-  st.lb = idx; st.lbIntro = null; delete st.flags.lb_done;
+  st.lb = idx; st.lbIntro = null; delete st.flags.lb_done; G.skipTravel = idx;
   G.cutscene = false; G.enemies = []; G.allies = []; G.eproj = []; G.bomb = null; G.zones = null; G.train = null; G.duel = null; G.crowd = null; G.camFocus = null;
   const p = G.player; if (p) { p.dead = false; p.deadT = 0; p.hidden = false; p.hp = p.maxHp; }
   if (realm >= 0) realmFloor(realm, 'Bỏ qua chương');

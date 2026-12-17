@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=511798';
-import { suppress, realmAtk, REALM_RULE, skillBonus } from './data.js?v=511798';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=511798';
+import { assets, bus, dist, rand } from './core.js?v=516596';
+import { suppress, realmAtk, REALM_RULE, skillBonus } from './data.js?v=516596';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=516596';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -100,7 +100,8 @@ export class Projectile {
   }
   update(dt, targets) {
     this.age = (this.age || 0) + dt; this.trailT = (this.trailT || 0) - dt;
-    if (this.trailT <= 0) {
+    if (this.trailT <= 0 && this.heroArt) { this.trailT = 0.03; particle(this.x - Math.cos(this.ang) * 30, this.y - Math.sin(this.ang) * 30, { vx: -Math.cos(this.ang) * 80, vy: -Math.sin(this.ang) * 80 - 20, g: 0, life: 0.35, size: 4, col: this.heroCol, shape: 'ember' }); }
+    else if (this.trailT <= 0) {
       this.trailT = 0.025;
       fx.list.push({ kind: 'petal', x: this.x - Math.cos(this.ang) * 40 + (Math.random() - 0.5) * 20, y: this.y - Math.sin(this.ang) * 40 + (Math.random() - 0.5) * 14, vx: -Math.cos(this.ang) * 60 + (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 40 + 30, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, t: 0, life: 0.6, col: PETAL[Math.floor(Math.random() * 3)] });
     }
@@ -123,7 +124,8 @@ export class Projectile {
         this.hitSet.add(t);
         damage(t, this.dmg, this.owner, { projectile: true, stagger: 0.25 });
         if (this.bloom && !t.dead) t.hgEmbed = { t: 0.7, dmg: this.dmg * 0.9, owner: this.owner };   // Kiếm Khí Nhập Thể: cắm vào thân, chốc lát nở thành Bách Hoa Điêu Linh
-        petalBurst(this.x, this.y, 16, 260); pfx('bhdl', this.x, this.y - 10, { s: 0.75, speed: 1.4 }); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: '#ff9cc4' }); bus.emit('sfx', 'qihit');
+        if (this.heroArt) { pfx(this.heroHit, this.x, this.y - 10, { s: fitS(this.heroHit, 150), speed: 1.4, world: true }); if (this.heroSt) applyStatus(t, this.heroSt, 3); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: `rgb(${this.heroCol.join(',')})` }); bus.emit('sfx', 'qihit'); } else {
+        petalBurst(this.x, this.y, 16, 260); pfx('bhdl', this.x, this.y - 10, { s: 0.75, speed: 1.4 }); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: '#ff9cc4' }); bus.emit('sfx', 'qihit'); }
         pfxDir('g_kiem_hit', t.x, t.y - 34, this.ang, { s: 0.85, speed: 1.3, fb: 'slash', fbS: 1.1 });
         if (!this.pierce) { this.life = 0; break; }
       }
@@ -131,6 +133,10 @@ export class Projectile {
     return this.life > 0;
   }
   draw(ctx) {
+    if (this.heroArt) { const m = PFX[this.heroArt], im = assets.img['pfx/pfx_' + this.heroArt + '_b'] || assets.img['pfx/pfx_' + this.heroArt];
+      if (m && im) { const i = Math.floor((this.age || 0) * m.fps) % m.n, sx = (i % m.cols) * m.fw, sy = Math.floor(i / m.cols) * m.fh, s = 150 / m.fw * (this.vscale || 0.8) * 1.3, a = Math.min(1, this.life * 6, (this.age || 0) * 14);
+        ctx.save(); ctx.globalAlpha = a; ctx.translate(this.x, this.y); ctx.rotate(this.ang); if (m.add !== false) ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, sx, sy, m.fw, m.fh, -m.pivot[0] * s, -m.pivot[1] * s, m.fw * s, m.fh * s); ctx.restore(); }
+      return; }
     // ảnh kiếm khí Gemini vẽ theo truyện (đỏ thẫm, lõi trắng, cánh đào bay theo) đè lên đường bay
     { const m = PFX.c_hgfly, im = m && (assets.img['pfx/pfx_c_hgfly_b'] || assets.img['pfx/pfx_c_hgfly']);
       if (im) { const i = Math.floor((this.age || 0) * 24) % m.n, sx = (i % m.cols) * m.fw, sy = Math.floor(i / m.cols) * m.fh, s = 1.9 * (this.vscale || 0.8) * 140 / m.fw, a = Math.min(1, this.life * 6, (this.age || 0) * 14);

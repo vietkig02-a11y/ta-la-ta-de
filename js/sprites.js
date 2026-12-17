@@ -39,6 +39,7 @@ export class Atlas {
     if (lunge) { const v = LV[dir] || [0, 1]; ctx.translate(v[0] * 14 * lunge, v[1] * 7 * lunge); ctx.rotate(v[0] * 0.12 * lunge); ctx.scale(1 + 0.06 * lunge, 1 - 0.04 * lunge); }
     // atlas 5 hướng vẽ sẵn hướng phải (S, SE, E, NE, N) thì lật ngược lại
     if (!full && (this.m.mirrored ? dir >= 1 && dir <= 3 : FLIP[dir])) ctx.scale(-1, 1);
+    if (info.fl) ctx.scale(-1, 1);   // hàng hướng phải không lưu riêng: lật hàng hướng trái
     if (opts.alpha != null) ctx.globalAlpha = opts.alpha;
     ctx.drawImage(src, f * cw, info.row * chh, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale);
     // chớp trắng khi trúng đòn: vẽ chồng cộng sáng (filter brightness rất nặng trên điện thoại)
