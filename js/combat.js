@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=524739';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=524739';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=524739';
+import { assets, bus, dist, rand } from './core.js?v=525665';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=525665';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=525665';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -415,19 +415,23 @@ Object.assign(PFX, {
 export function drawSwordAura(ctx, a, side, k = 1) {
   const im = assets.img.nks_sword; if (!im || a.hidden || a.dead) return;
   const t = performance.now() / 1000, s = (a.scale || 1) * (a.dk || 1), n = 6, rx = 62 * s, ry = 20 * s, cy = a.y - 46 * s;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   if (side === 'back') {
-    const g = ctx.createRadialGradient(a.x, cy, 4, a.x, cy, 95 * s); g.addColorStop(0, `rgba(255,40,60,${0.32 * k})`); g.addColorStop(1, 'rgba(255,20,40,0)');
+    const g = ctx.createRadialGradient(a.x, cy, 4, a.x, cy, 95 * s); g.addColorStop(0, `rgba(255,40,60,${0.18 * k})`); g.addColorStop(1, 'rgba(255,20,40,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(a.x, cy, 95 * s, 70 * s, 0, 0, 7); ctx.fill();
     // vệt huyết khí bốc lên
     for (let i = 0; i < 5; i++) { const ph = (t * 0.7 + i / 5) % 1, x = a.x + Math.sin(i * 2.3 + t) * 30 * s, y = a.y - ph * 120 * s;
       ctx.strokeStyle = `rgba(255,${60 + 60 * (1 - ph)},80,${0.5 * (1 - ph) * k})`; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(t * 3 + i) * 4, y - 18 * s); ctx.stroke(); }
   }
-  for (let i = 0; i < n; i++) {
-    const ang = t * 1.1 + i * Math.PI * 2 / n, sn = Math.sin(ang); if ((side === 'back') !== (sn < 0)) continue;
-    const x = a.x + Math.cos(ang) * rx, y = cy + sn * ry - 6 * s * Math.sin(t * 2 + i), sc = (0.32 + 0.06 * sn) * s, w = im.width * sc, h = im.height * sc;
-    ctx.globalAlpha = (0.55 + 0.35 * (sn + 1) / 2) * k;
-    ctx.drawImage(im, x - w / 2, y - h * 0.55, w, h);
+  // kiếm bay: vẽ thường (đục, nét) trước, rồi một lớp cộng sáng mỏng cho viền đỏ phát quang; ảnh gốc độ phân giải cao, thu nhỏ nên rõ nét
+  for (const pass of [0, 1]) {
+    ctx.globalCompositeOperation = pass ? 'lighter' : 'source-over';
+    for (let i = 0; i < n; i++) {
+      const ang = t * 1.1 + i * Math.PI * 2 / n, sn = Math.sin(ang); if ((side === 'back') !== (sn < 0)) continue;
+      const x = a.x + Math.cos(ang) * rx, y = cy + sn * ry - 6 * s * Math.sin(t * 2 + i), h = 76 * s * (1 + 0.16 * sn), w = h * im.width / im.height;
+      ctx.globalAlpha = (pass ? 0.35 : 0.8 + 0.2 * (sn + 1) / 2) * k;
+      ctx.drawImage(im, Math.round(x - w / 2), Math.round(y - h * 0.55), w, h);
+    }
   }
   ctx.restore();
 }

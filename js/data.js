@@ -151,8 +151,8 @@ export const CHARACTERS = {
   milanh: { name: 'Mị Lãnh', atlas: 'milanh', portrait: 'pt_milanh', aura: 0.35, auraCol: [220, 90, 220] },
   ngobangchu: { name: 'Ngô bang chủ', atlas: 'ngobangchu', portrait: 'pt_ngobangchu' , aura: 0.6, auraKind: 'thuy' },
   lamphong: { name: 'Quỷ vương Lâm Phong', atlas: 'lamphong', portrait: 'pt_lamphong', aura: 0.55, auraCol: [120, 255, 200] },
-  thienngu: { name: 'Thiên Ngũ', atlas: 'thienngu', portrait: 'pt_thienngu' , aura: 0.6, auraKind: 'huyet' },
-  cathoaingoc: { name: 'Cát Hoài Ngọc', atlas: 'nv_cathoaingoc', aura: true, auraKind: 'huyet' },
+  thienngu: { name: 'Thiên Ngũ', atlas: 'nv_cathoaingoc', portrait: 'pt_thienngu' , aura: 0.6, auraKind: 'huyet' },   // model đổi với Cát Hoài Ngọc
+  cathoaingoc: { name: 'Cát Hoài Ngọc', atlas: 'thienngu', aura: true, auraKind: 'huyet' },
   ungtuan: { name: 'Ứng Tuấn', atlas: 'ungtuan', portrait: 'pt_ungtuan' , aura: 0.6, auraKind: 'loi' },
   ungvo: { name: 'Ứng Vô', atlas: 'ungvo', portrait: 'pt_ungvo' , aura: 0.6, auraKind: 'loi' },
   // chương 56–60 (tạm dùng mô hình có sẵn + nhuộm màu, chờ người dùng thiết kế)
