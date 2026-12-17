@@ -1,11 +1,11 @@
 // Đấu trường Thiên Kiêu: khiêu chiến lại các boss và cao thủ đã gặp, độ khó 1–10, thắng nhận trang bị.
-import { W, H, assets, bus } from './core.js?v=516596';
-import { ENEMIES, ARENA, AR_LV, arLv, AR_MAX, CHARACTERS, makeEquip, eqName, EQ_Q, realmName, AURA_CLS, EX_BY } from './data.js?v=516596';
-import { Enemy, Player, HELL_SKILLS, atlases, bossEvolve } from './entities.js?v=516596';
-import { Scene } from './world.js?v=516596';
-import { DIFF, DIFF_K, addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=516596';
-import { ui, button, toast, note, FONT } from './ui.js?v=516596';
-import { save } from './quest.js?v=516596';
+import { W, H, assets, bus } from './core.js?v=518318';
+import { ENEMIES, ARENA, AR_LV, arLv, AR_MAX, CHARACTERS, makeEquip, eqName, EQ_Q, realmName, AURA_CLS, EX_BY, REALM_RULE } from './data.js?v=518318';
+import { Enemy, Player, HELL_SKILLS, atlases, bossEvolve, BOSS_HP } from './entities.js?v=518318';
+import { Scene } from './world.js?v=518318';
+import { DIFF, DIFF_K, addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=518318';
+import { ui, button, toast, note, FONT } from './ui.js?v=518318';
+import { save } from './quest.js?v=518318';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const LV_NAME = ['Sơ Nhập', 'Luyện Thủ', 'Tiểu Thành', 'Tinh Anh', 'Đại Thành', 'Tông Sư', 'Thiên Kiêu', 'Tuyệt Thế', 'Vô Song', 'Thiên Đạo'];
@@ -26,16 +26,45 @@ function skillPool() {
   }
   return POOL;
 }
+// KIỂU CHỈ SỐ ĐẤU TRƯỜNG: mỗi đối thủ một lối đánh rõ rệt (máu / công / thủ / tốc / chiêu thức)
+// hp: hệ số máu · atk: hệ số sát thương · def: giảm sát thương nhận · spd: tốc chạy · cd: hồi chiêu · skK: sát thương chiêu · dodge/guard: né/đỡ thêm
+export const AR_ARCH = {
+  hp: { id: 'hp', name: 'Thể trâu', hp: 1.9, atk: 0.75, def: 0.08, spd: 0.9, cd: 1.1, skK: 0.9, dodge: -0.08, guard: 0.05, desc: 'Máu rất dày, đánh chậm và nhẹ hơn' },
+  atk: { id: 'atk', name: 'Cuồng công', hp: 0.7, atk: 1.65, def: 0, spd: 1.05, cd: 0.85, skK: 1.2, dodge: 0, guard: -0.05, desc: 'Máu mỏng nhưng mỗi đòn rất đau' },
+  def: { id: 'def', name: 'Thiết thủ', hp: 1.15, atk: 0.85, def: 0.42, spd: 0.9, cd: 1.05, skK: 0.9, dodge: -0.05, guard: 0.15, desc: 'Giảm mạnh sát thương nhận, hay đỡ đòn' },
+  bal: { id: 'bal', name: 'Toàn năng', hp: 1.2, atk: 1.15, def: 0.15, spd: 1, cd: 1, skK: 1, dodge: 0, guard: 0, desc: 'Không có điểm yếu rõ ràng' },
+  spd: { id: 'spd', name: 'Tốc chiến', hp: 0.85, atk: 1.2, def: 0.05, spd: 1.35, cd: 0.7, skK: 1, dodge: 0.12, guard: -0.05, desc: 'Lướt rất nhanh, né nhiều, ra chiêu dồn dập' },
+  phap: { id: 'phap', name: 'Pháp tu', hp: 0.9, atk: 0.85, def: 0.12, spd: 0.95, cd: 0.7, skK: 1.55, dodge: 0.03, guard: 0, desc: 'Cận chiến yếu, chiêu thức cực mạnh và dày' },
+};
+const AR_ARCH_OF = { thophi_dau: 'hp', ar_suyennhi: 'spd', ar_phanuy: 'atk', lvd_boss: 'def', ar_longtieuthien: 'phap', ungtuan_b: 'bal', ar_tantamtu: 'phap', laodai_odt_b: 'hp',
+  quy_tuong: 'hp', milanh_b: 'spd', mm_thienngu: 'atk', mm_banggia: 'def', vuonghungthien_b: 'atk', lamphong_b: 'phap', mm_ungvo: 'def', mm_chanchan: 'spd', ar_nguhuyenco: 'phap',
+  ar_vinhudao: 'def', covandao_b: 'phap', hitammuoi_b: 'spd', klos_b: 'atk', cathoaingoc_b: 'spd', ar_diepcothon: 'def', ar_olinhtien: 'phap', ar_hoangdinhtien: 'hp',
+  ar_diemmilinh: 'atk', tranhoang_b: 'atk', lieuthanhmi_b: 'phap', truongchichinh_b: 'def', ar_hoalienco: 'phap', ar_danghongtran: 'bal', ar_duchongnhan: 'bal' };
+export function arArch(key, d) {
+  const id = AR_ARCH_OF[key] || (d && d.arch);
+  if (id && AR_ARCH[id]) return AR_ARCH[id];
+  let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0; return Object.values(AR_ARCH)[h % 6];
+}
+// cảnh giới tính máu/sát thương: cấp 1–9 theo cảnh giới gốc của đối thủ; từ cấp 10 nâng lên ngang cảnh giới Tạ Diệm
+function arRealm(d, lv, pL) { const r = d.realm == null ? pL : Math.min(d.realm, pL + 2); return lv >= 10 ? Math.max(r, pL) : r; }
+export function arEstHp(game, key, lv) {
+  const d = ENEMIES[key], pL = Math.max(0, game.player.realmL ?? 0), hpL = Math.min(arRealm(d, lv, pL), pL);
+  return Math.round(BOSS_HP.base * REALM_RULE.ehp ** Math.max(0, hpL) * BOSS_HP.sup * arArch(key, d).hp * arLv(lv).hp);
+}
 export function makeFoe(game, key, lv, x, y) {
   globalThis.__tldPL = game.player.realmL;
   const e = new Enemy(key, x, y, 'arena'), L = lv - 1;
   const P = arLv(lv);
-  e.maxHp = e.hp = Math.round(e.hp * P.hp / (e.hpDK || DIFF_K.hp[DIFF.i]));
-  e.arK = P.dmg / DIFF_K.dmg[DIFF.i];
-  e.skills = e.skills.filter(k => !(k.id && k.id.startsWith('h_'))).map(k => ({ ...k, cd: k.cd * P.cd / DIFF_K.cd[DIFF.i] }));
+  // máu/sát thương dựng lại từ đầu theo kiểu chỉ số đấu trường (bỏ kiểu chỉ số và hệ số độ khó chung)
+  const B = arArch(key, e.d), A0 = e.arch || { hp: 1, atk: 1 }, pL = Math.max(0, game.player.realmL ?? 0);
+  e.maxHp = e.hp = arEstHp(game, key, lv);
+  e.realmL = arRealm(e.d, lv, pL);
+  e.arK = P.dmg / DIFF_K.dmg[DIFF.i] * B.atk / A0.atk;
+  e.armor = Math.min(0.6, B.def + 0.004 * L); e.speedK = B.spd; e.arch = B; e.arArch = B;
+  e.skills = e.skills.filter(k => !(k.id && k.id.startsWith('h_'))).map(k => ({ ...k, cd: k.cd * P.cd * B.cd / DIFF_K.cd[DIFF.i], dmg: k.dmg != null ? Math.round(k.dmg * B.skK) : k.dmg }));
   e.skills.push(...HELL_SKILLS.slice(0, P.hell).map(k => ({ ...k, cd: k.cd * P.cd })));
   // né/đỡ tăng theo cấp nhưng có trần: cấp cao vẫn đánh trúng được (trước đây cấp 30 né 50% + đỡ 45% gần như không trúng)
-  e.ai.dodge = Math.min(0.36, e.ai.dodge + 0.01 * L); e.ai.guard = Math.min(0.3, (e.ai.guard || 0) + 0.008 * L); e.ai.combo = (e.ai.combo || 2) + Math.floor(L / 6);
+  e.ai.dodge = Math.max(0.02, Math.min(0.42, e.ai.dodge + 0.01 * L + B.dodge)); e.ai.guard = Math.max(0, Math.min(0.4, (e.ai.guard || 0) + 0.008 * L + B.guard)); e.ai.combo = (e.ai.combo || 2) + Math.floor(L / 6);
   e.shield = 0; e.arLv = lv;
   // các hình thái: mỗi model chiến đấu có sẵn của nhân vật là một hình thái; chỉ một model thì không đổi hình thái
   { const ch = CHARACTERS[e.d.char] || {}, base = e.d.char, seen = new Set(); let forms = [];
@@ -136,6 +165,7 @@ export function drawArenaHud(ctx, game) {
     ctx.fillStyle = `rgba(0,0,0,${0.45 * k})`; ctx.fillRect(0, H / 2 - 80, W, 160);
     text(ctx, `Khiêu chiến · ${a.name}`, W / 2, H / 2 - 10, 40, '#ffd27a', { align: 'center', bold: true });
     text(ctx, `Độ khó ${a.lv} · ${arenaLvName(a.lv)}`, W / 2, H / 2 + 34, 22, INK, { align: 'center' });
+    if (a.e.arArch) text(ctx, `${a.e.arArch.name}: ${a.e.arArch.desc} · ${a.e.maxHp.toLocaleString('vi-VN')} máu`, W / 2, H / 2 + 62, 15, '#ffd27a', { align: 'center' });
   }
   if (a.phase !== 'end') { text(ctx, `Đấu trường Thiên Kiêu · ${Math.floor(a.t / 60)}:${String(Math.floor(a.t % 60)).padStart(2, '0')}`, W / 2, H - 18, 14, DIM, { align: 'center' }); return; }
   ctx.fillStyle = 'rgba(8,5,6,0.7)'; ctx.fillRect(0, 0, W, H);
@@ -219,7 +249,8 @@ export function drawArenaPanel(ctx, game, x0, y0) {
   button(ctx, '−', rx + 8, ry + 210, 30, 26, () => { s.lv = Math.max(1, lv - 1); }, { size: 14 });
   [1, 5, 9, 10, 15, 20, 25, 30].forEach((k, j) => button(ctx, String(k), rx + 42 + j * 26, ry + 210, 24, 26, () => { s.lv = k; }, { primary: k === lv, size: 11 }));
   button(ctx, '+', rx + 252, ry + 210, 30, 26, () => { s.lv = Math.min(AR_MAX, lv + 1); }, { size: 14 });
-  text(ctx, `Máu ×${P.hp} · Sát thương ×${P.dmg}`, rx + 12, ry + 254, 12, INK); text(ctx, `Thêm ${P.hell} tuyệt chiêu + ${P.extra} chiêu học lại · hồi chiêu ×${P.cd}`, rx + 12, ry + 270, 12, INK);
+  { const B = arArch(key, d); text(ctx, `${B.name} · máu ${arEstHp(game, key, lv).toLocaleString('vi-VN')}`, rx + 12, ry + 250, 12, "#ffd27a", { bold: true, max: 268 });
+    text(ctx, `Công ×${Math.round(P.dmg * B.atk * 100) / 100} · Thủ −${Math.round(Math.min(0.6, B.def + 0.004 * (lv - 1)) * 100)}% · Tốc ×${B.spd}`, rx + 12, ry + 264, 12, INK, { max: 268 }); } text(ctx, `Thêm ${P.hell} tuyệt chiêu + ${P.extra} chiêu học lại · hồi chiêu ×${P.cd}`, rx + 12, ry + 277, 12, INK, { max: 268 });
   text(ctx, lv > AR_REWARD_MAX ? 'Từ độ khó 10: không có thưởng, chỉ để thử sức' : 'Thưởng: trang bị ngẫu nhiên + đá + linh tài', rx + 12, ry + 288, 12, lv > AR_REWARD_MAX ? '#ff9a8a' : '#9fe6ff', { max: 255 });
   const can = !game.cutscene && !ui.dialog && !game.duel && !game.arena && !game.pocket && game.mode === 'play' && !game.player.dead && !game.player.locked && !game.enemies.some(e => !e.dead && !e.yielded && e.group !== 'rock');
   button(ctx, can ? 'Khiêu chiến' : 'Đang giao chiến', rx + 40, ry + 298, 180, 36, () => { if (can) startArena(game, sel, lv); else toast('Đang có kẻ địch quanh đây, chưa thể vào đấu trường.', false); }, { primary: can, size: 17 });

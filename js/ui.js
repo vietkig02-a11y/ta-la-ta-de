@@ -1,16 +1,16 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=516596';
-import { audio, toggleMute } from './sfx.js?v=516596';
-import { CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=516596';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=516596';
-import { atlases } from './entities.js?v=516596';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=516596';
-import { drawEquip } from './equip.js?v=516596';
-import { drawArenaPanel } from './arena.js?v=516596';
-import { drawPvpPanel } from './pvp.js?v=516596';
-import { drawBCPanel } from './bicanh.js?v=516596';
-import { drawDaoPanel } from './dao.js?v=516596';
-import { drawPetPanel } from './pets.js?v=516596';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=518318';
+import { audio, toggleMute } from './sfx.js?v=518318';
+import { CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=518318';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=518318';
+import { atlases } from './entities.js?v=518318';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=518318';
+import { drawEquip } from './equip.js?v=518318';
+import { drawArenaPanel } from './arena.js?v=518318';
+import { drawPvpPanel } from './pvp.js?v=518318';
+import { drawBCPanel } from './bicanh.js?v=518318';
+import { drawDaoPanel } from './dao.js?v=518318';
+import { drawPetPanel } from './pets.js?v=518318';
 
 export const FONT = '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -264,11 +264,11 @@ function hudRest(ctx, game) {
     img(ctx, 'ui_a_5', x, 10, 420, 46);
     text(ctx, boss.dispName || boss.d.name || 'Phan Uy · Con trai vị diện', x + 210, 40, 17, INK, { bold: true, align: 'center' });
     if (boss.ptT > 0) text(ctx, `${boss.ptName} · ${Math.ceil(boss.ptT)}s${boss.btT > 0 ? ' · Biến thân' : ''}`, x + 10, 26, 11, `rgb(${(boss.ptCol || [255, 210, 120]).join(',')})`, { bold: true });
-    if (boss.arch) text(ctx, boss.arch.name + (boss.subW ? ' · tiểu thế giới' : ''), x + 410, 26, 11, boss.arch.id === 'atk' ? '#ff9a8a' : boss.arch.id === 'def' ? '#9fd0ff' : boss.arch.id === 'hp' ? '#a8f0a0' : '#e8dcc0', { align: 'right', bold: true });
+    if (boss.arch) text(ctx, boss.arch.name + (boss.subW ? ' · tiểu thế giới' : ''), x + 410, 26, 11, boss.arch.id === 'atk' ? '#ff9a8a' : boss.arch.id === 'def' ? '#9fd0ff' : boss.arch.id === 'hp' ? '#a8f0a0' : boss.arch.id === 'spd' ? '#9ff0e8' : boss.arch.id === 'phap' ? '#d8a8ff' : '#e8dcc0', { align: 'right', bold: true });
     obar(ctx, 'bar_red', x, 54, 420, 34, boss.hp / boss.maxHp);
     // vạch giai đoạn máu + số máu
     if (boss.d.phases) { ctx.save(); ctx.fillStyle = 'rgba(255,230,160,0.9)'; for (const ph of boss.d.phases.slice(1)) ctx.fillRect(x + 22 + (420 - 44) * ph.hp - 1, 60, 3, 22); ctx.restore(); }
-    text(ctx, `${Math.max(0, Math.ceil(boss.hp))} / ${boss.maxHp}`, x + 210, 76, 12, '#fff3d6', { bold: true, align: 'center' });
+    text(ctx, `${Math.max(0, Math.ceil(boss.hp)).toLocaleString('vi-VN')} / ${Math.round(boss.maxHp).toLocaleString('vi-VN')}`, x + 210, 76, 12, '#fff3d6', { bold: true, align: 'center' });
     drawStatusIcons(ctx, boss, x + 210, boss.d.name ? 100 : 140, 18);
     if (!boss.d.name) {
       obar(ctx, 'ui_a_3', x + 40, 86, 340, 24, boss.shield / 0.9);

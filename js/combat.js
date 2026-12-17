@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=516596';
-import { suppress, realmAtk, REALM_RULE, skillBonus } from './data.js?v=516596';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=516596';
+import { assets, bus, dist, rand } from './core.js?v=518318';
+import { suppress, realmAtk, REALM_RULE, skillBonus } from './data.js?v=518318';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=518318';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -41,6 +41,7 @@ export function damage(target, amount, source, opts = {}) {
   // địch đánh mạnh lên theo cảnh giới của nó (mỗi tầng ×REALM_RULE.edmg)
   if (!pv && target && target.isPlayer && source && !source.isPlayer && source.realmL > 0 && !opts.flat) amount *= REALM_RULE.edmg ** source.realmL;
   if (!target || target.dead || target.invuln > 0) return false;
+  if (!pv) sigHit(target, source);
   if (opts.art && target && !target.isPlayer !== !source?.isPlayer) artStatus(target, opts.art);
   // cảnh giới: người chơi đánh theo công lực của tầng mình; hai bên chênh tầng thì bị áp chế
   const raw0 = amount;
@@ -780,7 +781,70 @@ export const STATUS = {
   tram: { name: 'Phong Ấn', col: [200, 100, 255], silence: true, g: 'Ấ' },
   // huyết kiếm Vấn Đạo Tông: đạo vận sôi sục, huyết mạch chảy ngược — mất máu, rò chân khí, chịu thêm sát thương
   nghichhuyet: { name: 'Huyết Mạch Nghịch Lưu', col: [220, 20, 50], dot: 0.016, taken: 1.15, qiDrain: 6, g: 'Ng' },
+  // ---- hiệu ứng riêng của nhân vật đặc biệt (xem SIG) ----
+  phuongnb: { name: 'Phượng Hoàng Hỏa Thể', buff: true, col: [255, 140, 70], atk: 1.2, taken: 0.9, g: 'Ph' },
+  mituc: { name: 'Mị Tức Câu Hồn', col: [255, 110, 170], atk: 0.8, speed: 0.85, g: 'Mị' },
+  mangoc: { name: 'Ma Ngọc Hộ Thể', buff: true, col: [230, 120, 220], taken: 0.72, g: 'MN' },
+  tinhdoc: { name: 'Tình Độc Triền Tâm', col: [200, 90, 200], dot: 0.014, qiDrain: 5, g: 'TĐ' },
+  kiemtam: { name: 'Thanh Minh Kiếm Tâm', buff: true, col: [170, 220, 255], atk: 1.2, speed: 1.15, g: 'KT' },
+  kiemy: { name: 'Kiếm Ý Tỏa Thân', col: [150, 200, 255], taken: 1.2, speed: 0.85, g: 'KY' },
+  huyetsuong: { name: 'Huyết Sương Kiếm Thể', buff: true, col: [240, 50, 70], atk: 1.25, taken: 0.88, g: 'HS' },
+  tuvi: { name: 'Tử Vi Tinh Hộ', buff: true, col: [180, 150, 255], taken: 0.7, g: 'TV' },
+  batdau: { name: 'Bắc Đẩu Tỏa Tinh', col: [160, 170, 255], speed: 0.6, atk: 0.85, g: 'BĐ' },
+  haclong: { name: 'Hắc Long Ma Khí', buff: true, col: [150, 80, 230], atk: 1.25, speed: 1.1, g: 'HL' },
+  phethon: { name: 'Phệ Hồn Ma Âm', col: [130, 60, 200], qiDrain: 10, taken: 1.12, g: 'PH' },
+  docthe: { name: 'Vạn Độc Chi Thể', buff: true, col: [120, 230, 110], taken: 0.85, atk: 1.1, g: 'VĐ' },
+  thanhnga: { name: 'Thanh Nga Kịch Độc', col: [110, 240, 120], dot: 0.02, speed: 0.8, g: 'TN' },
+  quandao: { name: 'Quân Đạo Sát Ý', buff: true, col: [255, 150, 70], atk: 1.32, g: 'QĐ' },
+  chancot: { name: 'Sát Quyền Chấn Cốt', col: [255, 120, 60], taken: 1.25, g: 'CC' },
+  lahan: { name: 'La Hán Kim Thân', buff: true, col: [255, 210, 90], taken: 0.6, g: 'LH' },
+  tula: { name: 'Tu La Sát Thể', buff: true, col: [255, 80, 60], atk: 1.3, speed: 1.1, g: 'TL' },
+  cuclac: { name: 'Cực Lạc Mê Hồn', col: [255, 100, 160], atk: 0.75, speed: 0.85, g: 'CL' },
+  hoalien: { name: 'Hỏa Liên Hộ Thể', buff: true, col: [255, 130, 50], taken: 0.78, g: 'HLi' },
+  liethoa: { name: 'Liệt Hỏa Phần Thân', col: [255, 100, 30], dot: 0.022, taken: 1.08, g: 'LP' },
+  banglien: { name: 'Băng Liên Hộ Thân', buff: true, col: [140, 220, 255], taken: 0.78, g: 'BL' },
+  hanbang: { name: 'Hàn Băng Thấu Cốt', col: [140, 200, 255], speed: 0.55, atk: 0.9, g: 'HB' },
+  huyetthan: { name: 'Huyết Tiên Chi Thân', buff: true, col: [255, 70, 110], atk: 1.2, speed: 1.12, g: 'HT' },
+  huyetchu: { name: 'Huyết Tiên Chú', col: [230, 40, 90], dot: 0.012, taken: 1.15, g: 'HC' },
+  quyhoa: { name: 'Quỷ Vương U Hỏa', buff: true, col: [90, 240, 170], atk: 1.22, taken: 0.9, g: 'QV' },
+  uhoa: { name: 'U Hỏa Phệ Thể', col: [80, 220, 160], dot: 0.016, qiDrain: 4, g: 'UH' },
+  huyety: { name: 'Huyết Y Cuồng Kiếm', buff: true, col: [255, 60, 60], atk: 1.35, taken: 1.1, g: 'HY' },
 };
+// HIỆU ỨNG RIÊNG của nhân vật đặc biệt: buff tự gia thân (boss: khi còn 75% máu rồi lặp lại; nhân vật điều khiển: khi tung tuyệt kĩ G)
+// và debuff gieo lên đối thủ khi đánh trúng (tỉ lệ p, có thời gian chờ)
+export const SIG = {
+  duchongnhan: { buff: ['phuongnb', 10], debuff: ['mituc', 5], p: 0.3 },
+  tantamtu: { buff: ['mangoc', 10], debuff: ['tinhdoc', 6], p: 0.3 },
+  tadaouan: { buff: ['kiemtam', 10], debuff: ['kiemy', 5], p: 0.3 },
+  nguykhisuong: { buff: ['huyetsuong', 10], debuff: ['nghichhuyet', 5], p: 0.3 },
+  covandao: { buff: ['tuvi', 9], debuff: ['batdau', 4], p: 0.28 },
+  olinhtien: { buff: ['haclong', 10], debuff: ['phethon', 5], p: 0.3 },
+  hitammuoi: { buff: ['docthe', 10], debuff: ['thanhnga', 5], p: 0.35 },
+  klos: { buff: ['quandao', 9], debuff: ['chancot', 4], p: 0.3 },
+  khongduyen: { buff: ['lahan', 8], debuff: ['choang', 0.8], p: 0.15 },
+  tranhoang: { buff: ['tula', 10], debuff: ['pha', 5], p: 0.3 },
+  danghongtran: { buff: ['tula', 9], debuff: ['cuclac', 5], p: 0.3 },
+  hoalienco: { buff: ['hoalien', 10], debuff: ['liethoa', 5], p: 0.32 },
+  lieuthanhmi: { buff: ['banglien', 10], debuff: ['hanbang', 4], p: 0.3 },
+  diemmilinh: { buff: ['huyetthan', 10], debuff: ['huyetchu', 5], p: 0.3 },
+  lamphong: { buff: ['quyhoa', 10], debuff: ['uhoa', 5], p: 0.3 },
+  thienngu: { buff: ['huyety', 9], debuff: ['chay', 5], p: 0.35 },
+};
+export const sigOf = a => a && !a.mild && (a.isPlayer ? (a.heroId && SIG[a.heroId]) : (a.d && a.d.boss && !a.d.still && !a.d.yield && SIG[a.d.char])) || null;
+// gieo debuff riêng khi đánh trúng
+function sigHit(target, source) {
+  if (!source || !target || target.dead || target === source || !!target.isPlayer === !!source.isPlayer) return;
+  const S = sigOf(source); if (!S || !S.debuff) return;
+  const now = performance.now(); if (source.sigHitT > now || Math.random() > S.p * (source.isPlayer ? 0.8 : 1)) return;
+  source.sigHitT = now + (source.isPlayer ? 2500 : 3500);
+  applyStatus(target, S.debuff[0], S.debuff[1]);
+}
+// boss tự gia thân buff riêng
+export function sigTick(e, dt) {
+  const S = sigOf(e); if (!S || !S.buff || e.dead) return;
+  if (!e.sigOn) { if (e.hp < e.maxHp * 0.75) { e.sigOn = true; e.sigT = 0; addText(e.x, e.y - 210 * (e.scale || 1), `【${STATUS[S.buff[0]].name}】`, `rgb(${STATUS[S.buff[0]].col.join(',')})`, 24); } else return; }
+  e.sigT -= dt; if (e.sigT <= 0) { e.sigT = 22; applyStatus(e, S.buff[0], S.buff[1]); addFx('shock', e.x, e.y, { life: 0.5, R: 160, col: STATUS[S.buff[0]].col, world: true }); }
+}
 export function applyStatus(a, id, dur, o = {}) {
   if (globalThis.__daoNoStun && globalThis.__daoNoStun(a, id)) return;
   const S = STATUS[id]; if (!a || a.dead || !S) return;

@@ -1,9 +1,9 @@
 // CHỌN NHÂN VẬT: đổi người điều khiển (cốt truyện vẫn của Tạ Diệm; Tạ Diệm đi cùng và vẫn có mặt trong các cảnh).
 // Mỗi nàng dùng model đi lại + model chiến đấu riêng, bộ chiêu riêng (tên, hiệu ứng, trạng thái) trên khung phím của Tạ Diệm.
-import { atlases, NPC } from './entities.js?v=516596';
-import { CHARACTERS } from './data.js?v=516596';
-import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather } from './combat.js?v=516596';
-import { bus } from './core.js?v=516596';
+import { atlases, NPC } from './entities.js?v=518318';
+import { CHARACTERS } from './data.js?v=518318';
+import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather, SIG } from './combat.js?v=518318';
+import { bus } from './core.js?v=518318';
 
 export const HEROES = {
   tadiem: { name: 'Tạ Diệm', sub: 'Ký chủ Hệ thống · đệ tử Ma Tình Tông', walk: 'tadiem', col: [255, 150, 200],
@@ -112,6 +112,7 @@ export function heroUlt(p, game) {
   p.qi -= cost; p.cd['hero.g'] = 10; p.atkT = 0.6;
   const a = p.aim(game), d = 170, cx = p.x + Math.cos(a) * d, cy = p.y + Math.sin(a) * d * 0.7;
   heroCast(p, 'g'); (p.bf = p.bf || {}).ultT = 1.6; if (G.weather) setWeather(G.weather, 6);
+  { const S = SIG[p.heroId]; if (S && S.buff) applyStatus(p, S.buff[0], S.buff[1]); }   // hiệu ứng riêng: tuyệt kĩ gia thân
   bus.emit('sfx', /phuong/.test(G.art) ? 'phoenix' : 'soul'); fx.shake = Math.max(fx.shake, 12);
   if (PFX[G.art]) pfx(G.art, cx, cy, { s: fitS(G.art, G.r * 2.2), speed: 1, world: true, fb: 'g_heavy' });
   addFx('shock', cx, cy, { life: 0.8, R: G.r * 1.3, col: p.hero.col, world: true });

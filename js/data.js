@@ -1993,7 +1993,8 @@ export const AR_MAX = 30;
 // cấp 11–30: thử thách thuần túy, tăng tiếp theo cấp số nhân
 // đấu trường: cấp 1 mạnh như boss ngoài thế giới (máu, sát thương gốc ×1), mỗi cấp tăng đều; cấp càng cao càng nhiều chiêu học lại
 // (đã bỏ trần sát thương và mức sàn % máu boss)
-export function arLv(lv) { const L = lv - 1; return { hp: Math.round((1 + 0.06 * L) * 100) / 100, dmg: Math.round((1 + 0.03 * L) * 100) / 100, cd: Math.max(0.6, Math.round((1.05 - 0.016 * L) * 100) / 100), hell: lv <= 10 ? AR_LV.hell[L] : 5, extra: Math.min(9, 2 + Math.floor(lv / 4)) }; }
+// máu: cấp 1–10 tăng đều; từ cấp 11 tăng theo cấp số nhân ×1.15 mỗi cấp (cấp 30 ≈ ×25: boss thể trâu cảnh giới cao vượt 1 triệu máu)
+export function arLv(lv) { const L = lv - 1; return { hp: Math.round((1 + 0.06 * Math.min(L, 9)) * 1.15 ** Math.max(0, L - 9) * 100) / 100, dmg: Math.round((1 + 0.03 * L) * 100) / 100, cd: Math.max(0.6, Math.round((1.05 - 0.016 * L) * 100) / 100), hell: lv <= 10 ? AR_LV.hell[L] : 5, extra: Math.min(9, 2 + Math.floor(lv / 4)) }; }
 export const AR_LV = {
   hp: [0.4, 0.55, 0.7, 0.85, 1, 1.2, 1.45, 1.75, 2.1, 2.6],
   dmg: [0.55, 0.7, 0.85, 1, 1.12, 1.25, 1.4, 1.58, 1.78, 2],

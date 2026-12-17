@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=516596';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf } from './data.js?v=516596';
-import { damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=516596';
-import { ptOn } from './thanthong.js?v=516596';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt } from './hero.js?v=516596';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=518318';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf } from './data.js?v=518318';
+import { sigTick, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=518318';
+import { ptOn } from './thanthong.js?v=518318';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt } from './hero.js?v=518318';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -452,10 +452,10 @@ export class Player extends Actor {
 Player.prototype.draw = function (ctx) { const lift = globalThis.__mountDraw ? globalThis.__mountDraw(ctx, this) : 0; if (lift) { ctx.save(); ctx.translate(0, -lift); } this.drawMain(ctx); if (lift) ctx.restore(); };
 Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && this.form !== 'soul' ? Math.max(this.auraA, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) { const b = this.bf || {}; { const au = this.state && this.state.aura, cl = au && AURA_CLS.find(c => c.id === au.cls); drawAura(ctx, this, cl ? cl.col : [255, 190, 220], aa, b.kimchung > 0 ? 'thanh' : b.cuuduong > 0 ? 'long' : (au && au.kind) || 'hoa'); } } this.drawBody(ctx); if (!this.hidden && this.form !== 'soul') drawShield(ctx, this); };
 Player.prototype.drawBody = function (ctx) {
-  if (this.hidden) return;
+  if (this.hidden || !isFinite(this.x) || !isFinite(this.y)) return;
   if (this.form === 'soul') {
     // linh hồn: trôi nhẹ, tỏa sáng xanh
-    const fy = Math.sin(this.bob * 2.2) * 6 - 14;
+    const fy = Math.sin((this.bob || 0) * 2.2) * 6 - 14;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     const g = ctx.createRadialGradient(this.x, this.y - 60 + fy, 4, this.x, this.y - 60 + fy, 90);
     g.addColorStop(0, 'rgba(120,220,255,0.35)'); g.addColorStop(1, 'rgba(120,220,255,0)');
@@ -595,6 +595,7 @@ export function bossArch(type, d) {
   let h = 0; const k = (d.name || type).split(' · ')[0]; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
   return BOSS_ARCH[['hp', 'atk', 'def', 'bal'][h % 4]];
 }
+export const MILD_BOSS = { phanuy: { hp: 0.6, dmg: 0.7 }, lvd_boss: { hp: 0.6, dmg: 0.7 } };
 export const BOSS_SUPPORT = [
   { id: 'b_heal', type: 'heal', pct: 0.06, cd: 24, hp: 0.6, tele: 1.1, maxR: 99999, minR: 0, names: ['Hồi Nguyên Quyết', 'Khô Mộc Phùng Xuân', 'Huyết Liệu Thuật', 'Dưỡng Khí Hồi Thiên'] },
   { id: 'b_buff', type: 'buff', st: 'cuong', dur: 9, cd: 22, tele: 0.7, maxR: 99999, minR: 0, names: ['Bạo Khí Quyết', 'Cuồng Ma Biến', 'Nộ Huyết Công', 'Thiên Lực Gia Thân'] },
@@ -681,7 +682,7 @@ function ptFor(e) {
 }
 const EVO_DEF = { bt: { art: 'sk_dhn_nb', name: 'Ma Hóa Biến Thân' }, pa: { art: 'sk_phaam', name: 'Phá Ấn Quyết' } };
 export function bossEvolve(e, stage, game) {
-  if (!e.d.boss || (e.evo || 0) >= stage) return;
+  if (!e.d.boss || e.mild || (e.evo || 0) >= stage) return;
   const E = BOSS_EVO[e.d.char] || CHAR_PT[e.d.char] || {}, k0 = e.d.dmg || 22, got = [];
   for (let s = (e.evo || 0) + 1; s <= stage; s++) {
     if (s === 1 && E.s2) { e.skills.push({ ...E.s2, id: 'evo2', dmg: Math.round(k0 * (E.s2.dmgK || 1.2)), first: 1.5, excl: true }); got.push(E.s2.name); }
@@ -723,12 +724,17 @@ export class Enemy extends Actor {
     }
     // boss có công pháp phụ trợ: tăng công, hộ thể, hồi máu (cùng chiêu tấn công)
     if (d.boss && !d.still && !d.yield) for (const k of BOSS_SUPPORT) this.skills.push({ ...k, name: k.names[Math.floor(Math.random() * k.names.length)] });
+    // 2 boss đầu của chính tuyến (Phan Uy ch.8, Liễu Văn Đào ch.20): yếu hơn, không hồi máu, không pháp tướng / tiến hóa. Đấu trường, bản đồ… giữ nguyên
+    if (group === 'boss' && MILD_BOSS[type]) { const m = MILD_BOSS[type]; this.mild = true;
+      this.hp = this.maxHp = Math.round(this.maxHp * m.hp); this.gearK = (this.gearK || 1) * m.dmg;
+      this.skills = this.skills.filter(k => k.type !== 'heal' && k.type !== 'phaptuong'); }
     this.home = { x, y }; this.st = 'idle'; this.t = 0; this.dir = 0;
     this.shield = 0; // Khí Vận: tỉ lệ giảm sát thương
     this.realmL = effL;
     // AI chiến đấu: né, đỡ, đánh liên hoàn, phản kích, rút lui. Mạnh dần theo loại địch và độ khó
     const tier = this.tier = d.boss ? 2 : (d.hp >= 250 || (d.realm || 0) >= 5) ? 1 : 0, dk = [0.5, 1, 1.4, 1.8][DIFF.i];
     this.ai = Object.assign({ dodge: Math.min(d.boss ? 0.45 : 0.28, [0.1, 0.22, 0.34][tier] * dk), guard: Math.min(d.boss ? 0.4 : 0.25, [0.08, 0.2, 0.3][tier] * dk), combo: [1, 2, 3][tier] + (DIFF.i >= 2 ? 1 : 0), retreat: tier === 0, counter: tier > 0 || DIFF.i >= 2 }, d.ai || {});
+    if (this.mild) { this.ai.dodge *= 0.5; this.ai.guard *= 0.5; this.ai.combo = Math.max(1, this.ai.combo - 1); }
     this.aiCd = rand(0.5, 1.5); this.guardT = 0; this.comboLeft = 0;
   }
   // đỡ đòn: giảm mạnh sát thương đòn cận chiến đánh vào mặt trước, sau đó tung phản kích
@@ -833,14 +839,14 @@ export class Enemy extends Actor {
   update(dt, game) {
     this.dk = game.scene && game.scene.def.depth ? game.scene.scaleAt(this.y) : 1;
     this.flash -= dt; this.stagger -= dt; this.t -= dt; if (this.wardT > 0) this.wardT -= dt; if (this.ptT > 0) this.ptT -= dt; if (this.btT > 0) this.btT -= dt;
-    { const E = this.d.boss && BOSS_EVO[this.d.char], C = this.d.boss && !E && CHAR_PT[this.d.char], at = E && E.ptAt ? E.ptAt : C ? 0.5 : (!E && this.d.boss && this.group === 'arena' && (this.arLv || 0) >= 10 ? 0.5 : 0);   // nhân vật có pháp tướng riêng: gọi pháp tướng khi còn nửa máu   // đấu trường cấp 10+: boss nào cũng gọi pháp tướng trong kho khi còn nửa máu
+    { const E = this.d.boss && BOSS_EVO[this.d.char], C = this.d.boss && !E && CHAR_PT[this.d.char], at = E && E.ptAt ? E.ptAt : C ? 0.5 : (!E && this.d.boss && ((this.group === 'arena' && (this.arLv || 0) >= 10) || this.wb) ? 0.5 : 0);   // nhân vật có pháp tướng riêng: gọi pháp tướng khi còn nửa máu   // đấu trường cấp 10+: boss nào cũng gọi pháp tướng trong kho khi còn nửa máu
       if (at && (this.evo || 0) < 2 && !this.dead && this.hp < this.maxHp * at && !this.d.still && !this.d.yield) { this.evo = Math.max(1, this.evo || 0); bossEvolve(this, 2, game); } }
     // chiêu tiến hóa (pháp tướng, biến thân, phá ấn): hồi chiêu chạy mọi lúc, tung được cả khi đang áp sát đánh liên hoàn
     if (this.evo >= 2 && !this.dead) { this.skCd = this.skCd || {}; for (const k of this.skills) if (k.evoTick) this.skCd[k.id] = (this.skCd[k.id] ?? k.first) - dt * (this.ptT > 0 ? 1.3 : 1);
       const tg = game.player; if ((this.st === 'chase' || this.st === 'recover') && tg && !tg.dead && !isStunned(this)) { const dx = tg.x - this.x, dy = tg.y - this.y; if (this.trySkill(tg, Math.hypot(dx, dy), dx, dy, game, k => k.evoTick)) return; } }
     // LỖI CŨ: bất khả xâm phạm của địch (né, đổi hình thái, chuyển pha) không bao giờ giảm → né một lần là miễn sát thương vĩnh viễn
     if (this.invuln > 0) this.invuln -= dt;
-    tickStatus(this, dt);
+    tickStatus(this, dt); sigTick(this, dt);
     if (this.dead) { this.deadT += dt; return; }
     if (isStunned(this)) { this.frozenT = Math.max(this.frozenT || 0, 0.05); }
     if (this.d.still) { this.kx = this.ky = 0; return; }
