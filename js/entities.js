@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=520583';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf } from './data.js?v=520583';
-import { sigTick, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=520583';
-import { ptOn } from './thanthong.js?v=520583';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=520583';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=521663';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf } from './data.js?v=521663';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=521663';
+import { ptOn } from './thanthong.js?v=521663';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=521663';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -411,7 +411,7 @@ export class Player extends Actor {
     }
 
     // kỹ năng phụ (nhánh 2 của thanh chiêu thức): Z X C V theo ô đã lắp
-    if (!this.hero) { const side = this.state.side || {}, slots = this.state.sideSlots || [];
+    { const side = this.state.side || {}, slots = this.state.sideSlots || [];   // bộ chiêu thứ 2 (Z X C V) dùng chung cho mọi nhân vật
       ['z', 'x', 'c', 'v'].forEach((k, i) => { const id = slots[i]; if (id && side[id] && input.hit(k)) castSide(this, id, game, noAtk); }); }
     if (this.sideT > 0) this.sideT -= dt;
     this.updateBuffs(dt, game);
@@ -455,7 +455,7 @@ export class Player extends Actor {
 }
 
 Player.prototype.draw = function (ctx) { const lift = globalThis.__mountDraw ? globalThis.__mountDraw(ctx, this) : 0; if (lift) { ctx.save(); ctx.translate(0, -lift); } this.drawMain(ctx); if (lift) ctx.restore(); };
-Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && this.form !== 'soul' ? Math.max(this.auraA, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) { const b = this.bf || {}; { const au = this.state && this.state.aura, cl = au && AURA_CLS.find(c => c.id === au.cls); drawAura(ctx, this, cl ? cl.col : [255, 190, 220], aa, b.kimchung > 0 ? 'thanh' : b.cuuduong > 0 ? 'long' : (au && au.kind) || 'hoa'); } } this.drawBody(ctx); if (!this.hidden && this.form !== 'soul') drawShield(ctx, this); };
+Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && this.form !== 'soul' ? Math.max(this.auraA, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) { const b = this.bf || {}; { const au = this.state && this.state.aura, cl = au && AURA_CLS.find(c => c.id === au.cls); drawAura(ctx, this, cl ? cl.col : [255, 190, 220], aa, b.kimchung > 0 ? 'thanh' : b.cuuduong > 0 ? 'long' : (au && au.kind) || 'hoa'); } } const sa = hasSwordAura(this) && this.form !== 'soul'; if (sa) drawSwordAura(ctx, this, 'back', aa > 0 ? 1 : 0.55); this.drawBody(ctx); if (sa) drawSwordAura(ctx, this, 'front', aa > 0 ? 1 : 0.55); if (!this.hidden && this.form !== 'soul') drawShield(ctx, this); };
 Player.prototype.drawBody = function (ctx) {
   if (this.hidden || !isFinite(this.x) || !isFinite(this.y)) return;
   if (this.form === 'soul') {
@@ -637,7 +637,7 @@ export const BOSS_EVO = {
   // Ngụy Khi Sương (Vấn Đạo Tông, chương 314–316): huyết kiếm khắc chế mọi truyền thừa Thủy Ma Tông
   nguykhisuong: { pt: 'pt_nks', ptName: 'Huyết Sương Kiếm Cơ Pháp Tướng', col: [235, 40, 60],
     s2: { type: 'multi', art: 'kiemvu_r', n: 8, ring: true, spreadR: 220, r: 80, dmgK: 0.85, cd: 11, tele: 1.0, maxR: 900, name: 'Đạo Diễn Vạn Pháp Kiếm', st: [['nghichhuyet', 4]], maK: 1.25 },
-    bt: { art: 'sd_huyetsat', name: 'Huyết Sương Kiếm Thể' }, pa: { art: 'sk_phaam', name: 'Chấp Pháp · Đoạn Ma Ấn' } },
+    bt: { art: 'nks_kiemtran', name: 'Huyết Sương Kiếm Thể' }, pa: { art: 'sk_phaam', name: 'Chấp Pháp · Đoạn Ma Ấn' } },
 };
 // PHÁP TƯỚNG RIÊNG theo ngoại hình chủ nhân (Gemini vẽ): mọi nhân vật có model và có chiến đấu
 export const CHAR_PT = {
@@ -1101,10 +1101,10 @@ export class Enemy extends Actor {
       const f = this.st === 'recover' ? 4 + Math.min(3, Math.floor(q * 4)) : Math.min(4, Math.floor(q * 5));
       const keep = this.atlas, ka = this.anim, kf = this.frame; this.atlas = atkA; this.anim = 'walk'; this.frame = f;
       if (this.phaseI === 2) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(this.x, this.y - 10, 4, this.x, this.y - 10, 120); g.addColorStop(0, 'rgba(255,150,40,0.35)'); g.addColorStop(1, 'rgba(255,90,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(this.x, this.y - 6, 120, 50, 0, 0, 7); ctx.fill(); ctx.restore(); }
-      super.draw(ctx); this.atlas = keep; this.anim = ka; this.frame = kf;
+      { const sa = hasSwordAura(this) && !this.dead; if (sa) drawSwordAura(ctx, this, 'back'); super.draw(ctx); if (sa) drawSwordAura(ctx, this, 'front'); }; this.atlas = keep; this.anim = ka; this.frame = kf;
     } else {
       if (this.phaseI === 2 && !this.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const t = performance.now() / 300, g = ctx.createRadialGradient(this.x, this.y - 10, 4, this.x, this.y - 10, 100); g.addColorStop(0, `rgba(255,140,30,${0.22 + Math.sin(t) * 0.06})`); g.addColorStop(1, 'rgba(255,90,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(this.x, this.y - 6, 100, 42, 0, 0, 7); ctx.fill(); ctx.restore(); }
-      super.draw(ctx);
+      { const sa = hasSwordAura(this) && !this.dead; if (sa) drawSwordAura(ctx, this, 'back'); super.draw(ctx); if (sa) drawSwordAura(ctx, this, 'front'); }
     }
     if (!this.dead && !this.d.boss && !this.ch.hidden && this.d.hp > 1) {
       // thanh máu rõ hơn: viền tối, vệt máu vừa mất nhạt dần, vạch chia 25%
@@ -1174,7 +1174,7 @@ export class NPC extends Actor {
     if (this.down) { // ngã gục (Tạ thành chủ thổ huyết)
       ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(-1.25); ctx.translate(-this.x, -this.y); super.draw(ctx); ctx.restore(); return;
     }
-    super.draw(ctx);
+    { const sa = hasSwordAura(this) && aa > 0; if (sa) drawSwordAura(ctx, this, 'back', 0.8); super.draw(ctx); if (sa) drawSwordAura(ctx, this, 'front', 0.8); }
     if (this.hpv != null) { // thanh khí huyết khi giao chiến giữa hai phe
       const w = 64, y = this.y - 168 * (this.scale || 1), x = this.x - w / 2;
       ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x - 1, y - 1, w + 2, 7);

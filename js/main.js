@@ -1,27 +1,27 @@
 // Điều phối: tải tài nguyên, vòng lặp game, chuyển cảnh, nối các hệ thống qua trạng thái và sự kiện.
-import { W, H, assets, input, bus, dist, gfx } from './core.js?v=520583';
-import { Atlas } from './sprites.js?v=520583';
-import { Scene } from './world.js?v=520583';
-import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=520583';
-import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather, SIG, STATUS, makeRedArts } from './combat.js?v=520583';
-import { DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=520583';
-import { toggleMute } from './sfx.js?v=520583';
-import { initTouch } from './touch.js?v=520583';
-import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=520583';
-import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot } from './quest.js?v=520583';
-import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=520583';
-import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=520583';
-import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=520583';
-import { updatePets, petActors, drawPetHud } from './pets.js?v=520583';
-import { initChieu, updateChieu, chieuActors } from './chieu.js?v=520583';
-import { daoLv } from './data.js?v=520583';
-import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=520583';
-import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan } from './ui.js?v=520583';
-import { updateGear, drawAdminHud } from './gear.js?v=520583';   // nạp sau dao.js: nối tiếp móc sát thương
-import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=520583';
-import { tickThanThong } from './thanthong.js?v=520583';
-import { applyHero, updateHero, heroActors, HEROES, HERO_IDS } from './hero.js?v=520583';
-import { updateWorldBoss, wbActors, drawWorldBossTag } from './worldboss.js?v=520583';
+import { W, H, assets, input, bus, dist, gfx } from './core.js?v=521663';
+import { Atlas } from './sprites.js?v=521663';
+import { Scene } from './world.js?v=521663';
+import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=521663';
+import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather, SIG, STATUS, makeRedArts } from './combat.js?v=521663';
+import { DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=521663';
+import { toggleMute } from './sfx.js?v=521663';
+import { initTouch } from './touch.js?v=521663';
+import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=521663';
+import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot } from './quest.js?v=521663';
+import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=521663';
+import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=521663';
+import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=521663';
+import { updatePets, petActors, drawPetHud } from './pets.js?v=521663';
+import { initChieu, updateChieu, chieuActors } from './chieu.js?v=521663';
+import { daoLv } from './data.js?v=521663';
+import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=521663';
+import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan } from './ui.js?v=521663';
+import { updateGear, drawAdminHud } from './gear.js?v=521663';   // nạp sau dao.js: nối tiếp móc sát thương
+import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=521663';
+import { tickThanThong } from './thanthong.js?v=521663';
+import { applyHero, updateHero, heroActors, HEROES, HERO_IDS } from './hero.js?v=521663';
+import { updateWorldBoss, wbActors, drawWorldBossTag } from './worldboss.js?v=521663';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -815,7 +815,7 @@ function drawHeroSelect(ctx, sv) {
     : [['J', Hs.j.name], ['K', Hs.k.name], ['L', Hs.l.name], ['F', Hs.f.name], ['G', Hs.g.name]];
   keys.forEach(([k, n], i) => { const cx = bx + (i % 3) * 360, cy = by + 82 + Math.floor(i / 3) * 28; T(k, cx, cy, 15, GOLD_C, 'left'); T(n, cx + 26, cy, 15, '#f3e9d2', 'left', false); });
   { const S = SIG[hs.sel]; if (S) T(`Hiệu ứng riêng: ▲ ${STATUS[S.buff[0]].name} (tung G gia thân) · ▼ ${STATUS[S.debuff[0]].name} (đánh trúng có tỉ lệ gieo lên địch)`, bx, by + 136, 13.5, '#ffb8a0', 'left', false); }
-  T(hs.sel === 'tadiem' ? 'Chiêu của Tạ Diệm mở dần theo tiến độ truyện.' : 'Bộ chiêu riêng (J K L F G) dùng được ngay, không dùng công pháp của Tạ Diệm. Đổi nhân vật bất cứ lúc nào trong Cài đặt.', bx, by + 156, 13, '#bfae8a', 'left', false);
+  T(hs.sel === 'tadiem' ? 'Chiêu của Tạ Diệm mở dần theo tiến độ truyện.' : 'Bộ chiêu thứ nhất (J K L F G) là độc quyền của nàng, dùng được ngay; bộ chiêu thứ hai (Z X C V) dùng chung. Đổi nhân vật trong Cài đặt.', bx, by + 156, 13, '#bfae8a', 'left', false);
   button(ctx, hs.mode === 'new' ? 'Bắt đầu' : hs.mode === 'game' ? 'Đổi nhân vật' : 'Chọn và tiếp tục', W / 2 + 10, H - 56, 220, 42, () => {
     const id = hs.sel; ui.heroSel = null;
     if (hs.mode === 'game') { game.swapHero(id); return; }

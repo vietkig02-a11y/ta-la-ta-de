@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=520583';
-import { suppress, realmAtk, REALM_RULE, skillBonus } from './data.js?v=520583';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=520583';
+import { assets, bus, dist, rand } from './core.js?v=521663';
+import { suppress, realmAtk, REALM_RULE, skillBonus } from './data.js?v=521663';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=521663';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -392,10 +392,40 @@ export function pfx(name, x, y, o = {}) {
   const f = { kind: 'sheet', name, x, y, t: -(o.delay || 0), life: o.loop ? Infinity : m.n / m.fps / (o.speed || 1), loop: !!o.loop, speed: o.speed || 1, s: o.s || 2, flip: !!o.flip, rot: o.rot || 0, add: o.add ?? m.add !== false, alpha: o.alpha ?? 1, scene: o.scene, pixel: m.add === false, world: !!o.world };
   fx.list.push(f); return f;
 }
+// HIỆU ỨNG RIÊNG CỦA NGỤY KHI SƯƠNG (người dùng vẽ bằng Gemini, 4×4 khung, nền đen vẽ cộng sáng)
+Object.assign(PFX, {
+  nks_ult: { fw: 256, fh: 256, cols: 4, n: 16, fps: 14, pivot: [128, 222] },        // Tịch Tử Kiếm Quyết · Đạo Yên Vạn Pháp Kiếp: kiếm trời giáng
+  nks_kiemlac: { fw: 256, fh: 256, cols: 4, n: 16, fps: 15, pivot: [128, 222] },    // Huyết Kiếm Lạc: chém vòng rồi cắm kiếm nổ đất
+  nks_kiemtran: { fw: 256, fh: 256, cols: 4, n: 16, fps: 16, pivot: [128, 200] },   // Kiếm Trận: chém chữ thập, vạn kiếm tỏa ra
+  nks_slash: { fw: 256, fh: 256, cols: 4, n: 4, fps: 18, pivot: [128, 128] },       // đánh thường: 4 khung chém đầu của sheet kiếm trận
+});
+// HÀO QUANG KIẾM KHÍ của Ngụy Khi Sương: phi kiếm huyết sắc xoay quanh thân + huyết khí bốc lên.
+// side 'back' vẽ nửa sau (trước thân), 'front' nửa trước (sau thân)
+export function drawSwordAura(ctx, a, side, k = 1) {
+  const im = assets.img.nks_sword; if (!im || a.hidden || a.dead) return;
+  const t = performance.now() / 1000, s = (a.scale || 1) * (a.dk || 1), n = 6, rx = 62 * s, ry = 20 * s, cy = a.y - 46 * s;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (side === 'back') {
+    const g = ctx.createRadialGradient(a.x, cy, 4, a.x, cy, 95 * s); g.addColorStop(0, `rgba(255,40,60,${0.32 * k})`); g.addColorStop(1, 'rgba(255,20,40,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(a.x, cy, 95 * s, 70 * s, 0, 0, 7); ctx.fill();
+    // vệt huyết khí bốc lên
+    for (let i = 0; i < 5; i++) { const ph = (t * 0.7 + i / 5) % 1, x = a.x + Math.sin(i * 2.3 + t) * 30 * s, y = a.y - ph * 120 * s;
+      ctx.strokeStyle = `rgba(255,${60 + 60 * (1 - ph)},80,${0.5 * (1 - ph) * k})`; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(t * 3 + i) * 4, y - 18 * s); ctx.stroke(); }
+  }
+  for (let i = 0; i < n; i++) {
+    const ang = t * 1.1 + i * Math.PI * 2 / n, sn = Math.sin(ang); if ((side === 'back') !== (sn < 0)) continue;
+    const x = a.x + Math.cos(ang) * rx, y = cy + sn * ry - 6 * s * Math.sin(t * 2 + i), sc = (0.32 + 0.06 * sn) * s, w = im.width * sc, h = im.height * sc;
+    ctx.globalAlpha = (0.55 + 0.35 * (sn + 1) / 2) * k;
+    ctx.drawImage(im, x - w / 2, y - h * 0.55, w, h);
+  }
+  ctx.restore();
+}
+export const hasSwordAura = a => !!a && ((a.isPlayer && a.heroId === 'nguykhisuong') || (a.d && a.d.char === 'nguykhisuong') || (a.def && a.def.id === 'nguykhisuong'));
 // BẢN MÀU ĐỎ của một số hiệu ứng (kiếm khí xanh → huyết kiếm): dựng lúc tải từ ảnh gốc, tên thêm hậu tố _r
 export const RED_ARTS = ['kiemvu', 'w_kiem_h', 'w_kiem_f', 'c_vankiemam', 'g_dash', 'c_kiemlinh', 'nguyetnha', 'g_kiem_fly', 'g_kiem_hit'];
 for (const n of RED_ARTS) if (PFX[n]) PFX[n + '_r'] = { ...PFX[n] };
 export function makeRedArts() {
+  if (assets.img['pfx/pfx_nks_kiemtran']) assets.img['pfx/pfx_nks_slash'] = assets.img['pfx/pfx_nks_kiemtran']; if (assets.img['pfx/pfx_nks_kiemtran_b']) assets.img['pfx/pfx_nks_slash_b'] = assets.img['pfx/pfx_nks_kiemtran_b'];
   for (const n of RED_ARTS) for (const suf of ['', '_b']) {
     const src = assets.img['pfx/pfx_' + n + suf]; if (!src || !src.width) continue;
     try {
@@ -406,6 +436,7 @@ export function makeRedArts() {
     } catch (e) {}
   }
 }
+globalThis.__PFX = PFX;
 export const fitS = (name, w) => { const m = PFX[name]; return m ? w / (m.fw * 0.8) : 1; };
 export const hasArt = name => !!(PFX[name] && assets.img['pfx/pfx_' + name]);
 // hướng một hiệu ứng vẽ quay phải theo góc đánh (trục dọc nén kiểu 2.5D)
