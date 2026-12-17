@@ -1,10 +1,10 @@
 // ADMIN mở rộng: học mọi chiêu (kể cả chiêu độc quyền của boss), dùng mọi pháp tướng, sân thử chiêu riêng, hình nhân Cơ Vân Đạo.
-import { W, H, bus, input, assets } from './core.js?v=523628';
-import { ENEMIES, CHARACTERS, QUYEN } from './data.js?v=523628';
-import { BOSS_EVO, CHAR_PT, TD_PT2, PT_LIB, HELL_SKILLS, BOSS_SUPPORT } from './entities.js?v=523628';
-import { damage, addText, addFx, pfx, pfxDir, fitS, applyStatus, clearDebuffs, fx, hitFx, PFX, STATUS } from './combat.js?v=523628';
-import { button, FONT } from './ui.js?v=523628';
-import { ptOn, ttOf, ttLines } from './thanthong.js?v=523628';
+import { W, H, bus, input, assets } from './core.js?v=524739';
+import { ENEMIES, CHARACTERS, QUYEN } from './data.js?v=524739';
+import { BOSS_EVO, CHAR_PT, TD_PT2, PT_LIB, HELL_SKILLS, BOSS_SUPPORT } from './entities.js?v=524739';
+import { damage, addText, addFx, pfx, pfxDir, fitS, applyStatus, clearDebuffs, fx, hitFx, PFX, STATUS } from './combat.js?v=524739';
+import { ui, button, FONT } from './ui.js?v=524739';
+import { ptOn, ttOf, ttLines } from './thanthong.js?v=524739';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
@@ -124,6 +124,11 @@ export function drawAdminExtra(ctx, game, x0, y0, back) {
     text(ctx, `${view.page + 1}/${pages}`, x0 + 100, y0 + 351, 14, INK, { align: 'center' });
     button(ctx, '▶', x0 + 140, y0 + 330, 60, 30, () => { view.page = (view.page + 1) % pages; }, { size: 14 });
     button(ctx, 'Mở pháp tướng ngay', x0 + 220, y0 + 330, 200, 30, () => { playerPT(game, P || L[0]); }, { size: 13, primary: true });
+  }
+  else if (view.tab === 3) {
+    const L = globalThis.__bigChapters ? globalThis.__bigChapters() : [];
+    text(ctx, 'Bắt đầu nhiệm vụ ở các chương lớn · tiến tới: nhận đủ cờ / thưởng như bỏ qua chương · lùi lại: chạy lại từ đầu chương', x0, y0 + 14, 15, '#9fe6ff', { bold: true, max: 880 });
+    L.forEach(([c, n], i) => button(ctx, `Chương ${c} · ${n}`, x0 + (i % 3) * 292, y0 + 32 + Math.floor(i / 3) * 40, 284, 34, () => { ui.panel = null; view.tab = 0; globalThis.__jumpChapter && globalThis.__jumpChapter(c); }, { size: 13, primary: true }));
   }
   if (view.tab) button(ctx, '← Quay lại', x0 + 700, y0 + 330, 160, 30, () => { view.tab = 0; view.page = 0; }, { size: 13 });
   return !!view.tab;

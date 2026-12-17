@@ -1,12 +1,12 @@
 // Bí cảnh Ngũ Hành: vào như một "khoảng không riêng" (cất nguyên trạng cảnh và mạch truyện), đi lại giữa 6 bản đồ,
 // quái hồi sinh liên tục, rương mở lại sau 5 phút, trang bị rơi xuống đất để nhặt.
-import { W, H, assets, bus } from './core.js?v=523628';
-import { ENEMIES, BC_MAPS, SCENES, makeEquip, rollQuality, eqName, EQ_Q, EQ_SLOTS, eqVariant, eqRarity } from './data.js?v=523628';
-import { Enemy, Player, atlases } from './entities.js?v=523628';
-import { Scene } from './world.js?v=523628';
-import { addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=523628';
-import { ui, button, toast, note, FONT } from './ui.js?v=523628';
-import { save } from './quest.js?v=523628';
+import { W, H, assets, bus } from './core.js?v=524739';
+import { ENEMIES, BC_MAPS, SCENES, makeEquip, rollQuality, eqName, EQ_Q, EQ_SLOTS, eqVariant, eqRarity } from './data.js?v=524739';
+import { Enemy, Player, atlases } from './entities.js?v=524739';
+import { Scene } from './world.js?v=524739';
+import { addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=524739';
+import { ui, button, toast, note, FONT } from './ui.js?v=524739';
+import { save } from './quest.js?v=524739';
 
 const KEEP = ['scene', 'player', 'npcs', 'enemies', 'allies', 'projectiles', 'eproj', 'chests', 'items', 'pzones', 'zones', 'camFocus', 'extras', 'crowd', 'spot', 'near', 'inPortal'];
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -32,7 +32,7 @@ function loadBC(game, id, spawn) {
   clearLoops();
   const sc = game.scene = new Scene(id), def = sc.def, sp = def.spawn[spawn] || def.spawn.start;
   const q = game.player = new Player(sp[0], sp[1], st); q.world = 'main'; q.soul = false; q.applySoul(false);
-  q.atlas = P.stash.player.atlas; q.hp = Math.min(q.maxHp, prev === P.stash.player ? q.maxHp : prev.hp); q.qi = prev === P.stash.player ? q.maxQi : Math.min(q.maxQi, prev.qi);
+  q.atlas = P.stash.player.atlas; { const o = P.stash.player; if (o.hero) { q.hero = o.hero; q.heroId = o.heroId; q.fightAtlas = o.fightAtlas; q.atlas = o.atlas; } }   // nhân vật đang điều khiển giữ bộ chiêu riêng q.hp = Math.min(q.maxHp, prev === P.stash.player ? q.maxHp : prev.hp); q.qi = prev === P.stash.player ? q.maxQi : Math.min(q.maxQi, prev.qi);
   Object.assign(game, { npcs: [], allies: [], projectiles: [], eproj: [], items: [], pzones: [], zones: null, camFocus: null, extras: [], crowd: null, spot: null, near: null, inPortal: null });
   // rương: mở lại sau 5 phút
   const bc = bcState(st), now = Date.now();

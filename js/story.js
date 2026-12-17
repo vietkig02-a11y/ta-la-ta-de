@@ -2,13 +2,13 @@
 // Lời thoại lấy nguyên từ file; code chỉ gắn hiệu ứng, di chuyển, âm thanh, lối chơi vào từng dòng theo mã dòng.
 // Sửa chữ trong file JSON là game đổi theo; dòng mới thêm vào cũng tự hiện đúng thứ tự.
 // Nguyên tắc: chỉ Tạ Diệm nhìn thấy Hệ thống, không nhân vật nào khác biết.
-import { W, H, assets, bus, dir8 } from './core.js?v=523628';
-import { ui, startDialog, toast, FONT } from './ui.js?v=523628';
-import { atlases, NPC, Enemy, Ally } from './entities.js?v=523628';
-import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=523628';
-import { setFlag, save } from './quest.js?v=523628';
-import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=523628';
-import { Scene, inWalk } from './world.js?v=523628';
+import { W, H, assets, bus, dir8 } from './core.js?v=524739';
+import { ui, startDialog, toast, FONT } from './ui.js?v=524739';
+import { atlases, NPC, Enemy, Ally } from './entities.js?v=524739';
+import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=524739';
+import { setFlag, save } from './quest.js?v=524739';
+import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=524739';
+import { Scene, inWalk } from './world.js?v=524739';
 
 export const cine = { mode: null, t: 0, fade: 0, fadeTo: 0, fadeSp: 2, flash: 0, flashCol: '255,255,255', caption: null, capT: 0, realm: false, hearts: false, phone: false, actors: [], memScene: null };
 let G = null, API = null, timers = [];
@@ -4112,6 +4112,26 @@ export function skipChapters(n = 10) {
   lbRun();
   return true;
 }
+
+// ADMIN: bắt đầu ngay nhiệm vụ của một chương lớn (tiến tới thì cộng dồn cờ/thưởng như bỏ qua chương; lùi lại thì chạy lại từ bước đó)
+export const BIG_CHAPTERS = [[1, 'Mở đầu · Ma Tình Tông'], [5, 'Ngọc điệp'], [8, 'Vây giết Phan Uy'], [11, 'Ma Tình Huyền Lệnh'], [15, 'Tỷ võ Vân Đài'], [17, 'Càn Minh đế quốc'], [25, 'Hoa Gian Kiếm Chỉ'], [33, 'Quần Hùng thế giới'],
+  [41, 'Sòng bạc Kim Loan'], [56, 'Khúc Phong'], [60, 'Thông Linh thế giới'], [72, 'Về thế giới chính'], [88, 'Đại Thông'], [94, 'Chiến Thần thế giới'], [101, 'Bình cảnh Tiên Thiên'], [107, 'Bằng Thành'], [113, 'Lạc Dương · Quy Linh'], [128, 'Kỳ Dã'], [146, 'Bá Quyền thế giới']];
+export function jumpChapter(c) {
+  const st = G.state, names = LB_STEPS.map(f => f.name), chOf = i => { const m = (names[i] || '').match(/^c(\d+)/); return m ? +m[1] : null; };
+  if (G.arena || G.pocket || G.pvp) { toast('Rời đấu trường / bí cảnh trước đã.', false); return false; }
+  if (c <= 16) {
+    const cur = earlyChapter();
+    if (cur == null || c < cur) { toast(`Chương ${c} thuộc phần mở đầu: muốn chơi lại từ đó hãy chọn Chơi mới.`, false); return false; }
+    if (c === cur) { toast(`Đang ở chương ${c}.`, false); return true; }
+    return skipEarly(c - cur);
+  }
+  if (!F().c16_go) { const cur = earlyChapter() || 16; skipEarly(17 - cur); if (c === 17) return true; }
+  const cur = chapterNow() ?? 17;
+  if (c > cur) return skipChapters(c - cur);
+  const i = names.findIndex((n, k) => chOf(k) != null && chOf(k) >= c); if (i < 0) return false;
+  stopStory(); G.enemies = []; G.allies = []; G.eproj = []; G.skipChest = 1; G.skipTravel = i;
+  globalThis.__lbJump(names[i]); toast(`Bắt đầu lại từ chương ${chOf(i)}.`, false); return true;
+}
 // dừng mạch truyện đang chạy (để quay về thế giới ban đầu); gọi resumeStory() để chạy tiếp
 export function stopStory() {
   lbTok++; ui.dialog = null; cine.mode = null; cine.card = null; cine.fade = 0; cine.fadeTo = 0; cine.caption = null;
@@ -4119,4 +4139,6 @@ export function stopStory() {
   if (G.player) { G.player.hidden = false; G.player.locked = false; }
 }
 // gỡ lỗi / kiểm thử: nhảy thẳng tới một bước của mạch truyện theo tên hàm (vd. 'c60_thonglinh')
+globalThis.__jumpChapter = c => jumpChapter(c);
+globalThis.__bigChapters = () => BIG_CHAPTERS;
 globalThis.__lbJump = name => { const i = LB_STEPS.findIndex(f => f.name === name); if (i < 0) return false; const st = G.state; lbTok++; ui.dialog = null; cine.mode = null; cine.fade = 0; cine.fadeTo = 0; st.lb = i; st.flags.c16_go = true; G.cutscene = false; lbRun(); return i; };

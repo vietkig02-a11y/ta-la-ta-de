@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=523628';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=523628';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=523628';
+import { assets, bus, dist, rand } from './core.js?v=524739';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=524739';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=524739';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -388,6 +388,8 @@ export function nbcBurst(x, y, o = {}) {
 export const FX_GLOW = 0.72;
 // hiệu ứng chiêu thức bản đậm (ảnh *_b): độ đậm nét màu và độ rực lớp lõi
 export const FX_BOLD = 1, FX_CORE = 0.35;
+// ảnh hiệu ứng không phóng quá 3.5 lần cỡ gốc (to hơn sẽ nhòe, nhất là lúc tung tuyệt kĩ)
+export const PFX_MAX_S = 3.5;
 // Niết Bàn Chỉ dịu hơn các chiêu khác
 export const NBC_DIM = 0.5;
 const FX_DIM = { g_nbc: 0.5, g_nbc2: 0.5 };
@@ -397,7 +399,7 @@ export function pfx(name, x, y, o = {}) {
   // ảnh Gemini chưa có thì dùng hiệu ứng dự phòng (o.fb)
   if (!m || !assets.img['pfx/pfx_' + name]) { if (o.fb) pfx(o.fb, x, y, { ...o, fb: null, s: o.fbS ?? o.s }); return; }
   if (globalThis.__fxOn && !o.loop) globalThis.__fxTap('pfx', [name, x, y, o]);
-  const f = { kind: 'sheet', name, x, y, t: -(o.delay || 0), life: o.loop ? Infinity : m.n / m.fps / (o.speed || 1), loop: !!o.loop, speed: o.speed || 1, s: o.s || 2, flip: !!o.flip, rot: o.rot || 0, add: o.add ?? m.add !== false, alpha: o.alpha ?? 1, scene: o.scene, pixel: m.add === false, world: !!o.world };
+  const f = { kind: 'sheet', name, x, y, t: -(o.delay || 0), life: o.loop ? Infinity : m.n / m.fps / (o.speed || 1), loop: !!o.loop, speed: o.speed || 1, s: Math.min(o.s || 2, PFX_MAX_S), flip: !!o.flip, rot: o.rot || 0, add: o.add ?? m.add !== false, alpha: o.alpha ?? 1, scene: o.scene, pixel: m.add === false, world: !!o.world };
   fx.list.push(f); return f;
 }
 // HIỆU ỨNG RIÊNG CỦA NGỤY KHI SƯƠNG (người dùng vẽ bằng Gemini, 4×4 khung, nền đen vẽ cộng sáng)

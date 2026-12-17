@@ -1,15 +1,15 @@
 // Vạn Đạo: 10 con đường tu luyện phụ (Cổ Trùng, Hồn Tu, Ngự Thú, Luyện Thi, Trận Pháp, Luyện Đan, Phù Lục, Kiếm Tu, Huyết Mạch, Thiên Cơ).
 // Phần chạy trong trận: đạo kỹ (phím T / P), phi kiếm hộ thân, linh thú, âm thi, trận pháp, hút máu, bạo kích, né tránh.
-import { W, H, assets, bus, input } from './core.js?v=523628';
-import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=523628';
-import { Ally, atlases } from './entities.js?v=523628';
-import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX } from './combat.js?v=523628';
-import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=523628';
-import { save } from './quest.js?v=523628';
-import { drawEqIcon } from './arena.js?v=523628';
-import { equipItem, exText } from './equip.js?v=523628';
-import { adminDo, ADMIN_TOGGLES } from './gear.js?v=523628';
-import { drawAdminExtra, adminTab } from './admin.js?v=523628';
+import { W, H, assets, bus, input } from './core.js?v=524739';
+import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=524739';
+import { Ally, atlases } from './entities.js?v=524739';
+import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX } from './combat.js?v=524739';
+import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=524739';
+import { save } from './quest.js?v=524739';
+import { drawEqIcon } from './arena.js?v=524739';
+import { equipItem, exText } from './equip.js?v=524739';
+import { adminDo, ADMIN_TOGGLES } from './gear.js?v=524739';
+import { drawAdminExtra, adminTab } from './admin.js?v=524739';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -448,7 +448,8 @@ function drawAdmin(ctx, game, x0, y0) {
   text(ctx, 'Chỉ để thử nghiệm. Mở kĩ năng, dựng mộc nhân đo sát thương, tạo đồ Truyền Thừa. Đóng bảng (Tab) rồi đánh thử.', x0, y0 + 36, 12, DIM, { max: 860 });
   const acts = [['skills', 'Mở mọi kĩ năng chính + mọi lộ quyền'], ['side', 'Mở mọi kĩ năng phụ + võ học lưu phái'], ['dao', 'Mở 10 Vạn Đạo tầng 9'], ['gear', 'Bộ Thiên phẩm +10 Truyền Thừa'], ['legs', 'Tạo đủ 20 món Truyền Thừa'], ['mastery', 'Tu vi phái hiện tại tầng 10'], ['dummy', 'Dựng 3 hình nhân Cơ Vân Đạo'], ['dummyBoss', 'Dựng hình nhân boss Cơ Vân Đạo'], ['clear', 'Dọn hình nhân']];
   button(ctx, 'Chiêu boss (học mọi chiêu) · 7 8 9', x0 + 290, y0 + 2, 280, 30, () => adminTab(1), { size: 12, primary: true });
-  button(ctx, 'Mọi pháp tướng · phím O', x0 + 580, y0 + 2, 280, 30, () => adminTab(2), { size: 12, primary: true });
+  button(ctx, 'Mọi pháp tướng · phím O', x0 + 580, y0 + 2, 135, 30, () => adminTab(2), { size: 11, primary: true });
+  button(ctx, 'Bắt đầu chương lớn', x0 + 725, y0 + 2, 135, 30, () => adminTab(3), { size: 11, primary: true });
   acts.forEach(([id, l], i) => button(ctx, l, x0 + (i % 3) * 290, y0 + 56 + Math.floor(i / 3) * 46, 280, 38, () => { adminDo(game, id); if (/dummy/.test(id)) ui.panel = null; save(st); }, { size: 13, primary: /dummy|skills/.test(id) }));
   text(ctx, 'Bật / tắt', x0, y0 + 216, 15, INK, { bold: true });
   ADMIN_TOGGLES.forEach(([id, l], i) => button(ctx, `${A[id] ? '✓ ' : ''}${l}`, x0 + i * 290, y0 + 230, 280, 36, () => { adminDo(game, id); save(st); }, { primary: !!A[id], size: 13 }));

@@ -1,14 +1,14 @@
 // ĐẤU 1 VS 1 VỚI BẠN BÈ: hai người cùng mở game, vào cùng một mã phòng.
 // Mỗi bên tự mô phỏng nhân vật của mình; vị trí, động tác, pháp tướng, đòn trúng và hiệu ứng chiêu được gửi qua "room" (người đang mở trang)
 // và BroadcastChannel (hai cửa sổ trên cùng một máy). Sát thương được quy đổi để không ai bị hạ bằng một đòn.
-import { W, H, bus, input, assets } from './core.js?v=523628';
-import { ENEMIES, CHARACTERS, realmAtk, skillBonus } from './data.js?v=523628';
-import { Enemy, Player, atlases } from './entities.js?v=523628';
-import { Scene } from './world.js?v=523628';
-import { damage, addText, addFx, pfx, fx, clearLoops, setBaseWeather, applyStatus, STATUS, PFX } from './combat.js?v=523628';
-import { ui, button, toast, FONT } from './ui.js?v=523628';
-import { ptOn, ptOff, ttOf, ttLines } from './thanthong.js?v=523628';
-import { allPT, playerPT } from './admin.js?v=523628';
+import { W, H, bus, input, assets } from './core.js?v=524739';
+import { ENEMIES, CHARACTERS, realmAtk, skillBonus } from './data.js?v=524739';
+import { Enemy, Player, atlases } from './entities.js?v=524739';
+import { Scene } from './world.js?v=524739';
+import { damage, addText, addFx, pfx, fx, clearLoops, setBaseWeather, applyStatus, STATUS, PFX } from './combat.js?v=524739';
+import { ui, button, toast, FONT } from './ui.js?v=524739';
+import { ptOn, ptOff, ttOf, ttLines } from './thanthong.js?v=524739';
+import { allPT, playerPT } from './admin.js?v=524739';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
@@ -129,7 +129,7 @@ export function startPvp(game, code, name) {
   ui.panel = null; clearLoops();
   const sc = game.scene = new Scene('pvp_dau'), def = sc.def, sp0 = def.spawn.a;
   const q = game.player = new Player(sp0[0], sp0[1], st); q.world = stash.player.world; q.soul = false; q.applySoul(false);
-  q.atlas = stash.player.atlas;
+  q.atlas = stash.player.atlas; { const o = stash.player; if (o.hero) { q.hero = o.hero; q.heroId = o.heroId; q.fightAtlas = o.fightAtlas; q.atlas = o.atlas; } }   // nhân vật đang điều khiển giữ bộ chiêu riêng
   const mh = PVP.hpOf(q.maxHp); q.maxHp = mh; q.hp = mh; q.qi = q.maxQi;
   Object.assign(game, { npcs: [], allies: [], enemies: [], projectiles: [], eproj: [], chests: [], items: [], pzones: [], zones: null, camFocus: null, extras: [], crowd: null, spot: null, near: null, inPortal: null });
   setBaseWeather(def.weather, def.weatherK || 0.3);

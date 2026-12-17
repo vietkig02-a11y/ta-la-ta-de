@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=523628';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=523628';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=523628';
-import { ptOn } from './thanthong.js?v=523628';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=523628';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=524739';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=524739';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=524739';
+import { ptOn } from './thanthong.js?v=524739';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=524739';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -141,6 +141,7 @@ export class Player extends Actor {
     const c = this.combo, s = c.step;
     const QS = this.world !== 'quanhung' ? quyenOf(this.state) : null, own = !!(QS && QS.combo);
     if (QS && !own) dt *= QS.spd || 1;
+    dt *= heroCls(this.state).atkSpd || 1;   // tốc độ đánh theo hệ tu
     c.t += dt;
     const k = c.t / s.dur;
     // lướt tới trong nửa đầu đòn
@@ -170,7 +171,7 @@ export class Player extends Actor {
       if (s.knock && this.world === 'quanhung') pfx('g_thaicuc', hx, hy - 50, { s: fitS('g_thaicuc', s.reach * 2), speed: 1.3, world: true });
       bus.emit('sfx', s.sfx);
       let any = false; const Q = QS, RK = heroCls(this.state).reach, qr = (own ? s.reach : s.reach * ((Q && Q.reach) || 1)) * RK;
-      if (Q && !own && Q.fx) pfxDir(Q.fx, hx - Math.cos(c.ang) * 20, hy - 50, c.ang, { s: fitS(Q.fx, qr * (s.knock ? 2.4 : 1.9)), speed: 1.6, world: true, alpha: 0.9 });
+      if (Q && !own && Q.fx && !this.hero) pfxDir(Q.fx, hx - Math.cos(c.ang) * 20, hy - 50, c.ang, { s: fitS(Q.fx, qr * (s.knock ? 2.4 : 1.9)), speed: 1.6, world: true, alpha: 0.9 });
       // vùng trúng: quanh điểm đánh · quét quanh thân (around) · dải thẳng (line)
       const inHit = e => { if (s.at) return Math.hypot(e.x - (this.x + Math.cos(c.ang) * s.at), (e.y - (this.y + Math.sin(c.ang) * s.at * 0.7)) * 1.4) < s.r;
         if (s.around) return Math.hypot(e.x - this.x, (e.y - this.y) * 1.4) < s.around * RK;
@@ -1254,8 +1255,9 @@ export function castSide(p, id, game, noAtk) {
   if (!p.ready(key)) return;
   const needAtk = !['thanhanh', 'kimchung', 'thanhtam', 'cuuduong', 'thaicuc'].includes(id);
   if (needAtk && noAtk) return;
-  if (p.qi < s.cost) { addText(p.x, p.y - 130, 'Không đủ chân khí', '#9fc8ff', 16); return; }
-  p.qi -= s.cost; p.cd[key] = s.cd; p.sideId = id;
+  const HC = heroCls(p.state), sCost = Math.round(s.cost * (HC.sideCost || 1));
+  if (p.qi < sCost) { addText(p.x, p.y - 130, 'Không đủ chân khí', '#9fc8ff', 16); return; }
+  p.qi -= sCost; p.cd[key] = s.cd * (HC.sideCd || 1); p.sideId = id;
   const slv = Math.min(SIDE_MAX, (p.state.side && p.state.side[id]) || 1); p.sideMul = 1 + 0.25 * (slv - 1); p.sideT = 1.2;
   const a0 = p.aim(game), col = s.col, b = p.bf = p.bf || {};
   addText(p.x, p.y - 145, s.name + (slv > 1 ? ' · LV' + slv : ''), `rgb(${col.join(',')})`, 18);

@@ -813,19 +813,32 @@ export const auraCls = st => st && st.aura && AURA_CLS.find(c => c.id === st.aur
 // side: bộ chiêu thứ hai (kĩ năng phụ) · sideSword: kĩ năng phụ hệ kiếm · luu: hiệu lực lưu phái · taken/melee/ranged: nhận sát thương
 // assassin: đánh kẻ địch chưa phát hiện / từ sau lưng · reach: tầm đánh thường · heal: hồi máu · status: tỉ lệ gây hiệu ứng · steal: hút máu
 export const HERO_CLS = {
-  tadiem: { id: 'the', name: 'Thể tu', col: [255, 190, 120], hp: 1.3, qi: 1, spd: 1, reach: 1, basic: 1.5, weapon: {}, wpOther: 0.75, kit: 1, side: 1, sideSword: 1, luu: 1, taken: 1, melee: 0.55, ranged: 1, assassin: 2.2, heal: 1, status: 1, steal: 0, dodgeCd: 1,
+  tadiem: { id: 'the', name: 'Thể tu', col: [255, 190, 120], atkSpd: 1.35, castCd: 1.2, area: 0.9, sideCd: 1.1, sideCost: 1, hp: 1.3, qi: 1, spd: 1, reach: 1, basic: 1.5, weapon: {}, wpOther: 0.75, kit: 1, side: 0.9, sideSword: 0.9, luu: 1, taken: 1, melee: 0.55, ranged: 1, assassin: 2.2, heal: 1, status: 1, steal: 0, dodgeCd: 1,
     pros: ['Quyền cước ×1.5', 'Ám sát (địch chưa phát hiện / sau lưng) ×2.2', 'Nhận sát thương cận chiến chỉ ×0.55', 'Khí huyết ×1.3'], cons: ['Dùng binh khí chỉ ×0.75'] },
-  nguykhisuong: { id: 'kiem', name: 'Kiếm tu', col: [235, 50, 70], hp: 0.9, qi: 1, spd: 1.05, reach: 1.5, basic: 1.7, weapon: { kiem: 1.6 }, wpOther: 0.7, kit: 1.5, side: 0.5, sideSword: 1.4, luu: 0.5, taken: 1.15, melee: 1, ranged: 1, assassin: 1, heal: 1, status: 1, steal: 0, dodgeCd: 1,
+  nguykhisuong: { id: 'kiem', name: 'Kiếm tu', col: [235, 50, 70], atkSpd: 1.1, castCd: 0.85, area: 1, sideCd: 1.4, sideCost: 1.5, hp: 0.9, qi: 1, spd: 1.05, reach: 1.5, basic: 1.7, weapon: { kiem: 1.6 }, wpOther: 0.7, kit: 1.5, side: 0.5, sideSword: 1.4, luu: 0.5, taken: 1.15, melee: 1, ranged: 1, assassin: 1, heal: 1, status: 1, steal: 0, dodgeCd: 1,
     pros: ['Tầm đánh thường ×1.5', 'Đánh thường ×1.7', 'Chiêu kiếm riêng ×1.5', 'Kiếm pháp (Thanh Phong Trường Kiếm) ×1.6', 'Kĩ năng phụ hệ kiếm ×1.4'], cons: ['Pháp thuật (kĩ năng phụ khác) ×0.5', 'Lưu phái ×0.5', 'Nhận sát thương ×1.15', 'Khí huyết ×0.9'] },
-  duchongnhan: { id: 'ma', name: 'Ma tu', col: [255, 110, 70], hp: 1.1, qi: 1.2, spd: 1, reach: 1, basic: 1, weapon: { tien: 1.3, trao: 1.3 }, wpOther: 1, kit: 1.35, side: 1.25, sideSword: 1.25, luu: 1.4, taken: 0.95, melee: 1, ranged: 1, assassin: 1, heal: 0.8, status: 1.3, steal: 0.06, dodgeCd: 1,
+  duchongnhan: { id: 'ma', name: 'Ma tu', col: [255, 110, 70], atkSpd: 0.95, castCd: 1, area: 1.25, sideCd: 1, sideCost: 1, hp: 1, qi: 1, spd: 0.95, reach: 1, basic: 0.9, weapon: { tien: 1.3, trao: 1.3 }, wpOther: 1, kit: 1.35, side: 1.25, sideSword: 1.25, luu: 1.4, taken: 1.1, melee: 1, ranged: 1, assassin: 1, heal: 0.6, status: 1.3, steal: 0.06, dodgeCd: 1,
     pros: ['Hút máu 6% sát thương gây ra', 'Chiêu riêng ×1.35', 'Lưu phái ×1.4', 'Kĩ năng phụ ×1.25'], cons: ['Hồi máu ×0.8'] },
-  tantamtu: { id: 'mi', name: 'Mị tu', col: [240, 130, 210], hp: 0.85, qi: 1.1, spd: 1.3, reach: 1, basic: 1.15, weapon: { phien: 1.4, tien: 1.3 }, wpOther: 0.9, kit: 1.2, side: 1.1, sideSword: 1.1, luu: 1, taken: 1.25, melee: 1, ranged: 1, assassin: 1.6, heal: 1, status: 2, steal: 0, dodgeCd: 0.55,
+  tantamtu: { id: 'mi', name: 'Mị tu', col: [240, 130, 210], atkSpd: 1.4, castCd: 0.75, area: 0.85, sideCd: 0.8, sideCost: 0.8, hp: 0.85, qi: 1.1, spd: 1.3, reach: 0.9, basic: 1.15, weapon: { phien: 1.4, tien: 1.3 }, wpOther: 0.9, kit: 1.2, side: 1.1, sideSword: 1.1, luu: 1, taken: 1.25, melee: 1, ranged: 1, assassin: 1.6, heal: 1, status: 2, steal: 0, dodgeCd: 0.55,
     pros: ['Tốc chạy ×1.3', 'Né hồi nhanh gấp đôi', 'Tỉ lệ gây hiệu ứng ×2', 'Đánh lén ×1.6'], cons: ['Nhận sát thương ×1.25', 'Khí huyết ×0.85'] },
-  tadaouan: { id: 'phat', name: 'Phật tu', col: [170, 220, 255], hp: 1.35, qi: 1.1, spd: 0.95, reach: 1.1, basic: 0.85, weapon: { kiem: 1.2, cam: 1.2 }, wpOther: 1, kit: 1.1, side: 1.15, sideSword: 1.15, luu: 1.2, taken: 0.6, melee: 1, ranged: 1, assassin: 1, heal: 1.7, status: 1, steal: 0, dodgeCd: 1,
+  tadaouan: { id: 'phat', name: 'Phật tu', col: [170, 220, 255], atkSpd: 0.8, castCd: 1.15, area: 1.4, sideCd: 1, sideCost: 0.9, hp: 1.35, qi: 1.1, spd: 0.95, reach: 1.1, basic: 0.85, weapon: { kiem: 1.2, cam: 1.2 }, wpOther: 1, kit: 1.1, side: 1.15, sideSword: 1.15, luu: 1.2, taken: 0.6, melee: 1, ranged: 1, assassin: 1, heal: 1.7, status: 1, steal: 0, dodgeCd: 1,
     pros: ['Nhận mọi sát thương chỉ ×0.6', 'Hồi máu ×1.7', 'Khí huyết ×1.35'], cons: ['Đánh thường ×0.85', 'Tốc chạy ×0.95'] },
-  covandao: { id: 'phap', name: 'Pháp tu', col: [180, 150, 255], hp: 0.95, qi: 1.5, spd: 1, reach: 0.9, basic: 0.7, weapon: { cam: 1.3, phien: 1.2 }, wpOther: 0.8, kit: 1.35, side: 1.7, sideSword: 1.7, luu: 1.3, taken: 1, melee: 1.35, ranged: 0.9, assassin: 1, heal: 1, status: 1, steal: 0, dodgeCd: 1,
+  covandao: { id: 'phap', name: 'Pháp tu', col: [180, 150, 255], atkSpd: 0.75, castCd: 0.7, area: 1.5, sideCd: 0.6, sideCost: 0.7, hp: 0.95, qi: 1.5, spd: 1, reach: 0.9, basic: 0.7, weapon: { cam: 1.3, phien: 1.2 }, wpOther: 0.8, kit: 1.35, side: 1.7, sideSword: 1.7, luu: 1.3, taken: 1, melee: 1.35, ranged: 0.9, assassin: 1, heal: 1, status: 1, steal: 0, dodgeCd: 1,
     pros: ['Kĩ năng phụ (pháp thuật) ×1.7', 'Chiêu riêng ×1.35', 'Chân khí ×1.5', 'Lưu phái ×1.3'], cons: ['Đánh thường ×0.7', 'Nhận sát thương cận chiến ×1.35'] },
 };
+// bảng chỉ số đầy đủ của hệ tu (tự sinh phần Mạnh / Yếu): [khóa, tên, cao là tốt?]
+export const CLS_STATS = [['hp', 'Khí huyết', 1], ['qi', 'Chân khí', 1], ['spd', 'Tốc chạy', 1], ['reach', 'Tầm đánh thường', 1], ['atkSpd', 'Tốc độ đánh', 1], ['basic', 'Sát thương đánh thường', 1],
+  ['kit', 'Sát thương chiêu riêng', 1], ['castCd', 'Thời gian hồi chiêu', 0], ['area', 'Độ rộng chiêu', 1], ['side', 'Sát thương kĩ năng phụ', 1], ['sideCd', 'Hồi kĩ năng phụ', 0], ['sideCost', 'Chân khí kĩ năng phụ', 0],
+  ['luu', 'Hiệu lực lưu phái', 1], ['taken', 'Sát thương phải nhận', 0], ['melee', 'Nhận đòn cận chiến', 0], ['ranged', 'Nhận đòn từ xa', 0], ['assassin', 'Ám sát / đánh lén', 1], ['heal', 'Hồi máu', 1], ['status', 'Tỉ lệ gây hiệu ứng', 1], ['dodgeCd', 'Hồi né', 0]];
+for (const C of Object.values(HERO_CLS)) {
+  const pros = [], cons = [];
+  for (const [k, n, hi] of CLS_STATS) { const v = C[k]; if (v == null || v === 1) continue; ((v > 1) === !!hi ? pros : cons).push(`${n} ×${v}`); }
+  if (C.steal) pros.push(`Hút máu ${Math.round(C.steal * 100)}%`);
+  for (const [w, v] of Object.entries(C.weapon || {})) (v >= 1 ? pros : cons).push(`Binh khí ${w} ×${v}`);
+  if (C.wpOther !== 1) (C.wpOther > 1 ? pros : cons).push(`Binh khí khác ×${C.wpOther}`);
+  if (C.sideSword > C.side && C.sideSword !== 1) pros.push(`Kĩ năng phụ hệ kiếm ×${C.sideSword}`);
+  C.pros = pros; C.cons = cons;
+}
 export const heroCls = st => HERO_CLS[(st && st.hero) || 'tadiem'] || HERO_CLS.tadiem;
 export const SWORD_SIDE = new Set(['luutinh', 'vankiem', 'nguyetnha', 'tckiem', 'kk_phitien', 'kk_kiemtran', 'wu_kiem', 'huyetsat']);
 export function auraBonus(st) { const b = { hp: 0, atk: 0, def: 0, qi: 0, spd: 0 }, c = auraCls(st), L = heroCls(st).luu; if (c) for (const k in c.stat) b[k] += c.stat[k] * L; return b; }

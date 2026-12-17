@@ -1,11 +1,11 @@
 // Đấu trường Thiên Kiêu: khiêu chiến lại các boss và cao thủ đã gặp, độ khó 1–10, thắng nhận trang bị.
-import { W, H, assets, bus } from './core.js?v=523628';
-import { ENEMIES, ARENA, AR_LV, arLv, AR_MAX, CHARACTERS, makeEquip, eqName, EQ_Q, realmName, AURA_CLS, EX_BY, REALM_RULE } from './data.js?v=523628';
-import { Enemy, Player, HELL_SKILLS, atlases, bossEvolve, BOSS_HP } from './entities.js?v=523628';
-import { Scene } from './world.js?v=523628';
-import { DIFF, DIFF_K, addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=523628';
-import { ui, button, toast, note, FONT } from './ui.js?v=523628';
-import { save } from './quest.js?v=523628';
+import { W, H, assets, bus } from './core.js?v=524739';
+import { ENEMIES, ARENA, AR_LV, arLv, AR_MAX, CHARACTERS, makeEquip, eqName, EQ_Q, realmName, AURA_CLS, EX_BY, REALM_RULE } from './data.js?v=524739';
+import { Enemy, Player, HELL_SKILLS, atlases, bossEvolve, BOSS_HP } from './entities.js?v=524739';
+import { Scene } from './world.js?v=524739';
+import { DIFF, DIFF_K, addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=524739';
+import { ui, button, toast, note, FONT } from './ui.js?v=524739';
+import { save } from './quest.js?v=524739';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const LV_NAME = ['Sơ Nhập', 'Luyện Thủ', 'Tiểu Thành', 'Tinh Anh', 'Đại Thành', 'Tông Sư', 'Thiên Kiêu', 'Tuyệt Thế', 'Vô Song', 'Thiên Đạo'];
@@ -92,7 +92,7 @@ export function startArena(game, i, lv) {
   clearLoops();
   const sc = game.scene = new Scene('dau_truong'), def = sc.def, sp0 = def.spawn.start;
   const q = game.player = new Player(sp0[0], sp0[1], st); q.world = stash.player.world; q.soul = false; q.applySoul(false);
-  q.atlas = stash.player.atlas; q.hp = q.maxHp; q.qi = q.maxQi;
+  q.atlas = stash.player.atlas; q.hp = q.maxHp; q.qi = q.maxQi; { const o = stash.player; if (o.hero) { q.hero = o.hero; q.heroId = o.heroId; q.fightAtlas = o.fightAtlas; q.atlas = o.atlas; } }   // nhân vật đang điều khiển giữ bộ chiêu riêng
   Object.assign(game, { npcs: [], allies: [], projectiles: [], eproj: [], chests: [], items: [], pzones: [], zones: null, camFocus: null, extras: [], crowd: null, spot: null, near: null, inPortal: null });
   setBaseWeather(def.weather, def.weatherK || 0.5);
   sc.setZoom((def.zoom || 1) * (game.zoomMul || 1)); sc.snap(q);
