@@ -1,16 +1,16 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=522960';
-import { audio, toggleMute } from './sfx.js?v=522960';
-import { heroCls, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=522960';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=522960';
-import { atlases } from './entities.js?v=522960';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=522960';
-import { drawEquip } from './equip.js?v=522960';
-import { drawArenaPanel } from './arena.js?v=522960';
-import { drawPvpPanel } from './pvp.js?v=522960';
-import { drawBCPanel } from './bicanh.js?v=522960';
-import { drawDaoPanel, drawSheetUI } from './dao.js?v=522960';
-import { drawPetPanel } from './pets.js?v=522960';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=523628';
+import { audio, toggleMute } from './sfx.js?v=523628';
+import { heroCls, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=523628';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=523628';
+import { atlases } from './entities.js?v=523628';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=523628';
+import { drawEquip } from './equip.js?v=523628';
+import { drawArenaPanel } from './arena.js?v=523628';
+import { drawPvpPanel } from './pvp.js?v=523628';
+import { drawBCPanel } from './bicanh.js?v=523628';
+import { drawDaoPanel, drawSheetUI } from './dao.js?v=523628';
+import { drawPetPanel } from './pets.js?v=523628';
 
 export const FONT = '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -323,7 +323,7 @@ function hudRest(ctx, game) {
           ctx.save(); ctx.fillStyle = 'rgba(24,14,16,0.92)'; ctx.beginPath(); ctx.roundRect(x, y0, cw, chh, 8); ctx.fill();
           ctx.strokeStyle = `rgba(${HR.col.join(',')},0.85)`; ctx.lineWidth = 2; ctx.stroke(); ctx.beginPath(); ctx.roundRect(x + 2, y0 + 2, cw - 4, chh - 4, 7); ctx.clip();
           if (mode) ctx.globalAlpha = 0.45;
-          if (hart) { try { drawSheetUI(ctx, hart, x + cw / 2, y0 + chh / 2, cw * 1.05, 0.45, false, 1); } catch (e) {} } else img(ctx, 'ic_lotus', x + 10, y0 + 22, cw - 20, cw - 20);
+          { const ic = id === 'td.dodge' ? null : heroIcon(st.hero, id === 'td.basic' ? 'j' : String(id).replace('hero.', '')); if (ic) ctx.drawImage(ic, x + 3, y0 + (chh - cw + 6) / 2, cw - 6, cw - 6); else if (hart) { try { drawSheetUI(ctx, hart, x + cw / 2, y0 + chh / 2, cw * 1.05, 0.45, false, 1); } catch (e) {} } else img(ctx, 'ic_lotus', x + 10, y0 + 22, cw - 20, cw - 20); }
           ctx.restore();
         } else if (src) ctx.drawImage(mode ? cardVariant(src, mode) : src, x, y0, cw, chh); }
       if (!on) text(ctx, 'Chưa học', x + cw / 2, y0 + chh / 2 + 5, 12, '#d8cdb8', { align: 'center', bold: true });
@@ -513,6 +513,9 @@ export function drawDialog(ctx) {
 // ---------------- bảng Hệ thống ----------------
 export function openPanel(game, tab) { ui.panel = true; ui.tab = tab; bus.emit('panel_open', tab); }
 
+// biểu tượng chiêu do Gemini vẽ (assets/xpack/nks/hk): hk_<nhân vật>_<phím>, x = biểu tượng hệ tu
+export const heroIcon = (id, key) => assets.img[`hk/hk_${id}_${key}`] || (key === 'x' && id === 'nguykhisuong' ? assets.img['hk/hk_nguykhisuong_r'] : null);
+function drawIcon(ctx, im, x, y, sz, dim) { if (!im) return false; ctx.save(); if (dim) ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.roundRect(x, y, sz, sz, sz * 0.14); ctx.clip(); ctx.drawImage(im, x, y, sz, sz); ctx.restore(); return true; }
 const SIDE_ART = {"luutinh": "sd_luutinh", "thanhanh": "sd_thanhanh", "baoviem": "g_fire", "hanbang": "g_ice", "loiquang": "sd_loiquang", "kimchung": "kimchung", "hapthu": "sd_hapthu", "phonglong": "sd_phonglong", "vanxa": "g_doc", "thienla": "sd_thienla", "huyetsat": "sd_huyetsat", "thanhtam": "sd_thanhtam", "loiquyen": "loiquyen", "tcquyen": "tc_xoay", "tckiem": "tc_kiem", "nguyetnha": "nguyetnha", "bangthuong": "bangthuong", "phongquyen": "phongquyen", "hacdiem": "hacdiem", "thaicuc": "thaicuc", "thienloi": "thienloi", "tinhlac": "tinhlac", "hoalong": "hoalong", "vankiem": "kiemvu", "cuuduong": "sd_cuuduong"};
 // phóng to khung nhân vật một lần (nội suy cao + làm nét nhẹ), lưu đệm
 const _sharp = new Map();
@@ -657,10 +660,11 @@ export function drawPanel(ctx, game) {
     rows.forEach(([n, d, stt, col], i) => {
       const yy = cy - 4 + i * 58;
       ctx.fillStyle = i === 0 ? `rgba(${col.join(',')},0.22)` : 'rgba(120,40,55,0.45)'; ctx.beginPath(); ctx.roundRect(cx, yy, 860, 50, 6); ctx.fill();
-      if (i > 0) { const H = p.hero, key = 'jklfgr'[i - 1], S = H[key], art = S && S.art; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.roundRect(cx + 6, yy + 3, 44, 44, 6); ctx.fill(); ctx.clip(); if (art) try { drawSheetUI(ctx, art, cx + 28, yy + 25, 50, (performance.now() / 1000 + i * 0.37) % 3, true, 1); } catch (e) {} ctx.restore(); }
+      if (i > 0) { const H = p.hero, key = 'jklfgr'[i - 1], S = H[key], art = S && S.art; if (!drawIcon(ctx, heroIcon(st.hero, key), cx + 6, yy + 3, 44)) { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.roundRect(cx + 6, yy + 3, 44, 44, 6); ctx.fill(); ctx.clip(); if (art) try { drawSheetUI(ctx, art, cx + 28, yy + 25, 50, (performance.now() / 1000 + i * 0.37) % 3, true, 1); } catch (e) {} ctx.restore(); } }
+      else drawIcon(ctx, heroIcon(st.hero, 'x'), cx + 806, yy + 3, 44);
       if (i === 0) { text(ctx, n, cx + 16, yy + 18, 16, `rgb(${col.join(',')})`, { bold: true }); fitText(ctx, 'Mạnh: ' + C.pros.join(' · '), cx + 16, yy + 33, 12, '#bfe8b0', 740); fitText(ctx, 'Yếu: ' + C.cons.join(' · '), cx + 16, yy + 47, 12, '#ffaa9a', 740); }
       else { text(ctx, n, cx + 60, yy + 22, 17, INK, { bold: true, max: 640 }); fitText(ctx, d, cx + 60, yy + 42, 12, DIM, 680); }
-      text(ctx, stt, cx + 844, yy + 30, 13, '#ffe7a8', { align: 'right' });
+      if (i > 0) text(ctx, stt, cx + 844, yy + 30, 13, '#ffe7a8', { align: 'right' });
     });
   } else if (ui.tab === 1 && game.scene.def.world === 'quanhung') {
     const rows = [
@@ -720,9 +724,11 @@ export function drawPanel(ctx, game) {
     rows.forEach(([n, d, stt, sb], i) => {
       const yy = cy - 4 + i * 58, on = stt === 'Hệ tu' || stt.startsWith('Đã') || stt.startsWith('Bị') || stt === 'nbc_up' || stt === 'hgkc_up';
       ctx.fillStyle = on ? 'rgba(120,40,55,0.45)' : 'rgba(30,24,18,0.6)'; ctx.beginPath(); ctx.roundRect(cx, yy, 860, 50, 6); ctx.fill();
-      text(ctx, n, cx + 16, yy + 22, 17, on ? INK : DIM, { bold: true });
-      if (sb) { ctx.font = `bold 17px ${FONT}`; text(ctx, '▲ ' + sb, cx + 30 + ctx.measureText(n).width, yy + 21, 12, SYS); }
-      fitText(ctx, d, cx + 16, yy + 42, 13, on ? DIM : '#8d806a', 610);
+      const ik = n.startsWith('Hệ tu') ? 'x' : n.startsWith('Quyền cước') ? 'j' : n.startsWith('Hoa Gian') ? 'k' : n.startsWith('Niết Bàn') ? 'l' : n.startsWith('Thiên Quan') ? 'f' : n.startsWith('Thiên Ma') ? 'g' : null, hasI = ik && drawIcon(ctx, heroIcon('tadiem', ik), cx + 6, yy + 3, 44, !on), tx = hasI ? cx + 60 : cx + 16;
+      text(ctx, n, tx, ik === 'x' ? yy + 19 : yy + 22, ik === 'x' ? 16 : 17, on ? INK : DIM, { bold: true });
+      if (sb) { ctx.font = `bold 17px ${FONT}`; text(ctx, '▲ ' + sb, tx + 14 + ctx.measureText(n).width, yy + 21, 12, SYS); }
+      if (ik === 'x') { fitText(ctx, 'Mạnh: ' + C0.pros.join(' · '), tx, yy + 36, 11, '#bfe8b0', 700); fitText(ctx, 'Yếu: ' + C0.cons.join(' · '), tx, yy + 48, 11, '#ffaa9a', 700); }
+      else fitText(ctx, d, tx, yy + 42, 13, on ? DIM : '#8d806a', hasI ? 566 : 610);
       if (stt === 'nbc_up') button(ctx, `Thăng LV${nlv + 1} (${NB.levels[nlv + 1].cost} điểm)`, cx + 640, yy + 8, 206, 34, () => game.upgradeNbc(), { primary: true, size: 14 });
       else if (stt === 'hgkc_up') { const hl = st.skills['td.hgkc'] || 0; button(ctx, `Thăng LV${hl + 1} (${SKILLS['td.hgkc'].levels[hl].cost} điểm)`, cx + 640, yy + 8, 206, 34, () => game.upgradeHgkc(), { primary: true, size: 14 }); }
       else text(ctx, stt, cx + 844, yy + 30, 13, on ? '#ffe7a8' : '#8d806a', { align: 'right' });
