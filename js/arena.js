@@ -1,11 +1,11 @@
 // Đấu trường Thiên Kiêu: khiêu chiến lại các boss và cao thủ đã gặp, độ khó 1–10, thắng nhận trang bị.
-import { W, H, assets, bus } from './core.js?v=518318';
-import { ENEMIES, ARENA, AR_LV, arLv, AR_MAX, CHARACTERS, makeEquip, eqName, EQ_Q, realmName, AURA_CLS, EX_BY, REALM_RULE } from './data.js?v=518318';
-import { Enemy, Player, HELL_SKILLS, atlases, bossEvolve, BOSS_HP } from './entities.js?v=518318';
-import { Scene } from './world.js?v=518318';
-import { DIFF, DIFF_K, addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=518318';
-import { ui, button, toast, note, FONT } from './ui.js?v=518318';
-import { save } from './quest.js?v=518318';
+import { W, H, assets, bus } from './core.js?v=520583';
+import { ENEMIES, ARENA, AR_LV, arLv, AR_MAX, CHARACTERS, makeEquip, eqName, EQ_Q, realmName, AURA_CLS, EX_BY, REALM_RULE } from './data.js?v=520583';
+import { Enemy, Player, HELL_SKILLS, atlases, bossEvolve, BOSS_HP } from './entities.js?v=520583';
+import { Scene } from './world.js?v=520583';
+import { DIFF, DIFF_K, addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=520583';
+import { ui, button, toast, note, FONT } from './ui.js?v=520583';
+import { save } from './quest.js?v=520583';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const LV_NAME = ['Sơ Nhập', 'Luyện Thủ', 'Tiểu Thành', 'Tinh Anh', 'Đại Thành', 'Tông Sư', 'Thiên Kiêu', 'Tuyệt Thế', 'Vô Song', 'Thiên Đạo'];
@@ -14,6 +14,9 @@ export const arenaLvName = lv => lv <= 10 ? LV_NAME[lv - 1] : LV_HI[Math.min(4, 
 export const AR_REWARD_MAX = 9;   // từ độ khó 10 trở đi: không có thưởng
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; if (o.shadow !== false) { ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; } ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
 
+// atlas có dáng đi (walk) để vẽ hình mô tả: model chiến đấu (cb_*) chỉ có đòn đánh, không vẽ được
+export function walkAtlas(c) { if (!c) return null; for (const k of [c.atlas, c.combatAtlas, c.lateAtlas, c.fb]) { const A = k && atlases[k]; if (A && A.m && A.m.anims && A.m.anims.walk) return A; } return null; }
+export function skillNames(d) { const out = []; for (const k of [...(d.skills || []), ...(d.phases || []).flatMap(ph => ph.skills || [])]) if (k.name && !out.includes(k.name)) out.push(k.name); return out; }
 function arState(st) { return st.arena = st.arena || { best: {}, wins: 0, pick: 0, lv: 1 }; }
 // tạo đối thủ: máu/sát thương theo độ khó đấu trường, bỏ hệ số độ khó chung để mỗi cấp luôn như nhau
 // kho chiêu chung: chiêu của mọi boss (đánh lan, sóng khí, lướt, vòng nổ…), bỏ tuyệt kĩ (ult) vì là chiêu độc quyền
@@ -222,7 +225,7 @@ export function drawArenaPanel(ctx, game, x0, y0) {
     ctx.fillStyle = on ? 'rgba(150,50,60,0.6)' : 'rgba(30,24,18,0.6)'; ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 8); ctx.fill();
     if (on) { ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.stroke(); }
     // chân dung: khung hình đứng của nhân vật
-    const c = CHARACTERS[d.char], at = c && (atlases[c.combatAtlas] || atlases[c.atlas]);
+    const c = CHARACTERS[d.char], at = walkAtlas(c);
     ctx.save(); ctx.beginPath(); ctx.roundRect(x + 4, y + 4, 54, ch - 8, 6); ctx.clip(); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x + 4, y + 4, 54, ch - 8);
     if (at) try { at.draw(ctx, 'walk', 0, 0, x + 31, y + ch - 4, 0.42); } catch (e) {}
     ctx.restore();
@@ -236,11 +239,11 @@ export function drawArenaPanel(ctx, game, x0, y0) {
   // khung bên phải: đối thủ đang chọn + độ khó
   const [key, name, title, where] = ARENA[sel], d = ENEMIES[key], rx = x0 + cols * (cw + 8) + 6, ry = y0 + 54;
   ctx.fillStyle = 'rgba(30,24,18,0.7)'; ctx.beginPath(); ctx.roundRect(rx, ry, 860 - (rx - x0), 344, 8); ctx.fill();
-  const c = CHARACTERS[d.char], at = c && (atlases[c.combatAtlas] || atlases[c.atlas]);
+  const c = CHARACTERS[d.char], at = walkAtlas(c);
   if (at) try { at.draw(ctx, 'walk', 0, (performance.now() / 160) % 8, rx + 56, ry + 176, 0.95); } catch (e) {}
   text(ctx, name, rx + 112, ry + 26, 17, '#ffd27a', { bold: true, max: 150 });
   text(ctx, title, rx + 112, ry + 46, 12, DIM, { max: 150 }); text(ctx, where, rx + 112, ry + 62, 12, DIM, { max: 150 });
-  const sk = (d.skills || []).map(k => k.name).filter(Boolean);
+  const sk = skillNames(d);
   { const f = makeFormsPreview(d.char); if (f > 1) text(ctx, `${f} hình thái`, rx + 112, ry + 78, 11, '#ff9a8a', { bold: true }); }
   text(ctx, 'Chiêu thức:', rx + 112, ry + 92, 12, INK, { bold: true });
   sk.slice(0, 4).forEach((n, j) => text(ctx, '· ' + n, rx + 112, ry + 108 + j * 15, 12, INK, { max: 150 }));
@@ -261,3 +264,5 @@ function makeFormsPreview(char) {
   for (const k of [ch.combatAtlas, ch.atlas, ch.lateAtlas, char, char + '2', char + '_cb', 'm_' + char, (ch.atlas || '').replace(/^m_/, '')]) { const A = k && atlases[k]; if (!A || !A.m.anims.walk || seen.has(A.img)) continue; seen.add(A.img); n++; if (n >= 3) break; }
   return n;
 }
+
+globalThis.__walkAtlas = walkAtlas;

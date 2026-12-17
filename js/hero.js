@@ -1,9 +1,9 @@
 // CHỌN NHÂN VẬT: đổi người điều khiển (cốt truyện vẫn của Tạ Diệm; Tạ Diệm đi cùng và vẫn có mặt trong các cảnh).
 // Mỗi nàng dùng model đi lại + model chiến đấu riêng, bộ chiêu riêng (tên, hiệu ứng, trạng thái) trên khung phím của Tạ Diệm.
-import { atlases, NPC } from './entities.js?v=518318';
-import { CHARACTERS } from './data.js?v=518318';
-import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather, SIG } from './combat.js?v=518318';
-import { bus } from './core.js?v=518318';
+import { atlases, NPC } from './entities.js?v=520583';
+import { CHARACTERS } from './data.js?v=520583';
+import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather, SIG, Projectile } from './combat.js?v=520583';
+import { bus, dir8 } from './core.js?v=520583';
 
 export const HEROES = {
   tadiem: { name: 'Tạ Diệm', sub: 'Ký chủ Hệ thống · đệ tử Ma Tình Tông', walk: 'tadiem', col: [255, 150, 200],
@@ -12,39 +12,40 @@ export const HEROES = {
     desc: 'Ma công hệ hỏa. Chưởng lực thiêu đốt, tuyệt kĩ gọi Phượng Hoàng.',
     j: { art: 'madiem', name: 'Ma Diễm chưởng', st: 'bong', p: 0.25 },
     k: { name: 'Dục Hỏa Liên Hoa', art: 'madiem', hit: 'g_madiem', st: 'bong' },
-    l: { name: 'Phượng Hoàng Niết Bàn', art: 'sk_dhn_nb' },
-    f: { name: 'Dục Hỏa Hộ Thân' },
+    l: { name: 'Phượng Hoàng Niết Bàn', art: 'sk_dhn_nb', kind: 'heal', heal: 0.16, r: 170, dmg: 1.4, st: 'bong' },
+    f: { name: 'Dục Hỏa Hộ Thân', art: 'phuonghoang', st: 'kien' },
     g: { name: 'Ma Thai Dục Tiên Thể · Phượng Hoàng', art: 'phuonghoang', r: 300, k: 2.4, st: 'bong', weather: 'embers' } },
   tantamtu: { name: 'Tần Tâm Từ', sub: 'Ma Ngọc mỹ nhân · Ma Tình Tông', walk: 'tantamtu', fight: 'tantamtu2', col: [240, 130, 210], aura: 'ma', pt: 'pt_ttt',
     desc: 'Hoa Gian Kiếm Chỉ, Xà Nữ Kinh và Hoan Hỉ bí pháp. Đánh nhanh, khống chế bằng độc xà.',
     j: { art: 'g_tim', name: 'Nhược Liễu Phù Phong' },
     k: { name: 'Hoa Gian Kiếm Chỉ' },
-    l: { name: 'Hoan Hỉ Bí Pháp · Thải Bổ', art: 'sk_dht2' },
-    f: { name: 'Nhược Liễu Phù Phong' },
+    l: { name: 'Hoan Hỉ Bí Pháp · Thải Bổ', art: 'sk_dht2', kind: 'drain', r: 190, dmg: 1.8, st: 'yeu' },
+    f: { name: 'Nhược Liễu Phù Phong', art: 'g_tim', st: 'toc', blink: true },
     g: { name: 'Xà Nữ Kinh · Vạn Xà Phệ Tâm', art: 'kientamma', r: 280, k: 2.1, st: 'doc', weather: 'petals' } },
-  tadaouan: { name: 'Tạ Đạo Uẩn', sub: 'Thánh nữ Phạn Tâm Trai', walk: 'nv_tadaouan', fight: 'cb_tadaouan', col: [170, 220, 255], aura: 'bang', pt: null,
+  tadaouan: { name: 'Tạ Đạo Uẩn', sub: 'Thánh nữ Phạn Tâm Trai', walk: 'nv_tadaouan', fight: 'cb_tadaouan', col: [170, 220, 255], aura: 'bang', pt: 'ptc02',
     desc: 'Trích Tiên Minh Tâm Kiếm Quyết. Kiếm khí xa, Kim Cương Kinh hộ thể, Kiếm Linh Hóa Sinh.',
     j: { art: 'nguyetnha', name: 'Minh Tâm Kiếm' },
     k: { name: 'Nhất Kiếm Phân Tú Niệm', art: 'c_phantu', hit: 'g_ice', st: 'cham' },
-    l: { name: 'Kim Cương Kinh', art: 'mv_ph_phatquang' },
-    f: { name: 'Thanh Minh Kiếm Tâm' },
+    l: { name: 'Kim Cương Kinh', art: 'mv_ph_phatquang', kind: 'guard', st: 'kimchung', dur: 4, heal: 0.06 },
+    f: { name: 'Thanh Minh Kiếm Tâm', art: 'nguyetnha', st: 'kien' },
     g: { name: 'Kiếm Linh Hóa Sinh', art: 'c_kiemlinh', r: 290, k: 2.3, st: 'cham', weather: 'sparkle' } },
   nguykhisuong: { name: 'Ngụy Khi Sương', sub: 'Vấn Đạo Tông · thiên sinh kiếm chủng', walk: 'nv_nguykhisuong', fight: 'cb_nguykhisuong', col: [235, 40, 60], aura: 'huyet', pt: 'pt_nks',
-    desc: 'Huyết kiếm Vấn Đạo Tông: vết thương làm huyết mạch chảy ngược (Huyết Mạch Nghịch Lưu).',
+    desc: 'Thiên sinh kiếm chủng, dùng trường kiếm. Huyết kiếm Vấn Đạo Tông: vết thương làm huyết mạch chảy ngược (Huyết Mạch Nghịch Lưu).',
     j: { art: 'g_huyet', name: 'Vấn Đạo Kiếm Pháp', st: 'nghichhuyet', p: 0.2 },
-    k: { name: 'Vấn Đạo Kiếm Khí', art: 'kiemvu', hit: 'g_huyet', st: 'nghichhuyet' },
-    l: { name: 'Huyết Kiếm Dưỡng Thân', art: 'huyetlien' },
-    f: { name: 'Kiếm Trận Hộ Thân' },
+    k: { name: 'Vấn Đạo Kiếm Khí', art: 'w_kiem_h_r', hit: 'g_huyet', st: 'nghichhuyet' },
+    l: { name: 'Huyết Kiếm Dưỡng Thân', art: 'huyetlien', kind: 'drain', r: 180, dmg: 1.7, st: 'nghichhuyet' },
+    f: { name: 'Kiếm Trận Hộ Thân', art: 'kiemvu_r', st: 'kien' },
     g: { name: 'Tịch Tử Kiếm Quyết', art: 'huyetlien', r: 300, k: 2.5, st: 'nghichhuyet', weather: 'embers' } },
   covandao: { name: (CHARACTERS.covandao && CHARACTERS.covandao.name) || 'Cơ Vân Đạo', sub: 'Uyên Thông Thiên Đế truyền nhân', walk: 'covandao', fight: 'm_cvd', col: [180, 150, 255], aura: 'bang', pt: 'pt_cvd2',
     desc: 'Bắc Đẩu Thất Tinh, Phá Quân Thất Sát, Thiên Đế Cự Thủ và Nhất Kiếm của Uyên Thông Thiên Đế.',
     j: { art: 'sk_cvd_pq', name: 'Phá Quân Kiếm' },
     k: { name: 'Phá Quân Thất Sát', art: 'sk_cvd_pq', hit: 'sk_cvd_tt' },
-    l: { name: 'Bắc Đẩu Thất Tinh', art: 'sk_cvd_tt' },
-    f: { name: 'Vô Cực Hóa Kình' },
+    l: { name: 'Bắc Đẩu Thất Tinh', art: 'sk_cvd_tt', kind: 'stars', n: 7, r: 70, dmg: 1.0, st: 'cham' },
+    f: { name: 'Vô Cực Hóa Kình', art: 'sk_cvd_ct', st: 'kien' },
     g: { name: 'Uyên Thông Thiên Đế · Nhất Kiếm', art: 'sk_cvd_kiem', r: 320, k: 2.6, weather: 'sparkle' } },
 };
 export const HERO_IDS = Object.keys(HEROES);
+globalThis.__heroName = id => (HEROES[id || 'tadiem'] || HEROES.tadiem).name;
 export const heroOf = st => (st && st.hero && st.hero !== 'tadiem' && HEROES[st.hero]) ? st.hero : null;
 const rgb = c => `rgb(${c.join(',')})`;
 
@@ -102,7 +103,44 @@ export function heroCast(p, key) {
   const H = p.hero, S = H && H[key]; if (!S) return;
   if (key === 'k' || key === 'g') p.heroPose = { anim: key === 'g' ? 'ult' : 'cast', t: 0, dur: key === 'g' ? 0.7 : 0.35 };
   addText(p.x, p.y - 150, S.name, rgb(H.col), key === 'g' ? 22 : 17);
-  if (key === 'l' && S.art && PFX[S.art]) pfx(S.art, p.x, p.y - 20, { s: fitS(S.art, 180), speed: 1.2, world: true });
+  if (key === 'l' && S.art && PFX[S.art] && S.kind !== 'stars') pfx(S.art, p.x, p.y - 20, { s: fitS(S.art, 180), speed: 1.2, world: true });
+}
+
+// ---- BỘ CHIÊU RIÊNG (không dùng công pháp của Tạ Diệm): K phóng chiêu, L bí kĩ, F hộ thân, G tuyệt kĩ; có ngay từ đầu ----
+export const HERO_CD = { 'hero.k': { cd: 1.1, cost: 10 }, 'hero.l': { cd: 8, cost: 22 }, 'hero.f': { cd: 7, cost: 14 }, 'hero.g': { cd: 10, cost: 35 } };
+globalThis.__heroCD = HERO_CD;
+const heroDmg = (p, k) => (14 + (p.realmL || 0) * 2) * k;
+export function heroKeys(p, game, input, mx, my) {
+  if (game.noAttack) return;
+  const H = p.hero, hit = (...ks) => ks.some(k => input.hit(k)), basic = game.basicOnly;
+  const go = id => { const c = HERO_CD[id]; if (p.cd[id] > 0) return false; if (p.qi < c.cost) { addText(p.x, p.y - 130, 'Không đủ chân khí', '#9fc8ff', 16); return false; } p.qi -= c.cost; p.cd[id] = c.cd; return true; };
+  if (basic && hit('k', '2', 'l', '3', 'f', '6')) { addText(p.x, p.y - 130, 'Chỉ dùng đòn cơ bản', '#ffe7a8', 16); return; }
+  // K: chiêu phóng xa
+  if ((hit('k', '2') || input.mouse.rclicked) && go('hero.k')) {
+    const a = p.aim(game); p.dir = dir8(Math.cos(a), Math.sin(a));
+    p.atkT = 0.3; heroCast(p, 'k');
+    { const pj = new Projectile(p.x + Math.cos(a) * 30, p.y - 45 + Math.sin(a) * 20, a, { dmg: heroDmg(p, 1.9), pierce: true, homing: (p.realmL || 0) >= 5, life: 1, owner: p, speed: 820 }); heroProj(p, pj); game.projectiles.push(pj); }
+    bus.emit('sfx', 'hgkc');
+  }
+  // L: bí kĩ riêng
+  if (hit('l', '3') && go('hero.l')) {
+    const L = H.l || {}; heroCast(p, 'l'); bus.emit('sfx', 'soul');
+    const near = r => game.enemies.filter(e => !e.dead && !e.yielded && Math.hypot(e.x - p.x, (e.y - p.y) * 1.3) < r);
+    if (L.kind === 'heal') { const h = Math.round(Math.min(p.maxHp - p.hp, p.maxHp * L.heal)); p.hp += h; if (h > 0) addText(p.x, p.y - 130, '+' + h, '#9ff0b0', 22); for (const e of near(L.r)) { damage(e, heroDmg(p, L.dmg), p, { stagger: 0.5 }); if (L.st) applyStatus(e, L.st, 3); } }
+    else if (L.kind === 'drain') { let sum = 0; for (const e of near(L.r)) { const hp0 = e.hp; damage(e, heroDmg(p, L.dmg), p, { stagger: 0.5 }); sum += Math.max(0, hp0 - e.hp); if (L.st) applyStatus(e, L.st, 3); } const h = Math.round(Math.min(p.maxHp - p.hp, sum * 0.4 + p.maxHp * 0.03)); p.hp += h; if (h > 0) addText(p.x, p.y - 130, '+' + h, '#9ff0b0', 20); }
+    else if (L.kind === 'guard') { applyStatus(p, L.st, L.dur); const h = Math.round(Math.min(p.maxHp - p.hp, p.maxHp * (L.heal || 0))); p.hp += h; }
+    else if (L.kind === 'stars') { const a = p.aim(game), cx = p.x + Math.cos(a) * 160, cy = p.y + Math.sin(a) * 110;
+      for (let i = 0; i < L.n; i++) setTimeout(() => { const x = cx + (Math.random() - 0.5) * 220, y = cy + (Math.random() - 0.5) * 150; if (PFX[L.art]) pfx(L.art, x, y - 20, { s: fitS(L.art, L.r * 2.2), speed: 1.4, world: true });
+        for (const e of game.enemies) if (!e.dead && Math.hypot(e.x - x, (e.y - y) * 1.3) < L.r + 20) { damage(e, heroDmg(p, L.dmg), p, { stagger: 0.3 }); if (L.st) applyStatus(e, L.st, 2); } }, 90 * i); }
+    addFx('shock', p.x, p.y, { life: 0.5, R: (L.r || 160), col: H.col, world: true });
+  }
+  // F: hộ thân
+  if (hit('f', '6') && go('hero.f')) {
+    const F = H.f || {}; heroCast(p, 'f'); p.invuln = Math.max(p.invuln || 0, 0.3); applyStatus(p, F.st || 'kien', 3);
+    if (F.blink) { const v = mx || my ? [mx, my] : [Math.cos(p.aim(game)), Math.sin(p.aim(game))], l = Math.hypot(v[0], v[1]) || 1; p.dashV = [v[0] / l, v[1] / l]; p.dashT = 0.2; p.dashSp = 1000; }
+    if (F.art && PFX[F.art]) pfx(F.art, p.x, p.y - 40, { s: fitS(F.art, 170), speed: 1.4, world: true });
+    bus.emit('sfx', 'parry');
+  }
 }
 // tuyệt kĩ (G): đòn lớn quanh vị trí nhắm, dùng ảnh hiệu ứng riêng của nàng
 export function heroUlt(p, game) {

@@ -4,13 +4,13 @@
 // - Chiêu riêng của Tạ Diệm theo tiến độ truyện: tới chương nào thì lĩnh ngộ chiêu đó (Ngũ Thập Liên Trảm, Bát Nạn Ma Công, Thiên Ma Bảo Luân Vũ, Hồng Quang Độn, Kiếm Sinh Nguyên Linh…).
 // - Đồ phổ chiêu thức (Hệ thống → Đồ Phổ): xem toàn bộ chiêu của từng nhân vật, xem hiệu ứng, khiêu chiến ngay.
 // Hiệu ứng mới (c_*) do Gemini vẽ, gửi kèm ảnh mẫu từ truyện để giữ đúng nét màu.
-import { W, H, assets, bus } from './core.js?v=518318';
-import { ENEMIES, SIDE, SKILLS, CHARACTERS, ARENA, SIDE_MAX, QUYEN, QUYEN_BY, quyenOf } from './data.js?v=518318';
-import { damage, addText, addFx, pfx, pfxDir, fitS, applyStatus, fx, PFX, STATUS } from './combat.js?v=518318';
-import { ui, button, toast, note, FONT } from './ui.js?v=518318';
-import { atlases } from './entities.js?v=518318';
-import { drawSheetUI } from './dao.js?v=518318';
-import { startArena } from './arena.js?v=518318';
+import { W, H, assets, bus } from './core.js?v=520583';
+import { ENEMIES, SIDE, SKILLS, CHARACTERS, ARENA, SIDE_MAX, QUYEN, QUYEN_BY, quyenOf } from './data.js?v=520583';
+import { damage, addText, addFx, pfx, pfxDir, fitS, applyStatus, fx, PFX, STATUS } from './combat.js?v=520583';
+import { ui, button, toast, note, FONT } from './ui.js?v=520583';
+import { atlases } from './entities.js?v=520583';
+import { drawSheetUI } from './dao.js?v=520583';
+import { startArena } from './arena.js?v=520583';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
@@ -119,20 +119,20 @@ export function patchEnemies() {
   AR('ar_nguykhisuong', { char: 'nguykhisuong', realm: 12, hp: 1500, dmg: 27, speed: 195, auraKind: 'huyet', name: 'Ngụy Khi Sương · Vấn Đạo Tông', fx: { col: [235, 40, 60], kind: 'slash' }, ai: { dodge: 0.4, combo: 3 },
     phases: [
       { hp: 1, name: 'Ngụy Khi Sương · Vấn Đạo Kiếm Pháp', skills: [
-        { type: 'wave', art: art('w_kiem_h', 'g_slash'), cd: 4, dmg: 20, speed: 760, range: 780, maxR: 760, minR: 100, count: 1, s: 1.4, tele: 0.45, name: 'Vấn Đạo Kiếm Khí' },
+        { type: 'wave', art: art('w_kiem_h_r', 'g_slash'), cd: 4, dmg: 20, speed: 760, range: 780, maxR: 760, minR: 100, count: 1, s: 1.4, tele: 0.45, name: 'Vấn Đạo Kiếm Khí' },
         { type: 'dash', art: 'g_slash', cd: 6, maxR: 480, minR: 140, tele: 0.4, name: 'Kiếm Luật Truy Hình' },
-        { type: 'blink', art: 'g_dash', dmg: 20, cd: 8, tele: 0.35, maxR: 640, minR: 150, name: 'Huyết Ảnh Bộ' },
+        { type: 'blink', art: 'g_dash_r', dmg: 20, cd: 8, tele: 0.35, maxR: 640, minR: 150, name: 'Huyết Ảnh Bộ' },
         { type: 'aoe', art: art('sd_huyetsat', 'g_huyet'), r: 150, dmg: 20, cd: 9, tele: 0.75, maxR: 620, name: 'Chấp Pháp Huyết Kiếm', st: [['nghichhuyet', 4]], maK: 1.25 }] },
-      { hp: 0.65, name: 'Ngụy Khi Sương · Kiếm Trận', title: 'Đạo Diễn Vạn Pháp Kiếm', fxArt: 'kiemvu', reachK: 1.2, dmgK: 1.2, speedK: 1.08, skills: [
-        { type: 'multi', art: 'kiemvu', n: 8, ring: true, spreadR: 220, r: 80, dmg: 20, cd: 8, tele: 0.95, maxR: 900, name: 'Đạo Diễn Vạn Pháp Kiếm', st: [['nghichhuyet', 4]], maK: 1.25 },
-        { type: 'wave', art: art('w_kiem_h', 'g_slash'), cd: 3.5, dmg: 20, speed: 780, range: 800, maxR: 780, minR: 100, count: 3, spread: 0.2, s: 1.3, tele: 0.45, name: 'Vấn Đạo Kiếm Khí · Tam Liên' },
+      { hp: 0.65, name: 'Ngụy Khi Sương · Kiếm Trận', title: 'Đạo Diễn Vạn Pháp Kiếm', fxArt: 'kiemvu_r', reachK: 1.2, dmgK: 1.2, speedK: 1.08, skills: [
+        { type: 'multi', art: 'kiemvu_r', n: 8, ring: true, spreadR: 220, r: 80, dmg: 20, cd: 8, tele: 0.95, maxR: 900, name: 'Đạo Diễn Vạn Pháp Kiếm', st: [['nghichhuyet', 4]], maK: 1.25 },
+        { type: 'wave', art: art('w_kiem_h_r', 'g_slash'), cd: 3.5, dmg: 20, speed: 780, range: 800, maxR: 780, minR: 100, count: 3, spread: 0.2, s: 1.3, tele: 0.45, name: 'Vấn Đạo Kiếm Khí · Tam Liên' },
         { type: 'dash', art: 'g_slash', cd: 5, maxR: 500, minR: 140, tele: 0.35, name: 'Kiếm Luật Truy Hình' },
-        { type: 'nova', art: art('c_vankiemam', 'kiemvu'), r: 210, dmg: 22, cd: 10, tele: 0.85, maxR: 230, name: 'Kiếm Trận Hộ Thân' }] },
+        { type: 'nova', art: art('c_vankiemam_r', 'g_huyet'), r: 210, dmg: 22, cd: 10, tele: 0.85, maxR: 230, name: 'Kiếm Trận Hộ Thân' }] },
       { hp: 0.35, name: 'Ngụy Khi Sương · Huyết Sương', title: 'Huyết Sương · Tịch Tử Kiếm Quyết', fxArt: art('sd_huyetsat', 'g_huyet'), tint: 'rgba(200,0,30,0.25)', reachK: 1.35, dmgK: 1.35, speedK: 1.15, skills: [
         { type: 'ult', art: art('sd_huyetsat', 'g_huyet'), r: 300, dmg: 40, cd: 14, first: 3, maxR: 780, name: 'Tịch Tử Kiếm Quyết', weather: 'embers', buff: ['cuong', 8], st: [['nghichhuyet', 6], ['chay', 5]], maK: 1.25 },
         { type: 'multi', art: art('sd_huyetsat', 'g_huyet'), n: 5, spreadR: 200, r: 100, dmg: 24, cd: 8, tele: 0.85, maxR: 820, name: 'Huyết Sương Phi Kiếm', st: [['nghichhuyet', 4]], maK: 1.25 },
-        { type: 'wave', art: art('w_kiem_h', 'g_slash'), cd: 3, dmg: 22, speed: 820, range: 820, maxR: 800, minR: 90, count: 5, spread: 0.16, s: 1.3, tele: 0.4, name: 'Đạo Diễn Vạn Pháp Kiếm · Huyết Hà' },
-        { type: 'blink', art: 'g_dash', dmg: 24, cd: 5, tele: 0.3, maxR: 660, minR: 140, name: 'Huyết Ảnh Bộ' }] },
+        { type: 'wave', art: art('w_kiem_h_r', 'g_slash'), cd: 3, dmg: 22, speed: 820, range: 820, maxR: 800, minR: 90, count: 5, spread: 0.16, s: 1.3, tele: 0.4, name: 'Đạo Diễn Vạn Pháp Kiếm · Huyết Hà' },
+        { type: 'blink', art: 'g_dash_r', dmg: 24, cd: 5, tele: 0.3, maxR: 660, minR: 140, name: 'Huyết Ảnh Bộ' }] },
     ] });
   arAdd(['ar_nguykhisuong', 'Ngụy Khi Sương', 'Vấn Đạo Tông · Huyết Sương', 'Chương 314'], 'ar_tadaouan');
 
@@ -319,7 +319,7 @@ export function drawCodex(ctx, game, x0, y0) {
   // chi tiết
   const rx = x0 + 230, ry = y0 + 48, t = performance.now() / 1000;
   ctx.fillStyle = 'rgba(20,14,10,0.6)'; ctx.beginPath(); ctx.roundRect(rx, ry, 640, 446, 10); ctx.fill();
-  const c = CHARACTERS[C.char], at = c && (atlases[c.combatAtlas] || atlases[c.atlas]);
+  const c = CHARACTERS[C.char], at = globalThis.__walkAtlas ? globalThis.__walkAtlas(c) : c && (atlases[c.combatAtlas] || atlases[c.atlas]);
   ctx.save(); ctx.beginPath(); ctx.roundRect(rx + 10, ry + 10, 120, 170, 8); ctx.clip(); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(rx + 10, ry + 10, 120, 170);
   if (at) try { at.draw(ctx, 'walk', 0, 0, rx + 70, ry + 172, 0.85); } catch (e) {}
   ctx.restore();

@@ -2,13 +2,13 @@
 // Lời thoại lấy nguyên từ file; code chỉ gắn hiệu ứng, di chuyển, âm thanh, lối chơi vào từng dòng theo mã dòng.
 // Sửa chữ trong file JSON là game đổi theo; dòng mới thêm vào cũng tự hiện đúng thứ tự.
 // Nguyên tắc: chỉ Tạ Diệm nhìn thấy Hệ thống, không nhân vật nào khác biết.
-import { W, H, assets, bus, dir8 } from './core.js?v=518318';
-import { ui, startDialog, toast, FONT } from './ui.js?v=518318';
-import { atlases, NPC, Enemy, Ally } from './entities.js?v=518318';
-import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=518318';
-import { setFlag, save } from './quest.js?v=518318';
-import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=518318';
-import { Scene, inWalk } from './world.js?v=518318';
+import { W, H, assets, bus, dir8 } from './core.js?v=520583';
+import { ui, startDialog, toast, FONT } from './ui.js?v=520583';
+import { atlases, NPC, Enemy, Ally } from './entities.js?v=520583';
+import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=520583';
+import { setFlag, save } from './quest.js?v=520583';
+import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=520583';
+import { Scene, inWalk } from './world.js?v=520583';
 
 export const cine = { mode: null, t: 0, fade: 0, fadeTo: 0, fadeSp: 2, flash: 0, flashCol: '255,255,255', caption: null, capT: 0, realm: false, hearts: false, phone: false, actors: [], memScene: null };
 let G = null, API = null, timers = [];
@@ -1264,7 +1264,9 @@ async function lbUntil(tok, fn, step = 0.1, stay = true) { if (stay) stayHere();
 // Trước khi mạch truyện rời bản đồ còn rương chưa mở (cuối chương / chuyển cảnh), dừng lại cho tự do khám phá;
 // mở hết rương hoặc bấm "Tiếp tục cốt truyện" thì đi tiếp.
 async function chestBreak(tok) {
-  if (!G.chests || !G.chests.length || G.arena || G.pocket || G.mode !== 'play' || G.state.flags.lb_skip_chest || G.skipChest) return;   // vừa bỏ qua chương: không bắt nhặt rương
+  if (!G.chests || !G.chests.length || G.arena || G.pocket || G.mode !== 'play' || G.state.flags.lb_skip_chest || G.skipChest) return;
+  // màn hình đang tối (chuyển thế giới, vd. cuối đoạn mở đầu chương 17 vẫn đứng ở Ma Tình Tông): không dừng lại nhặt rương
+  if (cine.fade > 0.5 || cine.fadeTo > 0.5 || cine.mode) return;   // vừa bỏ qua chương: không bắt nhặt rương
   const p = G.player, n0 = G.chests.length;
   p.hidden = false; G.camFocus = null; G.zones = null; G.enemies = G.enemies.filter(e => !e.dead && e.group === 'guard');
   lock(false); G.freeRoam = { n: n0, done: false };

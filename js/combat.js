@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=518318';
-import { suppress, realmAtk, REALM_RULE, skillBonus } from './data.js?v=518318';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=518318';
+import { assets, bus, dist, rand } from './core.js?v=520583';
+import { suppress, realmAtk, REALM_RULE, skillBonus } from './data.js?v=520583';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=520583';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -391,6 +391,20 @@ export function pfx(name, x, y, o = {}) {
   if (globalThis.__fxOn && !o.loop) globalThis.__fxTap('pfx', [name, x, y, o]);
   const f = { kind: 'sheet', name, x, y, t: -(o.delay || 0), life: o.loop ? Infinity : m.n / m.fps / (o.speed || 1), loop: !!o.loop, speed: o.speed || 1, s: o.s || 2, flip: !!o.flip, rot: o.rot || 0, add: o.add ?? m.add !== false, alpha: o.alpha ?? 1, scene: o.scene, pixel: m.add === false, world: !!o.world };
   fx.list.push(f); return f;
+}
+// BẢN MÀU ĐỎ của một số hiệu ứng (kiếm khí xanh → huyết kiếm): dựng lúc tải từ ảnh gốc, tên thêm hậu tố _r
+export const RED_ARTS = ['kiemvu', 'w_kiem_h', 'w_kiem_f', 'c_vankiemam', 'g_dash', 'c_kiemlinh', 'nguyetnha', 'g_kiem_fly', 'g_kiem_hit'];
+for (const n of RED_ARTS) if (PFX[n]) PFX[n + '_r'] = { ...PFX[n] };
+export function makeRedArts() {
+  for (const n of RED_ARTS) for (const suf of ['', '_b']) {
+    const src = assets.img['pfx/pfx_' + n + suf]; if (!src || !src.width) continue;
+    try {
+      const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+      for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const l = Math.max(a[i], a[i + 1], a[i + 2]); a[i] = Math.min(255, 30 + l * 1.05); a[i + 1] = Math.max(0, (l - 175) * 1.6); a[i + 2] = Math.max(0, (l - 175) * 1.35); }
+      g.putImageData(d, 0, 0); assets.img['pfx/pfx_' + n + '_r' + suf] = c;
+    } catch (e) {}
+  }
 }
 export const fitS = (name, w) => { const m = PFX[name]; return m ? w / (m.fw * 0.8) : 1; };
 export const hasArt = name => !!(PFX[name] && assets.img['pfx/pfx_' + name]);

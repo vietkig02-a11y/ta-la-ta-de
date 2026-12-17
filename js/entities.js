@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=518318';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf } from './data.js?v=518318';
-import { sigTick, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=518318';
-import { ptOn } from './thanthong.js?v=518318';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt } from './hero.js?v=518318';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=520583';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf } from './data.js?v=520583';
+import { sigTick, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=520583';
+import { ptOn } from './thanthong.js?v=520583';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=520583';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -352,7 +352,7 @@ export class Player extends Actor {
     this.calm = (this.calm || 0) + dt;
     if (this.world !== 'canminh' && this.state.skills['td.cdc'] >= 2 && this.calm > 3 && this.hp < this.maxHp) this.hp = Math.min(this.maxHp, this.hp + 1.5 * dt);
     // né (Kinh Hồng độn khi đã học)
-    const dodgeId = know('td.khd') ? 'td.khd' : 'td.dodge';
+    const dodgeId = !this.hero && know('td.khd') ? 'td.khd' : 'td.dodge';
     if ((input.hit(' ') || input.hit('shift') || input.hit('5')) && this.ready(dodgeId)) {
       const s = SKILLS[dodgeId]; this.dashSp = s.speed;
       this.cd[dodgeId] = s.cd * (globalThis.__auraDodgeK || 1) * (globalThis.__gearDodgeK || 1); this.justDodged = true;
@@ -362,10 +362,14 @@ export class Player extends Actor {
     }
     // Thiên Quan Chấn Thiền
     const locked = (keys, id) => { if (keys.some(k => input.hit(k)) && !know(id)) { addText(this.x, this.y - 130, `Chưa học ${SKILLS[id].name}`, '#c9b8d8', 16); return true; } return false; };
+    // nhân vật khác: bộ chiêu riêng, không dùng công pháp của Tạ Diệm
+    if (this.hero) heroKeys(this, game, input, mx, my);
+    else {
     if (this.world === 'canminh') { if (this.thanQuyen(game, mx, my, l, dt)) return; }
     else { locked(['f', '6'], 'td.tqct'); locked(['k', '2'], 'td.hgkc'); }
     locked(['l', '3'], 'td.nbc');
-    if (this.world !== 'canminh' && !game.noAttack && (input.hit('f') || input.hit('6')) && know('td.tqct') && this.ready('td.tqct')) {
+    }
+    if (!this.hero && this.world !== 'canminh' && !game.noAttack && (input.hit('f') || input.hit('6')) && know('td.tqct') && this.ready('td.tqct')) {
       // khiên chuông vàng: giữ lâu hơn theo cấp hộ thể; đầu khiên là lúc đỡ đúng để phản chấn
       const s = SKILLS['td.tqct'], fl = this.state.flags, cost = s.cost * (fl.quochon ? 0.1 : 1);
       if (this.qi < cost) { addText(this.x, this.y - 130, 'Không đủ chân khí', '#9fc8ff', 16); return; }
@@ -382,7 +386,8 @@ export class Player extends Actor {
     // đánh thường: chuỗi 5 đòn
     if (!noAtk && (input.hit('j') || input.hit('1') || input.mouse.clicked) && this.dashT <= 0) { this.startCombo(game); this.updateCombo(0, game); return; }
     // Hoa Gian Kiếm Chỉ
-    if (this.world === 'quanhung' && !this.state.flags.qh_hgkc && (input.hit('k') || input.hit('2'))) addText(this.x, this.y - 130, 'Thân này chưa luyện Hoa Gian Kiếm Chỉ', '#ffc6dd', 16);
+    if (this.hero) {}
+    else if (this.world === 'quanhung' && !this.state.flags.qh_hgkc && (input.hit('k') || input.hit('2'))) addText(this.x, this.y - 130, 'Thân này chưa luyện Hoa Gian Kiếm Chỉ', '#ffc6dd', 16);
     else if (this.world !== 'canminh' && !noAtk && !basic && (input.hit('k') || input.hit('2') || input.mouse.rclicked) && know('td.hgkc') && this.ready('td.hgkc')) {
       const s = SKILLS['td.hgkc'], lv = s.levels[this.state.skills['td.hgkc'] - 1];
       if (!lv) addText(this.x, this.y - 130, 'Kiếm chỉ mới nhập môn, chưa ép ra kiếm mang', '#ffc6dd', 16);
@@ -396,7 +401,7 @@ export class Player extends Actor {
       } else addText(this.x, this.y - 130, 'Không đủ chân khí', '#9fc8ff', 16);
     }
     // Niết Bàn Chỉ
-    if (!basic && (input.hit('l') || input.hit('3')) && know('td.nbc') && this.ready('td.nbc')) {
+    if (!this.hero && !basic && (input.hit('l') || input.hit('3')) && know('td.nbc') && this.ready('td.nbc')) {
       const s = SKILLS['td.nbc'];
       if (this.qi >= s.cost) {
         this.qi -= s.cost; this.cd['td.nbc'] = s.cd; if (this.hero) heroCast(this, 'l');
@@ -406,13 +411,13 @@ export class Player extends Actor {
     }
 
     // kỹ năng phụ (nhánh 2 của thanh chiêu thức): Z X C V theo ô đã lắp
-    { const side = this.state.side || {}, slots = this.state.sideSlots || [];
+    if (!this.hero) { const side = this.state.side || {}, slots = this.state.sideSlots || [];
       ['z', 'x', 'c', 'v'].forEach((k, i) => { const id = slots[i]; if (id && side[id] && input.hit(k)) castSide(this, id, game, noAtk); }); }
     if (this.sideT > 0) this.sideT -= dt;
     this.updateBuffs(dt, game);
     // Thiên Ma Cực Lạc công: kẻ luyện công này (cảnh giới không cao hơn) bị chân khí ma công phản phệ
-    if ((input.hit('g') || input.hit('7')) && !noAtk && this.hero && this.hero.g && this.world !== 'canminh') { if (this.ready('hero.g')) heroUlt(this, game); else addText(this.x, this.y - 130, 'Tuyệt kĩ đang hồi', '#c9b8d8', 15); }
-    else if ((input.hit('g') || input.hit('7')) && !noAtk) {
+    if ((input.hit('g') || input.hit('7')) && !noAtk && this.hero && this.hero.g) { if (this.ready('hero.g')) heroUlt(this, game); else addText(this.x, this.y - 130, 'Tuyệt kĩ đang hồi', '#c9b8d8', 15); }
+    else if (!this.hero && (input.hit('g') || input.hit('7')) && !noAtk) {
       if (!know('td.tmcl')) { if (this.state.flags.c32_cross) addText(this.x, this.y - 130, 'Thiên Ma Cực Lạc công còn khuyết, kẹt ở LV0', '#e88', 16); }
       else if (this.ready('td.tmcl')) {
         const s = SKILLS['td.tmcl'];
@@ -432,7 +437,7 @@ export class Player extends Actor {
         }
       }
     }
-    if (input.hit('4') || input.hit('r')) addText(this.x, this.y - 130, 'Thần Thông mở ở Tiên Thiên thất trọng', '#e7b9c2', 16);
+    // R / 4: pháp tướng · thần thông (xử lý ở admin.js cùng phím O), không còn giới hạn Tiên Thiên
 
     if (this.dashT > 0) {
       this.dashT -= dt; this.move(this.dashV[0], this.dashV[1], this.dashSp || 760, dt, game.scene);
@@ -595,6 +600,8 @@ export function bossArch(type, d) {
   let h = 0; const k = (d.name || type).split(' · ')[0]; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
   return BOSS_ARCH[['hp', 'atk', 'def', 'bal'][h % 4]];
 }
+// nhịp đánh thường của boss: vận đòn ×1.4, đòn nối ×0.8, hồi sau đòn 0.8s, tối đa 2 đòn liền, nghỉ 0.9s giữa hai chuỗi
+export const BOSS_MELEE = { windup: 1.4, chain: 0.8, recover: 0.8, combo: 2, rest: 0.9 };
 export const MILD_BOSS = { phanuy: { hp: 0.6, dmg: 0.7 }, lvd_boss: { hp: 0.6, dmg: 0.7 } };
 export const BOSS_SUPPORT = [
   { id: 'b_heal', type: 'heal', pct: 0.06, cd: 24, hp: 0.6, tele: 1.1, maxR: 99999, minR: 0, names: ['Hồi Nguyên Quyết', 'Khô Mộc Phùng Xuân', 'Huyết Liệu Thuật', 'Dưỡng Khí Hồi Thiên'] },
@@ -629,7 +636,7 @@ export const BOSS_EVO = {
     bt: { art: 'sk_dht2', name: 'Hoan Hỉ Ma Thân' }, pa: { art: 'sk_phaam', name: 'Mị Ảnh Phá Ấn' } },
   // Ngụy Khi Sương (Vấn Đạo Tông, chương 314–316): huyết kiếm khắc chế mọi truyền thừa Thủy Ma Tông
   nguykhisuong: { pt: 'pt_nks', ptName: 'Huyết Sương Kiếm Cơ Pháp Tướng', col: [235, 40, 60],
-    s2: { type: 'multi', art: 'kiemvu', n: 8, ring: true, spreadR: 220, r: 80, dmgK: 0.85, cd: 11, tele: 1.0, maxR: 900, name: 'Đạo Diễn Vạn Pháp Kiếm', st: [['nghichhuyet', 4]], maK: 1.25 },
+    s2: { type: 'multi', art: 'kiemvu_r', n: 8, ring: true, spreadR: 220, r: 80, dmgK: 0.85, cd: 11, tele: 1.0, maxR: 900, name: 'Đạo Diễn Vạn Pháp Kiếm', st: [['nghichhuyet', 4]], maK: 1.25 },
     bt: { art: 'sd_huyetsat', name: 'Huyết Sương Kiếm Thể' }, pa: { art: 'sk_phaam', name: 'Chấp Pháp · Đoạn Ma Ấn' } },
 };
 // PHÁP TƯỚNG RIÊNG theo ngoại hình chủ nhân (Gemini vẽ): mọi nhân vật có model và có chiến đấu
@@ -904,7 +911,7 @@ export class Enemy extends Actor {
       if (this.sense(tgt, l, game)) return;
       // vừa đỡ được: phản kích ngay
       if (this.counterNext && l < this.d.reach * this.reachK * 1.5) {
-        this.counterNext = false; this.face(dx, dy, dt, true); this.st = 'windup'; this.t = 0.18; this.tgt = tgt; this.anim = 'attack'; this.frame = 0; this.animSpeed = 8; this.comboLeft = 0;
+        this.counterNext = false; this.face(dx, dy, dt, true); this.st = 'windup'; this.t = this.wuT = 0.18; this.tgt = tgt; this.anim = 'attack'; this.frame = 0; this.animSpeed = 8; this.comboLeft = 0;
         addText(this.x, this.y - 150 * (this.scale || 1), 'Phản kích!', '#ffb08a', 18); windupFx(this, 0.18); return;
       }
       // chiêu riêng của boss / NPC (ảnh hiệu ứng Gemini): đánh lan có báo trước, sóng khí, lướt chém
@@ -919,9 +926,11 @@ export class Enemy extends Actor {
         const R = this.d.reach * 1.8, gx = tgt.x - dy / l * this.strafe * R - this.x + (-dx / l) * 40, gy = tgt.y + dx / l * this.strafe * R * 0.6 - this.y;
         this.steer(gx, gy, this.d.speed * 0.6, dt, game, { noFace: true, anim: 8 }); return;
       }
-      if (l < this.d.reach && !(busy >= 2 && !this.d.boss)) { this.face(dx, dy, dt, true); this.vx = this.vy = 0; this.st = 'windup'; this.t = this.d.windup; this.tgt = tgt; this.anim = 'attack'; this.frame = 0; this.animSpeed = 4; windupFx(this, this.d.windup); this.comboLeft = this.ai.combo - 1; }
+      // boss: đánh thường chậm lại (vận đòn lâu hơn, nghỉ giữa các chuỗi, chuỗi ngắn hơn); pháp tướng không làm đánh thường nhanh hơn
+      if (this.d.boss) this.atkCd = (this.atkCd || 0) - dt;
+      if (l < this.d.reach && !(busy >= 2 && !this.d.boss) && !(this.d.boss && this.atkCd > 0)) { const wu = this.d.windup * (this.d.boss ? BOSS_MELEE.windup : 1); this.face(dx, dy, dt, true); this.vx = this.vy = 0; this.st = 'windup'; this.t = this.wuT = wu; this.tgt = tgt; this.anim = 'attack'; this.frame = 0; this.animSpeed = this.d.boss ? 3 : 4; windupFx(this, wu); this.comboLeft = this.d.boss ? Math.min(BOSS_MELEE.combo, this.ai.combo) - 1 : this.ai.combo - 1; }
       else {
-        let sp = this.d.speed * (this.speedK || 1) * (this.ptT > 0 ? 1.3 : 1) * (this.btT > 0 ? 1.2 : 1);   // pháp tướng / biến thân: di chuyển nhanh hơn
+        let sp = this.d.speed * (this.speedK || 1) * (this.btT > 0 ? 1.1 : 1);   // pháp tướng chỉ làm ra chiêu nhanh hơn, không tăng tốc chạy/đánh thường
         if (this.d.boss && this.chargeCd <= 0 && l > 220 && l < 420) { this.face(dx, dy, dt, true); this.st = 'charge'; this.t = 0.5; this.cv = [dx / l, dy / l]; this.chargeCd = 4; return; }
         if (this.slotA == null) this.slotA = Math.random() * Math.PI * 2;
         let gx = dx, gy = dy;
@@ -937,7 +946,7 @@ export class Enemy extends Actor {
     } else if (this.st === 'windup') {
       this.stepAnim(dt);
       if (this.t <= 0) {
-        this.st = 'recover'; this.t = 0.5; this.frame = 4; this.animSpeed = 10;
+        this.st = 'recover'; this.t = this.d.boss ? BOSS_MELEE.recover : 0.5; this.frame = 4; this.animSpeed = 10;
         const v = DIRV[this.dir], hx = this.x + v[0] * 44, hy = this.y + v[1] * 30;
         const ang = Math.atan2(v[1], v[0]); strikeFx(this, hx, hy, ang, this.d.reach); bus.emit('sfx', 'enemyswing');
         if (this.d.pfx) pfx(this.d.pfx, this.x + v[0] * 20, this.y - 40, { s: fitS(this.d.pfx, this.d.reach * 2), flip: v[0] < 0, speed: 1.5, world: true });
@@ -1031,8 +1040,8 @@ export class Enemy extends Actor {
       if (this.comboLeft > 0 && this.t <= 0.25 && tg && !tg.dead && dist(this, tg) < this.d.reach * this.reachK * 1.35 && !(tg.shieldT > 0 && !this.d.breakShield)) {
         this.comboLeft--; const ddx = tg.x - this.x, ddy = tg.y - this.y; this.face(ddx, ddy, 0, true);
         const ll = Math.hypot(ddx, ddy) || 1; this.kx = ddx / ll * 220; this.ky = ddy / ll * 220;
-        this.st = 'windup'; this.t = (this.d.windup || 0.5) * 0.5; this.anim = 'attack'; this.frame = 0; this.animSpeed = 7; windupFx(this, this.t);
-      } else if (this.t <= 0) { this.st = 'chase'; this.comboLeft = 0; if (Math.random() < 0.35) this.slotA = Math.random() * Math.PI * 2; }
+        this.st = 'windup'; this.t = this.wuT = (this.d.windup || 0.5) * (this.d.boss ? BOSS_MELEE.chain : 0.5); this.anim = 'attack'; this.frame = 0; this.animSpeed = 7; windupFx(this, this.t);
+      } else if (this.t <= 0) { this.st = 'chase'; this.comboLeft = 0; if (this.d.boss) this.atkCd = BOSS_MELEE.rest; if (Math.random() < 0.35) this.slotA = Math.random() * Math.PI * 2; }
     } else if (this.st === 'dodge') {
       this.stepAnim(dt * 1.6); this.move(this.dv[0], this.dv[1], 560, dt, game.scene);
       if (Math.random() < dt * 30) addFx('mist', this.x, this.y - 10, { life: 0.25 });
@@ -1048,7 +1057,7 @@ export class Enemy extends Actor {
   }
   draw(ctx) {
     if (this.ptT > 0 && !this.dead) drawPhapTuong(ctx, this);
-    else if (!this.dead && this.d.boss) ghostPT(ctx, this);
+    // (đã tắt bóng pháp tướng mờ của boss khi ra chiêu: pháp tướng chỉ hiện khi boss thật sự mở pháp tướng)
     if (!this.dead && !this.ch.hidden && !this.d.still && !this.d.yield && (this.d.boss || this.tier >= 1 || (this.st !== 'idle' && !globalThis.__lowGfx))) { const col = this.auraCol || (this.auraCol = toneOf(this.atlas, this.ch)); drawAura(ctx, this, col, (this.d.boss ? (this.enraged ? 1 : this.phaseI ? 0.9 : 0.75) : this.tier >= 1 ? 0.38 : 0.22) * (this.auraBoost || 1), this.d.boss ? (this.d.auraKind || this.ch.auraKind || auraKindOf(col)) : null); }
     if (this.st === 'aim' && !this.dead && this.tgt) {
       const k = 1 - Math.max(0, this.t) / this.d.ranged.aim;
@@ -1077,7 +1086,7 @@ export class Enemy extends Actor {
       ctx.beginPath(); ctx.ellipse(this.x + v[0] * 26, this.y - 50, 46, 60, Math.atan2(v[1], v[0]), -1.1, 1.1); ctx.stroke(); ctx.restore();
     }
     if (this.st === 'windup' && !this.dead) {
-      const v = DIRV[this.dir], q = Math.min(1, 1 - Math.max(0, this.t) / (this.d.windup || 0.5)), now = performance.now() / 1000;
+      const v = DIRV[this.dir], q = Math.min(1, Math.max(0, 1 - Math.max(0, this.t) / (this.wuT || this.d.windup || 0.5))), now = performance.now() / 1000;
       ctx.save(); teleCircle(ctx, this.x + v[0] * 44, this.y + v[1] * 30, this.d.reach + 10, this.d.reach + 10, q, now, true); ctx.restore();
       warnGlyph(ctx, this.x, this.y - 150 * (this.scale || 1) * (this.dk || 1), q, now, false);
     }
@@ -1088,7 +1097,7 @@ export class Enemy extends Actor {
     const atkA = this.atkName && atlases[this.atkName];
     if (atkA && !this.dead && (this.st === 'windup' || this.st === 'cast' || (this.st === 'recover' && this.t > 0))) {
       // khung đòn: ra chiêu 0–4, thu chiêu 5–7
-      const T = this.st === 'windup' ? this.d.windup : this.st === 'cast' ? this.cast.tele : 0.5, q = 1 - Math.max(0, this.t) / (T || 0.5);
+      const T = this.st === 'windup' ? (this.wuT || this.d.windup) : this.st === 'cast' ? this.cast.tele : (this.d.boss ? BOSS_MELEE.recover : 0.5), q = Math.max(0, Math.min(1, 1 - Math.max(0, this.t) / (T || 0.5)));
       const f = this.st === 'recover' ? 4 + Math.min(3, Math.floor(q * 4)) : Math.min(4, Math.floor(q * 5));
       const keep = this.atlas, ka = this.anim, kf = this.frame; this.atlas = atkA; this.anim = 'walk'; this.frame = f;
       if (this.phaseI === 2) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(this.x, this.y - 10, 4, this.x, this.y - 10, 120); g.addColorStop(0, 'rgba(255,150,40,0.35)'); g.addColorStop(1, 'rgba(255,90,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(this.x, this.y - 6, 120, 50, 0, 0, 7); ctx.fill(); ctx.restore(); }
@@ -1225,7 +1234,7 @@ function drawRock(ctx, e) {
 // ---------- kỹ năng phụ ----------
 // đánh thường: pháp tướng hiện mờ sau lưng (người đã có pháp tướng: Tiên Thiên trở lên / Admin / boss có pháp tướng)
 function ghostArt(e) {
-  if (e.isPlayer) { const st = e.state || {}; if (e.ptArt && PFX[e.ptArt]) return e.ptArt; const A = st.admin; if (A && A.pt && PFX[A.pt]) return A.pt; return (st.realm ?? e.realmL ?? 0) >= 10 ? ((e.hero && e.hero.pt && PFX[e.hero.pt]) ? e.hero.pt : 'pt_td') : null; }
+  if (e.isPlayer) { const st = e.state || {}; if (e.ptArt && PFX[e.ptArt]) return e.ptArt; const A = st.admin; if (A && A.pt && PFX[A.pt]) return A.pt; return (e.hero && e.hero.pt && PFX[e.hero.pt]) ? e.hero.pt : e.hero ? null : 'pt_td'; }
   const E = BOSS_EVO[e.d && e.d.char] || CHAR_PT[e.d && e.d.char]; const P = E && (E.pts ? E.pts[0] : E); return e.ptArt || (P && P.pt) || null;
 }
 function ghostPT(ctx, e) {
