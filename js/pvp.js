@@ -1,14 +1,14 @@
 // ĐẤU 1 VS 1 VỚI BẠN BÈ: hai người cùng mở game, vào cùng một mã phòng.
 // Mỗi bên tự mô phỏng nhân vật của mình; vị trí, động tác, pháp tướng, đòn trúng và hiệu ứng chiêu được gửi qua "room" (người đang mở trang)
 // và BroadcastChannel (hai cửa sổ trên cùng một máy). Sát thương được quy đổi để không ai bị hạ bằng một đòn.
-import { W, H, bus, input, assets } from './core.js?v=623277';
-import { ENEMIES, CHARACTERS, realmAtk, skillBonus } from './data.js?v=623277';
-import { Enemy, Player, atlases } from './entities.js?v=623277';
-import { Scene } from './world.js?v=623277';
-import { damage, addText, addFx, pfx, fx, clearLoops, setBaseWeather, applyStatus, STATUS, PFX } from './combat.js?v=623277';
-import { ui, button, toast, FONT } from './ui.js?v=623277';
-import { ptOn, ptOff, ttOf, ttLines } from './thanthong.js?v=623277';
-import { allPT, playerPT } from './admin.js?v=623277';
+import { W, H, bus, input, assets } from './core.js?v=625701';
+import { ENEMIES, CHARACTERS, realmAtk, skillBonus } from './data.js?v=625701';
+import { Enemy, Player, atlases } from './entities.js?v=625701';
+import { Scene } from './world.js?v=625701';
+import { damage, addText, addFx, pfx, fx, clearLoops, setBaseWeather, applyStatus, STATUS, PFX } from './combat.js?v=625701';
+import { ui, button, toast, FONT } from './ui.js?v=625701';
+import { ptOn, ptOff, ttOf, ttLines } from './thanthong.js?v=625701';
+import { allPT, playerPT } from './admin.js?v=625701';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }

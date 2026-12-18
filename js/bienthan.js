@@ -1,14 +1,14 @@
 // BIẾN THÂN · 3 tầng (dựng theo khuôn Trường Sinh Bá Quyền: Kình Thể bị động · Điểm Ý Chí chủ động đốt máu · Tuyệt Cảnh tự bùng).
-// Áp dụng cho cả 6 nhân vật điều khiển được. Mỗi tầng đổi model nhân vật (BT_FORMS); chưa có model riêng thì nhuộm màu model gốc.
+// Áp dụng cho cả 6 nhân vật điều khiển được. Không đổi model: mỗi nhân vật có hiệu ứng quanh thân độc quyền (assets/bta_<id>.webp), to và đậm dần theo tầng.
 //  Tầng 1 · Hóa Hình   (phím 8 / nút): giữ trạng thái, hao 2 chân khí/giây · công +15%, nhận sát thương −15%.
 //  Tầng 2 · Bộc Phát   (bấm 8 lần nữa): 12 giây · công +45%, miễn khống chế · đốt 1,2% khí huyết/giây · hồi 40 giây.
 //  Tầng 3 · Tuyệt Cảnh (tự bùng khi khí huyết dưới 30% lúc đang biến thân): 8 giây · nhận sát thương −50%, hồi 3% khí huyết/giây, chấn lui · hồi 60 giây.
 //  Phím 9 / nút: giải biến thân.
-import { W, input, bus } from './core.js?v=623277';
-import { CHARACTERS } from './data.js?v=623277';
-import { atlases } from './entities.js?v=623277';
-import { STATUS, applyStatus, addText, addFx, pfx, fitS, fx, PFX } from './combat.js?v=623277';
-import { ui, button, toast } from './ui.js?v=623277';
+import { W, input, bus } from './core.js?v=625701';
+import { CHARACTERS } from './data.js?v=625701';
+import { atlases } from './entities.js?v=625701';
+import { STATUS, applyStatus, addText, addFx, pfx, fitS, fx, PFX } from './combat.js?v=625701';
+import { ui, button, toast } from './ui.js?v=625701';
 
 export const BT = { drain1: 2, dur2: 12, cd2: 40, burn2: 0.012, dur3: 8, cd3: 60, at3: 0.3 };
 export const BT_TIER = [null,
@@ -21,7 +21,7 @@ export const BT_FORMS = {
   duchongnhan:  [[['m_dhn2'], null], [['m_dhn3'], null], [['m_dhn4'], null]],
   tantamtu:     [[['ttt_tc'], null], [['ttt_ct'], null], [['ttt_tk'], null]],     // 3 model Tần Tâm Từ anh gửi: Tấn công · Chiêu thức · Tuyệt kỹ
   tadaouan:     [[['nv_tadaouan'], 'rgba(140,210,255,0.25)'], [['bt_tdu2', 'nv_tadaouan'], null], [['bt_tdu2', 'nv_tadaouan'], 'rgba(255,225,140,0.3)']],   // ch83: Tiên Thiên
-  nguykhisuong: [[['nv_nguykhisuong'], 'rgba(255,60,80,0.25)'], [['nv_nguykhisuong'], 'rgba(200,0,30,0.42)'], [['nv_nguykhisuong'], 'rgba(255,220,140,0.38)']],
+  nguykhisuong: [[['nv_nguykhisuong'], 'rgba(255,60,80,0.25)'], [['bt_nks2', 'nv_nguykhisuong'], null], [['bt_nks3', 'bt_nks2', 'nv_nguykhisuong'], null]],   // tranh anh gửi: kiếm khí thủy mặc đỏ
   covandao:     [[['covandao'], 'rgba(170,140,255,0.25)'], [['bt_cvd2', 'covandao'], null], [['bt_cvd3', 'covandao'], null]],   // ch82: Bắc Đẩu Thất Tú · Trung Thiên Tử Vi Chân Quyết
 };
 STATUS.bt1 = { name: 'Biến thân · Hóa Hình', buff: true, col: [255, 200, 120], atk: 1.15, taken: 0.85, g: 'Bt' };
@@ -40,10 +40,8 @@ function formAtlas(p, tier) {
 function setTier(p, game, tier) {
   const b = p.bt;
   if (tier === b.tier) return;
-  if (!b.tier) b.base = p.atlas;
   b.tier = tier; b.t = tier === 2 ? BT.dur2 : tier === 3 ? BT.dur3 : 0;
-  p.atlas = tier ? formAtlas(p, tier) || b.base : b.base;
-  if (!tier) { b.base = null; return; }
+  if (!tier) return;
   const T = BT_TIER[tier], c = T.col;
   addText(p.x, p.y - 200, `【Biến thân · ${T.name}】`, `rgb(${c.join(',')})`, tier === 3 ? 28 : 24);
   addFx('shock', p.x, p.y, { life: 0.6, R: 200 + tier * 50, col: c, world: true });
@@ -73,11 +71,28 @@ export function updateBienThan(game, dt) {
   if (b.tier === 3) { p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.03 * dt); b.t -= dt; if (b.t <= 0) setTier(p, game, 1); }
   if (b.tier && b.tier < 3 && p.hp < p.maxHp * BT.at3 && b.cd3 <= 0) { b.cd3 = BT.cd3; setTier(p, game, 3); toast('Tuyệt Cảnh: khí huyết dưới 30%, biến thân tầng 3 tự bùng!', false); }
 }
-// vòng sáng + nhãn tầng dưới chân
+// Hiệu ứng quanh thân độc quyền mỗi nhân vật (Gemini vẽ: 4 cột x 4 hàng = 16 khung, nền đen, cộng sáng).
+// Biến thân không đổi model; tầng càng cao hiệu ứng càng to và đậm hơn hào quang thường.
+const BT_FX = {}; const BT_FXS = [null, { s: 1, a: 0.85 }, { s: 1.3, a: 1 }, { s: 1.6, a: 1, twice: true }];
+function fxImg(id) {
+  if (BT_FX[id] !== undefined) return BT_FX[id];
+  const im = new Image(); BT_FX[id] = null; im.onload = () => { BT_FX[id] = im; }; im.onerror = () => { BT_FX[id] = false; }; im.src = `assets/bta_${id}.webp?v=${(import.meta.url.split('v=')[1] || '')}`; return null;
+}
+function drawBtFx(ctx, p, tier, t) {
+  const im = fxImg(heroKey(p)); if (!im) return false;
+  const S = BT_FXS[tier], fw = im.width / 4, fh = im.height / 4, f = Math.floor(t * 12) % 16, sx = (f % 4) * fw, sy = Math.floor(f / 4) * fh;
+  const h = 250 * S.s * (p.scale || 1), w = h * fw / fh;
+  ctx.save(); const X = p.x - w / 2, Y = p.y - h * 0.86;
+  ctx.globalAlpha = S.a; ctx.drawImage(im, sx, sy, fw, fh, X, Y, w, h);                       // lớp màu đậm
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = S.twice ? 0.45 : 0.22; ctx.drawImage(im, sx, sy, fw, fh, X, Y, w, h);   // lớp phát sáng
+  ctx.restore(); return true;
+}
+// hiệu ứng thân + vòng sáng + nhãn tầng dưới chân
 export function btActor(game) {
   const p = game && game.player; if (!p || !p.bt || !p.bt.tier || p.dead) return null; const b = p.bt, T = BT_TIER[b.tier];
   return { x: p.x, y: p.y - 0.4, draw(ctx) {
     const t = performance.now() / 1000, c = T.col.join(','), r = 70 + b.tier * 14 + Math.sin(t * 4) * 4;
+    drawBtFx(ctx, p, b.tier, t);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     const g = ctx.createRadialGradient(p.x, p.y - 60, 8, p.x, p.y - 60, r * 1.6); g.addColorStop(0, `rgba(${c},${0.18 + 0.08 * b.tier})`); g.addColorStop(1, `rgba(${c},0)`);
     ctx.fillStyle = g; ctx.fillRect(p.x - r * 1.7, p.y - 60 - r * 1.7, r * 3.4, r * 3.4);
