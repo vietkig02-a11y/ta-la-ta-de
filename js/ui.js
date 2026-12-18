@@ -1,17 +1,17 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { drawSectPanel } from './sect.js?v=539679';
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=539679';
-import { audio, toggleMute } from './sfx.js?v=539679';
-import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=539679';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=539679';
-import { atlases } from './entities.js?v=539679';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=539679';
-import { drawEquip } from './equip.js?v=539679';
-import { drawArenaPanel } from './arena.js?v=539679';
-import { drawPvpPanel } from './pvp.js?v=539679';
-import { drawBCPanel } from './bicanh.js?v=539679';
-import { drawDaoPanel, drawSheetUI } from './dao.js?v=539679';
-import { drawPetPanel } from './pets.js?v=539679';
+import { drawSectPanel } from './sect.js?v=552599';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=552599';
+import { audio, toggleMute } from './sfx.js?v=552599';
+import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=552599';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=552599';
+import { atlases } from './entities.js?v=552599';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=552599';
+import { drawEquip } from './equip.js?v=552599';
+import { drawArenaPanel } from './arena.js?v=552599';
+import { drawPvpPanel } from './pvp.js?v=552599';
+import { drawBCPanel } from './bicanh.js?v=552599';
+import { drawDaoPanel, drawSheetUI } from './dao.js?v=552599';
+import { drawPetPanel } from './pets.js?v=552599';
 
 export const FONT = '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -653,7 +653,7 @@ export function drawPanel(ctx, game) {
   const tabs = ['Trang chủ', 'Kĩ năng', 'Túi đồ', 'Nhiệm vụ', 'Trang bị', 'Thiên Kiêu', 'Tu Luyện', 'Cài đặt', 'Linh Sủng', 'Đồ Phổ', 'Tông môn'];
   frame2(ctx, tabs[ui.tab] || 'Hệ thống', () => { ui.panel = null; });
   tabs.forEach((t, i) => button(ctx, t, 168 + i * 86, 98, 84, 36, () => { ui.tab = i; ui.scroll = 0; bus.emit('panel_open', i); }, { primary: ui.tab === i, size: 12, tab: true }));
-  text(ctx, `Nguyên điểm: ${fmtPts(st.points)}`, 1188, 166, 15, SYS, { align: 'right', bold: true });
+  if (ui.tab !== 0) text(ctx, `Nguyên điểm: ${fmtPts(st.points)}`, 1188, 166, 15, SYS, { align: 'right', bold: true });
   // vùng nội dung cuộn được (lăn chuột), chữ không tràn khỏi bảng
   if (ui.tab !== ui._lastTab) { ui._lastTab = ui.tab; ui.scroll = 0; }
   const view = ui._view = [y + 140, y + h - 52], scrollable = ui.tab !== 0 && ui.tab !== 5 && ui.tab !== 6 && ui.tab !== 7 && ui.tab !== 8 && ui.tab !== 9 && ui.tab !== 10;
@@ -682,44 +682,37 @@ export function drawPanel(ctx, game) {
     // nhân vật đang điều khiển (Tạ Diệm: thân thể ở thế giới hiện tại): phóng to sẵn một lần bằng nội suy chất lượng cao + làm nét, đỡ mờ hơn phóng thẳng lúc vẽ
     { const A = p.atlas || atlases.tadiem, fr = Math.floor(performance.now() / 200) % (A.m.anims.walk['0'].n || 1), c = sharpFrame(A, 0, fr, 1.9);
       if (c) ctx.drawImage(c.cv, cx + 115 - c.ax, cy + 318 - c.ay); }
-    sysBox(ctx, cx + 260, cy - 4, 600, 344);
-    text(ctx, 'TRANG CHỦ HỆ THỐNG', cx + 560, cy + 26, 18, SYS, { align: 'center', bold: true });
-    const cdc = SKILLS['td.cdc'], lv = st.skills['td.cdc'], next = cdc.levels[lv];
-    const rows = [
-      ['Cấp bậc hệ thống', `LV${st.sysLv}`], ['Họ tên', p.hero ? p.hero.name : 'Tạ Diệm'], ['Trình độ', realmLabel(game)],
-      ['Kĩ năng nắm vững', `Cố Dương Công LV${lv}${lv ? ` (${cdc.levels[lv - 1].tag})` : ''}`],
-      ['Nguyên điểm', fmtPts(st.points)], ['Số lần tiến vào chư thiên vạn giới', String(st.worlds)],
-    ];
-    const RH = 30, R0 = cy + 52;
-    rows.forEach(([a, b], i) => {
-      const yy = R0 + i * RH;
-      ctx.fillStyle = i % 2 ? 'rgba(120,220,255,0.05)' : 'rgba(120,220,255,0.1)'; ctx.fillRect(cx + 276, yy - 19, 568, 26);
-      text(ctx, a, cx + 288, yy, 15, SYSD); text(ctx, b, cx + (i === 3 ? 760 : 832), yy, 15, SYS, { align: 'right', bold: true, max: i === 3 ? 300 : 330 });
-    });
-    // nút + nâng Cố Dương Công
-    const by = R0 + 3 * RH - 19;
-    if (next) button(ctx, '+', cx + 778, by, 56, 26, () => game.upgradeCdc(), { size: 18, primary: true });
-    else text(ctx, 'tối đa', cx + 806, by + 19, 12, DIM, { align: 'center' });
-    // chỉ số theo cảnh giới
-    const L0 = p.realmL;
-    // dòng phụ: danh xưng + chỉ số (hai dòng, không tràn khung)
-    const Y1 = R0 + rows.length * RH + 2;
-    if (st.titles) text(ctx, `Danh xưng: ${st.titles.quochon === true ? 'Quốc Hồn · kỹ năng phòng ngự −90% tiêu hao' + (st.flags.quochon2 ? ', uy năng ×2' : '') : 'Quốc Hồn (chưa mở khóa · ký chủ tự tìm hiểu)'}`, cx + 288, Y1, 13, '#ffe7a8', { max: 556 });
-    if (L0 != null) { text(ctx, `Khí huyết tối đa ${p.maxHp} · Công lực ×${realmAtk(L0).toFixed(2)}`, cx + 288, Y1 + 18, 12, SYSD, { max: 556 });
-      text(ctx, `Mỗi tầng: khí huyết ×${REALM_RULE.hp}, công lực ×${REALM_RULE.atk} · chênh tầng: gây ×${REALM_RULE.up} / chỉ gây ×${REALM_RULE.down}`, cx + 288, Y1 + 34, 12, SYSD, { max: 556 }); }
-    ctx.fillStyle = 'rgba(120,220,255,0.25)'; ctx.fillRect(cx + 288, Y1 + 44, 544, 1);
-    // chuyển đổi vạn giới
-    const yy = Y1 + 66;
-    text(ctx, 'Chuyển đổi vạn giới', cx + 288, yy, 16, SYS, { bold: true });
-    if (st.sysLv < 1) text(ctx, 'Chưa mở khóa · cần thăng cấp hệ thống lên LV1 (mảnh vỡ hệ thống).', cx + 288, yy + 26, 14, DIM);
-    else if (game.scene.def.world === 'vanson') {
-      text(ctx, 'Đang ở thế giới Vân Sơn. Hoàn thành thế giới để trở về.', cx + 288, yy + 26, 14, DIM);
-    } else if (game.scene.def.world === 'quanhung') {
-      text(ctx, 'Đang ở Quần Hùng thế giới. Hoàn thành tâm nguyện nguyên chủ để trở về.', cx + 288, yy + 26, 14, DIM);
-    } else if (st.flags.c32_cross && !st.flags.ch33_start) {
-      text(ctx, 'Đã tìm thấy: Quần Hùng thế giới.', cx + 288, yy + 26, 14, SYS);
-      button(ctx, 'Xuyên giới (50 điểm)', cx + 600, yy + 6, 220, 34, () => { if (st.points < 50) toast('Nguyên điểm không đủ.'); else { ui.panel = false; bus.emit('cross_qh'); } }, { primary: true, size: 14 });
-    } else text(ctx, 'Đã mở. Mỗi lần ngẫu nhiên tìm một thế giới; chi phí tùy thế giới.', cx + 288, yy + 26, 14, DIM);
+    // ---- bảng bên phải: chia 3 mục theo thứ tự đọc: thân phận & tu vi → hệ thống → chư thiên vạn giới ----
+    const X = cx + 262, WW = 598, half = (WW - 8) / 2, rowArt = assets.img['uk/uk_row'], div = assets.img['uk/uk_divider'];
+    const card = (x, y, w, h, label, val, col = INK, o = {}) => {
+      if (rowArt) { ctx.save(); ctx.globalAlpha = 0.95; slice3(ctx, rowArt, x, y, w, h, 0.45); ctx.restore(); }
+      else { ctx.fillStyle = 'rgba(30,20,14,0.8)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill(); }
+      text(ctx, label, x + 22, y + 16, 11, '#c9b48a');
+      text(ctx, val, x + 22, y + h - 9, o.sz || 16, col, { bold: true, max: w - 44 - (o.pad || 0) });
+    };
+    const head = (y, t, col = GOLD) => { if (div) ctx.drawImage(div, X + WW / 2 - 150, y - 4, 300, 300 * div.height / div.width); text(ctx, t, X, y + 8, 14, col, { bold: true }); };
+    const cdc = SKILLS['td.cdc'], lv = st.skills['td.cdc'], next = cdc.levels[lv], L0 = p.realmL;
+    let Y = cy - 6;
+    head(Y, 'Thân phận · tu vi'); Y += 20;
+    card(X, Y, half, 44, 'Họ tên', p.hero ? p.hero.name : 'Tạ Diệm'); card(X + half + 8, Y, half, 44, 'Trình độ', realmLabel(game), '#ffe7a8'); Y += 50;
+    card(X, Y, half, 44, 'Khí huyết tối đa', String(p.maxHp), '#ff9a8a'); card(X + half + 8, Y, half, 44, 'Công lực', L0 != null ? '×' + realmAtk(L0).toFixed(2) : '—', '#ffcf7a'); Y += 50;
+    { const qh = st.titles && st.titles.quochon === true; card(X, Y, WW, 44, 'Danh xưng', st.titles ? (qh ? 'Quốc Hồn · kỹ năng phòng ngự −90% tiêu hao' + (st.flags.quochon2 ? ', uy năng ×2' : '') : 'Quốc Hồn (chưa mở khóa · ký chủ tự tìm hiểu)') : 'Chưa có', qh ? '#ffe7a8' : DIM, { sz: 14 }); } Y += 56;
+    head(Y, 'Hệ thống', SYS); Y += 20;
+    card(X, Y, half, 44, 'Cấp bậc hệ thống', `LV${st.sysLv}`, SYS); card(X + half + 8, Y, half, 44, 'Nguyên điểm', fmtPts(st.points), SYS); Y += 50;
+    card(X, Y, WW, 44, 'Kĩ năng nắm vững', `Cố Dương Công LV${lv}${lv ? ` (${cdc.levels[lv - 1].tag})` : ''}`, INK, { pad: 90 });
+    if (next) button(ctx, '+ Nâng', X + WW - 104, Y + 9, 86, 28, () => game.upgradeCdc(), { size: 13, primary: true }); else text(ctx, 'tối đa', X + WW - 60, Y + 28, 12, DIM, { align: 'center' });
+    Y += 56;
+    head(Y, 'Chư thiên vạn giới'); Y += 20;
+    card(X, Y, 150, 44, 'Số lần tiến vào', String(st.worlds), '#9fe6ff');
+    { let msg = 'Đã mở · mỗi lần ngẫu nhiên tìm một thế giới, chi phí tùy thế giới.', col = DIM, btn = null;
+      if (st.sysLv < 1) msg = 'Chưa mở · cần thăng cấp hệ thống lên LV1 (mảnh vỡ hệ thống).';
+      else if (game.scene.def.world === 'vanson') msg = 'Đang ở thế giới Vân Sơn · hoàn thành thế giới để trở về.';
+      else if (game.scene.def.world === 'quanhung') msg = 'Đang ở Quần Hùng · hoàn thành tâm nguyện nguyên chủ để trở về.';
+      else if (st.flags.c32_cross && !st.flags.ch33_start) { msg = 'Đã tìm thấy: Quần Hùng thế giới.'; col = SYS; btn = true; }
+      card(X + 158, Y, WW - 158, 44, 'Chuyển đổi vạn giới', msg, col, { sz: 13, pad: btn ? 170 : 0 });
+      if (btn) button(ctx, 'Xuyên giới · 50 điểm', X + WW - 186, Y + 8, 168, 28, () => { if (st.points < 50) toast('Nguyên điểm không đủ.'); else { ui.panel = false; bus.emit('cross_qh'); } }, { primary: true, size: 12 }); }
+    Y += 54;
+    if (L0 != null) text(ctx, `Quy tắc tầng: mỗi tầng khí huyết ×${REALM_RULE.hp}, công lực ×${REALM_RULE.atk} · đánh kẻ thấp tầng gây ×${REALM_RULE.up}, đánh kẻ cao tầng chỉ gây ×${REALM_RULE.down}`, X, Y + 4, 11, '#a99878', { max: WW });
   } else if (ui.tab === 1 && p.hero && st.hero && st.hero !== 'tadiem') {
     // nhân vật khác: hệ tu + bộ chiêu thứ nhất (độc quyền) kèm chỉ số; bộ chiêu thứ hai (kĩ năng phụ) ở bên dưới
     const C = heroCls(st), rows = globalThis.__heroKitRows ? globalThis.__heroKitRows(p) : [], O = drawClsBlock(ctx, C, cx, cy - 4, heroIcon(st.hero, 'x')) + 8;

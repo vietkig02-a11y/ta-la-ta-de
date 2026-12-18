@@ -43727,6 +43727,3146 @@
     }
    ],
    "map": "bq_dauong"
+  },
+  {
+   "id": "c171_01",
+   "title": "Cấp S đấu cấp S",
+   "location": "Bá Quyền - đấu trường Đại Hội",
+   "chapter": 171,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c171_01_01",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Hai bóng người lao vào nhau nhanh đến mức khán giả chỉ thấy tàn ảnh."
+    },
+    {
+     "id": "c171_01_02",
+     "speaker": "khan_gia_a",
+     "type": "dialogue",
+     "text": "Tạ Diệm siêu ngầu! Cuồng Sa Chiến Quyền cố lên!"
+    },
+    {
+     "id": "c171_01_03",
+     "speaker": "ly_joseph",
+     "type": "dialogue",
+     "text": "Sát thương vẫn kém lắm. Thực lực của cậu chỉ tới đây thôi sao?"
+    },
+    {
+     "id": "c171_01_04",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Bát Nạn Ma Công chỉ đủ gãi ngứa cho hắn. Phải chạm được vào người hắn."
+    },
+    {
+     "id": "c171_01_05",
+     "speaker": "ly_joseph",
+     "type": "dialogue",
+     "text": "Đảo Ngược Động Đất! Mọi thứ trên đài, kể cả đối thủ, đều là điểm tựa của ta!"
+    },
+    {
+     "id": "c171_01_06_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "BOSS: Đánh bại Lý Joseph — đỡ đòn, chờ sơ hở rồi áp sát."
+    },
+    {
+     "id": "c171_01_07",
+     "speaker": "ly_joseph",
+     "type": "dialogue",
+     "text": "Cuồng Sa Chiến Quyền — Tiêu Tán!"
+    },
+    {
+     "id": "c171_01_08",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Bắt được rồi. Truyền chân khí thẳng vào người hắn, ngoài nhìn chỉ như truyền công."
+    },
+    {
+     "id": "c171_01_09",
+     "speaker": "ly_joseph",
+     "type": "dialogue",
+     "text": "Cảm giác này... không ổn! Thần Quyền Đạo — Ngũ Chỉ Khai Thiên!"
+    },
+    {
+     "id": "c171_01_10",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Niết Bàn Chỉ."
+    }
+   ],
+   "map": "bq_dauong"
+  },
+  {
+   "id": "c171_02",
+   "title": "Mười năm sau",
+   "location": "Bá Quyền - đấu trường Đại Hội",
+   "chapter": 171,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c171_02_01",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Đài vỡ từ đầu trận, ai chạm đất trước người đó thua... Người thắng là Thiên Kình Bá Quyền — Tạ Diệm!"
+    },
+    {
+     "id": "c171_02_02",
+     "speaker": "thuong_quan_dao",
+     "type": "dialogue",
+     "text": "Tạ Diệm ca ca tuyệt quá!"
+    },
+    {
+     "id": "c171_02_03",
+     "speaker": "ly_joseph",
+     "type": "dialogue",
+     "text": "Khụ... Cậu có chưởng pháp mạnh vậy, sao không dùng ngay từ đầu?"
+    },
+    {
+     "id": "c171_02_04",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Ông muốn thử mười năm khổ luyện. Tôi cũng muốn thử phòng ngự có đỡ nổi cấp S không."
+    },
+    {
+     "id": "c171_02_05",
+     "speaker": "ly_joseph",
+     "type": "dialogue",
+     "text": "Mười năm trước là Thượng Quan Hùng Bá, mười năm sau lại thêm một Tạ Diệm. Ha ha... Ta sẽ trở lại."
+    },
+    {
+     "id": "c171_02_06",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Hai tuyển thủ còn lại của Cuồng Sa nhận thua! Đội Thiên Kình Bá Quyền thắng!"
+    },
+    {
+     "id": "c171_02_07",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Mười năm nữa, hai em cũng có thể tự tay đánh bại hắn. Đi thôi."
+    },
+    {
+     "id": "c171_02_08",
+     "speaker": "ge_hong",
+     "type": "thought",
+     "text": "Nếu không có màu hồng đặc trưng kia, ta đã tưởng cậu ta là cách đấu gia đọa lạc..."
+    }
+   ],
+   "map": "bq_dauong"
+  },
+  {
+   "id": "c172_01",
+   "title": "Càng Long đối Niết Bàn",
+   "location": "Bá Quyền - đấu trường Đại Hội",
+   "chapter": 172,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c172_01_01",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Trận quyết định! Xích Luyện của Cương Long Bá Quyền đối Ge Hong của Niết Bàn Nhu Quyền!"
+    },
+    {
+     "id": "c172_01_02",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Cổ Lưu Cách Đấu Thuật — Thiên Thủ Nhu Cốt Chưởng."
+    },
+    {
+     "id": "c172_01_03",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Cương Long Bá Quyền — Long Bài Vĩ! Còn đây là chiêu do ta tự sáng tạo: Nhất Tiết Kinh Đào!"
+    },
+    {
+     "id": "c172_01_04",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Đài vỡ thành vực thẳm! Mời khán giả bình tĩnh, màn bảo vệ rất an toàn!"
+    },
+    {
+     "id": "c172_01_05",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Hai người này mạnh thật. Còn hai cấp S của Thần Vũ Hội vẫn chưa lộ thực lực..."
+    },
+    {
+     "id": "c172_01_06",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Trận hôm nay, là ta thua rồi."
+    },
+    {
+     "id": "c172_01_07",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Đáng tiếc không được đấu với cậu, Tạ Diệm. Ta rất muốn học kỹ thuật thần bí ấy."
+    }
+   ],
+   "map": "bq_dauong"
+  },
+  {
+   "id": "c172_02",
+   "title": "Đến trễ một bước",
+   "location": "Bá Quyền - khu biệt thự tuyển thủ, đêm",
+   "chapter": 172,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c172_02_01",
+     "speaker": "ge_hong",
+     "type": "thought",
+     "text": "Ta đã biết năm nay là đỉnh cao cuối cùng... Quán quân còn ý nghĩa gì nữa. Có lẽ nên thay đổi."
+    },
+    {
+     "id": "c172_02_02",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Định đến đổi Niết Bàn Nhu Quyền lấy manh mối Trường Sinh Bá Quyền."
+    },
+    {
+     "id": "c172_02_03",
+     "speaker": "khan_gia_b",
+     "type": "dialogue",
+     "text": "Sư phụ vừa ra ngoài đi dạo. Mấy vị đến trễ một bước rồi."
+    },
+    {
+     "id": "c172_02_04",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Đêm khuya làm phiền. Ge Hong tiền bối, có chuyện rất gấp cần tìm ông."
+    }
+   ],
+   "map": "bq_bietthu"
+  },
+  {
+   "id": "c173_01",
+   "title": "Ngựa trắng qua khe cửa",
+   "location": "Bá Quyền - đảo hoang, đêm trăng",
+   "chapter": 173,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c173_01_01",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Ngựa trắng qua khe cửa, chớp mắt ba con giáp. Giờ chỉ còn lão phu sống, tuổi nguyệt vô tình."
+    },
+    {
+     "id": "c173_01_02",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Ge Hong... đúng thật là ông."
+    },
+    {
+     "id": "c173_01_03",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Hai mươi năm trước có kẻ phát tán Tà Thần Chi Chủng. Người cuối cùng tiếp xúc với hắn là ông."
+    },
+    {
+     "id": "c173_01_04",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Khi đó ta chưa kích thích nó. Thua Xích Luyện mới khiến ta quyết định."
+    },
+    {
+     "id": "c173_01_05",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Sống gần hai trăm năm, cuối cùng vì nhỏ mất lớn, thành trò cười!"
+    },
+    {
+     "id": "c173_01_06",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Dù có năng lực cấp S, sớm muộn ông cũng bị nó ăn mòn. Một bước sai, bước bước sai."
+    },
+    {
+     "id": "c173_01_07_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "Theo dõi trận vây bắt từ xa — bấm E."
+    },
+    {
+     "id": "c173_01_08",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Tà Thần Ban Phát — Thiên Thủ Nhu Cốt Chưởng!"
+    }
+   ],
+   "map": "bq_beach"
+  },
+  {
+   "id": "c173_02",
+   "title": "Bóng hồng trong đêm",
+   "location": "Bá Quyền - đảo hoang, đêm trăng",
+   "chapter": 173,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c173_02_01",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Một bóng nữ nhân năng lượng hồng lao xuống, chặn đường ba người."
+    },
+    {
+     "id": "c173_02_02",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Là cách đấu gia đọa lạc cấp S đã đột kích du thuyền!"
+    },
+    {
+     "id": "c173_02_03",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Thanh Long Giáng!"
+    },
+    {
+     "id": "c173_02_04",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Ge Hong, ông còn có người đến giúp?"
+    },
+    {
+     "id": "c173_02_05",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Nói bậy, ta không hề quen người này!"
+    },
+    {
+     "id": "c173_02_06",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Ý chí con người có thể thắng Tà Thần Chi Lực. Ta sẽ chứng minh cho các ngươi thấy!"
+    }
+   ],
+   "map": "bq_beach"
+  },
+  {
+   "id": "c174_01",
+   "title": "Ấn kí",
+   "location": "Bá Quyền - trên biển, đêm",
+   "chapter": 174,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c174_01_01",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Nữ nhân kia chỉ ra tay khi chúng ta muốn rời đi. Như đang yểm hộ Ge Hong."
+    },
+    {
+     "id": "c174_01_02",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Cô ta còn sẽ xuất hiện. Chỉ mong đừng làm hỏng kế hoạch."
+    },
+    {
+     "id": "c174_01_03",
+     "speaker": "than_tu",
+     "type": "thought",
+     "text": "Ba người dưới kia đều là đối thủ sau này ở đại hội. Đánh tiếp thì thành gian lận. Gọi Nguyên Linh về."
+    },
+    {
+     "id": "c174_01_04",
+     "speaker": "thanh_nhi",
+     "type": "dialogue",
+     "text": "Thanh Nhi suýt bị đánh trúng đó! Nhưng ấn kí để lại rồi — rất xa, ra tận biển luôn!"
+    }
+   ],
+   "map": "bq_biendem"
+  },
+  {
+   "id": "c174_02",
+   "title": "Lời mời hợp tác",
+   "location": "Bá Quyền - đảo hoang, đêm trăng",
+   "chapter": 174,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c174_02_01",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Có lẽ Thần Vũ Hội đúng. Con người không thể khống chế Tà Thần Chi Lực..."
+    },
+    {
+     "id": "c174_02_02",
+     "speaker": "than_tu",
+     "type": "dialogue",
+     "text": "Ông nghĩ không sai. Con người khống chế được nó — ta chính là chứng minh."
+    },
+    {
+     "id": "c174_02_03",
+     "speaker": "than_tu",
+     "type": "dialogue",
+     "text": "Gọi ta là Thần Tú. Cô nương ra tay lúc nãy là bạn của ta."
+    },
+    {
+     "id": "c174_02_04",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Ge Hong đa tạ ơn cứu mạng. Nhưng tiên sinh rốt cuộc là..."
+    },
+    {
+     "id": "c174_02_05",
+     "speaker": "than_tu",
+     "type": "dialogue",
+     "text": "Trăm năm trước nơi này là hòn đảo, nghìn năm trước là đại dương. Ta đã sống rất lâu rồi."
+    },
+    {
+     "id": "c174_02_06",
+     "speaker": "than_tu",
+     "type": "dialogue",
+     "text": "Ta dạy ông khống chế Tà Thần Chi Lực. Đổi lại, ông dạy ta Trường Sinh Bá Quyền."
+    },
+    {
+     "id": "c174_02_07",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Bí kíp không mang theo. Ta dạy ngài Niết Bàn Nhu Quyền trước — một phần ba Trường Sinh Bá Quyền."
+    },
+    {
+     "id": "c174_02_08",
+     "speaker": "than_tu",
+     "type": "dialogue",
+     "text": "Cũng được. Ta dạy ông Thiên Ma Cực Lạc Công."
+    },
+    {
+     "id": "c174_02_09_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "Truyền một ít chân khí cho Ge Hong — Thiên Ma Cực Lạc (bấm G)."
+    },
+    {
+     "id": "c174_02_10",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Đây là bí dược của Niết Bàn Nhu Quyền. Thiếu nó thì không nhập môn được."
+    },
+    {
+     "id": "c174_02_11",
+     "speaker": "than_tu",
+     "type": "dialogue",
+     "text": "Vậy ta không khách khí."
+    },
+    {
+     "id": "c174_02_12",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Kỹ năng: Niết Bàn Nhu Quyền LV0(+). Kéo dài tuổi thọ, tăng thọ nguyên cơ thể và linh hồn."
+    },
+    {
+     "id": "c174_02_13",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Điều kiện không đủ, không thể thăng cấp."
+    }
+   ],
+   "map": "bq_beach"
+  },
+  {
+   "id": "c175_01",
+   "title": "Ngươi gạt ta",
+   "location": "Bá Quyền - đảo hoang, rạng sáng",
+   "chapter": 175,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c175_01_01",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Niết Bàn Nhu Quyền phải uống bí dược mỗi năm mới vững. Mục đích của ngươi đạt rồi, giờ đến lượt ta."
+    },
+    {
+     "id": "c175_01_02",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Sao toàn thân ta nóng như lửa thế này? Ngươi gạt ta phải không!"
+    },
+    {
+     "id": "c175_01_03",
+     "speaker": "than_tu",
+     "type": "dialogue",
+     "text": "Tu luyện công pháp này kỵ nhất nóng nảy. Hôm nay dừng ở đây, mai ta lại tiếp tục."
+    },
+    {
+     "id": "c175_01_04",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Ngươi không được đi! Truyền hết công pháp cho ta ngay!"
+    },
+    {
+     "id": "c175_01_05_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "BOSS: Ge Hong đọa lạc — dựng Thiên Quan Chấn Thiền (F), phản kích bằng Hoa Gian Kiếm Chỉ."
+    },
+    {
+     "id": "c175_01_06",
+     "speaker": "than_tu",
+     "type": "thought",
+     "text": "Thiên Quan Chấn Thiền trước Tà Thần Chi Lực như hư vô. Xem ra phải chơi chút \"hack\" rồi."
+    }
+   ],
+   "map": "bq_beach"
+  },
+  {
+   "id": "c175_02",
+   "title": "Nguyên Linh",
+   "location": "Bá Quyền - trên biển, rạng sáng",
+   "chapter": 175,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c175_02_01",
+     "speaker": "than_tu",
+     "type": "dialogue",
+     "text": "Kiếm Sinh — Nguyên Linh."
+    },
+    {
+     "id": "c175_02_02",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Là cô!? Thần Tú, quả nhiên ngươi gạt ta! Đồng bọn ngươi ở ngay đây!"
+    },
+    {
+     "id": "c175_02_03",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Tà Thần Chi Lực — Song Đầu Xà! Quân Đạo Sát Quyền!"
+    },
+    {
+     "id": "c175_02_04",
+     "speaker": "than_tu",
+     "type": "thought",
+     "text": "Để Nguyên Linh đánh thêm một lúc. Tính hệ Phật của nó sẽ bào mòn chiến ý của hắn."
+    }
+   ],
+   "map": "bq_biendem"
+  },
+  {
+   "id": "c176_01",
+   "title": "Nguyên Linh giải cấm",
+   "location": "Bá Quyền - đảo hoang, rạng sáng",
+   "chapter": 176,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c176_01_01",
+     "speaker": "nguyen_linh",
+     "type": "narration",
+     "text": "Nguyên Linh giải cấm — hình thức toàn công."
+    },
+    {
+     "id": "c176_01_02",
+     "speaker": "ge_hong",
+     "type": "dialogue",
+     "text": "Không còn hồi phục nữa à? Tốt lắm! Diệt ngươi xong ta sẽ đối phó Thần Tú!"
+    },
+    {
+     "id": "c176_01_03",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Mỗi đòn của Nguyên Linh đều là Bách Hoa Điêu Linh bằng tiên thiên chân khí. Ge Hong khuỵu xuống."
+    },
+    {
+     "id": "c176_01_04",
+     "speaker": "than_tu",
+     "type": "dialogue",
+     "text": "Từ lúc ông chọn đánh đến cùng với Nguyên Linh, kết cục đã định."
+    },
+    {
+     "id": "c176_01_05",
+     "speaker": "than_tu",
+     "type": "dialogue",
+     "text": "Niết Bàn Chỉ. Ta vốn không muốn giết ông, Ge Hong. Ông quá mạnh, không giữ được."
+    },
+    {
+     "id": "c176_01_06",
+     "speaker": "than_tu",
+     "type": "thought",
+     "text": "Tiếc là không lấy được Trường Sinh Bá Quyền hoàn chỉnh. Phải đi đường dung hợp với Cương Long Bá Quyền thôi."
+    }
+   ],
+   "map": "bq_beach"
+  },
+  {
+   "id": "c176_02",
+   "title": "Đến kịp",
+   "location": "Bá Quyền - đấu trường Đại Hội",
+   "chapter": 176,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c176_02_01",
+     "speaker": "thuong_quan_dao",
+     "type": "dialogue",
+     "text": "Tạ Diệm ca ca! Hôm qua anh đi đâu, sáng nay mới về vậy!"
+    },
+    {
+     "id": "c176_02_02",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Nửa đêm mất ngủ, đi hơi xa thôi."
+    },
+    {
+     "id": "c176_02_03",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Còn 3 giây, 2 giây... Thiên Kình Bá Quyền đã đến! Bán kết: Thiên Kình đối Cương Long!"
+    },
+    {
+     "id": "c176_02_04",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Dù chỉ là cấp B, chị cũng phải đánh ra khí thế. Truyền thừa Thiên Kình phải nhờ vào chúng ta."
+    },
+    {
+     "id": "c176_02_05",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Thượng Quan Yến bám lấy đối thủ tới giây cuối — cả hai cùng ngã khỏi đài!"
+    },
+    {
+     "id": "c176_02_06",
+     "speaker": "vuong_ho",
+     "type": "dialogue",
+     "text": "Tôi nhận thua. Trận cuối xin nhường sư phụ."
+    },
+    {
+     "id": "c176_02_07",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Trận cuối bán kết: Xích Luyện đối Tạ Diệm!"
+    }
+   ],
+   "map": "bq_dauong"
+  },
+  {
+   "id": "c177_01",
+   "title": "Kẻ chấm dứt trăm năm",
+   "location": "Bá Quyền - đấu trường Đại Hội",
+   "chapter": 177,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c177_01_01",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Không được dùng Nguyên Linh hay Hoa Gian Chỉ. Chỉ có thể đợi hắn cạn thể lực."
+    },
+    {
+     "id": "c177_01_02",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Nếu phong cách của Tạ tiên sinh là phòng ngự... thì ta không khách sáo."
+    },
+    {
+     "id": "c177_01_03",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Cương Long — Thiên Thiểm!"
+    },
+    {
+     "id": "c177_01_04_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "BOSS: Xích Luyện — giữ phòng ngự 360 độ, phản kích khi hắn hụt hơi."
+    },
+    {
+     "id": "c177_01_05",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Phòng ngự 360 độ của cậu thật kì diệu. Mạnh hơn cả Thiên Kình Bá Quyền."
+    },
+    {
+     "id": "c177_01_06",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Đấu với quán chủ, tôi cũng học được rất nhiều."
+    },
+    {
+     "id": "c177_01_07",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Vậy cậu chuẩn bị tiếp chiêu dốc toàn sức của ta chưa? Cương Long — Hám Thiên Quyền!"
+    },
+    {
+     "id": "c177_01_08",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Chiêu cuối cùng... Thần Long Bá Thiên!"
+    },
+    {
+     "id": "c177_01_09",
+     "speaker": "khan_gia_a",
+     "type": "dialogue",
+     "text": "Màn bảo vệ vỡ rồi! Chạy mau!"
+    },
+    {
+     "id": "c177_01_10",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Có chúng tôi ở đây, đừng hoảng! Trật tự rời khỏi!"
+    }
+   ],
+   "map": "bq_dauong"
+  },
+  {
+   "id": "c178_01",
+   "title": "Lời hứa của Xích Luyện",
+   "location": "Bá Quyền - đạo quán Cương Long, đêm",
+   "chapter": 178,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c178_01_01",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Cậu đến học Cương Long Bá Quyền. Ta đã nói thì giữ lời, đi theo ta."
+    },
+    {
+     "id": "c178_01_02",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Điểm quyết là nhanh, chuẩn, kiên quyết. Căn bản cậu rất tốt. Cầm lấy bí dược này."
+    },
+    {
+     "id": "c178_01_03",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Hội trưởng Mạnh Chương rất mạnh. Không có át chủ bài, cậu nên đưa hai chị em rời đi."
+    },
+    {
+     "id": "c178_01_04",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Quán chủ biết điều gì sao?"
+    },
+    {
+     "id": "c178_01_05",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Ta chẳng biết gì cả. Cậu nên đi rồi."
+    },
+    {
+     "id": "c178_01_06",
+     "speaker": "thanh_nhi",
+     "type": "dialogue",
+     "text": "Đáng ghét! Dám xem thường đại nhân! Cúc cu!"
+    }
+   ],
+   "map": "bq_daoquan"
+  },
+  {
+   "id": "c178_02",
+   "title": "Trường Sinh Bá Quyền (tàn)",
+   "location": "Bá Quyền - khu biệt thự tuyển thủ, đêm",
+   "chapter": 178,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c178_02_01",
+     "speaker": "quan_gia_tq",
+     "type": "dialogue",
+     "text": "Màn bảo vệ cần hai ngày sửa. Chung kết dời sau hai ngày, các vị cứ nghỉ ngơi."
+    },
+    {
+     "id": "c178_02_02",
+     "speaker": "thuong_quan_dao",
+     "type": "dialogue",
+     "text": "Vậy đi chơi đi, Tạ Diệm ca ca!"
+    },
+    {
+     "id": "c178_02_03",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Ép chín thì dưa không ngọt. Hai em đi chơi thả lỏng đi, ngày mai anh có bất ngờ."
+    },
+    {
+     "id": "c178_02_04",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Kỹ năng: Cương Long Bá Quyền LV0+. Đốt linh hồn cường hóa năng lượng và tốc độ; thăng cấp giảm mạnh thọ linh hồn."
+    },
+    {
+     "id": "c178_02_05",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Lên đi, hệ thống! Dung hợp Thiên Kình, Niết Bàn Nhu, Cương Long!"
+    },
+    {
+     "id": "c178_02_06",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Dung hợp hoàn tất: Trường Sinh Bá Quyền (tàn). Nguyên điểm còn lại: 2812.64"
+    },
+    {
+     "id": "c178_02_07",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Suy diễn công pháp: Trường Sinh Bá Quyền. Nguyên điểm còn lại: 1312.64"
+    },
+    {
+     "id": "c178_02_08",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Sắp chạm nhập môn rồi, vẫn thiếu vạn năng bí dược. Thanh Nhi, ra có việc làm rồi."
+    },
+    {
+     "id": "c178_02_09",
+     "speaker": "thanh_nhi",
+     "type": "dialogue",
+     "text": "Okie! Thanh Nhi đi lục quanh ban tổ chức đây!"
+    }
+   ],
+   "map": "bq_bietthu"
+  },
+  {
+   "id": "c179_01",
+   "title": "Nồi canh tím",
+   "location": "Bá Quyền - khu biệt thự tuyển thủ",
+   "chapter": 179,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c179_01_01",
+     "speaker": "thuong_quan_dao",
+     "type": "dialogue",
+     "text": "Bất ngờ là... một nồi canh tím?"
+    },
+    {
+     "id": "c179_01_02",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Cách đấu thuật ở đây đều đốt ý chí để cường hóa cơ thể. Kiếm Tiên Môn có Dưỡng Linh Thuật — đi đường ngược lại."
+    },
+    {
+     "id": "c179_01_03",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Ngâm vào nồi này, hai em sẽ thành Thông Linh nhân, sinh ra Linh Bảo Hộ, ý chí mạnh lên, tuổi thọ dài thêm."
+    },
+    {
+     "id": "c179_01_04",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Tạ tiên sinh muốn giúp chúng tôi thành Thông Linh nhân?"
+    },
+    {
+     "id": "c179_01_05_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "Niệm chú tăng linh lực cho nồi canh — bấm L."
+    },
+    {
+     "id": "c179_01_06",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Nhĩ khắc, cứu ngô thiên tôn; trải khắp thập phương giới, thường thung uy thần lực..."
+    },
+    {
+     "id": "c179_01_07",
+     "speaker": "thuong_quan_dao",
+     "type": "dialogue",
+     "text": "Chị ơi, nóng quá..."
+    },
+    {
+     "id": "c179_01_08",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Kiên trì."
+    }
+   ],
+   "map": "bq_bietthu"
+  },
+  {
+   "id": "c179_02",
+   "title": "Linh bảo hộ chung",
+   "location": "Bá Quyền - khu biệt thự tuyển thủ",
+   "chapter": 179,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c179_02_01",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Chỉ ra được một con... bạch tuộc hồng? Con này là của ai?"
+    },
+    {
+     "id": "c179_02_02",
+     "speaker": "thuong_quan_dao",
+     "type": "dialogue",
+     "text": "Tiểu Dao cảm ứng được nó... chắc là của em."
+    },
+    {
+     "id": "c179_02_03",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Hai em ngâm chung một nồi, lại là chị em ruột, nên linh bảo hộ bị chia làm đôi."
+    },
+    {
+     "id": "c179_02_04",
+     "speaker": "thanh_nhi",
+     "type": "dialogue",
+     "text": "Đại nhân, em lục tung chỗ ban tổ chức cả ngày, không thấy viên thuốc nào hết."
+    },
+    {
+     "id": "c179_02_05",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Tìm sai chỗ, hoặc có người mang theo bên mình. Thần Vũ Hội hứa đưa thuốc mà mãi không có động tĩnh..."
+    },
+    {
+     "id": "c179_02_06",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Tai mắt linh mẫn hơn, tinh thần cũng hăng hái. Cảm ơn anh vì mọi thứ, Tạ tiên sinh."
+    },
+    {
+     "id": "c179_02_07",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Ta rồi sẽ rời thế giới này. Quen nhau một hồi, coi như món quà tặng họ."
+    }
+   ],
+   "map": "bq_bietthu"
+  },
+  {
+   "id": "c180_01",
+   "title": "Kế hoạch của Thần Vũ Hội",
+   "location": "Bá Quyền - trụ sở Thần Vũ Hội",
+   "chapter": 180,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c180_01_01",
+     "speaker": "truong_hong_quan",
+     "type": "dialogue",
+     "text": "Kế hoạch là gặp Cương Long ở chung kết, không ngờ Xích Luyện lại thua."
+    },
+    {
+     "id": "c180_01_02",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Phòng ngự hắn hơn cả Thiên Kình, nhưng sức bộc phát yếu. Trên đài, ta khó thắng hắn, hắn cũng không thắng nổi ta."
+    },
+    {
+     "id": "c180_01_03",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Bất Hoang, Hồng Quân, hai người liên lạc chính phủ. Không được có sơ suất."
+    }
+   ],
+   "map": "bq_bietthu"
+  },
+  {
+   "id": "c180_02",
+   "title": "Phần thưởng trước đã",
+   "location": "Bá Quyền - đấu trường Đại Hội",
+   "chapter": 180,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c180_02_01",
+     "speaker": "quan_gia_tq",
+     "type": "dialogue",
+     "text": "Chính phủ cảnh cáo rồi. Trận này không ai được đến gần, khán giả chỉ xem qua TV."
+    },
+    {
+     "id": "c180_02_02",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Hôm qua chính phủ còn mời cách đấu gia dự lễ kỷ niệm... Đây là muốn xảy ra chuyện a!"
+    },
+    {
+     "id": "c180_02_03",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Chung kết Đại Hội Cách Đấu Toàn Cầu kì 11! Thần Vũ Hội — hội trưởng Mạnh Chương lên đài!"
+    },
+    {
+     "id": "c180_02_04",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Tạm dừng. Tôi không hứng thú danh quán quân, chỉ cần vạn năng bí dược. Đưa ra cho tôi xem trước."
+    },
+    {
+     "id": "c180_02_05",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Tùy cậu."
+    },
+    {
+     "id": "c180_02_06",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Thuốc chỉ tập đoàn Thịnh Thế mới có: gặp không khí hút ánh sáng, phản xạ năm màu. Hàng thật."
+    },
+    {
+     "id": "c180_02_07",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Mắt nhìn của hội trưởng tôi tin. Em gái mang về đi."
+    },
+    {
+     "id": "c180_02_08",
+     "speaker": "thanh_nhi",
+     "type": "dialogue",
+     "text": "Thằng nhóc đừng ngủ nữa! Bám sát bình thuốc kia với chị!"
+    },
+    {
+     "id": "c180_02_09",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Vậy thì — trận đấu chính thức bắt đầu!"
+    }
+   ],
+   "map": "bq_dauong"
+  },
+  {
+   "id": "c181_01",
+   "title": "Quán quân bất ngờ",
+   "location": "Bá Quyền - đấu trường Đại Hội",
+   "chapter": 181,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c181_01_01",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Không ngờ cuối cùng lại là hai đội chúng ta vào chung kết."
+    },
+    {
+     "id": "c181_01_02",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Hai vị, mời bắt đầu!"
+    },
+    {
+     "id": "c181_01_03",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Ta xin nhận thua."
+    },
+    {
+     "id": "c181_01_04",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Bỏ... bỏ cuộc!?"
+    },
+    {
+     "id": "c181_01_05",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Thần Vũ Hội đến không vì cúp. Chúng tôi chỉ cần tiếng tăm để kéo cách đấu gia về hội."
+    },
+    {
+     "id": "c181_01_06",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Cậu muốn bí dược, chúng tôi muốn lưu lượng. Đôi bên đều được như ý."
+    },
+    {
+     "id": "c181_01_07",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Quán quân Đại Hội Cách Đấu Toàn Cầu kì 11 thuộc về đội Thiên Kình Bá Quyền!"
+    },
+    {
+     "id": "c181_01_08",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Đã tuyên bố quán quân mà hệ thống vẫn im lặng... phải đợi lễ trao giải sao?"
+    },
+    {
+     "id": "c181_01_09",
+     "speaker": "thuong_quan_dao",
+     "type": "dialogue",
+     "text": "Chúng ta là quán quân! Chị ơi, chúng ta thật sự là quán quân rồi!"
+    },
+    {
+     "id": "c181_01_10",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Đây là trận chung kết không bình yên mà các người nói?"
+    },
+    {
+     "id": "c181_01_11",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Chuyện tiếp theo không liên quan tới Tạ tiên sinh. Cậu cứ ngồi xem là được."
+    },
+    {
+     "id": "c181_01_12",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Muốn làm gì thì làm, miễn đừng cản tôi lấy phần thưởng."
+    }
+   ],
+   "map": "bq_dauong"
+  },
+  {
+   "id": "c181_02",
+   "title": "Thánh hỏa",
+   "location": "Bá Quyền - đấu trường Đại Hội",
+   "chapter": 181,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c181_02_01",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Chín cột đá khắc tên các đội quán quân kì 2 đến kì 10 trồi lên, vây quanh chậu thánh hỏa."
+    },
+    {
+     "id": "c181_02_02",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Mời đội quán quân thắp thánh hỏa! Tên các bạn sẽ được khắc lên cột thứ mười một!"
+    },
+    {
+     "id": "c181_02_03_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "Cầm đuốc cùng hai chị em thắp thánh hỏa — bấm E."
+    },
+    {
+     "id": "c181_02_04",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Nào Tiểu Dao, chúng ta cùng nhau."
+    },
+    {
+     "id": "c181_02_05",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Thượng Quan Yến, Thượng Quan Dao, Tạ Diệm! Lịch sử sẽ mãi nhớ ngày hôm nay!"
+    },
+    {
+     "id": "c181_02_06",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Nhiệm vụ 2: dẫn dắt truyền nhân Thiên Kình Bá Quyền giành quán quân, không gian lận — hoàn thành. Phần thưởng 5000 nguyên điểm."
+    },
+    {
+     "id": "c181_02_07",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Giờ chỉ cần vạn năng bí dược vào tay nữa thôi."
+    }
+   ],
+   "map": "bq_dauong"
+  },
+  {
+   "id": "c182_01",
+   "title": "Mất tín hiệu",
+   "location": "Bá Quyền - đấu trường Đại Hội",
+   "chapter": 182,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c182_01_01",
+     "speaker": "mc_john",
+     "type": "dialogue",
+     "text": "Phần thưởng: vạn năng bí dược, ba thẻ kim cương đen và một hòn đảo ở Thái Bình Dương!"
+    },
+    {
+     "id": "c182_01_02",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Màn hình khắp thế giới tắt phụt. Máy quay trên trời rơi lả tả."
+    },
+    {
+     "id": "c182_01_03",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Đừng hỏi nhiều. Mau tránh xa khỏi đây!"
+    },
+    {
+     "id": "c182_01_04",
+     "speaker": "lanster",
+     "type": "dialogue",
+     "text": "Bom xung điện từ đã bắn. Bán kính mười cây số mất sóng, cư dân trên đảo đã sơ tán hết."
+    },
+    {
+     "id": "c182_01_05",
+     "speaker": "lanster",
+     "type": "dialogue",
+     "text": "Đại hội là nghi thức trăm năm để hồi sinh Thần Quỷ Chi Quyền. Kì 11 là kì cuối."
+    },
+    {
+     "id": "c182_01_06",
+     "speaker": "lanster",
+     "type": "dialogue",
+     "text": "Nếu Thần Vũ Hội thất bại, bom hạt nhân sẽ là bảo hiểm cuối cùng của nhân loại."
+    }
+   ],
+   "map": "bq_dauong"
+  },
+  {
+   "id": "c182_02",
+   "title": "Thần Quỷ Chi Quyền",
+   "location": "Bá Quyền - đấu trường Đại Hội",
+   "chapter": 182,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c182_02_01",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Trăm năm trước, Thần Quỷ Chi Quyền thua chủ tịch Trường Sinh Bá Quyền nhưng không thật sự chết."
+    },
+    {
+     "id": "c182_02_02",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Hắn thành một phần quy tắc, rải Tà Thần Chi Chủng khắp nơi, chờ ngày hồi sinh."
+    },
+    {
+     "id": "c182_02_03",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Hiện thân đi, Thần Quỷ Chi Quyền!"
+    },
+    {
+     "id": "c182_02_04",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Thú vị. Đã muốn gặp ta đến thế, ta sẽ chơi cùng các ngươi."
+    },
+    {
+     "id": "c182_02_05",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Chỉ khí thế thôi đã không nhúc nhích nổi... Boss cuối thật rồi!"
+    },
+    {
+     "id": "c182_02_06",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Một con mắt khổng lồ mở ra trên bầu trời."
+    },
+    {
+     "id": "c182_02_07",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Ngô chủ, ta là nô bộc trung thành nhất của ngài."
+    },
+    {
+     "id": "c182_02_08",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Nhiệm vụ 3: ngăn cản Tà Thần giáng lâm. Thất bại sẽ không phát thêm nhiệm vụ ở thế giới này."
+    },
+    {
+     "id": "c182_02_09",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Hệ thống, mày chắc nhiệm vụ này hợp với cấp bậc của ta chứ?!"
+    }
+   ],
+   "map": "bq_dauong"
+  },
+  {
+   "id": "c183_01",
+   "title": "Lĩnh vực Gaia",
+   "location": "Bá Quyền - không gian Gaia",
+   "chapter": 183,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c183_01_01",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Chúng tôi cũng muốn chơi một trò chơi với ông — một trận cách đấu trói tay chân ông!"
+    },
+    {
+     "id": "c183_01_02",
+     "speaker": "truong_hong_quan",
+     "type": "dialogue",
+     "text": "Ba vị, cho tôi mượn ý chí của các người!"
+    },
+    {
+     "id": "c183_01_03",
+     "speaker": "gaia",
+     "type": "dialogue",
+     "text": "Nơi đây là chiến trường giữa người bảo vệ tinh cầu và tín đồ Tà Thần. Khởi động lĩnh vực."
+    },
+    {
+     "id": "c183_01_04",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Áp chế biến mất rồi. Tranh thủ uống bí dược trước đã."
+    },
+    {
+     "id": "c183_01_05",
+     "speaker": "gaia",
+     "type": "dialogue",
+     "text": "Quy tắc 1: cách đấu trên hết, ba đấu ba. Tín đồ Tà Thần chỉ một người — cưỡng chế chia làm ba."
+    },
+    {
+     "id": "c183_01_06",
+     "speaker": "gaia",
+     "type": "dialogue",
+     "text": "Quy tắc 2: người thắng sống, người thua chết."
+    },
+    {
+     "id": "c183_01_07",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Ông đã chết một lần, sẽ chết lần thứ hai — Cừu Thắng!"
+    }
+   ],
+   "map": "bq_gaia"
+  },
+  {
+   "id": "c183_02",
+   "title": "Biến số",
+   "location": "Bá Quyền - không gian Gaia",
+   "chapter": 183,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c183_02_01",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Các ngươi quên một điều... Sức mạnh của ngô chủ vẫn còn ở quanh đây."
+    },
+    {
+     "id": "c183_02_02",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Tà lực đỏ bị kéo ra từ người hai chị em Thượng Quan, bay về phía Cừu Thắng."
+    },
+    {
+     "id": "c183_02_03",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Yến tiểu thư! Tiểu Dao!"
+    },
+    {
+     "id": "c183_02_04",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Ngô chủ đã chuẩn bị sẵn lương thực cho ta. Tuyệt địa phùng sinh!"
+    },
+    {
+     "id": "c183_02_05",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Nếu mình không vì nhiệm vụ mà kéo họ vào chung kết... Nghiệp do mình tạo thì mình phải bù."
+    },
+    {
+     "id": "c183_02_06",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Chỉ cần đánh bại Thần Quỷ Chi Quyền là Tà Thần không giáng thế, đúng không?"
+    },
+    {
+     "id": "c183_02_07",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Đúng là vậy, nhưng..."
+    },
+    {
+     "id": "c183_02_08",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Tốt. Tin tôi đi, tôi đứng về phía các người."
+    },
+    {
+     "id": "c183_02_09_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "Kiếm Sinh Nguyên Linh — quấy rối Cừu Thắng, bấm E."
+    }
+   ],
+   "map": "bq_gaia"
+  },
+  {
+   "id": "c184_01",
+   "title": "Cắt đứt liên kết",
+   "location": "Bá Quyền - không gian Gaia",
+   "chapter": 184,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c184_01_01",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Nữ nhân màu hồng?! Kẻ đột kích ở cảng hôm đó là người của cậu sao, Tạ Diệm!"
+    },
+    {
+     "id": "c184_01_02",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Đừng phí lời. Tôi là bạn hay thù, các anh còn chưa nhận ra à?"
+    },
+    {
+     "id": "c184_01_03",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Sức mạnh kì quái... không phải của ngô chủ, nhưng rất giống."
+    },
+    {
+     "id": "c184_01_04",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Đánh hắn vô ích! Phải cắt kết nối giữa hắn và Tà Thần để Hồng Quân đọc xong quy tắc!"
+    },
+    {
+     "id": "c184_01_05",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Hiểu rồi. Cơ hội này để tôi tạo."
+    },
+    {
+     "id": "c184_01_06",
+     "speaker": "gaia",
+     "type": "dialogue",
+     "text": "Quy tắc 3: ưu thế chủ trường, ba đánh một. Chung kết cách đấu chính thức bắt đầu!"
+    }
+   ],
+   "map": "bq_gaia"
+  },
+  {
+   "id": "c184_02",
+   "title": "Lâm trận mài gươm",
+   "location": "Bá Quyền - không gian Gaia",
+   "chapter": 184,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c184_02_01",
+     "speaker": "truong_hong_quan",
+     "type": "dialogue",
+     "text": "Cừu Thắng bị chia sức mạnh 2:3:5. Thua liên tiếp ba trận, quy tắc sẽ xóa sổ hắn."
+    },
+    {
+     "id": "c184_02_02",
+     "speaker": "truong_hong_quan",
+     "type": "dialogue",
+     "text": "Quy tắc chỉ cho mỗi bên ba người. Cậu không vào được đâu."
+    },
+    {
+     "id": "c184_02_03",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Vậy tôi làm việc khác. Cô không phiền chứ?"
+    },
+    {
+     "id": "c184_02_04",
+     "speaker": "truong_hong_quan",
+     "type": "thought",
+     "text": "Ý chí của người khổng lồ không mặt... đó là Trường Sinh Bá Quyền trong truyền thuyết!"
+    },
+    {
+     "id": "c184_02_05",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Kỹ năng Trường Sinh Bá Quyền LV0+: dĩ lực chứng đạo, thân tựa cự kình, sức tựa Càng Long. Nguyên điểm: 6112.64"
+    },
+    {
+     "id": "c184_02_06_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "Thăng cấp Trường Sinh Bá Quyền — bấm E."
+    },
+    {
+     "id": "c184_02_07",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Trường Sinh Bá Quyền LV4+. Nguyên điểm còn lại: 3912.64"
+    },
+    {
+     "id": "c184_02_08",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "LV5 có thể liên kết ý chí tinh cầu, tiếp nhận khảo nghiệm của Gaia. Đồng ý?"
+    },
+    {
+     "id": "c184_02_09",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Có bản thường với bản chủ tịch? Chọn thì chọn cái tốt nhất. Liên kết!"
+    }
+   ],
+   "map": "bq_gaia"
+  },
+  {
+   "id": "c185_01",
+   "title": "Trận đối quyết thứ nhất",
+   "location": "Bá Quyền - đảo lơ lửng trong lĩnh vực",
+   "chapter": 185,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c185_01_01",
+     "speaker": "gaia",
+     "type": "dialogue",
+     "text": "Trận đối quyết thứ nhất. Cừu Thắng, trạng thái 20% sức mạnh."
+    },
+    {
+     "id": "c185_01_02",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Chân · Càng Long Thiên Thiểm!"
+    },
+    {
+     "id": "c185_01_03",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Bạch Hổ Lưu · Hung Thần Ác Trảo!"
+    },
+    {
+     "id": "c185_01_04",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Thanh Long Lưu · Tứ Minh Đạo!"
+    },
+    {
+     "id": "c185_01_05_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "Theo dõi trận đối quyết — bấm E."
+    },
+    {
+     "id": "c185_01_06",
+     "speaker": "gaia",
+     "type": "dialogue",
+     "text": "Cừu Thắng, bại. Trận thứ nhất kết thúc."
+    },
+    {
+     "id": "c185_01_07",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Mới là thời cơ thôi. Trận sau 30%, hắn đã ngang chủ tịch năm đó."
+    },
+    {
+     "id": "c185_01_08",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Tốt lắm. Các ngươi đã thành công khiến ta nổi giận."
+    }
+   ],
+   "map": "bq_daolong"
+  },
+  {
+   "id": "c185_02",
+   "title": "Chủ tịch",
+   "location": "Ý chí tinh cầu",
+   "chapter": 185,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c185_02_01",
+     "speaker": "truong_hong_quan",
+     "type": "thought",
+     "text": "Tạ tiên sinh đang tiếp nhận tẩy lễ của Gaia Chi Lực... cậu ta đúng là đầy bí mật."
+    },
+    {
+     "id": "c185_02_02",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Cá kình, rồng, hổ... toàn là hóa thân ý chí của cách đấu gia cấp S."
+    },
+    {
+     "id": "c185_02_03",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Một người khổng lồ không mặt bước ra từ vũ trụ xanh thẳm."
+    },
+    {
+     "id": "c185_02_04",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Chưa từng gặp ông, nhưng tôi biết ông là ai. Chủ tịch."
+    }
+   ],
+   "map": "bq_gaia"
+  },
+  {
+   "id": "c186_01",
+   "title": "Trận đối quyết thứ hai",
+   "location": "Bá Quyền - đảo lơ lửng trong lĩnh vực",
+   "chapter": 186,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c186_01_01",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Vẫn bộ chiến thuật cũ, đến thứ tự cũng không đổi. Thần Quỷ Thiên Thiểm!"
+    },
+    {
+     "id": "c186_01_02",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Ký hiệu này, tư thế này... đó là Thần Quỷ Chi Quyền!"
+    },
+    {
+     "id": "c186_01_03",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Quỷ Thiết Thần Đoạn. Chỉ cần đổi chút sóng năng lượng, ta chặn được nửa kình đạo của ngươi."
+    },
+    {
+     "id": "c186_01_04",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Cừu Thắng, cuối cùng ta cũng tìm được cơ hội!"
+    },
+    {
+     "id": "c186_01_05",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Quá dễ đoán."
+    },
+    {
+     "id": "c186_01_06",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Vậy sao? Hổ Trảo Cầm! Hội trưởng, Xích Luyện — ta trói được hắn rồi, nhanh!"
+    },
+    {
+     "id": "c186_01_07",
+     "speaker": "nghiem_bat_hoang",
+     "type": "dialogue",
+     "text": "Ta chỉ đi được tới đây thôi. Phần còn lại... giao cho các anh."
+    },
+    {
+     "id": "c186_01_08",
+     "speaker": "gaia",
+     "type": "dialogue",
+     "text": "Cừu Thắng, bại. Trận thứ hai kết thúc."
+    }
+   ],
+   "map": "bq_daolong"
+  },
+  {
+   "id": "c186_02",
+   "title": "Máy dung hợp hình người",
+   "location": "Ý chí tinh cầu",
+   "chapter": 186,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c186_02_01",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Chủ tịch diễn lại cách đấu thuật trăm nhà, rồi hợp làm một. Trường Sinh Bá Quyền thành từ đó."
+    },
+    {
+     "id": "c186_02_02",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Để ta ngồi đây tiêu hóa hết kinh nghiệm của ông ấy... đây là phúc lợi chứ đâu phải khảo nghiệm?"
+    }
+   ],
+   "map": "bq_gaia"
+  },
+  {
+   "id": "c187_01",
+   "title": "Tín niệm",
+   "location": "Bá Quyền - đảo lơ lửng trong lĩnh vực",
+   "chapter": 187,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c187_01_01",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Trận ba là Cừu Thắng 50%. Để ta liều chết với hắn bằng cấm thuật."
+    },
+    {
+     "id": "c187_01_02",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Không. Ta sẽ chiến đấu cùng anh dưới một hình thức khác."
+    },
+    {
+     "id": "c187_01_03",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Ta hóa ý chí của mình thành sức mạnh, đổi cho anh vài phút ngang chủ tịch năm đó."
+    },
+    {
+     "id": "c187_01_04",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Cơ thể anh... đang tan biến?"
+    },
+    {
+     "id": "c187_01_05",
+     "speaker": "manh_chuong",
+     "type": "dialogue",
+     "text": "Sức mạnh càng lớn, trách nhiệm càng lớn. Phần còn lại nhờ cả vào anh."
+    },
+    {
+     "id": "c187_01_06",
+     "speaker": "gaia",
+     "type": "dialogue",
+     "text": "Trận đối quyết thứ ba. Cừu Thắng, 50% sức mạnh."
+    }
+   ],
+   "map": "bq_daolong"
+  },
+  {
+   "id": "c187_02",
+   "title": "Duy ta độc tôn",
+   "location": "Ý chí tinh cầu",
+   "chapter": 187,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c187_02_01",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Cách đấu gia gửi tín niệm vào thú, vũ khí... còn Trường Sinh Bá Quyền gửi vào chính con người."
+    },
+    {
+     "id": "c187_02_02",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Không mượn ngoại lực. Hình bóng ý chí là chính mình — Duy Ta Độc Tôn!"
+    },
+    {
+     "id": "c187_02_03",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Đa tạ tiền bối!"
+    },
+    {
+     "id": "c187_02_04",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Người khổng lồ không mặt gật đầu, đặt vào tay Tạ Diệm một viên tinh thể đỏ."
+    },
+    {
+     "id": "c187_02_05",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Trường Sinh Bá Quyền LV5+. Nguyên điểm còn lại: 912.64. Không đủ để thăng cấp."
+    },
+    {
+     "id": "c187_02_06",
+     "speaker": "truong_hong_quan",
+     "type": "dialogue",
+     "text": "Tiểu Nghiêm chết rồi... hội trưởng cũng đi rồi. Chỉ còn Xích Luyện quân chủ đang trụ."
+    },
+    {
+     "id": "c187_02_07",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Càng Long Thăng Thiên Phá!"
+    }
+   ],
+   "map": "bq_gaia"
+  },
+  {
+   "id": "c188_01",
+   "title": "Bất tử",
+   "location": "Bá Quyền - đảo lơ lửng trong lĩnh vực",
+   "chapter": 188,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c188_01_01",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Ngươi dám phá thân thể hoàn mỹ của ta trước mặt ngô chủ. Ta sẽ không cho ngươi chết dễ dàng."
+    },
+    {
+     "id": "c188_01_02",
+     "speaker": "ta_than",
+     "type": "dialogue",
+     "text": "Vô dụng... vô dụng... từ bỏ đi..."
+    },
+    {
+     "id": "c188_01_03",
+     "speaker": "truong_hong_quan",
+     "type": "dialogue",
+     "text": "Khi Xích Luyện ngã xuống, bom hạt nhân khắp thế giới sẽ bắn vào đây. Cậu đưa hai chị em chạy đi."
+    },
+    {
+     "id": "c188_01_04",
+     "speaker": "truong_hong_quan",
+     "type": "dialogue",
+     "text": "Đợi đã... sao cậu lại có mảnh vỡ Gaia?"
+    },
+    {
+     "id": "c188_01_05",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Người khác tặng."
+    },
+    {
+     "id": "c188_01_06",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Dễ dàng có được bản chủ tịch... là để đổi lấy việc cứu thế giới này. Mấy người đúng là tim lớn."
+    }
+   ],
+   "map": "bq_daolong"
+  },
+  {
+   "id": "c188_02",
+   "title": "Thành viên dự bị",
+   "location": "Bá Quyền - đảo lơ lửng trong lĩnh vực",
+   "chapter": 188,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c188_02_01",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Hồng Quân tiểu thư, đưa tôi vào trong."
+    },
+    {
+     "id": "c188_02_02",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Nếu tôi thua, tôi sẽ báo hiệu. Lúc đó hãy đưa hai chị em chạy, họ là hy vọng cuối cùng."
+    },
+    {
+     "id": "c188_02_03",
+     "speaker": "truong_hong_quan",
+     "type": "dialogue",
+     "text": "...Được. Tôi hứa với cậu."
+    },
+    {
+     "id": "c188_02_04",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Gaia Chi Lực? Chuyện gì thế này!"
+    },
+    {
+     "id": "c188_02_05",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Xích Luyện quân chủ mệt rồi, xin thay người. Thành viên dự bị là tôi. Cừu Thắng, đánh vài chiêu nào."
+    }
+   ],
+   "map": "bq_daolong"
+  },
+  {
+   "id": "c189_01",
+   "title": "Cơ thể của chính mình",
+   "location": "Bá Quyền - đảo lơ lửng trong lĩnh vực",
+   "chapter": 189,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c189_01_01",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Tạ Diệm? Cậu ta mạnh thật, nhưng không phải đối thủ của Cừu Thắng."
+    },
+    {
+     "id": "c189_01_02",
+     "speaker": "truong_hong_quan",
+     "type": "dialogue",
+     "text": "Chưa chắc. Cậu ấy luyện thành cách đấu thuật duy nhất thắng được hắn — Trường Sinh Bá Quyền."
+    },
+    {
+     "id": "c189_01_03",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Công kích dạng năng lượng thật sự là thế này! Quỷ Thần Liên Thiết!"
+    },
+    {
+     "id": "c189_01_04",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Hoa Gian Chỉ không phải toàn bộ thực lực của tôi. Trường Sinh Lưu · Càng Long Thiên Thiểm!"
+    },
+    {
+     "id": "c189_01_05_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "BOSS: Đánh bại Cừu Thắng — đỡ đòn, áp sát bằng quyền cước."
+    },
+    {
+     "id": "c189_01_06",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Lần đầu ta thật sự điều khiển được cơ thể mình. Mỗi nhịp tim đều cộng hưởng."
+    }
+   ],
+   "map": "bq_daolong"
+  },
+  {
+   "id": "c189_02",
+   "title": "Hắn nghiêm túc rồi",
+   "location": "Bá Quyền - đảo lơ lửng trong lĩnh vực",
+   "chapter": 189,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c189_02_01",
+     "speaker": "ta_than",
+     "type": "dialogue",
+     "text": "Đánh nhìn thì ngầu nhưng vô dụng! Cừu Thắng đại nhân vô địch!"
+    },
+    {
+     "id": "c189_02_02",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Ngươi học Trường Sinh Bá Quyền từ lúc nào? Không nói cũng được. Giờ ta bắt đầu nghiêm túc."
+    },
+    {
+     "id": "c189_02_03",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Hình bóng tà thần nhiều mắt va vào người khổng lồ trắng. Tạ Diệm bị đánh văng."
+    },
+    {
+     "id": "c189_02_04",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Trường Sinh Bá Quyền cũng chỉ đến vậy."
+    },
+    {
+     "id": "c189_02_05",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Đối mặt trực diện lại thua... lần này phiền to rồi."
+    }
+   ],
+   "map": "bq_daolong"
+  },
+  {
+   "id": "c190_01",
+   "title": "Đám khán giả kì lạ",
+   "location": "Bá Quyền - đảo lơ lửng trong lĩnh vực",
+   "chapter": 190,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c190_01_01",
+     "speaker": "ta_than",
+     "type": "dialogue",
+     "text": "Thua đi! Chết đi! Nỗ lực của ngươi đều vô nghĩa!"
+    },
+    {
+     "id": "c190_01_02",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Ồn ào! Câm miệng hết cho ta!"
+    },
+    {
+     "id": "c190_01_03",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Trường Sinh Bá Quyền · Nhất Thân Diệt Trí, Độ Hiện Long Kình!"
+    },
+    {
+     "id": "c190_01_04",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Năm đó chủ tịch dùng chiêu này giết ta. Nhưng vô dụng thôi."
+    },
+    {
+     "id": "c190_01_05",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Hắn hồi phục chậm đi một nhịp... Đám đọa lạc kia cũng đang hồi phục. Giống hệt Trần Hoàng!"
+    },
+    {
+     "id": "c190_01_06",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Kiếm Sinh Nguyên Linh! Dọn sạch đám khán giả cho ta!"
+    },
+    {
+     "id": "c190_01_07",
+     "speaker": "ta_than",
+     "type": "dialogue",
+     "text": "Tạ Diệm không có võ đức, dám giết khán giả!"
+    },
+    {
+     "id": "c190_01_08_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "Đánh bại đám đọa lạc vây quanh."
+    }
+   ],
+   "map": "bq_daolong"
+  },
+  {
+   "id": "c190_02",
+   "title": "Ngươi sợ rồi",
+   "location": "Bá Quyền - đảo lơ lửng trong lĩnh vực",
+   "chapter": 190,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c190_02_01",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Chia sức ra làm hai chỉ khiến ngươi chết nhanh hơn!"
+    },
+    {
+     "id": "c190_02_02",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Ngại quá, đánh ngươi ta còn chẳng cần chân khí. Trường Sinh Lưu · Dị Long Quyền!"
+    },
+    {
+     "id": "c190_02_03",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Giải quyết con nhỏ màu hồng trước!"
+    },
+    {
+     "id": "c190_02_04",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Tiêu hao 100 nguyên điểm thay cho tiêu hao Niết Bàn Chỉ."
+    },
+    {
+     "id": "c190_02_05",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Cừu Thắng, đối thủ của ngươi ở đây! Hay là... sức hồi phục bị chặn nên ngươi sợ rồi?"
+    }
+   ],
+   "map": "bq_daolong"
+  },
+  {
+   "id": "c191_01",
+   "title": "Bất tử không chỉ mình ngươi",
+   "location": "Bá Quyền - đảo lơ lửng trong lĩnh vực",
+   "chapter": 191,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c191_01_01",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Ta sợ một phàm nhân như ngươi? Nực cười! Thần Quỷ Thiên Thiểm!"
+    },
+    {
+     "id": "c191_01_02",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Tiêu hao 150 nguyên điểm thay cho tiêu hao Niết Bàn Chỉ."
+    },
+    {
+     "id": "c191_01_03",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Nguyên Linh bị diệt một lần thì ta gọi lần hai, lần ba. Bất tử, đâu phải đặc quyền của riêng ngươi!"
+    },
+    {
+     "id": "c191_01_04",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Nguyên điểm hiện tại: 512.64"
+    },
+    {
+     "id": "c191_01_05",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Chỉ còn đủ bốn lần Niết Bàn Chỉ. Phải ép hắn thu hồi đám đọa lạc mới có cơ hội."
+    },
+    {
+     "id": "c191_01_06",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Tà Thần nuôi thứ phế vật như ngươi, chẳng bằng chọn ta. Ta làm tín đồ còn mạnh hơn ngươi vạn lần!"
+    },
+    {
+     "id": "c191_01_07",
+     "speaker": "cuu_thang",
+     "type": "dialogue",
+     "text": "Câm mồm! Đám đọa lạc, hóa thành năng lượng thuần túy nhất cho ta!"
+    },
+    {
+     "id": "c191_01_08",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Mắc câu rồi. Đến lúc dùng lá bài cả đời chủ tịch chưa từng dùng."
+    }
+   ],
+   "map": "bq_daolong"
+  },
+  {
+   "id": "c191_02",
+   "title": "Nhiệm vụ thất bại",
+   "location": "Bá Quyền - đảo lơ lửng trong lĩnh vực",
+   "chapter": 191,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c191_02_01",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Cú đấm này sẽ hủy diệt hình thể ngươi, cho ngươi vĩnh viễn không siêu sinh!"
+    },
+    {
+     "id": "c191_02_02",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Chưa đủ! Nguyên Linh giải cấm — Mô Thức Toàn Công!"
+    },
+    {
+     "id": "c191_02_03_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "BOSS: Đánh bại Cừu Thắng — đòn cuối, dồn toàn lực."
+    },
+    {
+     "id": "c191_02_04",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Tiêu hao 350 nguyên điểm thay cho tiêu hao Niết Bàn Chỉ."
+    },
+    {
+     "id": "c191_02_05",
+     "speaker": "gaia",
+     "type": "dialogue",
+     "text": "Trận thứ ba kết thúc. Người bảo vệ tinh cầu toàn thắng. Cừu Thắng tử vong triệt để."
+    },
+    {
+     "id": "c191_02_06",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Thế giới này... ta không nợ gì các người nữa."
+    },
+    {
+     "id": "c191_02_07",
+     "speaker": "truong_hong_quan",
+     "type": "dialogue",
+     "text": "Tạ tiên sinh, đừng nhắm mắt! Hai chị em vẫn hôn mê, mạch tượng lại rất ổn..."
+    },
+    {
+     "id": "c191_02_08",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Một cột sáng đỏ phóng thẳng lên trời."
+    },
+    {
+     "id": "c191_02_09",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Nhiệm vụ 3: ngăn cản Tà Thần giáng lâm — THẤT BẠI."
+    },
+    {
+     "id": "c191_02_10",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Cừu Thắng đã chết, còn ai triệu hồi được Tà Thần?!"
+    }
+   ],
+   "map": "bq_daolong"
+  },
+  {
+   "id": "c192_01",
+   "title": "Ngày tận thế",
+   "location": "Bá Quyền - đấu trường Đại Hội",
+   "chapter": 192,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c192_01_01",
+     "speaker": "xich_luyen",
+     "type": "dialogue",
+     "text": "Hai chị em bị hút lên trời rồi!"
+    },
+    {
+     "id": "c192_01_02",
+     "speaker": "truong_hong_quan",
+     "type": "dialogue",
+     "text": "Ý thức Gaia biến mất... Tà Thần đã phá màn bảo vệ tinh cầu."
+    },
+    {
+     "id": "c192_01_03",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Tên lửa hạt nhân từ khắp nơi lao vào con mắt khổng lồ. Nó không hề sứt mẻ."
+    },
+    {
+     "id": "c192_01_04",
+     "speaker": "lanster",
+     "type": "dialogue",
+     "text": "Không được... bom nguyên tử vô dụng với nó!"
+    },
+    {
+     "id": "c192_01_05",
+     "speaker": "truong_hong_quan",
+     "type": "dialogue",
+     "text": "Trái đất... tiêu rồi."
+    },
+    {
+     "id": "c192_01_06",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Xích Luyện? Trương tiểu thư?! Họ cũng bị hút đi rồi!"
+    },
+    {
+     "id": "c192_01_07",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Ta khó khăn lắm mới giết được Cừu Thắng, tại sao vẫn thất bại!"
+    }
+   ],
+   "map": "bq_dauong"
+  },
+  {
+   "id": "c192_02",
+   "title": "Linh bảo hộ",
+   "location": "Bá Quyền - đấu trường Đại Hội",
+   "chapter": 192,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c192_02_01",
+     "speaker": "thanh_nhi",
+     "type": "dialogue",
+     "text": "Đại nhân! Sắp... chịu không nổi rồi..."
+    },
+    {
+     "id": "c192_02_02",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Có thứ gì đang cạy mở tâm trí ta. Phải rút lui thôi!"
+    },
+    {
+     "id": "c192_02_03",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Đó là... linh bảo hộ của chị em Thượng Quan? Người thông linh chưa chết thì linh bảo hộ bất diệt..."
+    },
+    {
+     "id": "c192_02_04",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Con bạch tuộc hồng lao vào bóng người đỏ không mặt. Uy áp tan biến."
+    },
+    {
+     "id": "c192_02_05",
+     "speaker": "thuong_quan_dao",
+     "type": "dialogue",
+     "text": "...Tạ Diệm ca ca."
+    },
+    {
+     "id": "c192_02_06",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Tiểu Dao?!"
+    },
+    {
+     "id": "c192_02_07",
+     "speaker": "thuong_quan_dao",
+     "type": "dialogue",
+     "text": "Bộ dạng thê thảm của Tạ Diệm ca ca cũng dễ thương ghê~"
+    }
+   ],
+   "map": "bq_dauong"
+  },
+  {
+   "id": "c193_01",
+   "title": "Ngoài vũ trụ",
+   "location": "Ngoài vũ trụ",
+   "chapter": 193,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c193_01_01",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Tiểu Dao, sao em lại thành ra thế này?"
+    },
+    {
+     "id": "c193_01_02",
+     "speaker": "thuong_quan_dao",
+     "type": "dialogue",
+     "text": "Thức ăn trên tinh cầu này bị ăn sạch rồi. Tạ Diệm ca ca là người cuối cùng đó~"
+    },
+    {
+     "id": "c193_01_03",
+     "speaker": "thuong_quan_dao",
+     "type": "dialogue",
+     "text": "Anh không thuộc thế giới này. Nhưng anh là gì Tiểu Dao cũng không quan tâm~"
+    },
+    {
+     "id": "c193_01_04",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Cô ta biết lai lịch của mình?!"
+    },
+    {
+     "id": "c193_01_05",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Có rời khỏi thế giới này không? [Chuồn] [Ở lại]"
+    },
+    {
+     "id": "c193_01_06",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Thất lễ rồi. Tiểu Dao chỉ đùa thôi, Tạ tiên sinh đừng để ý."
+    },
+    {
+     "id": "c193_01_07",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Hình hài con người của chúng tôi đã mất. Trước mặt anh là AVA — Tà Thần mà người tinh cầu kia nhắc tới."
+    },
+    {
+     "id": "c193_01_08",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Nếu không vì tên Cừu Thắng ngu xuẩn, chúng tôi đã bình an sống hết một đời."
+    }
+   ],
+   "map": "ava_vutru"
+  },
+  {
+   "id": "c193_02",
+   "title": "Quốc gia AVA",
+   "location": "Quốc gia AVA",
+   "chapter": 193,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c193_02_01",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Sinh linh trên địa cầu đều bị ăn sạch... là thật sao?"
+    },
+    {
+     "id": "c193_02_02",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Tôi sẽ chuyển tinh cầu ấy vào quốc gia AVA. Nó sẽ tiếp tục sống."
+    },
+    {
+     "id": "c193_02_03",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Mạnh hội trưởng làm cảnh sát? Xích Luyện làm thợ xây? Lý Joseph mở concert??!"
+    },
+    {
+     "id": "c193_02_04",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Hồi sinh chỉ là chuyện nhỏ. Họ sẽ không nhớ tinh cầu cũ đã bị hủy. Biết nhiều quá sẽ phát điên."
+    },
+    {
+     "id": "c193_02_05",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Ít ra mọi người vẫn còn sống. Trong cái rủi có cái may."
+    },
+    {
+     "id": "c193_02_06",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Còn một câu: chị em cô rốt cuộc có quan hệ gì với Tà Thần?"
+    },
+    {
+     "id": "c193_02_07",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Chuyện này dài lắm. Để Tạ tiên sinh tự cảm nhận đi."
+    }
+   ],
+   "map": "ava_vutru"
+  },
+  {
+   "id": "c194_01",
+   "title": "Ký ức của AVA",
+   "location": "Quốc gia AVA",
+   "chapter": 194,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c194_01_01",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "AVA từng bị một tồn tại khủng khiếp đánh trọng thương. Ý thức sụp đổ, chỉ còn bản năng trôi dạt."
+    },
+    {
+     "id": "c194_01_02",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Mỗi tinh cầu nó ngủ say bên trên, mảnh vỡ ý thức sẽ rơi vào linh hồn những đứa trẻ mới sinh."
+    },
+    {
+     "id": "c194_01_03",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Linh bảo hộ là một phần của nó, lẻn thẳng vào ý thức chủ thể đã sụp... giúp hai chị em chiếm lấy Tà Thần."
+    },
+    {
+     "id": "c194_01_04",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Kể từ lúc nó tới vũ trụ này, số phận tinh cầu đã định sẵn. Ta chỉ khiến nó đến sớm hơn."
+    },
+    {
+     "id": "c194_01_05",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Mọi chuyện đã rõ. Vất vả cho các em rồi."
+    }
+   ],
+   "map": "ava_vutru"
+  },
+  {
+   "id": "c194_02",
+   "title": "Đồng hóa",
+   "location": "Quốc gia AVA",
+   "chapter": 194,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c194_02_01",
+     "speaker": "thuong_quan_dao",
+     "type": "dialogue",
+     "text": "Linh hồn của Tạ Diệm ca ca, ước mơ của Tạ Diệm ca ca... tất cả đều là của Tiểu Dao!"
+    },
+    {
+     "id": "c194_02_02",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "CẢNH CÁO: túc chủ đang bị Tà Thần đồng hóa cao độ! Đang tiêu hao nguyên điểm để chống lại..."
+    },
+    {
+     "id": "c194_02_03",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Tiểu Dao, đủ rồi. Đón Tạ tiên sinh là chuyện hệ trọng nhất đời chúng ta, không được làm bừa."
+    },
+    {
+     "id": "c194_02_04",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Ấm áp lại yên tâm thế này... sống mãi như vậy cũng không tệ..."
+    },
+    {
+     "id": "c194_02_05",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Nguyên điểm còn lại: 1"
+    },
+    {
+     "id": "c194_02_06",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Đệt?! Mình đang bị đồng hóa? Từ lúc nào?!"
+    },
+    {
+     "id": "c194_02_07",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Cáo từ! Tình cảm của hai vị mãnh liệt quá, tại hạ chịu không nổi!"
+    },
+    {
+     "id": "c194_02_08",
+     "speaker": "thuong_quan_dao",
+     "type": "dialogue",
+     "text": "Tạ Diệm ca ca? Anh ở đâu?! Không lẽ... anh CHẠY TRỐN rồi!"
+    },
+    {
+     "id": "c194_02_09",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Thế giới đó có quá nhiều kẻ mạnh. Phải về thời toàn thịnh mới vào được. Cứ ăn thêm là được."
+    },
+    {
+     "id": "c194_02_10",
+     "speaker": "thuong_quan_yen",
+     "type": "dialogue",
+     "text": "Yên tâm. Tạ tiên sinh sẽ không thoát khỏi lòng bàn tay chúng ta đâu."
+    }
+   ],
+   "map": "ava_vutru"
+  },
+  {
+   "id": "c195_01",
+   "title": "Thu hoạch",
+   "location": "Khúc Phong thành - khách điếm, đêm",
+   "chapter": 195,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c195_01_01",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Phù... suýt nữa nộp mạng ở thế giới đó."
+    },
+    {
+     "id": "c195_01_02",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Nguyên điểm còn lại: 8.00012. Trường Sinh Bá Quyền LV5+: nhục thể siêu phàm, duy ta độc tôn."
+    },
+    {
+     "id": "c195_01_03",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Không dùng chân khí, chỉ dựa Trường Sinh Bá Quyền cũng đánh được Tiên Thiên Nhị Trùng. Tuổi thọ tăng ít nhất ba trăm năm."
+    },
+    {
+     "id": "c195_01_04",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Gọi Thanh Nhi ra ăn mừng!"
+    },
+    {
+     "id": "c195_01_05",
+     "speaker": "thanh_nhi",
+     "type": "dialogue",
+     "text": "Đại nhân, xin lỗi... Thanh Nhi nổ tung luôn, chẳng giúp được gì."
+    },
+    {
+     "id": "c195_01_06",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Nguyên điểm không đủ. Có dùng tuổi thọ thay cho tiêu hao Niết Bàn Chỉ không?"
+    },
+    {
+     "id": "c195_01_07",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Có! Giờ đại gia ta thọ nhiều, chút tuổi thọ sao bằng Thanh Nhi ngoan được!"
+    }
+   ],
+   "map": "kp_khachdiem"
+  },
+  {
+   "id": "c195_02",
+   "title": "Khí hồng của Tà Thần",
+   "location": "Khúc Phong thành - khách điếm, đêm",
+   "chapter": 195,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c195_02_01",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Khí hồng lấy từ Tà Thần theo ta về đây rồi... Thứ này không luyện được!"
+    },
+    {
+     "id": "c195_02_02",
+     "speaker": "thanh_nhi",
+     "type": "dialogue",
+     "text": "Đây là gì vậy ạ? Ực."
+    },
+    {
+     "id": "c195_02_03",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Thanh Nhi?! Em nuốt luôn rồi?! Nhả ra mau!"
+    },
+    {
+     "id": "c195_02_04",
+     "speaker": "thanh_nhi",
+     "type": "dialogue",
+     "text": "Đại nhân kì ghê, em là Thanh Nhi của ngài mà~"
+    },
+    {
+     "id": "c195_02_05",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Tỉnh lại!"
+    },
+    {
+     "id": "c195_02_06",
+     "speaker": "thanh_nhi",
+     "type": "dialogue",
+     "text": "Hể? Em đang làm gì thế này?"
+    },
+    {
+     "id": "c195_02_07",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Khí hồng trong người em đang bị luyện hóa dần... Về ấn đường nghỉ đi, để ta theo dõi."
+    },
+    {
+     "id": "c195_02_08",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Nguyên điểm đạt được (Ái mộ): 0.01 (Phượng Nhi)"
+    },
+    {
+     "id": "c195_02_09",
+     "speaker": "ly_phuong_kieu",
+     "type": "dialogue",
+     "text": "Tạ Lang, chàng có ở đó không?"
+    },
+    {
+     "id": "c195_02_10",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Ai biết mình ở đây? Còn gọi mình là Tạ Lang??"
+    }
+   ],
+   "map": "kp_khachdiem"
+  },
+  {
+   "id": "c196_01",
+   "title": "Dâm tặc?!",
+   "location": "Khúc Phong thành - khách điếm, đêm",
+   "chapter": 196,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c196_01_01",
+     "speaker": "ly_phuong_kieu",
+     "type": "dialogue",
+     "text": "Tạ Lang, giọng chàng lạ quá, bị cảm sao? Mở cửa cho ta xem."
+    },
+    {
+     "id": "c196_01_02",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Khoan! Ta đang không tiện! Lão tử không có bộ đồ dự phòng..."
+    },
+    {
+     "id": "c196_01_03",
+     "speaker": "ly_phuong_kieu",
+     "type": "dialogue",
+     "text": "Ngươi là ai?! Nửa đêm vào phòng ta, mạo danh Tạ Lang... Dâm tặc, chịu chết!"
+    },
+    {
+     "id": "c196_01_04",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Phòng cô? Đây là phòng ta mà! Thiên Quan Chấn Thiền!"
+    },
+    {
+     "id": "c196_01_05",
+     "speaker": "he_thong",
+     "type": "system",
+     "text": "Nguyên điểm đạt được (Ái mộ): 0.01, (Phẫn nộ): 0.01 (Lí Phượng Kiều)"
+    },
+    {
+     "id": "c196_01_06",
+     "speaker": "ly_phuong_kieu",
+     "type": "dialogue",
+     "text": "Phân Quang Thác Ảnh Đao! Nhất Khí Trảm Thiên Đao!"
+    },
+    {
+     "id": "c196_01_07_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "BOSS: Đánh bại Lí Phượng Kiều trên mái nhà khách điếm."
+    },
+    {
+     "id": "c196_01_08",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Vừa hay thử xem Trường Sinh Bá Quyền ở thế giới chính mạnh cỡ nào!"
+    }
+   ],
+   "map": "kp_khachdiem"
+  },
+  {
+   "id": "c196_02",
+   "title": "Tạ Lang thật?",
+   "location": "Khúc Phong thành - mái nhà, đêm",
+   "chapter": 196,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c196_02_01",
+     "speaker": "ly_phuong_kieu",
+     "type": "dialogue",
+     "text": "Thất Tinh Quan Đạo của ta... bị một quyền đánh nát? Còn không dùng chân khí?!"
+    },
+    {
+     "id": "c196_02_02",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Phượng Nương! Xin lỗi, ta đến trễ. Nàng không sao chứ?"
+    },
+    {
+     "id": "c196_02_03",
+     "speaker": "ly_phuong_kieu",
+     "type": "dialogue",
+     "text": "Tạ Lang! Tên dâm tặc kia dám coi thường ta!"
+    },
+    {
+     "id": "c196_02_04",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Yên tâm, ta sẽ đòi lại công bằng cho nàng."
+    },
+    {
+     "id": "c196_02_05",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Tần Tâm Từ... đang mạo danh mình?!"
+    }
+   ],
+   "map": "kp_khachdiem"
+  },
+  {
+   "id": "c197_01",
+   "title": "Truyền âm nhập mật",
+   "location": "Khúc Phong thành - mái nhà, đêm",
+   "chapter": 197,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c197_01_01",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Ta là Ma Ngọc Công Tử của Ma Tình Tông, Tạ Diệm. Dâm tặc, xưng tên!"
+    },
+    {
+     "id": "c197_01_02",
+     "speaker": "tan_tam_tu",
+     "type": "whisper",
+     "text": "(Truyền âm) Phu quân thăng Tiên Thiên rồi mà thảm thế? Giả thua rồi rút, ba mươi dặm về tây có núi Hồ Lô, gặp ở đó."
+    },
+    {
+     "id": "c197_01_03",
+     "speaker": "ta_diem",
+     "type": "whisper",
+     "text": "(Truyền âm) Lấy tên ta đi lừa khắp nơi mà bảo không liên quan? Ta không đi!"
+    },
+    {
+     "id": "c197_01_04",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Thì ra ngươi là Ma Ngọc Công Tử Tạ Diệm! Ngưỡng mộ đã lâu! Tuấn tú tiêu sái, tài nghệ tuyệt thế!"
+    },
+    {
+     "id": "c197_01_05",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Ta đọc hết bộ \"Ma Ngọc Kỳ Duyên\" của lão Mã Phu rồi. Ma Ngọc Mỹ Nhân mà biết công tử ra ngoài lăng nhăng..."
+    },
+    {
+     "id": "c197_01_06",
+     "speaker": "tan_tam_tu",
+     "type": "whisper",
+     "text": "(Truyền âm) Tạ Diệm, ngươi ngứa đòn rồi phải không?"
+    },
+    {
+     "id": "c197_01_07",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Ăn nói hồ đồ! Độc Diệp Chỉ!"
+    },
+    {
+     "id": "c197_01_08",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Phá luôn Thiên Quan Chấn Thiền... Đau quá! Vết thương nhỏ mà đau thấu xương!"
+    }
+   ],
+   "map": "kp_khachdiem"
+  },
+  {
+   "id": "c197_02",
+   "title": "Cáo từ",
+   "location": "Khúc Phong thành - mái nhà, đêm",
+   "chapter": 197,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c197_02_01",
+     "speaker": "tan_tam_tu",
+     "type": "thought",
+     "text": "Chiêu này Tiên Thiên Nhất Trùng thường đã ngất, hắn lại chỉ kêu đau. Da dày thật."
+    },
+    {
+     "id": "c197_02_02",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Có qua có lại mới toại lòng nhau!"
+    },
+    {
+     "id": "c197_02_03",
+     "speaker": "ly_phuong_kieu",
+     "type": "dialogue",
+     "text": "Tạ Lang, ta giúp chàng!"
+    },
+    {
+     "id": "c197_02_04",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Ma Ngọc Công Tử quả danh bất hư truyền. Tại hạ thua rồi, cáo từ!"
+    },
+    {
+     "id": "c197_02_05",
+     "speaker": "ly_phuong_kieu",
+     "type": "dialogue",
+     "text": "Tạ Lang có bị thương không? Mau để ta xem!"
+    },
+    {
+     "id": "c197_02_06",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Xuỵt. Dạy dỗ một tên tặc thôi, không sao cả."
+    },
+    {
+     "id": "c197_02_07",
+     "speaker": "dan_chung",
+     "type": "dialogue",
+     "text": "Trai tài gái sắc, trời sinh một cặp..."
+    },
+    {
+     "id": "c197_02_08",
+     "speaker": "ong_lao",
+     "type": "dialogue",
+     "text": "Còn tiền sửa khách điếm... ai đi đòi Ma Ngọc Công Tử đây..."
+    }
+   ],
+   "map": "kp_khachdiem"
+  },
+  {
+   "id": "c198_01",
+   "title": "Thử sức",
+   "location": "Núi Hồ Lô - đêm",
+   "chapter": 198,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c198_01_01",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Cuối cùng nương tử cũng tới. Nhưng cách chào hỏi này không thân thiện lắm nha."
+    },
+    {
+     "id": "c198_01_02",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Tâm Từ chỉ muốn thử xem phu quân sau khi thăng cấp thế nào thôi."
+    },
+    {
+     "id": "c198_01_03",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Muốn đè ta như ngày xưa à? Đến lúc lấy lại uy quyền của chồng rồi!"
+    },
+    {
+     "id": "c198_01_04",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Tiên Thiên · Bách Hoa Điêu Linh!"
+    },
+    {
+     "id": "c198_01_05",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Hoan Hỉ Bí Pháp · Tàn Hoa Hí Hoa. Hoa Gian Kiếm Chỉ vốn sinh ra từ Hoan Hỉ Bí Pháp đấy."
+    },
+    {
+     "id": "c198_01_06",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Ai sợ ai! Trường Sinh Lưu · Thăng Long Quyền!"
+    },
+    {
+     "id": "c198_01_07_gp",
+     "speaker": "narrator",
+     "type": "gameplay",
+     "text": "BOSS: Luận võ với Tần Tâm Từ — chỉ dùng quyền cước."
+    },
+    {
+     "id": "c198_01_08",
+     "speaker": "tan_tam_tu",
+     "type": "thought",
+     "text": "Thái Điệp Phiên Thiên giảm sức đòn của hắn mà vẫn còn ba phần... Phải đánh nhanh."
+    },
+    {
+     "id": "c198_01_09",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Hồ Điệp Phân Phi!"
+    },
+    {
+     "id": "c198_01_10",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Đau đau đau! Chân khí của nương tử đánh người đau thật đấy!"
+    }
+   ],
+   "map": "holo_son"
+  },
+  {
+   "id": "c198_02",
+   "title": "Một năm không gặp",
+   "location": "Núi Hồ Lô - đêm",
+   "chapter": 198,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c198_02_01",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Một năm không gặp, phu quân không chỉ lên Tiên Thiên, còn có thuật luyện thể không cần chân khí."
+    },
+    {
+     "id": "c198_02_02",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Một năm?! Ta ở thế giới kia ba tháng, về đây đã qua thêm sáu tháng... thời gian nhục thân trôi đi!"
+    },
+    {
+     "id": "c198_02_03",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Tâm Từ đã lên Tiên Thiên Nhị Trùng rồi. Tìm phu quân hỗ trợ, phu quân lại biến mất."
+    },
+    {
+     "id": "c198_02_04",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Nên Tâm Từ mượn danh phu quân, kết giao các tông môn nhỏ. Phượng Nương là một trong số đó."
+    },
+    {
+     "id": "c198_02_05",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Giang hồ đồn ta hái hoa khắp nơi... là do cô hết hả?!"
+    },
+    {
+     "id": "c198_02_06",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "...Thôi, cô vui là được."
+    },
+    {
+     "id": "c198_02_07",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Vậy về khách điếm luận võ tiếp ba trăm hiệp đi, phu quân."
+    },
+    {
+     "id": "c198_02_08",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Ai sợ ai, đấu tới sáng luôn!"
+    }
+   ],
+   "map": "holo_son"
+  },
+  {
+   "id": "c199_01",
+   "title": "Điều kiện nhập môn",
+   "location": "Núi Hồ Lô - sáng sớm",
+   "chapter": 199,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c199_01_01",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Môn luyện thể của phu quân học ở đâu?"
+    },
+    {
+     "id": "c199_01_02",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Trường Sinh Bá Quyền, do ta ngao du học trăm nhà mà thành. Luyện xong cô sẽ thế này này."
+    },
+    {
+     "id": "c199_01_03",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "...Vậy thì thôi."
+    },
+    {
+     "id": "c199_01_04",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Nói thật: học thì dễ, nhưng cần một loại thuốc khắp thiên hạ tìm không ra."
+    },
+    {
+     "id": "c199_01_05",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Đi thôi, về trấn Hồ Lô gặp Phượng Nương. Ngươi đổi khẩu cung với ta."
+    },
+    {
+     "id": "c199_01_06",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Lừa tiền lừa sắc... nương tử đúng là tra nữ!"
+    }
+   ],
+   "map": "holo_son"
+  },
+  {
+   "id": "c199_02",
+   "title": "Cực Thiên Phong",
+   "location": "Trấn Hồ Lô",
+   "chapter": 199,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c199_02_01",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Tại hạ là Vương Tiểu Minh, bạn mới của Tạ Diệm công tử, cũng muốn đến nương nhờ Ma Tình Tông."
+    },
+    {
+     "id": "c199_02_02",
+     "speaker": "ta_diem",
+     "type": "dialogue",
+     "text": "Tạ phu nhân, Tạ công tử đã kể hết. Từ nay ta chỉ nhận cô là Tạ phu nhân!"
+    },
+    {
+     "id": "c199_02_03",
+     "speaker": "tan_tam_tu",
+     "type": "whisper",
+     "text": "(Truyền âm) Tạ Diệm, da ngươi ngứa rồi phải không!"
+    },
+    {
+     "id": "c199_02_04",
+     "speaker": "ly_phuong_kieu",
+     "type": "dialogue",
+     "text": "Đi tay không sao được. Ta tìm được một gốc linh thực sắp chín, làm quà ra mắt Ma Tình Tông."
+    },
+    {
+     "id": "c199_02_05",
+     "speaker": "ly_phuong_kieu",
+     "type": "dialogue",
+     "text": "Ở Tiểu Ba Sơn, Cực Thiên Phong. Chậm e sinh biến."
+    },
+    {
+     "id": "c199_02_06",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Cùng lúc đó, trong hang dưới thác..."
+    },
+    {
+     "id": "c199_02_07",
+     "speaker": "do_vang_sinh",
+     "type": "dialogue",
+     "text": "Địa Mẫu Âm Huyền Quả đen hẳn là chín. Các ngươi truyền tay nhau đỡ âm khí cho ta."
+    },
+    {
+     "id": "c199_02_08",
+     "speaker": "do_vang_sinh",
+     "type": "dialogue",
+     "text": "Kẻ nào làm bừa... tiểu tăng đành bẻ gãy tay chân hắn, miễn hắn chịu khổ hồng trần."
+    }
+   ],
+   "map": "holo_son"
+  },
+  {
+   "id": "c200_01",
+   "title": "Địa Mẫu Dương Huyền Quả",
+   "location": "Tiểu Ba Sơn - Cực Thiên Phong",
+   "chapter": 200,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c200_01_01",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Năm xưa tổ sư Vô Thượng Mật Tông và trụ trì Quy Linh tự đại chiến bảy ngày ở đây, dựng nên ngọn núi này."
+    },
+    {
+     "id": "c200_01_02",
+     "speaker": "thanh_nhi",
+     "type": "dialogue",
+     "text": "Cuối cùng chỉ có Thanh Nhi thương ca ca vô điều kiện thôi~"
+    },
+    {
+     "id": "c200_01_03",
+     "speaker": "ta_diem",
+     "type": "thought",
+     "text": "Thanh Nhi lại thất thái rồi. Thu về trước đã."
+    },
+    {
+     "id": "c200_01_04",
+     "speaker": "ly_phuong_kieu",
+     "type": "dialogue",
+     "text": "Ta bày ba tầng mê trận, phải đi theo dấu ta để lại mới vào được trung tâm."
+    },
+    {
+     "id": "c200_01_05",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Địa Mẫu Dương Huyền Quả, đã chín! Luyện được ít nhất năm viên Phá Cảnh Đan."
+    },
+    {
+     "id": "c200_01_06",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Phá Cảnh Đan ép chân khí thoái biến, nâng thẳng một trùng Tiên Thiên. Người dưới Tiên Thiên ăn là tự sát."
+    },
+    {
+     "id": "c200_01_07",
+     "speaker": "tan_tam_tu",
+     "type": "dialogue",
+     "text": "Ta chợt nhớ một chuyện. Hai người đợi ở đây, ta đi một lát."
+    },
+    {
+     "id": "c200_01_08",
+     "speaker": "tan_tam_tu",
+     "type": "whisper",
+     "text": "(Truyền âm) Có khi sẽ có bất ngờ cho tiểu quỷ nữ ngươi nuôi đấy~"
+    }
+   ],
+   "map": "cuc_thien"
+  },
+  {
+   "id": "c200_02",
+   "title": "Âm Huyền Quả",
+   "location": "Tiểu Ba Sơn - hang dưới thác",
+   "chapter": 200,
+   "type": "cutscene",
+   "lines": [
+    {
+     "id": "c200_02_01",
+     "speaker": "do_vang_sinh",
+     "type": "dialogue",
+     "text": "Vị thí chủ nào đi ngang, sao không chào một tiếng?"
+    },
+    {
+     "id": "c200_02_02",
+     "speaker": "narrator",
+     "type": "narration",
+     "text": "Mặt đất nổ tung. Một bộ xương khổng lồ trồi lên, trên đầu lâu có người ngồi."
+    },
+    {
+     "id": "c200_02_03",
+     "speaker": "do_vang_sinh",
+     "type": "dialogue",
+     "text": "Âm Linh Khống Cốt Thuật?! Sùng Linh Đạo!"
+    },
+    {
+     "id": "c200_02_04",
+     "speaker": "trieu_thach",
+     "type": "dialogue",
+     "text": "Quả chưa chín. Tại hạ đợi cùng đại sư, chín rồi hẵng phân chủ."
+    },
+    {
+     "id": "c200_02_05",
+     "speaker": "trieu_thach",
+     "type": "thought",
+     "text": "Âm dương thành đôi... Âm Huyền Quả quả thật tồn tại."
+    },
+    {
+     "id": "c200_02_06",
+     "speaker": "tan_tam_tu",
+     "type": "thought",
+     "text": "Triệu Thạch, Đồ Vãng Sinh... hai kẻ liên thủ cũng không cản được ta."
+    },
+    {
+     "id": "c200_02_07",
+     "speaker": "tan_tam_tu",
+     "type": "thought",
+     "text": "Nhưng Sùng Linh Đạo như chó điên ấy... tiểu quỷ nữ của phu quân e không có phúc này rồi."
+    }
+   ],
+   "map": "cuc_thien"
   }
  ],
  "characters": [

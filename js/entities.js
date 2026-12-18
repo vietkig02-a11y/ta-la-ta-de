@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=539679';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=539679';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=539679';
-import { ptOn } from './thanthong.js?v=539679';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=539679';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=552599';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=552599';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=552599';
+import { ptOn } from './thanthong.js?v=552599';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=552599';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -483,6 +483,9 @@ Player.prototype.drawBody = function (ctx) {
   if (this.heroPose && !this.combo) { const hp = this.heroPose, FA = this.fightAtlas || this.atlas; if (FA.m.anims[hp.anim] || FA.m.anims.cast) { this.shadow(ctx); FA.draw(ctx, FA.m.anims[hp.anim] ? hp.anim : 'cast', this.dir, Math.min(7.99, hp.t / hp.dur * 8), this.x, this.y, this.scale, { alpha: this.invuln > 0 ? 0.6 : 1 }); return; } }
   // binh khí có hoạt ảnh tấn công riêng cho nhân vật (Gemini vẽ theo model): wa/wa_<nhân vật>_<binh khí>, 1 hàng 8 khung, quay phải
   if (this.combo && this.world !== 'quanhung') { const W0 = waSheet(this), im = W0 && W0.im, M = W0 && W0.M;
+    if (M && M.g8) { const c = this.combo, k = Math.min(0.999, c.t / (c.step.dur || 0.3)), f = Math.floor(k * 8), row = this.dir & 7, FA = this.fightAtlas || this.atlas, sc = this.scale * ((FA && FA.m.res) || 0.49) * M.k;
+      this.shadow(ctx); ctx.save(); if (this.invuln > 0) ctx.globalAlpha = 0.6; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(im, f * M.fw, row * M.fh, M.fw, M.fh, this.x - M.ax * sc, this.y - M.ay * sc, M.fw * sc, M.fh * sc); ctx.restore(); return; }
     if (M) { const c = this.combo, k = Math.min(0.999, c.t / (c.step.dur || 0.3)), f = Math.floor(k * M.n), flip = Math.cos(c.ang) < 0, FA = this.fightAtlas || this.atlas, sc = this.scale * ((FA && FA.m.res) || 0.49) * (M.k || 1);
       this.shadow(ctx); ctx.save(); ctx.translate(this.x, this.y); if (flip) ctx.scale(-1, 1); if (this.invuln > 0) ctx.globalAlpha = 0.6;
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, f * M.fw, 0, M.fw, M.fh, -M.ax * sc, -M.ay * sc, M.fw * sc, M.fh * sc); ctx.restore(); return; } }
@@ -519,13 +522,24 @@ Player.prototype.drawBody = function (ctx) {
     return;
   }
   if (this.pose) { this.shadow(ctx); this.atlas.draw(ctx, this.pose.anim, this.pose.dir ?? this.dir, this.pose.frame, this.x, this.y, this.scale); return; }
+  // cầm binh khí khi đi/đứng: bảng mặc định 8 hướng × 8 khung do Gemini vẽ (wd8/<nhân vật>_<binh khí>)
+  const WD = !this.dead && !this._rider && !this.ch.hidden && (this.anim === 'walk' || this.anim === 'run') && wdSheet(this);
+  if (WD) { const FA = this.fightAtlas || this.atlas, sc = this.scale * ((FA && FA.m.res) || 0.49) * 1.1, f = this.animSpeed ? Math.floor(this.frame) & 7 : 0;
+    if (this.ptT > 0) drawPhapTuong(ctx, this); else ghostPT(ctx, this);
+    this.shadow(ctx); ctx.save(); if (this.invuln > 0) ctx.globalAlpha = 0.6; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    const fw = WD.width / 8, s2 = sc * 112 / fw; ctx.drawImage(WD, f * fw, (this.dir & 7) * fw, fw, fw, this.x - fw / 2 * s2, this.y - fw * 104 / 112 * s2, fw * s2, fw * s2); ctx.restore(); return; }
   Actor.prototype.draw.call(this, ctx);
 };
 
 // ---- BINH KHÍ: vẽ vũ khí trong tay theo nhịp đòn (ảnh vũ khí nằm chéo: chuôi dưới-trái, mũi trên-phải) ----
 // khung hoạt ảnh tấn công theo binh khí (xem Player.draw)
 // hoạt ảnh tấn công theo binh khí của nhân vật đang điều khiển (null nếu chưa có)
-function waSheet(p) { if (!p || !p.isPlayer || p.world === 'quanhung') return null; const Q = quyenOf(p.state), key = Q && Q.wp && `wa/wa_${p.heroId || 'tadiem'}_${Q.wp}`, im = key && assets.img[key], M = im && WA_META[key]; return M ? { im, M } : null; }
+function wdSheet(p) { if (!p || !p.isPlayer || p.world === 'quanhung') return null; const Q = quyenOf(p.state); return (Q && Q.wp && assets.img[`wd8/${p.heroId || 'tadiem'}_${Q.wp}`]) || null; }
+const WA8_WP = ['kiem', 'dao', 'thuong', 'cung', 'phien', 'tien', 'chuy', 'con', 'trao', 'cam'];
+function waSheet(p) { if (!p || !p.isPlayer || p.world === 'quanhung') return null; const Q = quyenOf(p.state), h = p.heroId || 'tadiem';
+  // bảng 8 hướng × 8 khung (Gemini vẽ theo mẫu tấn công): wa8/<nhân vật>_<binh khí>
+  const k8 = Q && Q.wp && `wa8/${h}_${Q.wp}`, im8 = k8 && assets.img[k8]; if (im8) { const fw = im8.width / 8; return { im: im8, M: { g8: true, n: 8, fw, fh: fw, ax: fw / 2, ay: fw * 104 / 112, k: 1.1 * 112 / fw } }; }
+  const key = Q && Q.wp && `wa/wa_${h}_${Q.wp}`, im = key && assets.img[key], M = im && WA_META[key]; return M ? { im, M } : null; }
 const WA_META = { 'wa/wa_tantamtu_cung': { n: 8, fw: 161, fh: 240, ax: 81, ay: 237 }, 'wa/wa_tadiem_kiem': { n: 8, fw: 188, fh: 240, ax: 94, ay: 236, k: 0.5 } };   // Tạ Diệm cầm kiếm: Gemini vẽ chuỗi chém có kiếm khí đỏ
 const WP_LEN = { kiem: 150, dao: 140, thuong: 210, cung: 130, phien: 90, tien: 140, chuy: 130, con: 210, trao: 90, cam: 130 };
 function drawWeapon(ctx, p, c) {

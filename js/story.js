@@ -2,13 +2,13 @@
 // Lời thoại lấy nguyên từ file; code chỉ gắn hiệu ứng, di chuyển, âm thanh, lối chơi vào từng dòng theo mã dòng.
 // Sửa chữ trong file JSON là game đổi theo; dòng mới thêm vào cũng tự hiện đúng thứ tự.
 // Nguyên tắc: chỉ Tạ Diệm nhìn thấy Hệ thống, không nhân vật nào khác biết.
-import { W, H, assets, bus, dir8 } from './core.js?v=539679';
-import { ui, startDialog, toast, FONT } from './ui.js?v=539679';
-import { atlases, NPC, Enemy, Ally } from './entities.js?v=539679';
-import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=539679';
-import { setFlag, save } from './quest.js?v=539679';
-import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=539679';
-import { Scene, inWalk } from './world.js?v=539679';
+import { W, H, assets, bus, dir8 } from './core.js?v=552599';
+import { ui, startDialog, toast, FONT } from './ui.js?v=552599';
+import { atlases, NPC, Enemy, Ally } from './entities.js?v=552599';
+import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=552599';
+import { setFlag, save } from './quest.js?v=552599';
+import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=552599';
+import { Scene, inWalk } from './world.js?v=552599';
 
 export const cine = { mode: null, t: 0, fade: 0, fadeTo: 0, fadeSp: 2, flash: 0, flashCol: '255,255,255', caption: null, capT: 0, realm: false, hearts: false, phone: false, actors: [], memScene: null };
 let G = null, API = null, timers = [];
@@ -3452,7 +3452,7 @@ const LB_STEPS = [
     lbFlag('ch80_done');
   },
   // ---------- Chương 81–110: chạy theo kịch bản (autoChapter) ----------
-  ...Array.from({ length: 90 }, (_, i) => { const n = 81 + i, f = async tok => autoChapter(tok, n); Object.defineProperty(f, 'name', { value: 'c' + n + '_auto' }); return f; }),
+  ...Array.from({ length: 120 }, (_, i) => { const n = 81 + i, f = async tok => autoChapter(tok, n); Object.defineProperty(f, 'name', { value: 'c' + n + '_auto' }); return f; }),
 ];
 LB_IDX_KP = LB_STEPS.findIndex(f => f.name === "c56_khucphong"); globalThis.__LBN = LB_STEPS.map(f => f.name); if (LB_IDX_KP < 0) LB_IDX_KP = 1e9;
 // ---- tiện ích cho chương 61–80 ----
@@ -3905,12 +3905,16 @@ const AUTO_MAP = { 81: 'hakhau', 82: 'kp_song', 83: 'hakhau', 84: 'hakhau', 85: 
   131: 'ky_da', 132: 'kd_tunnel', 133: 'kd_mushroom', 134: 'kd_poppy', 135: 'kd_mushroom', 136: 'kd_mushroom', 137: 'kd_rungdem', 138: 'kd_tunnel', 139: 'kd_rungdem', 140: 'kd_poppy',
   141: 'kd_poppy', 142: 'kd_poppy', 143: 'kd_tunnel', 144: 'kd_rungdem', 145: 'lac_duong', 146: 'bq_beach', 147: 'bq_beach', 148: 'bq_beach', 149: 'bq_beach', 150: 'bq_beach',
   151: 'bq_nhithien', 152: 'bq_nhithien', 153: 'bq_daoquan', 154: 'bq_daoquan', 155: 'bq_bietthu', 156: 'bq_dauong', 157: 'bq_dauong', 158: 'bq_bietthu', 159: 'bq_hem', 160: 'bq_dauong',
-  161: 'bq_dauong', 162: 'bq_bietthu', 163: 'bq_bietthu', 164: 'bq_dauong', 165: 'bq_dauong', 166: 'bq_biendem', 167: 'bq_biendem', 168: 'bq_bietthu', 169: 'bq_dauong', 170: 'bq_dauong' };
+  161: 'bq_dauong', 162: 'bq_bietthu', 163: 'bq_bietthu', 164: 'bq_dauong', 165: 'bq_dauong', 166: 'bq_biendem', 167: 'bq_biendem', 168: 'bq_bietthu', 169: 'bq_dauong', 170: 'bq_dauong',
+  171: 'bq_dauong', 172: 'bq_dauong', 173: 'bq_beach', 174: 'bq_beach', 175: 'bq_beach', 176: 'bq_beach', 177: 'bq_dauong', 178: 'bq_daoquan', 179: 'bq_bietthu', 180: 'bq_dauong',
+  181: 'bq_dauong', 182: 'bq_dauong', 183: 'bq_gaia', 184: 'bq_gaia', 185: 'bq_daolong', 186: 'bq_daolong', 187: 'bq_daolong', 188: 'bq_daolong', 189: 'bq_daolong', 190: 'bq_daolong',
+  191: 'bq_daolong', 192: 'bq_dauong', 193: 'ava_vutru', 194: 'ava_vutru', 195: 'kp_khachdiem', 196: 'kp_khachdiem', 197: 'kp_khachdiem', 198: 'holo_son', 199: 'holo_son', 200: 'cuc_thien' };
 // địch cho đoạn đánh nhau của từng chương: [loại, số lượng]
 const AUTO_FOE = { 81: [['vo_gia', 3]], 82: [['covandao_b', 1]], 84: [['vo_gia', 3]], 89: [['hyl_tinh', 4]], 90: [['cathoaingoc_b', 1]], 91: [['tam_ma', 4]], 96: [['vesi_vg', 4], ['vuonghungthien_b', 1]],
   98: [['dam_dong', 5]], 99: [['sucsinh_e', 3], ['tranhoang_b', 1]], 100: [['tranhoang_b', 1]], 102: [['huynhde_b', 2]], 104: [['lieuthanhmi_b', 1]], 105: [['tam_ma', 3]], 107: [['sontac_e', 5], ['laodai_odt_b', 1]], 108: [['sontac_e', 4], ['laodai_odt_b', 1]],
   112: [['truongchichinh_b', 1]], 119: [['acquy_e', 5]], 120: [['quydoi_e', 4]], 141: [['hitammuoi_b', 1]], 146: [['klos_b', 1]],
-  152: [['fujitavo_b', 1]], 165: [['amanh_e', 3]], 167: [['tonlao_b', 1]], 168: [['luteng_b', 1]], 169: [['tongkhang_b', 1]], 170: [['lyjoseph_b', 1]] };
+  152: [['fujitavo_b', 1]], 165: [['amanh_e', 3]], 167: [['tonlao_b', 1]], 168: [['luteng_b', 1]], 169: [['tongkhang_b', 1]], 170: [['lyjoseph_b', 1]], 171: [['lyjoseph_b', 1]], 175: [['gehong_b', 1]], 177: [['xichluyen_b', 1]],
+  189: [['cuuthang_b', 1]], 190: [['doalac_e', 5]], 191: [['cuuthang_b', 1]], 196: [['lyphuongkieu_b', 1]], 198: [['tantamtu_b2', 1]] };
 const AUTO_REALM = { 81: 8, 94: 8, 112: 9 };
 function autoScenes(n) { const d = assets.json.kichban; return d ? d.scenes.filter(sc => sc.chapter === n) : []; }
 function autoSpot(k) { const sp = G.scene.def.spots || {}; return sp[k] || [G.player.x, G.player.y]; }
