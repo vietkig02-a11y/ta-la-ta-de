@@ -4,11 +4,11 @@
 //  Tầng 2 · Bộc Phát   (bấm 8 lần nữa): 12 giây · công +45%, miễn khống chế · đốt 1,2% khí huyết/giây · hồi 40 giây.
 //  Tầng 3 · Tuyệt Cảnh (tự bùng khi khí huyết dưới 30% lúc đang biến thân): 8 giây · nhận sát thương −50%, hồi 3% khí huyết/giây, chấn lui · hồi 60 giây.
 //  Phím 9 / nút: giải biến thân.
-import { W, input, bus } from './core.js?v=626397';
-import { CHARACTERS } from './data.js?v=626397';
-import { atlases } from './entities.js?v=626397';
-import { STATUS, applyStatus, addText, addFx, pfx, fitS, fx, PFX } from './combat.js?v=626397';
-import { ui, button, toast } from './ui.js?v=626397';
+import { W, input, bus } from './core.js?v=627100';
+import { CHARACTERS } from './data.js?v=627100';
+import { atlases } from './entities.js?v=627100';
+import { STATUS, applyStatus, addText, addFx, pfx, fitS, fx, PFX } from './combat.js?v=627100';
+import { ui, button, toast } from './ui.js?v=627100';
 
 export const BT = { drain1: 2, dur2: 12, cd2: 40, burn2: 0.012, dur3: 8, cd3: 60, at3: 0.3 };
 export const BT_TIER = [null,
@@ -17,7 +17,7 @@ export const BT_TIER = [null,
   { name: 'Tuyệt Cảnh', col: [255, 225, 140], st: 'bt3' }];
 // model từng tầng của mỗi nhân vật: [atlas, nhuộm] · atlas đầu tiên có thật sẽ được dùng, không có thì nhuộm model đang dùng
 export const BT_FORMS = {
-  tadiem:       [[['bt_td1', 'tdtt'], null], [['bt_td2', 'tdtt'], null], [['bt_td3', 'tdtt'], 'rgba(255,170,60,0.22)']],   // ảnh truyện ch189 (Trường Sinh Bá Quyền), ch189 (Càng Long), ch191 (Tuyệt Cảnh)
+  tadiem:       [[[], null], [[], null], [[], null]],
   duchongnhan:  [[['m_dhn2'], null], [['m_dhn3'], null], [['m_dhn4'], null]],
   tantamtu:     [[['ttt_tc'], null], [['ttt_ct'], null], [['ttt_tk'], null]],     // 3 model Tần Tâm Từ anh gửi: Tấn công · Chiêu thức · Tuyệt kỹ
   tadaouan:     [[['nv_tadaouan'], 'rgba(140,210,255,0.25)'], [['bt_tdu2', 'nv_tadaouan'], null], [['bt_tdu2', 'nv_tadaouan'], 'rgba(255,225,140,0.3)']],   // ch83: Tiên Thiên

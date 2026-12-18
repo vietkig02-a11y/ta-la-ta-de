@@ -1,7 +1,7 @@
 // THẦN THÔNG riêng của từng pháp tướng: khi pháp tướng hiện thân, chủ nhân nhận 4–7 hiệu ứng (tăng chỉ số, hồi máu, khiên, hút máu, phản đòn...).
 // Một nhân vật chỉ có MỘT pháp tướng tại một thời điểm (không thể thi triển chồng).
-import { bus } from './core.js?v=626397';
-import { addText, addFx, pfx, applyStatus, clearDebuffs, fx, damage, PFX } from './combat.js?v=626397';
+import { bus } from './core.js?v=627100';
+import { addText, addFx, pfx, applyStatus, clearDebuffs, fx, damage, PFX } from './combat.js?v=627100';
 
 // mô tả từng loại hiệu ứng
 export const TT_DEF = {
