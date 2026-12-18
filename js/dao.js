@@ -1,15 +1,15 @@
 // Vạn Đạo: 10 con đường tu luyện phụ (Cổ Trùng, Hồn Tu, Ngự Thú, Luyện Thi, Trận Pháp, Luyện Đan, Phù Lục, Kiếm Tu, Huyết Mạch, Thiên Cơ).
 // Phần chạy trong trận: đạo kỹ (phím T / P), phi kiếm hộ thân, linh thú, âm thi, trận pháp, hút máu, bạo kích, né tránh.
-import { W, H, assets, bus, input } from './core.js?v=627803';
-import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=627803';
-import { Ally, atlases } from './entities.js?v=627803';
-import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX, drawPhapTuong } from './combat.js?v=627803';
-import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=627803';
-import { save } from './quest.js?v=627803';
-import { drawEqIcon } from './arena.js?v=627803';
-import { equipItem, exText } from './equip.js?v=627803';
-import { adminDo, ADMIN_TOGGLES } from './gear.js?v=627803';
-import { drawAdminExtra, adminTab, allPT, playerPT, myPT } from './admin.js?v=627803';
+import { W, H, assets, bus, input } from './core.js?v=629174';
+import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=629174';
+import { Ally, atlases } from './entities.js?v=629174';
+import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX, drawPhapTuong } from './combat.js?v=629174';
+import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=629174';
+import { save } from './quest.js?v=629174';
+import { drawEqIcon } from './arena.js?v=629174';
+import { equipItem, exText } from './equip.js?v=629174';
+import { adminDo, ADMIN_TOGGLES } from './gear.js?v=629174';
+import { drawAdminExtra, adminTab, allPT, playerPT, myPT } from './admin.js?v=629174';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -240,8 +240,8 @@ export function drawDaoPanel(ctx, game, x0, y0) {
   button(ctx, 'Lưu Phái · Hào Quang', x0 + 724, y0 - 6, 150, 30, () => { ui.daoView = 1; }, { primary: ui.daoView === 1, size: 12 });
   button(ctx, 'Quyền pháp', x0 + 510, y0 - 6, 96, 30, () => { ui.daoView = 4; }, { primary: ui.daoView === 4, size: 12 });
   button(ctx, 'Bảo Khí', x0 + 422, y0 - 6, 84, 30, () => { ui.daoView = 5; }, { primary: ui.daoView === 5, size: 12, col: '#ffcf7a' });
-  if (game.state.auraTest) button(ctx, 'Thử hào quang', x0 + 244, y0 - 6, 82, 30, () => { ui.daoView = 2; }, { primary: ui.daoView === 2, size: 11 });
-  if (game.state.admin) button(ctx, 'Admin', x0 + 176, y0 - 6, 64, 30, () => { ui.daoView = 3; }, { primary: ui.daoView === 3, size: 12, col: '#9fe6ff' });
+  if (game.state.auraTest) button(ctx, 'Thử hào quang', x0 + 244, y0 + 26, 82, 24, () => { ui.daoView = 2; }, { primary: ui.daoView === 2, size: 11 });
+  if (game.state.admin) button(ctx, 'Admin', x0 + 262, y0 - 6, 64, 30, () => { ui.daoView = 3; }, { primary: ui.daoView === 3, size: 12, col: '#9fe6ff' });
   button(ctx, 'Pháp tướng', x0 + 330, y0 - 6, 88, 30, () => { ui.daoView = 6; }, { primary: ui.daoView === 6, size: 12, col: '#e6b8ff' });
   if (ui.daoView === 6) return drawPTPanel(ctx, game, x0, y0);
   if (ui.daoView) return ui.daoView === 5 ? drawBaoKhi(ctx, game, x0, y0) : ui.daoView === 4 ? drawQuyen(ctx, game, x0, y0) : ui.daoView === 3 ? drawAdmin(ctx, game, x0, y0) : ui.daoView === 2 ? drawAuraTest(ctx, game, x0, y0) : drawAuraPanel(ctx, game, x0, y0);
@@ -268,7 +268,7 @@ export function drawDaoPanel(ctx, game, x0, y0) {
   ui._daoSubBtns = subBtns;
   ctx.fillStyle = 'rgba(30,24,18,0.72)'; ctx.beginPath(); ctx.roundRect(rx, ry, rw, 250, 10); ctx.fill(); ctx.strokeStyle = rgb(def.col, 0.6); ctx.lineWidth = 1.5; ctx.stroke();
   drawDaoIcon(ctx, sel, rx + 12, ry + 12, 72);
-  text(ctx, def.name, rx + 96, ry + 34, 20, rgb(def.col), { bold: true });
+  text(ctx, def.name, rx + 96, ry + 34, 20, rgb(def.col), { bold: true, max: rw - 96 - 226 });
   text(ctx, L ? `Tầng ${L}/${DAO_MAX} · ${def.tiers[L - 1]}` : 'Chưa nhập môn', rx + 96, ry + 56, 14, INK, { bold: true });
   text(ctx, `Linh tài: ${def.res} × ${d.res[def.id] || 0}`, rx + 96, ry + 76, 12, DIM);
   let yy = wrapText(ctx, def.desc, rx + 14, ry + 104, rw - 28, 12, INK, 16);

@@ -1,30 +1,30 @@
 // Điều phối: tải tài nguyên, vòng lặp game, chuyển cảnh, nối các hệ thống qua trạng thái và sự kiện.
-import { initSect } from './sect.js?v=627803';
-import { W, H, assets, input, bus, dist, gfx } from './core.js?v=627803';
-import { Atlas } from './sprites.js?v=627803';
-import { Scene } from './world.js?v=627803';
-import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=627803';
-import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather, SIG, STATUS, makeRedArts } from './combat.js?v=627803';
-import { HERO_CLS, DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=627803';
-import { toggleMute } from './sfx.js?v=627803';
-import { initTouch } from './touch.js?v=627803';
-import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=627803';
-import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot } from './quest.js?v=627803';
-import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=627803';
-import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=627803';
-import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=627803';
-import { updatePets, petActors, drawPetHud } from './pets.js?v=627803';
-import { initChieu, updateChieu, chieuActors } from './chieu.js?v=627803';
-import { daoLv } from './data.js?v=627803';
-import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=627803';
-import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan } from './ui.js?v=627803';
-import { updateGear, drawAdminHud } from './gear.js?v=627803';   // nạp sau dao.js: nối tiếp móc sát thương
-import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=627803';
-import { tickThanThong } from './thanthong.js?v=627803';
-import { applyHero, updateHero, heroActors, HEROES, HERO_IDS } from './hero.js?v=627803';
-import { updateWorldBoss, wbActors, drawWorldBossTag } from './worldboss.js?v=627803';
-import { updateBienThan, btActor, drawBtBtn } from './bienthan.js?v=627803';
-import { updateAuto, drawAutoBtns } from './auto.js?v=627803';
+import { initSect } from './sect.js?v=629174';
+import { W, H, assets, input, bus, dist, gfx } from './core.js?v=629174';
+import { Atlas } from './sprites.js?v=629174';
+import { Scene } from './world.js?v=629174';
+import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=629174';
+import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather, SIG, STATUS, makeRedArts } from './combat.js?v=629174';
+import { HERO_CLS, DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=629174';
+import { toggleMute } from './sfx.js?v=629174';
+import { initTouch } from './touch.js?v=629174';
+import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=629174';
+import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot } from './quest.js?v=629174';
+import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=629174';
+import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=629174';
+import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=629174';
+import { updatePets, petActors, drawPetHud } from './pets.js?v=629174';
+import { initChieu, updateChieu, chieuActors } from './chieu.js?v=629174';
+import { daoLv } from './data.js?v=629174';
+import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=629174';
+import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan } from './ui.js?v=629174';
+import { updateGear, drawAdminHud } from './gear.js?v=629174';   // nạp sau dao.js: nối tiếp móc sát thương
+import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=629174';
+import { tickThanThong } from './thanthong.js?v=629174';
+import { applyHero, updateHero, heroActors, HEROES, HERO_IDS } from './hero.js?v=629174';
+import { updateWorldBoss, wbActors, drawWorldBossTag } from './worldboss.js?v=629174';
+import { updateBienThan, btActor, drawBtBtn } from './bienthan.js?v=629174';
+import { updateAuto, drawAutoBtns } from './auto.js?v=629174';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -603,7 +603,10 @@ function update(dt) {
   game.near = nearestInteract();
   if (game.near && game.near.kind === 'npc' && input.hit('e')) talk(game.near.o);
   { const pid = portalAt(p);
-    if (pid && pid !== game.inPortal) { game.inPortal = pid; const g = game.scene.def.portals.find(x => (x.id || x.to) === pid); usePortal(g); if (game.scene && game.inPortal === pid && !game.cutscene) {} }
+    const pg0 = pid && game.scene.def.portals.find(x => (x.id || x.to) === pid);
+    // cổng "Rời bí cảnh": phải bấm E mới ra (tránh bị đánh văng vào cổng là bị đẩy ra ngoài)
+    if (pg0 && pg0.to === 'exit' && game.pocket) { if (input.hit('e')) { game.inPortal = pid; usePortal(pg0); } else if (!((game._exitHint || 0) > performance.now())) { game._exitHint = performance.now() + 2500; addText(p.x, p.y - 170, 'Bấm E để rời bí cảnh', '#ffe7a8', 16); } }
+    else if (pid && pid !== game.inPortal) { game.inPortal = pid; usePortal(pg0); }
     else if (!pid) game.inPortal = null; }
   if (p.dead && p.deadT > 1.2 && !game.arena && !game.pocket && !game.pvp) game.mode = 'dead';
   game.scene.follow(p, dt);
