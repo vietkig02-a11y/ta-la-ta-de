@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=625701';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=625701';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=625701';
+import { assets, bus, dist, rand } from './core.js?v=626397';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=626397';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=626397';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -254,7 +254,7 @@ export function drawFx(ctx, scaleAt) {
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.fill();
     } else if (f.kind === 'mist') {
       const im = assets.img.vfx_17; ctx.globalAlpha = (1 - k) * 0.8;
-      ctx.drawImage(im, f.x - im.width * 0.4, f.y - im.height * 0.5, im.width * 0.8, im.height * 0.8);
+      if (im) ctx.drawImage(im, f.x - im.width * 0.4, f.y - im.height * 0.5, im.width * 0.8, im.height * 0.8);
     }
     ctx.restore();
   }
