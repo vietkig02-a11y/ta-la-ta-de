@@ -23,7 +23,9 @@ export class Atlas {
   }
   draw(ctx, anim, dir, frame, x, y, scale = 0.85, opts = {}) {
     // atlas chỉ có đi/đứng (bộ 65 ảnh): đòn đánh dùng khung sải bước + lao người tới trước cho ra động tác ra đòn
-    let lunge = 0;
+    let lunge = 0, lie = 0;
+    // không có dáng ngã: nằm nghiêng bằng khung đứng
+    if (anim === 'fall' && !this.m.anims.fall && this.m.anims.walk) { lie = Math.min(1, Math.max(0, (frame - 2) / 4)); anim = 'walk'; frame = 0; }
     if (!this.m.anims[anim] && anim !== 'walk' && anim !== 'run' && anim !== 'idle' && this.m.anims.walk) { const k = (frame % 6) / 6; lunge = Math.sin(Math.min(1, k * 1.6) * Math.PI); frame = 2; }
     const a = this.m.anims[anim] || this.m.anims.walk;
     const full = this.m.full8; // atlas đủ 8 hướng thì không lật gương
@@ -36,6 +38,7 @@ export class Atlas {
     ctx.translate(x, y);
     // model chỉ có sheet tấn công: đi lại dùng dáng đứng, nhún nhẹ theo bước
     if (this.m.bob && a === this.m.anims.walk && frame) ctx.translate(0, -Math.abs(Math.sin(frame * Math.PI / 4)) * 4 * scale);
+    if (lie) { ctx.rotate((dir >= 1 && dir <= 3 ? -1 : 1) * Math.PI / 2 * lie); ctx.translate(0, 0); }
     if (lunge) { const v = LV[dir] || [0, 1]; ctx.translate(v[0] * 14 * lunge, v[1] * 7 * lunge); ctx.rotate(v[0] * 0.12 * lunge); ctx.scale(1 + 0.06 * lunge, 1 - 0.04 * lunge); }
     // atlas 5 hướng vẽ sẵn hướng phải (S, SE, E, NE, N) thì lật ngược lại
     if (!full && (this.m.mirrored ? dir >= 1 && dir <= 3 : FLIP[dir])) ctx.scale(-1, 1);

@@ -1,29 +1,30 @@
 // Điều phối: tải tài nguyên, vòng lặp game, chuyển cảnh, nối các hệ thống qua trạng thái và sự kiện.
-import { initSect } from './sect.js?v=606035';
-import { W, H, assets, input, bus, dist, gfx } from './core.js?v=606035';
-import { Atlas } from './sprites.js?v=606035';
-import { Scene } from './world.js?v=606035';
-import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=606035';
-import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather, SIG, STATUS, makeRedArts } from './combat.js?v=606035';
-import { HERO_CLS, DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=606035';
-import { toggleMute } from './sfx.js?v=606035';
-import { initTouch } from './touch.js?v=606035';
-import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=606035';
-import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot } from './quest.js?v=606035';
-import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=606035';
-import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=606035';
-import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=606035';
-import { updatePets, petActors, drawPetHud } from './pets.js?v=606035';
-import { initChieu, updateChieu, chieuActors } from './chieu.js?v=606035';
-import { daoLv } from './data.js?v=606035';
-import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=606035';
-import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan } from './ui.js?v=606035';
-import { updateGear, drawAdminHud } from './gear.js?v=606035';   // nạp sau dao.js: nối tiếp móc sát thương
-import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=606035';
-import { tickThanThong } from './thanthong.js?v=606035';
-import { applyHero, updateHero, heroActors, HEROES, HERO_IDS } from './hero.js?v=606035';
-import { updateWorldBoss, wbActors, drawWorldBossTag } from './worldboss.js?v=606035';
-import { updateAuto, drawAutoBtns } from './auto.js?v=606035';
+import { initSect } from './sect.js?v=608257';
+import { W, H, assets, input, bus, dist, gfx } from './core.js?v=608257';
+import { Atlas } from './sprites.js?v=608257';
+import { Scene } from './world.js?v=608257';
+import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=608257';
+import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather, SIG, STATUS, makeRedArts } from './combat.js?v=608257';
+import { HERO_CLS, DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=608257';
+import { toggleMute } from './sfx.js?v=608257';
+import { initTouch } from './touch.js?v=608257';
+import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=608257';
+import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot } from './quest.js?v=608257';
+import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=608257';
+import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=608257';
+import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=608257';
+import { updatePets, petActors, drawPetHud } from './pets.js?v=608257';
+import { initChieu, updateChieu, chieuActors } from './chieu.js?v=608257';
+import { daoLv } from './data.js?v=608257';
+import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=608257';
+import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan } from './ui.js?v=608257';
+import { updateGear, drawAdminHud } from './gear.js?v=608257';   // nạp sau dao.js: nối tiếp móc sát thương
+import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=608257';
+import { tickThanThong } from './thanthong.js?v=608257';
+import { applyHero, updateHero, heroActors, HEROES, HERO_IDS } from './hero.js?v=608257';
+import { updateWorldBoss, wbActors, drawWorldBossTag } from './worldboss.js?v=608257';
+import { updateBienThan, btActor, drawBtBtn } from './bienthan.js?v=608257';
+import { updateAuto, drawAutoBtns } from './auto.js?v=608257';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -95,7 +96,7 @@ globalThis.__portalOn = portalOn;
 globalThis.__tldLoadScene = (id, k) => loadScene(id, k);
 function loadScene(id, spawnKey) {
   const st = game.state;
-  if (((id === 'dau_truong' || /^vg_/.test(id)) && !game.arena) || id === 'pvp_dau' || (/^bc_/.test(id) && !game.pocket)) { id = 'matinh'; spawnKey = 'start'; }   // không bao giờ hồi sinh/tải vào đấu trường
+  if (((id === 'dau_truong' || /^(vg|cd)_/.test(id)) && !game.arena) || id === 'pvp_dau' || (/^bc_/.test(id) && !game.pocket)) { id = 'matinh'; spawnKey = 'start'; }   // không bao giờ hồi sinh/tải vào đấu trường
   st.scene = id; st.spawn = spawnKey;
   game.scene = new Scene(id);
   const def = game.scene.def;
@@ -107,11 +108,13 @@ function loadScene(id, spawnKey) {
   game.player = new Player(sp[0], sp[1], st);
   game.player.world = def.world; game.player.soul = !!def.soul; game.player.applySoul(!!def.soul);
   // ở Vân Sơn Tạ Diệm mang thân thể công tử thành chủ, ở Càn Minh là thân thể quán chủ Thần Quyền Quán
-  if (def.world === 'vanson') game.player.atlas = atlases.tadiem_vs;
-  if (def.world === 'canminh' && atlases.tadiem_cm) game.player.atlas = atlases.tadiem_cm;
-  if (def.world === 'thonglinh') game.player.atlas = atlases.tadiem_tl || atlases.tadiem_cm || game.player.atlas;
-  if (def.world === 'chien_than' && atlases.m_tadiem_ct) game.player.atlas = atlases.m_tadiem_ct;
-  if (def.world === 'quanhung') game.player.atlas = atlases.tadiem_vl || atlases.tadiem_qh || atlases.tadiem_cm || game.player.atlas;
+  // model Tạ Diệm vẽ lại theo từng phần truyện (Gemini, mẫu Tạ Đạo Uẩn): có model mới thì dùng, chưa có thì giữ model cũ
+  if (def.world === 'main' || def.world === 'baquyen') { const nm = (st.realm || 0) >= 10 ? 'tdtt' : 'tdmain'; if (atlases[nm]) game.player.atlas = atlases[nm]; }
+  if (def.world === 'vanson') game.player.atlas = atlases.tdvs || atlases.tadiem_vs;
+  if (def.world === 'canminh' && (atlases.tdcm || atlases.tadiem_cm)) game.player.atlas = atlases.tdcm || atlases.tadiem_cm;
+  if (def.world === 'thonglinh') game.player.atlas = atlases.tdtl || atlases.tadiem_tl || atlases.tadiem_cm || game.player.atlas;
+  if (def.world === 'chien_than' && (atlases.tdct || atlases.m_tadiem_ct)) game.player.atlas = atlases.tdct || atlases.m_tadiem_ct;
+  if (def.world === 'quanhung') game.player.atlas = atlases.tdvl || atlases.tadiem_vl || atlases.tadiem_qh || atlases.tadiem_cm || game.player.atlas;
   applyHero(game);
   game.eproj = [];
   clearLoops(); for (const [x, y, s] of def.fires || []) pfx('campfire', x, y, { loop: true, s: s || 1.4 });
@@ -587,7 +590,7 @@ function update(dt) {
   fxRec(true); game.projectiles = game.projectiles.filter(pr => pr.update(dt, game.enemies)); fxRec(false);
   game.eproj = (game.eproj || []).filter(b => b.update(dt, [game.player, ...game.allies]));
   game.enemies = game.enemies.filter(e => !e.dead || e.deadT < 2.5);
-  updateDuel(dt); updateTraining(dt, input); updateArena(game, dt); if (globalThis.__sectTick) globalThis.__sectTick(game, dt); updateBC(game, dt); updateDao(game, dt); updatePets(game, dt); updateHero(game, dt); updateWorldBoss(game, dt); updateChieu(game, dt); updateGear(game, dt); updatePvp(game, dt); tickThanThong(game, dt);
+  updateDuel(dt); updateTraining(dt, input); updateArena(game, dt); if (globalThis.__sectTick) globalThis.__sectTick(game, dt); updateBC(game, dt); updateDao(game, dt); updatePets(game, dt); updateHero(game, dt); updateWorldBoss(game, dt); updateChieu(game, dt); updateBienThan(game, dt); updateGear(game, dt); updatePvp(game, dt); tickThanThong(game, dt);
 
   // Phan Uy: còn ít máu thì vào đoạn kết chương 8
   const boss = game.enemies.find(e => e.d.boss && !e.dead);
@@ -859,7 +862,7 @@ function render() {
   if (fx.shake > 0) { const a = Math.min(fx.shake, 14) * 0.28, t = performance.now() / 1000; ctx.translate(Math.sin(t * 41) * a, Math.cos(t * 33) * a * 0.6); }
   const full = ['city', 'crash', 'void', 'world', 'tuduong', 'vs_city', 'still'].includes(cine.mode);
   const memory = cine.mode === 'memory' || cine.mode === 'memory_room';
-  const actors = cine.mode === 'memory' ? cine.actors : cine.mode === 'memory_room' ? game.extras : [...game.npcs, ...game.enemies, ...game.allies, ...game.extras, ...petActors(), ...heroActors(game), ...wbActors(game), ...chieuActors(game), game.player];
+  const actors = cine.mode === 'memory' ? cine.actors : cine.mode === 'memory_room' ? game.extras : [...game.npcs, ...game.enemies, ...game.allies, ...game.extras, ...petActors(), ...heroActors(game), ...wbActors(game), ...chieuActors(game), ...(btActor(game) ? [btActor(game)] : []), game.player];
   const S = cine.mode === 'memory' ? cine.memScene : game.scene;
   if (memory) ctx.filter = 'sepia(0.85) brightness(0.88) contrast(1.05)';
   if (full) drawCine(ctx);
@@ -916,7 +919,7 @@ function render() {
   }
   if (!full && !memory) drawWeather(ctx, W, H);
   if (!full && !memory && game.mode === 'play' && !game.pocket) drawGuide(ctx);
-  if (!full) { drawHUD(ctx, game); drawAutoBtns(ctx, game); }
+  if (!full) { drawHUD(ctx, game); drawAutoBtns(ctx, game); drawBtBtn(ctx, game); }
   if (!full && !memory && game.mode === 'play' && !game.cutscene) drawFoeArrows(ctx);
   drawTraining(ctx);
   drawOverlay(ctx, game);

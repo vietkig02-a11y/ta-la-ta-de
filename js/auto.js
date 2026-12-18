@@ -1,7 +1,7 @@
 // TỰ ĐÁNH và TỰ DÙNG CHIÊU: bật tắt bằng 2 nút cạnh bản đồ nhỏ (lưu vĩnh viễn vào bản lưu).
 // Tự đánh: tự chạy tới kẻ địch gần nhất và đánh thường. Tự dùng chiêu: chiêu nào hồi xong là tung (hồi máu khi yếu, khiên khi nguy, tuyệt kĩ, kỹ năng phụ Z X C V, pháp tướng khi gặp boss).
-import { W, input } from './core.js?v=606035';
-import { ui, button } from './ui.js?v=606035';
+import { W, input } from './core.js?v=608257';
+import { ui, button } from './ui.js?v=608257';
 
 const DIRKEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
 const foes = game => (game.enemies || []).filter(e => !e.dead && !e.friendly && !e.yielded && !(e.ch && e.ch.hidden) && e.group !== 'rock' && !(e.d && e.d.still && e.d.dmg === 0));
@@ -45,6 +45,8 @@ export function updateAuto(game, dt) {
     ['z', 'x', 'c', 'v'].forEach((k, i) => { const id = slots[i]; if (id && side[id] && ready('s.' + id) && fd < 520) fire(k, 1.4); }); }
   // đạo kỹ Vạn Đạo (T / P)
   { const d = st.dao; if (d && d.keys) { if (d.keys[0] && fd < 520) fire('t', 4); if (d.keys[1] && fd < 520) fire('p', 4); } }
+  // biến thân: gặp boss thì vào Hóa Hình, Bộc Phát khi hồi xong
+  { const b = p.bt || {}; if (boss && fd < 700 && (A.t.bt || 0) <= 0 && ((!b.tier && p.qi > 30) || (b.tier === 1 && !(b.cd2 > 0)))) { A.t.bt = 2; btActivate(game); } }
   // pháp tướng: tự hiện thân khi gặp boss (hồi 90 giây)
   if (boss && !(p.ptT > 0) && !(p.ptCd > 0) && fd < 700) fire('o', 5);
 }

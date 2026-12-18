@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=606035';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=606035';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=606035';
-import { ptOn } from './thanthong.js?v=606035';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=606035';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=608257';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=608257';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=608257';
+import { ptOn } from './thanthong.js?v=608257';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=608257';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -536,7 +536,7 @@ Player.prototype.drawBody = function (ctx) {
 // hoạt ảnh tấn công theo binh khí của nhân vật đang điều khiển (null nếu chưa có)
 // chiều cao nhân vật (px ở scale 1) theo model thường của chính nhân vật đó, để bảng binh khí 8 hướng hiện đúng cỡ
 function g8H(p) { const m = p.atlas && p.atlas.m; return m && m.cellH ? Math.max(90, Math.min(120, m.cellH * (m.res || 1) * 0.8)) : 104; }
-function wdSheet(p) { if (!p || !p.isPlayer || p.world === 'quanhung') return null; const Q = quyenOf(p.state); return (Q && Q.wp && assets.img[`wd8/${p.heroId || 'tadiem'}_${Q.wp}`]) || null; }
+function wdSheet(p) { if (!p || !p.isPlayer || p.world === 'quanhung' || (p.bt && p.bt.tier)) return null; const Q = quyenOf(p.state); return (Q && Q.wp && assets.img[`wd8/${p.heroId || 'tadiem'}_${Q.wp}`]) || null; }
 const WA8_WP = ['kiem', 'dao', 'thuong', 'cung', 'phien', 'tien', 'chuy', 'con', 'trao', 'cam'];
 function waSheet(p) { if (!p || !p.isPlayer || p.world === 'quanhung') return null; const Q = quyenOf(p.state), h = p.heroId || 'tadiem';
   // bảng 8 hướng × 8 khung (Gemini vẽ theo mẫu tấn công): wa8/<nhân vật>_<binh khí>
@@ -730,6 +730,7 @@ export function bossEvolve(e, stage, game) {
         { id: 'evo_pa', type: 'phaam', evoTick: true, art: pa.art, name: pa.name, cd: 20, first: 7, tele: 0.8, maxR: 420, r: 260, dmg: Math.round(k0 * 1.1), excl: true }); got.push(bt.name, pa.name); }
   }
   e.evo = stage;
+  { const F = (CHARACTERS[e.d.char] || {}).forms; if (F && !e.forms) { const k = F[Math.min(F.length - 1, stage)]; if (atlases[k] && atlases[k].m.anims.walk) { e.atlas = atlases[k]; e.tint = null; } } }
   if (got.length) { addText(e.x, e.y - 235 * (e.scale || 1), 'Lĩnh ngộ: ' + got.join(' · '), '#ffe6a0', 20); }
 }
 export class Enemy extends Actor {
