@@ -4,11 +4,11 @@
 //  Tầng 2 · Bộc Phát   (bấm 8 lần nữa): 12 giây · công +45%, miễn khống chế · đốt 1,2% khí huyết/giây · hồi 40 giây.
 //  Tầng 3 · Tuyệt Cảnh (tự bùng khi khí huyết dưới 30% lúc đang biến thân): 8 giây · nhận sát thương −50%, hồi 3% khí huyết/giây, chấn lui · hồi 60 giây.
 //  Phím 9 / nút: giải biến thân.
-import { W, input, bus } from './core.js?v=608257';
-import { CHARACTERS } from './data.js?v=608257';
-import { atlases } from './entities.js?v=608257';
-import { STATUS, applyStatus, addText, addFx, pfx, fitS, fx, PFX } from './combat.js?v=608257';
-import { ui, button, toast } from './ui.js?v=608257';
+import { W, input, bus } from './core.js?v=623277';
+import { CHARACTERS } from './data.js?v=623277';
+import { atlases } from './entities.js?v=623277';
+import { STATUS, applyStatus, addText, addFx, pfx, fitS, fx, PFX } from './combat.js?v=623277';
+import { ui, button, toast } from './ui.js?v=623277';
 
 export const BT = { drain1: 2, dur2: 12, cd2: 40, burn2: 0.012, dur3: 8, cd3: 60, at3: 0.3 };
 export const BT_TIER = [null,
@@ -17,12 +17,12 @@ export const BT_TIER = [null,
   { name: 'Tuyệt Cảnh', col: [255, 225, 140], st: 'bt3' }];
 // model từng tầng của mỗi nhân vật: [atlas, nhuộm] · atlas đầu tiên có thật sẽ được dùng, không có thì nhuộm model đang dùng
 export const BT_FORMS = {
-  tadiem:       [[['tdtt'], 'rgba(150,90,255,0.22)'], [['tdtt'], 'rgba(255,60,80,0.32)'], [['tdtt'], 'rgba(255,215,110,0.38)']],
+  tadiem:       [[['bt_td1', 'tdtt'], null], [['bt_td2', 'tdtt'], null], [['bt_td3', 'tdtt'], 'rgba(255,170,60,0.22)']],   // ảnh truyện ch189 (Trường Sinh Bá Quyền), ch189 (Càng Long), ch191 (Tuyệt Cảnh)
   duchongnhan:  [[['m_dhn2'], null], [['m_dhn3'], null], [['m_dhn4'], null]],
   tantamtu:     [[['ttt_tc'], null], [['ttt_ct'], null], [['ttt_tk'], null]],     // 3 model Tần Tâm Từ anh gửi: Tấn công · Chiêu thức · Tuyệt kỹ
-  tadaouan:     [[['tadaouan_gia'], null], [['nv_tadaouan'], 'rgba(120,200,255,0.35)'], [['tadaouan_gia'], 'rgba(255,225,140,0.38)']],
+  tadaouan:     [[['nv_tadaouan'], 'rgba(140,210,255,0.25)'], [['bt_tdu2', 'nv_tadaouan'], null], [['bt_tdu2', 'nv_tadaouan'], 'rgba(255,225,140,0.3)']],   // ch83: Tiên Thiên
   nguykhisuong: [[['nv_nguykhisuong'], 'rgba(255,60,80,0.25)'], [['nv_nguykhisuong'], 'rgba(200,0,30,0.42)'], [['nv_nguykhisuong'], 'rgba(255,220,140,0.38)']],
-  covandao:     [[['covandao'], 'rgba(170,140,255,0.3)'], [['covandao'], 'rgba(120,150,255,0.45)'], [['covandao'], 'rgba(255,230,150,0.4)']],
+  covandao:     [[['covandao'], 'rgba(170,140,255,0.25)'], [['bt_cvd2', 'covandao'], null], [['bt_cvd3', 'covandao'], null]],   // ch82: Bắc Đẩu Thất Tú · Trung Thiên Tử Vi Chân Quyết
 };
 STATUS.bt1 = { name: 'Biến thân · Hóa Hình', buff: true, col: [255, 200, 120], atk: 1.15, taken: 0.85, g: 'Bt' };
 STATUS.bt2 = { name: 'Biến thân · Bộc Phát', buff: true, col: [255, 90, 90], atk: 1.45, g: 'Bp' };
