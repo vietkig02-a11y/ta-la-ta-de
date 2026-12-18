@@ -1,11 +1,12 @@
 // Đấu trường Thiên Kiêu: khiêu chiến lại các boss và cao thủ đã gặp, độ khó 1–10, thắng nhận trang bị.
-import { W, H, assets, bus } from './core.js?v=603268';
-import { ENEMIES, ARENA, AR_LV, arLv, AR_MAX, CHARACTERS, makeEquip, eqName, EQ_Q, realmName, AURA_CLS, EX_BY, REALM_RULE } from './data.js?v=603268';
-import { Enemy, Player, HELL_SKILLS, atlases, bossEvolve, BOSS_HP } from './entities.js?v=603268';
-import { Scene } from './world.js?v=603268';
-import { DIFF, DIFF_K, addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=603268';
-import { ui, button, toast, note, FONT } from './ui.js?v=603268';
-import { save } from './quest.js?v=603268';
+import { W, H, assets, bus } from './core.js?v=606035';
+import { ENEMIES, ARENA, AR_LV, arLv, AR_MAX, CHARACTERS, makeEquip, eqName, EQ_Q, realmName, AURA_CLS, EX_BY, REALM_RULE } from './data.js?v=606035';
+import { Enemy, Player, HELL_SKILLS, atlases, bossEvolve, BOSS_HP } from './entities.js?v=606035';
+import { Scene } from './world.js?v=606035';
+import { DIFF, DIFF_K, addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=606035';
+import { ui, button, toast, note, FONT } from './ui.js?v=606035';
+import { save } from './quest.js?v=606035';
+import { updateVG, drawVGHud } from './vangioi.js?v=606035';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const LV_NAME = ['Sơ Nhập', 'Luyện Thủ', 'Tiểu Thành', 'Tinh Anh', 'Đại Thành', 'Tông Sư', 'Thiên Kiêu', 'Tuyệt Thế', 'Vô Song', 'Thiên Đạo'];
@@ -135,7 +136,7 @@ export function leaveArena(game) {
   bus.emit('music', game.scene.id);
 }
 export function updateArena(game, dt) {
-  const a = game.arena; if (!a) return;
+  const a = game.arena; if (!a) return; if (a.vg) return updateVG(game, dt);
   a.t += dt;
   if (game.mode === 'dead') game.mode = 'play';
   if (a.phase === 'intro') { a.pt -= dt; game.player.invuln = Math.max(game.player.invuln || 0, 0.1); if (a.pt <= 0) { a.phase = 'fight'; a.e.st = 'chase'; } }
@@ -162,7 +163,7 @@ export function updateArena(game, dt) {
 }
 // thanh trên cùng trong trận và bảng kết quả
 export function drawArenaHud(ctx, game) {
-  const a = game.arena; if (!a) return;
+  const a = game.arena; if (!a) return; if (a.vg) return drawVGHud(ctx, game);
   if (a.phase === 'intro') {
     const k = Math.min(1, (2.2 - a.pt) / 0.4);
     ctx.fillStyle = `rgba(0,0,0,${0.45 * k})`; ctx.fillRect(0, H / 2 - 80, W, 160);

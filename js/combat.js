@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=603268';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=603268';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=603268';
+import { assets, bus, dist, rand } from './core.js?v=606035';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=606035';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=606035';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -469,18 +469,20 @@ export function pfxDir(name, x, y, ang, o = {}) {
 export function drawPhapTuong(ctx, e) {
   const name = e.ptArt, m = PFX[name], im = assets.img['pfx/pfx_' + name]; if (!m || !im) return;
   const bold = assets.img['pfx/pfx_' + name + '_b'], t = performance.now() / 1000, i = Math.floor(t * 10) % m.n, sx = (i % m.cols) * m.fw, sy = Math.floor(i / m.cols) * m.fh;
-  const k = Math.min(1, (e.ptMax - e.ptT) / 0.7, e.ptT / 1.2), H = 400 * (e.scale || 1) * (e.dk || 1), s = H / m.fh, w = m.fw * s, bob = Math.sin(t * 1.6) * 6;
-  const x = e.x - m.pivot[0] * s, y = e.y + 30 - m.pivot[1] * s + bob - (1 - k) * 40;
-  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  // tuỳ chỉnh pháp tướng của Tạ Diệm (bảng Tu Luyện → Pháp tướng): cỡ, độ đậm, độ cao
+  const C = (e.isPlayer && e.state && e.state.ptCfg) || null, cS = C ? C.size || 1 : 1, cA = C ? C.alpha ?? 1 : 1, cY = C ? C.dy || 0 : 0;
+  const k = Math.min(1, (e.ptMax - e.ptT) / 0.7, e.ptT / 1.2), H = 400 * (e.scale || 1) * (e.dk || 1) * cS, s = H / m.fh, w = m.fw * s, bob = Math.sin(t * 1.6) * 6;
+  const x = e.x - m.pivot[0] * s, y = e.y + 30 - m.pivot[1] * s + bob - (1 - k) * 40 - cY;
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; if (cA < 1) ctx.globalAlpha = cA;
   if (bold) {
-    if (e.ghost) { ctx.globalAlpha = 0.34 * e.ghost; ctx.drawImage(bold, sx, sy, m.fw, m.fh, x, y, w, m.fh * s); ctx.restore(); return; }   // đánh thường: pháp tướng hiện mờ
+    if (e.ghost) { ctx.globalAlpha = 0.34 * e.ghost * cA; ctx.drawImage(bold, sx, sy, m.fw, m.fh, x, y, w, m.fh * s); ctx.restore(); return; }   // đánh thường: pháp tướng hiện mờ
     // pháp tướng mở hẳn: viền hào quang sắc nét theo dáng pháp tướng + lớp ảnh rõ nét
     const col = (e.ptCol || [255, 210, 140]).join(','), pul = 0.75 + 0.25 * Math.sin(t * 3);
-    ctx.globalAlpha = k; ctx.shadowColor = `rgba(${col},${0.95 * pul})`; ctx.shadowBlur = 22; ctx.drawImage(bold, sx, sy, m.fw, m.fh, x, y, w, m.fh * s);
+    ctx.globalAlpha = k * cA; ctx.shadowColor = `rgba(${col},${0.95 * pul})`; ctx.shadowBlur = 22; ctx.drawImage(bold, sx, sy, m.fw, m.fh, x, y, w, m.fh * s);
     ctx.shadowBlur = 8; ctx.shadowColor = `rgba(255,255,255,${0.6 * pul})`; ctx.drawImage(bold, sx, sy, m.fw, m.fh, x, y, w, m.fh * s);
-    ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.16 * k * pul; ctx.drawImage(bold, sx, sy, m.fw, m.fh, x, y, w, m.fh * s);
+    ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.16 * k * pul * cA; ctx.drawImage(bold, sx, sy, m.fw, m.fh, x, y, w, m.fh * s);
     ctx.restore(); return; }
-  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.9 * k; ctx.drawImage(im, sx, sy, m.fw, m.fh, x, y, w, m.fh * s);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.9 * k * cA; ctx.drawImage(im, sx, sy, m.fw, m.fh, x, y, w, m.fh * s);
   ctx.restore();
 }
 export function enemyArt(e, x, y, ang) {

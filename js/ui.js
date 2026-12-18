@@ -1,17 +1,18 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { drawSectPanel } from './sect.js?v=603268';
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=603268';
-import { audio, toggleMute } from './sfx.js?v=603268';
-import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=603268';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=603268';
-import { atlases } from './entities.js?v=603268';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=603268';
-import { drawEquip } from './equip.js?v=603268';
-import { drawArenaPanel } from './arena.js?v=603268';
-import { drawPvpPanel } from './pvp.js?v=603268';
-import { drawBCPanel } from './bicanh.js?v=603268';
-import { drawDaoPanel, drawSheetUI } from './dao.js?v=603268';
-import { drawPetPanel } from './pets.js?v=603268';
+import { drawSectPanel } from './sect.js?v=606035';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=606035';
+import { audio, toggleMute } from './sfx.js?v=606035';
+import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=606035';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=606035';
+import { atlases } from './entities.js?v=606035';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=606035';
+import { drawEquip } from './equip.js?v=606035';
+import { drawArenaPanel } from './arena.js?v=606035';
+import { drawPvpPanel } from './pvp.js?v=606035';
+import { drawBCPanel } from './bicanh.js?v=606035';
+import { drawVGPanel } from './vangioi.js?v=606035';
+import { drawDaoPanel, drawSheetUI } from './dao.js?v=606035';
+import { drawPetPanel } from './pets.js?v=606035';
 
 export const FONT = '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -666,7 +667,8 @@ export function drawPanel(ctx, game) {
     button(ctx, 'Đấu trường', cx + 420, cy - 16, 130, 30, () => { ui.arView = 0; }, { primary: !ui.arView, size: 13 });
     button(ctx, 'Đấu 1 vs 1', cx + 556, cy - 16, 130, 30, () => { ui.arView = 2; }, { primary: ui.arView === 2, size: 13 });
     button(ctx, 'Bí cảnh Ngũ Hành', cx + 692, cy - 16, 170, 30, () => { ui.arView = 1; }, { primary: ui.arView === 1, size: 13 });
-    if (ui.arView === 1) drawBCPanel(ctx, game, cx, cy - 10); else if (ui.arView === 2) drawPvpPanel(ctx, game, cx, cy - 10); else drawArenaPanel(ctx, game, cx, cy - 10);
+    button(ctx, 'Bí cảnh Vạn Giới', cx + 254, cy - 16, 160, 30, () => { ui.arView = 3; }, { primary: ui.arView === 3, size: 13, col: '#ffcf7a' });
+    if (ui.arView === 3) drawVGPanel(ctx, game, cx, cy - 10); else if (ui.arView === 1) drawBCPanel(ctx, game, cx, cy - 10); else if (ui.arView === 2) drawPvpPanel(ctx, game, cx, cy - 10); else drawArenaPanel(ctx, game, cx, cy - 10);
   } else if (ui.tab === 6) {
     drawDaoPanel(ctx, game, cx, cy - 10);
   } else if (ui.tab === 8) {

@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=603268';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=603268';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=603268';
-import { ptOn } from './thanthong.js?v=603268';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=603268';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=606035';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=606035';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=606035';
+import { ptOn } from './thanthong.js?v=606035';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=606035';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -460,7 +460,7 @@ export class Player extends Actor {
 }
 
 Player.prototype.draw = function (ctx) { const lift = globalThis.__mountDraw ? globalThis.__mountDraw(ctx, this) : 0; if (lift) { ctx.save(); ctx.translate(0, -lift); } this.drawMain(ctx); if (lift) ctx.restore(); };
-Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && this.form !== 'soul' ? Math.max(this.auraA, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) { const b = this.bf || {}; { const au = this.state && this.state.aura, cl = au && AURA_CLS.find(c => c.id === au.cls); drawAura(ctx, this, cl ? cl.col : [255, 190, 220], aa, b.kimchung > 0 ? 'thanh' : b.cuuduong > 0 ? 'long' : (au && au.kind) || 'hoa'); } } const sa = hasSwordAura(this) && this.form !== 'soul'; if (sa) drawSwordAura(ctx, this, 'back', aa > 0 ? 1 : 0.55); this.drawBody(ctx); if (sa) drawSwordAura(ctx, this, 'front', aa > 0 ? 1 : 0.55); if (!this.hidden && this.form !== 'soul') drawShield(ctx, this); };
+Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && this.form !== 'soul' && !(this.state && this.state.auraOff) ? Math.max(this.auraA, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) { const b = this.bf || {}; { const au = this.state && this.state.aura, cl = au && AURA_CLS.find(c => c.id === au.cls); drawAura(ctx, this, cl ? cl.col : [255, 190, 220], aa, b.kimchung > 0 ? 'thanh' : b.cuuduong > 0 ? 'long' : (au && au.kind) || 'hoa'); } } const sa = hasSwordAura(this) && this.form !== 'soul'; if (sa) drawSwordAura(ctx, this, 'back', aa > 0 ? 1 : 0.55); this.drawBody(ctx); if (sa) drawSwordAura(ctx, this, 'front', aa > 0 ? 1 : 0.55); if (!this.hidden && this.form !== 'soul') drawShield(ctx, this); };
 Player.prototype.drawBody = function (ctx) {
   if (this.hidden || !isFinite(this.x) || !isFinite(this.y)) return;
   if (this.form === 'soul') {
@@ -1264,7 +1264,7 @@ function drawRock(ctx, e) {
 // ---------- kỹ năng phụ ----------
 // đánh thường: pháp tướng hiện mờ sau lưng (người đã có pháp tướng: Tiên Thiên trở lên / Admin / boss có pháp tướng)
 function ghostArt(e) {
-  if (e.isPlayer) { const st = e.state || {}; if (e.ptArt && PFX[e.ptArt]) return e.ptArt; const A = st.admin; if (A && A.pt && PFX[A.pt]) return A.pt; return (e.hero && e.hero.pt && PFX[e.hero.pt]) ? e.hero.pt : e.hero ? null : 'pt_td'; }
+  if (e.isPlayer) { const st = e.state || {}; if (e.ptArt && PFX[e.ptArt]) return e.ptArt; if (st.ptCfg && st.ptCfg.art && PFX[st.ptCfg.art]) return st.ptCfg.art; const A = st.admin; if (A && A.pt && PFX[A.pt]) return A.pt; return (e.hero && e.hero.pt && PFX[e.hero.pt]) ? e.hero.pt : e.hero ? null : 'pt_td'; }
   const E = BOSS_EVO[e.d && e.d.char] || CHAR_PT[e.d && e.d.char]; const P = E && (E.pts ? E.pts[0] : E); return e.ptArt || (P && P.pt) || null;
 }
 function ghostPT(ctx, e) {
@@ -1273,9 +1273,11 @@ function ghostPT(ctx, e) {
   let fired = false; if (e.isPlayer && e.cd) { const sn = e._cdSnap || (e._cdSnap = {}); for (const k in e.cd) { const v = e.cd[k] || 0; if (v > (sn[k] || 0) + 0.05) fired = true; sn[k] = v; } }
   const now = performance.now(); if (atk || fired) e._ptHoldT = now;
   const hold = now - (e._ptHoldT || -1e9) < (e.isPlayer ? 1800 : 600);
+  // bóng pháp tướng khi đánh thường: TẮT mặc định (trước đây hiện mờ ảo khác thường). Chỉ Tạ Diệm bật lại được trong bảng Pháp tướng.
+  const cfg = e.isPlayer && e.state && e.state.ptCfg; if (!cfg || !cfg.ghost) { e.ptGhost = 0; return; }
   e.ptGhost = Math.max(0, Math.min(1, (e.ptGhost || 0) + (hold ? 0.12 : -0.03)));
   if (e.ptGhost <= 0.01) return; const art = ghostArt(e); if (!art) return;
-  drawPhapTuong(ctx, { x: e.x, y: e.y, scale: e.scale, dk: e.dk, ptArt: art, ptT: 9, ptMax: 10, ghost: e.ptGhost });
+  drawPhapTuong(ctx, { x: e.x, y: e.y, scale: e.scale, dk: e.dk, ptArt: art, ptT: 9, ptMax: 10, ghost: e.ptGhost, isPlayer: true, state: e.state });
 }
 export function castSide(p, id, game, noAtk) {
   const s = SIDE[id]; if (!s) return;

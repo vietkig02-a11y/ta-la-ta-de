@@ -1,15 +1,15 @@
 // Vạn Đạo: 10 con đường tu luyện phụ (Cổ Trùng, Hồn Tu, Ngự Thú, Luyện Thi, Trận Pháp, Luyện Đan, Phù Lục, Kiếm Tu, Huyết Mạch, Thiên Cơ).
 // Phần chạy trong trận: đạo kỹ (phím T / P), phi kiếm hộ thân, linh thú, âm thi, trận pháp, hút máu, bạo kích, né tránh.
-import { W, H, assets, bus, input } from './core.js?v=603268';
-import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=603268';
-import { Ally, atlases } from './entities.js?v=603268';
-import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX } from './combat.js?v=603268';
-import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=603268';
-import { save } from './quest.js?v=603268';
-import { drawEqIcon } from './arena.js?v=603268';
-import { equipItem, exText } from './equip.js?v=603268';
-import { adminDo, ADMIN_TOGGLES } from './gear.js?v=603268';
-import { drawAdminExtra, adminTab } from './admin.js?v=603268';
+import { W, H, assets, bus, input } from './core.js?v=606035';
+import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=606035';
+import { Ally, atlases } from './entities.js?v=606035';
+import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX, drawPhapTuong } from './combat.js?v=606035';
+import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=606035';
+import { save } from './quest.js?v=606035';
+import { drawEqIcon } from './arena.js?v=606035';
+import { equipItem, exText } from './equip.js?v=606035';
+import { adminDo, ADMIN_TOGGLES } from './gear.js?v=606035';
+import { drawAdminExtra, adminTab, allPT, playerPT, myPT } from './admin.js?v=606035';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -240,8 +240,10 @@ export function drawDaoPanel(ctx, game, x0, y0) {
   button(ctx, 'Lưu Phái · Hào Quang', x0 + 724, y0 - 6, 150, 30, () => { ui.daoView = 1; }, { primary: ui.daoView === 1, size: 12 });
   button(ctx, 'Quyền pháp', x0 + 510, y0 - 6, 96, 30, () => { ui.daoView = 4; }, { primary: ui.daoView === 4, size: 12 });
   button(ctx, 'Bảo Khí', x0 + 422, y0 - 6, 84, 30, () => { ui.daoView = 5; }, { primary: ui.daoView === 5, size: 12, col: '#ffcf7a' });
-  if (game.state.auraTest) button(ctx, 'Thử hào quang', x0 + 318, y0 - 6, 100, 30, () => { ui.daoView = 2; }, { primary: ui.daoView === 2, size: 11 });
-  if (game.state.admin) button(ctx, 'Admin', x0 + 250, y0 - 6, 64, 30, () => { ui.daoView = 3; }, { primary: ui.daoView === 3, size: 12, col: '#9fe6ff' });
+  if (game.state.auraTest) button(ctx, 'Thử hào quang', x0 + 244, y0 - 6, 82, 30, () => { ui.daoView = 2; }, { primary: ui.daoView === 2, size: 11 });
+  if (game.state.admin) button(ctx, 'Admin', x0 + 176, y0 - 6, 64, 30, () => { ui.daoView = 3; }, { primary: ui.daoView === 3, size: 12, col: '#9fe6ff' });
+  button(ctx, 'Pháp tướng', x0 + 330, y0 - 6, 88, 30, () => { ui.daoView = 6; }, { primary: ui.daoView === 6, size: 12, col: '#e6b8ff' });
+  if (ui.daoView === 6) return drawPTPanel(ctx, game, x0, y0);
   if (ui.daoView) return ui.daoView === 5 ? drawBaoKhi(ctx, game, x0, y0) : ui.daoView === 4 ? drawQuyen(ctx, game, x0, y0) : ui.daoView === 3 ? drawAdmin(ctx, game, x0, y0) : ui.daoView === 2 ? drawAuraTest(ctx, game, x0, y0) : drawAuraPanel(ctx, game, x0, y0);
   const st = game.state, d = daoInit(st), p = game.player, sel = ui.daoSel ?? 0, def = DAO[sel], L = d.lv[def.id] || 0;
   text(ctx, 'Vạn Đạo · tu luyện phụ', x0, y0 + 14, 22, INK, { bold: true });
@@ -286,6 +288,14 @@ export function drawDaoPanel(ctx, game, x0, y0) {
     button(ctx, `Đột phá tầng ${L + 1} · ${c.res} ${def.res}${c.pts ? ' + ' + c.pts + ' điểm' : ''}`, rx, by, 290, 38, () => { if (!ok) { toast(`Cần ${c.res} ${def.res}${c.pts ? ' và ' + c.pts + ' nguyên điểm' : ''}.`, false); return; } d.res[def.id] = have - c.res; st.points = Math.round((st.points - c.pts) * 1000) / 1000; d.lv[def.id] = L + 1; note(`${def.name} đột phá: ${def.tiers[L]}`, def.col); bus.emit('sfx', 'upgrade'); refresh(game); save(st); }, { primary: ok, size: 14 });
   } else text(ctx, 'Đã viên mãn', rx + 60, by + 26, 16, GOLD, { bold: true });
   if (L) ['T', 'P'].forEach((k, i) => button(ctx, (d.keys[i] === def.id ? '✓ ' : '') + 'Gán ' + k, rx + 300 + i * 80, by, 74, 38, () => { const j = d.keys.indexOf(def.id); if (j >= 0) d.keys[j] = null; if (j !== i) d.keys[i] = def.id; save(st); }, { primary: d.keys[i] === def.id, size: 14 }));
+  // TỪ BỎ đạo: bấm 2 lần để xác nhận · về "chưa nhập môn", gỡ phím T/P, xóa đạo tâm, hoàn lại một nửa linh tài đã dùng để đột phá
+  if (L) { const armed = ui.daoQuit && ui.daoQuit.id === def.id && performance.now() - ui.daoQuit.t < 4000;
+    let back = 0; for (let l = 1; l < L; l++) back += daoLvCost(l).res; back = Math.floor(back / 2);
+    button(ctx, armed ? 'Xác nhận?' : 'Từ bỏ đạo', x0 + 306, y0 + 352, 88, 28, () => {
+      if (!armed) { ui.daoQuit = { id: def.id, t: performance.now() }; toast(`Bấm lần nữa để từ bỏ ${def.name} (hoàn ${back} ${def.res}).`, false); return; }
+      ui.daoQuit = null; delete d.lv[def.id]; d.keys = d.keys.map(k => k === def.id ? null : k); if (d.tal) delete d.tal[def.id];
+      d.res[def.id] = (d.res[def.id] || 0) + back; note(`Đã từ bỏ ${def.name}${back ? ` · hoàn ${back} ${def.res}` : ''}`, [200, 160, 150]); bus.emit('sfx', 'hurt'); refresh(game); save(st);
+    }, { size: 12, col: armed ? '#ff8a7a' : '#d9a090' }); }
   // hoán đổi: 1 nguyên điểm → 2 linh tài của đạo đang chọn
   const ok2 = st.points >= 1;
   button(ctx, `Hệ thống hoán đổi: 1 điểm → 2 ${def.res}`, x0, y0 + 352, 300, 28, () => { if (!ok2) { toast('Nguyên điểm không đủ.', false); return; } st.points = Math.round((st.points - 1) * 1000) / 1000; d.res[def.id] = (d.res[def.id] || 0) + 2; bus.emit('sfx', 'ding'); save(st); }, { size: 13 });
@@ -463,6 +473,47 @@ function drawAdmin(ctx, game, x0, y0) {
 }
 
 // ---------- Quyền pháp: thay quyền cước cơ bản (J) bằng các lộ quyền khác; Thái Cực bí lục (chiêu quyền/kiếm Thái Cực) ----------
+// ---------- PHÁP TƯỚNG: tự chọn pháp tướng, chỉnh cỡ / độ đậm / độ cao, bật tắt bóng khi đánh thường và hào quang ----------
+export const ptCfg = st => { const c = st.ptCfg = st.ptCfg || {}; if (c.size == null) c.size = 1; if (c.alpha == null) c.alpha = 1; if (c.dy == null) c.dy = 0; return c; };
+function drawPTPanel(ctx, game, x0, y0) {
+  const st = game.state, p = game.player, C = ptCfg(st), L = allPT(), cur = myPT(game), per = 21, pages = Math.ceil(L.length / per), pg = Math.min(pages - 1, ui.ptPage || 0);
+  const sel = L.find(P => P.art === ui.ptSel) || cur;
+  text(ctx, 'Pháp tướng', x0, y0 + 14, 22, INK, { bold: true });
+  text(ctx, 'Chọn pháp tướng hiện thân (phím O / R / 4), chỉnh cỡ, độ đậm, độ cao. Lưu vĩnh viễn vào bản lưu.', x0, y0 + 36, 12, DIM, { max: 500 });
+  L.slice(pg * per, pg * per + per).forEach((P, i) => {
+    const bx = x0 + (i % 3) * 166, by = y0 + 48 + Math.floor(i / 3) * 38, on = sel && P.art === sel.art, mine = cur && P.art === cur.art, ok = !!PFX[P.art];
+    ctx.fillStyle = on ? 'rgba(150,50,90,0.65)' : 'rgba(30,24,18,0.6)'; ctx.beginPath(); ctx.roundRect(bx, by, 160, 34, 6); ctx.fill();
+    if (on || mine) { ctx.strokeStyle = mine ? `rgb(${(P.col || [255, 210, 140]).join(',')})` : GOLD; ctx.lineWidth = 2; ctx.stroke(); }
+    text(ctx, (mine ? '✓ ' : '') + P.name.replace(' Pháp Tướng', ''), bx + 6, by + 15, 11, ok ? INK : DIM, { bold: true, max: 148 });
+    text(ctx, P.who || P.kind, bx + 6, by + 29, 9, DIM, { max: 148 });
+    ui.buttons.push({ x: bx, y: by, w: 160, h: 34, onClick: () => { ui.ptSel = P.art; } });
+  });
+  button(ctx, '◀', x0, y0 + 318, 40, 26, () => { ui.ptPage = Math.max(0, pg - 1); }, { size: 13 });
+  text(ctx, `Trang ${pg + 1}/${pages} · ${L.length} pháp tướng`, x0 + 50, y0 + 336, 12, DIM);
+  button(ctx, '▶', x0 + 200, y0 + 318, 40, 26, () => { ui.ptPage = Math.min(pages - 1, pg + 1); }, { size: 13 });
+  // xem trước
+  const rx = x0 + 506, ry = y0 + 44, rw = 366, rh = 178;
+  ctx.fillStyle = 'rgba(12,8,6,0.85)'; ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 10); ctx.fill(); ctx.strokeStyle = `rgba(${(sel && sel.col || [255, 210, 140]).join(',')},0.7)`; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.save(); ctx.beginPath(); ctx.rect(rx + 2, ry + 2, rw - 4, rh - 4); ctx.clip();
+  if (sel && PFX[sel.art]) drawPhapTuong(ctx, { x: rx + rw / 2, y: ry + rh - 18, scale: 0.36, dk: 1, ptArt: sel.art, ptT: 9, ptMax: 10, ptCol: sel.col, isPlayer: true, state: st });
+  else text(ctx, 'Chưa có ảnh pháp tướng này', rx + rw / 2, ry + 90, 13, DIM, { align: 'center' });
+  if (!st.auraOff) { const au = st.aura, cl = au && AURA_CLS.find(c => c.id === au.cls); drawAura(ctx, { x: rx + rw / 2, y: ry + rh - 18, scale: 0.5, dk: 1 }, cl ? cl.col : [255, 190, 220], 0.9, (au && au.kind) || 'hoa'); }
+  try { (p.atlas || atlases.tadiem).draw(ctx, 'walk', 0, 0, rx + rw / 2, ry + rh - 18, 0.5); } catch (e) {}
+  ctx.restore();
+  text(ctx, sel ? sel.name : '—', rx + 8, ry + 18, 14, `rgb(${(sel && sel.col || [255, 210, 140]).join(',')})`, { bold: true, max: rw - 16 });
+  // tuỳ chỉnh
+  const row = (lab, val, y, dec, inc) => { text(ctx, lab, rx, y + 18, 13, INK, { bold: true }); button(ctx, '−', rx + 96, y, 34, 26, dec, { size: 15 }); text(ctx, val, rx + 180, y + 18, 13, GOLD, { align: 'center' }); button(ctx, '+', rx + 230, y, 34, 26, inc, { size: 15 }); };
+  const S = () => save(st), cl = (v, a, b) => Math.round(Math.max(a, Math.min(b, v)) * 100) / 100;
+  row('Kích cỡ', Math.round(C.size * 100) + '%', ry + rh + 6, () => { C.size = cl(C.size - 0.1, 0.5, 1.8); S(); }, () => { C.size = cl(C.size + 0.1, 0.5, 1.8); S(); });
+  row('Độ đậm', Math.round(C.alpha * 100) + '%', ry + rh + 36, () => { C.alpha = cl(C.alpha - 0.1, 0.3, 1); S(); }, () => { C.alpha = cl(C.alpha + 0.1, 0.3, 1); S(); });
+  row('Độ cao', (C.dy > 0 ? '+' : '') + C.dy, ry + rh + 66, () => { C.dy = Math.max(-160, C.dy - 20); S(); }, () => { C.dy = Math.min(160, C.dy + 20); S(); });
+  button(ctx, 'Bóng khi đánh: ' + (C.ghost ? 'Bật' : 'Tắt'), rx + 272, ry + rh + 6, 94, 26, () => { C.ghost = !C.ghost; S(); }, { size: 10, primary: !!C.ghost });
+  button(ctx, 'Hào quang: ' + (st.auraOff ? 'Tắt' : 'Bật'), rx + 272, ry + rh + 36, 94, 26, () => { st.auraOff = !st.auraOff; toast(st.auraOff ? 'Đã tắt hào quang nhân vật (lưu vĩnh viễn).' : 'Đã bật hào quang nhân vật.', true); S(); }, { size: 10, primary: !st.auraOff, col: '#ffd27a' });
+  button(ctx, 'Mặc định', rx + 272, ry + rh + 66, 94, 26, () => { st.ptCfg = { size: 1, alpha: 1, dy: 0, ghost: false }; ui.ptSel = null; S(); }, { size: 11 });
+  const isCur = sel && cur && sel.art === cur.art;
+  button(ctx, isCur ? 'Đang dùng' : 'Dùng pháp tướng này', rx, ry + rh + 100, 180, 34, () => { if (!sel || !PFX[sel.art]) { toast('Pháp tướng này chưa có ảnh.', false); return; } C.art = sel.art; note('Pháp tướng: ' + sel.name, sel.col || [255, 210, 140]); bus.emit('sfx', 'upgrade'); S(); }, { primary: !isCur, size: 13 });
+  button(ctx, 'Hiện thân thử', rx + 188, ry + rh + 100, 120, 34, () => { if (!p || p.dead) return; if (p.ptT > 0) p.ptT = Math.min(p.ptT, 1); else if (!(p.ptCd > 0) || st.admin) { ui.panel = null; if (playerPT(game, myPT(game))) p.ptCd = 90; } else toast(`Pháp tướng hồi lại sau ${Math.ceil(p.ptCd)}s`, false); }, { size: 12 });
+}
 function drawQuyen(ctx, game, x0, y0) {
   button(ctx, 'Lộ quyền', x0 + 574, y0 + 24, 86, 22, () => { ui.qView = 0; }, { primary: !ui.qView, size: 12 });
   button(ctx, 'Võ học lưu phái', x0 + 664, y0 + 24, 120, 22, () => { ui.qView = 1; }, { primary: ui.qView === 1, size: 12 });
