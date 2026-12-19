@@ -2,14 +2,16 @@
 //  1) Thủ Hộ Trận Nhãn   · thủ thành theo đợt (kiểu Wave Defense / Dungeon Defenders): giữ Linh Thạch Trận Nhãn qua 10 đợt, cứ 3 đợt một boss.
 //  2) Chiến Trường Đoạt Ấn · chiếm cứ điểm (kiểu Arathi Basin / Dynasty Warriors chiếm doanh trại): 3 trận ấn, đứng gần để chiếm, ấn đang giữ cộng điểm, ai đủ 300 điểm thắng.
 //  3) Luân Hồi Ảo Cảnh   · roguelike (kiểu Hades / Soulstone Survivors): ải nối ải, xong mỗi ải chọn 1 trong 3 phúc lành, quái mạnh dần, chết là hết lượt.
-import { W, H, assets, bus } from './core.js?v=701319';
-import { ENEMIES, ARENA, makeEquip, EQ_Q, eqName } from './data.js?v=701319';
-import { Enemy, Player } from './entities.js?v=701319';
-import { Scene } from './world.js?v=701319';
-import { addText, addFx, pfx, fx, clearLoops, setBaseWeather, STATUS, applyStatus } from './combat.js?v=701319';
-import { ui, button, toast, note, FONT } from './ui.js?v=701319';
-import { save } from './quest.js?v=701319';
-import { makeFoe, leaveArena, drawEqIcon } from './arena.js?v=701319';
+import { W, H, assets, bus } from './core.js?v=706524';
+import { ENEMIES, ARENA, makeEquip, EQ_Q, eqName } from './data.js?v=706524';
+import { Enemy, Player } from './entities.js?v=706524';
+import { Scene } from './world.js?v=706524';
+import { addText, addFx, pfx, fx, clearLoops, setBaseWeather, STATUS, applyStatus } from './combat.js?v=706524';
+import { ui, button, toast, note, FONT } from './ui.js?v=706524';
+import { save } from './quest.js?v=706524';
+import { makeFoe, leaveArena, drawEqIcon } from './arena.js?v=706524';
+import { initTDC, updateTDC, drawTDCHud, finishTDC } from './dienkich.js?v=706524';
+const TDC_M = { id: 'tdc', name: 'Thiên Diện Diễn Cục', scene: 'cd_tdc', col: [255, 150, 200] };
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
@@ -31,7 +33,7 @@ const S3 = (sc, k) => { const v = sc.def.spots[k]; return v ? [v[0], v[1]] : [sc
 
 const KEEP = ['scene', 'player', 'npcs', 'enemies', 'allies', 'projectiles', 'eproj', 'chests', 'items', 'pzones', 'zones', 'camFocus', 'extras', 'crowd', 'spot', 'near', 'inPortal'];
 export function startCD(game, id) {
-  const st = game.state, M = CD_MODES.find(m => m.id === id); if (!M) return;
+  const st = game.state, M = id === 'tdc' ? TDC_M : CD_MODES.find(m => m.id === id); if (!M) return;
   if (game.arena || game.pocket || game.cutscene || game.player.dead || game.mode !== 'play') return;
   const stash = {}; for (const k of KEEP) stash[k] = game[k]; stash.flagBoss = st.flags.boss_started;
   ui.panel = null; clearLoops();
@@ -45,8 +47,10 @@ export function startCD(game, id) {
   if (id === 'th') { const c = S3(sc, 'core'); a.core = { x: c[0], y: c[1], hp: 1, wave: 0, next: 2 }; game.extras.push(coreActor(a)); }
   if (id === 'dk') { a.pts = ['p1', 'p2', 'p3'].map((k, i) => { const v = S3(sc, k); return { x: v[0], y: v[1], own: i === 0 ? 1 : i === 2 ? -1 : 0, cap: i === 0 ? 1 : i === 2 ? -1 : 0, name: ['Tả Ấn', 'Trung Ấn', 'Hữu Ấn'][i] }; }); a.my = 0; a.foe = 0; a.spawnT = 0; game.extras.push(dkActor(a)); }
   if (id === 'lh') { a.room = 0; a.buffs = []; a.curse = 0; a.choose = null; a.atk = 1; a.taken = 1; a.regen = 0; a.qiRegen = 0; a.revive = 0; }
+  if (id === 'tdc') { initTDC(game, a); bus.emit('music', 'phong'); bus.emit('sfx', 'soul'); return; }
   bus.emit('music', 'boss'); bus.emit('sfx', 'soul');
 }
+globalThis.__startCD = (g, id) => startCD(g, id); globalThis.__leaveArena = g => leaveArena(g);
 
 // ---------- Thủ Hộ Trận Nhãn ----------
 function coreActor(a) { return { x: a.core.x, y: a.core.y, draw(ctx) {
@@ -125,9 +129,10 @@ export function updateCD(game, dt) {
   if (a.phase !== 'fight') return;
   game.enemies = game.enemies.filter(e => e.group === 'arena');
   const P = game.player;
+  if ((P.dead || P.hp <= 0) && a.cd === 'tdc') { finishTDC(game, 'dead'); P.dead = false; P.deadT = 0; P.hp = Math.round(P.maxHp * 0.3); return; }
   if (P.dead || P.hp <= 0) { if (a.cd === 'lh' && a.revive > 0) { a.revive--; P.dead = false; P.deadT = 0; P.hp = Math.round(P.maxHp * 0.5); P.invuln = 2; addText(P.x, P.y - 180, 'Niết Bàn Trọng Sinh!', '#ffd27a', 26); return; }
     finishCD(game, false, 'Tạ Diệm gục ngã'); P.dead = false; P.deadT = 0; P.hp = Math.round(P.maxHp * 0.3); game.enemies = []; return; }
-  if (a.cd === 'th') updateTH(game, dt, a); else if (a.cd === 'dk') updateDK(game, dt, a); else updateLH(game, dt, a);
+  if (a.cd === 'tdc') updateTDC(game, dt, a); else if (a.cd === 'th') updateTH(game, dt, a); else if (a.cd === 'dk') updateDK(game, dt, a); else updateLH(game, dt, a);
 }
 function finishCD(game, win, why) {
   const a = game.arena, st = game.state, S = cdState(st); if (a.phase === 'end') return;
@@ -141,6 +146,7 @@ function finishCD(game, win, why) {
 }
 export function drawCDHud(ctx, game) {
   const a = game.arena, M = a.M, c = M.col.join(',');
+  if (a.cd === 'tdc') return drawTDCHud(ctx, game);
   if (a.phase === 'intro') { ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, H / 2 - 80, W, 160); text(ctx, M.name, W / 2, H / 2 - 10, 40, `rgb(${c})`, { align: 'center', bold: true }); text(ctx, M.desc, W / 2, H / 2 + 28, 15, INK, { align: 'center', max: W - 120 }); }
   if (a.phase !== 'end') {
     const s = a.cd === 'th' ? `Đợt ${a.core.wave}/10 · trận nhãn ${Math.round(a.core.hp * 100)}%` : a.cd === 'dk' ? `Ta ${Math.floor(a.my)} / 300 · Địch ${Math.floor(a.foe)} / 300` : `Ải ${a.room} · phúc lành: ${a.buffs.join(', ') || '—'}`;
