@@ -2,14 +2,14 @@
 // Lời thoại lấy nguyên từ file; code chỉ gắn hiệu ứng, di chuyển, âm thanh, lối chơi vào từng dòng theo mã dòng.
 // Sửa chữ trong file JSON là game đổi theo; dòng mới thêm vào cũng tự hiện đúng thứ tự.
 // Nguyên tắc: chỉ Tạ Diệm nhìn thấy Hệ thống, không nhân vật nào khác biết.
-import { W, H, assets, bus, dir8 } from './core.js?v=693168';
-import { ui, startDialog, toast, FONT } from './ui.js?v=693168';
-import { atlases, NPC, Enemy, Ally } from './entities.js?v=693168';
-import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=693168';
-import { setFlag, save } from './quest.js?v=693168';
-import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=693168';
-import { Scene, inWalk } from './world.js?v=693168';
-import { runCutscene, drawCutsceneOverlay } from './cutscene.js?v=693168';
+import { W, H, assets, bus, dir8 } from './core.js?v=697798';
+import { ui, startDialog, toast, FONT } from './ui.js?v=697798';
+import { atlases, NPC, Enemy, Ally } from './entities.js?v=697798';
+import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=697798';
+import { setFlag, save } from './quest.js?v=697798';
+import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=697798';
+import { Scene, inWalk } from './world.js?v=697798';
+import { runCutscene, drawCutsceneOverlay, stillShow, stillOff } from './cutscene.js?v=697798';
 
 export const cine = { mode: null, t: 0, fade: 0, fadeTo: 0, fadeSp: 2, flash: 0, flashCol: '255,255,255', caption: null, capT: 0, realm: false, hearts: false, phone: false, actors: [], memScene: null };
 let G = null, API = null, timers = [];
@@ -42,6 +42,10 @@ function scriptScene(id) { return assets.json.kichban.scenes.find(s => s.id === 
 // opts.from / opts.until: chỉ chạy một đoạn của cảnh. Dòng có trường points thì cộng/trừ nguyên điểm.
 async function playScene(id, before = {}, after = {}, opts = {}) {
   const sc = scriptScene(id); if (!sc) return;
+  // cảnh có phân cảnh dựng tay trong cutscenes.json (mọi chương, kể cả phần mở đầu): để bộ đạo diễn chạy, móc before/after giữ nguyên
+  const cut = !opts.from && !opts.until && assets.json.cutscenes && assets.json.cutscenes.scenes && assets.json.cutscenes.scenes[id];
+  if (cut) { if (sc.location) caption(sc.location); ui.skipScene = false; const st0 = stageOn(id); if (st0) stageExit(new Set(sc.lines.map(l => spkKey(l.speaker))));
+    try { await runCutscene(cutH(before, async () => {}, after, st0), sc, cut); } finally { ui.skipScene = false; } return; }
   if (sc.location && !opts.from) caption(sc.location);
   let on = !opts.from;
   const stage = stageOn(id);
@@ -1363,8 +1367,8 @@ const LB_STEPS = [
     await lbIn();
     await playScene('c17_01', {
       c17_01_06: async () => { fx.shake = 6; },
-      c17_01_08: async () => { sfx('palm'); fx.shake = 14; flash('255,240,200', 0.6); pfx('g_quyen', 836, 600, { s: 0.9, speed: 1.3 }); ct.down = true; },
-      c17_01_11: async () => { await Promise.race([ta.walkTo(1600, 900, 220), wait(2.5)]); drop(ta); ct.alpha = 0; },
+      c17_01_08: async () => { sfx('palm'); fx.shake = 14; flash('255,240,200', 0.6); pfx('g_quyen', 836, 600, { s: 0.9, speed: 1.3 }); ct.down = true; await wait(0.5); stillShow('c17_canminh', { t: 12, zoom: [1.12, 1.0], pan: [[0.7, 0.4], [0.45, 0.5]] }); },
+      c17_01_11: async () => { stillOff(); await wait(0.6); await Promise.race([ta.walkTo(1600, 900, 220), wait(2.5)]); drop(ta); ct.alpha = 0; },
       c17_01_13: async () => { flash('160,20,30', 0.4); nc.down = true; ds[0].walkTo(nc.x - 70, nc.y + 20, 200); ds[1].walkTo(nc.x + 70, nc.y + 20, 200); },
     }, {}, { from: 'c17_01_06' });
     lbAlive(tok);
@@ -2143,7 +2147,7 @@ const LB_STEPS = [
     await lbFight(tok, [b], 'nguchi');
     G.boss = null; music('silence'); lock(true);
     lt = npc('longtieuthien', b.x, b.y, 0); lt.down = true; G.enemies = [];
-    await playScene('c36_01', {}, {}, { from: 'c36_01_04' });
+    await playScene('c36_01', { c36_01_04: async () => { flash('255,235,200', 0.8); fx.shake = 10; sfx('crash'); await stillShow('c36_luankiem', { t: 10, zoom: [1.15, 1.02], pan: [[0.3, 0.3], [0.5, 0.45]] }); } }, { c36_01_05: async () => { stillOff(); await wait(0.6); } }, { from: 'c36_01_04' });
     lbAlive(tok);
     await playScene('c36_02', { c36_02_05: async () => { flash('255,255,255', 0.8); sfx('palm'); pfx('dexp', lt.x, lt.y, { s: 0.8, speed: 1.6 }); await wait(0.3); drop(lt); } });
     lbAlive(tok); drop(lt, ...crowd); lbFlag('ch36_done');
@@ -2822,8 +2826,8 @@ const LB_STEPS = [
       await lbIn(0.6);
       await chapterCard('Chương 59', 'Trung Thiên Tử Vi Chân Quyết');
       await playScene('c59_01', {
-        c59_01_04: async () => { sfx('soul'); flash('170,130,255', 0.9); pfx('sigil', cv.x, cv.y - 160, { s: 2.4, alpha: 0.85 }); addFx('shock', cv.x, cv.y, { life: 1.2, R: 900, col: [170, 130, 255], world: true }); fx.shake = 16; lords.forEach(n => n.down = true); },
-      }, {}, { until: 'c59_01_07_gp' });
+        c59_01_04: async () => { setTimeout(() => stillShow('c59_tuvi', { t: 12, zoom: [1.2, 1.02], pan: [[0.5, 0.1], [0.5, 0.5]] }), 700); sfx('soul'); flash('170,130,255', 0.9); pfx('sigil', cv.x, cv.y - 160, { s: 2.4, alpha: 0.85 }); addFx('shock', cv.x, cv.y, { life: 1.2, R: 900, col: [170, 130, 255], world: true }); fx.shake = 16; lords.forEach(n => n.down = true); },
+      }, { c59_01_06: async () => { stillOff(); await wait(0.6); } }, { until: 'c59_01_07_gp' });
       lbAlive(tok);
       // uy áp Tử Vi: giơ khiên chống đỡ, nếu không sẽ bị đè quỵ
       lock(false); toast('Uy áp Tử Vi! Bấm F giơ Thiên Quan Thủ chống đỡ.', false);
@@ -3953,12 +3957,15 @@ function autoPts(line) {
   if (r) { st.points = Math.round(((st.points || 0) + parseFloat(r[1])) * 1000) / 1000; sfx('ding'); }
 }
 // bộ công cụ cho đạo diễn đoạn phim (cutscene.js): thoại, chuyển cảnh, lối chơi
-function cutH(hooks = {}, gp = async () => {}) {
+function cutH(hooks = {}, gp = async () => {}, after = {}, stage = false) {
   return { G, wait, now: () => cine.t, fade, flash, caption, sfx, music, gp,
     say: async ls => { for (const l of ls) { if (hooks[l.id]) await hooks[l.id]();
       if (l.points) { G.state.points = Math.max(0, Math.round((G.state.points + l.points) * 1000) / 1000); if (l.points > 0) sfx('ding'); }
-      if (ui.skipScene) continue; await say([l]); } } };
+      if (!ui.skipScene) { if (stage) stageLine(l); await say([l]); }
+      if (after[l.id]) await after[l.id](); } } };
 }
+// thử nhanh một phân cảnh (công cụ kiểm tra): __playCut('c96_02')
+globalThis.__playCut = async id => { const sc = scriptScene(id), cut = assets.json.cutscenes && assets.json.cutscenes.scenes[id]; if (!sc || !cut) return 'missing'; lock(true); try { await runCutscene(cutH({}, async () => {}), sc, cut); } finally { lock(false); } return 'done'; };
 async function autoChapter(tok, n) {
   const scenes = autoScenes(n); if (!scenes.length) return;
   const map = (scenes[0].map && SCENES[scenes[0].map]) ? scenes[0].map : (AUTO_MAP[n] || 'matinh');

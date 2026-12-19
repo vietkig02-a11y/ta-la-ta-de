@@ -2,10 +2,10 @@
 // Lời thoại vẫn lấy từ kich_ban.json theo mã dòng ({ "say": "c198_01_01" }); file cutscenes chỉ lo máy quay,
 // diễn viên, chiêu thức, hiệu ứng. Dòng thoại nào không được nhắc tới vẫn tự hiện đúng thứ tự, nên sửa kịch bản không làm kẹt phim.
 // Một phần tử là mảng [...] thì các lệnh bên trong chạy song song.
-import { dir8, W, H } from './core.js?v=693168';
-import { ui, FONT } from './ui.js?v=693168';
-import { NPC } from './entities.js?v=693168';
-import { fx, addFx, pfx, fitS, addText, petalBurst, setWeather } from './combat.js?v=693168';
+import { dir8, W, H } from './core.js?v=697798';
+import { ui, FONT } from './ui.js?v=697798';
+import { NPC } from './entities.js?v=697798';
+import { fx, addFx, pfx, fitS, addText, petalBurst, setWeather } from './combat.js?v=697798';
 
 // ---- lớp phủ điện ảnh: tên chiêu lớn giữa màn hình, vệt tốc độ, quay chậm ----
 const ov = { banner: null, lines: null, objs: [], scene: null, still: null };
@@ -47,6 +47,9 @@ export function drawCutsceneOverlay(ctx) {
   ctx.restore();
 }
 
+// tranh toàn màn hình gọi thẳng từ code cốt truyện (cảnh không chạy qua cutscenes.json)
+export async function stillShow(img, o = {}) { const im = csImg(img); await loaded(im); if (!im.naturalWidth) return; ov.still = { im, t0: rnow(), dur: o.t || 8, fade: o.fade || 0.8, zoom: o.zoom || [1, 1.1], pan: o.pan || [[0.5, 0.5], [0.5, 0.5]], off: 0 }; }
+export function stillOff() { if (ov.still) ov.still.off = rnow(); }
 // ---- ảnh riêng của đoạn phim (assets/story/cs/<tên>.webp), tải khi cần ----
 const IMG = {};
 function csImg(n) { if (!IMG[n]) { const im = new Image(); im.src = 'assets/story/cs/' + n + '.webp?v=629503'; IMG[n] = im; } return IMG[n]; }
@@ -102,7 +105,7 @@ const ease = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 
 // h: { G, wait, now, say, fade, flash, caption, sfx, music, gp(line) }
 export async function runCutscene(h, sceneDef, shots) {
-  const { G } = h, p = G.player, focus = { x: p.x, y: p.y }, z0 = G.scene.zoom;
+  const { G } = h, p = G.player, focus = G.camFocus ? { x: G.camFocus.x, y: G.camFocus.y } : { x: p.x, y: p.y }, z0 = G.scene.zoom;
   if (castMem.scene !== G.scene) castMem = { scene: G.scene, cast: {} };
   const cast = castMem.cast;
   for (const k of Object.keys(cast)) if (!G.npcs.includes(cast[k])) delete cast[k];
