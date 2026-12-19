@@ -1,93 +1,824 @@
 {
-  "about": "Phân cảnh dựng tay cho đoạn phim. Khóa là mã cảnh trong kich_ban.json. Lời thoại lấy theo mã dòng (say); dòng không nhắc tới vẫn tự hiện. Không ghi at cho actor thì diễn viên đứng nguyên chỗ (sau trận: chỗ đối thủ vừa đứng). Lệnh: cam, actor, move, dash, knock, face, pose, fx, shock, petals, name, shake, flash, fade, wait, sfx, music, night, caption, say, gp, drop. Mảng [...] = chạy song song.",
-  "scenes": {
-    "c198_01": [
-      { "music": "silence" },
-      { "night": true },
-      { "cam": { "at": "tadiem", "zoom": 0.8, "t": 0, "snap": true } },
-      { "move": { "who": "tadiem", "to": [1200, 1330], "t": 1.6, "face": "spot:top" } },
-      { "wait": 0.3 },
-      { "cam": { "at": { "of": "spot:top", "dy": -40 }, "zoom": 1.05, "t": 1.4 } },
-      { "actor": { "id": "ttt", "char": "tantamtu", "at": "spot:top", "face": "tadiem", "fx": "bhdl", "size": 260 } },
-      [ { "petals": { "at": "ttt", "n": 24 } }, { "sfx": "soul" } ],
-      { "wait": 0.6 },
-      { "music": "boss" },
-      { "pose": { "who": "ttt", "anim": "cast", "t": 0.5, "wait": true } },
-      [ { "cam": { "at": { "mid": ["ttt", "tadiem"] }, "zoom": 0.95, "t": 0.35 } },
-        { "dash": { "who": "ttt", "to": { "of": "tadiem", "dx": 110, "dy": -50 }, "t": 0.35 } } ],
-      [ { "fx": { "art": "cuclacchi", "at": "tadiem", "dy": -40, "size": 200 } },
-        { "dash": { "who": "tadiem", "to": { "of": "tadiem", "dx": -150, "dy": 30 }, "t": 0.22, "anim": "run" } } ],
-      [ { "shock": { "at": { "of": "ttt", "dx": -110, "dy": 50 }, "R": 180, "col": [255, 150, 210] } },
-        { "shake": 10 }, { "flash": { "col": "255,170,220", "k": 0.6 } } ],
-      { "face": { "who": "tadiem", "to": "ttt" } },
-      { "face": { "who": "ttt", "to": "tadiem" } },
-      { "cam": { "at": { "mid": ["ttt", "tadiem"], "dy": -40 }, "zoom": 1.3, "t": 0.8 } },
-      { "say": ["c198_01_01", "c198_01_02"] },
-      { "cam": { "at": { "of": "tadiem", "dy": -60 }, "zoom": 1.55, "t": 0.6 } },
-      { "say": "c198_01_03" },
-
-      { "cam": { "at": { "mid": ["ttt", "tadiem"] }, "zoom": 1.1, "t": 0.3 } },
-      [ { "pose": { "who": "tadiem", "anim": "attack", "t": 0.5 } },
-        { "name": { "who": "tadiem", "text": "Bách Hoa Điêu Linh", "col": "#ff9cc4" } } ],
-      [ { "fx": { "art": "bhdl", "at": "ttt", "dy": -30, "size": 300 } }, { "petals": { "at": "ttt", "n": 30 } }, { "shake": 8 } ],
-      { "say": "c198_01_04" },
-
-      [ { "pose": { "who": "ttt", "anim": "cast", "t": 0.6 } },
-        { "name": { "who": "ttt", "text": "Tàn Hoa Hí Hoa", "col": "#e9a6ff" } } ],
-      [ { "fx": { "art": "c_hgbloom", "at": { "mid": ["ttt", "tadiem"] }, "size": 320 } },
-        { "shock": { "at": { "mid": ["ttt", "tadiem"] }, "R": 260, "col": [230, 150, 255] } },
-        { "flash": { "col": "230,170,255", "k": 0.7 } }, { "shake": 12 } ],
-      { "say": "c198_01_05" },
-
-      { "cam": { "at": { "of": "tadiem", "dy": -60 }, "zoom": 1.45, "t": 0.4 } },
-      { "say": "c198_01_06" },
-      [ { "name": { "who": "tadiem", "text": "Thăng Long Quyền", "col": "#ffd27a" } },
-        { "cam": { "at": { "mid": ["ttt", "tadiem"] }, "zoom": 0.9, "t": 0.3 } } ],
-      { "dash": { "who": "tadiem", "to": { "of": "ttt", "dx": -70, "dy": 20 }, "t": 0.2 } },
-      [ { "fx": { "art": "g_rong", "at": "ttt", "dy": -60, "size": 340, "sfx": "crash" } },
-        { "shock": { "at": "ttt", "R": 300, "col": [255, 210, 120], "t": 0.8 } },
-        { "flash": { "col": "255,225,150", "k": 1 } }, { "shake": 18 } ],
-      { "knock": { "who": "ttt", "from": "tadiem", "dist": 150 } },
-      { "wait": 0.5 },
-      { "cam": { "at": { "mid": ["ttt", "tadiem"] }, "zoom": 0.85, "t": 0.8 } },
-
-      { "gp": "c198_01_07_gp" },
-
-      { "actor": { "id": "ttt", "char": "tantamtu", "face": "tadiem", "fx": "bhdl", "size": 200 } },
-      { "face": { "who": "tadiem", "to": "ttt" } },
-      { "cam": { "at": { "of": "ttt", "dy": -60 }, "zoom": 1.5, "t": 0.7 } },
-      { "say": "c198_01_08" },
-      [ { "pose": { "who": "ttt", "anim": "cast", "t": 0.6 } },
-        { "cam": { "at": { "mid": ["ttt", "tadiem"] }, "zoom": 1.05, "t": 0.3 } } ],
-      { "say": "c198_01_09" },
-      [ { "name": { "who": "ttt", "text": "Hồ Điệp Phân Phi", "col": "#c9a6ff" } },
-        { "fx": { "art": "cuclacchi", "at": "tadiem", "dy": -40, "size": 260 } },
-        { "petals": { "at": "tadiem", "n": 26 } }, { "shake": 14 }, { "flash": { "col": "220,170,255", "k": 0.7 } } ],
-      { "knock": { "who": "tadiem", "from": "ttt", "dist": 170, "t": 0.35 } },
-      { "cam": { "at": { "of": "tadiem", "dy": -50 }, "zoom": 1.4, "t": 0.4 } },
-      { "say": "c198_01_10" },
-      { "music": "silence" }
-    ],
-
-    "c198_02": [
-      [ { "cam": { "at": { "mid": ["ttt", "tadiem"], "dy": -50 }, "zoom": 1.2, "t": 1.2 } },
-        { "move": { "who": "ttt", "to": { "of": "tadiem", "dx": 130, "dy": -20 }, "t": 1.2, "face": "tadiem" } } ],
-      { "face": { "who": "tadiem", "to": "ttt" } },
-      { "say": "c198_02_01" },
-      { "cam": { "at": { "of": "tadiem", "dy": -60 }, "zoom": 1.55, "t": 0.5 } },
-      { "say": "c198_02_02" },
-      { "cam": { "at": { "mid": ["ttt", "tadiem"], "dy": -50 }, "zoom": 1.25, "t": 0.6 } },
-      { "say": ["c198_02_03", "c198_02_04"] },
-      [ { "pose": { "who": "tadiem", "anim": "attack", "t": 0.4 } }, { "shake": 4 } ],
-      { "say": "c198_02_05" },
-      { "say": "c198_02_06" },
-      [ { "pose": { "who": "ttt", "anim": "cast", "t": 0.5 } }, { "petals": { "at": "ttt", "n": 14, "spread": 180 } } ],
-      { "say": "c198_02_07" },
-      { "say": "c198_02_08" },
-      [ { "move": { "who": "ttt", "to": "spot:a", "t": 2.4 } },
-        { "move": { "who": "tadiem", "to": { "of": "spot:a", "dx": 80, "dy": 30 }, "t": 2.6 } },
-        { "cam": { "at": "spot:a", "zoom": 0.85, "t": 2.4 } },
-        { "fade": { "to": 1, "t": 2.6 } } ]
+ "about": "Phân cảnh dựng tay cho đoạn phim. Khóa là mã cảnh trong kich_ban.json. Lời thoại lấy theo mã dòng (say); dòng không nhắc tới vẫn tự hiện. Không ghi at cho actor thì diễn viên đứng nguyên chỗ (sau trận: chỗ đối thủ vừa đứng). Lệnh: banner (tên chiêu lớn giữa màn hình), lines (vệt tốc độ), slow (quay chậm), hitstop (khựng hình), cam, actor, move, dash, knock, face, pose, fx, shock, petals, name, shake, flash, fade, wait, sfx, music, night, caption, say, gp, drop. Mảng [...] = chạy song song.",
+ "scenes": {
+  "c198_01": [
+   {
+    "music": "silence"
+   },
+   {
+    "night": 0.55
+   },
+   {
+    "weather": {
+     "kind": "leaves",
+     "t": 40
+    }
+   },
+   {
+    "cam": {
+     "at": {
+      "of": "spot:top",
+      "dy": 120
+     },
+     "zoom": 0.7,
+     "t": 0,
+     "snap": true
+    }
+   },
+   [
+    {
+     "cam": {
+      "at": {
+       "of": "tadiem",
+       "dy": -40
+      },
+      "zoom": 0.95,
+      "t": 2.6
+     }
+    },
+    {
+     "move": {
+      "who": "tadiem",
+      "to": [
+       1200,
+       1330
+      ],
+      "t": 2.4,
+      "face": "spot:top"
+     }
+    }
+   ],
+   {
+    "wait": 0.4
+   },
+   [
+    {
+     "cam": {
+      "at": {
+       "of": "spot:top",
+       "dy": -60
+      },
+      "zoom": 1.35,
+      "t": 0.5
+     }
+    },
+    {
+     "sfx": "crack"
+    }
+   ],
+   {
+    "actor": {
+     "id": "ttt",
+     "char": "tantamtu",
+     "at": "spot:top",
+     "face": "tadiem",
+     "fx": "bhdl",
+     "size": 300
+    }
+   },
+   [
+    {
+     "petals": {
+      "at": "ttt",
+      "n": 36,
+      "spread": 380
+     }
+    },
+    {
+     "shock": {
+      "at": "ttt",
+      "R": 240,
+      "col": [
+       255,
+       150,
+       210
+      ],
+      "t": 0.9
+     }
+    },
+    {
+     "banner": {
+      "text": "Tần Tâm Từ",
+      "sub": "Ma Tình Tông · thê tử của Tạ Diệm",
+      "col": "255,150,210",
+      "t": 2.2
+     }
+    }
+   ],
+   {
+    "wait": 2.0
+   },
+   {
+    "music": "boss"
+   },
+   {
+    "pose": {
+     "who": "ttt",
+     "anim": "cast",
+     "t": 0.5,
+     "wait": true
+    }
+   },
+   [
+    {
+     "lines": {
+      "col": "255,170,220",
+      "t": 0.7
+     }
+    },
+    {
+     "slow": {
+      "k": 0.35,
+      "t": 0.7
+     }
+    },
+    {
+     "cam": {
+      "at": {
+       "mid": [
+        "ttt",
+        "tadiem"
+       ]
+      },
+      "zoom": 1.0,
+      "t": 0.35
+     }
+    },
+    {
+     "dash": {
+      "who": "ttt",
+      "to": {
+       "of": "tadiem",
+       "dx": 110,
+       "dy": -50
+      },
+      "t": 0.35
+     }
+    }
+   ],
+   [
+    {
+     "fx": {
+      "art": "cuclacchi",
+      "at": "tadiem",
+      "dy": -40,
+      "size": 240
+     }
+    },
+    {
+     "dash": {
+      "who": "tadiem",
+      "to": {
+       "of": "tadiem",
+       "dx": -160,
+       "dy": 30
+      },
+      "t": 0.22,
+      "anim": "run"
+     }
+    }
+   ],
+   {
+    "hitstop": 0.12
+   },
+   [
+    {
+     "shock": {
+      "at": {
+       "of": "ttt",
+       "dx": -110,
+       "dy": 50
+      },
+      "R": 220,
+      "col": [
+       255,
+       150,
+       210
+      ]
+     }
+    },
+    {
+     "shake": 12
+    },
+    {
+     "flash": {
+      "col": "255,170,220",
+      "k": 0.6
+     }
+    }
+   ],
+   {
+    "face": {
+     "who": "tadiem",
+     "to": "ttt"
+    }
+   },
+   {
+    "face": {
+     "who": "ttt",
+     "to": "tadiem"
+    }
+   },
+   {
+    "cam": {
+     "at": {
+      "mid": [
+       "ttt",
+       "tadiem"
+      ],
+      "dy": -40
+     },
+     "zoom": 1.3,
+     "t": 0.8
+    }
+   },
+   {
+    "say": [
+     "c198_01_01",
+     "c198_01_02"
     ]
-  }
+   },
+   {
+    "cam": {
+     "at": {
+      "of": "tadiem",
+      "dy": -60
+     },
+     "zoom": 1.65,
+     "t": 0.6
+    }
+   },
+   {
+    "say": "c198_01_03"
+   },
+   {
+    "say": "c198_01_04"
+   },
+   [
+    {
+     "cam": {
+      "at": {
+       "mid": [
+        "ttt",
+        "tadiem"
+       ]
+      },
+      "zoom": 1.15,
+      "t": 0.25
+     }
+    },
+    {
+     "pose": {
+      "who": "tadiem",
+      "anim": "attack",
+      "t": 0.5
+     }
+    },
+    {
+     "lines": {
+      "col": "255,160,200",
+      "t": 0.8
+     }
+    },
+    {
+     "banner": {
+      "text": "Bách Hoa Điêu Linh",
+      "sub": "Tiên Thiên",
+      "col": "255,140,200"
+     }
+    }
+   ],
+   {
+    "wait": 0.25
+   },
+   [
+    {
+     "fx": {
+      "art": "bhdl",
+      "at": "ttt",
+      "dy": -30,
+      "size": 360
+     }
+    },
+    {
+     "petals": {
+      "at": "ttt",
+      "n": 40
+     }
+    },
+    {
+     "shake": 10
+    }
+   ],
+   {
+    "hitstop": 0.1
+   },
+   {
+    "wait": 0.9
+   },
+   {
+    "say": "c198_01_05"
+   },
+   [
+    {
+     "pose": {
+      "who": "ttt",
+      "anim": "cast",
+      "t": 0.6
+     }
+    },
+    {
+     "banner": {
+      "text": "Tàn Hoa Hí Hoa",
+      "sub": "Hoan Hỉ Bí Pháp",
+      "col": "220,150,255"
+     }
+    },
+    {
+     "cam": {
+      "at": {
+       "of": "ttt",
+       "dy": -60
+      },
+      "zoom": 1.45,
+      "t": 0.4
+     }
+    }
+   ],
+   {
+    "wait": 0.4
+   },
+   [
+    {
+     "cam": {
+      "at": {
+       "mid": [
+        "ttt",
+        "tadiem"
+       ]
+      },
+      "zoom": 1.05,
+      "t": 0.25
+     }
+    },
+    {
+     "fx": {
+      "art": "c_hgbloom",
+      "at": {
+       "mid": [
+        "ttt",
+        "tadiem"
+       ]
+      },
+      "size": 300
+     }
+    },
+    {
+     "shock": {
+      "at": {
+       "mid": [
+        "ttt",
+        "tadiem"
+       ]
+      },
+      "R": 300,
+      "col": [
+       230,
+       150,
+       255
+      ]
+     }
+    },
+    {
+     "flash": {
+      "col": "230,170,255",
+      "k": 0.45
+     }
+    },
+    {
+     "shake": 14
+    },
+    {
+     "slow": {
+      "k": 0.3,
+      "t": 0.8
+     }
+    }
+   ],
+   {
+    "wait": 1.0
+   },
+   {
+    "cam": {
+     "at": {
+      "of": "tadiem",
+      "dy": -60
+     },
+     "zoom": 1.6,
+     "t": 0.4
+    }
+   },
+   {
+    "say": "c198_01_06"
+   },
+   [
+    {
+     "banner": {
+      "text": "Thăng Long Quyền",
+      "sub": "Trường Sinh Lưu",
+      "col": "255,210,120",
+      "t": 1.8
+     }
+    },
+    {
+     "lines": {
+      "col": "255,220,150",
+      "t": 1.0
+     }
+    },
+    {
+     "pose": {
+      "who": "tadiem",
+      "anim": "cast",
+      "t": 0.5
+     }
+    },
+    {
+     "fx": {
+      "art": "g_rong",
+      "at": "tadiem",
+      "dy": -40,
+      "size": 200
+     }
+    }
+   ],
+   {
+    "wait": 0.7
+   },
+   [
+    {
+     "cam": {
+      "at": {
+       "mid": [
+        "ttt",
+        "tadiem"
+       ]
+      },
+      "zoom": 1.1,
+      "t": 0.2
+     }
+    },
+    {
+     "dash": {
+      "who": "tadiem",
+      "to": {
+       "of": "ttt",
+       "dx": -70,
+       "dy": 20
+      },
+      "t": 0.18
+     }
+    }
+   ],
+   {
+    "hitstop": 0.2
+   },
+   [
+    {
+     "fx": {
+      "art": "g_rong",
+      "at": "ttt",
+      "dy": -60,
+      "size": 420,
+      "sfx": "crash"
+     }
+    },
+    {
+     "shock": {
+      "at": "ttt",
+      "R": 360,
+      "col": [
+       255,
+       210,
+       120
+      ],
+      "t": 0.9
+     }
+    },
+    {
+     "flash": {
+      "col": "255,225,150",
+      "k": 0.55
+     }
+    },
+    {
+     "shake": 20
+    },
+    {
+     "slow": {
+      "k": 0.25,
+      "t": 1.0
+     }
+    },
+    {
+     "cam": {
+      "at": {
+       "of": "ttt",
+       "dy": -40
+      },
+      "zoom": 0.9,
+      "t": 0.9
+     }
+    }
+   ],
+   {
+    "knock": {
+     "who": "ttt",
+     "from": "tadiem",
+     "dist": 180,
+     "t": 0.4
+    }
+   },
+   {
+    "wait": 0.6
+   },
+   {
+    "cam": {
+     "at": {
+      "mid": [
+       "ttt",
+       "tadiem"
+      ]
+     },
+     "zoom": 0.85,
+     "t": 0.8
+    }
+   },
+   {
+    "gp": "c198_01_07_gp"
+   },
+   {
+    "actor": {
+     "id": "ttt",
+     "char": "tantamtu",
+     "face": "tadiem",
+     "fx": "bhdl",
+     "size": 220
+    }
+   },
+   {
+    "face": {
+     "who": "tadiem",
+     "to": "ttt"
+    }
+   },
+   {
+    "cam": {
+     "at": {
+      "of": "ttt",
+      "dy": -60
+     },
+     "zoom": 1.6,
+     "t": 0.7
+    }
+   },
+   {
+    "say": "c198_01_08"
+   },
+   {
+    "say": "c198_01_09"
+   },
+   [
+    {
+     "pose": {
+      "who": "ttt",
+      "anim": "cast",
+      "t": 0.6
+     }
+    },
+    {
+     "banner": {
+      "text": "Hồ Điệp Phân Phi",
+      "col": "200,160,255"
+     }
+    },
+    {
+     "lines": {
+      "col": "210,170,255",
+      "t": 0.7
+     }
+    },
+    {
+     "cam": {
+      "at": {
+       "mid": [
+        "ttt",
+        "tadiem"
+       ]
+      },
+      "zoom": 1.1,
+      "t": 0.3
+     }
+    }
+   ],
+   {
+    "wait": 0.4
+   },
+   [
+    {
+     "fx": {
+      "art": "cuclacchi",
+      "at": "tadiem",
+      "dy": -40,
+      "size": 300
+     }
+    },
+    {
+     "petals": {
+      "at": "tadiem",
+      "n": 34
+     }
+    },
+    {
+     "shake": 16
+    },
+    {
+     "flash": {
+      "col": "220,170,255",
+      "k": 0.45
+     }
+    }
+   ],
+   {
+    "hitstop": 0.14
+   },
+   {
+    "knock": {
+     "who": "tadiem",
+     "from": "ttt",
+     "dist": 190,
+     "t": 0.4
+    }
+   },
+   {
+    "cam": {
+     "at": {
+      "of": "tadiem",
+      "dy": -50
+     },
+     "zoom": 1.5,
+     "t": 0.4
+    }
+   },
+   {
+    "say": "c198_01_10"
+   },
+   {
+    "music": "silence"
+   }
+  ],
+  "c198_02": [
+   [
+    {
+     "cam": {
+      "at": {
+       "mid": [
+        "ttt",
+        "tadiem"
+       ],
+       "dy": -50
+      },
+      "zoom": 1.2,
+      "t": 1.2
+     }
+    },
+    {
+     "move": {
+      "who": "ttt",
+      "to": {
+       "of": "tadiem",
+       "dx": 130,
+       "dy": -20
+      },
+      "t": 1.2,
+      "face": "tadiem"
+     }
+    }
+   ],
+   {
+    "face": {
+     "who": "tadiem",
+     "to": "ttt"
+    }
+   },
+   {
+    "say": "c198_02_01"
+   },
+   {
+    "cam": {
+     "at": {
+      "of": "tadiem",
+      "dy": -60
+     },
+     "zoom": 1.55,
+     "t": 0.5
+    }
+   },
+   {
+    "say": "c198_02_02"
+   },
+   {
+    "cam": {
+     "at": {
+      "mid": [
+       "ttt",
+       "tadiem"
+      ],
+      "dy": -50
+     },
+     "zoom": 1.25,
+     "t": 0.6
+    }
+   },
+   {
+    "say": [
+     "c198_02_03",
+     "c198_02_04"
+    ]
+   },
+   [
+    {
+     "pose": {
+      "who": "tadiem",
+      "anim": "attack",
+      "t": 0.4
+     }
+    },
+    {
+     "shake": 4
+    }
+   ],
+   {
+    "say": "c198_02_05"
+   },
+   {
+    "say": "c198_02_06"
+   },
+   [
+    {
+     "pose": {
+      "who": "ttt",
+      "anim": "cast",
+      "t": 0.5
+     }
+    },
+    {
+     "petals": {
+      "at": "ttt",
+      "n": 14,
+      "spread": 180
+     }
+    }
+   ],
+   {
+    "say": "c198_02_07"
+   },
+   {
+    "say": "c198_02_08"
+   },
+   [
+    {
+     "move": {
+      "who": "ttt",
+      "to": "spot:a",
+      "t": 2.4
+     }
+    },
+    {
+     "move": {
+      "who": "tadiem",
+      "to": {
+       "of": "spot:a",
+       "dx": 80,
+       "dy": 30
+      },
+      "t": 2.6
+     }
+    },
+    {
+     "cam": {
+      "at": "spot:a",
+      "zoom": 0.85,
+      "t": 2.4
+     }
+    },
+    {
+     "fade": {
+      "to": 1,
+      "t": 2.6
+     }
+    }
+   ]
+  ]
+ }
 }

@@ -2,14 +2,14 @@
 // Lời thoại lấy nguyên từ file; code chỉ gắn hiệu ứng, di chuyển, âm thanh, lối chơi vào từng dòng theo mã dòng.
 // Sửa chữ trong file JSON là game đổi theo; dòng mới thêm vào cũng tự hiện đúng thứ tự.
 // Nguyên tắc: chỉ Tạ Diệm nhìn thấy Hệ thống, không nhân vật nào khác biết.
-import { W, H, assets, bus, dir8 } from './core.js?v=629301';
-import { ui, startDialog, toast, FONT } from './ui.js?v=629301';
-import { atlases, NPC, Enemy, Ally } from './entities.js?v=629301';
-import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=629301';
-import { setFlag, save } from './quest.js?v=629301';
-import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=629301';
-import { Scene, inWalk } from './world.js?v=629301';
-import { runCutscene } from './cutscene.js?v=629301';
+import { W, H, assets, bus, dir8 } from './core.js?v=629402';
+import { ui, startDialog, toast, FONT } from './ui.js?v=629402';
+import { atlases, NPC, Enemy, Ally } from './entities.js?v=629402';
+import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=629402';
+import { setFlag, save } from './quest.js?v=629402';
+import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=629402';
+import { Scene, inWalk } from './world.js?v=629402';
+import { runCutscene, drawCutsceneOverlay } from './cutscene.js?v=629402';
 
 export const cine = { mode: null, t: 0, fade: 0, fadeTo: 0, fadeSp: 2, flash: 0, flashCol: '255,255,255', caption: null, capT: 0, realm: false, hearts: false, phone: false, actors: [], memScene: null };
 let G = null, API = null, timers = [];
@@ -3774,6 +3774,7 @@ export function drawOverlay(ctx, game) {
     ctx.fillStyle = '#d9b56a'; ctx.fillRect(W / 2 - 110, 94, 220, 1.2);
     ctx.textAlign = 'left'; ctx.globalAlpha = 1;
   }
+  drawCutsceneOverlay(ctx);
   if (cine.flash > 0) { ctx.fillStyle = `rgba(${cine.flashCol},${Math.min(1, cine.flash)})`; ctx.fillRect(0, 0, W, H); }
   if (cine.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${cine.fade})`; ctx.fillRect(0, 0, W, H); }
 }

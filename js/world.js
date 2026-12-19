@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=629301';
-import { SCENES } from './data.js?v=629301';
+import { W, H, assets, clamp, rand } from './core.js?v=629402';
+import { SCENES } from './data.js?v=629402';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -206,7 +206,8 @@ export class Scene {
     if (player && this.isDark() && !player.hidden) drawTorch(ctx, this, player, t);
     if (this.night) {
       // ban đêm: phủ xanh tối, đèn sen và đèn lồng tỏa sáng
-      ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(70,80,150)'; ctx.fillRect(0, 0, W, H);
+      const nk = typeof this.night === 'number' ? Math.max(0, Math.min(1, this.night)) : 1;   // độ tối (đoạn phim dùng đêm dịu để chiêu thức còn rực)
+      ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${Math.round(255 - 185 * nk)},${Math.round(255 - 175 * nk)},${Math.round(255 - 105 * nk)})`; ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'lighter';
       for (const [lx, ly, r, a] of this.def.lights || []) {
         const [sx, sy] = this.toScreen(lx, ly), R = r * this.zoom;

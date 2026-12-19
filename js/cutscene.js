@@ -2,10 +2,39 @@
 // Lời thoại vẫn lấy từ kich_ban.json theo mã dòng ({ "say": "c198_01_01" }); file cutscenes chỉ lo máy quay,
 // diễn viên, chiêu thức, hiệu ứng. Dòng thoại nào không được nhắc tới vẫn tự hiện đúng thứ tự, nên sửa kịch bản không làm kẹt phim.
 // Một phần tử là mảng [...] thì các lệnh bên trong chạy song song.
-import { dir8 } from './core.js?v=629301';
-import { ui } from './ui.js?v=629301';
-import { NPC } from './entities.js?v=629301';
-import { fx, addFx, pfx, fitS, addText, petalBurst, setWeather } from './combat.js?v=629301';
+import { dir8, W, H } from './core.js?v=629402';
+import { ui, FONT } from './ui.js?v=629402';
+import { NPC } from './entities.js?v=629402';
+import { fx, addFx, pfx, fitS, addText, petalBurst, setWeather } from './combat.js?v=629402';
+
+// ---- lớp phủ điện ảnh: tên chiêu lớn giữa màn hình, vệt tốc độ, quay chậm ----
+const ov = { banner: null, lines: null };
+const rnow = () => performance.now() / 1000;
+// quay chậm theo thời gian thật (k = 0.05 gần như khựng hình); hết hạn tự trở lại bình thường
+function slow(k, sec) { globalThis.__timeScale = k; const id = (slow.id = (slow.id || 0) + 1); setTimeout(() => { if (slow.id === id) globalThis.__timeScale = 1; }, sec * 1000); }
+export function drawCutsceneOverlay(ctx) {
+  const now = rnow();
+  if (ov.lines) {
+    const t = now - ov.lines.t0, d = ov.lines.dur; if (t > d) ov.lines = null; else {
+      const a = Math.min(1, t * 6, (d - t) * 4) * 0.55, cx = W / 2, cy = H / 2;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(${ov.lines.col},${a})`;
+      for (let i = 0; i < 70; i++) { const g = (i * 2.399 + Math.floor(now * 20) * 0.7) % (Math.PI * 2), r0 = 330 + ((i * 97) % 200), r1 = r0 + 260 + ((i * 53) % 300);
+        ctx.lineWidth = 1 + (i % 3); ctx.beginPath(); ctx.moveTo(cx + Math.cos(g) * r0, cy + Math.sin(g) * r0 * 0.6); ctx.lineTo(cx + Math.cos(g) * r1, cy + Math.sin(g) * r1 * 0.6); ctx.stroke(); }
+      ctx.restore(); }
+  }
+  const b = ov.banner; if (!b) return;
+  const t = now - b.t0, d = b.dur; if (t > d) { ov.banner = null; return; }
+  const a = Math.min(1, t * 5, (d - t) * 3), sc = 1 + Math.max(0, 0.35 - t) * 1.6, y = H * 0.36;
+  ctx.save(); ctx.globalAlpha = a;
+  const gr = ctx.createLinearGradient(0, y - 70, 0, y + 70); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.62)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  const sw = Math.min(1, t * 4) * W; ctx.fillStyle = gr; ctx.fillRect(W / 2 - sw / 2, y - 70, sw, 140);
+  ctx.strokeStyle = `rgba(${b.col},0.9)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W / 2 - sw * 0.32, y - 44); ctx.lineTo(W / 2 + sw * 0.32, y - 44); ctx.moveTo(W / 2 - sw * 0.32, y + 46); ctx.lineTo(W / 2 + sw * 0.32, y + 46); ctx.stroke();
+  ctx.translate(W / 2, y); ctx.scale(sc, sc); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (b.sub) { ctx.font = `italic 18px ${FONT}`; ctx.fillStyle = 'rgba(240,225,200,0.9)'; ctx.fillText(b.sub, 0, -26); }
+  ctx.font = `bold 50px ${FONT}`; ctx.shadowColor = `rgba(${b.col},1)`; ctx.shadowBlur = 26; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(20,8,14,0.9)'; ctx.strokeText(b.text, 0, 8);
+  ctx.fillStyle = '#fff6e4'; ctx.fillText(b.text, 0, 8); ctx.shadowBlur = 0;
+  ctx.restore();
+}
 
 // diễn viên còn đứng trên cùng bản đồ thì cảnh sau gọi lại được bằng tên cũ
 let castMem = { scene: null, cast: {} };
@@ -101,7 +130,11 @@ export async function runCutscene(h, sceneDef, shots) {
       case 'sfx': h.sfx(v); break;
       case 'music': h.music(v); break;
       case 'caption': h.caption(v); break;
-      case 'night': G.scene.night = !!v; break;   // phủ màu đêm lên bản đồ
+      case 'night': G.scene.night = v === true ? 1 : v || false; break;   // phủ màu đêm (số 0–1 = độ tối)
+      case 'banner': ov.banner = { text: v.text, sub: v.sub, col: v.col || '255,200,120', t0: rnow(), dur: v.t || 1.6 }; h.sfx(v.sfx || 'soul'); break;
+      case 'lines': ov.lines = { col: v.col || '255,255,255', t0: rnow(), dur: v.t || 0.6 }; break;
+      case 'slow': if (!skipping()) slow(v.k ?? 0.3, v.t ?? 0.8); break;
+      case 'hitstop': if (!skipping()) { slow(0.04, v || 0.12); await new Promise(r => setTimeout(r, (v || 0.12) * 1000)); } break;
       case 'weather': setWeather(v.kind, v.t || 6); break;
     }
   };
@@ -111,7 +144,7 @@ export async function runCutscene(h, sceneDef, shots) {
     for (const l of lines) if (l.id.endsWith('_gp') && !done.has(l.id)) { done.add(l.id); await h.gp(l); }
   } finally {
     if (p.pose && p.pose.anim !== 'fall') p.pose = null;
-    G.camFocus = null; G.scene.setZoom(z0); ui.skipScene = false;
+    G.camFocus = null; G.scene.setZoom(z0); ui.skipScene = false; globalThis.__timeScale = 1; ov.banner = ov.lines = null;
   }
   return cast;
 }
