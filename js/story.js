@@ -2,14 +2,14 @@
 // Lời thoại lấy nguyên từ file; code chỉ gắn hiệu ứng, di chuyển, âm thanh, lối chơi vào từng dòng theo mã dòng.
 // Sửa chữ trong file JSON là game đổi theo; dòng mới thêm vào cũng tự hiện đúng thứ tự.
 // Nguyên tắc: chỉ Tạ Diệm nhìn thấy Hệ thống, không nhân vật nào khác biết.
-import { W, H, assets, bus, dir8 } from './core.js?v=686846';
-import { ui, startDialog, toast, FONT } from './ui.js?v=686846';
-import { atlases, NPC, Enemy, Ally } from './entities.js?v=686846';
-import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=686846';
-import { setFlag, save } from './quest.js?v=686846';
-import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=686846';
-import { Scene, inWalk } from './world.js?v=686846';
-import { runCutscene, drawCutsceneOverlay } from './cutscene.js?v=686846';
+import { W, H, assets, bus, dir8 } from './core.js?v=693168';
+import { ui, startDialog, toast, FONT } from './ui.js?v=693168';
+import { atlases, NPC, Enemy, Ally } from './entities.js?v=693168';
+import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=693168';
+import { setFlag, save } from './quest.js?v=693168';
+import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=693168';
+import { Scene, inWalk } from './world.js?v=693168';
+import { runCutscene, drawCutsceneOverlay } from './cutscene.js?v=693168';
 
 export const cine = { mode: null, t: 0, fade: 0, fadeTo: 0, fadeSp: 2, flash: 0, flashCol: '255,255,255', caption: null, capT: 0, realm: false, hearts: false, phone: false, actors: [], memScene: null };
 let G = null, API = null, timers = [];
@@ -1270,10 +1270,10 @@ async function chestBreak(tok) {
   if (cine.fade > 0.5 || cine.fadeTo > 0.5 || cine.mode) return;   // vừa bỏ qua chương: không bắt nhặt rương
   const p = G.player, n0 = G.chests.length;
   p.hidden = false; G.camFocus = null; G.zones = null; G.enemies = G.enemies.filter(e => !e.dead && e.group === 'guard');
-  lock(false); G.freeRoam = { n: n0, done: false };
+  lock(false); const fr = G.freeRoam = { n: n0, done: false };   // giữ tham chiếu riêng: bỏ qua/nhảy chương giữa chừng không làm lỗi vòng chờ mới
   toast(`Còn ${n0} rương báu trên bản đồ · tự do khám phá. Xong thì bấm "Tiếp tục cốt truyện" (Enter).`, false); sfx('ding');
-  try { await lbUntil(tok, () => !G.chests.length || G.freeRoam.done, 0.2); }
-  finally { G.freeRoam = null; }
+  try { await lbUntil(tok, () => !G.chests.length || fr.done, 0.2); }
+  finally { if (G.freeRoam === fr) G.freeRoam = null; }
   if (!G.chests.length) toast('Đã mở hết rương báu ở đây.', false);
 }
 // ĐI TRÊN BẢN ĐỒ LỚN: đầu mỗi bước truyện, nếu cảnh tiếp theo là bản đồ phụ của bản đồ lớn mà người chơi đang đứng
