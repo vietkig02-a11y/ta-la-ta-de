@@ -863,6 +863,7 @@ export function skillBonus(st) {
   { const e = auraBonus(st); for (const k in e) b[k] += e[k]; }
   { const e = globalThis.__petBonus ? globalThis.__petBonus(st) : null; if (e) for (const k in e) b[k] += e[k]; }
   { const e = globalThis.__chieuBonus ? globalThis.__chieuBonus(st) : null; if (e) for (const k in e) b[k] += e[k]; }
+  { const e = globalThis.__ngBonus ? globalThis.__ngBonus(st) : null; if (e) for (const k in e) b[k] += e[k]; }   // nội công (noicong.js)
   b.def = Math.min(0.6, b.def); return b;
 }
 export const SIDE_KEYS = ['Z', 'X', 'C', 'V'];

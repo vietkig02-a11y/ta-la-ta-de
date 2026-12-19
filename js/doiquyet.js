@@ -4,13 +4,13 @@
 //  · Đòn nguy hiểm 危: 刺 Đâm (Hóa kình được, hoặc lướt thẳng vào = KIẾN PHÁ), 掃 Quét (chỉ né), 擒 Cầm nã (chỉ né), 震 Chấn địa (chạy khỏi vùng).
 //  · Né đúng lúc (Space ngay trước khi trúng) mở khoảng phản kích; bấm F loạn sẽ bị thu hẹp khoảng Hóa kình.
 //  · Chiến ý đầy → R: sát chiêu theo lưu phái (Thiết Bích, Lưu Vân, Bá Quyền, Tà Đế).
-//  · 11 đối thủ theo thứ tự, mỗi người nhiều pha (mỗi Mệnh Châu một pha), đòn và nhịp riêng; Võ ngộ để mở nội công.
-import { W, H, bus, input, DIRV } from './core.js?v=711962';
-import { ENEMIES, SCENES } from './data.js?v=711962';
-import { Enemy } from './entities.js?v=711962';
-import { addText, addFx, fx, pfx, pfxDir, sparks, hitFx, strikeFx, windupFx, particle } from './combat.js?v=711962';
-import { ui, button, toast, note, FONT } from './ui.js?v=711962';
-import { save } from './quest.js?v=711962';
+//  · 12 đối thủ theo thứ tự (cuối cùng là Vạn Pháp Võ Linh dùng mọi đòn và chiêu tủ), mỗi Mệnh Châu một pha; Võ ngộ để mở tâm đắc võ đạo.
+import { W, H, bus, input, DIRV } from './core.js?v=714432';
+import { ENEMIES, SCENES } from './data.js?v=714432';
+import { Enemy } from './entities.js?v=714432';
+import { addText, addFx, fx, pfx, pfxDir, sparks, hitFx, strikeFx, windupFx, particle } from './combat.js?v=714432';
+import { ui, button, toast, note, FONT } from './ui.js?v=714432';
+import { save } from './quest.js?v=714432';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', OK = '#8ff09a', BAD = '#ff8f80', RED = '#ff5a4a';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) {
@@ -31,41 +31,56 @@ export const MOVES = {
   g: { name: 'Cầm nã', wu: 0.62, dmg: 0.2, reach: 135, lunge: 170, blk: false, par: false, per: '擒', arm: true, grab: true },
   a: { name: 'Chấn địa', wu: 0.95, dmg: 0.15, reach: 240, lunge: 0, blk: false, par: false, per: '震', arm: true, aoe: true },
   r: { name: 'Khí kình', wu: 0.58, dmg: 0.06, post: 10, pp: 12, reach: 560, lunge: 0, blk: true, par: true, lane: 60, far: true },
+  // CHIÊU TỦ của từng cao thủ (chữ hoa). ex: chuỗi đòn bung ra; art: hiệu ứng riêng; crush: đỡ tốn thế gấp bội
+  P: { name: 'Ngũ Hổ Đoạn Môn Đao', who: 'Phan Úy', wu: 0.82, dmg: 0.13, post: 30, pp: 24, reach: 205, lunge: 110, blk: true, par: true, arm: true, heavy: true, art: 'w_dao_h' },
+  L: { name: 'Ma Diễm Chưởng', who: 'Long Tiểu Thiên', wu: 0.7, dmg: 0.11, post: 16, pp: 18, reach: 600, lunge: 0, blk: true, par: true, lane: 80, far: true, art: 'madiem', arm: true },
+  U: { name: 'Ứng gia Liên Hoàn Thủ', who: 'Ứng Tuấn', ex: 'n!n!n!n!h' },
+  T: { name: 'Hoa Gian Kiếm Chỉ', who: 'Tần Tâm Từ', wu: 0.74, dmg: 0.15, post: 30, pp: 30, reach: 340, lunge: 240, blk: false, par: true, per: '刺', arm: true, lane: 64, art: 'g_tim' },
+  V: { name: 'Thường Thắng Quyền', who: 'Vương Hùng Thiên', wu: 0.86, dmg: 0.16, post: 30, pp: 30, reach: 180, lunge: 120, blk: true, par: true, arm: true, heavy: true, crush: 2.2, art: 'thuongthang' },
+  Q: { name: 'Âm Phong Quỷ Trảo', who: 'Lâm Phong', wu: 0.66, dmg: 0.2, reach: 150, lunge: 320, blk: false, par: false, per: '擒', arm: true, grab: true, art: 'quytrao' },
+  H: { name: 'Tu La Chiến Thần · Phá Địa', who: 'Trần Hoàng', wu: 1, dmg: 0.17, reach: 310, lunge: 0, blk: false, par: false, per: '震', arm: true, aoe: true, art: 'votuong' },
+  D: { name: 'Cửu Trọng Trọng Sơn', who: 'Diệp Cô Thôn', wu: 0.92, dmg: 0.17, post: 34, pp: 30, reach: 230, lunge: 90, blk: true, par: true, arm: true, heavy: true, crush: 1.6, art: 'u_dct' },
+  K: { name: 'Thất Tinh Quan Đạo', who: 'Lí Phượng Kiều', ex: 'n!n!n!n!n!n!t', art: 'bacdau' },
+  N: { name: 'Phượng Hoàng Niết Bàn', who: 'Dục Hồng Nhan', wu: 0.9, dmg: 0.15, reach: 270, lunge: 0, blk: false, par: false, per: '掃', arm: true, ring: true, art: 'phuonghoang' },
+  M: { name: 'Niết Bàn Chỉ · Tâm Ma', who: 'Tâm Ma', wu: 0.78, dmg: 0.16, post: 30, pp: 32, reach: 640, lunge: 0, blk: false, par: true, per: '刺', arm: true, lane: 56, far: true, art: 'g_nbc' },
 };
 // chuỗi đòn: chữ cái = kiểu đòn; '~' sau chữ = nhử (giữ thế lâu hơn, đòn đến muộn); '!' = vung nhanh
-function parse(s) { const out = []; for (const ch of s.replace(/ /g, '')) { if (MOVES[ch]) out.push({ k: ch, feint: false, fast: false }); else if (ch === '~' && out.length) out[out.length - 1].feint = true; else if (ch === '!' && out.length) out[out.length - 1].fast = true; } return out; }
+function parse(s) { const out = []; for (const ch of s.replace(/ /g, '')) { if (MOVES[ch] && MOVES[ch].ex) { const sub = parse(MOVES[ch].ex); sub[0] = { ...sub[0], sig: ch }; out.push(...sub); } else if (MOVES[ch]) out.push({ k: ch, feint: false, fast: false, sig: /[A-Z]/.test(ch) ? ch : null }); else if (ch === '~' && out.length) out[out.length - 1].feint = true; else if (ch === '!' && out.length) out[out.length - 1].fast = true; } return out; }
 
 // ---------- 11 đối thủ ----------
 // type: kẻ địch gốc (ngoại hình, màu chiêu), sc: đài đấu, orbs: Mệnh Châu, def: hệ số sinh lực (thấp = trâu), pm: thế tối đa ×, guard: tỉ lệ thủ thế,
 // dfl: số lần đỡ đòn rồi phản kích, dodge: tỉ lệ lách đòn, pd: khoảng cách ưa thích, spd: tốc độ, dmg: hệ số sát thương, gap: nghỉ giữa các chuỗi, ph: chuỗi đòn từng pha
 export const MASTERS = [
   { id: 'phanuy', type: 'ar_phanuy', name: 'Phan Úy', title: 'Ngũ Hổ Đoạn Môn Đao', sc: 'dt', orbs: 2, def: 1.15, pm: 0.9, guard: 0.25, dfl: 4, dodge: 0.05, pd: 210, spd: 190, dmg: 0.8, gap: [1.3, 2.2],
-    tip: 'Thầy dạy nhập môn: đòn chậm, rõ nhịp. Tập bấm F đúng lúc đao chạm người.', ph: [['nn', 'h', 'n~h', 'n'], ['nnh', 'hh', 'nnt', 'n~n']] },
+    tip: 'Thầy dạy nhập môn: đòn chậm, rõ nhịp. Tập bấm F đúng lúc đao chạm người.', ph: [['nn', 'h', 'n~h', 'n'], ['nnh', 'hh', 'nnt', 'n~n', 'P']] },
   { id: 'ltt', type: 'ar_longtieuthien', name: 'Long Tiểu Thiên', title: 'Ma Diễm Chưởng', sc: 'dt', orbs: 2, def: 1.05, pm: 1, guard: 0.3, dfl: 4, dodge: 0.06, pd: 220, spd: 190, dmg: 0.9, gap: [1.1, 1.9],
-    tip: 'Chưởng nặng, hay đập đất 震: thấy vòng đỏ thì lướt ra khỏi vùng.', ph: [['hh', 'nh', 'a', 'n~h'], ['hhn', 'ra', 'h~a', 'nnh']] },
+    tip: 'Chưởng nặng, hay đập đất 震: thấy vòng đỏ thì lướt ra khỏi vùng.', ph: [['hh', 'nh', 'a', 'n~h'], ['hhn', 'ra', 'h~a', 'nnh', 'L']] },
   { id: 'ungtuan', type: 'ungtuan_b', name: 'Ứng Tuấn', title: 'Ứng gia khoái thủ', sc: 'dt', orbs: 2, def: 1, pm: 0.95, guard: 0.35, dfl: 3, dodge: 0.12, pd: 190, spd: 230, dmg: 0.85, gap: [0.8, 1.5],
-    tip: 'Ra đòn rất nhanh, nhiều nhịp liền. Đừng tham đánh: đỡ hết chuỗi rồi mới phản.', ph: [['nnn', 'n!n!h', 'r', 'nn'], ['nnnt', 'sn', 'n!n!n!h', 'rn!n!']] },
+    tip: 'Ra đòn rất nhanh, nhiều nhịp liền. Đừng tham đánh: đỡ hết chuỗi rồi mới phản.', ph: [['nnn', 'n!n!h', 'r', 'nn'], ['nnnt', 'sn', 'n!n!n!h', 'rn!n!', 'U']] },
   { id: 'tantamtu', type: 'ar_tantamtu', name: 'Tần Tâm Từ', title: 'Hoa Gian Kiếm', sc: 'nc', orbs: 2, def: 0.95, pm: 0.95, guard: 0.3, dfl: 3, dodge: 0.18, pd: 230, spd: 230, dmg: 0.9, gap: [0.9, 1.6],
-    tip: 'Kiếm hay nhử: ánh chớp trắng mới là lúc đòn tới. Thấy 刺 thì lướt thẳng vào để Kiến Phá.', ph: [['nt', 'n~n~t', 'nnn!', 't'], ['tt', 'n!n!n!t', 's', 'n~t~']] },
+    tip: 'Kiếm hay nhử: ánh chớp trắng mới là lúc đòn tới. Thấy 刺 thì lướt thẳng vào để Kiến Phá.', ph: [['nt', 'n~n~t', 'nnn!', 't'], ['tt', 'n!n!n!t', 's', 'n~t~', 'T']] },
   { id: 'vht', type: 'vuonghungthien_b', name: 'Vương Hùng Thiên', title: 'Thường Thắng Quyền', sc: 'nc', orbs: 2, def: 0.9, pm: 1.25, guard: 0.7, dfl: 2, dodge: 0.04, pd: 180, spd: 200, dmg: 1, gap: [1, 1.8],
-    tip: 'Thủ cực chắc, đánh vào thủ thế hai lần là bị phản. Dồn thế bằng Hóa kình, đừng đập bừa.', ph: [['nnh', 'g', 'h~h', 'nn'], ['nng', 'hhh', 'a', 'n!g']] },
+    tip: 'Thủ cực chắc, đánh vào thủ thế hai lần là bị phản. Dồn thế bằng Hóa kình, đừng đập bừa.', ph: [['nnh', 'g', 'h~h', 'nn'], ['nng', 'hhh', 'a', 'n!g', 'V']] },
   { id: 'lamphong', type: 'lamphong_b', name: 'Quỷ vương Lâm Phong', title: 'Âm Phong Quỷ Trảo', sc: 'nc', orbs: 2, def: 0.9, pm: 1, guard: 0.3, dfl: 3, dodge: 0.2, pd: 300, spd: 220, dmg: 1.05, gap: [0.9, 1.6],
-    tip: 'Đánh xa bằng khí kình, nhử rồi tóm. Áp sát, đừng đứng xa.', ph: [['rr', 'n~n~g', 'rt', 'nn'], ['rrr', 'gt', 'ss', 'n~g', 'r!r!r!']] },
+    tip: 'Đánh xa bằng khí kình, nhử rồi tóm. Áp sát, đừng đứng xa.', ph: [['rr', 'n~n~g', 'rt', 'nn'], ['rrr', 'gt', 'ss', 'n~g', 'r!r!r!', 'Q']] },
   { id: 'tranhoang', type: 'tranhoang_b', name: 'Trần Hoàng', title: 'Tu La Chiến Thần', sc: 'dt', orbs: 3, def: 0.85, pm: 1.15, guard: 0.4, dfl: 3, dodge: 0.08, pd: 200, spd: 220, dmg: 1.1, gap: [0.8, 1.4],
-    tip: 'Ba Mệnh Châu. Quét và cầm nã liên tục: phải né, không đỡ được.', ph: [['nns', 'hg', 'sa', 'nnh'], ['nnnh', 's!s', 'ga', 'n~g'], ['n!n!n!n!h', 'sgs', 'aa', 'hgt']] },
+    tip: 'Ba Mệnh Châu. Quét và cầm nã liên tục: phải né, không đỡ được.', ph: [['nns', 'hg', 'sa', 'nnh'], ['nnnh', 's!s', 'ga', 'n~g', 'H'], ['n!n!n!n!h', 'sgs', 'aa', 'hgt', 'H']] },
   { id: 'dct', type: 'ar_diepcothon', name: 'Diệp Cô Thôn', title: 'Hậu Thiên cửu trọng', sc: 'nc', orbs: 3, def: 0.8, pm: 1.35, guard: 0.45, dfl: 3, dodge: 0.06, pd: 210, spd: 200, dmg: 1.15, gap: [1, 1.6],
-    tip: 'Thế dày, trọng kích không ngắt được. Kiên nhẫn Hóa kình, tìm nhịp hở sau đòn nặng.', ph: [['hh', 'h~h', 'nah', 'nnh'], ['hhh', 'a h', 'h~t', 'n!n!h'], ['hhhh', 'aha', 'h~h~t', 'gh']] },
+    tip: 'Thế dày, trọng kích không ngắt được. Kiên nhẫn Hóa kình, tìm nhịp hở sau đòn nặng.', ph: [['hh', 'h~h', 'nah', 'nnh'], ['hhh', 'a h', 'h~t', 'n!n!h', 'D'], ['hhhh', 'aha', 'h~h~t', 'gh', 'D']] },
   { id: 'lpk', type: 'lyphuongkieu_b', name: 'Lí Phượng Kiều', title: 'Thất Tinh Quan Đạo', sc: 'dt', orbs: 3, def: 0.8, pm: 1.1, guard: 0.35, dfl: 3, dodge: 0.2, pd: 260, spd: 250, dmg: 1.15, gap: [0.7, 1.3],
-    tip: 'Kiếm dài, chuỗi bảy nhát Thất Tinh. Đếm nhịp, giữ thế đừng để vỡ giữa chuỗi.', ph: [['nnnt', 'tt', 'n~n~n', 'r t'], ['nnnnnnt', 's t', 'n!n!t', 'r r t'], ['n!n!n!n!n!n!t', 'tst', 'n~t~t', 'rrs']] },
+    tip: 'Kiếm dài, chuỗi bảy nhát Thất Tinh. Đếm nhịp, giữ thế đừng để vỡ giữa chuỗi.', ph: [['nnnt', 'tt', 'n~n~n', 'r t'], ['nnnnnnt', 's t', 'n!n!t', 'r r t', 'K'], ['n!n!n!n!n!n!t', 'tst', 'n~t~t', 'rrs', 'K']] },
   { id: 'dhn', type: 'ar_duchongnhan', name: 'Dục Hồng Nhan', title: 'Tông chủ Ma Tình Tông', sc: 'nc', orbs: 3, def: 0.75, pm: 1.25, guard: 0.45, dfl: 2, dodge: 0.16, pd: 230, spd: 250, dmg: 1.2, gap: [0.6, 1.2],
-    tip: 'Tông chủ: đủ mọi kiểu đòn, nhịp lệch, nhử liên tục. Kỳ thi cuối của võ đạo.', ph: [['n~n h', 'ts', 'gn', 'rr t'], ['n!n!h', 'n~t~', 'sga', 'h~h'], ['n!n!n!t', 'sgs', 'a n~n~t', 'r!r!g', 'h~h~h']] },
+    tip: 'Tông chủ: đủ mọi kiểu đòn, nhịp lệch, nhử liên tục. Kỳ thi cuối của võ đạo.', ph: [['n~n h', 'ts', 'gn', 'rr t'], ['n!n!h', 'n~t~', 'sga', 'h~h', 'N'], ['n!n!n!t', 'sgs', 'a n~n~t', 'r!r!g', 'h~h~h', 'N']] },
   { id: 'tamma', type: 'dq_tamma_base', name: 'Tâm Ma', title: 'Bóng tối của Tà Đế', sc: 'nc', orbs: 3, def: 0.7, pm: 1.3, guard: 0.5, dfl: 2, dodge: 0.22, pd: 220, spd: 270, dmg: 1.3, gap: [0.5, 1],
-    tip: 'Chính ngươi, không dư một chiêu thừa. Chỉ mở khi đã hạ cả mười người.', ph: [['n!n!t', 'sg', 'h~a', 'r!n!n!'], ['n~n~n!t', 'gsg', 'aa', 'tt'], ['n!n!n!n!h', 'n~t~s', 'gag', 't!t!t']] },
+    tip: 'Chính ngươi, không dư một chiêu thừa. Chỉ mở khi đã hạ cả mười người.', ph: [['n!n!t', 'sg', 'h~a', 'r!n!n!'], ['n~n~n!t', 'gsg', 'aa', 'tt', 'M'], ['n!n!n!n!h', 'n~t~s', 'gag', 't!t!t', 'M']] },
+  { id: 'vanphap', type: 'cuuthang_b', name: 'Vạn Pháp Võ Linh', title: 'Võ ý của mười một cao thủ hợp thành', sc: 'nc', orbs: 4, def: 0.65, pm: 1.4, guard: 0.5, dfl: 2, dodge: 0.2, pd: 230, spd: 270, dmg: 1.35, gap: [0.5, 0.95], boss: true,
+    tip: 'Dùng mọi đòn và chiêu tủ của cả mười một người. Mỗi Mệnh Châu một bộ chiêu tủ, pha cuối dùng tất cả.',
+    ph: [['PL', 'U', 'Tn', 'n~V', 'r P'], ['Q', 'H', 'D t', 'n!n!g', 'L r!'], ['K', 'N', 'M', 'Ts', 'Q a'], ['PLUTV', 'QHDKN', 'M', 'n!n!M', 'V~Q', 'NH', 'K t']] },
 ];
 const MASTER_N = MASTERS.length;
 // ngoại hình/màu chiêu từ kẻ địch gốc, nhưng bỏ hết AI cũ, thanh máu, nhãn cảnh giới
 for (const m of MASTERS) {
-  const src = m.id === 'tamma' ? { ...(ENEMIES.ar_phanuy || {}), char: 'tadiem', fx: { col: [170, 60, 255], kind: 'heavy' } } : ENEMIES[m.type];
+  const src = m.id === 'tamma' ? { ...(ENEMIES.ar_phanuy || {}), char: 'tadiem', fx: { col: [170, 60, 255], kind: 'heavy' } } : m.id === 'vanphap' ? { ...(ENEMIES[m.type] || ENEMIES.ar_phanuy || {}), fx: { col: [255, 215, 120], kind: 'heavy' } } : ENEMIES[m.type];
   if (!src) continue; m.key = 'dq_' + m.id;
   if (!ENEMIES[m.key]) ENEMIES[m.key] = { ...src, name: m.name, boss: false, hp: 1, skills: [], phases: undefined, realm: null, still: false, yield: false, ranged: undefined };
 }
@@ -87,7 +102,7 @@ export const STYLES = [
     pw: 1, blk: 1, pp: 1, hit: 1, pdw: 1, cw: 1, pmax: 0.85, need: 4 },
 ];
 const STY = id => STYLES.find(s => s.id === id) || STYLES[0];
-// ---------- nội công (Võ ngộ) ----------
+// ---------- tâm đắc võ đạo (nâng bằng Võ ngộ, chỉ có tác dụng trong Đối Quyết) ----------
 export const PERKS = [
   { id: 'hoakinh', name: 'Hóa Kình', d: lv => `Khoảng Hóa kình +${lv * 10}%` },
   { id: 'batdong', name: 'Bất Động', d: lv => `Thế tối đa +${lv * 15}%` },
@@ -220,6 +235,7 @@ function beginMove(game, a, e) {
   let wu = mv.wu * (tok.fast ? 0.68 : 1) / a.spdK * (a.orb0 - a.orbs >= 2 ? 0.9 : 1);
   if (tok.feint) wu += 0.32 + Math.random() * 0.18;
   a.mv = { ...tok, wu, hold: tok.feint }; e.st = 'dq_wu'; e.t = wu; e.anim = 'attack'; e.frame = 0; e.animSpeed = 0;
+  if (tok.sig) { const S0 = MOVES[tok.sig]; addText(e.x, e.y - 240, `【${S0.name}】`, '#ffd27a', 26); if (a.m.boss && S0.who) addText(e.x, e.y - 214, 'mượn chiêu ' + S0.who, '#efe2c0', 15); if (S0.art) pfx(S0.art, e.x, e.y - 60, { s: 0.8, speed: 1.4, alpha: 0.7, world: true }); fx.shake = Math.max(fx.shake, 4); }
   if (mv.per) { if (!a.noWarn) { addText(e.x, e.y - 205, `危 ${mv.per} ${mv.name}`, RED, 24); bus.emit('sfx', 'boss'); } }
   else windupFx(e, Math.min(0.6, wu));
 }
@@ -289,6 +305,7 @@ function strike(game, a, e) {
   const P = game.player, tok = a.mv, mv = MOVES[tok.k], S = a.S, sty = a.sty, v = DIR(e.dir), ang = Math.atan2(v[1], v[0]);
   a.si++; e.st = 'dq_gap'; e.t = a.si < a.str.length ? 0.16 / a.spdK : 0.05; e.anim = 'attack'; e.frame = 4;
   // hình ảnh đòn
+  if (mv.art) { if (mv.lane) pfxDir(mv.art, e.x + v[0] * 60, e.y - 50, ang, { s: 1.2, speed: 1.5, world: true }); else pfx(mv.art, e.x + v[0] * (mv.aoe || mv.ring ? 0 : 50), e.y - 40, { s: mv.aoe || mv.ring ? 1.5 : 1.1, speed: 1.5, world: true }); }
   if (mv.aoe) { addFx('shock', e.x, e.y, { life: 0.55, R: mv.reach, col: e.d.fx ? e.d.fx.col : [255, 120, 60], world: true }); pfx('g_heavy', e.x, e.y - 20, { s: 1.4, world: true }); fx.shake = Math.max(fx.shake, 9); bus.emit('sfx', 'crash'); }
   else if (mv.lane) { pfxDir(mv.far ? 'g_dash' : 'g_slash', e.x + v[0] * 40, e.y - 50, ang, { s: mv.far ? 1.2 : 0.9, speed: 1.6, world: true }); strikeFx(e, e.x + v[0] * 50, e.y + v[1] * 34, ang, mv.reach * 0.6); bus.emit('sfx', mv.far ? 'qihit' : 'enemyswing'); }
   else { strikeFx(e, e.x + v[0] * 44, e.y + v[1] * 30, ang, mv.reach * (mv.ring ? 1.3 : 0.8)); bus.emit('sfx', 'enemyswing'); if (mv.ring) addFx('shock', e.x, e.y, { life: 0.35, R: mv.reach, col: [255, 90, 70], world: true }); }
@@ -332,7 +349,7 @@ function strike(game, a, e) {
       return checkBreak(game, a, e);
     }
     if (mv.blk && (input.down('f') || input.down('6'))) {
-      a.st.blk++; a.pp += mv.post * sty.blk * a.hitK; a.ppT = 0; gainCI(a, 2);
+      a.st.blk++; a.pp += mv.post * sty.blk * a.hitK * (mv.crush || 1); a.ppT = 0; gainCI(a, 2); if (mv.crush) addText(P.x, P.y - 172, 'Thế bị nghiền!', '#ffb08a', 16);
       sparks(P.x - v[0] * 26, P.y - 60, ang + Math.PI, [200, 220, 255], 8, 420); addText(P.x, P.y - 150, 'Thủ', '#ffe7a8', 16); bus.emit('sfx', 'parry');
       if (a.pp >= a.ppMax) guardBreak(game, a, e, mv, ang);
       return;
@@ -435,7 +452,7 @@ function stepDeathblow(game, a, e, dt) {
     a.db = null; P.locked = false; P.invuln = 0.4;
     if (e.dead) { a.endT = 1.6; }
     else { e.st = 'dq_rec'; e.t = 1.5; e.invuln = 1.6; a.actT = 0.6; a.guardUp = false;
-      const pn = a.orb0 - a.orbs + 1; a.banner = { s: `Pha ${pn} · ${a.m.name} nổi giận`, sub: `Còn ${a.orbs} Mệnh Châu · đòn nhanh hơn, chuỗi mới`, t: 2.2 };
+      const pn = a.orb0 - a.orbs + 1; a.banner = { s: a.m.boss ? `Pha ${pn} · ${a.orbs === 1 ? 'Vạn Pháp quy nhất' : 'đổi bộ chiêu tủ'}` : `Pha ${pn} · ${a.m.name} nổi giận`, sub: `Còn ${a.orbs} Mệnh Châu · đòn nhanh hơn, chuỗi mới`, t: 2.2 };
       bus.emit('sfx', 'soul'); addFx('shock', e.x, e.y, { life: 0.8, R: 300, col: [255, 120, 60], world: true }); }
   }
 }
@@ -581,32 +598,33 @@ function drawEnd(ctx, game, a) {
 export function drawDQPanel(ctx, game, x0, y0) {
   const st = game.state, S = dqState(st);
   text(ctx, 'Đối Quyết', x0, y0 + 14, 22, '#ff9a7a', { bold: true });
-  text(ctx, `Đã hạ ${Object.keys(S.won).length}/${MASTER_N}  ·  Tổng Hóa kình ${S.parries}`, x0 + 316, y0 + 202, 12, GOLD, { bold: true });
+  text(ctx, `Đã hạ ${Object.keys(S.won).length}/${MASTER_N}  ·  Tổng Hóa kình ${S.parries}`, x0 + 316, y0 + 214, 11, GOLD, { bold: true });
   // cột trái: thang đối thủ
-  MASTERS.forEach((m, i) => { const y = y0 + 30 + i * 33, ok = unlocked(S, i), sel = S.sel === i;
-    ctx.fillStyle = sel ? 'rgba(80,36,28,0.9)' : 'rgba(30,24,18,0.75)'; ctx.beginPath(); ctx.roundRect(x0, y, 300, 30, 6); ctx.fill();
+  MASTERS.forEach((m, i) => { const y = y0 + 28 + i * 30, ok = unlocked(S, i), sel = S.sel === i;
+    ctx.fillStyle = sel ? 'rgba(80,36,28,0.9)' : m.boss ? 'rgba(60,44,16,0.8)' : 'rgba(30,24,18,0.75)'; ctx.beginPath(); ctx.roundRect(x0, y, 300, 27, 6); ctx.fill();
     if (sel) { ctx.strokeStyle = '#ff9a7a'; ctx.lineWidth = 2; ctx.stroke(); }
-    text(ctx, `${i + 1}. ${ok ? m.name : '???'}`, x0 + 10, y + 20, 14, ok ? INK : '#6f6458', { bold: sel, max: 150 });
-    text(ctx, '●'.repeat(m.orbs), x0 + 168, y + 20, 11, '#d8202a');
-    if (S.won[m.id]) text(ctx, S.best[m.id] ? `${S.rank[m.id] || ''} · ${S.best[m.id]}s` : 'đã hạ', x0 + 292, y + 20, 12, '#ffd27a', { align: 'right', bold: true });
-    else if (!ok) text(ctx, 'khóa', x0 + 292, y + 20, 11, '#6f6458', { align: 'right' });
-    if (ok) ui.buttons.push({ x: x0, y, w: 300, h: 30, onClick: () => { S.sel = i; save(st); } });
+    text(ctx, `${m.boss ? '★' : i + 1 + '.'} ${ok ? m.name : '???'}`, x0 + 10, y + 19, 14, ok ? INK : '#6f6458', { bold: sel, max: 150 });
+    text(ctx, '●'.repeat(m.orbs), x0 + 172, y + 19, 11, '#d8202a');
+    if (S.won[m.id]) text(ctx, S.best[m.id] ? `${S.rank[m.id] || ''} · ${S.best[m.id]}s` : 'đã hạ', x0 + 292, y + 19, 12, '#ffd27a', { align: 'right', bold: true });
+    else if (!ok) text(ctx, 'khóa', x0 + 292, y + 19, 11, '#6f6458', { align: 'right' });
+    if (ok) ui.buttons.push({ x: x0, y, w: 300, h: 27, onClick: () => { S.sel = i; save(st); } });
   });
   // giữa: chi tiết đối thủ
   const m = MASTERS[S.sel] || MASTERS[0], mx = x0 + 316, open = unlocked(S, S.sel);
   text(ctx, open ? m.name : '???', mx, y0 + 50, 20, '#ffd27a', { bold: true, max: 270 });
   text(ctx, open ? m.title : `Hạ ${MASTERS[Math.max(0, S.sel - 1)].name} để mở`, mx, y0 + 70, 13, DIM, { max: 270 });
   text(ctx, `${m.orbs} Mệnh Châu · đài: ${m.sc === 'nc' ? 'Luận Kiếm Đài' : 'Võ Đạo Đài'}`, mx, y0 + 92, 12, INK);
-  const kinds = [...new Set(m.ph.flat().join('').replace(/[~! ]/g, ''))].map(k => MOVES[k]);
-  text(ctx, 'Đòn: ' + kinds.map(v => v.per ? `${v.per}${v.name}` : v.name).join(', '), mx, y0 + 112, 12, '#ffb08a', { max: 270 });
-  text(ctx, `Thủ ${Math.round(m.guard * 100)}% · lách ${Math.round(m.dodge * 100)}% · thế ×${m.pm} · lực ×${m.dmg}`, mx, y0 + 130, 12, INK, { max: 270 });
-  if (open) wrap(ctx, m.tip, mx, y0 + 152, 270, 16, 12, '#efe2c0');
+  const all = m.ph.flat().join('').replace(/[~! ]/g, ''), kinds = [...new Set(all.replace(/[A-Z]/g, ''))].map(k => MOVES[k]), sigs = [...new Set(all.replace(/[a-z]/g, ''))].map(k => MOVES[k]);
+  text(ctx, 'Đòn: ' + kinds.map(v => v.per ? `${v.per}${v.name}` : v.name).join(', '), mx, y0 + 108, 12, '#ffb08a', { max: 270 });
+  if (open && sigs.length) text(ctx, 'Chiêu tủ: ' + (sigs.length > 2 ? `đủ ${sigs.length} chiêu tủ của mười một cao thủ` : sigs.map(v => v.name).join(', ')), mx, y0 + 124, 11, '#ffd27a', { max: 270 });
+  text(ctx, `Thủ ${Math.round(m.guard * 100)}% · lách ${Math.round(m.dodge * 100)}% · thế ×${m.pm} · lực ×${m.dmg}`, mx, y0 + 140, 12, INK, { max: 270 });
+  if (open) wrap(ctx, m.tip, mx, y0 + 158, 270, 15, 12, '#efe2c0');
   text(ctx, 'Lưu phái', mx, y0 + 228, 14, INK, { bold: true });
   STYLES.forEach((s, i) => { const bx = mx + (i % 2) * 136, by = y0 + 236 + Math.floor(i / 2) * 36, ok = styleOk(S, s);
     button(ctx, ok ? s.name : `${s.name} (khóa)`, bx, by, 130, 30, () => { if (ok) { S.style = s.id; save(st); } else toast(`Hạ ${MASTERS[s.need].name} để mở ${s.name}.`, false); }, { primary: S.style === s.id, size: 12, col: `rgb(${s.col})` }); });
   const sy = STY(S.style); wrap(ctx, sy.d, mx, y0 + 322, 270, 15, 11, INK); wrap(ctx, 'Sát chiêu: ' + sy.sp, mx, y0 + 354, 270, 15, 11, `rgb(${sy.col})`);
-  // phải: nội công
-  const px = x0 + 600; text(ctx, `Nội công · Võ ngộ ${S.vn}`, px, y0 + 50, 14, '#ffd27a', { bold: true });
+  // phải: tâm đắc võ đạo
+  const px = x0 + 600; text(ctx, `Tâm đắc võ đạo · Võ ngộ ${S.vn}`, px, y0 + 50, 14, '#ffd27a', { bold: true });
   PERKS.forEach((p, i) => { const y = y0 + 60 + i * 34, lv = perk(S, p.id), c = lv + 1;
     ctx.fillStyle = 'rgba(30,24,18,0.75)'; ctx.beginPath(); ctx.roundRect(px, y, 300, 30, 6); ctx.fill();
     text(ctx, `${p.name} ${'◆'.repeat(lv)}${'◇'.repeat(PERK_MAX - lv)}`, px + 8, y + 13, 12, lv ? '#ffd27a' : INK, { bold: true });
