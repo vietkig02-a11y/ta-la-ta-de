@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=706524';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=706524';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=706524';
+import { assets, bus, dist, rand } from './core.js?v=711962';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=711962';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=711962';
 
 export const fx = { list: [], texts: [], shake: 0 };
 

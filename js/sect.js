@@ -1,10 +1,10 @@
 // Tông môn ở thế giới chính: Động phủ của Tạ Diệm (công trình nâng cấp bằng vật liệu mang về từ các thế giới).
 // Xuyên giới để lấy sức mạnh → mang vật liệu về → xây động phủ ở Ma Tình Tông. Chỉ xây / thu / luyện khi đang ở thế giới chính.
-import { bus, assets } from './core.js?v=706524';
-import { ITEMS, SIDE } from './data.js?v=706524';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=706524';
-import { Ally } from './entities.js?v=706524';
-import { save } from './quest.js?v=706524';
+import { bus, assets } from './core.js?v=711962';
+import { ITEMS, SIDE } from './data.js?v=711962';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=711962';
+import { Ally } from './entities.js?v=711962';
+import { save } from './quest.js?v=711962';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', OK = '#8ff09a', BAD = '#ff8f80';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }

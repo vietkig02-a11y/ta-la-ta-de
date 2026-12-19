@@ -1,9 +1,9 @@
 // CHỌN NHÂN VẬT: đổi người điều khiển (cốt truyện vẫn của Tạ Diệm; Tạ Diệm đi cùng và vẫn có mặt trong các cảnh).
 // Mỗi nàng dùng model đi lại + model chiến đấu riêng, bộ chiêu riêng (tên, hiệu ứng, trạng thái) trên khung phím của Tạ Diệm.
-import { atlases, NPC } from './entities.js?v=706524';
-import { CHARACTERS, heroCls } from './data.js?v=706524';
-import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather, SIG, Projectile } from './combat.js?v=706524';
-import { bus, dir8 } from './core.js?v=706524';
+import { atlases, NPC } from './entities.js?v=711962';
+import { CHARACTERS, heroCls } from './data.js?v=711962';
+import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather, SIG, Projectile } from './combat.js?v=711962';
+import { bus, dir8 } from './core.js?v=711962';
 
 export const HEROES = {
   tadiem: { name: 'Tạ Diệm', sub: 'Ký chủ Hệ thống · đệ tử Ma Tình Tông', walk: 'tadiem', col: [255, 150, 200],
@@ -160,7 +160,7 @@ export function heroKeys(p, game, input, mx, my) {
     }, 380 + w * 320);
   }
   // F: hộ thân
-  if (hit('f', '6') && go('hero.f')) {
+  if (!(game && game.arena && game.arena.cd === 'dq') && hit('f', '6') && go('hero.f')) {
     const F = { ...(H.f || {}), r: (H.f || {}).r ? H.f.r * AR : 0 }; heroCast(p, 'f'); p.invuln = Math.max(p.invuln || 0, 0.3); applyStatus(p, F.st || 'kien', 3);
     if (F.blink) { const v = mx || my ? [mx, my] : [Math.cos(p.aim(game)), Math.sin(p.aim(game))], l = Math.hypot(v[0], v[1]) || 1; p.dashV = [v[0] / l, v[1] / l]; p.dashT = 0.2; p.dashSp = 1000; }
     if (F.art && PFX[F.art]) pfx(F.art, p.x, p.y - (F.r ? 10 : 40), { s: Math.min(fitS(F.art, F.r ? F.r * 2.3 : 170), CRISP), speed: F.r ? 1.1 : 1.4, world: true });

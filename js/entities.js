@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=706524';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=706524';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=706524';
-import { ptOn } from './thanthong.js?v=706524';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=706524';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=711962';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=711962';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=711962';
+import { ptOn } from './thanthong.js?v=711962';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=711962';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -366,7 +366,8 @@ export class Player extends Actor {
       addFx('mist', this.x, this.y - 40, { life: 0.4 }); if (dodgeId === 'td.khd') pfxDir('khd', this.x, this.y - 44, Math.atan2(v[1], v[0]), { s: 1.1, speed: 1.3, fb: 'g_dash', fbS: 0.9 }); bus.emit('sfx', 'dash');
     }
     // Thiên Quan Chấn Thiền
-    const locked = (keys, id) => { if (keys.some(k => input.hit(k)) && !know(id)) { addText(this.x, this.y - 130, `Chưa học ${SKILLS[id].name}`, '#c9b8d8', 16); return true; } return false; };
+    const dqOn = game.arena && game.arena.cd === 'dq';   // Đối Quyết: F là Thủ / Hóa kình của chế độ
+    const locked = (keys, id) => { if (dqOn && keys.includes('f')) return false; if (keys.some(k => input.hit(k)) && !know(id)) { addText(this.x, this.y - 130, `Chưa học ${SKILLS[id].name}`, '#c9b8d8', 16); return true; } return false; };
     // nhân vật khác: bộ chiêu riêng, không dùng công pháp của Tạ Diệm
     if (this.hero) heroKeys(this, game, input, mx, my);
     else {
@@ -374,7 +375,7 @@ export class Player extends Actor {
     else { locked(['f', '6'], 'td.tqct'); locked(['k', '2'], 'td.hgkc'); }
     locked(['l', '3'], 'td.nbc');
     }
-    if (!this.hero && this.world !== 'canminh' && !game.noAttack && (input.hit('f') || input.hit('6')) && know('td.tqct') && this.ready('td.tqct')) {
+    if (!dqOn && !this.hero && this.world !== 'canminh' && !game.noAttack && (input.hit('f') || input.hit('6')) && know('td.tqct') && this.ready('td.tqct')) {
       // khiên chuông vàng: giữ lâu hơn theo cấp hộ thể; đầu khiên là lúc đỡ đúng để phản chấn
       const s = SKILLS['td.tqct'], fl = this.state.flags, cost = s.cost * (fl.quochon ? 0.1 : 1);
       if (this.qi < cost) { addText(this.x, this.y - 130, 'Không đủ chân khí', '#9fc8ff', 16); return; }
