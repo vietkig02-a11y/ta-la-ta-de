@@ -2,13 +2,14 @@
 // Lời thoại lấy nguyên từ file; code chỉ gắn hiệu ứng, di chuyển, âm thanh, lối chơi vào từng dòng theo mã dòng.
 // Sửa chữ trong file JSON là game đổi theo; dòng mới thêm vào cũng tự hiện đúng thứ tự.
 // Nguyên tắc: chỉ Tạ Diệm nhìn thấy Hệ thống, không nhân vật nào khác biết.
-import { W, H, assets, bus, dir8 } from './core.js?v=629174';
-import { ui, startDialog, toast, FONT } from './ui.js?v=629174';
-import { atlases, NPC, Enemy, Ally } from './entities.js?v=629174';
-import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=629174';
-import { setFlag, save } from './quest.js?v=629174';
-import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=629174';
-import { Scene, inWalk } from './world.js?v=629174';
+import { W, H, assets, bus, dir8 } from './core.js?v=629301';
+import { ui, startDialog, toast, FONT } from './ui.js?v=629301';
+import { atlases, NPC, Enemy, Ally } from './entities.js?v=629301';
+import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=629301';
+import { setFlag, save } from './quest.js?v=629301';
+import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=629301';
+import { Scene, inWalk } from './world.js?v=629301';
+import { runCutscene } from './cutscene.js?v=629301';
 
 export const cine = { mode: null, t: 0, fade: 0, fadeTo: 0, fadeSp: 2, flash: 0, flashCol: '255,255,255', caption: null, capT: 0, realm: false, hearts: false, phone: false, actors: [], memScene: null };
 let G = null, API = null, timers = [];
@@ -3960,6 +3961,15 @@ async function autoChapter(tok, n) {
     if (sc.map && SCENES[sc.map] && G.scene.id !== sc.map) { await lbScene(tok, sc.map, 'start', { dir: 0 }); await lbIn(0.6); }   // cảnh có bản đồ riêng
     disguise(sc.lines.some(l => l.speaker === 'than_tu') && !sc.lines.some(l => l.speaker === 'ta_diem'));   // cảnh của Thần Tú: Tạ Diệm mang dung mạo hòa thượng
     const hooks = {}; for (const l of sc.lines) if (l.type === 'system') hooks[l.id] = async () => autoPts(l);
+    const cut = assets.json.cutscenes && assets.json.cutscenes.scenes && assets.json.cutscenes.scenes[sc.id];
+    if (cut) {   // cảnh có phân cảnh dựng tay trong cutscenes.json
+      if (sc.location) caption(sc.location);
+      let k = 0;
+      await runCutscene({ G, wait, now: () => cine.t, fade, flash, caption, sfx, music,
+        say: async ls => { for (const l of ls) { if (hooks[l.id]) await hooks[l.id](); if (ui.skipScene) break; await say([l]); } },
+        gp: async l => { await autoGp(tok, n, l, k++); lbAlive(tok); lock(true); } }, sc, cut);
+      lbAlive(tok); continue;
+    }
     const gps = sc.lines.filter(l => l.id.endsWith('_gp')); let from = undefined, k = 0;
     for (const g of gps) {
       await playScene(sc.id, hooks, {}, from ? { from, until: g.id } : { until: g.id }); lbAlive(tok);

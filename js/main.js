@@ -1,30 +1,30 @@
 // Điều phối: tải tài nguyên, vòng lặp game, chuyển cảnh, nối các hệ thống qua trạng thái và sự kiện.
-import { initSect } from './sect.js?v=629174';
-import { W, H, assets, input, bus, dist, gfx } from './core.js?v=629174';
-import { Atlas } from './sprites.js?v=629174';
-import { Scene } from './world.js?v=629174';
-import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=629174';
-import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather, SIG, STATUS, makeRedArts } from './combat.js?v=629174';
-import { HERO_CLS, DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=629174';
-import { toggleMute } from './sfx.js?v=629174';
-import { initTouch } from './touch.js?v=629174';
-import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=629174';
-import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot } from './quest.js?v=629174';
-import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=629174';
-import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=629174';
-import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=629174';
-import { updatePets, petActors, drawPetHud } from './pets.js?v=629174';
-import { initChieu, updateChieu, chieuActors } from './chieu.js?v=629174';
-import { daoLv } from './data.js?v=629174';
-import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=629174';
-import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan } from './ui.js?v=629174';
-import { updateGear, drawAdminHud } from './gear.js?v=629174';   // nạp sau dao.js: nối tiếp móc sát thương
-import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=629174';
-import { tickThanThong } from './thanthong.js?v=629174';
-import { applyHero, updateHero, heroActors, HEROES, HERO_IDS } from './hero.js?v=629174';
-import { updateWorldBoss, wbActors, drawWorldBossTag } from './worldboss.js?v=629174';
-import { updateBienThan, btActor, drawBtBtn } from './bienthan.js?v=629174';
-import { updateAuto, drawAutoBtns } from './auto.js?v=629174';
+import { initSect } from './sect.js?v=629301';
+import { W, H, assets, input, bus, dist, gfx } from './core.js?v=629301';
+import { Atlas } from './sprites.js?v=629301';
+import { Scene } from './world.js?v=629301';
+import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=629301';
+import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather, SIG, STATUS, makeRedArts } from './combat.js?v=629301';
+import { HERO_CLS, DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=629301';
+import { toggleMute } from './sfx.js?v=629301';
+import { initTouch } from './touch.js?v=629301';
+import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=629301';
+import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot } from './quest.js?v=629301';
+import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=629301';
+import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=629301';
+import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=629301';
+import { updatePets, petActors, drawPetHud } from './pets.js?v=629301';
+import { initChieu, updateChieu, chieuActors } from './chieu.js?v=629301';
+import { daoLv } from './data.js?v=629301';
+import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=629301';
+import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan } from './ui.js?v=629301';
+import { updateGear, drawAdminHud } from './gear.js?v=629301';   // nạp sau dao.js: nối tiếp móc sát thương
+import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=629301';
+import { tickThanThong } from './thanthong.js?v=629301';
+import { applyHero, updateHero, heroActors, HEROES, HERO_IDS } from './hero.js?v=629301';
+import { updateWorldBoss, wbActors, drawWorldBossTag } from './worldboss.js?v=629301';
+import { updateBienThan, btActor, drawBtBtn } from './bienthan.js?v=629301';
+import { updateAuto, drawAutoBtns } from './auto.js?v=629301';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -59,7 +59,7 @@ async function boot() {
   try { Object.assign(assets.json, await (await fetch('assets/meta.json')).json()); } catch (e) {}
   let done = 0;
   const packs = man.packs || [];
-  const total = man.images.length + packs.length + 16 + NPC_ATLASES.length;
+  const total = man.images.length + packs.length + 17 + NPC_ATLASES.length;
   const tick = () => { done++; drawLoading(done / total); };
   await Promise.all([
     ...man.images.map(n => assets.loadImage(n.replace(/\.(webp|jpg)$/, ''), 'assets/' + n + (man.hash && man.hash[n] ? '?h=' + man.hash[n] : '')).catch(e => console.warn(e.message)).then(tick)),
@@ -70,6 +70,7 @@ async function boot() {
     }).catch(e => console.warn(e.message)).then(tick)),
     ...['tadiem', 'tantamtu', 'duchongnhan', 'nguyetnhu', 'tdcombo', 'tdcombo2', 'tdatk8', 'fx_fist', 'dongmon_m', 'nudetu_cam', 'nudetu_lam', 'latieuvan', 'phanuy_vs', 'tadiem_vs', 'tathanhchu', ...NPC_ATLASES].map(n => assets.json[n] ? tick() : assets.loadJSON(n, `assets/${n}.json`).catch(() => null).then(tick)),
     assets.loadJSON('kichban', 'assets/story/kich_ban.json').catch(e => console.warn(e)).then(tick),
+    assets.loadJSON('cutscenes', 'assets/story/cutscenes.json').catch(e => console.warn(e)).then(tick),
   ]);
   setAtlases({
     tadiem: new Atlas(assets.img.tadiem, assets.json.tadiem),
