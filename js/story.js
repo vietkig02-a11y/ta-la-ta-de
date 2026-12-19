@@ -2,14 +2,14 @@
 // Lời thoại lấy nguyên từ file; code chỉ gắn hiệu ứng, di chuyển, âm thanh, lối chơi vào từng dòng theo mã dòng.
 // Sửa chữ trong file JSON là game đổi theo; dòng mới thêm vào cũng tự hiện đúng thứ tự.
 // Nguyên tắc: chỉ Tạ Diệm nhìn thấy Hệ thống, không nhân vật nào khác biết.
-import { W, H, assets, bus, dir8 } from './core.js?v=629402';
-import { ui, startDialog, toast, FONT } from './ui.js?v=629402';
-import { atlases, NPC, Enemy, Ally } from './entities.js?v=629402';
-import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=629402';
-import { setFlag, save } from './quest.js?v=629402';
-import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=629402';
-import { Scene, inWalk } from './world.js?v=629402';
-import { runCutscene, drawCutsceneOverlay } from './cutscene.js?v=629402';
+import { W, H, assets, bus, dir8 } from './core.js?v=629503';
+import { ui, startDialog, toast, FONT } from './ui.js?v=629503';
+import { atlases, NPC, Enemy, Ally } from './entities.js?v=629503';
+import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=629503';
+import { setFlag, save } from './quest.js?v=629503';
+import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=629503';
+import { Scene, inWalk } from './world.js?v=629503';
+import { runCutscene, drawCutsceneOverlay } from './cutscene.js?v=629503';
 
 export const cine = { mode: null, t: 0, fade: 0, fadeTo: 0, fadeSp: 2, flash: 0, flashCol: '255,255,255', caption: null, capT: 0, realm: false, hearts: false, phone: false, actors: [], memScene: null };
 let G = null, API = null, timers = [];
@@ -3403,8 +3403,10 @@ const LB_STEPS = [
     await playScene('c79_02', { c79_02_01: async () => { sfx('crash'); fx.shake = 14; for (let i = 0; i < 30; i++) particle(H.pier[0] + (Math.random() - 0.5) * 300, H.pier[1] - Math.random() * 100, { vx: (Math.random() - 0.5) * 200, vy: -200 - Math.random() * 200, g: 500, life: 1.2, size: 4, col: [170, 220, 255] }); cc = npc('chanchannhi', H.pier[0], H.pier[1] - 40, 4); }, c79_02_02: async () => { addFx('shock', th.x, th.y, { life: 0.8, R: 360, col: [255, 220, 140], world: true }); sfx('swing'); } });
     lbAlive(tok);
     // trời tối sầm, kiệu bay của Tạ Diệm cùng bách quỷ
-    G.scene.night = true; setWeather('storm', 40);
-    await playScene('c79_03', {
+    const cut79 = assets.json.cutscenes && assets.json.cutscenes.scenes && assets.json.cutscenes.scenes.c79_03;
+    if (!cut79) { G.scene.night = true; setWeather('storm', 40); }
+    if (cut79) { if (scriptScene('c79_03').location) caption(scriptScene('c79_03').location); await runCutscene(cutH(), scriptScene('c79_03'), cut79); G.player.hidden = false; }   // phân cảnh dựng tay
+    else await playScene('c79_03', {
       c79_03_02: async () => { pfx('bachquy', H.plaza[0], H.plaza[1] - 300, { s: 2.2, speed: 0.8, world: true }); const g = []; for (let i = 0; i < 8; i++) { const n = npc('quyam', H.plaza[0] - 500 + i * 140, H.plaza[1] - 260 - (i % 2) * 60, 2); n.alpha = 0.5; g.push(n); } G.__ghosts = g; sfx('choke'); },
       c79_03_06: async () => { const p = G.player; p.hidden = false; p.x = H.plaza[0]; p.y = H.plaza[1] - 260; await Promise.race([pwalk(H.plaza[0], H.plaza[1] - 20, 160), wait(1.8)]); flash('120,220,255', 0.6); sfx('portal'); drop(...(G.__ghosts || [])); },
     });
@@ -3950,6 +3952,13 @@ function autoPts(line) {
   if (m) { const v = parseFloat(m[1]); if (v > 0) { st.points = Math.max(st.points || 0, v); st.floorPts = Math.max(st.floorPts || 0, Math.min(v, 300)); } }
   if (r) { st.points = Math.round(((st.points || 0) + parseFloat(r[1])) * 1000) / 1000; sfx('ding'); }
 }
+// bộ công cụ cho đạo diễn đoạn phim (cutscene.js): thoại, chuyển cảnh, lối chơi
+function cutH(hooks = {}, gp = async () => {}) {
+  return { G, wait, now: () => cine.t, fade, flash, caption, sfx, music, gp,
+    say: async ls => { for (const l of ls) { if (hooks[l.id]) await hooks[l.id]();
+      if (l.points) { G.state.points = Math.max(0, Math.round((G.state.points + l.points) * 1000) / 1000); if (l.points > 0) sfx('ding'); }
+      if (ui.skipScene) continue; await say([l]); } } };
+}
 async function autoChapter(tok, n) {
   const scenes = autoScenes(n); if (!scenes.length) return;
   const map = (scenes[0].map && SCENES[scenes[0].map]) ? scenes[0].map : (AUTO_MAP[n] || 'matinh');
@@ -3966,9 +3975,7 @@ async function autoChapter(tok, n) {
     if (cut) {   // cảnh có phân cảnh dựng tay trong cutscenes.json
       if (sc.location) caption(sc.location);
       let k = 0;
-      await runCutscene({ G, wait, now: () => cine.t, fade, flash, caption, sfx, music,
-        say: async ls => { for (const l of ls) { if (hooks[l.id]) await hooks[l.id](); if (ui.skipScene) break; await say([l]); } },
-        gp: async l => { await autoGp(tok, n, l, k++); lbAlive(tok); lock(true); } }, sc, cut);
+      await runCutscene(cutH(hooks, async l => { await autoGp(tok, n, l, k++); lbAlive(tok); lock(true); }), sc, cut);
       lbAlive(tok); continue;
     }
     const gps = sc.lines.filter(l => l.id.endsWith('_gp')); let from = undefined, k = 0;

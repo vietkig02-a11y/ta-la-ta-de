@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=629402';
-import { SCENES } from './data.js?v=629402';
+import { W, H, assets, clamp, rand } from './core.js?v=629503';
+import { SCENES } from './data.js?v=629503';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -189,7 +189,7 @@ export class Scene {
         ctx.globalAlpha = 1;
       } });
     }
-    for (const a of actors) list.push({ y: a.y, draw: () => {
+    for (const a of actors) list.push({ y: a.sortY ?? a.y, draw: () => {   // sortY: vật bay trên trời vẽ đè lên
       const m = a.noDepth ? 1 : this.scaleAt(a.y);
       if (m === 1) return a.draw(ctx);
       ctx.save(); ctx.translate(a.x, a.y); ctx.scale(m, m); ctx.translate(-a.x, -a.y); a.draw(ctx); ctx.restore();

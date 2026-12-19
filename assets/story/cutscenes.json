@@ -1,5 +1,5 @@
 {
- "about": "Phân cảnh dựng tay cho đoạn phim. Khóa là mã cảnh trong kich_ban.json. Lời thoại lấy theo mã dòng (say); dòng không nhắc tới vẫn tự hiện. Không ghi at cho actor thì diễn viên đứng nguyên chỗ (sau trận: chỗ đối thủ vừa đứng). Lệnh: banner (tên chiêu lớn giữa màn hình), lines (vệt tốc độ), slow (quay chậm), hitstop (khựng hình), cam, actor, move, dash, knock, face, pose, fx, shock, petals, name, shake, flash, fade, wait, sfx, music, night, caption, say, gp, drop. Mảng [...] = chạy song song.",
+ "about": "Phân cảnh dựng tay cho đoạn phim. Khóa là mã cảnh trong kich_ban.json. Lời thoại lấy theo mã dòng (say); dòng không nhắc tới vẫn tự hiện. Không ghi at cho actor thì diễn viên đứng nguyên chỗ (sau trận: chỗ đối thủ vừa đứng). Vật thể ảnh riêng: prop (ảnh trong assets/story/cs), fly (bay với độ cao alt), procession (đoàn quỷ bay theo path), lightning, show (hiện/ẩn), night {to,t} chuyển dần, cam follow (bám theo). Lệnh: banner (tên chiêu lớn giữa màn hình), lines (vệt tốc độ), slow (quay chậm), hitstop (khựng hình), cam, actor, move, dash, knock, face, pose, fx, shock, petals, name, shake, flash, fade, wait, sfx, music, night, caption, say, gp, drop. Mảng [...] = chạy song song.",
  "scenes": {
   "c198_01": [
    {
@@ -816,6 +816,791 @@
      "fade": {
       "to": 1,
       "t": 2.6
+     }
+    }
+   ]
+  ],
+  "c79_03": [
+   {
+    "actor": {
+     "id": "th",
+     "char": "taothienhau"
+    }
+   },
+   {
+    "actor": {
+     "id": "cv",
+     "char": "covandao"
+    }
+   },
+   {
+    "actor": {
+     "id": "du",
+     "char": "tadaouan"
+    }
+   },
+   {
+    "actor": {
+     "id": "hk",
+     "char": "hakhaubang"
+    }
+   },
+   {
+    "actor": {
+     "id": "ht",
+     "char": "hapthanhbang"
+    }
+   },
+   {
+    "actor": {
+     "id": "cc",
+     "char": "chanchannhi"
+    }
+   },
+   {
+    "actor": {
+     "id": "tt",
+     "char": "trieutrangchu"
+    }
+   },
+   {
+    "actor": {
+     "id": "vc",
+     "char": "vochuongmon"
+    }
+   },
+   {
+    "actor": {
+     "id": "hb",
+     "char": "hachtuba"
+    }
+   },
+   {
+    "actor": {
+     "id": "nb",
+     "char": "ngobangchu"
+    }
+   },
+   {
+    "cam": {
+     "at": "spot:plaza",
+     "zoom": 0.85,
+     "t": 0.8,
+     "dy": -60
+    }
+   },
+   [
+    {
+     "night": {
+      "to": 0.85,
+      "t": 3
+     }
+    },
+    {
+     "weather": {
+      "kind": "storm",
+      "t": 90
+     }
+    },
+    {
+     "sfx": "choke"
+    }
+   ],
+   {
+    "lightning": {
+     "k": 0.7
+    }
+   },
+   [
+    {
+     "face": {
+      "who": "th",
+      "to": [
+       2150,
+       330
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "cv",
+      "to": [
+       2150,
+       330
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "du",
+      "to": [
+       2150,
+       330
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "hk",
+      "to": [
+       2150,
+       330
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "ht",
+      "to": [
+       2150,
+       330
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "cc",
+      "to": [
+       2150,
+       330
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "tt",
+      "to": [
+       2150,
+       330
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "vc",
+      "to": [
+       2150,
+       330
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "hb",
+      "to": [
+       2150,
+       330
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "nb",
+      "to": [
+       2150,
+       330
+      ]
+     }
+    }
+   ],
+   {
+    "say": "c79_03_01"
+   },
+   {
+    "procession": {
+     "id": "bq",
+     "path": [
+      [
+       2700,
+       60
+      ],
+      [
+       2350,
+       220
+      ],
+      [
+       2050,
+       330
+      ],
+      [
+       1800,
+       380
+      ]
+     ],
+     "t": 10,
+     "n": 48,
+     "gap": 0.14,
+     "spread": 90,
+     "stay": true
+    }
+   },
+   {
+    "prop": {
+     "id": "kieu",
+     "img": "kieu",
+     "at": [
+      2700,
+      760
+     ],
+     "alt": 640,
+     "scale": 0.42,
+     "bearers": [],
+     "lights": [
+      [
+       -253,
+       -380
+      ],
+      [
+       256,
+       -387
+      ],
+      [
+       0,
+       -276
+      ],
+      [
+       -3,
+       -602
+      ]
+     ],
+     "ax": 0.5,
+     "ay": 0.82,
+     "overlay": true,
+     "dim": 0.82
+    }
+   },
+   [
+    {
+     "cam": {
+      "at": [
+       2250,
+       330
+      ],
+      "zoom": 0.72,
+      "t": 1.6
+     }
+    },
+    {
+     "lightning": {
+      "k": 0.5,
+      "shake": 3
+     }
+    }
+   ],
+   {
+    "still": {
+     "img": "bq_cg",
+     "t": 11,
+     "fade": 1.0,
+     "zoom": [
+      1.02,
+      1.14
+     ],
+     "pan": [
+      [
+       0.25,
+       0.2
+      ],
+      [
+       0.7,
+       0.45
+      ]
+     ]
+    }
+   },
+   [
+    {
+     "cam": {
+      "follow": "kieu",
+      "zoom": 0.8,
+      "t": 1.2,
+      "dy": 80
+     }
+    },
+    {
+     "fly": {
+      "who": "kieu",
+      "to": [
+       1750,
+       920
+      ],
+      "alt": 430,
+      "t": 7
+     }
+    },
+    {
+     "say": "c79_03_02"
+    }
+   ],
+   {
+    "still": {
+     "off": true,
+     "wait": true
+    }
+   },
+   [
+    {
+     "cam": {
+      "follow": "kieu",
+      "zoom": 0.95,
+      "t": 0.8,
+      "dy": 40
+     }
+    },
+    {
+     "fly": {
+      "who": "kieu",
+      "to": [
+       1500,
+       940
+      ],
+      "alt": 380,
+      "t": 3.2
+     }
+    },
+    {
+     "lightning": {
+      "k": 0.4,
+      "shake": 3
+     }
+    }
+   ],
+   {
+    "lightning": {
+     "k": 0.6
+    }
+   },
+   {
+    "cam": {
+     "at": {
+      "of": "du",
+      "dy": 20
+     },
+     "zoom": 1.5,
+     "t": 0.6
+    }
+   },
+   {
+    "say": "c79_03_03"
+   },
+   {
+    "cam": {
+     "at": {
+      "of": "th",
+      "dy": 20
+     },
+     "zoom": 1.45,
+     "t": 0.6
+    }
+   },
+   {
+    "say": "c79_03_04"
+   },
+   {
+    "cam": {
+     "at": {
+      "of": "cv",
+      "dy": 20
+     },
+     "zoom": 1.6,
+     "t": 0.6
+    }
+   },
+   [
+    {
+     "fx": {
+      "art": "sigil",
+      "at": {
+       "of": "cv",
+       "dy": -100
+      },
+      "size": 140
+     }
+    },
+    {
+     "lines": {
+      "col": "190,150,255",
+      "t": 0.6
+     }
+    }
+   ],
+   {
+    "say": "c79_03_05"
+   },
+   [
+    {
+     "cam": {
+      "follow": "kieu",
+      "zoom": 1.0,
+      "t": 0.8,
+      "dy": 60
+     }
+    },
+    {
+     "fly": {
+      "who": "kieu",
+      "to": [
+       1240,
+       960
+      ],
+      "alt": 200,
+      "t": 2.4
+     }
+    }
+   ],
+   [
+    {
+     "fly": {
+      "who": "kieu",
+      "to": [
+       1240,
+       960
+      ],
+      "alt": 30,
+      "t": 0.9
+     }
+    },
+    {
+     "slow": {
+      "k": 0.5,
+      "t": 0.9
+     }
+    }
+   ],
+   {
+    "hitstop": 0.12
+   },
+   [
+    {
+     "fx": {
+      "art": "bachquy",
+      "at": [
+       1240,
+       920
+      ],
+      "size": 820,
+      "speed": 0.8,
+      "sfx": "soul"
+     }
+    },
+    {
+     "shock": {
+      "at": [
+       1240,
+       960
+      ],
+      "R": 440,
+      "col": [
+       120,
+       255,
+       200
+      ],
+      "t": 1
+     }
+    },
+    {
+     "shake": 14
+    },
+    {
+     "flash": {
+      "col": "140,255,210",
+      "k": 0.45
+     }
+    },
+    {
+     "banner": {
+      "text": "Bách Quỷ Dạ Hành",
+      "sub": "Ma Tình Tông · Tạ Diệm",
+      "col": "120,255,200",
+      "t": 2.6
+     }
+    },
+    {
+     "lines": {
+      "col": "150,255,210",
+      "t": 0.9
+     }
+    },
+    {
+     "procession": {
+      "id": "bq2",
+      "path": [
+       [
+        1800,
+        380
+       ],
+       [
+        1560,
+        640
+       ],
+       [
+        1300,
+        860
+       ],
+       [
+        1240,
+        940
+       ],
+       [
+        1120,
+        1000
+       ]
+      ],
+      "t": 2.2,
+      "n": 26,
+      "gap": 0.05,
+      "spread": 70
+     }
+    }
+   ],
+   [
+    {
+     "face": {
+      "who": "th",
+      "to": [
+       1240,
+       960
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "cv",
+      "to": [
+       1240,
+       960
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "du",
+      "to": [
+       1240,
+       960
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "hk",
+      "to": [
+       1240,
+       960
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "ht",
+      "to": [
+       1240,
+       960
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "cc",
+      "to": [
+       1240,
+       960
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "tt",
+      "to": [
+       1240,
+       960
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "vc",
+      "to": [
+       1240,
+       960
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "hb",
+      "to": [
+       1240,
+       960
+      ]
+     }
+    },
+    {
+     "face": {
+      "who": "nb",
+      "to": [
+       1240,
+       960
+      ]
+     }
+    }
+   ],
+   {
+    "wait": 0.5
+   },
+   {
+    "show": {
+     "who": "tadiem",
+     "on": true,
+     "at": [
+      1240,
+      952
+     ]
+    }
+   },
+   [
+    {
+     "drop": {
+      "ids": [
+       "kieu"
+      ],
+      "fade": 1.4
+     }
+    },
+    {
+     "move": {
+      "who": "tadiem",
+      "to": [
+       1200,
+       1010
+      ],
+      "t": 1.4,
+      "face": "th"
+     }
+    },
+    {
+     "cam": {
+      "follow": "tadiem",
+      "zoom": 1.4,
+      "t": 1.4,
+      "dy": -20
+     }
+    }
+   ],
+   {
+    "say": "c79_03_06"
+   },
+   {
+    "cam": {
+     "at": {
+      "of": "ht",
+      "dy": 20
+     },
+     "zoom": 1.5,
+     "t": 0.5
+    }
+   },
+   {
+    "say": "c79_03_07"
+   },
+   {
+    "cam": {
+     "at": {
+      "of": "tadiem",
+      "dy": 20
+     },
+     "zoom": 1.65,
+     "t": 0.5
+    }
+   },
+   {
+    "say": [
+     "c79_03_08",
+     "c79_03_09"
+    ]
+   },
+   {
+    "cam": {
+     "at": {
+      "of": "cc",
+      "dy": 20
+     },
+     "zoom": 1.4,
+     "t": 0.8
+    }
+   },
+   {
+    "say": "c79_03_10"
+   },
+   {
+    "cam": {
+     "at": {
+      "of": "cv",
+      "dy": 20
+     },
+     "zoom": 1.6,
+     "t": 0.7
+    }
+   },
+   {
+    "say": [
+     "c79_03_11",
+     "c79_03_12"
+    ]
+   },
+   [
+    {
+     "face": {
+      "who": "tadiem",
+      "to": "cv"
+     }
+    },
+    {
+     "cam": {
+      "at": {
+       "mid": [
+        "tadiem",
+        "cv"
+       ],
+       "dy": -60
+      },
+      "zoom": 1.2,
+      "t": 0.6
+     }
+    }
+   ],
+   {
+    "say": "c79_03_13"
+   },
+   [
+    {
+     "cam": {
+      "at": [
+       1500,
+       600
+      ],
+      "zoom": 0.8,
+      "t": 1.6
+     }
+    },
+    {
+     "say": "c79_03_14"
+    }
+   ],
+   [
+    {
+     "drop": {
+      "ids": [
+       "bq",
+       "bq2"
+      ],
+      "fade": 2.2
+     }
+    },
+    {
+     "night": {
+      "to": 0,
+      "t": 2.4
      }
     }
    ]
