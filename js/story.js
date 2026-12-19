@@ -2,14 +2,14 @@
 // Lời thoại lấy nguyên từ file; code chỉ gắn hiệu ứng, di chuyển, âm thanh, lối chơi vào từng dòng theo mã dòng.
 // Sửa chữ trong file JSON là game đổi theo; dòng mới thêm vào cũng tự hiện đúng thứ tự.
 // Nguyên tắc: chỉ Tạ Diệm nhìn thấy Hệ thống, không nhân vật nào khác biết.
-import { W, H, assets, bus, dir8 } from './core.js?v=629503';
-import { ui, startDialog, toast, FONT } from './ui.js?v=629503';
-import { atlases, NPC, Enemy, Ally } from './entities.js?v=629503';
-import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=629503';
-import { setFlag, save } from './quest.js?v=629503';
-import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=629503';
-import { Scene, inWalk } from './world.js?v=629503';
-import { runCutscene, drawCutsceneOverlay } from './cutscene.js?v=629503';
+import { W, H, assets, bus, dir8 } from './core.js?v=686846';
+import { ui, startDialog, toast, FONT } from './ui.js?v=686846';
+import { atlases, NPC, Enemy, Ally } from './entities.js?v=686846';
+import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=686846';
+import { setFlag, save } from './quest.js?v=686846';
+import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=686846';
+import { Scene, inWalk } from './world.js?v=686846';
+import { runCutscene, drawCutsceneOverlay } from './cutscene.js?v=686846';
 
 export const cine = { mode: null, t: 0, fade: 0, fadeTo: 0, fadeSp: 2, flash: 0, flashCol: '255,255,255', caption: null, capT: 0, realm: false, hearts: false, phone: false, actors: [], memScene: null };
 let G = null, API = null, timers = [];
@@ -4164,4 +4164,5 @@ export function stopStory() {
 // gỡ lỗi / kiểm thử: nhảy thẳng tới một bước của mạch truyện theo tên hàm (vd. 'c60_thonglinh')
 globalThis.__jumpChapter = c => jumpChapter(c);
 globalThis.__bigChapters = () => BIG_CHAPTERS;
+globalThis.__lbNames = () => LB_STEPS.map(f => f.name);   // kiểm thử: danh sách bước mạch truyện
 globalThis.__lbJump = name => { const i = LB_STEPS.findIndex(f => f.name === name); if (i < 0) return false; const st = G.state; lbTok++; ui.dialog = null; cine.mode = null; cine.fade = 0; cine.fadeTo = 0; st.lb = i; st.flags.c16_go = true; G.cutscene = false; lbRun(); return i; };

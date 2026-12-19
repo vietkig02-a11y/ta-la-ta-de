@@ -2,10 +2,10 @@
 // Lời thoại vẫn lấy từ kich_ban.json theo mã dòng ({ "say": "c198_01_01" }); file cutscenes chỉ lo máy quay,
 // diễn viên, chiêu thức, hiệu ứng. Dòng thoại nào không được nhắc tới vẫn tự hiện đúng thứ tự, nên sửa kịch bản không làm kẹt phim.
 // Một phần tử là mảng [...] thì các lệnh bên trong chạy song song.
-import { dir8, W, H } from './core.js?v=629503';
-import { ui, FONT } from './ui.js?v=629503';
-import { NPC } from './entities.js?v=629503';
-import { fx, addFx, pfx, fitS, addText, petalBurst, setWeather } from './combat.js?v=629503';
+import { dir8, W, H } from './core.js?v=686846';
+import { ui, FONT } from './ui.js?v=686846';
+import { NPC } from './entities.js?v=686846';
+import { fx, addFx, pfx, fitS, addText, petalBurst, setWeather } from './combat.js?v=686846';
 
 // ---- lớp phủ điện ảnh: tên chiêu lớn giữa màn hình, vệt tốc độ, quay chậm ----
 const ov = { banner: null, lines: null, objs: [], scene: null, still: null };
@@ -240,6 +240,17 @@ export async function runCutscene(h, sceneDef, shots) {
       case 'slow': if (!skipping()) slow(v.k ?? 0.3, v.t ?? 0.8); break;
       case 'hitstop': if (!skipping()) { slow(0.04, v || 0.12); await new Promise(r => setTimeout(r, (v || 0.12) * 1000)); } break;
       case 'weather': setWeather(v.kind, v.t || 6); break;
+      // hào quang độc quyền (sheet hiệu ứng biến thân assets/bta_<id>.webp) quanh một diễn viên: {who, id, size, a, off}
+      case 'aura': { const a = who(v.who), key = 'aura_' + (v.who || 'tadiem');
+        if (v.off) { const o = cast[key]; if (o) o.off = rnow(); break; }
+        const im = csImg('../../bta_' + v.id), t0 = rnow(), H = v.size || 420, A = v.a ?? 1;
+        const o = { id: key, noDepth: true, get x() { return a.x; }, get y() { return a.y; }, get sortY() { return a.y - 1; }, off: 0,
+          draw(ctx) { if (!im.naturalWidth) return; const t = rnow() - t0, k = Math.min(1, t / 0.6) * (this.off ? Math.max(0, 1 - (rnow() - this.off) / 0.6) : 1); if (k <= 0) return;
+            const fw = im.naturalWidth / 4, fh = im.naturalHeight / 4, f = Math.floor(t * 12) % 16, h = H * (0.85 + 0.15 * k), w = h * fw / fh, X = a.x - w / 2, Y = a.y - (a.alt || 0) - h * 0.86;
+            ctx.save(); ctx.globalAlpha = A * k; ctx.drawImage(im, (f % 4) * fw, Math.floor(f / 4) * fh, fw, fh, X, Y, w, h);
+            ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = A * k * 0.35; ctx.drawImage(im, (f % 4) * fw, Math.floor(f / 4) * fh, fw, fh, X, Y, w, h); ctx.restore(); } };
+        if (cast[key]) G.extras = G.extras.filter(e => e !== cast[key]);
+        G.extras.push(o); cast[key] = o; break; }
     }
   };
   try {

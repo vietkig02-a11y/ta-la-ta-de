@@ -80,6 +80,25 @@ export const assets = {
     });
   },
   async loadJSON(name, src) { const r = await fetch(src); this.json[name] = await r.json(); },
+  // ảnh tải sau: lazy(name) tải ngay khi cần; bgLoad() tải ngầm từng ảnh một
+  _lz: {},
+  lazy(name) {
+    if (this.img[name]) return Promise.resolve(this.img[name]);
+    if (this._lz[name]) return this._lz[name];
+    const u = this.lazyUrl && this.lazyUrl[name]; if (!u) return Promise.reject(new Error('không có ' + name));
+    return (this._lz[name] = this.loadImage(name, u).catch(e => { delete this._lz[name]; throw e; }));
+  },
+  sliceLazyPack(pk) {
+    return this.loadImage('__lzpack', pk.src.startsWith('assets/') ? pk.src : 'assets/' + pk.src + (pk.h ? '?h=' + pk.h : '')).then(im => {
+      for (const [k, [x, y, w, h]] of Object.entries(pk.items)) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h); this.img[k] = c; }
+      delete this.img.__lzpack;
+    });
+  },
+  async bgLoad() {
+    if (this._bg) return; this._bg = true;
+    for (const pk of this.lazyPacks || []) { try { await this.sliceLazyPack(pk); } catch (e) {} }
+    for (const k of Object.keys(this.lazyUrl || {})) { if (this.img[k]) continue; try { const im = await this.lazy(k); if (this.onLazy) this.onLazy(k, im); } catch (e) {} await new Promise(r => setTimeout(r, 30)); }
+  },
 };
 
 // ---------- chất lượng đồ họa: tự hạ khi máy yếu (điện thoại / khung hình chậm) ----------

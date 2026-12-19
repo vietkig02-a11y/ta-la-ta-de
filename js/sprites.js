@@ -1,12 +1,17 @@
 // Atlas nhân vật: 5 hướng gốc (S, SW, W, NW, N), 3 hướng còn lại lật gương.
+import { assets } from './core.js?v=686846';
 const ROWDIR = [0, 1, 2, 3, 4, 3, 2, 1];
 const LV = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]];
 const FLIP = [false, false, false, false, false, true, true, true];
 
 export class Atlas {
   constructor(img, meta) { this.img = img; this.m = meta; this.tints = new Map(); }
+  // model tải sau: lần đầu cần vẽ thì xin tải, tải xong thay ảnh và xóa bộ nhớ đệm màu
+  setImg(im) { this.img = im; this.tints.clear(); this.lazyName = null; this._head = undefined; }
+  need() { if (this.lazyName && !this._req) { this._req = true; const n = this.lazyName; assets.lazy(n).then(im => this.setImg(im)).catch(() => { this._req = false; }); } }
   frames(anim) { return this.m.anims[anim]['0'].n; }
   source(tint) {
+    if (this.lazyName) this.need();
     if (!tint) return this.img;
     if (!this.tints.has(tint)) {
       const c = document.createElement('canvas');

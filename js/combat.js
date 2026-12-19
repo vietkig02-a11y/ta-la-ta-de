@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=629503';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=629503';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=629503';
+import { assets, bus, dist, rand } from './core.js?v=686846';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=686846';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=686846';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -681,7 +681,7 @@ export function shieldShatter(p) {
 const toneCache = new Map(), auraTint = new Map();
 export function toneOf(atlas, ch) {
   if (ch && ch.auraCol) return ch.auraCol;
-  const im = atlas && atlas.img; if (!im) return [170, 200, 255];
+  const im = atlas && atlas.img; if (!im || (atlas && atlas.lazyName)) return [170, 200, 255];
   if (toneCache.has(im)) return toneCache.get(im);
   let col = [190, 205, 255];
   try {
