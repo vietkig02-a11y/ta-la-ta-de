@@ -2,16 +2,17 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { W, H, bus, input, assets, dir8 } from './core.js?v=799489';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=799489';
-import { Enemy, Player } from './entities.js?v=799489';
-import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx } from './combat.js?v=799489';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=799489';
-import { save } from './quest.js?v=799489';
-import { ogRecalc, ogState } from './olgear.js?v=799489';
-import { oqState } from './olquest.js?v=799489';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=799489';
-import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS } from './oldata.js?v=799489';
+import { W, H, bus, input, assets, dir8 } from './core.js?v=801241';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=801241';
+import { Enemy, Player } from './entities.js?v=801241';
+import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx } from './combat.js?v=801241';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=801241';
+import { save } from './quest.js?v=801241';
+import { ogRecalc, ogState } from './olgear.js?v=801241';
+import { oqState } from './olquest.js?v=801241';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=801241';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=801241';
+import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS } from './oldata.js?v=801241';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -47,7 +48,7 @@ export function olStats(st, p) {
   let hp = 110 + L * C.hpG + A('vit') * 14 + A('str') * 3;
   let mp = 50 + L * C.mpG + A('int') * 8;
   let def = 2 + L * C.defG + A('vit') * 0.6;
-  let crit = Math.min(50, C.crit + A('agi') * 0.15 + (B.crit || 0));
+  let crit = Math.min(60, C.crit + A('agi') * 0.15 + (B.crit || 0) + (g.crit || 0));
   let dodge = Math.min(30, 2 + A('agi') * 0.1 + (g.dodge || 0) * 100);
   atk *= (1 + (g.atk || 0)) * (1 + (B.atk || 0)); hp *= 1 + (g.hp || 0); mp += (g.qi || 0) * 2;
   def = def * (1 + (B.def || 0)) + (g.red || 0) * 100 * (1 + L * 0.05);
@@ -300,7 +301,7 @@ export function olAuto(game, dt) {
   // đang tự tìm đường làm nhiệm vụ
   if (game._olRoute) { const r = omRoute(game, dt); if (r === 'fight') {} else return; }
   if (!st.autoFight) return;
-  const foe = nearestFoe(game, p, OL_MAPS[game.scene.id] ? 2600 : 700, true); if (!foe) return;
+  const foe = nearestFoe(game, p, OL_MAPS[game.scene.id] || game._dg ? 2600 : 700, true); if (!foe) return;
   const manual = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].some(k => input.down(k)); if (manual) return;
   const C = OL_CLASSES[o.cls], fd = Math.hypot(foe.x - p.x, (foe.y - p.y) * 1.2), reach = C.ranged ? 520 : 100, a = Math.atan2(foe.y - p.y, foe.x - p.x);
   if (game.scene && game.scene.toScreen) { const [sx, sy] = game.scene.toScreen(p.x, p.y - 40); input.mouse.x = sx + Math.cos(a) * 140; input.mouse.y = sy + Math.sin(a) * 140; input.mouse.moved = performance.now(); }
@@ -324,7 +325,7 @@ export function updateOnline(game, dt) {
   const st = game.state, o = olState(st), p = game.player; if (!p) return;
   const R = game._ol = game._ol && game._ol.st === st ? game._ol : { st, sid: null, spawnT: 0, bossT: 25, saveT: 20 };
   if (!R.init) { R.init = true; st.flags = st.flags || {}; st.flags.system_on = true; st.auraOff = true; ogState(st); oqState(st); omState(st); olRefresh(game, true); save(st); }
-  tickMaps(game, dt); omTick(game, dt);
+  tickMaps(game, dt); omTick(game, dt); dgTick(game, dt); giftTick(game, dt);
   // bảng nhiệm vụ ngày trong thành
   { const bd = (game.scene.props || []).find(q => /ol_bangnv/.test(q.img0 || q.img || ''));
     R.nearBoard = !!(bd && Math.hypot(bd.x - p.x, bd.y + 40 - p.y) < 170);
@@ -333,7 +334,7 @@ export function updateOnline(game, dt) {
   const near = game.enemies.some(e => !e.dead && e.group === 'ol' && Math.hypot(e.x - p.x, e.y - p.y) < 500);
   if (!p.dead && !near) { p.hp = Math.min(p.maxHp, p.hp + p.maxHp * (OL_SAFE[game.scene.id] ? 0.08 : 0.02) * dt); p.qi = Math.min(p.maxQi, p.qi + p.maxQi * 0.03 * dt); }
   // tử vong: về thành Vân Sơn, mất 5% kinh nghiệm cấp hiện tại
-  if (p.dead && p.deadT > 2.5 && !R.reviving) {
+  if (p.dead && p.deadT > 2.5 && !R.reviving && !(game._dg && game._dg.state !== 'end')) {
     R.reviving = true; const loss = Math.round(o.exp * OL_RULE.deathExp); o.exp -= loss;
     toast(`Trọng thương ngã xuống · mất ${fmt(loss)} kinh nghiệm · hồi sinh ở Thành Vân Sơn`, false);
     setTimeout(() => { R.reviving = false; const g = G(); if (!g || !g.player) return; globalThis.__tldLoadScene('ol_vanson', 'start'); setTimeout(() => { const q = G().player; if (q) { q.dead = false; q.deadT = 0; q.hp = q.maxHp; q.qi = q.maxQi; q.anim = 'walk'; q.frame = 0; q.invuln = 3; } }, 300); }, 600);
@@ -353,6 +354,7 @@ export function olKeys(game) {
   if (input.hit('escape')) { if (ui.panel || ui.map) { ui.panel = null; ui.map = false; return true; } }
   const tg = id => { ui.panel = ui.panel === id ? null : id; ui.map = false; };
   if (input.hit('c')) tg('olchar'); if (input.hit('i')) tg('olgear'); if (input.hit('k')) tg('olskill'); if (input.hit('n')) tg('olmain');
+  if (input.hit('g')) tg('olgem'); if (input.hit('p')) tg('oldg'); if (input.hit('o')) tg('olgift');
   if (input.hit('m')) { ui.map = !ui.map; ui.panel = null; }
   if (input.hit('h')) { game.state.autoFight = !game.state.autoFight; if (!game.state.autoFight) globalThis.__autoMove = null; toast(game.state.autoFight ? 'Bật tự đánh' : 'Tắt tự đánh', false); }
   return !!(ui.panel || ui.map);
@@ -398,7 +400,8 @@ export function drawOnlineHud(ctx, game) {
   // nhiệm vụ chính (trái)
   drawOmTracker(ctx, game, 12, 118);
   // menu chức năng (trái dưới)
-  { const items = [['Nhân vật', 'C', 'olchar', o.pts > 0], ['Trang bị', 'I', 'olgear', false], ['Kỹ năng', 'K', 'olskill', o.skPts > 0], ['Nhiệm vụ', 'N', 'olmain', false]];
+  drawDgHud(ctx, game);
+  { const items = [['Nhân vật', 'C', 'olchar', o.pts > 0], ['Trang bị', 'I', 'olgear', false], ['Kỹ năng', 'K', 'olskill', o.skPts > 0], ['Nhiệm vụ', 'N', 'olmain', false], ['Khảm ngọc', 'G', 'olgem', false], ['Phó bản', 'P', 'oldg', false], ['Quà', 'O', 'olgift', !!game._giftReady]];
     items.forEach(([nm, key, id, hot], i) => button(ctx, `${nm} (${key})${hot ? ' ●' : ''}`, 12 + i * 112, H - 52, 106, 32, () => { ui.panel = id; }, { size: 12, primary: hot })); }
   // thanh kỹ năng (phải dưới): đánh thường + 5 chiêu + 2 bình thuốc
   skBtn.length = 0;
