@@ -1,12 +1,12 @@
 // THÚ CƯỠI (có Ngự Kiếm) và LINH THÚ (nở ngẫu nhiên từ trứng, thăng cấp, theo chủ đánh địch).
 // Ảnh do Gemini vẽ theo nét truyện (gửi kèm ảnh mẫu): assets/mounts.webp (4×2 ô, nhìn ngang quay phải) · assets/pets.webp (4×4: 12 linh thú + 4 trứng).
 // Linh thú lấy từ các linh vật trong truyện: năm Diễm quỷ, Thanh Nhi hóa cú, Thanh Nga, Ma Xà, Thiên Kình, Thanh Giao, Hỏa Long Lân, Phượng Hoàng, Nguyên Linh.
-import { W, H, assets, bus, input } from './core.js?v=801241';
-import { realmAtk } from './data.js?v=801241';
-import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=801241';
-import { ui, button, toast, note, FONT } from './ui.js?v=801241';
-import { save } from './quest.js?v=801241';
-import { Atlas } from './sprites.js?v=801241';
+import { W, H, assets, bus, input } from './core.js?v=804002';
+import { realmAtk } from './data.js?v=804002';
+import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=804002';
+import { ui, button, toast, note, FONT } from './ui.js?v=804002';
+import { save } from './quest.js?v=804002';
+import { Atlas } from './sprites.js?v=804002';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -317,3 +317,4 @@ function drawMountPanel(ctx, game, x0, y0) {
       m.cur = M.id; m.on = false; refresh(game); bus.emit('sfx', 'upgrade'); save(st); }, { primary: !own && st.points >= M.cost, size: 12 });
   });
 }
+export { drawPet, mountAtlas, petAtlas };
