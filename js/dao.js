@@ -1,16 +1,16 @@
 // Vạn Đạo: 10 con đường tu luyện phụ (Cổ Trùng, Hồn Tu, Ngự Thú, Luyện Thi, Trận Pháp, Luyện Đan, Phù Lục, Kiếm Tu, Huyết Mạch, Thiên Cơ).
 // Phần chạy trong trận: đạo kỹ (phím T / P), phi kiếm hộ thân, linh thú, âm thi, trận pháp, hút máu, bạo kích, né tránh.
-import { W, H, assets, bus, input } from './core.js?v=774994';
-import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=774994';
-import { Ally, atlases } from './entities.js?v=774994';
-import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX, drawPhapTuong } from './combat.js?v=774994';
-import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=774994';
-import { drawNCPanel } from './noicong.js?v=774994';
-import { save } from './quest.js?v=774994';
-import { drawEqIcon } from './arena.js?v=774994';
-import { equipItem, exText } from './equip.js?v=774994';
-import { adminDo, ADMIN_TOGGLES } from './gear.js?v=774994';
-import { drawAdminExtra, adminTab, allPT, playerPT, myPT } from './admin.js?v=774994';
+import { W, H, assets, bus, input } from './core.js?v=777677';
+import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=777677';
+import { Ally, atlases } from './entities.js?v=777677';
+import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX, drawPhapTuong, lifesteal } from './combat.js?v=777677';
+import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=777677';
+import { drawNCPanel } from './noicong.js?v=777677';
+import { save } from './quest.js?v=777677';
+import { drawEqIcon } from './arena.js?v=777677';
+import { equipItem, exText } from './equip.js?v=777677';
+import { adminDo, ADMIN_TOGGLES } from './gear.js?v=777677';
+import { drawAdminExtra, adminTab, allPT, playerPT, myPT } from './admin.js?v=777677';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -62,14 +62,14 @@ globalThis.__daoAfter = (target, amount, source, opts) => {
   const cl = auraCls(st);
   if (cl) {
     { const z = D(), now = performance.now(); if (!z.lpT || now - z.lpT > 380) { z.lpT = now; lpFx(cl.id, target.x, target.y - 55, 110 + Math.min(70, amount * 1.5)); } }
-    if (cl.id === 'matu') source.hp = Math.min(source.maxHp, source.hp + amount * 0.02);
+    if (cl.id === 'matu') lifesteal(source, target, amount * 0.02, amount);
     else if (cl.id === 'docsu' && Math.random() < 0.12) applyStatus(target, 'doc', 4);
     else if (cl.id === 'hoatu' && Math.random() < 0.12) applyStatus(target, 'bong', 3);
     else if (cl.id === 'bangtu' && Math.random() < 0.15) applyStatus(target, 'cham', 2);
     else if (cl.id === 'loitu' && Math.random() < 0.1) { const o = alive(g).filter(e => e !== target && Math.hypot(e.x - target.x, e.y - target.y) < 260)[0]; if (o) { damage(o, amount * 0.4, source, { dao: 'loi', stagger: 0.15, final: true }); addFx('crescent', o.x, o.y - 60, { life: 0.3, ang: 1.57, R: 40, w: 8, col: [200, 180, 255] }); sparks(o.x, o.y - 50, -1.57, [200, 180, 255], 8, 380); } }
   }
   const hv = daoLv(st, 'huyet');
-  if (hv) { const k = (1 + 0.4 * hv + daoTal(st, 'huyet').steal) / 100 * (D().buff.huyet > 0 ? 3 : 1), h = amount * k; if (h > 0.5) source.hp = Math.min(source.maxHp, source.hp + h); }
+  if (hv) { const k = (1 + 0.4 * hv + daoTal(st, 'huyet').steal) / 100 * (D().buff.huyet > 0 ? 3 : 1), h = amount * k; if (h > 0.5) lifesteal(source, target, h, amount); }
   const co = daoLv(st, 'co');
   if (co && Math.random() < (8 + 2 * co + daoTal(st, 'co').poison) / 100) { applyStatus(target, 'doc', 4); particle(target.x, target.y - 60, { vx: 0, vy: -40, life: 0.6, size: 5, col: [120, 230, 110] }); }
   if (target.hp <= 0 && !target._thiTried) { target._thiTried = true; const tv = daoLv(st, 'thi'); if (tv && Math.random() < (10 + 3 * tv) / 100) raiseThi(g, target.x, target.y, tv, 15); }
@@ -149,7 +149,7 @@ export function updateDao(game, dt) {
     w.t += dt; const e = w.e; if (!e || e.dead) { if (w.f) w.f.life = 0; return false; }
     const dx = e.x - w.x, dy = e.y - 50 - w.y, l = Math.hypot(dx, dy) || 1; const sp = 520;
     if (l > 30) { w.x += dx / l * Math.min(l, sp * dt); w.y += dy / l * Math.min(l, sp * dt); }
-    else if (w.t > 0.45) { w.t = 0; w.n--; damage(e, w.dmg, p, { dao: 'co', stagger: 0.2 }); applyStatus(e, 'doc', 4); p.hp = Math.min(p.maxHp, p.hp + p.maxHp * (w.heal || 0.02 / 3)); }
+    else if (w.t > 0.45) { w.t = 0; w.n--; damage(e, w.dmg, p, { dao: 'co', stagger: 0.2 }); applyStatus(e, 'doc', 4); lifesteal(p, e, p.maxHp * (w.heal || 0.02 / 3)); }
     if (w.f) { w.f.x = w.x; w.f.y = w.y + 40; }
     if (w.n <= 0) { if (w.f) w.f.life = 0; return false; } return true;
   });

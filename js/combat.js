@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=774994';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=774994';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=774994';
+import { assets, bus, dist, rand } from './core.js?v=777677';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=777677';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=777677';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -920,14 +920,31 @@ export function applyStatus(a, id, dur, o = {}) {
   a.st2 = a.st2 || {};
   const cur = a.st2[id];
   if (cur) { cur.t = Math.max(cur.t, dur); cur.dur = Math.max(cur.dur, dur); if (o.dps) cur.dps = Math.max(cur.dps || 0, o.dps); }
-  else { a.st2[id] = { t: dur, dur, dps: o.dps, tick: 0.5 }; if (!o.quiet) addText(a.x, a.y - 150 * (a.scale || 1), (S.buff ? '▲ ' : '▼ ') + S.name, `rgb(${S.col.join(',')})`, 15); }
+  else { a.st2[id] = { t: dur, dur, dps: o.dps, tick: 0.5 }; if (S.noHeal) a._dsHp = a.hp; if (!o.quiet) addText(a.x, a.y - 150 * (a.scale || 1), (S.buff ? '▲ ' : '▼ ') + S.name, `rgb(${S.col.join(',')})`, 15); }
+}
+// ĐOẠN SINH: không thể hồi máu (hút máu, thuốc, hồi sinh lực, trận pháp… đều vô hiệu) trong thời gian hiệu lực
+STATUS.doansinh = { name: 'Đoạn Sinh · không thể hồi máu', col: [190, 30, 60], g: 'ĐS', noHeal: true };
+// HÚT MÁU dùng chung cho mọi nguồn: h = lượng hồi dự tính; base = sát thương gốc dùng để tính (nếu hút theo sát thương).
+// Đang Đoạn Sinh → 0. Đánh đối thủ 1 vs 1 → pvp.js quy đổi về khí huyết đấu và giảm (globalThis.__pvpSteal).
+export function lifesteal(src, target, h, base) {
+  if (!src || src.dead || !(h > 0) || hasStatus(src, 'doansinh')) return 0;
+  if (target && target.remote && globalThis.__pvpSteal) h = globalThis.__pvpSteal(src, h, base);
+  const a = Math.min(src.maxHp - src.hp, h); if (a > 0) src.hp += a; return Math.max(0, a);
 }
 export const hasStatus = (a, id) => !!(a && a.st2 && a.st2[id] && a.st2[id].t > 0);
 export function statusMul(a, key) { let m = 1; if (a && a.st2) for (const id in a.st2) { const S = STATUS[id]; if (S && S[key] != null && a.st2[id].t > 0 && !a.st2[id].mirror) m *= S[key]; } return m; }
 export const isStunned = a => !!(a && a.st2 && (hasStatus(a, 'bang') || hasStatus(a, 'choang')));
 export function clearDebuffs(a) { if (a && a.st2) for (const id in a.st2) if (!STATUS[id].buff) delete a.st2[id]; }
 // chạy mỗi khung: trừ thời gian, sát thương theo thời gian, hồi máu, hạt hiệu ứng
+function noHealClamp(a) {
+  if (a.st2 && a.st2.doansinh && a.st2.doansinh.t > 0 && !a.dead) {
+    if (a._dsHp == null || a._dsHp > a.maxHp) a._dsHp = a.hp;
+    if (a.hp > a._dsHp + 0.01) { a.hp = a._dsHp; if (!a._dsTxt || performance.now() - a._dsTxt > 1200) { a._dsTxt = performance.now(); addText(a.x, a.y - 135 * (a.scale || 1), 'Đoạn Sinh: không hồi được', '#ff6a80', 14); } }
+    else a._dsHp = a.hp;
+  } else a._dsHp = null;
+}
 export function tickStatus(a, dt) {
+  noHealClamp(a);
   if (!a.st2) return;
   for (const id in a.st2) {
     const s = a.st2[id], S = STATUS[id]; s.t -= dt;
@@ -939,7 +956,7 @@ export function tickStatus(a, dt) {
         s.tick = 0.5;
         if (S.dot) { const n = Math.max(1, Math.round((s.dps || a.maxHp * S.dot * (a.isPlayer ? 1 : a.d && a.d.boss ? 0.1 : 1.5)) * 0.5)); a.hp -= n; addText(a.x + rand(-14, 14), a.y - 115 * (a.scale || 1), String(n), `rgb(${S.col.join(',')})`, 15);
           if (a.hp <= 0 && !a.dead) { a.hp = 0; a.dead = true; bus.emit('sfx', 'death'); a.anim = 'fall'; a.frame = 3; a.onDeath && a.onDeath(); } }
-        if (S.regen) { const h = Math.min(a.maxHp - a.hp, S.regen); if (h > 0) { a.hp += h; addText(a.x, a.y - 120, '+' + Math.round(h), '#9ff0b0', 14); } }
+        if (S.regen && !hasStatus(a, 'doansinh')) { const h = Math.min(a.maxHp - a.hp, S.regen); if (h > 0) { a.hp += h; addText(a.x, a.y - 120, '+' + Math.round(h), '#9ff0b0', 14); } }
       }
     }
     const r = Math.random() < dt * 10;

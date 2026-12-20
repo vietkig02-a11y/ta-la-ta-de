@@ -1,14 +1,14 @@
 // ĐẤU 1 VS 1 VỚI BẠN BÈ: hai người cùng mở game, vào cùng một mã phòng.
 // Mỗi bên tự mô phỏng nhân vật của mình; vị trí, động tác, pháp tướng, đòn trúng và hiệu ứng chiêu được gửi qua "room" (người đang mở trang)
 // và BroadcastChannel (hai cửa sổ trên cùng một máy). Sát thương được quy đổi để không ai bị hạ bằng một đòn.
-import { W, H, bus, input, assets } from './core.js?v=774994';
-import { ENEMIES, CHARACTERS, realmAtk, skillBonus } from './data.js?v=774994';
-import { Enemy, Player, atlases } from './entities.js?v=774994';
-import { Scene } from './world.js?v=774994';
-import { damage, addText, addFx, pfx, fx, clearLoops, setBaseWeather, applyStatus, STATUS, PFX } from './combat.js?v=774994';
-import { ui, button, toast, FONT } from './ui.js?v=774994';
-import { ptOn, ptOff, ttOf, ttLines } from './thanthong.js?v=774994';
-import { allPT, playerPT } from './admin.js?v=774994';
+import { W, H, bus, input, assets } from './core.js?v=777677';
+import { ENEMIES, CHARACTERS, realmAtk, skillBonus } from './data.js?v=777677';
+import { Enemy, Player, atlases } from './entities.js?v=777677';
+import { Scene } from './world.js?v=777677';
+import { damage, addText, addFx, pfx, fx, clearLoops, setBaseWeather, applyStatus, STATUS, PFX } from './combat.js?v=777677';
+import { ui, button, toast, FONT } from './ui.js?v=777677';
+import { ptOn, ptOff, ttOf, ttLines } from './thanthong.js?v=777677';
+import { allPT, playerPT } from './admin.js?v=777677';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
@@ -20,6 +20,10 @@ export const PVP = {
   cap: 0.07,       // một đòn tối đa 7% khí huyết đấu…
   capBig: 0.12,    // …tuyệt kĩ tối đa 12% → không thể hạ đối thủ bằng một đòn
   stunCap: 1.0,    // choáng / đóng băng tối đa 1 giây
+  steal: 0.3,      // HÚT MÁU khi đánh đối thủ: quy về khí huyết đấu rồi chỉ còn 30%…
+  stealHit: 0.01,  // …mỗi đòn hồi tối đa 1% khí huyết đấu…
+  stealSec: 0.025, // …và tối đa 2.5% mỗi giây (cộng mọi nguồn hút máu)
+  dsP: 0.18, dsDur: 2, dsBig: 3.5,   // ĐOẠN SINH: đòn thường 18% gây 2 giây không thể hồi máu; tuyệt kĩ luôn gây 3.5 giây
   ptDur: 20, ptCd: 60, respawn: 3.2, win: 3,
 };
 // công lực gốc (đã gồm cảnh giới, hoa gian chân khí, thuốc, trang bị, tu luyện) để quy đổi sát thương
@@ -29,6 +33,16 @@ function powOf(p) { const b = skillBonus(p.state); return Math.max(1, realmAtk(p
 const RID = Math.random().toString(36).slice(2, 10);
 const net = { code: null, bc: null, nr: null, room: null, opp: null, oppAt: 0, status: 'off', seq: 0, hitId: 0, fxId: 0, hits: [], fxq: [], seenHit: 0, seenFx: 0, oppRid: null, timer: null };
 export function pvpNet() { return net; }
+// hút máu khi đánh đối thủ (combat.js lifesteal gọi): lượng dự tính tính theo sát thương nội bộ (to hơn nhiều khí huyết đấu)
+// → quy đổi theo đúng tỉ lệ sát thương thật sang đối thủ, rồi giảm và giới hạn theo đòn / theo giây
+const stealW = { t0: 0, used: 0 };
+globalThis.__pvpSteal = (p, h, base) => {
+  if (!G || !G.pvp) return h;
+  if (base > 0) { const u = Math.min(base / powOf(p), PVP.capBig / PVP.unit); h *= u * PVP.unit * p.maxHp / base; }
+  h = Math.min(h * PVP.steal, p.maxHp * PVP.stealHit);
+  const now = performance.now(); if (now - stealW.t0 > 1000) { stealW.t0 = now; stealW.used = 0; }
+  h = Math.min(h, p.maxHp * PVP.stealSec - stealW.used); if (!(h > 0)) return 0; stealW.used += h; return h;
+};
 async function connect(code) {
   disconnect(); net.code = code; net.status = 'connecting'; net.opp = null; net.oppRid = null; net.seenHit = 0; net.seenFx = 0;
   try { net.bc = new BroadcastChannel('tldpvp-' + code); net.bc.onmessage = e => recv(e.data, 'bc'); } catch (e) {}
@@ -157,6 +171,8 @@ class RemoteFoe extends Enemy {
     const big = !refl && !!(o.ult || o.big || u >= 5);
     const hit = { n: Math.round(u * 100) / 100, s: o.stagger ? Math.min(refl ? 0.3 : 0.8, o.stagger) : 0, b: big ? 1 : 0, x: Math.round(src ? src.x : this.x), y: Math.round(src ? src.y : this.y) };
     if (refl) hit.r = 1; if (o.projectile) hit.p = 1;
+    // ĐOẠN SINH: đòn trúng có thể khiến đối thủ không thể hồi máu (đồng bộ sang máy bên kia như mọi trạng thái)
+    if (!refl && u >= 0.3) { const ds = big ? PVP.dsBig : Math.random() < PVP.dsP ? PVP.dsDur : 0; if (ds) applyStatus(this, 'doansinh', ds); }
     pushHit(hit);
     // số hiện trên đầu đối thủ: ước lượng theo luật quy đổi (máu thật do bên kia báo về)
     const est = Math.max(1, Math.round(Math.min((big ? PVP.capBig : PVP.cap) * this.maxHp, u * PVP.unit * this.maxHp * ratio(powOf(me), net.opp.pw))));
@@ -447,7 +463,7 @@ export function drawPvpPanel(ctx, game, x0, y0) {
   globalThis.__pvpXY = [x0, y0];
   const st = game.state, A = st.admin;
   text(ctx, 'Đấu 1 vs 1 với bạn bè', x0, y0 + 14, 22, INK, { bold: true });
-  text(ctx, 'Giữ nguyên chiêu thức và trang bị của mỗi người. Sát thương và khí huyết được quy đổi: một đòn tối đa 7% (tuyệt kĩ 12%), không ai bị hạ bằng một đòn.', x0, y0 + 38, 12, DIM, { max: 860 });
+  text(ctx, 'Giữ nguyên chiêu thức và trang bị của mỗi người. Sát thương, khí huyết quy đổi: một đòn tối đa 7% (tuyệt kĩ 12%). Hút máu chỉ còn 30% (tối đa 2.5%/giây); đòn trúng có thể gây Đoạn Sinh: không thể hồi máu.', x0, y0 + 38, 12, DIM, { max: 860 });
   text(ctx, `Khí huyết đấu của bạn: ${PVP.hpOf(game.player.maxHp)} · thắng ${PVP.win} ván trước là thắng trận · pháp tướng (phím O) ${PVP.ptDur} giây, hồi ${PVP.ptCd} giây.`, x0, y0 + 56, 12, INK, { max: 860 });
   const can = !game.cutscene && !ui.dialog && !game.duel && !game.arena && !game.pocket && !game.pvp && game.mode === 'play' && !game.player.dead && !game.player.locked && !game.enemies.some(e => !e.dead && !e.yielded && e.group !== 'rock');
   const why = () => game.cutscene || ui.dialog ? 'Đang trong đoạn cốt truyện — xem xong hội thoại rồi vào đấu.' : game.enemies.some(e => !e.dead && !e.yielded && e.group !== 'rock') ? 'Còn kẻ địch quanh đây — đánh xong hoặc về bản đồ an toàn rồi vào đấu.' : game.arena || game.pocket || game.duel ? 'Đang ở đấu trường / bí cảnh — rời ra trước.' : 'Chưa thể vào đấu lúc này.';

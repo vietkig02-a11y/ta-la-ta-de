@@ -1,9 +1,9 @@
 // Hiệu ứng trang bị khi giao chiến: từ tố, bộ Phái Ấn, Truyền Thừa, tu vi lưu phái và công cụ admin thử nghiệm.
-import { gearMods, skillBonus, realmAtk, realmHp, quyenOf, LEGEND_BY, LEGEND, AURA_CLS, clsMastery, SKILLS, SIDE, SIDE_MAX, DAO, DAO_MAX, DAO_TAL, daoInit, makeEquip, EQ_SLOTS, ENEMIES } from './data.js?v=774994';
-import { damage, applyStatus, hasStatus, addText, addFx, pfx, sparks, fx } from './combat.js?v=774994';
-import { Enemy } from './entities.js?v=774994';
-import { bus, W } from './core.js?v=774994';
-import { updateAdmin, learnAll } from './admin.js?v=774994';
+import { gearMods, skillBonus, realmAtk, realmHp, quyenOf, LEGEND_BY, LEGEND, AURA_CLS, clsMastery, SKILLS, SIDE, SIDE_MAX, DAO, DAO_MAX, DAO_TAL, daoInit, makeEquip, EQ_SLOTS, ENEMIES } from './data.js?v=777677';
+import { damage, applyStatus, hasStatus, addText, addFx, pfx, sparks, fx, lifesteal } from './combat.js?v=777677';
+import { Enemy } from './entities.js?v=777677';
+import { bus, W } from './core.js?v=777677';
+import { updateAdmin, learnAll } from './admin.js?v=777677';
 
 const G = () => globalThis.__tldGame;
 const S = { t: 0, gm: null, basicN: 0, hitN: 0, tm: [], kimT: 0, kthanT: 0, nietT: 0 };
@@ -71,7 +71,7 @@ const gearAfter = (target, amount, source, opts = {}) => {
   const p = source, pk = procK();
   if (!opts.gearProc) {
     const ph = p.hp / p.maxHp, st = (m.steal || 0) + (L('huyethai') ? 0.03 * L('huyethai') * (ph < 0.35 ? 3 : 1) : 0) + 0.02 * L('thonthien');
-    if (st > 0) p.hp = Math.min(p.maxHp, p.hp + amount * st);
+    if (st > 0) lifesteal(p, target, amount * st, amount);
     const R = Math.random;
     if (L('vandoc') || R() < (m.pDoc || 0) * pk) applyStatus(target, 'doc', 4);
     if (L('cuuduong') || R() < (m.pBong || 0) * pk) applyStatus(target, 'bong', 3);

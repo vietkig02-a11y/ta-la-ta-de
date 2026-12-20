@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=774994';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=774994';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong } from './combat.js?v=774994';
-import { ptOn } from './thanthong.js?v=774994';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=774994';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=777677';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=777677';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=777677';
+import { ptOn } from './thanthong.js?v=777677';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=777677';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -184,7 +184,7 @@ export class Player extends Actor {
         if (s.knock || (Q && Q.knock)) { const kk = s.knock ? 1 : 0.5, ka = s.around ? Math.atan2(e.y - this.y, e.x - this.x) : c.ang; e.kx = Math.cos(ka) * 520 * kk; e.ky = Math.sin(ka) * 360 * kk; }
         if (ok && Q) { if (Q.st && Math.random() < Q.p) applyStatus(e, Q.st, Q.dur); if (s.st && Math.random() < (s.p ?? 1)) applyStatus(e, s.st, s.dur2 || 2);
           if (s.freeze) { applyStatus(e, 'bang', s.freeze, { quiet: true }); e.frozenT = Math.max(e.frozenT || 0, s.freeze); }
-          const stl = (Q.steal || 0) + (s.steal2 || 0); if (stl) this.hp = Math.min(this.maxHp, this.hp + this.maxHp * stl); }
+          const stl = (Q.steal || 0) + (s.steal2 || 0); if (stl) lifesteal(this, e, this.maxHp * stl); }
       }
       if (any) fx.shake = Math.max(fx.shake, s.knock ? 9 : 3);
     }

@@ -1,7 +1,7 @@
 // THẦN THÔNG riêng của từng pháp tướng: khi pháp tướng hiện thân, chủ nhân nhận 4–7 hiệu ứng (tăng chỉ số, hồi máu, khiên, hút máu, phản đòn...).
 // Một nhân vật chỉ có MỘT pháp tướng tại một thời điểm (không thể thi triển chồng).
-import { bus } from './core.js?v=774994';
-import { addText, addFx, pfx, applyStatus, clearDebuffs, fx, damage, PFX } from './combat.js?v=774994';
+import { bus } from './core.js?v=777677';
+import { addText, addFx, pfx, applyStatus, clearDebuffs, fx, damage, PFX, lifesteal } from './combat.js?v=777677';
 
 // mô tả từng loại hiệu ứng
 export const TT_DEF = {
@@ -115,6 +115,6 @@ export function ttShield(target, amount) {
 // sau khi trúng: hút máu cho người đánh, phản đòn cho người bị đánh
 export function ttAfter(target, dealt, source, opts) {
   if (!(dealt > 0) || !source || source === target) return;
-  if (source.ptT > 0 && source.ptFx && source.ptFx.steal && !source.dead && !source.remote) { const h = Math.min(source.maxHp * 0.06, dealt * source.ptFx.steal); if (h >= 1) { source.hp = Math.min(source.maxHp, source.hp + h); if (Math.random() < 0.35) addText(source.x, source.y - 130, '+' + Math.round(h), '#9ff0b0', 14); } }
+  if (source.ptT > 0 && source.ptFx && source.ptFx.steal && !source.dead && !source.remote) { const h = lifesteal(source, target, Math.min(source.maxHp * 0.06, dealt * source.ptFx.steal), dealt); if (h >= 1) { if (Math.random() < 0.35) addText(source.x, source.y - 130, '+' + Math.round(h), '#9ff0b0', 14); } }
   if (target.ptT > 0 && target.ptFx && target.ptFx.thorns && !opts.noReflect && !opts.thorn && source.hurt && !source.dead) source.hurt(dealt * target.ptFx.thorns, target, { noReflect: true, thorn: true });
 }
