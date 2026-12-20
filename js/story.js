@@ -2,14 +2,14 @@
 // Lời thoại lấy nguyên từ file; code chỉ gắn hiệu ứng, di chuyển, âm thanh, lối chơi vào từng dòng theo mã dòng.
 // Sửa chữ trong file JSON là game đổi theo; dòng mới thêm vào cũng tự hiện đúng thứ tự.
 // Nguyên tắc: chỉ Tạ Diệm nhìn thấy Hệ thống, không nhân vật nào khác biết.
-import { W, H, assets, bus, dir8 } from './core.js?v=726653';
-import { ui, startDialog, toast, FONT } from './ui.js?v=726653';
-import { atlases, NPC, Enemy, Ally } from './entities.js?v=726653';
-import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=726653';
-import { setFlag, save } from './quest.js?v=726653';
-import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=726653';
-import { Scene, inWalk } from './world.js?v=726653';
-import { runCutscene, drawCutsceneOverlay, stillShow, stillOff } from './cutscene.js?v=726653';
+import { W, H, assets, bus, dir8 } from './core.js?v=728881';
+import { ui, startDialog, toast, FONT } from './ui.js?v=728881';
+import { atlases, NPC, Enemy, Ally } from './entities.js?v=728881';
+import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=728881';
+import { setFlag, save } from './quest.js?v=728881';
+import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=728881';
+import { Scene, inWalk } from './world.js?v=728881';
+import { runCutscene, drawCutsceneOverlay, stillShow, stillOff } from './cutscene.js?v=728881';
 
 export const cine = { mode: null, t: 0, fade: 0, fadeTo: 0, fadeSp: 2, flash: 0, flashCol: '255,255,255', caption: null, capT: 0, realm: false, hearts: false, phone: false, actors: [], memScene: null };
 let G = null, API = null, timers = [];
@@ -1367,8 +1367,8 @@ const LB_STEPS = [
     await lbIn();
     await playScene('c17_01', {
       c17_01_06: async () => { fx.shake = 6; },
-      c17_01_08: async () => { sfx('palm'); fx.shake = 14; flash('255,240,200', 0.6); pfx('g_quyen', 836, 600, { s: 0.9, speed: 1.3 }); ct.down = true; await wait(0.5); stillShow('c17_canminh', { t: 12, zoom: [1.12, 1.0], pan: [[0.7, 0.4], [0.45, 0.5]] }); },
-      c17_01_11: async () => { stillOff(); await wait(0.6); await Promise.race([ta.walkTo(1600, 900, 220), wait(2.5)]); drop(ta); ct.alpha = 0; },
+      c17_01_08: async () => { sfx('palm'); fx.shake = 14; flash('255,240,200', 0.6); pfx('g_quyen', 836, 600, { s: 0.9, speed: 1.3 }); ct.down = true; },
+      c17_01_11: async () => { await Promise.race([ta.walkTo(1600, 900, 220), wait(2.5)]); drop(ta); ct.alpha = 0; },
       c17_01_13: async () => { flash('160,20,30', 0.4); nc.down = true; ds[0].walkTo(nc.x - 70, nc.y + 20, 200); ds[1].walkTo(nc.x + 70, nc.y + 20, 200); },
     }, {}, { from: 'c17_01_06' });
     lbAlive(tok);
@@ -2147,7 +2147,7 @@ const LB_STEPS = [
     await lbFight(tok, [b], 'nguchi');
     G.boss = null; music('silence'); lock(true);
     lt = npc('longtieuthien', b.x, b.y, 0); lt.down = true; G.enemies = [];
-    await playScene('c36_01', { c36_01_04: async () => { flash('255,235,200', 0.8); fx.shake = 10; sfx('crash'); await stillShow('c36_luankiem', { t: 10, zoom: [1.15, 1.02], pan: [[0.3, 0.3], [0.5, 0.45]] }); } }, { c36_01_05: async () => { stillOff(); await wait(0.6); } }, { from: 'c36_01_04' });
+    await playScene('c36_01', {}, {}, { from: 'c36_01_04' });
     lbAlive(tok);
     await playScene('c36_02', { c36_02_05: async () => { flash('255,255,255', 0.8); sfx('palm'); pfx('dexp', lt.x, lt.y, { s: 0.8, speed: 1.6 }); await wait(0.3); drop(lt); } });
     lbAlive(tok); drop(lt, ...crowd); lbFlag('ch36_done');
@@ -2826,8 +2826,8 @@ const LB_STEPS = [
       await lbIn(0.6);
       await chapterCard('Chương 59', 'Trung Thiên Tử Vi Chân Quyết');
       await playScene('c59_01', {
-        c59_01_04: async () => { setTimeout(() => stillShow('c59_tuvi', { t: 12, zoom: [1.2, 1.02], pan: [[0.5, 0.1], [0.5, 0.5]] }), 700); sfx('soul'); flash('170,130,255', 0.9); pfx('sigil', cv.x, cv.y - 160, { s: 2.4, alpha: 0.85 }); addFx('shock', cv.x, cv.y, { life: 1.2, R: 900, col: [170, 130, 255], world: true }); fx.shake = 16; lords.forEach(n => n.down = true); },
-      }, { c59_01_06: async () => { stillOff(); await wait(0.6); } }, { until: 'c59_01_07_gp' });
+        c59_01_04: async () => { sfx('soul'); flash('170,130,255', 0.9); pfx('sigil', cv.x, cv.y - 160, { s: 2.4, alpha: 0.85 }); addFx('shock', cv.x, cv.y, { life: 1.2, R: 900, col: [170, 130, 255], world: true }); fx.shake = 16; lords.forEach(n => n.down = true); },
+      }, {}, { until: 'c59_01_07_gp' });
       lbAlive(tok);
       // uy áp Tử Vi: giơ khiên chống đỡ, nếu không sẽ bị đè quỵ
       lock(false); toast('Uy áp Tử Vi! Bấm F giơ Thiên Quan Thủ chống đỡ.', false);
