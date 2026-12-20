@@ -1,14 +1,14 @@
 // ĐẤU 1 VS 1 VỚI BẠN BÈ: hai người cùng mở game, vào cùng một mã phòng.
 // Mỗi bên tự mô phỏng nhân vật của mình; vị trí, động tác, pháp tướng, đòn trúng và hiệu ứng chiêu được gửi qua "room" (người đang mở trang)
 // và BroadcastChannel (hai cửa sổ trên cùng một máy). Sát thương được quy đổi để không ai bị hạ bằng một đòn.
-import { W, H, bus, input, assets } from './core.js?v=773638';
-import { ENEMIES, CHARACTERS, realmAtk, skillBonus } from './data.js?v=773638';
-import { Enemy, Player, atlases } from './entities.js?v=773638';
-import { Scene } from './world.js?v=773638';
-import { damage, addText, addFx, pfx, fx, clearLoops, setBaseWeather, applyStatus, STATUS, PFX } from './combat.js?v=773638';
-import { ui, button, toast, FONT } from './ui.js?v=773638';
-import { ptOn, ptOff, ttOf, ttLines } from './thanthong.js?v=773638';
-import { allPT, playerPT } from './admin.js?v=773638';
+import { W, H, bus, input, assets } from './core.js?v=774994';
+import { ENEMIES, CHARACTERS, realmAtk, skillBonus } from './data.js?v=774994';
+import { Enemy, Player, atlases } from './entities.js?v=774994';
+import { Scene } from './world.js?v=774994';
+import { damage, addText, addFx, pfx, fx, clearLoops, setBaseWeather, applyStatus, STATUS, PFX } from './combat.js?v=774994';
+import { ui, button, toast, FONT } from './ui.js?v=774994';
+import { ptOn, ptOff, ttOf, ttLines } from './thanthong.js?v=774994';
+import { allPT, playerPT } from './admin.js?v=774994';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
@@ -31,14 +31,15 @@ const net = { code: null, bc: null, nr: null, room: null, opp: null, oppAt: 0, s
 export function pvpNet() { return net; }
 async function connect(code) {
   disconnect(); net.code = code; net.status = 'connecting'; net.opp = null; net.oppRid = null; net.seenHit = 0; net.seenFx = 0;
-  try { net.bc = new BroadcastChannel('tldpvp-' + code); net.bc.onmessage = e => recv(e.data); } catch (e) {}
+  try { net.bc = new BroadcastChannel('tldpvp-' + code); net.bc.onmessage = e => recv(e.data, 'bc'); } catch (e) {}
+  if (!globalThis.__noRelay) relayStart(code);
   net.timer = setInterval(sendState, 50);
   try {
     const C = globalThis.claude;
     if (C && C.use) {
       const room = await Promise.race([C.use('room'), new Promise(r => setTimeout(() => r(null), 15000))]);
       if (room && net.code === code) { net.room = room; net.nr = await room.join('tldpvp-' + code);
-        net.nr.onPeers(ch => { for (const p of ch.peers) if (!p.sameTab && p.presence && p.presence.pv) recv(p.presence.pv); }, () => { net.nr = null; }); net.status = 'room'; }
+        net.nr.onPeers(ch => { for (const p of ch.peers) if (!p.sameTab && p.presence && p.presence.pv) recv(p.presence.pv, 'room'); }, () => { net.nr = null; }); net.status = 'room'; }
       else net.status = 'local';
     } else net.status = 'local';
   } catch (e) { net.status = 'local'; }
@@ -46,14 +47,55 @@ async function connect(code) {
 function disconnect() {
   if (net.timer) clearInterval(net.timer); net.timer = null;
   try { net.bc && net.bc.close(); } catch (e) {} net.bc = null;
-  try { net.nr && net.nr.leave(); } catch (e) {} net.nr = null; net.status = 'off';
+  try { net.nr && net.nr.leave(); } catch (e) {} net.nr = null; net.status = 'off'; relayStop(); net.via = null;
 }
-function recv(s) {
+function recv(s, via) {
   if (!s || s.rid === RID || s.code !== net.code) return;
   if (net.oppRid && s.rid !== net.oppRid && performance.now() - net.oppAt < 5000) return;   // phòng đã có người: bỏ qua người thứ ba
-  if (net.opp && s.rid === net.oppRid && s.seq <= net.opp.seq) return;
-  net.opp = s; net.oppRid = s.rid; net.oppAt = performance.now();
+  if (net.opp && s.rid === net.oppRid && s.seq <= net.opp.seq) return;   // cùng một gói đến bằng 2 đường: giữ gói mới nhất
+  const first = !net.opp; net.opp = s; net.oppRid = s.rid; net.oppAt = performance.now(); net.via = via || 'p2p';
+  if (first && via === 'relay' && lan.state !== 'open') { lanStatus(); bus.emit('sfx', 'upgrade'); toast('Đã nối với đối thủ (qua máy chủ trung chuyển)!', false); setTimeout(() => { const b = document.getElementById('pvp-lan'); if (b) b.remove(); }, 1500); }
 }
+
+// ---------- TRUNG CHUYỂN QUA INTERNET (khác Wi‑Fi, 4G, mạng công ty…) ----------
+// Hai máy cùng gửi/nhận qua máy chủ tin nhắn MQTT công cộng (WebSocket bảo mật), chủ đề = mã phòng. Không cần hai máy "thấy" nhau
+// như WebRTC nên mạng nào cũng nối được. Chạy song song với đường trực tiếp: nối trực tiếp được thì dùng trực tiếp (nhanh hơn),
+// đường trung chuyển chỉ giữ liên lạc 1 lần/giây. Nối cùng lúc 2 máy chủ để lỡ một máy chủ hỏng vẫn gặp nhau.
+const RELAYS = globalThis.__pvpRelays || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const relay = { socks: [], topic: null, last: 0, up: 0 };
+const enc = new TextEncoder(), dec = new TextDecoder();
+const mqStr = str => { const b = enc.encode(str); return [b.length >> 8, b.length & 255, ...b]; };
+function mqPkt(type, body) {
+  const len = []; let n = body.length; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; len.push(d); } while (n > 0);
+  const out = new Uint8Array(1 + len.length + body.length); out[0] = type; out.set(len, 1); out.set(body, 1 + len.length); return out;
+}
+function relayOpen(url, code) {
+  let ws; try { ws = new WebSocket(url, ['mqtt']); } catch (e) { return; }
+  const S = { ws, ok: false, buf: new Uint8Array(0), ping: null }; relay.socks.push(S); ws.binaryType = 'arraybuffer';
+  ws.onopen = () => ws.send(mqPkt(0x10, [...mqStr('MQTT'), 4, 0x02, 0, 40, ...mqStr('tld' + RID + Math.random().toString(36).slice(2, 6))]));
+  ws.onmessage = ev => {
+    const nb = new Uint8Array(ev.data), b = new Uint8Array(S.buf.length + nb.length); b.set(S.buf); b.set(nb, S.buf.length); S.buf = b;
+    for (;;) {   // tách từng gói MQTT
+      const B = S.buf; if (B.length < 2) break;
+      let len = 0, mul = 1, i = 1, d; do { if (i >= B.length) return; d = B[i++]; len += (d & 127) * mul; mul *= 128; } while (d & 128);
+      if (B.length < i + len) break;
+      const type = B[0] >> 4, body = B.subarray(i, i + len); S.buf = B.slice(i + len);
+      if (type === 2) { S.ok = true; relay.up++; ws.send(mqPkt(0x82, [0, 1, ...mqStr(relay.topic), 0])); S.ping = setInterval(() => { try { ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 25000); }
+      else if (type === 3) { const tl = (body[0] << 8) | body[1], q = (B[0] >> 1) & 3, off = 2 + tl + (q ? 2 : 0);
+        try { recv(JSON.parse(dec.decode(body.subarray(off))), 'relay'); } catch (e) {} }
+    }
+  };
+  ws.onclose = ws.onerror = () => { if (S.ping) clearInterval(S.ping); if (S.ok) { S.ok = false; relay.up = Math.max(0, relay.up - 1); } };
+}
+function relayStart(code) { relayStop(); relay.topic = 'taladede/pvp1/' + code; for (const u of RELAYS) relayOpen(u, code); }
+function relayStop() { for (const S of relay.socks) { try { if (S.ping) clearInterval(S.ping); S.ws.onclose = S.ws.onerror = S.ws.onmessage = null; S.ws.close(); } catch (e) {} } relay.socks = []; relay.up = 0; }
+function relayPub(s) {
+  const now = performance.now(), direct = lan.state === 'open' || (net.via === 'bc' && now - net.oppAt < 2000);
+  if (now - relay.last < (direct ? 1000 : 90)) return; relay.last = now;
+  let o = s; const raw = JSON.stringify(o); const pk = mqPkt(0x30, [...mqStr(relay.topic), ...enc.encode(raw)]);
+  for (const S of relay.socks) if (S.ok && S.ws.readyState === 1) { try { S.ws.send(pk); } catch (e) {} }
+}
+export const relayState = () => ({ up: relay.up, via: net.via });
 let G = null;
 function sendState() {
   const g = G; if (!g || !g.pvp || !net.code) return;
@@ -66,6 +108,7 @@ function sendState() {
     pj: (g.projectiles || []).filter(q => q.owner === p).slice(0, 8).map(q => [Math.round(q.x), Math.round(q.y), Math.round(q.ang * 100) / 100]) };
   try { net.bc && net.bc.postMessage(s); } catch (e) {}
   try { if (lan.dc && lan.dc.readyState === 'open') lan.dc.send(JSON.stringify(s)); } catch (e) {}
+  relayPub(s);
   if (net.nr) { let o = s; if (JSON.stringify(o).length > 3900) o = { ...s, fx: s.fx.slice(-8), hits: s.hits.slice(-8) }; net.nr.presence({ pv: o }).catch(() => {}); }
 }
 // ghi lại hiệu ứng chiêu của chính mình để bên kia vẽ lại (gọi từ combat.js khi đang 1 vs 1)
@@ -220,12 +263,12 @@ export function drawPvpHud(ctx, game) {
   const s = net.opp, alive = s && performance.now() - net.oppAt < 6000;
   ctx.fillStyle = 'rgba(10,6,8,0.6)'; ctx.beginPath(); ctx.roundRect(W / 2 - 170, 118, 340, 50, 10); ctx.fill();
   text(ctx, `${P.name}  ${P.oppDeaths} : ${P.myDeaths}  ${alive ? (s.nm || 'Đối thủ') : '…'}`, W / 2, 140, 17, '#ffd27a', { align: 'center', bold: true, max: 330 });
-  text(ctx, `Phòng ${P.code} · ${alive ? 'đã kết nối' : 'chờ đối thủ'} · thắng ${PVP.win} ván · O: pháp tướng${P.ptCd > 0 ? ` (${Math.ceil(P.ptCd)}s)` : ''}`, W / 2, 160, 11, DIM, { align: 'center', max: 330 });
+  text(ctx, `Phòng ${P.code} · ${alive ? (net.via === 'relay' ? 'đã nối (trung chuyển)' : 'đã kết nối') : 'chờ đối thủ'} · thắng ${PVP.win} ván · O: pháp tướng${P.ptCd > 0 ? ` (${Math.ceil(P.ptCd)}s)` : ''}`, W / 2, 160, 11, DIM, { align: 'center', max: 330 });
   if (P.phase === 'wait') {
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, H / 2 - 70, W, 140);
     text(ctx, `Mã phòng: ${P.code}`, W / 2, H / 2 - 12, 38, '#ffd27a', { align: 'center', bold: true });
     text(ctx, 'Gửi mã này cho bạn: vào Hệ thống → Đấu trường → Đấu 1 vs 1 → Vào phòng.', W / 2, H / 2 + 22, 15, INK, { align: 'center' });
-    text(ctx, lan.state === 'open' ? 'Đã nối Wi‑Fi trực tiếp với đối thủ.' : lan.state ? 'Wi‑Fi: ' + LAN_MSG[lan.state] : net.status === 'room' ? 'Đã nối phòng trực tuyến · đang chờ…' : net.status === 'connecting' ? 'Đang kết nối…' : 'Chỉ kết nối được giữa các cửa sổ trên máy này (cần được chia sẻ quyền xem để đấu qua mạng).', W / 2, H / 2 + 46, 12, DIM, { align: 'center' });
+    text(ctx, lan.state === 'open' ? 'Đã nối trực tiếp với đối thủ.' : relay.up ? `Đã lên mạng (${relay.up} máy chủ trung chuyển) · chờ đối thủ nhập mã…` : lan.state ? 'Wi‑Fi: ' + LAN_MSG[lan.state] : net.status === 'room' ? 'Đã nối phòng trực tuyến · đang chờ…' : net.status === 'connecting' ? 'Đang kết nối…' : 'Chỉ kết nối được giữa các cửa sổ trên máy này (cần được chia sẻ quyền xem để đấu qua mạng).', W / 2, H / 2 + 46, 12, DIM, { align: 'center' });
   }
   if (P.msg) { const k = Math.min(1, P.msg.t / 0.4); ctx.globalAlpha = k; text(ctx, P.msg.s, W / 2, H / 2 - 120, 40, P.msg.c, { align: 'center', bold: true }); ctx.globalAlpha = 1; }
   button(ctx, 'Rời trận', W - 130, 562, 110, 30, () => leavePvp(game), { size: 13 });
@@ -244,7 +287,9 @@ export function drawPvpHud(ctx, game) {
 const lan = { pc: null, dc: null, state: null, code: null };
 const LAN_MSG = { wait_join: 'chờ bạn nhập mã phòng', making: 'đang tạo…', wait_answer: 'chờ dán mã trả lời của bạn', answering: 'đang tạo mã trả lời…', wait_host: 'đã gửi mã trả lời, chờ chủ phòng dán', connecting: 'đang nối…', open: 'đã nối', fail: 'nối thất bại (hai máy phải cùng một mạng Wi‑Fi)' };
 export const lanState = () => lan;
-function lanStatus(msg) { const el = document.getElementById('pvp-lan-st'); if (!el) return; const M = { wait_join: 'Phòng đã mở · chờ đối thủ vào…', making: 'Đang tạo… (vài giây)', wait_answer: 'Chờ bạn gửi lại MÃ TRẢ LỜI', answering: 'Đang tạo mã trả lời… (vài giây)', wait_host: 'Đã có mã trả lời — chờ chủ phòng dán', connecting: 'Đang nối hai máy…', open: 'ĐÃ NỐI! Vào trận.', fail: 'Nối thất bại' };
+function lanStatus(msg) { const el = document.getElementById('pvp-lan-st'); if (!el) return;
+  if (lan.state !== 'open' && net.via === 'relay' && performance.now() - net.oppAt < 6000) { el.textContent = 'Đã nối với đối thủ qua máy chủ trung chuyển ✓'; el.style.color = '#9ff0b0'; return; }
+  if (!msg && lan.state === 'fail' && relay.up) { el.textContent = 'Đường trực tiếp không được, đang chờ đối thủ qua máy chủ trung chuyển…'; el.style.color = '#9fe6ff'; return; } const M = { wait_join: 'Phòng đã mở · chờ đối thủ vào…', making: 'Đang tạo… (vài giây)', wait_answer: 'Chờ bạn gửi lại MÃ TRẢ LỜI', answering: 'Đang tạo mã trả lời… (vài giây)', wait_host: 'Đã có mã trả lời — chờ chủ phòng dán', connecting: 'Đang nối hai máy…', open: 'ĐÃ NỐI! Vào trận.', fail: 'Nối thất bại' };
   el.textContent = msg || ((M[lan.state] || '') + (lan.ice && lan.state !== 'open' ? ` · mạng: ${lan.ice}` : '')); el.style.color = lan.state === 'fail' ? '#ff9a8a' : lan.state === 'open' ? '#9ff0b0' : '#9fe6ff'; }
 function lanFail(why) { lan.state = 'fail'; lanStatus('Không nối được. ' + why + ' Kiểm tra: hai máy cùng một Wi‑Fi (không phải Wi‑Fi khách cách ly thiết bị), tắt VPN, rồi tạo phòng lại.'); toast('Wi‑Fi: không nối được — xem hướng dẫn trong hộp mã.', false); }
 function lanClose() { try { lan.dc && lan.dc.close(); } catch (e) {} try { lan.pc && lan.pc.close(); } catch (e) {} try { lan.peer && lan.peer.destroy(); } catch (e) {} lan.peer = null; lan.pc = lan.dc = null; lan.state = null; }
@@ -278,7 +323,7 @@ function newPc() {
 function useDc(dc) {
   lan.dc = dc; dc.onopen = () => { lan.state = 'open'; lanStatus(); bus.emit('sfx', 'upgrade'); toast('Đã nối Wi‑Fi với đối thủ!', false); const b = document.getElementById('pvp-lan'); if (b) b.remove(); };
   dc.onclose = () => { if (lan.state === 'open') lan.state = 'fail'; };
-  dc.onmessage = e => { try { recv(JSON.parse(e.data)); } catch (er) {} };
+  dc.onmessage = e => { try { recv(JSON.parse(e.data), 'p2p'); } catch (er) {} };
 }
 const gathered = pc => new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); const t = setTimeout(r, 4000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); });
 async function lanHost(game) { try { await lanHost2(game); } catch (e) { lanFail('Lỗi trình duyệt: ' + (e && e.message || e) + '.'); toast('Wi‑Fi lỗi: ' + (e && e.message || e), false); } }
@@ -322,7 +367,7 @@ function useConn(conn) {
   lan.dc = { get readyState() { return conn.open ? 'open' : 'closed'; }, send: d => conn.send(d), close: () => conn.close() };
   const opened = () => { lan.state = 'open'; lanStatus(); bus.emit('sfx', 'upgrade'); toast('Đã nối với đối thủ!', false); const b = document.getElementById('pvp-lan'); if (b) b.remove(); };
   if (conn.open) opened(); else conn.on('open', opened);
-  conn.on('data', d => { try { recv(typeof d === 'string' ? JSON.parse(d) : d); } catch (e) {} });
+  conn.on('data', d => { try { recv(typeof d === 'string' ? JSON.parse(d) : d, 'p2p'); } catch (e) {} });
   conn.on('close', () => { if (lan.state === 'open') { lan.state = 'fail'; toast('Đối thủ đã rời phòng.', false); } });
 }
 function codeBox(msg, code) {
@@ -338,22 +383,22 @@ function codeBox(msg, code) {
 async function roomHost(game, tries = 0) {
   const code = String(1000 + Math.floor(Math.random() * 9000));
   if (!startPvp(game, code)) return;
-  lan.state = 'making'; codeBox('Đang tạo phòng…', null);
-  let Peer; try { Peer = await loadPeer(); } catch (e) { lan.state = 'fail'; lanStatus('Không tải được phần nối mạng (' + e.message + '). Dùng "Mã mời thủ công" bên dưới.'); return; }
+  lan.state = 'wait_join'; codeBox('Gửi MÃ PHÒNG này cho bạn. Bạn mở game → Đấu 1 vs 1 → "Vào phòng" và nhập mã. Khác Wi‑Fi, khác mạng (4G…) đều được.', code);
+  let Peer; try { Peer = await loadPeer(); } catch (e) { return; }   // không có đường trực tiếp: vẫn nối qua trung chuyển
   const peer = lan.peer = new Peer('tldpvp-' + code, PEER_CFG);
-  peer.on('open', () => { lan.state = 'wait_join'; codeBox('Gửi MÃ PHÒNG này cho bạn. Bạn mở game → Đấu 1 vs 1 → "Vào phòng" và nhập mã. Hai máy không cần chung Wi‑Fi.', code); });
+  peer.on('open', () => { if (lan.state !== 'open') lanStatus(); });
   peer.on('connection', conn => { if (lan.state === 'open') { conn.on('open', () => conn.close()); return; } lan.state = 'connecting'; lanStatus(); useConn(conn); });
   peer.on('error', e => { if (e.type === 'unavailable-id' && tries < 3) { try { peer.destroy(); } catch (er) {} return roomHost(game, tries + 1); }
-    if (lan.state !== 'open') { lan.state = 'fail'; lanStatus('Lỗi nối mạng: ' + (e.type || e.message) + '. Thử tạo phòng lại.'); } });
+    if (lan.state !== 'open') { lan.state = 'fail'; lanStatus(relay.up ? '' : 'Lỗi nối mạng: ' + (e.type || e.message) + '. Thử tạo phòng lại.'); } });
 }
 async function roomJoin(game, code) {
   if (!startPvp(game, code)) return;
   lan.state = 'connecting'; codeBox('Đang vào phòng ' + code + '…', null);
-  let Peer; try { Peer = await loadPeer(); } catch (e) { lan.state = 'fail'; lanStatus('Không tải được phần nối mạng (' + e.message + ').'); return; }
+  let Peer; try { Peer = await loadPeer(); } catch (e) { lan.state = 'fail'; lanStatus(relay.up ? '' : 'Không tải được phần nối mạng (' + e.message + ').'); return; }
   const peer = lan.peer = new Peer(PEER_CFG);
   peer.on('open', () => { const conn = peer.connect('tldpvp-' + code, { reliable: false, serialization: 'json' }); useConn(conn);
-    setTimeout(() => { if (lan.peer === peer && lan.state !== 'open') { lan.state = 'fail'; lanStatus('Quá 25 giây chưa nối được. Kiểm tra lại mã phòng, hoặc nhờ bạn tạo phòng mới.'); } }, 25000); });
-  peer.on('error', e => { if (lan.state === 'open') return; lan.state = 'fail'; lanStatus(e.type === 'peer-unavailable' ? 'Không có phòng ' + code + ' (sai mã hoặc chủ phòng đã đóng).' : 'Lỗi nối mạng: ' + (e.type || e.message) + '.'); });
+    setTimeout(() => { if (lan.peer === peer && lan.state !== 'open') { lan.state = 'fail'; lanStatus(net.via === 'relay' || relay.up ? '' : 'Quá 25 giây chưa nối được. Kiểm tra lại mã phòng, hoặc nhờ bạn tạo phòng mới.'); } }, 25000); });
+  peer.on('error', e => { if (lan.state === 'open') return; lan.state = 'fail'; if (relay.up) return lanStatus(); lanStatus(e.type === 'peer-unavailable' ? 'Không có phòng ' + code + ' (sai mã hoặc chủ phòng đã đóng).' : 'Lỗi nối mạng: ' + (e.type || e.message) + '.'); });
 }
 // hộp thoại HTML: hiện mã để sao chép, ô dán mã
 function lanBox(msg, code, ask, onPaste) {
@@ -410,7 +455,7 @@ export function drawPvpPanel(ctx, game, x0, y0) {
   button(ctx, 'Vào phòng (nhập mã)', x0 + 264, y0 + 76, 250, 42, () => { if (!can) return toast(why(), false); askCode(game, c => { pv.code = c; roomJoin(game, c); }); }, { primary: can, size: 16 });
   button(ctx, 'Mã mời thủ công', x0 + 560, y0 + 82, 140, 30, () => { if (!can) return toast(why(), false); lanHost(game); }, { size: 12 });
   button(ctx, 'Dán mã mời', x0 + 708, y0 + 82, 140, 30, () => { if (!can) return toast(why(), false); askOffer(game); }, { size: 12 });
-  text(ctx, 'Người A bấm "Tạo phòng" → nhận MÃ PHÒNG 4 số, gửi cho B → B bấm "Vào phòng", nhập mã → hai bên tự nối (khác máy, khác mạng đều được).', x0, y0 + 132, 12, '#9fe6ff', { max: 860 });
+  text(ctx, 'Người A bấm "Tạo phòng" → nhận MÃ PHÒNG 4 số, gửi cho B → B bấm "Vào phòng", nhập mã → hai bên tự nối. Khác Wi‑Fi, 4G đều được (nối trực tiếp, không được thì qua máy chủ trung chuyển).', x0, y0 + 132, 12, '#9fe6ff', { max: 860 });
   text(ctx, can ? 'Không nối được (mạng chặn)? Dùng "Mã mời thủ công": hai bên chép / dán mã cho nhau, chỉ cần cùng một Wi‑Fi.' : '⚠ ' + why(), x0, y0 + 150, 11, can ? DIM : '#ff9a8a', { max: 860 });
   // chọn pháp tướng mang vào trận
   const own = A ? allPT() : allPT().filter(x => x.art === 'pt_td' || x.art === 'ptc32');
