@@ -1,6 +1,8 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
+import { PX_SCENES, PX_SET } from './pxdata.js?v=773638';
+
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
   tantamtu: { name: 'Tần Tâm Từ', atlas: 'tantamtu', portrait: 'pt_tantamtu', lateAtlas: 'tantamtu2', latePortrait: 'pt_tantamtu2', combatAtlas: 'tantamtu2', combatLate: true, aura: 0.6, auraKind: 'ma', forms: ['tantamtu2', 'ttt_tc', 'ttt_ct', 'ttt_tk'] },
@@ -940,31 +942,26 @@ const MT_VEG = [
   VD('d_shoots', 170, 1570, 0.6), VD('d_shoots', 2240, 1590, 0.6), VD('d_fern', 1600, 1510, 0.65), VD('d_fern', 790, 1530, 0.65),
   VD('d_wildflower', 1000, 1660, 0.7), VD('d_iris', 1420, 1680, 0.7),
 ];
-// Ma Tình Tông bản PIXEL: ảnh nhỏ đúng độ phân giải pixel (mỗi điểm ≈ 3px thế giới), phóng to không làm mịn.
-// Sinh tự động từ ảnh gốc (giữ vị trí, phối màu từ bảng màu chung 88 màu lấy từ chính bản đồ gốc): tools/pixmt_run.py
-const PXB = {"t_pine":7,"t_broadleaf":4,"t_cypress":7,"t_maple":6,"t_juniper":6,"t_sakura":5,"t_willow":5,"t_bamboo":4,"d_lantern":7,"d_azalea":7,"d_bush":8,"d_hydrangea":6,"d_wildflower":7,"d_iris":7,"d_lily":7,"d_lotus":11,"d_reed":10,"d_boulder":7,"d_rocks":7,"d_mushroom":8,"d_petals":6,"d_grass":9,"d_fern":8,"d_shoots":7};
-const MT_VEG_PX = MT_VEG.map(p => { const n = p.img.slice(4); return PXB[n] ? { ...p, img: 'veg/px_' + n, s: p.s * PXB[n] } : p; });
-const PXP = (img, x, y, s, col) => P('mtpx_' + img, x, y, s * 4, col);
 export const SCENES = {
   matinh: {
     name: 'Ma Tình tông', chapter: 'CH00–CH01', w: 2400, h: 1700, ground: '#5f7c3c',
     chests: [{ id: 'mt2', x: 160, y: 1050, book: 'phonglong', items: { hoixuan: 1 }, guard: [['tcm_de', -140, 30], ['tcm_de', 140, 30]], guardMsg: 'Kẻ lạ mặt rình rương sau núi! Hạ chúng.' }, { id: 'mt3', x: 2300, y: 760, items: { tukhi: 2, hoixuan: 1 }, pts: 3, guard: [] },
       { id: 'mt1', x: 2250, y: 1560, book: 'luutinh', pts: 8, guard: [['de_tu_diep', -160, 0], ['de_tu_diep', 160, 20]], guardMsg: 'Đệ tử gian tế canh rương! Hạ chúng mới mở được.' }],
     paths: [[[1200, 1600], [1200, 1250], [1180, 900], [1200, 560]], [[1180, 900], [700, 980], [420, 1180]], [[1180, 900], [1700, 960], [2050, 1180]]],
-    decals: [], groundArt: 'mtpx_ground', groundFb: 'gr_dongco', pixel: true,
+    decals: [], groundArt: 'mt_ground', groundFb: 'gr_dongco',
     // phối cảnh xa – gần: sương lam phủ dải núi xa phía trên, nhạt dần về gần
     haze: { y0: 0, y1: 760, col: '196,218,236', a: 0.42 },
     props: [
-      PXP('dien', 1200, 520, 0.7692, C(290, 70, 20)),
-      PXP('tongchu', 560, 800, 0.7692, C(200, 55, 10)),
-      PXP('phong', 1860, 820, 0.7692, C(300, 55, 10)),
-      PXP('chuong', 1470, 920, 0.7692, C(100, 32)),
-      PXP('dinh', 920, 1060, 0.7692, C(90, 30)),
-      PXP('nghisu', 330, 1330, 0.7692, C(260, 50, 10)),
-      PXP('diep', 2060, 1320, 0.7692, C(200, 48)),
-      PXP('vandai', 2240, 1000, 0.7692, C(140, 36)),
-      ...MT_VEG_PX,
-      PXP('congchinh', 1200, 1590, 0.7692),
+      P('mt_dien', 1200, 520, 0.7692, C(290, 70, 20)),
+      P('mt_tongchu', 560, 800, 0.7692, C(200, 55, 10)),
+      P('mt_phong', 1860, 820, 0.7692, C(300, 55, 10)),
+      P('mt_chuong', 1470, 920, 0.7692, C(100, 32)),
+      P('mt_dinh', 920, 1060, 0.7692, C(90, 30)),
+      P('mt_nghisu', 330, 1330, 0.7692, C(260, 50, 10)),
+      P('mt_diep', 2060, 1320, 0.7692, C(200, 48)),
+      P('mt_vandai', 2240, 1000, 0.7692, C(140, 36)),
+      ...MT_VEG,
+      P('mt_congchinh', 1200, 1590, 0.7692),
     ],
     // NPC hiện theo tiến trình: when = cờ cần có, until = cờ làm NPC biến mất
     npcs: [
@@ -2501,3 +2498,14 @@ SCENES.holo_son = SC3('Núi Hồ Lô · trấn Hồ Lô', 'Chương 198–199', 
 SCENES.cuc_thien = SC3('Tiểu Ba Sơn · Cực Thiên Phong', 'Chương 200', 'mm_cucthien', { world: 'main', ground: '#4a3a55', weather: 'fog', wk: 0.35,
   walk: [[[60, 300], [220, 250], [300, 230], [560, 240], [650, 290], [730, 330], [700, 420], [650, 480], [520, 520], [300, 540], [120, 520], [60, 420]]],
   spots: { start: [380, 470], tree: [380, 245], a: [220, 380], b: [560, 380], c: [380, 320], top: [400, 255] } });
+
+// BẢN ĐỒ PIXEL: các bản đồ chính dùng bản pixel art sinh từ ảnh gốc (tools/pixmaps.py).
+// Nền: px_<nền> (mỗi điểm 3px thế giới). Vật: px/<ảnh>_b<khối> vẽ phóng to ×khối, không làm mịn (world.js xem def.pixel).
+for (const id of PX_SCENES) {
+  const d = SCENES[id]; if (!d || d.pixel) continue;
+  const pxi = (img, s) => { const b = Math.max(2, Math.floor(3 / s + 0.5)), k = `px/${img}_b${b}`; return PX_SET.has(k) ? [k, s * b] : null; };
+  d.pixel = true; d.groundArt0 = d.groundArt; d.groundArt = 'px_' + d.groundArt;
+  d.props = (d.props || []).map(p => { const r = pxi(p.img, p.s); return r ? { ...p, img: r[0], s: r[1], img0: p.img, s0: p.s } : p; });
+  d.decals = (d.decals || []).map(x => { const r = pxi(x[0], x[3]); return r ? [r[0], x[1], x[2], r[1]] : x; });
+}
+
