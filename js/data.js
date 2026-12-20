@@ -1,7 +1,7 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET } from './pxdata.js?v=777677';
+import { PX_SCENES, PX_SET, PX_WB } from './pxdata.js?v=780655';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -2500,11 +2500,11 @@ SCENES.cuc_thien = SC3('Tiểu Ba Sơn · Cực Thiên Phong', 'Chương 200', '
   spots: { start: [380, 470], tree: [380, 245], a: [220, 380], b: [560, 380], c: [380, 320], top: [400, 255] } });
 
 // BẢN ĐỒ PIXEL: các bản đồ chính dùng bản pixel art sinh từ ảnh gốc (tools/pixmaps.py).
-// Nền: px_<nền> (mỗi điểm 3px thế giới). Vật: px/<ảnh>_b<khối> vẽ phóng to ×khối, không làm mịn (world.js xem def.pixel).
+// Nền: px_<nền> (mỗi điểm PX_WB px thế giới, lưu đúng độ phân giải pixel). Vật: px/<ảnh>_b<khối> vẽ phóng to ×khối, không làm mịn (world.js xem def.pixel).
 for (const id of PX_SCENES) {
   const d = SCENES[id]; if (!d || d.pixel) continue;
-  const pxi = (img, s) => { const b = Math.max(2, Math.floor(3 / s + 0.5)), k = `px/${img}_b${b}`; return PX_SET.has(k) ? [k, s * b] : null; };
-  d.pixel = true; d.groundArt0 = d.groundArt; d.groundArt = 'px_' + d.groundArt;
+  const pxi = (img, s) => { const b = Math.max(1, Math.floor(PX_WB / s + 0.5)), k = `px/${img}_b${b}`; return PX_SET.has(k) ? [k, s * b] : null; };
+  d.pixel = PX_WB; d.groundArt0 = d.groundArt; d.groundArt = 'px_' + d.groundArt;
   d.props = (d.props || []).map(p => { const r = pxi(p.img, p.s); return r ? { ...p, img: r[0], s: r[1], img0: p.img, s0: p.s } : p; });
   d.decals = (d.decals || []).map(x => { const r = pxi(x[0], x[3]); return r ? [r[0], x[1], x[2], r[1]] : x; });
 }

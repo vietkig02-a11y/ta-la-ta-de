@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=777677';
-import { SCENES } from './data.js?v=777677';
+import { W, H, assets, clamp, rand } from './core.js?v=780655';
+import { SCENES } from './data.js?v=780655';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -45,7 +45,7 @@ export class Scene {
     if (d.tint) { g.fillStyle = d.tint; g.fillRect(0, 0, w, h); }
     // bóng đổ của công trình để khối nhà đứng vững trên nền ảnh
     const sh = document.createElement('canvas'), sg = sh.getContext('2d');
-    const PX = d.pixel ? 3 : 1, sl = PX > 1 ? document.createElement('canvas') : null, sc = sl ? (sl.width = Math.ceil(w / PX), sl.height = Math.ceil(h / PX), sl.getContext('2d')) : null;
+    const PX = d.pixel ? Math.max(1, Math.round(+d.pixel) || 3) : 1, sl = PX > 1 ? document.createElement('canvas') : null, sc = sl ? (sl.width = Math.ceil(w / PX), sl.height = Math.ceil(h / PX), sl.getContext('2d')) : null;
     const tg = sc || g; if (sc) { sc.scale(1 / PX, 1 / PX); sc.imageSmoothingEnabled = false; }
     for (const p of this.props) {
       sh.width = p.im.width; sh.height = p.im.height;
