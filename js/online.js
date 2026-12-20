@@ -3,13 +3,15 @@
 // · Đánh quái nhận nguyên điểm → tiêu nguyên điểm để thăng cấp / đột phá (đột phá có tỉ lệ, thất bại mất phí, lần sau dễ hơn)
 // · Mỗi cấp +5 điểm tiềm năng cộng vào Lực / Thể / Thân / Khí
 // · Bãi quái hồi sinh liên tục, boss 5 phút; chết thì hồi sinh tại chỗ; treo máy offline tối đa 12 giờ
-import { W, H, bus, input } from './core.js?v=790381';
-import { ENEMIES, SKILLS } from './data.js?v=790381';
-import { Enemy, Player } from './entities.js?v=790381';
-import { addText, pfx } from './combat.js?v=790381';
-import { ui, button, toast, note, FONT } from './ui.js?v=790381';
-import { save } from './quest.js?v=790381';
-import { OL_MAXLV, OL_STAGE, olStage, OL_RULE, olReward, olLvCost, olBreakCost, olBreakRate, OL_BREAK_FAIL, OL_PITY, OL_ATTR, olMods, OL_UNLOCK, OL_MAPS, OL_BOSS_RESPAWN } from './oldata.js?v=790381';
+import { W, H, bus, input } from './core.js?v=793135';
+import { ENEMIES, SKILLS } from './data.js?v=793135';
+import { Enemy, Player } from './entities.js?v=793135';
+import { addText, pfx } from './combat.js?v=793135';
+import { ui, button, toast, note, FONT } from './ui.js?v=793135';
+import { save } from './quest.js?v=793135';
+import { ogRecalc, ogState } from './olgear.js?v=793135';
+import { oqState } from './olquest.js?v=793135';
+import { OL_MAXLV, OL_STAGE, olStage, OL_RULE, olReward, olLvCost, olBreakCost, olBreakRate, OL_BREAK_FAIL, OL_PITY, OL_ATTR, olMods, OL_UNLOCK, OL_MAPS, OL_BOSS_RESPAWN } from './oldata.js?v=793135';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -154,7 +156,7 @@ export function updateOnline(game, dt) {
   const R = game._ol = game._ol && game._ol.st === st ? game._ol : { st, sid: null, spawnT: 0, bossT: 20, saveT: 20, autoT: 0, regenT: 0 };
   // lần đầu vào: chuẩn hóa bản lưu cũ + nhận phần treo máy offline
   if (!R.init) {
-    R.init = true; st.flags = st.flags || {}; st.flags.system_on = true; syncRealm(st); refresh(game); p.hp = p.maxHp;
+    R.init = true; st.flags = st.flags || {}; st.flags.system_on = true; ogRecalc(st); oqState(st); syncRealm(st); refresh(game); p.hp = p.maxHp;
     const away = Math.min(OL_RULE.offlineH * 3600, (Date.now() - (o.seen || Date.now())) / 1000);
     if (away > 300) { const g = r1(olReward(o.lv) * OL_RULE.killsMin * (away / 60) * OL_RULE.offlineK); st.points = r1(st.points + g);
       toast(`Treo máy offline ${Math.floor(away / 3600)} giờ ${Math.floor(away % 3600 / 60)} phút: nhận ${fmt(g)} nguyên điểm.`, true); }
@@ -162,6 +164,10 @@ export function updateOnline(game, dt) {
   }
   if (input.hit('u') && !ui.dialog) { ui.panel = 'ol'; return; }
   tickMaps(game, dt);
+  // bảng nhiệm vụ đặt trong thành: đứng gần bấm E để mở
+  { const bd = (game.scene.props || []).find(q => /ol_bangnv/.test(q.img0 || q.img || ''));
+    R.nearBoard = !!(bd && Math.hypot(bd.x - p.x, bd.y + 40 - p.y) < 170);
+    if (R.nearBoard && input.hit('e') && !ui.dialog) { ui.panel = 'olquest'; return; } }
   // tự thăng cấp / tự đột phá
   R.autoT -= dt;
   if (R.autoT <= 0) { R.autoT = 0.5;
@@ -192,6 +198,11 @@ export function drawOnlineHud(ctx, game) {
   ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x + 12, y + 30, w - 120, 12);
   ctx.fillStyle = cap ? '#ffb060' : '#6fd0ff'; ctx.fillRect(x + 12, y + 30, (w - 120) * k, 12);
   text(ctx, `${fmt(st.points)} / ${fmt(need)} nguyên điểm${cap ? ' · đột phá' : ''}`, x + 12 + (w - 120) / 2, y + 40, 11, INK, { align: 'center', max: w - 124 });
+  { const g = ogState(st), Q = oqState(st), done = Q.list.filter(q => !q.claimed && q.have >= q.need).length;
+    button(ctx, 'Trang bị (I)', x + 8, y + 56, 130, 26, () => { ui.panel = 'olgear'; }, { size: 12 });
+    button(ctx, `Nhiệm vụ${done ? ' · ' + done + ' xong' : ''}`, x + 144, y + 56, 150, 26, () => { ui.panel = 'olquest'; }, { size: 12, primary: done > 0 });
+    text(ctx, `Đá ${g.stone}`, x + 302, y + 74, 12, '#bfe3ff'); }
+  if (game._ol && game._ol.nearBoard) text(ctx, 'E · Xem Bảng nhiệm vụ', W / 2, H - 150, 18, '#ffe28a', { align: 'center', bold: true });
   button(ctx, `Tu luyện (U)${o.pts ? ' · ' + o.pts : ''}`, x + w - 102, y + 27, 94, 20, () => { ui.panel = 'ol'; }, { size: 11, primary: !!o.pts || (cap && st.points >= need) });
 }
 export function drawOlPanel(ctx, game) {

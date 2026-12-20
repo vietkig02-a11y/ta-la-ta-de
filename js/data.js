@@ -1,7 +1,7 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB } from './pxdata.js?v=790381';
+import { PX_SCENES, PX_SET, PX_WB } from './pxdata.js?v=793135';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -1669,6 +1669,7 @@ SCENES.ol_matinh = {
     OLP('mt_diep', 312, 776, 0.48, C(110, 35)),
     OLP('mt_chuong', 1342, 783, 0.69, C(80, 28)),
     OLP('mt_congchinh', 770, 832, 0.56),
+    OLP('ol_bangnv', 905, 700, 0.34, C(48, 22)),
   ],
   npcs: [
     { id: 'dongmon', ...xy(OW(700, 805)), dir: 0, label: 'Đệ tử gác cổng', talk: 'ol_gac' },
@@ -1716,7 +1717,7 @@ SCENES.ol_vanson = {
   haze: { y0: 0, y1: 360, col: '214,220,240', a: 0.22 },
   walk: [[[80, 280], [1380, 280], [1400, 16], [1670, 16], [1680, 280], [2980, 280], [2988, 976], [3064, 976], [3064, 1104], [2988, 1104], [2980, 1896], [80, 1896], [76, 1104], [8, 1104], [8, 976], [76, 976]], [[1380, 1860], [1680, 1860], [1680, 2044], [1380, 2044]]],
   blocks: [[2296, 240, 2428, 600], [2344, 724, 2476, 956], [2112, 1192, 2248, 1400], [2032, 1400, 2188, 1700], [2020, 1700, 2200, 1920]],
-  props: [P('qa_21', 406, 480, 0.7311, C(97, 26)), P('qa_9', 326, 690, 1.0055, C(103, 26)), P('vs_taphu', 966, 660, 0.6023, C(185, 46)), P('qa_10', 738, 890, 1.0143, C(125, 31)), P('vs_h16', 2052, 660, 0.5008, C(143, 36)), P('qa_12', 2594, 424, 1.0405, C(92, 26)), P('qa_13', 2742, 644, 0.8098, C(99, 26)), P('qa_22', 2688, 890, 0.8578, C(95, 26)), P('qa_11', 304, 1364, 0.7956, C(101, 26)), P('qa_5', 272, 1670, 0.896, C(108, 27)), P('qa_6', 644, 1670, 0.8987, C(110, 28)), P('mt_phong', 1520, 1580, 0.7139, C(238, 59)), P('qa_8', 2530, 1380, 0.8599, C(106, 26)), P('qa_31', 2832, 1380, 0.5931, C(103, 26)), P('qa_23', 2408, 1670, 0.8977, C(107, 27)), P('qa_26', 2800, 1670, 0.7179, C(109, 27))],
+  props: [P('qa_21', 406, 480, 0.7311, C(97, 26)), P('qa_9', 326, 690, 1.0055, C(103, 26)), P('vs_taphu', 966, 660, 0.6023, C(185, 46)), P('qa_10', 738, 890, 1.0143, C(125, 31)), P('vs_h16', 2052, 660, 0.5008, C(143, 36)), P('qa_12', 2594, 424, 1.0405, C(92, 26)), P('qa_13', 2742, 644, 0.8098, C(99, 26)), P('qa_22', 2688, 890, 0.8578, C(95, 26)), P('qa_11', 304, 1364, 0.7956, C(101, 26)), P('qa_5', 272, 1670, 0.896, C(108, 27)), P('qa_6', 644, 1670, 0.8987, C(110, 28)), P('mt_phong', 1520, 1580, 0.7139, C(238, 59)), P('qa_8', 2530, 1380, 0.8599, C(106, 26)), P('qa_31', 2832, 1380, 0.5931, C(103, 26)), P('qa_23', 2408, 1670, 0.8977, C(107, 27)), P('qa_26', 2800, 1670, 0.7179, C(109, 27)), P('ol_bangnv', 1664, 496, 0.3056, C(44, 26))],
   npcs: [{ id: 'linhthanh', x: 1380, y: 340, dir: 0, label: 'Lính gác bậc đá', talk: 'ol_vs_gac' }, { id: 'tieunhi', x: 860, y: 960, dir: 0, label: 'Tiểu nhị tửu lâu', talk: 'ol_vs_tieunhi' }, { id: 'onglao', x: 1200, y: 940, dir: 0, talk: 'ol_vs_onglao' }, { id: 'giangho', x: 1760, y: 1120, dir: 2, talk: 'ol_vs_giangho' }, { id: 'latieuvan', x: 1920, y: 840, dir: 0, talk: 'ol_vs_latieuvan' }, { id: 'ol_thoren', x: 460, y: 1740, dir: 0, label: 'Thợ rèn', talk: 'ol_vs_thoren' }, { id: 'ol_thuongnhan', x: 760, y: 1440, dir: 0, label: 'Thương nhân', talk: 'ol_vs_thuongnhan' }],
   portals: [{ id: 'up', x: 1536, y: 60, r: 110, to: 'ol_matinh', at: 'gate', label: 'Lên Vân Đài' }, { id: 'west', x: 32, y: 1040, r: 80, to: 'ol_quanhung', at: 'east', label: 'Quần Hùng cốc' }, { id: 'east', x: 3040, y: 1040, r: 80, to: 'ol_haigiac', at: 'west', label: 'Bến cảng Hải Giác' }, { id: 'south', x: 1530, y: 2032, r: 90, to: 'ol_vanthu', at: 'north', label: 'Vạn Thú Lâm' }],
   spawn: { start: [1536, 380], top: [1536, 380], west: [160, 1040], east: [2900, 1040], south: [1530, 1800] },

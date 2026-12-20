@@ -30,11 +30,11 @@ export const OL_ATTR = [
   { id: 'khi', name: 'Khí', full: 'Nội lực', col: '#d9b0ff', desc: '+2 chân khí, giảm 0.35% sát thương nhận (tối đa 40%)' },
 ];
 export function olMods(ol) {
-  const a = (ol && ol.attr) || {}, lv = (ol && ol.lv) || 1, k = 1 + OL_RULE.sub * olSub(lv);
+  const a = (ol && ol.attr) || {}, lv = (ol && ol.lv) || 1, k = 1 + OL_RULE.sub * olSub(lv), g = (ol && ol.gb) || {};   // gb: chỉ số trang bị (olgear.js)
   return {
-    atk: k * (1 + 0.012 * (a.luc || 0)), hp: k * (1 + 0.02 * (a.the || 0)),
-    spd: 1 + Math.min(0.35, 0.004 * (a.than || 0)), dodge: Math.min(0.3, 0.0025 * (a.than || 0)),
-    qi: 2 * (a.khi || 0), red: Math.min(0.4, 0.0035 * (a.khi || 0)),
+    atk: k * (1 + 0.012 * (a.luc || 0)) * (1 + (g.atk || 0)), hp: k * (1 + 0.02 * (a.the || 0)) * (1 + (g.hp || 0)),
+    spd: 1 + Math.min(0.35, 0.004 * (a.than || 0) + (g.spd || 0)), dodge: Math.min(0.3, 0.0025 * (a.than || 0) + (g.dodge || 0)),
+    qi: 2 * (a.khi || 0) + (g.qi || 0), red: Math.min(0.4, 0.0035 * (a.khi || 0) + (g.red || 0)),
   };
 }
 // võ học mở theo cảnh giới (bản Online, không theo mạch truyện)
