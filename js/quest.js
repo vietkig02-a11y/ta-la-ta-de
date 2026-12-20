@@ -1,5 +1,5 @@
 // Nhiệm vụ và lưu game: trạng thái chỉ gồm cờ, đếm và cấp kỹ năng (ID), không chép dữ liệu thiết kế.
-import { QUESTS } from './data.js?v=714432';
+import { QUESTS } from './data.js?v=726653';
 
 const KEY = 'talatade_save_v3';
 

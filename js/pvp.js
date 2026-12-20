@@ -1,14 +1,14 @@
 // ĐẤU 1 VS 1 VỚI BẠN BÈ: hai người cùng mở game, vào cùng một mã phòng.
 // Mỗi bên tự mô phỏng nhân vật của mình; vị trí, động tác, pháp tướng, đòn trúng và hiệu ứng chiêu được gửi qua "room" (người đang mở trang)
 // và BroadcastChannel (hai cửa sổ trên cùng một máy). Sát thương được quy đổi để không ai bị hạ bằng một đòn.
-import { W, H, bus, input, assets } from './core.js?v=714432';
-import { ENEMIES, CHARACTERS, realmAtk, skillBonus } from './data.js?v=714432';
-import { Enemy, Player, atlases } from './entities.js?v=714432';
-import { Scene } from './world.js?v=714432';
-import { damage, addText, addFx, pfx, fx, clearLoops, setBaseWeather, applyStatus, STATUS, PFX } from './combat.js?v=714432';
-import { ui, button, toast, FONT } from './ui.js?v=714432';
-import { ptOn, ptOff, ttOf, ttLines } from './thanthong.js?v=714432';
-import { allPT, playerPT } from './admin.js?v=714432';
+import { W, H, bus, input, assets } from './core.js?v=726653';
+import { ENEMIES, CHARACTERS, realmAtk, skillBonus } from './data.js?v=726653';
+import { Enemy, Player, atlases } from './entities.js?v=726653';
+import { Scene } from './world.js?v=726653';
+import { damage, addText, addFx, pfx, fx, clearLoops, setBaseWeather, applyStatus, STATUS, PFX } from './combat.js?v=726653';
+import { ui, button, toast, FONT } from './ui.js?v=726653';
+import { ptOn, ptOff, ttOf, ttLines } from './thanthong.js?v=726653';
+import { allPT, playerPT } from './admin.js?v=726653';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
@@ -106,8 +106,14 @@ class RemoteFoe extends Enemy {
     const P = G && G.pvp, me = G && G.player;
     // đang chịu đòn của đối thủ mà phản lại (phản chấn / phản đòn thần thông): n đã là khí huyết đấu của mình → quy về đơn vị
     const u = P && P.applying ? n / (PVP.unit * me.maxHp) : n / powOf(me);
-    const big = !!(o.ult || o.big || u >= 5);
-    const hit = { n: Math.round(u * 100) / 100, s: o.stagger ? Math.min(0.8, o.stagger) : 0, b: big ? 1 : 0, x: Math.round(src ? src.x : this.x), y: Math.round(src ? src.y : this.y) };
+    // đòn PHẢN (phản đòn / phản chấn / gai thần thông, hoặc mọi đòn bật ra trong lúc mình đang chịu đòn của đối thủ):
+    // gắn cờ r để bên kia không phản lại lần nữa. Lỗi cũ: cờ noReflect bị mất khi gửi qua mạng → hai bên phản qua phản lại
+    // không dứt (mỗi lần tối thiểu 1 máu, kèm choáng 0.6s và chữ "Phản"), gây sát thương và khống chế bất thường.
+    const refl = !!(P && P.applying) || !!(o.noReflect || o.thorn || o.counter);
+    if (refl && u < 0.05) return;   // phần phản quá nhỏ: bỏ, không gửi
+    const big = !refl && !!(o.ult || o.big || u >= 5);
+    const hit = { n: Math.round(u * 100) / 100, s: o.stagger ? Math.min(refl ? 0.3 : 0.8, o.stagger) : 0, b: big ? 1 : 0, x: Math.round(src ? src.x : this.x), y: Math.round(src ? src.y : this.y) };
+    if (refl) hit.r = 1; if (o.projectile) hit.p = 1;
     pushHit(hit);
     // số hiện trên đầu đối thủ: ước lượng theo luật quy đổi (máu thật do bên kia báo về)
     const est = Math.max(1, Math.round(Math.min((big ? PVP.capBig : PVP.cap) * this.maxHp, u * PVP.unit * this.maxHp * ratio(powOf(me), net.opp.pw))));
@@ -177,7 +183,7 @@ export function updatePvp(game, dt) {
       if (h.st) { const S = STATUS[h.st]; if (S) applyStatus(p, h.st, S.stun ? Math.min(PVP.stunCap, h.sd || 1) : Math.min(4, h.sd || 2)); continue; }
       const raw = h.n * PVP.unit * p.maxHp * ratio(s.pw, powOf(p)), dmg = Math.max(1, Math.min((h.b ? PVP.capBig : PVP.cap) * p.maxHp, raw));
       const src = P.foe || { x: h.x, y: h.y };
-      damage(p, dmg, src, { pvp: true, final: true, stagger: h.s, projectile: false });
+      damage(p, dmg, src, { pvp: true, final: true, stagger: h.s, projectile: !!h.p, noReflect: !!h.r, thorn: !!h.r });   // đòn phản thì không phản tiếp; đòn tầm xa không bị phản
     }
     P.applying = false;
     // hiệu ứng chiêu của đối thủ: vẽ lại đúng chỗ
@@ -419,3 +425,4 @@ export function drawPvpPanel(ctx, game, x0, y0) {
 }
 globalThis.__lan = { host: lanHost, join: lanJoin, rhost: roomHost, rjoin: roomJoin, st: () => lan.state };
 globalThis.__pvpNet = pvpNet;
+globalThis.__startPvp = startPvp;

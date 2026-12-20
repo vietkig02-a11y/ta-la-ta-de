@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=714432';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=714432';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=714432';
+import { assets, bus, dist, rand } from './core.js?v=726653';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=726653';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=726653';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -80,13 +80,13 @@ export function damage(target, amount, source, opts = {}) {
     // khiên Thiên Quan Thủ: gợn sóng ở phía bị đánh
     const ang = Math.atan2(source.y - target.y, source.x - target.x);
     fx.list.push({ kind: 'shieldHit', x: target.x + Math.cos(ang) * 58, y: target.y - 62 + Math.sin(ang) * 46, t: 0, life: 0.35, ang });
-    if (target.parryT > 0 && !opts.projectile) {
+    if (target.parryT > 0 && !opts.projectile && !opts.noReflect) {
       // đỡ đúng lúc (đầu khiên): dội ngược sát thương, khiên vẫn giữ
       addText(target.x, target.y - 120, 'Phản chấn!', '#ffe08a', 22); pfx('g_tqt2', target.x, target.y - 50, { s: 1, speed: 1.3 });
       addFx('ring', target.x, target.y - 40, { color: '#ffe08a', life: 0.35 });
       sparks(target.x + Math.cos(ang) * 58, target.y - 62 + Math.sin(ang) * 46, ang, [255, 220, 120], 12, 560);
       target.parryT = 0;
-      if (source.hurt) source.hurt(amount * 1.5, target, { stagger: 1.1 });
+      if (source.hurt) source.hurt(amount * 1.5, target, { stagger: 1.1, noReflect: true });
       bus.emit('sfx', 'parry'); fx.shake = Math.max(fx.shake, 6);
       return false;
     }
