@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=780655';
-import { SCENES } from './data.js?v=780655';
+import { W, H, assets, clamp, rand } from './core.js?v=781383';
+import { SCENES } from './data.js?v=781383';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -11,7 +11,7 @@ export class Scene {
     this.w = this.def.w; this.h = this.def.h;
     this.props = this.def.props.map(p => {
       const im = assets.img[p.img];
-      return { ...p, im, pw: im.width * p.s, ph: im.height * p.s, sway: /sakura|pine|oak|willow|cypress|bamboo|bush|maple|juniper|broadleaf|grass|fern|reed|iris|lily|azalea|hydrangea/.test(p.img) };
+      return { ...p, im, pw: im.width * p.s, ph: im.height * p.s, sway: !this.def.pixel && /sakura|pine|oak|willow|cypress|bamboo|bush|maple|juniper|broadleaf|grass|fern|reed|iris|lily|azalea|hydrangea/.test(p.img) };
     });
     this.water = [];
     this.indoor = !!this.def.interior;
@@ -105,7 +105,8 @@ export class Scene {
   }
 
   drawAmbientWorld(ctx, t) {
-    // bóng mây phủ cả nhân vật lẫn công trình
+    // bóng mây phủ cả nhân vật lẫn công trình (bản đồ pixel: bỏ, mảng tối trôi qua nền pixel gây chói mắt)
+    if (this.def.pixel) return;
     for (const c of this.clouds) {
       const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r);
       g.addColorStop(0, 'rgba(10,20,30,0.16)'); g.addColorStop(1, 'rgba(10,20,30,0)');
@@ -114,7 +115,7 @@ export class Scene {
   }
 
   drawAmbientScreen(ctx, dt) {
-    for (const c of this.clouds) { c.x += c.v * dt; c.y += c.v * 0.35 * dt; if (c.x - c.r * 1.4 > this.w) { c.x = -c.r * 1.4; c.y = Math.random() * this.h; } if (c.y - c.r > this.h) c.y = -c.r; }
+    if (!this.def.pixel) for (const c of this.clouds) { c.x += c.v * dt; c.y += c.v * 0.35 * dt; if (c.x - c.r * 1.4 > this.w) { c.x = -c.r * 1.4; c.y = Math.random() * this.h; } if (c.y - c.r > this.h) c.y = -c.r; }
     const cdx = (this.cam.x - (this.pcx ?? this.cam.x)) * this.zoom, cdy = (this.cam.y - (this.pcy ?? this.cam.y)) * this.zoom;
     this.pcx = this.cam.x; this.pcy = this.cam.y;
     ctx.drawImage(this.vignette, 0, 0);
@@ -178,7 +179,8 @@ export class Scene {
     const cx = this.cam.x, cy = this.cam.y;
     const now = performance.now(), t = now / 1000, dt = Math.min(0.05, (now - this.lastT) / 1000); this.lastT = now;
     ctx.fillStyle = '#120c08'; ctx.fillRect(0, 0, W, H);
-    ctx.save(); ctx.scale(z, z); ctx.translate(-cx, -cy);
+    // bản đồ pixel: khóa máy quay vào đúng điểm ảnh màn hình để nền không lăn tăn khi đi
+    ctx.save(); ctx.scale(z, z); if (this.def.pixel) ctx.translate(-Math.round(cx * z) / z, -Math.round(cy * z) / z); else ctx.translate(-cx, -cy);
     { const sx = Math.max(0, Math.floor(cx)), sy = Math.max(0, Math.floor(cy)), sw = Math.min(this.w, Math.ceil(cx + vw) + 1) - sx, sh = Math.min(this.h, Math.ceil(cy + vh) + 1) - sy;
       if (this.def.pixel) ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.ground, sx, sy, sw, sh, sx, sy, sw, sh); ctx.imageSmoothingEnabled = true; }
