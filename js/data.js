@@ -1,7 +1,7 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB } from './pxdata.js?v=781383';
+import { PX_SCENES, PX_SET, PX_WB } from './pxdata.js?v=783830';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -1647,6 +1647,45 @@ export const QUESTS = [
 ];
 
 // Khúc Phong · Lưu Thủy Đình (chương 56–59): nền Gemini vẽ, đi lại theo đa giác (cầu, bệ đình, sân đá)
+// ===== Bản Online: Ma Tình Tông mới (nền GPT ghép 4 ảnh lớn; toạ độ đo trên ảnh tổng 1536×1024 rồi đổi ra thế giới) =====
+const OLK = 1 / 0.56, OLY = 300; // ảnh nền phóng 1/0.56 lần, đệm trời 300px phía trên
+const OW = (x, y) => [Math.round(x * OLK), Math.round(y * OLK + OLY)];
+const OWP = pts => pts.map(([x, y]) => OW(x, y));
+const OWB = ([x1, y1, x2, y2]) => [...OW(x1, y1), ...OW(x2, y2)];
+const OLP = (img, x, y, s, col) => { const [wx, wy] = OW(x, y); return P(img, wx, wy, s, col); };
+SCENES.ol_matinh = {
+  name: 'Ma Tình Tông · Vân Đài', chapter: 'Bản Online', w: 2743, h: 2129, ground: '#b9b4c4', online: true,
+  groundArt: 'ol_mt_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], portals: [],
+  haze: { y0: 0, y1: 520, col: '214,218,244', a: 0.28 },
+  minY: 1,
+  walk: [OWP([[35, 180], [130, 138], [330, 98], [470, 78], [1060, 74], [1120, 98], [1250, 150], [1330, 200], [1492, 215], [1500, 480], [1492, 640], [1495, 818], [1380, 834], [1210, 830], [960, 838], [935, 845], [938, 1022], [602, 1022], [600, 845], [450, 836], [250, 812], [100, 782], [25, 752], [25, 300]])],
+  blocks: [OWB([1160, 262, 1298, 372]), OWB([1198, 450, 1440, 578])],
+  props: [
+    OLP('mt_dien', 765, 200, 0.95, C(360, 80, 10)),
+    OLP('mt_tongchu', 175, 385, 0.59, C(150, 45, 10)),
+    OLP('mt_dinh', 1395, 402, 0.86, C(100, 32)),
+    OLP('mt_vandai', 120, 678, 0.69, C(110, 35)),
+    OLP('mt_diep', 312, 776, 0.48, C(110, 35)),
+    OLP('mt_chuong', 1342, 783, 0.69, C(80, 28)),
+    OLP('mt_congchinh', 770, 832, 0.56),
+  ],
+  npcs: [
+    { id: 'dongmon', ...xy(OW(700, 805)), dir: 0, label: 'Đệ tử gác cổng', talk: 'ol_gac' },
+    { id: 'truonglao_b', ...xy(OW(905, 300)), dir: 0, label: 'Chấp sự Vân Đài', talk: 'ol_chapsu' },
+    { id: 'nguyetnhu', ...xy(OW(300, 470)), dir: 0, talk: 'ol_nguyetnhu' },
+    { id: 'nudetu', ...xy(OW(1140, 420)), dir: 2, label: 'Nữ đệ tử', talk: 'ol_nudetu' },
+    { id: 'detu_a', ...xy(OW(560, 430)), dir: 0, label: 'Đệ tử Ma Tình Tông', talk: 'ol_detu' },
+  ],
+  spawn: { start: OW(770, 700), gate: OW(770, 975) },
+};
+function xy([x, y]) { return { x, y }; }
+Object.assign(DIALOGUE, {
+  ol_gac: [['dongmon', 'Người mới lên Vân Đài à? Cứ đi thẳng lên quảng trường, chấp sự đang chờ.']],
+  ol_chapsu: [['truonglao_b', 'Vân Đài là nơi đệ tử các phong tụ họp. Muốn so tài thì cứ hẹn nhau ở quảng trường.'], ['truonglao_b', 'Đừng quậy gần điện chính là được.']],
+  ol_nguyetnhu: [['nguyetnhu', 'Hoa đào trên này nở quanh năm đấy. Ngồi đây một lát là quên hết chuyện dưới núi.']],
+  ol_nudetu: [['nudetu', 'Đi qua cầu là tới Thính Vũ Đình. Ao sen ở đây trong lắm, đừng làm rơi đồ xuống nhé.']],
+  ol_detu: [['detu_a', 'Nghe nói sau này đồng môn khắp nơi đều tới Vân Đài. Đông vui lắm đây!']],
+});
 const X3 = pts => pts.map(([x, y]) => [x * 3, y * 3]);
 SCENES.kp_dinh = {
   name: 'Khúc Phong · Lưu Thủy Đình', chapter: 'Chương 56–59', w: 2400, h: 1800, ground: '#4aa6a0',

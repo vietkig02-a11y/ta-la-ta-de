@@ -1,13 +1,15 @@
 // Nhiệm vụ và lưu game: trạng thái chỉ gồm cờ, đếm và cấp kỹ năng (ID), không chép dữ liệu thiết kế.
-import { QUESTS } from './data.js?v=781383';
+import { QUESTS } from './data.js?v=783830';
 
 const KEY = 'talatade_save_v3';
+const KEY_OL = 'talatade_online_v1';   // BẢN ONLINE: tiến trình riêng, không đụng bản lưu cốt truyện (offline)
 
 export function newState() {
   return { v: 3, scene: 'phong', spawn: 'start', flags: {}, counts: { rivals: 0 }, points: 0, skills: { 'td.hgkc': 1, 'td.cdc': 0 }, learned: {}, sysLv: 0, realm: -1, worlds: 0, recruited: {} };
 }
 
 export function currentQuest(st) {
+  if (st && st.online) return null; // bản Online chưa có cốt truyện
   for (const q of QUESTS) {
     const step = q.steps.find(s => !st.flags[s.flag]);
     if (step) return { q, step };
@@ -18,8 +20,11 @@ export function currentQuest(st) {
 export function setFlag(st, f) { if (!st.flags[f]) { st.flags[f] = true; return true; } return false; }
 
 export function save(st) {
-  try { localStorage.setItem(KEY, JSON.stringify(st)); return true; } catch (e) { return false; }
+  try { localStorage.setItem(st && st.online ? KEY_OL : KEY, JSON.stringify(st)); return true; } catch (e) { return false; }
 }
+export function loadOnline() { try { const s = JSON.parse(localStorage.getItem(KEY_OL)); if (s && s.v === 3 && s.online) return s; } catch (e) {} return null; }
+// trạng thái mới của bản Online: bắt đầu ở Ma Tình Tông mới, không chạy mạch truyện offline
+export function newOnlineState() { return Object.assign(newState(), { online: true, freeRoam: true, scene: 'ol_matinh', spawn: 'start', flags: { prologue_done: true, ol_start: true } }); }
 export function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
