@@ -47,6 +47,9 @@ export const OL_MAPS = {
   ol_hauson: { name: 'Hậu Sơn', lv: [1, 30], n: 10, mob: ['thophi', 'sontac_e', 'bc_moc_yeu'], elite: 'bc_moc_tuong', boss: 'thophi_dau' },
   ol_quanhung: { name: 'Quần Hùng cốc', lv: [20, 80], n: 12, mob: ['monphai', 'vo_gia', 'tcm_de'], elite: 'ho_ve', boss: 'vuonghungthien_b' },
   ol_haigiac: { name: 'Bến cảng Hải Giác', lv: [60, 140], n: 12, mob: ['thuy_thu', 'bc_thuy_quy', 'hyl_sat'], elite: 'bc_thuy_tuong', boss: 'bc_thuy_vuong' },
+  ol_vanthu: { name: 'Vạn Thú Lâm', lv: [30, 70], n: 12, mob: ['ol_haclang', 'ol_haclang', 'ol_thiethung'], elite: 'ol_thiethung', boss: 'ol_bachho' },
+  ol_umminh: { name: 'U Minh Trạch', lv: [80, 130], n: 12, mob: ['ol_docxa', 'ol_thikhoi'], elite: 'ol_docxa', boss: 'ol_huyetthiem' },
+  ol_hoadiem: { name: 'Hỏa Diệm Sơn', lv: [140, 190], n: 12, mob: ['ol_nhamkhoi', 'ol_hoaho'], elite: 'ol_nhamkhoi', boss: 'ol_hoalan' },
   ol_luanvo: { name: 'Luận Võ Đài', lv: [120, 190], n: 12, mob: ['clq_de', 'hyl_tinh', 'amanh_e'], elite: 'tam_ma', boss: 'tranhoang_b' },
 };
 export const OL_BOSS_RESPAWN = 300;   // giây

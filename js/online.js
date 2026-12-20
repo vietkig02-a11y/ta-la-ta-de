@@ -3,13 +3,13 @@
 // · Đánh quái nhận nguyên điểm → tiêu nguyên điểm để thăng cấp / đột phá (đột phá có tỉ lệ, thất bại mất phí, lần sau dễ hơn)
 // · Mỗi cấp +5 điểm tiềm năng cộng vào Lực / Thể / Thân / Khí
 // · Bãi quái hồi sinh liên tục, boss 5 phút; chết thì hồi sinh tại chỗ; treo máy offline tối đa 12 giờ
-import { W, H, bus, input } from './core.js?v=787765';
-import { ENEMIES, SKILLS } from './data.js?v=787765';
-import { Enemy, Player } from './entities.js?v=787765';
-import { addText, pfx } from './combat.js?v=787765';
-import { ui, button, toast, note, FONT } from './ui.js?v=787765';
-import { save } from './quest.js?v=787765';
-import { OL_MAXLV, OL_STAGE, olStage, OL_RULE, olReward, olLvCost, olBreakCost, olBreakRate, OL_BREAK_FAIL, OL_PITY, OL_ATTR, olMods, OL_UNLOCK, OL_MAPS, OL_BOSS_RESPAWN } from './oldata.js?v=787765';
+import { W, H, bus, input } from './core.js?v=790381';
+import { ENEMIES, SKILLS } from './data.js?v=790381';
+import { Enemy, Player } from './entities.js?v=790381';
+import { addText, pfx } from './combat.js?v=790381';
+import { ui, button, toast, note, FONT } from './ui.js?v=790381';
+import { save } from './quest.js?v=790381';
+import { OL_MAXLV, OL_STAGE, olStage, OL_RULE, olReward, olLvCost, olBreakCost, olBreakRate, OL_BREAK_FAIL, OL_PITY, OL_ATTR, olMods, OL_UNLOCK, OL_MAPS, OL_BOSS_RESPAWN } from './oldata.js?v=790381';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -224,8 +224,8 @@ export function drawOlPanel(ctx, game) {
   button(ctx, (st.autoSkill ? '◉ ' : '○ ') + 'Tự dùng chiêu', lx + 184, ly, 176, 32, () => { st.autoSkill = !st.autoSkill; save(st); }, { primary: !!st.autoSkill, size: 13 });
   ly += 52;
   text(ctx, 'Bãi luyện cấp', lx, ly, 15, GOLD, { bold: true }); ly += 22;
-  for (const m of Object.values(OL_MAPS)) { const ok = o.lv >= m.lv[0] - 5 && o.lv <= m.lv[1]; text(ctx, `${m.name} · cấp ${m.lv[0]}–${m.lv[1]}`, lx, ly, 13, ok ? '#9fe68a' : DIM); ly += 20; }
-  text(ctx, 'Từ Vân Đài: trái → Hậu Sơn, phải → Luận Võ Đài, xuống bậc → Vân Sơn (tây: Quần Hùng, đông: Hải Giác).', lx, ly + 6, 11, DIM, { max: 390 });
+  for (const m of Object.values(OL_MAPS)) { const ok = o.lv >= m.lv[0] - 5 && o.lv <= m.lv[1]; text(ctx, `${m.name} · cấp ${m.lv[0]}–${m.lv[1]}`, lx, ly, 13, ok ? '#9fe68a' : DIM); ly += 18; }
+  text(ctx, 'Vân Đài: trái → Hậu Sơn, phải → Luận Võ Đài, xuống bậc → Vân Sơn. Vân Sơn: tây → Quần Hùng → U Minh Trạch, đông → Hải Giác → Hỏa Diệm Sơn, nam → Vạn Thú Lâm.', lx, ly + 6, 11, DIM, { max: 390 });
   // cột phải: điểm tiềm năng
   const rx = x + 450; let ry = y + 80;
   text(ctx, `Điểm tiềm năng: ${o.pts}`, rx, ry, 18, o.pts ? '#ffe28a' : INK, { bold: true });

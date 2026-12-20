@@ -1,7 +1,7 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB } from './pxdata.js?v=787765';
+import { PX_SCENES, PX_SET, PX_WB } from './pxdata.js?v=790381';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -1676,6 +1676,7 @@ SCENES.ol_matinh = {
     { id: 'nguyetnhu', ...xy(OW(300, 470)), dir: 0, talk: 'ol_nguyetnhu' },
     { id: 'nudetu', ...xy(OW(1140, 420)), dir: 2, label: 'Nữ đệ tử', talk: 'ol_nudetu' },
     { id: 'detu_a', ...xy(OW(560, 430)), dir: 0, label: 'Đệ tử Ma Tình Tông', talk: 'ol_detu' },
+    { id: 'ol_duocsu', ...xy(OW(330, 520)), dir: 0, label: 'Lão dược sư', talk: 'ol_duocsu' },
   ],
   spawn: { start: OW(770, 700), gate: OW(770, 965), west: OW(80, 470), east: OW(1440, 640) },
 };
@@ -1685,19 +1686,40 @@ Object.assign(DIALOGUE, {
   ol_chapsu: [['truonglao_b', 'Vân Đài là nơi đệ tử các phong tụ họp. Muốn so tài thì cứ hẹn nhau ở quảng trường.'], ['truonglao_b', 'Đừng quậy gần điện chính là được.']],
   ol_nguyetnhu: [['nguyetnhu', 'Hoa đào trên này nở quanh năm đấy. Ngồi đây một lát là quên hết chuyện dưới núi.']],
   ol_nudetu: [['nudetu', 'Đi qua cầu là tới Thính Vũ Đình. Ao sen ở đây trong lắm, đừng làm rơi đồ xuống nhé.']],
+  ol_duocsu: [['ol_duocsu', 'Thảo dược Hậu Sơn hái về đều qua tay lão. Đánh quái bị thương thì nghỉ một lát cho khí huyết hồi lại.']],
   ol_detu: [['detu_a', 'Nghe nói sau này đồng môn khắp nơi đều tới Vân Đài. Đông vui lắm đây!']],
 });
+// <<OLMOB>> quái & NPC bản Online (model Gemini 8 hướng × 8 khung)
+Object.assign(CHARACTERS, {
+  ol_haclang: { name: 'Hắc Phong Lang', atlas: 'ol_haclang' }, ol_thiethung: { name: 'Thiết Giáp Hùng', atlas: 'ol_thiethung' }, ol_bachho: { name: 'Bạch Hổ Vương', atlas: 'ol_bachho' },
+  ol_docxa: { name: 'Độc Xà Yêu', atlas: 'ol_docxa' }, ol_thikhoi: { name: 'Thi Khôi', atlas: 'ol_thikhoi' }, ol_huyetthiem: { name: 'Huyết Thiềm Vương', atlas: 'ol_huyetthiem' },
+  ol_nhamkhoi: { name: 'Nham Thạch Khôi', atlas: 'ol_nhamkhoi' }, ol_hoaho: { name: 'Hỏa Linh Hồ', atlas: 'ol_hoaho' }, ol_hoalan: { name: 'Hỏa Kỳ Lân', atlas: 'ol_hoalan' },
+  ol_thoren: { name: 'Thợ rèn', atlas: 'ol_thoren' }, ol_duocsu: { name: 'Lão dược sư', atlas: 'ol_duocsu' }, ol_thuongnhan: { name: 'Thương nhân', atlas: 'ol_thuongnhan' },
+});
+NPC_ATLASES.push('ol_haclang', 'ol_thiethung', 'ol_bachho', 'ol_docxa', 'ol_thikhoi', 'ol_huyetthiem', 'ol_nhamkhoi', 'ol_hoaho', 'ol_hoalan', 'ol_thoren', 'ol_duocsu', 'ol_thuongnhan');
+const OLD = (char, name, hp, dmg, speed, reach, windup, scale, col, kind, skills = []) => ({ char, realm: 1, hp, dmg, speed, sight: 1100, reach, windup, scale, name, fx: { col, kind }, skills });
+Object.assign(ENEMIES, {
+  ol_haclang: OLD('ol_haclang', 'Hắc Phong Lang', 80, 10, 200, 72, 0.42, 1, [150, 110, 230], 'slash', [{ type: 'dash', art: 'g_slash', cd: 7, maxR: 360, minR: 120, tele: 0.45, first: 2 }]),
+  ol_thiethung: OLD('ol_thiethung', 'Thiết Giáp Hùng', 150, 14, 120, 84, 0.7, 1.05, [200, 160, 110], 'heavy', [{ type: 'aoe', art: 'g_heavy', cd: 8, dmg: 18, r: 130, tele: 0.8, maxR: 260, name: 'Hùng Chưởng' }]),
+  ol_docxa: OLD('ol_docxa', 'Độc Xà Yêu', 115, 13, 150, 80, 0.5, 1, [120, 230, 110], 'slash', [{ type: 'aoe', art: 'g_doc', cd: 8, dmg: 14, r: 120, tele: 0.7, maxR: 300, name: 'Độc Vụ' }]),
+  ol_thikhoi: OLD('ol_thikhoi', 'Thi Khôi', 125, 12, 105, 70, 0.6, 1, [140, 200, 255], 'palm', [{ type: 'dash', art: 'g_tim', cd: 8, maxR: 300, minR: 100, tele: 0.6, first: 3 }]),
+  ol_nhamkhoi: OLD('ol_nhamkhoi', 'Nham Thạch Khôi', 180, 15, 95, 86, 0.75, 1.08, [255, 130, 50], 'heavy', [{ type: 'nova', art: 'g_fire', r: 170, dmg: 18, cd: 9, tele: 0.9, maxR: 190, name: 'Nham Thạch Chấn' }]),
+  ol_hoaho: OLD('ol_hoaho', 'Hỏa Linh Hồ', 100, 14, 210, 70, 0.4, 1, [255, 150, 60], 'slash', [{ type: 'dash', art: 'g_fire', cd: 6, maxR: 380, minR: 120, tele: 0.4, first: 2 }]),
+});
+for (const [k, c, nm, hp, col, art] of [['ol_bachho', 'ol_bachho', 'Bạch Hổ Vương', 950, [230, 230, 255], 'g_rong'], ['ol_huyetthiem', 'ol_huyetthiem', 'Huyết Thiềm Vương', 1050, [230, 60, 70], 'g_huyet'], ['ol_hoalan', 'ol_hoalan', 'Hỏa Kỳ Lân', 1200, [255, 120, 40], 'g_fire']])
+  ENEMIES[k] = { ...OLD(c, nm, hp, 20, 160, 96, 0.5, 1.3, col, 'heavy'), boss: true, sight: 1500, skills: [{ type: 'multi', art, n: 3, spreadR: 150, r: 100, dmg: 20, cd: 9, tele: 1.0, maxR: 700, name: nm + ' · Loạn Kích' }, { type: 'nova', art, r: 200, dmg: 22, cd: 10, tele: 1.0, maxR: 220, name: nm + ' · Chấn Địa' }, { type: 'dash', art: 'g_slash', cd: 7, maxR: 420, minR: 140, tele: 0.5 }] };
+// <</OLMOB>>
 // <<OL5>> sinh tự động bởi tools/olgen.py — 5 bản đồ Online (nền GPT → pixel)
 SCENES.ol_vanson = {
   name: 'Thành Vân Sơn', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#8fa06a', online: true,
   groundArt: 'ol_vs_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
   haze: { y0: 0, y1: 360, col: '214,220,240', a: 0.22 },
-  walk: [[[80, 280], [1380, 280], [1400, 16], [1670, 16], [1680, 280], [2980, 280], [2988, 976], [3064, 976], [3064, 1104], [2988, 1104], [2980, 1896], [80, 1896], [76, 1104], [8, 1104], [8, 976], [76, 976]]],
+  walk: [[[80, 280], [1380, 280], [1400, 16], [1670, 16], [1680, 280], [2980, 280], [2988, 976], [3064, 976], [3064, 1104], [2988, 1104], [2980, 1896], [80, 1896], [76, 1104], [8, 1104], [8, 976], [76, 976]], [[1380, 1860], [1680, 1860], [1680, 2044], [1380, 2044]]],
   blocks: [[2296, 240, 2428, 600], [2344, 724, 2476, 956], [2112, 1192, 2248, 1400], [2032, 1400, 2188, 1700], [2020, 1700, 2200, 1920]],
   props: [P('qa_21', 406, 480, 0.7311, C(97, 26)), P('qa_9', 326, 690, 1.0055, C(103, 26)), P('vs_taphu', 966, 660, 0.6023, C(185, 46)), P('qa_10', 738, 890, 1.0143, C(125, 31)), P('vs_h16', 2052, 660, 0.5008, C(143, 36)), P('qa_12', 2594, 424, 1.0405, C(92, 26)), P('qa_13', 2742, 644, 0.8098, C(99, 26)), P('qa_22', 2688, 890, 0.8578, C(95, 26)), P('qa_11', 304, 1364, 0.7956, C(101, 26)), P('qa_5', 272, 1670, 0.896, C(108, 27)), P('qa_6', 644, 1670, 0.8987, C(110, 28)), P('mt_phong', 1520, 1580, 0.7139, C(238, 59)), P('qa_8', 2530, 1380, 0.8599, C(106, 26)), P('qa_31', 2832, 1380, 0.5931, C(103, 26)), P('qa_23', 2408, 1670, 0.8977, C(107, 27)), P('qa_26', 2800, 1670, 0.7179, C(109, 27))],
-  npcs: [{ id: 'linhthanh', x: 1380, y: 340, dir: 0, label: 'Lính gác bậc đá', talk: 'ol_vs_gac' }, { id: 'tieunhi', x: 860, y: 960, dir: 0, label: 'Tiểu nhị tửu lâu', talk: 'ol_vs_tieunhi' }, { id: 'onglao', x: 1200, y: 940, dir: 0, talk: 'ol_vs_onglao' }, { id: 'giangho', x: 1760, y: 1120, dir: 2, talk: 'ol_vs_giangho' }, { id: 'latieuvan', x: 1920, y: 840, dir: 0, talk: 'ol_vs_latieuvan' }],
-  portals: [{ id: 'up', x: 1536, y: 60, r: 110, to: 'ol_matinh', at: 'gate', label: 'Lên Vân Đài' }, { id: 'west', x: 32, y: 1040, r: 80, to: 'ol_quanhung', at: 'east', label: 'Quần Hùng cốc' }, { id: 'east', x: 3040, y: 1040, r: 80, to: 'ol_haigiac', at: 'west', label: 'Bến cảng Hải Giác' }],
-  spawn: { start: [1536, 380], top: [1536, 380], west: [160, 1040], east: [2900, 1040] },
+  npcs: [{ id: 'linhthanh', x: 1380, y: 340, dir: 0, label: 'Lính gác bậc đá', talk: 'ol_vs_gac' }, { id: 'tieunhi', x: 860, y: 960, dir: 0, label: 'Tiểu nhị tửu lâu', talk: 'ol_vs_tieunhi' }, { id: 'onglao', x: 1200, y: 940, dir: 0, talk: 'ol_vs_onglao' }, { id: 'giangho', x: 1760, y: 1120, dir: 2, talk: 'ol_vs_giangho' }, { id: 'latieuvan', x: 1920, y: 840, dir: 0, talk: 'ol_vs_latieuvan' }, { id: 'ol_thoren', x: 460, y: 1740, dir: 0, label: 'Thợ rèn', talk: 'ol_vs_thoren' }, { id: 'ol_thuongnhan', x: 760, y: 1440, dir: 0, label: 'Thương nhân', talk: 'ol_vs_thuongnhan' }],
+  portals: [{ id: 'up', x: 1536, y: 60, r: 110, to: 'ol_matinh', at: 'gate', label: 'Lên Vân Đài' }, { id: 'west', x: 32, y: 1040, r: 80, to: 'ol_quanhung', at: 'east', label: 'Quần Hùng cốc' }, { id: 'east', x: 3040, y: 1040, r: 80, to: 'ol_haigiac', at: 'west', label: 'Bến cảng Hải Giác' }, { id: 'south', x: 1530, y: 2032, r: 90, to: 'ol_vanthu', at: 'north', label: 'Vạn Thú Lâm' }],
+  spawn: { start: [1536, 380], top: [1536, 380], west: [160, 1040], east: [2900, 1040], south: [1530, 1800] },
 };
 SCENES.ol_hauson = {
   name: 'Hậu Sơn · Trúc Lâm', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#6f9a3e', online: true,
@@ -1718,8 +1740,8 @@ SCENES.ol_quanhung = {
   blocks: [],
   props: [P('qa_1', 2120, 580, 1.5945, C(324, 81)), P('qa_20', 370, 740, 1.4667, C(150, 37)), P('qa_24', 750, 840, 1.1667, C(84, 26)), P('qa_23', 310, 1080, 1.3244, C(158, 40)), P('qa_27', 810, 1170, 0.9858, C(167, 42)), P('qa_21', 340, 1480, 1.2628, C(167, 42)), P('qa_4', 914, 1510, 1.3533, C(172, 43))],
   npcs: [{ id: 'hoavanhung', x: 2000, y: 1040, dir: 0, talk: 'ol_qh_hoa' }, { id: 'truongduong', x: 2360, y: 1120, dir: 2, talk: 'ol_qh_truong' }, { id: 'giangho', x: 1460, y: 1040, dir: 0, label: 'Hảo hán giang hồ', talk: 'ol_qh_giangho' }],
-  portals: [{ id: 'east', x: 3050, y: 1490, r: 80, to: 'ol_vanson', at: 'west', label: 'Về thành Vân Sơn' }],
-  spawn: { start: [2900, 1490], east: [2900, 1490] },
+  portals: [{ id: 'east', x: 3050, y: 1490, r: 80, to: 'ol_vanson', at: 'west', label: 'Về thành Vân Sơn' }, { id: 'south', x: 1000, y: 2028, r: 90, to: 'ol_umminh', at: 'nw', label: 'U Minh Trạch' }],
+  spawn: { start: [2900, 1490], east: [2900, 1490], south: [1000, 1900] },
 };
 SCENES.ol_haigiac = {
   name: 'Bến cảng Hải Giác', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#9aa08a', online: true,
@@ -1729,8 +1751,8 @@ SCENES.ol_haigiac = {
   blocks: [],
   props: [P('qa_9', 624, 400, 1.4473, C(148, 37)), P('qa_16', 1390, 400, 1.3451, C(182, 46)), P('qa_8', 2190, 440, 0.9902, C(122, 30)), P('qa_10', 670, 730, 1.0487, C(129, 32)), P('qa_23', 2034, 700, 1.0485, C(125, 31)), P('qa_11', 610, 1200, 1.0755, C(137, 34)), P('qa_21', 1994, 1080, 0.9471, C(125, 31)), P('qa_4', 1840, 1400, 0.8991, C(114, 29)), P('qa_7', 700, 1600, 1.1352, C(144, 36)), P('qa_2', 1196, 1440, 1.5221, C(138, 34))],
   npcs: [{ id: 'khach', x: 1640, y: 840, dir: 0, label: 'Thương nhân', talk: 'ol_hg_thuong' }, { id: 'giangho', x: 2600, y: 900, dir: 6, label: 'Thuỷ thủ', talk: 'ol_hg_thuy' }, { id: 'linhthanh', x: 1280, y: 960, dir: 0, label: 'Lính tuần cảng', talk: 'ol_hg_linh' }],
-  portals: [{ id: 'west', x: 24, y: 820, r: 80, to: 'ol_vanson', at: 'east', label: 'Về thành Vân Sơn' }],
-  spawn: { start: [160, 820], west: [160, 820] },
+  portals: [{ id: 'west', x: 24, y: 820, r: 80, to: 'ol_vanson', at: 'east', label: 'Về thành Vân Sơn' }, { id: 'sw', x: 24, y: 1440, r: 80, to: 'ol_hoadiem', at: 'east', label: 'Hỏa Diệm Sơn' }],
+  spawn: { start: [160, 820], west: [160, 820], sw: [180, 1440] },
 };
 SCENES.ol_luanvo = {
   name: 'Luận Võ Đài', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#b8b2c4', online: true,
@@ -1743,7 +1765,40 @@ SCENES.ol_luanvo = {
   portals: [{ id: 'down', x: 1520, y: 2024, r: 120, to: 'ol_matinh', at: 'east', label: 'Về Vân Đài' }],
   spawn: { start: [1520, 1760], down: [1520, 1760] },
 };
-Object.assign(DIALOGUE, {"ol_vs_gac": [["linhthanh", "Bậc đá này dẫn thẳng lên Vân Đài của Ma Tình Tông. Lên đó nhớ giữ phép tắc."]], "ol_vs_tieunhi": [["tieunhi", "Khách quan ghé tửu lâu chứ? Rượu mới ủ, thịt vừa nướng xong!"]], "ol_vs_onglao": [["onglao", "Cây cổ thụ giữa quảng trường này còn già hơn cả thành Vân Sơn đấy."]], "ol_vs_giangho": [["giangho", "Đi về phía tây là Quần Hùng cốc, phía đông ra bến cảng Hải Giác. Đường nào cũng lắm kẻ mạnh."]], "ol_vs_latieuvan": [["latieuvan", "Chợ phía tây bán đủ thứ, nhưng đừng để bị chém giá nhé."]], "ol_hs_luyen": [["dongmon", "Vòng đất này là chỗ luyện quyền. Ai đứng vững được trong vòng thì mới đáng mặt."]], "ol_hs_haithuoc": [["nudetu", "Hậu Sơn nhiều thảo dược lắm, nhưng sâu trong rừng trúc thì đừng đi một mình."]], "ol_qh_hoa": [["hoavanhung", "Quảng trường này để anh hùng các phái tỉ thí. Muốn thử tay thì cứ bước lên."]], "ol_qh_truong": [["truongduong", "Thái Cực Môn ở ngay trên kia. Không có thiệp mời thì đừng mơ leo lên."]], "ol_qh_giangho": [["giangho", "Nước suối ở đây chảy từ đỉnh Thái Cực xuống, uống một ngụm là tỉnh cả người!"]], "ol_hg_thuong": [["khach", "Hàng từ hải ngoại về tới rồi đây! Ngọc trai, hải sâm, thứ gì cũng có."]], "ol_hg_thuy": [["giangho", "Gió đổi chiều rồi, mai thuyền mới ra khơi được. Ngồi đây ngắm biển đi."]], "ol_hg_linh": [["linhthanh", "Ngọn tháp kia thắp đèn cho thuyền về ban đêm. Cấm trèo lên chơi!"]], "ol_lv_truonglao": [["truonglao_a", "Lên Luận Võ Đài thì sống chết do tay mình. Xuống đài rồi thì không được thù oán."]], "ol_lv_detu": [["detu_b", "Khán đài hai bên lúc nào cũng chật người khi có trận lớn đấy."]]});
+SCENES.ol_vanthu = {
+  name: 'Vạn Thú Lâm', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#5f8a3a', online: true,
+  groundArt: 'ol_vt_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  haze: { y0: 0, y1: 360, col: '214,220,240', a: 0.22 },
+  walk: [[[300, 300], [800, 240], [1400, 200], [1460, 0], [1620, 0], [1640, 200], [2300, 240], [2500, 360], [2500, 660], [2840, 660], [2920, 900], [2960, 1120], [3000, 1240], [3000, 1640], [2760, 1760], [2400, 1760], [1800, 1860], [1400, 1920], [1000, 1860], [600, 1760], [300, 1600], [200, 1400], [60, 1120], [120, 840], [360, 760], [360, 500]]],
+  blocks: [[0, 940, 380, 1120], [380, 1160, 760, 1330], [960, 1230, 1470, 1390], [1610, 1230, 2000, 1380], [2220, 1200, 2800, 1320], [2800, 1120, 3072, 1280]],
+  props: [],
+  npcs: [{ id: 'giangho', x: 1640, y: 360, dir: 0, label: 'Thợ săn', talk: 'ol_vt_thosan' }],
+  portals: [{ id: 'north', x: 1536, y: 24, r: 90, to: 'ol_vanson', at: 'south', label: 'Về thành Vân Sơn' }],
+  spawn: { start: [1536, 240], north: [1536, 240] },
+};
+SCENES.ol_umminh = {
+  name: 'U Minh Trạch', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#4c5a48', online: true,
+  groundArt: 'ol_um_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  haze: { y0: 0, y1: 360, col: '214,220,240', a: 0.22 },
+  walk: [[[840, 360], [1120, 280], [1400, 240], [2160, 280], [2260, 400], [2200, 600], [2120, 840], [2300, 960], [2760, 1000], [2800, 1200], [2600, 1320], [2300, 1360], [2000, 1520], [2120, 1720], [2020, 1800], [1800, 1820], [1360, 1760], [1120, 1560], [800, 1440], [560, 1300], [480, 1120], [600, 960], [840, 860], [880, 660]], [[0, 180], [120, 200], [320, 260], [380, 380], [600, 430], [780, 480], [840, 600], [1240, 640], [1280, 720], [800, 680], [720, 560], [560, 480], [320, 450], [280, 300], [0, 250]], [[200, 600], [660, 600], [660, 680], [600, 840], [480, 880], [200, 860]], [[2100, 620], [2260, 580], [2400, 460], [2880, 480], [2920, 800], [2500, 840], [2460, 960], [2360, 960], [2200, 720]], [[800, 1440], [880, 1440], [960, 1600], [1400, 1660], [1660, 1680], [1660, 1760], [1400, 1750], [920, 1660], [800, 1520]], [[2080, 1440], [2200, 1380], [2580, 1300], [2600, 1380], [2220, 1480], [2120, 1520]]],
+  blocks: [],
+  props: [P('qa_23', 1836, 480, 1.3712, C(164, 41)), P('qa_20', 380, 800, 1.2941, C(132, 33)), P('qa_4', 904, 1340, 1.2208, C(155, 39)), P('qa_24', 2470, 1230, 1.2667, C(91, 26)), P('qa_3', 1910, 1720, 1.0512, C(123, 31))],
+  npcs: [{ id: 'onglao', x: 1520, y: 520, dir: 0, label: 'Lão thủ mộ', talk: 'ol_um_thumo' }],
+  portals: [{ id: 'nw', x: 20, y: 216, r: 80, to: 'ol_quanhung', at: 'south', label: 'Về Quần Hùng cốc' }],
+  spawn: { start: [190, 224], nw: [190, 224] },
+};
+SCENES.ol_hoadiem = {
+  name: 'Hỏa Diệm Sơn', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#6a4030', online: true,
+  groundArt: 'ol_hd_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  haze: { y0: 0, y1: 360, col: '214,220,240', a: 0.22 },
+  walk: [[[600, 600], [840, 600], [960, 660], [1200, 460], [1400, 400], [1760, 400], [1900, 480], [2160, 560], [2200, 660], [2400, 840], [2600, 900], [3072, 840], [3072, 960], [2600, 980], [2500, 1080], [2500, 1240], [2300, 1360], [2160, 1440], [2200, 1520], [1900, 1580], [1760, 1540], [1700, 1460], [1300, 1440], [1000, 1380], [840, 1240], [600, 1120], [520, 920]], [[600, 420], [1160, 440], [1200, 560], [840, 600], [600, 580]], [[1760, 1440], [2220, 1440], [2500, 1520], [2900, 1560], [2900, 1800], [2000, 1840], [1900, 1600], [1760, 1580]]],
+  blocks: [],
+  props: [],
+  npcs: [{ id: 'truonglao_b', x: 2760, y: 940, dir: 6, label: 'Lão nhân giữ núi', talk: 'ol_hd_laonhan' }],
+  portals: [{ id: 'east', x: 3050, y: 900, r: 80, to: 'ol_haigiac', at: 'sw', label: 'Về bến cảng Hải Giác' }],
+  spawn: { start: [2880, 910], east: [2880, 910] },
+};
+Object.assign(DIALOGUE, {"ol_vs_gac": [["linhthanh", "Bậc đá này dẫn thẳng lên Vân Đài của Ma Tình Tông. Lên đó nhớ giữ phép tắc."]], "ol_vs_tieunhi": [["tieunhi", "Khách quan ghé tửu lâu chứ? Rượu mới ủ, thịt vừa nướng xong!"]], "ol_vs_onglao": [["onglao", "Cây cổ thụ giữa quảng trường này còn già hơn cả thành Vân Sơn đấy."]], "ol_vs_giangho": [["giangho", "Đi về phía tây là Quần Hùng cốc, phía đông ra bến cảng Hải Giác. Đường nào cũng lắm kẻ mạnh."]], "ol_vs_latieuvan": [["latieuvan", "Chợ phía tây bán đủ thứ, nhưng đừng để bị chém giá nhé."]], "ol_vs_thoren": [["ol_thoren", "Lửa lò hôm nay vượng lắm. Đồ đánh quái rơi ra mà mang về đây, ta rèn lại cho chắc tay."]], "ol_vs_thuongnhan": [["ol_thuongnhan", "Hàng từ Hải Giác lên, hàng từ Quần Hùng xuống, chỗ ta cái gì cũng có. Có điều phải có nguyên điểm!"]], "ol_hs_luyen": [["dongmon", "Vòng đất này là chỗ luyện quyền. Ai đứng vững được trong vòng thì mới đáng mặt."]], "ol_hs_haithuoc": [["nudetu", "Hậu Sơn nhiều thảo dược lắm, nhưng sâu trong rừng trúc thì đừng đi một mình."]], "ol_qh_hoa": [["hoavanhung", "Quảng trường này để anh hùng các phái tỉ thí. Muốn thử tay thì cứ bước lên."]], "ol_qh_truong": [["truongduong", "Thái Cực Môn ở ngay trên kia. Không có thiệp mời thì đừng mơ leo lên."]], "ol_qh_giangho": [["giangho", "Nước suối ở đây chảy từ đỉnh Thái Cực xuống, uống một ngụm là tỉnh cả người!"]], "ol_hg_thuong": [["khach", "Hàng từ hải ngoại về tới rồi đây! Ngọc trai, hải sâm, thứ gì cũng có."]], "ol_hg_thuy": [["giangho", "Gió đổi chiều rồi, mai thuyền mới ra khơi được. Ngồi đây ngắm biển đi."]], "ol_hg_linh": [["linhthanh", "Ngọn tháp kia thắp đèn cho thuyền về ban đêm. Cấm trèo lên chơi!"]], "ol_lv_truonglao": [["truonglao_a", "Lên Luận Võ Đài thì sống chết do tay mình. Xuống đài rồi thì không được thù oán."]], "ol_lv_detu": [["detu_b", "Khán đài hai bên lúc nào cũng chật người khi có trận lớn đấy."]], "ol_vt_thosan": [["giangho", "Rừng này lũ sói đen đi thành bầy. Gặp con hổ trắng thì chạy cho nhanh!"]], "ol_um_thumo": [["onglao", "Đêm nào thi khôi cũng nhảy ra từ bãi mộ. Con cóc máu dưới đầm còn đáng sợ hơn."]], "ol_hd_laonhan": [["truonglao_b", "Hỏa Kỳ Lân ngủ dưới hồ dung nham. Chưa tới Tiên Thiên thì đừng bén mảng lên tế đàn."]]});
 // <</OL5>>
 const X3 = pts => pts.map(([x, y]) => [x * 3, y * 3]);
 SCENES.kp_dinh = {
