@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=793135';
-import { SCENES } from './data.js?v=793135';
+import { W, H, assets, clamp, rand } from './core.js?v=799489';
+import { SCENES } from './data.js?v=799489';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -48,6 +48,7 @@ export class Scene {
     const PX = d.pixel ? Math.max(1, Math.round(+d.pixel) || 3) : 1, sl = PX > 1 ? document.createElement('canvas') : null, sc = sl ? (sl.width = Math.ceil(w / PX), sl.height = Math.ceil(h / PX), sl.getContext('2d')) : null;
     const tg = sc || g; if (sc) { sc.scale(1 / PX, 1 / PX); sc.imageSmoothingEnabled = false; }
     for (const p of this.props) {
+      if (p.noshadow) continue;   // vật tách từ ảnh nền đã có bóng vẽ sẵn
       sh.width = p.im.width; sh.height = p.im.height;
       sg.globalCompositeOperation = 'source-over'; sg.drawImage(p.im, 0, 0);
       sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#0c1406'; sg.fillRect(0, 0, sh.width, sh.height);

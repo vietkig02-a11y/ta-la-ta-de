@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=793135';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=793135';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=793135';
+import { assets, bus, dist, rand } from './core.js?v=799489';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=799489';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=799489';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -26,6 +26,7 @@ const CHIP_MOB = [0.12, 0.08, 0.06, 0.04];
 export const DIFF_K = { hp: [0.7, 1, 1.35, 1.85], dmg: [0.55, 1, 1.3, 1.7], cd: [1.3, 1, 0.85, 0.7], tele: [1.25, 1, 0.9, 0.8] };
 export function setDiff(i) { DIFF.i = (i + 4) % 4; try { localStorage.setItem('tld_diff', DIFF.i); } catch (e) {} }
 export function damage(target, amount, source, opts = {}) {
+  if (globalThis.__olDmg) { const r = globalThis.__olDmg(target, amount, source, opts); if (r !== undefined) return r; }   // bản Online: hệ sát thương riêng (online.js)
   const pv = !!opts.pvp;   // 1 đấu 1: sát thương đã quy đổi sẵn, bỏ mọi hệ số độ khó / cảnh giới của địch
   if (!pv && target && target.isPlayer && source && !source.isPlayer) amount *= DIFF_K.dmg[DIFF.i];
   if (!pv && target && target.isPlayer && source && source.arK) amount *= source.arK;   // đấu trường: độ khó riêng 1–10

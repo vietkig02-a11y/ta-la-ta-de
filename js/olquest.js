@@ -1,12 +1,13 @@
 // Bản Online · BẢNG NHIỆM VỤ: mỗi ngày 6 nhiệm vụ theo cấp người chơi (săn quái từng bãi, tinh anh, boss, thăng cấp, hạ quái bất kỳ).
-// Thưởng: nguyên điểm, đá cường hóa, trang bị theo bậc của người chơi; xong cả 6 thêm 1 món Địa phẩm.
-import { W, H, bus } from './core.js?v=793135';
-import { ENEMIES, CHARACTERS } from './data.js?v=793135';
+// Thưởng: kinh nghiệm, đá cường hóa, trang bị theo bậc của người chơi; xong cả 6 thêm 1 món Địa phẩm.
+import { W, H, bus } from './core.js?v=799489';
+import { ENEMIES, CHARACTERS } from './data.js?v=799489';
 const eName = t => { const d = ENEMIES[t]; return d ? (d.name || (CHARACTERS[d.char] || {}).name || t) : t; };
-import { ui, button, toast, note, FONT } from './ui.js?v=793135';
-import { save } from './quest.js?v=793135';
-import { OL_MAPS, olReward } from './oldata.js?v=793135';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogIcon, ogName, OG_Q } from './olgear.js?v=793135';
+import { ui, button, toast, note, FONT } from './ui.js?v=799489';
+import { save } from './quest.js?v=799489';
+import { OL_MAPS, olMobExp } from './oldata.js?v=799489';
+import { olGainExp } from './online.js?v=799489';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogIcon, ogName, OG_Q } from './olgear.js?v=799489';
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const pick = (a, r) => a[Math.floor(r() * a.length)];
@@ -19,13 +20,13 @@ function mapsFor(lv) {
 export function oqState(st, force) {
   const o = st.ol = st.ol || {}, lv = o.lv || 1;
   if (!force && o.q && o.q.day === today() && o.q.list && o.q.list.length) return o.q;
-  const r = rng(Date.now() % 100000 + lv * 7919), ms = mapsFor(lv), list = [], R = olReward(lv);
+  const r = rng(Date.now() % 100000 + lv * 7919), ms = mapsFor(lv), list = [], R = olMobExp(lv);
   const add = (q) => { q.id = list.length; q.have = 0; list.push(q); };
-  for (let i = 0; i < 3; i++) { const [sid, m] = ms[i % ms.length], type = pick([...new Set(m.mob)], r), need = 20 + 10 * Math.floor(r() * 3);
-    add({ kind: 'kill', map: sid, type, need, text: `Săn ${need} ${eName(type)} ở ${m.name}`, rew: { pts: Math.round(R * need * 1.3), stone: 3 + i, gq: 1 + (r() < 0.4 ? 1 : 0) } }); }
-  { const [sid, m] = ms[0]; add({ kind: 'elite', map: null, need: 6, text: `Hạ 6 quái tinh anh bất kỳ`, rew: { pts: Math.round(R * 40), stone: 6, gq: 3 } });
-    add({ kind: 'boss', map: sid, type: m.boss, need: 1, text: `Hạ boss ${eName(m.boss)} ở ${m.name}`, rew: { pts: Math.round(R * 60), stone: 10, gq: 3 } }); }
-  add({ kind: 'any', need: 120, text: 'Hạ 120 quái bất kỳ (treo máy)', rew: { pts: Math.round(R * 150), stone: 8, gq: 2 } });
+  for (let i = 0; i < 3; i++) { const [sid, m] = ms[i % ms.length], mb = pick(m.mobs, r), type = mb[0], need = 20 + 10 * Math.floor(r() * 3);
+    add({ kind: 'kill', map: sid, type, need, text: `Săn ${need} ${mb[1]} ở ${m.name}`, rew: { pts: Math.round(R * need * 0.7), stone: 3 + i, gq: 1 + (r() < 0.4 ? 1 : 0) } }); }
+  { const [sid, m] = ms[0]; add({ kind: 'elite', map: null, need: 4, text: `Hạ 4 quái tinh anh bất kỳ`, rew: { pts: Math.round(R * 25), stone: 6, gq: 3 } });
+    add({ kind: 'boss', map: sid, type: m.boss[0], need: 1, text: `Hạ boss ${m.boss[1]} ở ${m.name}`, rew: { pts: Math.round(R * 40), stone: 10, gq: 3 } }); }
+  add({ kind: 'any', need: 120, text: 'Hạ 120 quái bất kỳ (treo máy)', rew: { pts: Math.round(R * 50), stone: 8, gq: 2 } });
   o.q = { day: today(), list, bonus: false };
   return o.q;
 }
@@ -34,16 +35,16 @@ bus.on('enemy_dead', ({ e }) => {
   const Q = oqState(game.state), sid = game.scene && game.scene.id;
   for (const q of Q.list) {
     if (q.claimed || q.have >= q.need) continue;
-    const hit = q.kind === 'any' || (q.kind === 'elite' && e.olKind === 'elite') || ((q.kind === 'kill' || q.kind === 'boss') && e.type === q.type && (!q.map || q.map === sid));
+    const hit = q.kind === 'any' || (q.kind === 'elite' && e.olKind === 'elite') || ((q.kind === 'kill' || q.kind === 'boss') && (e.olType || e.type) === q.type && (!q.map || q.map === sid));
     if (hit) { q.have++; if (q.have >= q.need) note(`Hoàn thành nhiệm vụ: ${q.text} · mở Bảng nhiệm vụ để nhận thưởng`, [255, 226, 138]); }
   }
 });
 function claim(game, q) {
   const st = game.state, g = ogState(st), lv = (st.ol && st.ol.lv) || 1;
   if (q.claimed || q.have < q.need) return;
-  q.claimed = true; st.points = Math.round((st.points + q.rew.pts) * 10) / 10; g.stone += q.rew.stone;
+  q.claimed = true; olGainExp(game, q.rew.pts); g.stone += q.rew.stone;
   const it = ogMake(st, null, ogTierOfLv(lv), q.rew.gq); ogGive(game, it);
-  toast(`Nhận thưởng: +${q.rew.pts} nguyên điểm, +${q.rew.stone} đá, ${ogName(it)} (${OG_Q[it.q].name})`, true); bus.emit('sfx', 'upgrade');
+  toast(`Nhận thưởng: +${q.rew.pts} kinh nghiệm, +${q.rew.stone} đá, ${ogName(it)} (${OG_Q[it.q].name})`, true); bus.emit('sfx', 'upgrade');
   const Q = oqState(st);
   if (!Q.bonus && Q.list.every(x => x.claimed)) { Q.bonus = true; const b = ogMake(st, null, ogTierOfLv(lv), 4); ogGive(game, b); toast(`Xong cả bảng hôm nay: thưởng thêm ${ogName(b)} · Địa phẩm!`, true); }
   save(st);
@@ -66,7 +67,7 @@ export function drawOqPanel(ctx, game) {
     const bw = 300, k = Math.min(1, q.have / q.need);
     ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x + 80, ry + 40, bw, 12); ctx.fillStyle = done ? '#9fe68a' : '#6fb6ff'; ctx.fillRect(x + 80, ry + 40, bw * k, 12);
     txt(ctx, `${Math.min(q.have, q.need)}/${q.need}`, x + 80 + bw + 8, ry + 51, 12, '#f3e9d2');
-    txt(ctx, `Thưởng: ${q.rew.pts} nguyên điểm · ${q.rew.stone} đá · 1 trang bị ${OG_Q[q.rew.gq].name} phẩm`, x + 80, ry + 66, 11, OG_Q[q.rew.gq].col, { max: 470 });
+    txt(ctx, `Thưởng: ${q.rew.pts} kinh nghiệm · ${q.rew.stone} đá · 1 trang bị ${OG_Q[q.rew.gq].name} phẩm`, x + 80, ry + 66, 11, OG_Q[q.rew.gq].col, { max: 470 });
     if (q.claimed) txt(ctx, 'Đã nhận', x + w - 110, ry + 42, 14, '#999', { align: 'center' });
     else button(ctx, done ? 'Nhận thưởng' : 'Đang làm', x + w - 180, ry + 20, 140, 32, () => claim(game, q), { size: 13, primary: done, disabled: !done });
   });

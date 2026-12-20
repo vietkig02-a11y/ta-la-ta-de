@@ -1,8 +1,8 @@
 // TỰ ĐÁNH và TỰ DÙNG CHIÊU: bật tắt bằng 2 nút cạnh bản đồ nhỏ (lưu vĩnh viễn vào bản lưu).
 // Tự đánh: tự chạy tới kẻ địch gần nhất và đánh thường. Tự dùng chiêu: chiêu nào hồi xong là tung (hồi máu khi yếu, khiên khi nguy, tuyệt kĩ, kỹ năng phụ Z X C V, pháp tướng khi gặp boss).
-import { W, input } from './core.js?v=793135';
-import { ui, button } from './ui.js?v=793135';
-import { btActivate } from './bienthan.js?v=793135';
+import { W, input } from './core.js?v=799489';
+import { ui, button } from './ui.js?v=799489';
+import { btActivate } from './bienthan.js?v=799489';
 
 const DIRKEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
 const foes = game => (game.enemies || []).filter(e => !e.dead && !e.friendly && !e.yielded && !(e.ch && e.ch.hidden) && e.group !== 'rock' && !(e.d && e.d.still && e.d.dmg === 0));

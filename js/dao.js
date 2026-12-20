@@ -1,16 +1,16 @@
 // Vạn Đạo: 10 con đường tu luyện phụ (Cổ Trùng, Hồn Tu, Ngự Thú, Luyện Thi, Trận Pháp, Luyện Đan, Phù Lục, Kiếm Tu, Huyết Mạch, Thiên Cơ).
 // Phần chạy trong trận: đạo kỹ (phím T / P), phi kiếm hộ thân, linh thú, âm thi, trận pháp, hút máu, bạo kích, né tránh.
-import { W, H, assets, bus, input } from './core.js?v=793135';
-import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=793135';
-import { Ally, atlases } from './entities.js?v=793135';
-import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX, drawPhapTuong, lifesteal } from './combat.js?v=793135';
-import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=793135';
-import { drawNCPanel } from './noicong.js?v=793135';
-import { save } from './quest.js?v=793135';
-import { drawEqIcon } from './arena.js?v=793135';
-import { equipItem, exText } from './equip.js?v=793135';
-import { adminDo, ADMIN_TOGGLES } from './gear.js?v=793135';
-import { drawAdminExtra, adminTab, allPT, playerPT, myPT } from './admin.js?v=793135';
+import { W, H, assets, bus, input } from './core.js?v=799489';
+import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=799489';
+import { Ally, atlases } from './entities.js?v=799489';
+import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX, drawPhapTuong, lifesteal } from './combat.js?v=799489';
+import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=799489';
+import { drawNCPanel } from './noicong.js?v=799489';
+import { save } from './quest.js?v=799489';
+import { drawEqIcon } from './arena.js?v=799489';
+import { equipItem, exText } from './equip.js?v=799489';
+import { adminDo, ADMIN_TOGGLES } from './gear.js?v=799489';
+import { drawAdminExtra, adminTab, allPT, playerPT, myPT } from './admin.js?v=799489';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -229,6 +229,7 @@ export function drawDaoIcon(ctx, i, x, y, s) {
 
 // ---------- rơi linh tài ----------
 export function daoDrop(game, e, mult = 1) {
+  if (game && game.state && game.state.online) return;   // bản Online không dùng hệ Vạn Đạo
   const st = game.state, d = daoInit(st), open = DAO.filter(x => d.lv[x.id]);
   const pool = open.length ? open : DAO;
   const n = (e && e.d && e.d.boss ? 3 + Math.floor(Math.random() * 3) : Math.random() < 0.35 * (1 + daoTal(st, 'co_van').loot / 100) ? 1 : 0) * mult;
