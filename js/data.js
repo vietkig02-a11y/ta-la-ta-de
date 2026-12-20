@@ -1,7 +1,7 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB } from './pxdata.js?v=783830';
+import { PX_SCENES, PX_SET, PX_WB } from './pxdata.js?v=786171';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -1655,7 +1655,8 @@ const OWB = ([x1, y1, x2, y2]) => [...OW(x1, y1), ...OW(x2, y2)];
 const OLP = (img, x, y, s, col) => { const [wx, wy] = OW(x, y); return P(img, wx, wy, s, col); };
 SCENES.ol_matinh = {
   name: 'Ma Tình Tông · Vân Đài', chapter: 'Bản Online', w: 2743, h: 2129, ground: '#b9b4c4', online: true,
-  groundArt: 'ol_mt_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], portals: [],
+  groundArt: 'ol_mt_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [],
+  portals: [{ id: 'west', ...xy(OW(22, 470)), r: 90, to: 'ol_hauson', at: 'down', label: 'Hậu Sơn' }, { id: 'east', ...xy(OW(1498, 640)), r: 90, to: 'ol_luanvo', at: 'down', label: 'Luận Võ Đài' }, { id: 'down', ...xy(OW(770, 1018)), r: 75, to: 'ol_vanson', at: 'top', label: 'Xuống thành Vân Sơn' }],
   haze: { y0: 0, y1: 520, col: '214,218,244', a: 0.28 },
   minY: 1,
   walk: [OWP([[35, 180], [130, 138], [330, 98], [470, 78], [1060, 74], [1120, 98], [1250, 150], [1330, 200], [1492, 215], [1500, 480], [1492, 640], [1495, 818], [1380, 834], [1210, 830], [960, 838], [935, 845], [938, 1022], [602, 1022], [600, 845], [450, 836], [250, 812], [100, 782], [25, 752], [25, 300]])],
@@ -1676,7 +1677,7 @@ SCENES.ol_matinh = {
     { id: 'nudetu', ...xy(OW(1140, 420)), dir: 2, label: 'Nữ đệ tử', talk: 'ol_nudetu' },
     { id: 'detu_a', ...xy(OW(560, 430)), dir: 0, label: 'Đệ tử Ma Tình Tông', talk: 'ol_detu' },
   ],
-  spawn: { start: OW(770, 700), gate: OW(770, 975) },
+  spawn: { start: OW(770, 700), gate: OW(770, 965), west: OW(80, 470), east: OW(1440, 640) },
 };
 function xy([x, y]) { return { x, y }; }
 Object.assign(DIALOGUE, {
@@ -1686,6 +1687,64 @@ Object.assign(DIALOGUE, {
   ol_nudetu: [['nudetu', 'Đi qua cầu là tới Thính Vũ Đình. Ao sen ở đây trong lắm, đừng làm rơi đồ xuống nhé.']],
   ol_detu: [['detu_a', 'Nghe nói sau này đồng môn khắp nơi đều tới Vân Đài. Đông vui lắm đây!']],
 });
+// <<OL5>> sinh tự động bởi tools/olgen.py — 5 bản đồ Online (nền GPT → pixel)
+SCENES.ol_vanson = {
+  name: 'Thành Vân Sơn', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#8fa06a', online: true,
+  groundArt: 'ol_vs_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  haze: { y0: 0, y1: 360, col: '214,220,240', a: 0.22 },
+  walk: [[[80, 280], [1380, 280], [1400, 16], [1670, 16], [1680, 280], [2980, 280], [2988, 976], [3064, 976], [3064, 1104], [2988, 1104], [2980, 1896], [80, 1896], [76, 1104], [8, 1104], [8, 976], [76, 976]]],
+  blocks: [[2296, 240, 2428, 600], [2344, 724, 2476, 956], [2112, 1192, 2248, 1400], [2032, 1400, 2188, 1700], [2020, 1700, 2200, 1920]],
+  props: [P('qa_21', 406, 480, 0.7311, C(97, 26)), P('qa_9', 326, 690, 1.0055, C(103, 26)), P('vs_taphu', 966, 660, 0.6023, C(185, 46)), P('qa_10', 738, 890, 1.0143, C(125, 31)), P('vs_h16', 2052, 660, 0.5008, C(143, 36)), P('qa_12', 2594, 424, 1.0405, C(92, 26)), P('qa_13', 2742, 644, 0.8098, C(99, 26)), P('qa_22', 2688, 890, 0.8578, C(95, 26)), P('qa_11', 304, 1364, 0.7956, C(101, 26)), P('qa_5', 272, 1670, 0.896, C(108, 27)), P('qa_6', 644, 1670, 0.8987, C(110, 28)), P('mt_phong', 1520, 1580, 0.7139, C(238, 59)), P('qa_8', 2530, 1380, 0.8599, C(106, 26)), P('qa_31', 2832, 1380, 0.5931, C(103, 26)), P('qa_23', 2408, 1670, 0.8977, C(107, 27)), P('qa_26', 2800, 1670, 0.7179, C(109, 27))],
+  npcs: [{ id: 'linhthanh', x: 1380, y: 340, dir: 0, label: 'Lính gác bậc đá', talk: 'ol_vs_gac' }, { id: 'tieunhi', x: 860, y: 960, dir: 0, label: 'Tiểu nhị tửu lâu', talk: 'ol_vs_tieunhi' }, { id: 'onglao', x: 1200, y: 940, dir: 0, talk: 'ol_vs_onglao' }, { id: 'giangho', x: 1760, y: 1120, dir: 2, talk: 'ol_vs_giangho' }, { id: 'latieuvan', x: 1920, y: 840, dir: 0, talk: 'ol_vs_latieuvan' }],
+  portals: [{ id: 'up', x: 1536, y: 60, r: 110, to: 'ol_matinh', at: 'gate', label: 'Lên Vân Đài' }, { id: 'west', x: 32, y: 1040, r: 80, to: 'ol_quanhung', at: 'east', label: 'Quần Hùng cốc' }, { id: 'east', x: 3040, y: 1040, r: 80, to: 'ol_haigiac', at: 'west', label: 'Bến cảng Hải Giác' }],
+  spawn: { start: [1536, 380], top: [1536, 380], west: [160, 1040], east: [2900, 1040] },
+};
+SCENES.ol_hauson = {
+  name: 'Hậu Sơn · Trúc Lâm', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#6f9a3e', online: true,
+  groundArt: 'ol_hs_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  haze: { y0: 0, y1: 360, col: '214,220,240', a: 0.22 },
+  walk: [[[380, 500], [600, 450], [840, 430], [1000, 560], [1160, 600], [1400, 600], [1600, 660], [1760, 640], [1920, 600], [2080, 560], [2240, 480], [2360, 500], [2700, 480], [2800, 640], [2840, 900], [2840, 1200], [2660, 1380], [2300, 1400], [2000, 1380], [1800, 1440], [1640, 1640], [1400, 1720], [1120, 1700], [960, 1560], [940, 1320], [960, 1200], [940, 1040], [880, 880], [600, 840], [400, 760]], [[660, 1120], [980, 1120], [980, 1230], [800, 1260], [600, 1400], [460, 1640], [240, 1920], [120, 2040], [0, 2040], [0, 1940], [120, 1840], [340, 1560], [500, 1300], [660, 1200]]],
+  blocks: [[2200, 696, 2600, 890]],
+  props: [P('qa_20', 2480, 660, 1.4118, C(144, 36))],
+  npcs: [{ id: 'dongmon', x: 1520, y: 880, dir: 0, label: 'Đệ tử luyện công', talk: 'ol_hs_luyen' }, { id: 'nudetu', x: 2360, y: 940, dir: 2, label: 'Nữ đệ tử hái thuốc', talk: 'ol_hs_haithuoc' }],
+  portals: [{ id: 'down', x: 60, y: 2000, r: 110, to: 'ol_matinh', at: 'west', label: 'Về Vân Đài' }],
+  spawn: { start: [300, 1800], down: [300, 1800] },
+};
+SCENES.ol_quanhung = {
+  name: 'Quần Hùng cốc', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#7d9a4c', online: true,
+  groundArt: 'ol_qh_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  haze: { y0: 0, y1: 360, col: '214,220,240', a: 0.22 },
+  walk: [[[120, 460], [580, 430], [840, 560], [960, 640], [1000, 840], [1040, 1200], [1120, 1280], [1160, 1560], [1200, 1600], [1200, 1720], [1120, 2040], [860, 2040], [940, 1760], [800, 1640], [400, 1580], [120, 1560], [80, 1200], [80, 600]], [[980, 620], [1380, 620], [1380, 750], [980, 750]], [[1360, 600], [1580, 580], [1580, 320], [2680, 320], [2800, 700], [2840, 1360], [2760, 1400], [3072, 1400], [3072, 1580], [2300, 1580], [2000, 1600], [1660, 1640], [1660, 1740], [1580, 1760], [1580, 1680], [1400, 1600], [1380, 1200], [1400, 840]], [[1180, 1550], [1670, 1550], [1670, 1730], [1180, 1730]]],
+  blocks: [],
+  props: [P('qa_1', 2120, 580, 1.5945, C(324, 81)), P('qa_20', 370, 740, 1.4667, C(150, 37)), P('qa_24', 750, 840, 1.1667, C(84, 26)), P('qa_23', 310, 1080, 1.3244, C(158, 40)), P('qa_27', 810, 1170, 0.9858, C(167, 42)), P('qa_21', 340, 1480, 1.2628, C(167, 42)), P('qa_4', 914, 1510, 1.3533, C(172, 43))],
+  npcs: [{ id: 'hoavanhung', x: 2000, y: 1040, dir: 0, talk: 'ol_qh_hoa' }, { id: 'truongduong', x: 2360, y: 1120, dir: 2, talk: 'ol_qh_truong' }, { id: 'giangho', x: 1460, y: 1040, dir: 0, label: 'Hảo hán giang hồ', talk: 'ol_qh_giangho' }],
+  portals: [{ id: 'east', x: 3050, y: 1490, r: 80, to: 'ol_vanson', at: 'west', label: 'Về thành Vân Sơn' }],
+  spawn: { start: [2900, 1490], east: [2900, 1490] },
+};
+SCENES.ol_haigiac = {
+  name: 'Bến cảng Hải Giác', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#9aa08a', online: true,
+  groundArt: 'ol_hg_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  haze: { y0: 0, y1: 360, col: '214,220,240', a: 0.22 },
+  walk: [[[0, 760], [200, 660], [320, 500], [400, 240], [840, 240], [940, 300], [1120, 220], [1660, 220], [1800, 300], [2000, 280], [2380, 280], [2480, 360], [2500, 500], [2580, 500], [3000, 480], [3000, 580], [2580, 580], [2500, 600], [2320, 820], [2760, 820], [2760, 940], [2320, 940], [2340, 1080], [2200, 1240], [2600, 1260], [2600, 1380], [2200, 1380], [2160, 1500], [1760, 1560], [1600, 1600], [1520, 1680], [1660, 1720], [1800, 1800], [2000, 1920], [2040, 2040], [1400, 2040], [1280, 1760], [1120, 1720], [960, 1660], [880, 1660], [520, 1640], [300, 1560], [200, 1480], [0, 1480], [0, 1400], [200, 1380], [400, 1300], [360, 1000], [220, 880], [0, 880]]],
+  blocks: [],
+  props: [P('qa_9', 624, 400, 1.4473, C(148, 37)), P('qa_16', 1390, 400, 1.3451, C(182, 46)), P('qa_8', 2190, 440, 0.9902, C(122, 30)), P('qa_10', 670, 730, 1.0487, C(129, 32)), P('qa_23', 2034, 700, 1.0485, C(125, 31)), P('qa_11', 610, 1200, 1.0755, C(137, 34)), P('qa_21', 1994, 1080, 0.9471, C(125, 31)), P('qa_4', 1840, 1400, 0.8991, C(114, 29)), P('qa_7', 700, 1600, 1.1352, C(144, 36)), P('qa_2', 1196, 1440, 1.5221, C(138, 34))],
+  npcs: [{ id: 'khach', x: 1640, y: 840, dir: 0, label: 'Thương nhân', talk: 'ol_hg_thuong' }, { id: 'giangho', x: 2600, y: 900, dir: 6, label: 'Thuỷ thủ', talk: 'ol_hg_thuy' }, { id: 'linhthanh', x: 1280, y: 960, dir: 0, label: 'Lính tuần cảng', talk: 'ol_hg_linh' }],
+  portals: [{ id: 'west', x: 24, y: 820, r: 80, to: 'ol_vanson', at: 'east', label: 'Về thành Vân Sơn' }],
+  spawn: { start: [160, 820], west: [160, 820] },
+};
+SCENES.ol_luanvo = {
+  name: 'Luận Võ Đài', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#b8b2c4', online: true,
+  groundArt: 'ol_lv_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  haze: { y0: 0, y1: 360, col: '214,220,240', a: 0.22 },
+  walk: [[[300, 500], [460, 320], [960, 280], [1000, 180], [2090, 180], [2120, 280], [2600, 300], [2800, 460], [2880, 800], [2860, 1200], [2700, 1400], [2400, 1520], [2120, 1540], [1840, 1520], [1840, 2040], [1200, 2040], [1200, 1520], [940, 1540], [640, 1480], [360, 1360], [220, 1120], [200, 800]]],
+  blocks: [],
+  props: [P('mt_nghisu', 1544, 436, 1.2493, C(364, 91)), P('qa_3', 600, 472, 0.9761, C(114, 29)), P('mt_chuong', 2464, 472, 0.8787, C(119, 30))],
+  npcs: [{ id: 'truonglao_a', x: 1280, y: 600, dir: 0, label: 'Trưởng lão chủ trì', talk: 'ol_lv_truonglao' }, { id: 'detu_b', x: 2000, y: 1280, dir: 2, label: 'Đệ tử trực đài', talk: 'ol_lv_detu' }],
+  portals: [{ id: 'down', x: 1520, y: 2024, r: 120, to: 'ol_matinh', at: 'east', label: 'Về Vân Đài' }],
+  spawn: { start: [1520, 1760], down: [1520, 1760] },
+};
+Object.assign(DIALOGUE, {"ol_vs_gac": [["linhthanh", "Bậc đá này dẫn thẳng lên Vân Đài của Ma Tình Tông. Lên đó nhớ giữ phép tắc."]], "ol_vs_tieunhi": [["tieunhi", "Khách quan ghé tửu lâu chứ? Rượu mới ủ, thịt vừa nướng xong!"]], "ol_vs_onglao": [["onglao", "Cây cổ thụ giữa quảng trường này còn già hơn cả thành Vân Sơn đấy."]], "ol_vs_giangho": [["giangho", "Đi về phía tây là Quần Hùng cốc, phía đông ra bến cảng Hải Giác. Đường nào cũng lắm kẻ mạnh."]], "ol_vs_latieuvan": [["latieuvan", "Chợ phía tây bán đủ thứ, nhưng đừng để bị chém giá nhé."]], "ol_hs_luyen": [["dongmon", "Vòng đất này là chỗ luyện quyền. Ai đứng vững được trong vòng thì mới đáng mặt."]], "ol_hs_haithuoc": [["nudetu", "Hậu Sơn nhiều thảo dược lắm, nhưng sâu trong rừng trúc thì đừng đi một mình."]], "ol_qh_hoa": [["hoavanhung", "Quảng trường này để anh hùng các phái tỉ thí. Muốn thử tay thì cứ bước lên."]], "ol_qh_truong": [["truongduong", "Thái Cực Môn ở ngay trên kia. Không có thiệp mời thì đừng mơ leo lên."]], "ol_qh_giangho": [["giangho", "Nước suối ở đây chảy từ đỉnh Thái Cực xuống, uống một ngụm là tỉnh cả người!"]], "ol_hg_thuong": [["khach", "Hàng từ hải ngoại về tới rồi đây! Ngọc trai, hải sâm, thứ gì cũng có."]], "ol_hg_thuy": [["giangho", "Gió đổi chiều rồi, mai thuyền mới ra khơi được. Ngồi đây ngắm biển đi."]], "ol_hg_linh": [["linhthanh", "Ngọn tháp kia thắp đèn cho thuyền về ban đêm. Cấm trèo lên chơi!"]], "ol_lv_truonglao": [["truonglao_a", "Lên Luận Võ Đài thì sống chết do tay mình. Xuống đài rồi thì không được thù oán."]], "ol_lv_detu": [["detu_b", "Khán đài hai bên lúc nào cũng chật người khi có trận lớn đấy."]]});
+// <</OL5>>
 const X3 = pts => pts.map(([x, y]) => [x * 3, y * 3]);
 SCENES.kp_dinh = {
   name: 'Khúc Phong · Lưu Thủy Đình', chapter: 'Chương 56–59', w: 2400, h: 1800, ground: '#4aa6a0',
