@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=728881';
-import { SCENES } from './data.js?v=728881';
+import { W, H, assets, clamp, rand } from './core.js?v=738951';
+import { SCENES } from './data.js?v=738951';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -35,7 +35,7 @@ export class Scene {
     const g = c.getContext('2d');
     const im = assets.img[d.groundArt] || assets.img[d.groundFb || 'gr_dongco'];
     const k = Math.max(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k;
-    g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.save(); g.imageSmoothingEnabled = !d.pixel; g.imageSmoothingQuality = 'high';
     if (d.groundFlip) { g.translate(w, 0); g.scale(-1, 1); }
     g.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih); g.restore();
     for (const [img, x, y, s] of d.decals) {
@@ -45,13 +45,19 @@ export class Scene {
     if (d.tint) { g.fillStyle = d.tint; g.fillRect(0, 0, w, h); }
     // bóng đổ của công trình để khối nhà đứng vững trên nền ảnh
     const sh = document.createElement('canvas'), sg = sh.getContext('2d');
+    const PX = d.pixel ? 3 : 1, sl = PX > 1 ? document.createElement('canvas') : null, sc = sl ? (sl.width = Math.ceil(w / PX), sl.height = Math.ceil(h / PX), sl.getContext('2d')) : null;
+    const tg = sc || g; if (sc) { sc.scale(1 / PX, 1 / PX); sc.imageSmoothingEnabled = false; }
     for (const p of this.props) {
       sh.width = p.im.width; sh.height = p.im.height;
       sg.globalCompositeOperation = 'source-over'; sg.drawImage(p.im, 0, 0);
       sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#0c1406'; sg.fillRect(0, 0, sh.width, sh.height);
-      g.save(); g.globalAlpha = 0.25; g.translate(p.x, p.y - 4);
-      g.transform(1, 0, -0.9, 0.42, 0, 0);
-      g.drawImage(sh, -p.pw / 2, -p.ph, p.pw, p.ph); g.restore();
+      tg.save(); tg.globalAlpha = sc ? 1 : 0.25; tg.translate(p.x, p.y - 4);
+      tg.transform(1, 0, -0.9, 0.42, 0, 0);
+      tg.drawImage(sh, -p.pw / 2, -p.ph, p.pw, p.ph); tg.restore();
+    }
+    if (sc) {   // bóng pixel: cứng mép, một tông, phóng to không làm mịn
+      const id = sc.getImageData(0, 0, sl.width, sl.height), a = id.data; for (let i = 3; i < a.length; i += 4) a[i] = a[i] > 90 ? 255 : 0; sc.putImageData(id, 0, 0);
+      g.save(); g.globalAlpha = 0.24; g.imageSmoothingEnabled = false; g.drawImage(sl, 0, 0, sl.width * PX, sl.height * PX); g.restore();
     }
     return c;
   }
@@ -174,7 +180,8 @@ export class Scene {
     ctx.fillStyle = '#120c08'; ctx.fillRect(0, 0, W, H);
     ctx.save(); ctx.scale(z, z); ctx.translate(-cx, -cy);
     { const sx = Math.max(0, Math.floor(cx)), sy = Math.max(0, Math.floor(cy)), sw = Math.min(this.w, Math.ceil(cx + vw) + 1) - sx, sh = Math.min(this.h, Math.ceil(cy + vh) + 1) - sy;
-      ctx.drawImage(this.ground, sx, sy, sw, sh, sx, sy, sw, sh); }
+      if (this.def.pixel) ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(this.ground, sx, sy, sw, sh, sx, sy, sw, sh); ctx.imageSmoothingEnabled = true; }
     under(ctx);
     const list = [];
     for (const p of this.props) {
@@ -185,14 +192,14 @@ export class Scene {
         if (!p.nofade) {
         if (player && player.y < p.y - 10 && player.y > p.y - p.ph * 0.85 && Math.abs(player.x - p.x) < p.pw * 0.42) a = 0.5;
         }
-        ctx.globalAlpha = a;
+        ctx.globalAlpha = a; const px = this.def.pixel; if (px) ctx.imageSmoothingEnabled = false;
         if (p.sway) {
           // cây đung đưa theo gió, gốc đứng yên
           const k = Math.sin(t * 1.3 + p.x * 0.013) * 0.018 + Math.sin(t * 2.9 + p.y * 0.02) * 0.006;
           ctx.save(); ctx.translate(p.x, p.y); ctx.transform(1, 0, -k, 1, 0, 0);
           ctx.drawImage(p.im, -p.pw / 2, -p.ph, p.pw, p.ph); ctx.restore();
         } else ctx.drawImage(p.im, p.x - p.pw / 2, p.y - p.ph, p.pw, p.ph);
-        ctx.globalAlpha = 1;
+        ctx.globalAlpha = 1; if (px) ctx.imageSmoothingEnabled = true;
       } });
     }
     for (const a of actors) list.push({ y: a.sortY ?? a.y, draw: () => {   // sortY: vật bay trên trời vẽ đè lên
