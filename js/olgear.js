@@ -1,10 +1,10 @@
 // Bản Online · TRANG BỊ: 10 ô × 19 bậc (mặc được từ cấp 1, 10, 20 … 180) × 6 phẩm = 1140 món khác nhau.
 // Mỗi món: chỉ số chính theo ô · bậc · phẩm, dòng phụ ngẫu nhiên theo phẩm, cường hóa +1…+12 bằng đá, phân giải ra đá.
 // Rơi từ quái bản Online (thường 7%, tinh anh 35%, boss chắc chắn 2 món). Icon: assets/ol_eq_icons.webp (10 hàng ô × 19 cột bậc).
-import { W, H, bus, assets } from './core.js?v=804002';
-import { addText } from './combat.js?v=804002';
-import { ui, button, toast, note, FONT } from './ui.js?v=804002';
-import { save } from './quest.js?v=804002';
+import { W, H, bus, assets } from './core.js?v=805436';
+import { addText } from './combat.js?v=805436';
+import { ui, button, toast, note, FONT } from './ui.js?v=805436';
+import { save } from './quest.js?v=805436';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
@@ -22,11 +22,11 @@ export const OG_Q = [
   { name: 'Thiên', col: '#ff5a5a', rgb: [255, 90, 90], mul: 3, nsub: 5 },
 ];
 const MAIN = {
-  vukhi: { atk: 0.05 }, mu: { hp: 0.03, red: 0.006 }, ao: { hp: 0.05, red: 0.01 }, hoyen: { atk: 0.025, dodge: 0.004 }, dai: { hp: 0.03, qi: 4 },
-  quan: { hp: 0.035, red: 0.008 }, giay: { spd: 0.02, dodge: 0.006 }, daychuyen: { atk: 0.02, qi: 5 }, nhan: { atk: 0.03, hp: 0.015 }, ngocboi: { hp: 0.025, dodge: 0.005 },
+  vukhi: { atk: 0.05 }, mu: { hp: 0.03, red: 0.006 }, ao: { hp: 0.05, red: 0.01 }, hoyen: { atk: 0.025, dodge: 0.004 }, dai: { hp: 0.03, qi: 4, hpReg: 8 },
+  quan: { hp: 0.035, red: 0.008 }, giay: { spd: 0.02, dodge: 0.006 }, daychuyen: { atk: 0.02, qi: 5 }, nhan: { atk: 0.03, hp: 0.015 }, ngocboi: { hp: 0.025, dodge: 0.005, mpReg: 5 },
 };
-const SUB = { atk: 0.012, hp: 0.016, red: 0.004, spd: 0.006, dodge: 0.004, qi: 3 };
-export const OG_STAT = { atk: 'Công lực', hp: 'Khí huyết', red: 'Giảm sát thương', spd: 'Tốc chạy', dodge: 'Né tránh', qi: 'Chân khí' };
+const SUB = { atk: 0.012, hp: 0.016, red: 0.004, spd: 0.006, dodge: 0.004, qi: 3, hpReg: 6, mpReg: 4, ls: 0.006, ms: 0.004 };
+export const OG_STAT = { atk: 'Công lực', hp: 'Khí huyết', red: 'Giảm sát thương', spd: 'Tốc chạy', dodge: 'Né tránh', qi: 'Chân khí', hpReg: 'Hồi khí huyết', mpReg: 'Hồi chân khí', ls: 'Hút máu', ms: 'Hút chân khí' };
 export const OG_MAXLV = 12, OG_BAG = 80;
 export const ogReq = t => t <= 1 ? 1 : (t - 1) * 10;                 // cấp mặc được
 export const ogTierOfLv = L => Math.max(1, Math.min(OG_T, Math.floor((L - 1) / 10) + 1));
@@ -96,7 +96,7 @@ export function ogIcon(ctx, it, x, y, s) {
   if (it.lv) txt(ctx, '+' + it.lv, x + s - 4, y + s - 5, Math.max(11, s * 0.24), '#fff', { align: 'right', bold: true });
 }
 function txt(ctx, s, x, y, sz = 14, col = '#f3e9d2', o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
-const pct = (k, v) => k === 'qi' ? `+${Math.round(v)}` : `+${(v * 100).toFixed(1)}%`;
+const pct = (k, v) => k === 'qi' ? `+${Math.round(v)}` : k === 'hpReg' || k === 'mpReg' ? `+${Math.round(v)}/5s` : `+${(v * 100).toFixed(1)}%`;
 
 // ---------- thao tác ----------
 function equip(game, it) {

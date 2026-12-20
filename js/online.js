@@ -2,17 +2,18 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { W, H, bus, input, assets, dir8 } from './core.js?v=804002';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=804002';
-import { Enemy, Player } from './entities.js?v=804002';
-import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx } from './combat.js?v=804002';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=804002';
-import { save } from './quest.js?v=804002';
-import { ogRecalc, ogState } from './olgear.js?v=804002';
-import { oqState } from './olquest.js?v=804002';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=804002';
-import { dgTick, drawDgHud, giftTick } from './olextra.js?v=804002';
-import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS } from './oldata.js?v=804002';
+import { W, H, bus, input, assets, dir8 } from './core.js?v=805436';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=805436';
+import { Enemy, Player } from './entities.js?v=805436';
+import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx } from './combat.js?v=805436';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=805436';
+import { save } from './quest.js?v=805436';
+import { ogRecalc, ogState } from './olgear.js?v=805436';
+import { oqState } from './olquest.js?v=805436';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=805436';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=805436';
+import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=805436';
+import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=805436';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -54,7 +55,10 @@ export function olStats(st, p) {
   atk *= (1 + (g.atk || 0)) * (1 + (B.atk || 0)); hp *= 1 + (g.hp || 0); mp += (g.qi || 0) * 2;
   def = def * (1 + (B.def || 0)) + (g.red || 0) * 100 * (1 + L * 0.05);
   return { atk: Math.round(atk), hp: Math.round(hp), mp: Math.round(mp), def: Math.round(def), crit: Math.round(crit * 10) / 10, dodge: Math.round(dodge * 10) / 10,
-    spd: 250 * C.spd * (1 + Math.min(0.3, (g.spd || 0))) * (globalThis.__olMountSpd ? globalThis.__olMountSpd(st) : 1), aspd: 1 + Math.min(0.5, A('agi') * 0.004), mpReg: 1.5 + A('int') * 0.06 + L * 0.05 };
+    spd: 250 * C.spd * (1 + Math.min(0.3, (g.spd || 0))) * (globalThis.__olMountSpd ? globalThis.__olMountSpd(st) : 1), aspd: 1 + Math.min(0.5, A('agi') * 0.004),
+    // hồi phục mỗi 5 giây (lối Hiệp Sĩ Online) · hút máu / hút chân khí theo sát thương gây ra
+    hpReg: (5 + L * 1.5 + A('vit') * 0.8 + A('str') * 0.2 + (g.hpReg || 0)) * (1 + (B.reg || 0)), mpReg: (5 + L * 0.8 + A('int') * 0.8 + (g.mpReg || 0)) * (1 + (B.reg || 0)),
+    ls: Math.min(0.15, g.ls || 0), ms: Math.min(0.1, g.ms || 0) };
 }
 function applyStats(game, full) {
   const p = game.player; if (!p) return; const S = olStats(game.state, p), kh = p.maxHp ? p.hp / p.maxHp : 1, kq = p.maxQi ? p.qi / p.maxQi : 1;
@@ -68,6 +72,7 @@ globalThis.__olRefresh = () => { const g = G(); if (olOn(g)) olRefresh(g); };
 // Player: ở bản Online bỏ mọi hệ số sức mạnh của bản cốt truyện
 {
   const P = Player.prototype;
+  const draw0 = P.draw; P.draw = function (ctx, ...a) { if (this.state && this.state.online) drawSitAura(ctx, this); return draw0.call(this, ctx, ...a); };
   const soul0 = P.applySoul; P.applySoul = function (soul) { soul0.call(this, soul); if (this.state && this.state.online && !soul) { const S = olStats(this.state, this); this.maxHp = S.hp; this.maxQi = S.mp; this.speed = Math.round(S.spd); } };
   const mul0 = P.dmgMul; P.dmgMul = function () { return this.state && this.state.online ? 1 : mul0.call(this); };
   const upd0 = P.update; P.update = function (dt, game) { if (this.state && this.state.online && !this.locked) return olPlayerUpdate(this, dt, game); return upd0.call(this, dt, game); };
@@ -83,6 +88,8 @@ globalThis.__olDmg = (t, amount, src, o = {}) => {
     let d = S.atk * k; crit = Math.random() * 100 < S.crit; if (crit) d *= 1.6;
     d = Math.max(d * 0.15, d - (t.olDef || 0) * 0.8) * rand(0.92, 1.08); n = Math.max(1, Math.round(d));
     if (o.olDrain) { const h = Math.min(src.maxHp - src.hp, n * o.olDrain); if (h >= 1) { src.hp += h; addText(src.x, src.y - 150, '+' + Math.round(h), '#9ff0b0', 16); } }
+    vitalHit(src); if (o.olK == null) src.qi = Math.min(src.maxQi, src.qi + src.maxQi * OL_VITAL.basicMp);
+    if (S.ls) src.hp = Math.min(src.maxHp, src.hp + n * S.ls); if (S.ms) src.qi = Math.min(src.maxQi, src.qi + n * S.ms);
   } else if (t.isPlayer && src && !src.isPlayer) {
     const S = olStats(game.state, t);
     if (Math.random() * 100 < S.dodge) { addText(t.x, t.y - 120, 'Né', '#9fd8ff', 18); return false; }
@@ -105,7 +112,7 @@ function olPlayerUpdate(p, dt, game) {
   p.comboGap -= dt; p.invuln -= dt; p.flash -= dt; p.stagger -= dt; p.atkT -= dt;
   { const B = p.olBuf; if (B) { B.t -= dt; if (B.t <= 0) p.olBuf = null; } }
   const st = game.state, S = olStats(st, p);
-  p.qi = Math.min(p.maxQi, p.qi + S.mpReg * dt);
+  vitalUpdate(game, p, dt, S);
   tickStatus(p, dt);
   if (p.dead) { p.deadT += dt; return; }
   if (isStunned(p)) { p.combo = null; p.anim = 'walk'; p.frame = 0; p.move(0, 0, 0, dt, game.scene); return; }
@@ -120,7 +127,7 @@ function olPlayerUpdate(p, dt, game) {
   // né lướt
   if (input.hit(' ') && ready(p, 'dodge')) { const v = l ? [mx, my] : [Math.cos(p.aim(game)), Math.sin(p.aim(game))]; p.dashV = v; p.dashT = 0.2; p.dashSp = 900; p.invuln = 0.28; p.cd.dodge = 1.6; addFx('mist', p.x, p.y - 40, { life: 0.4 }); bus.emit('sfx', 'dash'); return; }
   // bình thuốc
-  if (input.hit('q')) usePot(game, 'hp'); if (input.hit('f')) usePot(game, 'mp');
+  if (input.hit('q')) usePot(game, 'hp'); if (input.hit('f')) usePot(game, 'mp'); if (input.hit('r')) usePot(game, 'tl');
   // kỹ năng 1–5
   for (let i = 0; i < 5; i++) if (input.hit(String(i + 1))) olCast(game, i);
   // đánh thường
@@ -139,17 +146,6 @@ function basicShot(game, p, S) {
   const pj = new Projectile(p.x + Math.cos(a) * 30, p.y - 45 + Math.sin(a) * 20, a, { dmg: 14, life: 0.85, owner: p, speed: 860 });
   pj.heroArt = PFX[s0.art] ? s0.art : 'nguyetnha'; pj.heroHit = s0.hit && PFX[s0.hit] ? s0.hit : pj.heroArt; pj.heroCol = OL_CLASSES[cls].col; pj.vscale = 0.62; pj.bloom = false;
   game.projectiles.push(pj); bus.emit('sfx', 'swing');
-}
-function usePot(game, kind) {
-  const st = game.state, o = olState(st), p = game.player;
-  if (ready(p, 'pot_' + kind) === false) return false;
-  const ids = kind === 'hp' ? ['hp2', 'hp1'] : ['mp2', 'mp1'];
-  const need = kind === 'hp' ? p.maxHp - p.hp : p.maxQi - p.qi; if (need < 1) return false;
-  const id = ids.find(i => (o.items[i] || 0) > 0 && (OL_ITEMS[i][kind] <= need * 1.3 || i === ids[1])) || ids.find(i => (o.items[i] || 0) > 0);
-  if (!id) { addText(p.x, p.y - 130, kind === 'hp' ? 'Hết Huyết Đan' : 'Hết Hồi Khí Đan', '#c9b8d8', 15); p.cd['pot_' + kind] = 2; return false; }
-  o.items[id]--; const v = OL_ITEMS[id][kind];
-  if (kind === 'hp') { p.hp = Math.min(p.maxHp, p.hp + v); addText(p.x, p.y - 130, '+' + v, '#9ff0b0', 18); } else { p.qi = Math.min(p.maxQi, p.qi + v); addText(p.x, p.y - 130, '+' + v, '#9fc8ff', 18); }
-  p.cd['pot_' + kind] = OL_RULE.potCd; bus.emit('sfx', 'ding'); return true;
 }
 
 // ---------- KỸ NĂNG ----------
@@ -301,7 +297,7 @@ export function olAuto(game, dt) {
   const st = game.state, p = game.player; if (!olOn(game) || !p || p.dead || game.mode !== 'play' || ui.dialog || ui.panel || game.cutscene) return;
   const o = olState(st), A = game._olA = game._olA || { t: 0 };
   // tự uống thuốc
-  if (o.auto.pot) { if (p.hp < p.maxHp * o.auto.hpAt) usePot(game, 'hp'); if (p.qi < p.maxQi * o.auto.mpAt) usePot(game, 'mp'); }
+  autoPot(game);
   // đang tự tìm đường làm nhiệm vụ
   if (game._olRoute) { const r = omRoute(game, dt); if (r === 'fight') {} else return; }
   if (!st.autoFight) return;
@@ -335,13 +331,11 @@ export function updateOnline(game, dt) {
     R.nearBoard = !!(bd && Math.hypot(bd.x - p.x, bd.y + 40 - p.y) < 170);
     if (R.nearBoard && input.hit('e') && !ui.dialog) { ui.panel = 'olquest'; return; } }
   // hồi phục chậm khi không giao chiến
-  const near = game.enemies.some(e => !e.dead && e.group === 'ol' && Math.hypot(e.x - p.x, e.y - p.y) < 500);
-  if (!p.dead && !near) { p.hp = Math.min(p.maxHp, p.hp + p.maxHp * (OL_SAFE[game.scene.id] ? 0.08 : 0.02) * dt); p.qi = Math.min(p.maxQi, p.qi + p.maxQi * 0.03 * dt); }
   // tử vong: về thành Vân Sơn, mất 5% kinh nghiệm cấp hiện tại
   if (p.dead && p.deadT > 2.5 && !R.reviving && !(game._dg && game._dg.state !== 'end')) {
     R.reviving = true; const pvpD = !!game._olPvpDeath; game._olPvpDeath = null; const loss = pvpD ? 0 : Math.round(o.exp * OL_RULE.deathExp); o.exp -= loss;
     toast(pvpD ? 'Bại trận khi tỷ thí · không mất kinh nghiệm · hồi sinh ở Thành Vân Sơn' : `Trọng thương ngã xuống · mất ${fmt(loss)} kinh nghiệm · hồi sinh ở Thành Vân Sơn`, false);
-    setTimeout(() => { R.reviving = false; const g = G(); if (!g || !g.player) return; globalThis.__tldLoadScene('ol_vanson', 'start'); setTimeout(() => { const q = G().player; if (q) { q.dead = false; q.deadT = 0; q.hp = q.maxHp; q.qi = q.maxQi; q.anim = 'walk'; q.frame = 0; q.invuln = 3; } }, 300); }, 600);
+    setTimeout(() => { R.reviving = false; const g = G(); if (!g || !g.player) return; globalThis.__tldLoadScene('ol_vanson', 'start'); setTimeout(() => { const q = G().player; if (q) { q.dead = false; q.deadT = 0; vitalRevive(q); q.anim = 'walk'; q.frame = 0; q.invuln = 3; } }, 300); }, 600);
   }
   R.saveT -= dt; if (R.saveT <= 0) { R.saveT = 20; save(st); }
 }
@@ -402,7 +396,9 @@ export function drawOnlineHud(ctx, game) {
   { const x = W - 222, y = 190;
     button(ctx, (st.autoFight ? '◉ ' : '○ ') + 'Tự đánh (H)', x, y, 106, 28, () => { st.autoFight = !st.autoFight; if (!st.autoFight) globalThis.__autoMove = null; }, { size: 12, primary: !!st.autoFight });
     button(ctx, (o.auto.skill ? '◉ ' : '○ ') + 'Tự dùng chiêu', x + 110, y, 106, 28, () => { o.auto.skill = !o.auto.skill; }, { size: 11, primary: !!o.auto.skill });
-    text(ctx, `Bạc ${fmt(o.gold)}`, x + 216, y + 46, 13, '#ffd76a', { align: 'right', bold: true }); }
+    text(ctx, `Bạc ${fmt(o.gold)}`, x + 216, y + 46, 13, '#ffd76a', { align: 'right', bold: true });
+    button(ctx, `⚕ Thuốc tự động ${o.auto.pot ? Math.round(o.auto.hpAt * 100) + '%·' + Math.round(o.auto.mpAt * 100) + '%' : 'tắt'}`, x, y + 56, 216, 26, () => { ui.panel = 'olvital'; }, { size: 11, primary: !!o.auto.pot }); }
+  drawVitalHud(ctx, game, 348, 14);
   // nhiệm vụ chính (trái)
   drawOmTracker(ctx, game, 12, 118);
   // menu chức năng (trái dưới)
@@ -424,8 +420,7 @@ export function drawOnlineHud(ctx, game) {
     OL_SKILLS[o.cls].forEach((s, i) => { const lv = o.sk[i] || 0, [dx, dy] = pos[i], cd = Math.max(0, p.cd['sk' + i] || 0), cdm = s.cd;
       roundBtn(ctx, cx0 + dx, cy0 + dy, R0 * 0.82, String(i + 1), lv ? s.name.split(' ').slice(0, 2).join(' ') : o.lv < s.lv ? `Cấp ${s.lv}` : 'Chưa học', C.col, lv ? cd / cdm : 1, () => olCast(game, i), !lv || p.qi < s.mp); });
     const it = o.items;
-    potBtn(ctx, W - 470, H - 40, 'Q', (it.hp1 || 0) + (it.hp2 || 0), 0, () => usePot(game, 'hp'));
-    potBtn(ctx, W - 420, H - 40, 'F', (it.mp1 || 0) + (it.mp2 || 0), 1, () => usePot(game, 'mp')); }
+    potSlot(ctx, game, W - 470, H - 40, 'hp', 'Q'); potSlot(ctx, game, W - 420, H - 40, 'mp', 'F'); potSlot(ctx, game, W - 445, H - 92, 'tl', 'R'); }
   if (game._ol && game._ol.nearBoard) text(ctx, 'E · Xem Bảng nhiệm vụ ngày', W / 2, H - 150, 18, '#ffe28a', { align: 'center', bold: true });
   if (p.olBuf) text(ctx, `Hộ thể ${Math.ceil(p.olBuf.t)}s`, 340 + 10, 100, 12, '#ffe08a');
 }
@@ -464,7 +459,7 @@ export function drawOlChar(ctx, game) {
   text(ctx, `${C.who}`, x + 190, y + 100, 22, rgb(C.col), { bold: true }); text(ctx, `Hệ ${C.name} · ${C.role}`, x + 190, y + 124, 14, INK);
   text(ctx, `Cấp ${o.lv} · ${olTitle(o.lv)}`, x + 190, y + 148, 15, '#ffe28a', { bold: true });
   text(ctx, `Kinh nghiệm ${fmt(o.exp)} / ${fmt(olExpNeed(o.lv))} · Bạc ${fmt(o.gold)} · đã hạ ${o.kills} quái`, x + 190, y + 170, 12, DIM, { max: 260 });
-  const rows = [['Công lực', S.atk], ['Phòng thủ', S.def], ['Khí huyết', S.hp], ['Chân khí', S.mp], ['Chí mạng', S.crit + '%'], ['Né tránh', S.dodge + '%'], ['Tốc đánh', '×' + S.aspd.toFixed(2)], ['Tốc chạy', Math.round(S.spd)], ['Hồi chân khí', S.mpReg.toFixed(1) + '/giây']];
+  const rows = [['Công lực', S.atk], ['Phòng thủ', S.def], ['Khí huyết', S.hp], ['Chân khí', S.mp], ['Chí mạng', S.crit + '%'], ['Né tránh', S.dodge + '%'], ['Tốc đánh', '×' + S.aspd.toFixed(2)], ['Tốc chạy', Math.round(S.spd)], ['Hồi khí huyết · chân khí', `${Math.round(S.hpReg)} · ${Math.round(S.mpReg)} /5 giây`], ['Hút máu · hút chân khí', `${(S.ls * 100).toFixed(1)}% · ${(S.ms * 100).toFixed(1)}%`]];
   rows.forEach(([a, b], i) => { const yy = y + 222 + i * 30; ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.07)'; ctx.fillRect(x + 30, yy - 19, 380, 28); text(ctx, a, x + 44, yy, 15, DIM); text(ctx, String(b), x + 396, yy, 15, INK, { align: 'right', bold: true }); });
   // tiềm năng
   const rx = x + 470; let ry = y + 100;
@@ -499,20 +494,21 @@ export function drawOlSkill(ctx, game) {
     text(ctx, parts.join(' · ') + (lv && lv < OL_SKMAX ? `  (cấp sau +${Math.round(s.up * 100)}%)` : ''), x + 108, yy + 68, 12, DIM, { max: 560 });
     if (lv < OL_SKMAX) button(ctx, lv ? 'Nâng cấp' : 'Học', x + w - 150, yy + 24, 110, 34, () => learnSk(game, i), { size: 14, primary: ok && o.skPts > 0 });
   });
-  text(ctx, 'Phím 1–5 dùng kỹ năng · J đánh thường · Space lướt né · Q Huyết Đan · F Hồi Khí Đan', x + w / 2, y + 548, 12, DIM, { align: 'center' });
+  text(ctx, 'Phím 1–5 dùng kỹ năng · J đánh thường · Space lướt né · Q Huyết Đan · F Hồi Khí Đan · R Tiên Lộ · X đả tọa', x + w / 2, y + 548, 12, DIM, { align: 'center' });
 }
 // ---------- CỬA HÀNG (Thương nhân / Dược sư / Tiểu nhị) ----------
 export function drawOlShop(ctx, game) {
-  const st = game.state, o = olState(st);
-  const [x, y, w] = frame(ctx, ui.olShop === 'ol_duocsu' ? 'Dược Phòng' : 'Cửa Hàng', 620, 430);
+  const st = game.state, o = olState(st), list = Object.entries(OL_ITEMS);
+  const [x, y, w] = frame(ctx, ui.olShop === 'ol_duocsu' ? 'Dược Phòng' : 'Cửa Hàng', 640, 110 + list.length * 68);
   text(ctx, `Bạc: ${fmt(o.gold)}`, x + w / 2, y + 64, 16, '#ffd76a', { align: 'center', bold: true });
-  Object.entries(OL_ITEMS).forEach(([id, it], i) => {
-    const yy = y + 86 + i * 74, im = assets.img.ui_dan;
-    ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(x + 24, yy, w - 48, 66, 8); ctx.fill();
-    if (im) ctx.drawImage(im, (it.ic % 2) * 128, 0, 128, 128, x + 34, yy + 5, 56, 56);
-    text(ctx, `${it.name} · có ${o.items[id] || 0}`, x + 104, yy + 28, 16, rgb(it.col), { bold: true }); text(ctx, `${it.desc} · giá ${it.price} bạc`, x + 104, yy + 50, 12, DIM);
+  list.forEach(([id, it], i) => {
+    const yy = y + 80 + i * 68, im = assets.img.ui_dan, ok = o.lv >= (it.lv || 1);
+    ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(x + 24, yy, w - 48, 62, 8); ctx.fill();
+    if (it.glow) { const g = ctx.createRadialGradient(x + 60, yy + 31, 2, x + 60, yy + 31, 34); g.addColorStop(0, rgb(it.glow, 0.5)); g.addColorStop(1, rgb(it.glow, 0)); ctx.fillStyle = g; ctx.fillRect(x + 26, yy, 70, 62); }
+    if (im) { ctx.globalAlpha = ok ? 1 : 0.45; ctx.drawImage(im, it.ic * 128, 0, 128, 128, x + 34, yy + 5, 52, 52); ctx.globalAlpha = 1; }
+    text(ctx, `${it.name} · có ${o.items[id] || 0}`, x + 100, yy + 26, 16, rgb(it.col), { bold: true }); text(ctx, `${it.desc} · ${it.price} bạc${it.lv > 1 ? ` · cấp ${it.lv}` : ''}`, x + 100, yy + 47, 12, ok ? DIM : '#ff9a7a', { max: 330 });
     const buy = n => { const c = it.price * n; if (o.gold < c) { toast('Không đủ bạc.', false); return; } o.gold -= c; o.items[id] = (o.items[id] || 0) + n; bus.emit('sfx', 'ding'); save(st); };
-    button(ctx, 'Mua 1', x + w - 200, yy + 16, 76, 32, () => buy(1), { size: 13 }); button(ctx, 'Mua 10', x + w - 118, yy + 16, 84, 32, () => buy(10), { size: 13, primary: o.gold >= it.price * 10 });
+    button(ctx, 'Mua 1', x + w - 200, yy + 15, 76, 32, () => buy(1), { size: 13 }); button(ctx, 'Mua 10', x + w - 118, yy + 15, 84, 32, () => buy(10), { size: 13, primary: o.gold >= it.price * 10 });
   });
 }
 // ---------- TẠO NHÂN VẬT ----------

@@ -21,8 +21,8 @@ export const OL_RULE = { ptsLv: 5, skLv: 1, deathExp: 0.05, potCd: 1.2 };
 export const OL_ATTR = [
   { id: 'str', name: 'Sức mạnh', col: '#ff9a7a', desc: 'Công lực hệ cận chiến (+2.2), khí huyết +3' },
   { id: 'agi', name: 'Thân pháp', col: '#9fd8ff', desc: 'Công lực hệ nhanh (+2.2), chí mạng +0.15%, né +0.1%, tốc đánh' },
-  { id: 'vit', name: 'Thể chất', col: '#9fe68a', desc: 'Khí huyết +14, phòng thủ +0.6' },
-  { id: 'int', name: 'Tinh thần', col: '#d9b0ff', desc: 'Công lực hệ pháp (+2.4), chân khí +8, hồi chân khí' },
+  { id: 'vit', name: 'Thể chất', col: '#9fe68a', desc: 'Khí huyết +14, phòng thủ +0.6, hồi khí huyết +0.8 mỗi 5 giây' },
+  { id: 'int', name: 'Tinh thần', col: '#d9b0ff', desc: 'Công lực hệ pháp (+2.4), chân khí +8, hồi chân khí +0.8 mỗi 5 giây' },
 ];
 
 // ---------- 6 HỆ (model của 6 nhân vật khởi đầu bản cốt truyện) ----------
@@ -109,11 +109,18 @@ export const OL_BOSS_RESPAWN = 240;
 export const OL_SAFE = { ol_matinh: 'Ma Tình Tông · Vân Đài', ol_vanson: 'Thành Vân Sơn' };
 
 // ---------- VẬT PHẨM TIÊU HAO ----------
+// Đan dược (lối Hiệp Sĩ Online): Huyết Đan / Hồi Khí Đan hồi DẦN trong 3 giây, mỗi loại có hồi chiêu riêng; bậc cao cần cấp
+// k: kind · v: tổng lượng hồi · lv: cấp dùng được · ic: ô trong ui_dan · glow: viền sáng cho bậc cao
 export const OL_ITEMS = {
-  hp1: { name: 'Huyết Đan', desc: 'Hồi 150 khí huyết', hp: 150, price: 12, col: [230, 80, 80], ic: 0 },
-  hp2: { name: 'Đại Huyết Đan', desc: 'Hồi 600 khí huyết', hp: 600, price: 45, col: [255, 60, 90], ic: 1 },
-  mp1: { name: 'Hồi Khí Đan', desc: 'Hồi 80 chân khí', mp: 80, price: 12, col: [90, 150, 255], ic: 2 },
-  mp2: { name: 'Đại Hồi Khí Đan', desc: 'Hồi 300 chân khí', mp: 300, price: 45, col: [120, 120, 255], ic: 3 },
+  hp1: { name: 'Huyết Đan', desc: 'Hồi dần 150 khí huyết trong 3 giây', k: 'hp', hp: 150, lv: 1, price: 12, col: [230, 80, 80], ic: 0 },
+  hp2: { name: 'Đại Huyết Đan', desc: 'Hồi dần 600 khí huyết trong 3 giây', k: 'hp', hp: 600, lv: 10, price: 45, col: [255, 60, 90], ic: 3 },
+  hp3: { name: 'Cực Phẩm Huyết Đan', desc: 'Hồi dần 1500 khí huyết trong 3 giây', k: 'hp', hp: 1500, lv: 20, price: 110, col: [255, 120, 60], ic: 3, glow: [255, 200, 90] },
+  mp1: { name: 'Hồi Khí Đan', desc: 'Hồi dần 80 chân khí trong 3 giây', k: 'mp', mp: 80, lv: 1, price: 12, col: [90, 150, 255], ic: 1 },
+  mp2: { name: 'Đại Hồi Khí Đan', desc: 'Hồi dần 300 chân khí trong 3 giây', k: 'mp', mp: 300, lv: 10, price: 45, col: [150, 110, 255], ic: 6 },
+  mp3: { name: 'Cực Phẩm Hồi Khí Đan', desc: 'Hồi dần 700 chân khí trong 3 giây', k: 'mp', mp: 700, lv: 20, price: 110, col: [120, 200, 255], ic: 6, glow: [140, 220, 255] },
+  tienlo: { name: 'Tiên Lộ Hoàn', desc: 'Hồi ngay 30% khí huyết và chân khí · hồi chiêu 30 giây', k: 'tl', hpP: 0.3, mpP: 0.3, lv: 1, price: 300, col: [255, 240, 200], ic: 5, glow: [255, 240, 190] },
 };
+// nhịp hồi phục: hồi tự nhiên mỗi 5 giây; thoát chiến sau 5 giây không giao chiến; trong thành và lúc đả tọa hồi mỗi giây
+export const OL_VITAL = { tick: 5, outT: 5, potT: 3, potCd: 3, tlCd: 30, outHp: 0.03, outMp: 0.04, townP: 0.04, sitP: 0.03, basicMp: 0.015, revive: 0.5 };
 // vật phẩm nhiệm vụ (chỉ rơi khi đang nhận nhiệm vụ)
 export const OL_QITEMS = { linhthao: 'Linh Thảo', lenhbai: 'Lệnh Bài Sơn Tặc', dasoi: 'Da Sói Đen', mathu: 'Mật Thư Quần Hùng', hogiap: 'Mảnh Hộ Giáp' };
