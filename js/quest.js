@@ -1,5 +1,5 @@
 // Nhiệm vụ và lưu game: trạng thái chỉ gồm cờ, đếm và cấp kỹ năng (ID), không chép dữ liệu thiết kế.
-import { QUESTS } from './data.js?v=786171';
+import { QUESTS } from './data.js?v=787765';
 
 const KEY = 'talatade_save_v3';
 const KEY_OL = 'talatade_online_v1';   // BẢN ONLINE: tiến trình riêng, không đụng bản lưu cốt truyện (offline)
@@ -24,7 +24,7 @@ export function save(st) {
 }
 export function loadOnline() { try { const s = JSON.parse(localStorage.getItem(KEY_OL)); if (s && s.v === 3 && s.online) return s; } catch (e) {} return null; }
 // trạng thái mới của bản Online: bắt đầu ở Ma Tình Tông mới, không chạy mạch truyện offline
-export function newOnlineState() { return Object.assign(newState(), { online: true, freeRoam: true, scene: 'ol_matinh', spawn: 'start', flags: { prologue_done: true, ol_start: true } }); }
+export function newOnlineState() { return Object.assign(newState(), { online: true, freeRoam: true, scene: 'ol_matinh', spawn: 'start', flags: { prologue_done: true, ol_start: true, system_on: true }, autoFight: true, ol: { lv: 1, pts: 0, attr: { luc: 0, the: 0, than: 0, khi: 0 }, kills: 0, pity: 0, autoLv: true, autoBreak: false, seen: Date.now() } }); }
 export function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));

@@ -1,8 +1,8 @@
 // TỰ ĐÁNH và TỰ DÙNG CHIÊU: bật tắt bằng 2 nút cạnh bản đồ nhỏ (lưu vĩnh viễn vào bản lưu).
 // Tự đánh: tự chạy tới kẻ địch gần nhất và đánh thường. Tự dùng chiêu: chiêu nào hồi xong là tung (hồi máu khi yếu, khiên khi nguy, tuyệt kĩ, kỹ năng phụ Z X C V, pháp tướng khi gặp boss).
-import { W, input } from './core.js?v=786171';
-import { ui, button } from './ui.js?v=786171';
-import { btActivate } from './bienthan.js?v=786171';
+import { W, input } from './core.js?v=787765';
+import { ui, button } from './ui.js?v=787765';
+import { btActivate } from './bienthan.js?v=787765';
 
 const DIRKEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
 const foes = game => (game.enemies || []).filter(e => !e.dead && !e.friendly && !e.yielded && !(e.ch && e.ch.hidden) && e.group !== 'rock' && !(e.d && e.d.still && e.d.dmg === 0));
@@ -11,8 +11,8 @@ export function updateAuto(game, dt) {
   const st = game.state, p = game.player; if (!st || !p || p.dead) return;
   if (!st.autoFight && !st.autoSkill) return;
   if (game.mode !== 'play' || game.cutscene || ui.dialog || ui.panel || ui.map || (globalThis.__cine && globalThis.__cine.mode) || game.noAttack) return;
-  const sight = game.arena || game.pocket || game.vg ? 2400 : 950;
-  let foe = null, fd = sight; for (const e of foes(game)) { if (e.d && e.d.boss && !st.flags.boss_started && !game.arena && !game.vg) continue; const d = Math.hypot(e.x - p.x, (e.y - p.y) * 1.2); if (d < fd) { fd = d; foe = e; } }
+  const sight = game.arena || game.pocket || game.vg || st.online ? 2400 : 950;
+  let foe = null, fd = sight; for (const e of foes(game)) { if (e.d && e.d.boss && !st.flags.boss_started && !game.arena && !game.vg && !st.online) continue; const d = Math.hypot(e.x - p.x, (e.y - p.y) * 1.2); if (d < fd) { fd = d; foe = e; } }
   if (!foe) return;
   const A = game._auto = game._auto || { t: {} };
   for (const k in A.t) A.t[k] -= dt;
