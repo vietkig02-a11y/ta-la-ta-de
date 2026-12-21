@@ -1,16 +1,16 @@
 // NHIỆM VỤ CHÍNH bản Online (lối Hiệp Sĩ Online): NPC có dấu ! (giao) và ? (trả), dẫn người chơi từ cấp 1 tới cấp 30.
 // Loại mục tiêu: talk (gặp NPC), kill (hạ N quái), item (nhặt vật phẩm nhiệm vụ rơi từ quái), elite / boss.
 // "Chỉ đường": vẽ lối đi tới mục tiêu (qua các cổng tới đúng bản đồ, tới NPC, tới bãi quái) — người chơi tự đi, không tự di chuyển.
-import { panel } from './olui.js?v=879684';
-import { navSteer, navClear } from './olnav.js?v=879684';
-import { W, H, bus, input } from './core.js?v=879684';
-import { SCENES, CHARACTERS } from './data.js?v=879684';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=879684';
-import { addText, pfx } from './combat.js?v=879684';
-import { save } from './quest.js?v=879684';
-import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS, OL_SECT, OL_REGION, olHome } from './oldata.js?v=879684';
-import { olGainExp, olState } from './online.js?v=879684';
-import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=879684';
+import { panel } from './olui.js?v=883156';
+import { navSteer, navClear } from './olnav.js?v=883156';
+import { W, H, bus, input } from './core.js?v=883156';
+import { SCENES, CHARACTERS } from './data.js?v=883156';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=883156';
+import { addText, pfx } from './combat.js?v=883156';
+import { save } from './quest.js?v=883156';
+import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS, OL_SECT, OL_REGION, olHome } from './oldata.js?v=883156';
+import { olGainExp, olState } from './online.js?v=883156';
+import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=883156';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -115,6 +115,7 @@ const XUONGNUI = {
   ol_vandao: 'Ra cổng nam, theo Vấn Kiếm Sơn Đạo xuống Thiên Kiếm Sơn Thành. Sứ giả truyền tống ở đó sẽ đưa ngươi tới Thành Vân Sơn, tìm Lính gác bậc đá, hắn sẽ chỉ việc cho ngươi.',
   ol_thaihuyen: 'Ra cổng nam, theo Thanh Vân Lĩnh xuống Vạn Thú Lâm, đi lên phía bắc khu rừng là tới Thành Vân Sơn. Tìm Lính gác bậc đá, hắn sẽ chỉ việc cho ngươi.',
   ol_quylinh: 'Ra cổng nam, theo Thiền Lâm Cổ Đạo tới Lạc Dương Đế Thành, rồi qua Vạn Trúc Lâm và Vạn Thú Lâm là tới Thành Vân Sơn (ngại đường xa thì nhờ Sứ giả truyền tống trong thành). Tìm Lính gác bậc đá, hắn sẽ chỉ việc cho ngươi.',
+  ol_tamma: 'Ra cổng nam, theo U Hồn Sơn Đạo xuống Kim Lăng Thương Thành. Sứ giả truyền tống ở đó sẽ đưa ngươi tới Thành Vân Sơn (đi bộ thì qua Bến cảng Hải Giác), tìm Lính gác bậc đá, hắn sẽ chỉ việc cho ngươi.',
   ol_honghoa: 'Ra cổng nam, theo Liên Hồ Thủy Đạo tới Kim Lăng Thương Thành. Sứ giả truyền tống ở đó sẽ đưa ngươi tới Thành Vân Sơn, tìm Lính gác bậc đá, hắn sẽ chỉ việc cho ngươi.',
 };
 const homeHS = st => (OL_REGION[olHome(st.ol)] || OL_REGION[VD])[0];
