@@ -1,10 +1,10 @@
 // ADMIN mở rộng: học mọi chiêu (kể cả chiêu độc quyền của boss), dùng mọi pháp tướng, sân thử chiêu riêng, hình nhân Cơ Vân Đạo.
-import { W, H, bus, input, assets } from './core.js?v=805436';
-import { ENEMIES, CHARACTERS, QUYEN } from './data.js?v=805436';
-import { BOSS_EVO, CHAR_PT, TD_PT2, PT_LIB, HELL_SKILLS, BOSS_SUPPORT } from './entities.js?v=805436';
-import { damage, addText, addFx, pfx, pfxDir, fitS, applyStatus, clearDebuffs, fx, hitFx, PFX, STATUS } from './combat.js?v=805436';
-import { ui, button, FONT } from './ui.js?v=805436';
-import { ptOn, ttOf, ttLines } from './thanthong.js?v=805436';
+import { W, H, bus, input, assets } from './core.js?v=829223';
+import { ENEMIES, CHARACTERS, QUYEN } from './data.js?v=829223';
+import { BOSS_EVO, CHAR_PT, TD_PT2, PT_LIB, HELL_SKILLS, BOSS_SUPPORT } from './entities.js?v=829223';
+import { damage, addText, addFx, pfx, pfxDir, fitS, applyStatus, clearDebuffs, fx, hitFx, PFX, STATUS } from './combat.js?v=829223';
+import { ui, button, FONT } from './ui.js?v=829223';
+import { ptOn, ttOf, ttLines } from './thanthong.js?v=829223';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
