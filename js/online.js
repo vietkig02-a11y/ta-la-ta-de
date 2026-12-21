@@ -2,19 +2,19 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { W, H, bus, input, assets, dir8 } from './core.js?v=833869';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=833869';
-import { Enemy, Player } from './entities.js?v=833869';
-import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx } from './combat.js?v=833869';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=833869';
-import { save } from './quest.js?v=833869';
-import { ogRecalc, ogState } from './olgear.js?v=833869';
-import { oqState } from './olquest.js?v=833869';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=833869';
-import { dgTick, drawDgHud, giftTick } from './olextra.js?v=833869';
-import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=833869';
-import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=833869';
-import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=833869';
+import { W, H, bus, input, assets, dir8 } from './core.js?v=834717';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=834717';
+import { Enemy, Player } from './entities.js?v=834717';
+import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx } from './combat.js?v=834717';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=834717';
+import { save } from './quest.js?v=834717';
+import { ogRecalc, ogState } from './olgear.js?v=834717';
+import { oqState } from './olquest.js?v=834717';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=834717';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=834717';
+import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=834717';
+import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=834717';
+import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=834717';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }

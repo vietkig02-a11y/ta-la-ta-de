@@ -1,15 +1,15 @@
 // NHIỆM VỤ CHÍNH bản Online (lối Hiệp Sĩ Online): NPC có dấu ! (giao) và ? (trả), dẫn người chơi từ cấp 1 tới cấp 30.
 // Loại mục tiêu: talk (gặp NPC), kill (hạ N quái), item (nhặt vật phẩm nhiệm vụ rơi từ quái), elite / boss.
 // "Tự tìm đường": tự đi qua các cổng tới đúng bản đồ, tới NPC thì tự nói chuyện, tới bãi quái thì bật tự đánh.
-import { navSteer, navClear } from './olnav.js?v=833869';
-import { W, H, bus, input } from './core.js?v=833869';
-import { SCENES, CHARACTERS } from './data.js?v=833869';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=833869';
-import { addText, pfx } from './combat.js?v=833869';
-import { save } from './quest.js?v=833869';
-import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS } from './oldata.js?v=833869';
-import { olGainExp, olState } from './online.js?v=833869';
-import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=833869';
+import { navSteer, navClear } from './olnav.js?v=834717';
+import { W, H, bus, input } from './core.js?v=834717';
+import { SCENES, CHARACTERS } from './data.js?v=834717';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=834717';
+import { addText, pfx } from './combat.js?v=834717';
+import { save } from './quest.js?v=834717';
+import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS } from './oldata.js?v=834717';
+import { olGainExp, olState } from './online.js?v=834717';
+import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=834717';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
