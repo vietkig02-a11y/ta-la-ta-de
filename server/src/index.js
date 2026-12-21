@@ -3,7 +3,7 @@
 // Trong bộ nhớ (gắn vào từng WebSocket): vị trí, bản đồ, tổ đội, chế độ PK.
 // Giao thức: JSON qua WebSocket /ws. Xem js/olnet.js phía game.
 
-const SAFE = new Set(['ol_matinh', 'ol_vanson']);          // vùng an toàn: không PK
+const SAFE = new Set(['ol_matinh', 'ol_vanson', 'ol_lacduong', 'ol_kimlang', 'ol_thienkiem']);          // vùng an toàn: không PK
 const NAME_RE = /^[\p{L}\p{N}_ ]{2,16}$/u;
 const MAX_SAVE = 250000, PARTY_MAX = 5, CLAN_MAX = 30;
 
@@ -120,6 +120,15 @@ export class World {
     if (prev !== a.s) for (const w of this.online()) { const b = this.att(w); if (w !== ws && b.s === a.s) this.send(ws, { t: 'p', ...this.pub(b) }); }   // vào bản đồ: nhận ngay người đang ở đó
     if (a.party) { this._pt = this._pt || {}; const now = Date.now(); if (!(this._pt[a.party] > now - 2000)) { this._pt[a.party] = now; this.partyInfo(a.party); } }
   }
+  // số người mỗi khu của một bản đồ (scene id; khu 2..6 có hậu tố ~n)
+  on_khu(ws, a, m) { const sid = String(m.s || '').split('~')[0], n = [0, 0, 0, 0, 0, 0];
+    for (const w of this.online()) { const b = this.att(w), [s0, k] = String(b.s || '').split('~'); if (s0 === sid) n[Math.max(1, Math.min(6, +k || 1)) - 1]++; }
+    this.send(ws, { t: 'khu', s: sid, n }); }
+  // xem thông tin người chơi khác: lấy từ bản lưu gần nhất (trang bị, chỉ số gốc, bang, danh hiệu)
+  async on_insp(ws, a, m) { const acc = await this.ctx.storage.get('acc:' + low(String(m.name || ''))); if (!acc || !acc.save || !acc.save.ol) return this.send(ws, { t: 'insp', name: m.name, err: 'Không tìm thấy người chơi.' });
+    const o = acc.save.ol, g = o.gear || {}, on = g.on || {}, worn = (g.bag || []).filter(it => Object.values(on).includes(it.uid));
+    const w = this.byName(acc.name), b = w ? this.att(w) : null;
+    this.send(ws, { t: 'insp', name: acc.name, online: !!w, clan: acc.clan || '', ti: b ? b.ti : '', d: { cls: o.cls, lv: o.lv, attr: o.attr, gear: { on, bag: worn }, pas: o.pas, pets: o.pets, title: o.title, titlesU: o.titlesU, mount: o.mount, ach: o.ach, kills: o.kills, gb: o.gb, sk: o.sk, items: {}, gems: {} } }); }
   on_who(ws) { this.send(ws, { t: 'who', list: this.online().map(w => { const b = this.att(w); return { n: b.name, lv: b.lv, s: b.s, cl: b.clan || '', c: b.c }; }) }); }
 
   // ---------- chat ----------
@@ -221,7 +230,7 @@ export class World {
   // ---------- PK ----------
   on_hit(ws, a, m) {
     const w = this.byName(m.to); if (!w) return; const b = this.att(w);
-    if (b.s !== a.s || SAFE.has(a.s) || !a.pk || a.dead || b.dead) return;
+    if (b.s !== a.s || SAFE.has(String(a.s).split('~')[0]) || !a.pk || a.dead || b.dead) return;
     if (a.party && a.party === b.party) return; if (a.clan && a.clan === b.clan) return;
     const dmg = Math.max(1, Math.min(100000, m.dmg | 0));
     this.send(w, { t: 'hit', from: a.name, dmg, crit: !!m.crit, x: a.x, y: a.y });

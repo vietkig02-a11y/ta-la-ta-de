@@ -1,10 +1,10 @@
 // Bản Online · TRANG BỊ: 10 ô × 19 bậc (mặc được từ cấp 1, 10, 20 … 180) × 6 phẩm = 1140 món khác nhau.
 // Mỗi món: chỉ số chính theo ô · bậc · phẩm, dòng phụ ngẫu nhiên theo phẩm, cường hóa +1…+12 bằng đá, phân giải ra đá.
 // Rơi từ quái bản Online (thường 7%, tinh anh 35%, boss chắc chắn 2 món). Icon: assets/ol_eq_icons.webp (10 hàng ô × 19 cột bậc).
-import { W, H, bus, assets } from './core.js?v=842400';
-import { addText } from './combat.js?v=842400';
-import { ui, button, toast, note, FONT } from './ui.js?v=842400';
-import { save } from './quest.js?v=842400';
+import { W, H, bus, assets } from './core.js?v=851595';
+import { addText } from './combat.js?v=851595';
+import { ui, button, toast, note, FONT } from './ui.js?v=851595';
+import { save } from './quest.js?v=851595';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
@@ -74,11 +74,11 @@ export function ogGive(game, it, x, y) {
 }
 // phẩm rơi theo loại quái
 const QW = { mob: [55, 27, 12, 4.5, 1.3, 0.2], elite: [30, 35, 20, 10, 4, 1], boss: [0, 20, 35, 27, 14, 4] };
-export function ogRollQ(kind) { const w = QW[kind] || QW.mob, s = w.reduce((a, b) => a + b, 0); let r = Math.random() * s; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return 0; }
+export function ogRollQ(kind, rare = 1) { const w = (QW[kind] || QW.mob).map((v, i) => i >= 3 ? v * rare : v), s = w.reduce((a, b) => a + b, 0); let r = Math.random() * s; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return 0; }
 bus.on('enemy_dead', ({ e }) => {
   const game = globalThis.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._ogDrop) return; e._ogDrop = true;
-  const kind = e.olKind || 'mob', n = kind === 'boss' ? 2 : Math.random() < (kind === 'elite' ? 0.35 : 0.07) ? 1 : 0;
-  for (let i = 0; i < n; i++) { const t = ogTierOfLv(e.olLv) - (Math.random() < 0.2 ? 1 : 0); ogGive(game, ogMake(game.state, null, t, ogRollQ(kind)), e.x + i * 30, e.y - i * 22); }
+  const kind = e.olKind || 'mob', rare = globalThis.__olKhuRare ? globalThis.__olKhuRare(game.state) : 1, n = kind === 'boss' ? 2 : Math.random() < (kind === 'elite' ? 0.35 : 0.07) * (rare > 1 ? 1.5 : 1) ? 1 : 0;
+  for (let i = 0; i < n; i++) { const t = ogTierOfLv(e.olLv) - (Math.random() < 0.2 ? 1 : 0); ogGive(game, ogMake(game.state, null, t, ogRollQ(kind, rare)), e.x + i * 30, e.y - i * 22); }
   const g = ogState(game.state), ns = kind === 'boss' ? 6 : kind === 'elite' ? 2 : Math.random() < 0.15 ? 1 : 0; if (ns) g.stone += ns;
 });
 

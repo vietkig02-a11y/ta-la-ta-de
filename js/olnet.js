@@ -1,14 +1,14 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { W, H, bus, input, assets } from './core.js?v=842400';
-import { atlases } from './entities.js?v=842400';
-import { addText, pfx } from './combat.js?v=842400';
-import { ui, button, toast, note, FONT } from './ui.js?v=842400';
-import { save } from './quest.js?v=842400';
-import { OL_SERVER } from './olcfg.js?v=842400';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=842400';
-import { SCENES } from './data.js?v=842400';
+import { W, H, bus, input, assets } from './core.js?v=851595';
+import { atlases } from './entities.js?v=851595';
+import { addText, pfx } from './combat.js?v=851595';
+import { ui, button, toast, note, FONT } from './ui.js?v=851595';
+import { save } from './quest.js?v=851595';
+import { OL_SERVER } from './olcfg.js?v=851595';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=851595';
+import { SCENES } from './data.js?v=851595';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -67,6 +67,8 @@ function onMsg(m) {
     case 'clanok': NET.clan.name = m.name; if (game && game.state) { game.state.ol.gold -= 2000; save(game.state); } break;
     case 'clist': NET.clist = m.list || []; break;
     case 'who': NET.who = m.list || []; break;
+    case 'khu': NET.khu = { s: m.s, n: m.n || [], t: performance.now() }; break;
+    case 'insp': ui.olInsp = { name: m.name, err: m.err, d: m.d, clan: m.clan, ti: m.ti, online: m.online }; break;
     case 'pexp': if (game && game.state && globalThis.__olGainExp) { globalThis.__olGainExp(game, m.exp, true); if (p) addText(p.x, p.y - 170, `+${m.exp} kinh nghiệm tổ đội`, '#9fe68a', 13); } break;
     case 'hit': if (game && p && !p.dead) pvpTaken(game, m); break;
     case 'pkwin': bus.emit('ol_pk_win', m); if (p) addText(p.x, p.y - 160, `Thắng tỷ đấu: ${m.of}`, '#ffcf6a', 18); break;
@@ -76,6 +78,9 @@ function onMsg(m) {
 // ---------- người chơi khác ----------
 const MOUNT_SEAT = { ngukiem: 16, tuanma: 50, xetrau: 46, xengua: 50, thuyenrong: 34, hongquang: 30, thaitang: 36, moto: 30 };
 const dirOf8 = (dx, dy) => [6, 7, 0, 1, 2, 3, 4, 5][((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
+// mã cảnh gửi máy chủ: bản đồ + khu (khu 2..6 thêm ~n) → chỉ thấy người cùng khu
+export const sceneKey = game => { const k = (game.state.ol && game.state.ol.khu) || 1; return game.scene.id + (k > 1 ? '~' + k : ''); };
+export function askKhu(game) { send({ t: 'khu', s: game.scene.id }); }
 class Remote {
   constructor(n) { this.n = n; this.x = this.tx = 0; this.y = this.ty = 0; this.dir = 0; this.frame = 0; this.scale = 0.85; this.isRemote = true; this.first = true; }
   set(m) { Object.assign(this, { s: m.s, tx: m.x, ty: m.y, dir: m.d, an: m.an, c: m.c, lv: m.lv, hp: m.hp, mh: m.mh, pk: m.pk, cl: m.cl, ti: m.ti, pet: m.pet, mt: m.mt, dead: m.dead }); if (this.first) { this.x = m.x; this.y = m.y; this.first = false; } this.seen = performance.now(); }
@@ -95,7 +100,7 @@ class Remote {
     this.lift = lift;
   }
 }
-export function netActors(game) { if (!netOn() || !game.scene) return []; const sid = game.scene.id, now = performance.now(); return [...NET.remotes.values()].filter(r => r.s === sid && now - r.seen < 15000); }
+export function netActors(game) { if (!netOn() || !game.scene) return []; const sid = sceneKey(game), now = performance.now(); return [...NET.remotes.values()].filter(r => r.s === sid && now - r.seen < 15000); }
 
 // ---------- gửi vị trí ----------
 export function netTick(game, dt) {
@@ -103,7 +108,7 @@ export function netTick(game, dt) {
   const p = game.player, st = game.state, o = st.ol; if (!p || !game.scene) return;
   for (const r of NET.remotes.values()) r.update(dt);
   NET.posT -= dt; NET.saveT += dt;
-  const msg = { t: 'pos', s: game.scene.id, x: Math.round(p.x), y: Math.round(p.y), d: p.dir, an: p.anim === 'run' || p._mRun ? 'run' : 'walk', c: o.cls, lv: o.lv, hp: Math.round(p.hp), mh: p.maxHp, pk: !!o.pk, ti: globalThis.__olTitleName ? globalThis.__olTitleName(st) : '', pet: globalThis.__olPetId ? globalThis.__olPetId(st) : '', mt: o.mountOn ? o.mount || '' : '', dead: !!p.dead };
+  const msg = { t: 'pos', s: sceneKey(game), x: Math.round(p.x), y: Math.round(p.y), d: p.dir, an: p.anim === 'run' || p._mRun ? 'run' : 'walk', c: o.cls, lv: o.lv, hp: Math.round(p.hp), mh: p.maxHp, pk: !!o.pk, ti: globalThis.__olTitleName ? globalThis.__olTitleName(st) : '', pet: globalThis.__olPetId ? globalThis.__olPetId(st) : '', mt: o.mountOn ? o.mount || '' : '', dead: !!p.dead };
   const key = `${msg.s}|${msg.x}|${msg.y}|${msg.d}|${msg.an}|${msg.hp}|${msg.pk}|${msg.ti}|${msg.lv}|${msg.dead}|${msg.pet}|${msg.mt}`;
   if ((key !== NET.lastPos && NET.posT <= 0) || NET.posT < -3) { NET.lastPos = key; NET.posT = 0.16; send(msg); }
   if (NET.saveT > 25) netSave(st);
@@ -154,12 +159,13 @@ export function drawNetLabels(ctx, game) {
   }
   // menu khi bấm vào người chơi
   const c = ui.olCtx; if (c) { const x = Math.min(W - 190, c.x + 20), y = Math.min(H - 190, c.y);
-    ctx.fillStyle = 'rgba(16,10,6,0.95)'; ctx.beginPath(); ctx.roundRect(x, y, 170, 168, 10); ctx.fill(); ctx.strokeStyle = GOLD; ctx.stroke();
+    ctx.fillStyle = 'rgba(16,10,6,0.95)'; ctx.beginPath(); ctx.roundRect(x, y, 170, 200, 10); ctx.fill(); ctx.strokeStyle = GOLD; ctx.stroke();
     text(ctx, c.n, x + 85, y + 22, 14, GOLD, { align: 'center', bold: true });
-    button(ctx, 'Mời tổ đội', x + 10, y + 32, 150, 28, () => { send({ t: 'pinv', to: c.n }); ui.olCtx = null; }, { size: 12 });
-    button(ctx, 'Mời vào bang', x + 10, y + 64, 150, 28, () => { send({ t: 'cinv', to: c.n }); ui.olCtx = null; }, { size: 12 });
-    button(ctx, 'Nhắn riêng', x + 10, y + 96, 150, 28, () => { openChat(`/m ${c.n} `); ui.olCtx = null; }, { size: 12 });
-    button(ctx, 'Đóng', x + 10, y + 128, 150, 28, () => { ui.olCtx = null; }, { size: 12 }); }
+    button(ctx, 'Xem thông tin', x + 10, y + 32, 150, 28, () => { send({ t: 'insp', name: c.n }); ui.olInsp = { name: c.n, wait: true }; ui.panel = 'olinsp'; ui.olCtx = null; }, { size: 12, primary: true });
+    button(ctx, 'Mời tổ đội', x + 10, y + 64, 150, 28, () => { send({ t: 'pinv', to: c.n }); ui.olCtx = null; }, { size: 12 });
+    button(ctx, 'Mời vào bang', x + 10, y + 96, 150, 28, () => { send({ t: 'cinv', to: c.n }); ui.olCtx = null; }, { size: 12 });
+    button(ctx, 'Nhắn riêng', x + 10, y + 128, 150, 28, () => { openChat(`/m ${c.n} `); ui.olCtx = null; }, { size: 12 });
+    button(ctx, 'Đóng', x + 10, y + 160, 150, 28, () => { ui.olCtx = null; }, { size: 12 }); }
 }
 
 // ---------- CHAT ----------
