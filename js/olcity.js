@@ -4,22 +4,27 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { W, H, bus, input, assets } from './core.js?v=892319';
-import { addText, addFx, pfx, PFX } from './combat.js?v=892319';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=892319';
-import { save } from './quest.js?v=892319';
-import { atlases } from './entities.js?v=892319';
-import { SCENES } from './data.js?v=892319';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=892319';
-import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, OG_MAIN, ogMake, ogTierOfLv } from './olgear.js?v=892319';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=892319';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=892319';
+import { W, H, bus, input, assets } from './core.js?v=895237';
+import { addText, addFx, pfx, PFX } from './combat.js?v=895237';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=895237';
+import { save } from './quest.js?v=895237';
+import { atlases } from './entities.js?v=895237';
+import { SCENES } from './data.js?v=895237';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=895237';
+import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, OG_MAIN, ogMake, ogTierOfLv } from './olgear.js?v=895237';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=895237';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=895237';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
 const IC_CL = ['tadiem', 'duchongnhan', 'tantamtu', 'tadaouan', 'nguykhisuong', 'covandao'];
 function icImg() { return assets.img.ol_skicons || null; }
-export function skIcon(ctx, cls, i, x, y, r, dim) { const im = icImg(), row = IC_CL.indexOf(cls); if (!im || row < 0) return false;
+// art: chiêu dùng hiệu ứng bản gốc → biểu tượng là khung đẹp nhất của chính hiệu ứng đó
+export function skIcon(ctx, cls, i, x, y, r, dim, art) {
+  if (art) { const m = PFX[art], im2 = m && (assets.img['pfx/pfx_' + art + '_b'] || assets.img['pfx/pfx_' + art]); if (im2) { const f = Math.min(m.n - 1, Math.floor(m.n * 0.42)), sx = (f % m.cols) * m.fw, sy = Math.floor(f / m.cols) * m.fh, k = (r * 2.3) / Math.max(m.fw, m.fh);
+      ctx.save(); if (dim) { ctx.globalAlpha = 0.42; ctx.filter = 'grayscale(0.8)'; } ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip(); ctx.fillStyle = '#0c0810'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im2, sx, sy, m.fw, m.fh, x - m.fw * k / 2, y - m.fh * k / 2, m.fw * k, m.fh * k); ctx.restore(); return true; } }
+  const im = icImg(), row = IC_CL.indexOf(cls); if (!im || row < 0) return false;
   ctx.save(); if (dim) { ctx.globalAlpha = 0.42; ctx.filter = 'grayscale(0.8)'; } ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
   ctx.drawImage(im, i * 112 + 4, row * 112 + 4, 104, 104, x - r * 1.04, y - r * 1.04, r * 2.08, r * 2.08); ctx.restore(); return true; }
 // ảnh minh hoạ lớn: hiệu ứng chiêu chạy lặp trên nền tối

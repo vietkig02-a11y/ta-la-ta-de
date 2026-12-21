@@ -1,8 +1,8 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=892319';
-import { TREE_SWAP } from './pxnprops.js?v=892319';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=895237';
+import { TREE_SWAP } from './pxnprops.js?v=895237';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -2899,3 +2899,5 @@ for (const d of Object.values(SCENES)) if (d.online) for (const p of d.props || 
 
 // Online: mặt nạ đường đi (đường, đường mòn, sân lát, bậc thang, cầu luôn đi được, đè lên vùng chặn) — assets/rdm_<mã bản đồ>.webp (tools/olroad.py)
 for (const [id, d] of Object.entries(SCENES)) if (d.online && !d.roadMask) d.roadMask = 'rdm_' + id;
+// bản đồ vẽ hoàn toàn bằng code pixel (olpxmap.js): nền + mô hình có chiều sâu, dựng khi vào bản đồ
+SCENES.ol_hauson.codeMap = 'hauson';

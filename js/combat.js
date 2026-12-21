@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=892319';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=892319';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=892319';
+import { assets, bus, dist, rand } from './core.js?v=895237';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=895237';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=895237';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -133,7 +133,8 @@ export class Projectile {
       if (t.dead || this.hitSet.has(t)) continue;
       if (Math.hypot(t.x - this.x, t.y - 40 - this.y) < t.r + 18) {
         this.hitSet.add(t);
-        damage(t, this.dmg, this.owner, { projectile: true, stagger: 0.25 });
+        damage(t, this.dmg, this.owner, { projectile: true, stagger: 0.25, olDrain: this.olDrain, olK: this.olK });
+        if (this.olKnock && !t.dead) { t.kx = Math.cos(this.ang) * 360; t.ky = Math.sin(this.ang) * 260; }
         if (this.bloom && !t.dead) t.hgEmbed = { t: 0.7, dmg: this.dmg * 0.9, owner: this.owner };   // Kiếm Khí Nhập Thể: cắm vào thân, chốc lát nở thành Bách Hoa Điêu Linh
         if (this.heroArt) { pfx(this.heroHit, this.x, this.y - 10, { s: fitS(this.heroHit, 150), speed: 1.4, world: true }); if (this.heroSt) applyStatus(t, this.heroSt, 3); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: `rgb(${this.heroCol.join(',')})` }); bus.emit('sfx', 'qihit'); } else {
         petalBurst(this.x, this.y, 16, 260); pfx('bhdl', this.x, this.y - 10, { s: 0.75, speed: 1.4 }); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: '#ff9cc4' }); bus.emit('sfx', 'qihit'); }
