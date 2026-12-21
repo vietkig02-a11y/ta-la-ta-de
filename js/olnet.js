@@ -1,14 +1,14 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { W, H, bus, input, assets } from './core.js?v=855653';
-import { atlases } from './entities.js?v=855653';
-import { addText, pfx } from './combat.js?v=855653';
-import { ui, button, toast, note, FONT } from './ui.js?v=855653';
-import { save } from './quest.js?v=855653';
-import { OL_SERVER } from './olcfg.js?v=855653';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=855653';
-import { SCENES } from './data.js?v=855653';
+import { W, H, bus, input, assets } from './core.js?v=858537';
+import { atlases } from './entities.js?v=858537';
+import { addText, pfx } from './combat.js?v=858537';
+import { ui, button, toast, note, FONT } from './ui.js?v=858537';
+import { save } from './quest.js?v=858537';
+import { OL_SERVER } from './olcfg.js?v=858537';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=858537';
+import { SCENES } from './data.js?v=858537';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -67,7 +67,8 @@ function onMsg(m) {
     case 'clanok': NET.clan.name = m.name; if (game && game.state) { game.state.ol.gold -= 2000; save(game.state); } break;
     case 'clist': NET.clist = m.list || []; break;
     case 'who': NET.who = m.list || []; break;
-    case 'khu': NET.khu = { s: m.s, n: m.n || [], t: performance.now() }; break;
+    case 'pbuff': if (globalThis.__olApplyPB) globalThis.__olApplyPB({ ...(m.b || {}), from: m.from }, m.x, m.y); break;
+      case 'khu': NET.khu = { s: m.s, n: m.n || [], t: performance.now() }; break;
     case 'insp': ui.olInsp = { name: m.name, err: m.err, d: m.d, clan: m.clan, ti: m.ti, online: m.online }; break;
     case 'pexp': if (game && game.state && globalThis.__olGainExp) { globalThis.__olGainExp(game, m.exp, true); if (p) addText(p.x, p.y - 170, `+${m.exp} kinh nghiệm tổ đội`, '#9fe68a', 13); } break;
     case 'hit': if (game && p && !p.dead) pvpTaken(game, m); break;

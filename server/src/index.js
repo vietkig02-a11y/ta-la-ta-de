@@ -3,7 +3,7 @@
 // Trong bộ nhớ (gắn vào từng WebSocket): vị trí, bản đồ, tổ đội, chế độ PK.
 // Giao thức: JSON qua WebSocket /ws. Xem js/olnet.js phía game.
 
-const SAFE = new Set(['ol_matinh', 'ol_vanson', 'ol_lacduong', 'ol_kimlang', 'ol_thienkiem']);          // vùng an toàn: không PK
+const SAFE = new Set(['ol_matinh', 'ol_vanson', 'ol_lacduong', 'ol_kimlang', 'ol_thienkiem', 'ol_vandao', 'ol_thaihuyen', 'ol_quylinh', 'ol_honghoa']);          // vùng an toàn: không PK
 const NAME_RE = /^[\p{L}\p{N}_ ]{2,16}$/u;
 const MAX_SAVE = 250000, PARTY_MAX = 5, CLAN_MAX = 30;
 
@@ -120,6 +120,10 @@ export class World {
     if (prev !== a.s) for (const w of this.online()) { const b = this.att(w); if (w !== ws && b.s === a.s) this.send(ws, { t: 'p', ...this.pub(b) }); }   // vào bản đồ: nhận ngay người đang ở đó
     if (a.party) { this._pt = this._pt || {}; const now = Date.now(); if (!(this._pt[a.party] > now - 2000)) { this._pt[a.party] = now; this.partyInfo(a.party); } }
   }
+  // hộ thể tổ đội: chuyển buff cho đồng đội cùng bản đồ (giới hạn giá trị để không gian lận)
+  on_pbuff(ws, a, m) { if (!a.party) return; const b = m.b || {}, c = (v, mx) => Math.max(0, Math.min(mx, +v || 0));
+    const B = { t: c(b.t, 30), nm: String(b.nm || '').slice(0, 24), art: String(b.art || '').slice(0, 24), dodge: c(b.dodge, 25), crit: c(b.crit, 25), counter: c(b.counter, 35), pen: c(b.pen, 30) };
+    this.bcast({ t: 'pbuff', from: a.name, b: B, x: +m.x || 0, y: +m.y || 0 }, (w, o) => w !== ws && o.party === a.party && o.s === a.s); }
   // số người mỗi khu của một bản đồ (scene id; khu 2..6 có hậu tố ~n)
   on_khu(ws, a, m) { const sid = String(m.s || '').split('~')[0], n = [0, 0, 0, 0, 0, 0];
     for (const w of this.online()) { const b = this.att(w), [s0, k] = String(b.s || '').split('~'); if (s0 === sid) n[Math.max(1, Math.min(6, +k || 1)) - 1]++; }

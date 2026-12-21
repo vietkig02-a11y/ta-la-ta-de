@@ -1,16 +1,16 @@
 // NHIỆM VỤ CHÍNH bản Online (lối Hiệp Sĩ Online): NPC có dấu ! (giao) và ? (trả), dẫn người chơi từ cấp 1 tới cấp 30.
 // Loại mục tiêu: talk (gặp NPC), kill (hạ N quái), item (nhặt vật phẩm nhiệm vụ rơi từ quái), elite / boss.
 // "Tự tìm đường": tự đi qua các cổng tới đúng bản đồ, tới NPC thì tự nói chuyện, tới bãi quái thì bật tự đánh.
-import { panel } from './olui.js?v=855653';
-import { navSteer, navClear } from './olnav.js?v=855653';
-import { W, H, bus, input } from './core.js?v=855653';
-import { SCENES, CHARACTERS } from './data.js?v=855653';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=855653';
-import { addText, pfx } from './combat.js?v=855653';
-import { save } from './quest.js?v=855653';
-import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS } from './oldata.js?v=855653';
-import { olGainExp, olState } from './online.js?v=855653';
-import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=855653';
+import { panel } from './olui.js?v=858537';
+import { navSteer, navClear } from './olnav.js?v=858537';
+import { W, H, bus, input } from './core.js?v=858537';
+import { SCENES, CHARACTERS } from './data.js?v=858537';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=858537';
+import { addText, pfx } from './combat.js?v=858537';
+import { save } from './quest.js?v=858537';
+import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS, OL_SECT, olHome } from './oldata.js?v=858537';
+import { olGainExp, olState } from './online.js?v=858537';
+import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=858537';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -108,7 +108,12 @@ const byId = Object.fromEntries(OM.map(q => [q.id, q]));
 
 // ---------- trạng thái ----------
 export function omState(st) { const o = olState(st); o.mq = o.mq || { i: 0, s: 'avail', n: 0 }; return o.mq; }
-export const omCur = st => { const m = omState(st); return OM[m.i] ? { q: OM[m.i], m } : null; };
+// nhiệm vụ đầu đời theo tông môn của hệ: đổi Ma Tình Tông / Vân Đài thành tông môn và đài chính của người chơi
+const SQ = {};
+function sectQ(q, st) { const h = olHome(st.ol); if (h === VD) return q; const key = h + ':' + q.id; if (SQ[key]) return SQ[key];
+  const [sn, hall] = OL_SECT[h] || OL_SECT[VD], tx = t => t.replace(/Ma Tình Tông/g, sn).replace(/Vân Đài/g, hall), sc = a => a && a[0] === VD ? [h, a[1]] : a;
+  return (SQ[key] = { ...q, giver: sc(q.giver), to: sc(q.to), talk: q.talk && q.talk.map(([a, t]) => [a, tx(t)]), done: q.done && q.done.map(([a, t]) => [a, tx(t)]) }); }
+export const omCur = st => { const m = omState(st); return OM[m.i] ? { q: sectQ(OM[m.i], st), m } : null; };
 const npcName = (id, sid) => { for (const k of sid ? [sid] : [VD, VS]) { const n = ((SCENES[k] && SCENES[k].npcs) || []).find(x => x.id === id); if (n && n.label) return n.label; } return (CHARACTERS[id] && CHARACTERS[id].name) || id; };
 const sceneName = sid => (SCENES[sid] && SCENES[sid].name) || sid;
 function lines(game, L) { const me = olState(game.state).cls; return L.map(([s, t]) => [s === P ? me : s, t]); }
@@ -190,7 +195,7 @@ function routeTarget(game) {
 export function startRoute(game) { const t = routeTarget(game); if (!t) return; game._olRoute = { ...t }; navClear(game, 'route'); game.state.autoFight = false; }
 function nextPortal(from, to) {   // tìm cổng kế tiếp theo BFS trên đồ thị cổng của các bản đồ Online
   const prev = { [from]: null }, Q = [from];
-  while (Q.length) { const s = Q.shift(); if (s === to) break; for (const g of (SCENES[s] && SCENES[s].portals) || []) { if (!SCENES[g.to] || OL_LOCKED[g.to] || g.to in prev) continue; prev[g.to] = [s, g]; Q.push(g.to); } }
+  while (Q.length) { const s = Q.shift(); if (s === to) break; for (const g of (SCENES[s] && SCENES[s].portals) || []) { const to2 = globalThis.__olRedir ? globalThis.__olRedir(g.to) : g.to; if (!SCENES[to2] || OL_LOCKED[to2] || to2 in prev) continue; prev[to2] = [s, g]; Q.push(to2); } }
   if (!(to in prev)) return null; let s = to, step = null; while (prev[s] && prev[s][0] !== from) s = prev[s][0]; return prev[s] ? prev[s][1] : null;
 }
 export function omRoute(game, dt) {

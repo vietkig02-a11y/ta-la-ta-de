@@ -1,10 +1,10 @@
 // Bản Online · TRANG BỊ: 10 ô × 19 bậc (mặc được từ cấp 1, 10, 20 … 180) × 6 phẩm = 1140 món khác nhau.
 // Mỗi món: chỉ số chính theo ô · bậc · phẩm, dòng phụ ngẫu nhiên theo phẩm, cường hóa +1…+12 bằng đá, phân giải ra đá.
 // Rơi từ quái bản Online (thường 7%, tinh anh 35%, boss chắc chắn 2 món). Icon: assets/ol_eq_icons.webp (10 hàng ô × 19 cột bậc).
-import { W, H, bus, assets } from './core.js?v=855653';
-import { addText } from './combat.js?v=855653';
-import { ui, button, toast, note, FONT } from './ui.js?v=855653';
-import { save } from './quest.js?v=855653';
+import { W, H, bus, assets } from './core.js?v=858537';
+import { addText } from './combat.js?v=858537';
+import { ui, button, toast, note, FONT } from './ui.js?v=858537';
+import { save } from './quest.js?v=858537';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
@@ -73,7 +73,7 @@ export function ogGive(game, it, x, y) {
   if (it.q >= 3) note(`Nhặt được ${ogName(it)} · ${OG_Q[it.q].name} phẩm`, OG_Q[it.q].rgb);
 }
 // phẩm rơi theo loại quái
-const QW = { mob: [55, 27, 12, 4.5, 1.3, 0.2], elite: [30, 35, 20, 10, 4, 1], boss: [0, 20, 35, 27, 14, 4] };
+const QW = { mob: [55, 27, 12, 4.5, 0.08, 0.005], elite: [30, 36, 21, 11, 0.35, 0.02], boss: [0, 24, 40, 32, 2.5, 0.15] };   // 2 bậc cuối (Địa, Thiên) cực hiếm
 export function ogRollQ(kind, rare = 1) { const w = (QW[kind] || QW.mob).map((v, i) => i >= 3 ? v * rare : v), s = w.reduce((a, b) => a + b, 0); let r = Math.random() * s; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return 0; }
 bus.on('enemy_dead', ({ e }) => {
   const game = globalThis.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._ogDrop) return; e._ogDrop = true;

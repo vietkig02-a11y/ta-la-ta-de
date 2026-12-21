@@ -1,7 +1,7 @@
 // Điều khiển cảm ứng cho điện thoại / máy tính bảng: cần điều hướng ảo bên trái, nút kỹ năng bên phải.
 // Phát ra đúng các phím game đang đọc (w a s d, j k l, space, e, f, g, z x c v, q, tab, i, m, y, escape),
 // nên PC vẫn chơi bằng bàn phím/chuột như cũ. Tự bật khi máy có cảm ứng; nút "🎮" góc trên để bật/tắt.
-import { input } from './core.js?v=855653';
+import { input } from './core.js?v=858537';
 
 // phím một ký tự còn phát thêm sự kiện keydown để các đoạn QTE (bấm nhanh, bấm liên tục) nhận được trên điện thoại
 const press = k => { if (!input.keys.has(k)) { input.pressed.add(k); if (k.length === 1) window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k === ' ' ? 'Space' : 'Key' + k.toUpperCase() })); } input.keys.add(k); };
@@ -36,6 +36,10 @@ export function initTouch(canvas) {
   #tc-edit button{margin:6px 4px 0;padding:6px 12px;border-radius:8px;background:#7a2a20;color:#ffe7a8;border:1px solid #ffd27a;font-size:14px}
   #tc-top{top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);display:flex;gap:6px}
   .tct{pointer-events:auto;padding:4px 7px;border-radius:8px;background:rgba(20,12,8,.7);color:#ffe7a8;border:1px solid rgba(255,215,140,.6);font-size:12px;white-space:nowrap}
+  #tc.ol #tc-btns,#tc.ol #tc-top{display:none}
+  #tc.ol #tc-joy{bottom:calc(env(safe-area-inset-bottom) + 15vh);left:calc(env(safe-area-inset-left) + 3vw);width:min(30vmin,170px);height:min(30vmin,170px);
+    background:radial-gradient(circle,rgba(255,220,150,.14),rgba(20,12,8,.5));border:2px solid rgba(255,215,140,.6)}
+  #tc.ol #tc-joy::after{content:'';position:absolute;inset:14%;border-radius:50%;border:1px dashed rgba(255,215,140,.35)}
   #tc-tog{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:calc(env(safe-area-inset-left) + 6px);z-index:11;pointer-events:auto;padding:4px 8px;border-radius:8px;
     background:rgba(20,12,8,.7);border:1px solid rgba(255,215,140,.6);color:#ffe7a8;font-size:16px;touch-action:manipulation}
   `;
@@ -67,17 +71,17 @@ export function initTouch(canvas) {
   const joyMove = t => {
     const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2;
     let dx = (t.clientX - cx) / R, dy = (t.clientY - cy) / R; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
-    knob.style.transform = `translate(${dx * R * 0.6}px,${dy * R * 0.6}px)`; setDir(dx, dy);
+    knob.style.transform = `translate(${dx * R * 0.6}px,${dy * R * 0.6}px)`; setDir(dx, dy); globalThis.__joy = Math.hypot(dx, dy) > 0.22 ? [dx, dy] : null;
   };
   joy.addEventListener('touchstart', e => { if (root.classList.contains('edit')) return; e.preventDefault(); const t = e.changedTouches[0]; jid = t.identifier; joyMove(t); }, { passive: false });
   joy.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === jid) joyMove(t); }, { passive: false });
-  const joyEnd = e => { for (const t of e.changedTouches) if (t.identifier === jid) { jid = null; knob.style.transform = ''; setDir(0, 0); } };
+  const joyEnd = e => { for (const t of e.changedTouches) if (t.identifier === jid) { jid = null; knob.style.transform = ''; setDir(0, 0); globalThis.__joy = null; } };
   joy.addEventListener('touchend', joyEnd); joy.addEventListener('touchcancel', joyEnd);
   // chuột cũng kéo được cần (thử trên PC)
   let mdrag = false;
   joy.addEventListener('mousedown', e => { if (root.classList.contains('edit')) return; mdrag = true; joyMove(e); e.preventDefault(); });
   addEventListener('mousemove', e => { if (mdrag) joyMove(e); });
-  addEventListener('mouseup', () => { if (mdrag) { mdrag = false; knob.style.transform = ''; setDir(0, 0); } });
+  addEventListener('mouseup', () => { if (mdrag) { mdrag = false; knob.style.transform = ''; setDir(0, 0); globalThis.__joy = null; } });
 
   // ---- nút kỹ năng (vị trí % trong khung 100x100, góc dưới phải) ----
   const btns = [
@@ -144,6 +148,8 @@ export function initTouch(canvas) {
   makeDrag(joy, 'joy', false);
   if (saved.joy) { joy.style.left = saved.joy[0] + 'px'; joy.style.top = saved.joy[1] + 'px'; joy.style.bottom = 'auto'; }
 
+  // bản Online: giao diện riêng vẽ trên màn (nút chiêu, thuốc, menu) → chỉ giữ cần điều hướng, đặt cao hơn để không đè nút Chức năng
+  setInterval(() => { const g = window.__game, ol = !!(g && g.state && g.state.online && g.mode === 'play'); if (ol !== root.classList.contains('ol')) { root.classList.toggle('ol', ol); if (ol && saved.joy) { joy.style.left = ''; joy.style.top = ''; joy.style.bottom = ''; } } }, 400);
   // chạm vào màn chơi: chọn nút giao diện/hội thoại như cú nhấp chuột, không phóng to trang
   const pos = t => { const r = canvas.getBoundingClientRect(); input.mouse.x = (t.clientX - r.left) * canvas.width / r.width; input.mouse.y = (t.clientY - r.top) * canvas.height / r.height; };
   canvas.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; pos(t); input.mouse.down = true; input.mouse.clicked = true; }, { passive: false });

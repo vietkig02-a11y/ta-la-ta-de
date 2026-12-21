@@ -56,6 +56,7 @@ export const OL_SKILLS = {
     S('Long Hống Phá Thiên', 25, 'drop5', { obj: 'fist', col: [255, 215, 120], k: 4.0, mp: 40, cd: 16, art: 'g_rong', land: 'q_loiquyen_h', shake: 10, desc: 'Năm quyền ấn kim long giáng xuống tối đa 5 mục tiêu, nứt đất.' }),
     S('Phong Thần Thối', 14, 'chain', { obj: 'fist', col: [180, 240, 255], n: 4, k: 2.0, mp: 18, cd: 6, art: 'q_phongthan_f', hit: 'q_phongthan_h', knock: true, desc: 'Cước khí gió lốc nảy liên tiếp qua 4 mục tiêu, hất văng.' }),
     S('Cửu Dương Bá Quyền', 28, 'storm', { obj: 'fist', col: [255, 215, 120], n: 8, k: 1.7, mp: 48, cd: 20, art: 'sd_cuuduong', hit: 'q_loiquyen_h', desc: 'Tám quyền ấn Cửu Dương vọt lên rồi giáng xuống các mục tiêu quanh đó.' }),
+    S('Bất Động Minh Vương Ấn', 8, 'pbuff', { mp: 30, cd: 45, dur: 20, counter: 20, pen: 10, art: 'kimchung', desc: 'Bản thân và đồng đội tổ đội ở gần: phản đòn 20%, xuyên giáp 10% trong 20 giây.' }),
   ],
   nguykhisuong: [
     S('Vấn Đạo Kiếm Khí', 1, 'pin', { obj: 'sword', k: 1.7, mp: 8, cd: 1.8, art: 'nks_kiemkhi', hit: 'g_huyet', desc: 'Phi kiếm ghim thẳng vào một mục tiêu gần.' }),
@@ -65,6 +66,7 @@ export const OL_SKILLS = {
     S('Tịch Tử Kiếm Quyết', 25, 'drop5', { obj: 'sword', col: [210, 60, 100], k: 4.0, mp: 42, cd: 18, art: 'nks_vankiem', land: 'g_huyet', drain: 0.15, desc: 'Năm thanh kiếm từ trời cắm xuống tối đa 5 mục tiêu, hút 15% sát thương.' }),
     S('Huyết Ma Trảo', 14, 'chain', { obj: 'sword', col: [180, 30, 60], n: 4, k: 1.9, mp: 18, cd: 6, art: 'quytrao', hit: 'g_huyet', drain: 0.25, st: 'cham', stDur: 2, desc: 'Huyết kiếm nảy qua 4 mục tiêu, hút 25% sát thương, làm chậm.' }),
     S('Huyết Hải Thao Thiên', 28, 'storm', { obj: 'sword', col: [255, 40, 70], n: 8, k: 1.8, mp: 50, cd: 20, art: 'mv_mt_huyethai', hit: 'g_huyet', drain: 0.3, desc: 'Tám huyết kiếm vọt lên rồi ghim xuống các mục tiêu quanh đó, hút 30% sát thương.' }),
+    S('Huyết Kiếm Ý', 8, 'pbuff', { mp: 30, cd: 45, dur: 20, crit: 10, pen: 15, art: 'g_huyet', desc: 'Bản thân và đồng đội tổ đội ở gần: chí mạng +10%, xuyên giáp 15% trong 20 giây.' }),
   ],
   tantamtu: [
     S('Hoa Gian Kiếm Chỉ', 1, 'pin', { obj: 'needle', k: 1.6, mp: 7, cd: 1.5, art: 'hgkc2', hit: 'c_hgbloom', desc: 'Phi châm hoa gian ghim vào một mục tiêu gần.' }),
@@ -74,6 +76,7 @@ export const OL_SKILLS = {
     S('Vạn Xà Phệ Tâm', 25, 'drop5', { obj: 'dart', col: [120, 230, 110], k: 3.6, mp: 40, cd: 16, art: 'mv_ds_vandoc', land: 'g_doc', st: 'doc', stDur: 4, desc: 'Năm độc tiêu từ trên cao cắm xuống tối đa 5 mục tiêu, gây trúng độc.' }),
     S('Thiên La Ảnh Võng', 14, 'chain', { obj: 'dart', col: [200, 140, 255], n: 4, k: 2.0, mp: 18, cd: 7, art: 'sd_thienla', hit: 'g_tim', st: 'cham', stDur: 3, desc: 'Phi tiêu ảnh võng nảy qua 4 mục tiêu, làm chậm 3 giây.' }),
     S('Cực Lạc Ảnh Sát', 28, 'storm', { obj: 'needle', col: [255, 120, 200], n: 8, k: 1.9, mp: 46, cd: 18, art: 'cuclacchi', hit: 'c_hgbloom', desc: 'Tám phi châm cực lạc vọt lên rồi ghim xuống các mục tiêu quanh đó.' }),
+    S('Mị Ảnh Độn Thuật', 8, 'pbuff', { mp: 30, cd: 45, dur: 20, dodge: 12, crit: 8, art: 'g_tim', desc: 'Bản thân và đồng đội tổ đội ở gần: né tránh +12%, chí mạng +8% trong 20 giây.' }),
   ],
   covandao: [
     S('Phá Quân Tiễn', 1, 'pin', { obj: 'arrow', k: 1.7, mp: 7, cd: 1.4, art: 'sk_cvd_pq', desc: 'Tiễn Phá Quân bắn xa ghim vào một mục tiêu.' }),
@@ -83,6 +86,7 @@ export const OL_SKILLS = {
     S('Thiên Đế Nhất Kiếm', 25, 'drop5', { obj: 'sword', col: [190, 160, 255], k: 4.2, mp: 42, cd: 16, art: 'sk_cvd_kiem', land: 'sk_cvd_tt', desc: 'Năm thanh thiên kiếm giáng xuống tối đa 5 mục tiêu.' }),
     S('Lưu Tinh Truy Nguyệt', 14, 'chain', { obj: 'arrow', col: [150, 200, 255], n: 4, k: 1.9, mp: 18, cd: 6, art: 'sd_luutinh', desc: 'Tiễn sao băng nảy qua 4 mục tiêu.' }),
     S('Tinh Lạc Cửu Thiên', 28, 'storm', { obj: 'sword', col: [190, 160, 255], n: 9, k: 1.4, mp: 48, cd: 20, art: 'tinhlac', hit: 'sk_cvd_tt', desc: 'Chín thanh tinh kiếm vọt lên rồi giáng xuống các mục tiêu quanh đó.' }),
+    S('Thiên Nhãn Tinh Quang', 8, 'pbuff', { mp: 30, cd: 45, dur: 20, crit: 12, pen: 12, art: 'sk_cvd_ct', desc: 'Bản thân và đồng đội tổ đội ở gần: chí mạng +12%, xuyên giáp 12% trong 20 giây.' }),
   ],
   duchongnhan: [
     S('Ma Diễm Chưởng', 1, 'pin', { obj: 'fireball', k: 1.8, mp: 8, cd: 1.6, art: 'madiem', hit: 'g_madiem', st: 'bong', stP: 0.3, stDur: 3, desc: 'Hỏa cầu ma diễm bay tới một mục tiêu, có thể thiêu đốt.' }),
@@ -92,6 +96,7 @@ export const OL_SKILLS = {
     S('Phượng Hoàng Lâm Thế', 25, 'drop5', { obj: 'fireball', k: 4.4, mp: 44, cd: 18, art: 'phuonghoang', land: 'g_fire', st: 'bong', stDur: 5, desc: 'Năm hỏa cầu phượng hoàng rơi xuống tối đa 5 mục tiêu, thiêu đốt.' }),
     S('Liệt Hỏa Phần Thiên', 14, 'chain', { obj: 'fireball', n: 4, k: 2.0, mp: 20, cd: 6, art: 'q_liethoa_f', hit: 'q_liethoa_h', st: 'bong', stDur: 4, desc: 'Hỏa cầu liệt hỏa nảy qua 4 mục tiêu, thiêu đốt.' }),
     S('Cửu U Ma Diễm', 28, 'storm', { obj: 'fireball', col: [170, 90, 255], n: 8, k: 1.8, mp: 52, cd: 20, art: 'hacdiem', hit: 'g_madiem', st: 'bong', stDur: 5, desc: 'Tám hắc diễm cầu vọt lên rồi giáng xuống các mục tiêu quanh đó, thiêu đốt.' }),
+    S('Hỏa Liên Hộ Thể', 8, 'pbuff', { mp: 30, cd: 45, dur: 20, counter: 15, crit: 8, art: 'sk_dhn_nb', desc: 'Bản thân và đồng đội tổ đội ở gần: phản đòn 15%, chí mạng +8% trong 20 giây.' }),
   ],
   tadaouan: [
     S('Minh Tâm Kiếm', 1, 'pin', { obj: 'icesword', k: 1.7, mp: 7, cd: 1.5, art: 'nguyetnha', hit: 'g_ice', st: 'cham', stP: 0.35, stDur: 2, desc: 'Băng kiếm ghim vào một mục tiêu, có thể làm chậm.' }),
@@ -101,6 +106,7 @@ export const OL_SKILLS = {
     S('Kiếm Linh Hóa Sinh', 25, 'drop5', { obj: 'icesword', k: 4.0, mp: 42, cd: 16, art: 'c_kiemlinh', land: 'g_ice', st: 'bang', stDur: 1, desc: 'Năm băng kiếm linh cắm xuống tối đa 5 mục tiêu, đóng băng.' }),
     S('Hàn Băng Chưởng', 14, 'chain', { obj: 'icesword', n: 4, k: 2.0, mp: 18, cd: 6, art: 'q_hanbang_f', hit: 'q_hanbang_h', st: 'cham', stDur: 3, desc: 'Băng kiếm nảy qua 4 mục tiêu, làm chậm 3 giây.' }),
     S('Thiên Băng Vạn Nhận', 28, 'storm', { obj: 'icesword', n: 8, k: 1.6, mp: 48, cd: 20, art: 'mv_bt_thiencham', hit: 'g_ice', st: 'bang', stDur: 1.2, desc: 'Tám băng kiếm vọt lên rồi ghim xuống các mục tiêu quanh đó, đóng băng.' }),
+    S('Băng Tâm Hộ Quyết', 8, 'pbuff', { mp: 30, cd: 45, dur: 20, dodge: 10, counter: 12, art: 'mv_ph_phatquang', desc: 'Bản thân và đồng đội tổ đội ở gần: né tránh +10%, phản đòn 12% trong 20 giây.' }),
   ],
 };
 export const OL_SKMAX = 10;
@@ -166,7 +172,11 @@ export const OL_BOSSMAP = {
     ['thophi_dau', 'Thổ Phỉ Đầu Lĩnh', 12, 923, 492], ['ol_bachho', 'Bạch Hổ Vương', 18, 2142, 492], ['ol_cugiai_v', 'Cự Giải Vương', 22, 505, 1009],
     ['ol_huyetthiem', 'Huyết Thiềm Vương', 26, 2560, 1009], ['vuonghungthien_b', 'Vương Hùng Thiên', 28, 849, 1551], ['ol_hoalan', 'Hỏa Kỳ Lân', 30, 2191, 1551]] },
 };
-export const OL_SAFE = { ol_matinh: 'Ma Tình Tông · Vân Đài', ol_vanson: 'Thành Vân Sơn', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng Thương Thành', ol_thienkiem: 'Thiên Kiếm Sơn Thành' };
+// MÔN PHÁI KHỞI ĐẦU: mỗi hệ có tông môn riêng (nhiệm vụ nhập môn, cổng Hậu Sơn / Vân Sơn dẫn về tông môn của mình)
+export const OL_HOME = { tadiem: 'ol_matinh', nguykhisuong: 'ol_vandao', covandao: 'ol_thaihuyen', tadaouan: 'ol_quylinh', duchongnhan: 'ol_honghoa', tantamtu: 'ol_honghoa' };
+export const OL_SECT = { ol_matinh: ['Ma Tình Tông', 'Vân Đài'], ol_vandao: ['Vấn Đạo Tông', 'Kiếm Đài'], ol_thaihuyen: ['Thái Huyền Môn', 'Thái Cực Đài'], ol_quylinh: ['Quy Linh Tự', 'Bồ Đề Đình'], ol_honghoa: ['Hồng Hoa Cung', 'Liên Hoa Đài'] };
+export const olHome = o => OL_HOME[(o && o.cls) || 'tadiem'] || 'ol_matinh';
+export const OL_SAFE = { ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_matinh: 'Ma Tình Tông · Vân Đài', ol_vanson: 'Thành Vân Sơn', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng Thương Thành', ol_thienkiem: 'Thiên Kiếm Sơn Thành' };
 
 // ---------- VẬT PHẨM TIÊU HAO ----------
 // Đan dược (lối Hiệp Sĩ Online): Huyết Đan / Hồi Khí Đan hồi DẦN trong 3 giây, mỗi loại có hồi chiêu riêng; bậc cao cần cấp

@@ -1,9 +1,9 @@
 // NỘI CÔNG: tâm pháp bị động, không cần thi triển, tu luyện bằng nguyên điểm để tăng chỉ số của nhân vật đang điều khiển.
 // Mỗi nhân vật có 3 môn nội công riêng; môn sau mở khi môn trước đạt tầng 3. 10 tầng: Nhập môn (1–3) · Tiểu thành (4–6) · Đại thành (7–9) · Viên mãn (10, chỉ số ×1.5).
-import { assets, bus } from './core.js?v=855653';
-import { fmtPts, storyReserve } from './data.js?v=855653';
-import { ui, button, toast, FONT } from './ui.js?v=855653';
-import { save } from './quest.js?v=855653';
+import { assets, bus } from './core.js?v=858537';
+import { fmtPts, storyReserve } from './data.js?v=858537';
+import { ui, button, toast, FONT } from './ui.js?v=858537';
+import { save } from './quest.js?v=858537';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', OK = '#8ff09a';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) {
