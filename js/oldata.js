@@ -199,6 +199,8 @@ export const OL_BOSSMAP = {
 // hậu sơn và đường xuống núi của từng tông môn: [hậu sơn, tên hậu sơn, sơn đạo, thành gần nhất]
 export const OL_REGION = { ol_matinh: ['ol_hauson', 'Hậu Sơn', null, 'ol_vanson'], ol_vandao: ['ol_vd_hauson', 'Lôi Kiếm Phong', 'ol_vd_sondao', 'ol_thienkiem'],
   ol_thaihuyen: ['ol_th_hauson', 'Thiên Trì', 'ol_th_sondao', 'ol_vanson'], ol_quylinh: ['ol_ql_hauson', 'Bồ Đề Lâm', 'ol_ql_sondao', 'ol_lacduong'], ol_honghoa: ['ol_hh_hauson', 'Đào Hoa Đảo', 'ol_hh_sondao', 'ol_kimlang'] };
+// chuỗi hiệu ứng Gemini của từng chiêu (assets/gfx_<hệ>_<số chiêu>.webp)
+for (const [c, L] of Object.entries(OL_SKILLS)) L.forEach((s, i) => { s.gfx = 'gfx_' + c + '_' + (i + 1); });
 export const OL_HOME = { tadiem: 'ol_matinh', nguykhisuong: 'ol_vandao', covandao: 'ol_thaihuyen', tadaouan: 'ol_quylinh', duchongnhan: 'ol_honghoa', tantamtu: 'ol_honghoa' };
 export const OL_SECT = { ol_matinh: ['Ma Tình Tông', 'Vân Đài'], ol_vandao: ['Vấn Đạo Tông', 'Kiếm Đài'], ol_thaihuyen: ['Thái Huyền Môn', 'Thái Cực Đài'], ol_quylinh: ['Quy Linh Tự', 'Bồ Đề Đình'], ol_honghoa: ['Hồng Hoa Cung', 'Liên Hoa Đài'] };
 export const olHome = o => OL_HOME[(o && o.cls) || 'tadiem'] || 'ol_matinh';
