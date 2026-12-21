@@ -1,14 +1,14 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { W, H, bus, input, assets } from './core.js?v=829223';
-import { atlases } from './entities.js?v=829223';
-import { addText, pfx } from './combat.js?v=829223';
-import { ui, button, toast, note, FONT } from './ui.js?v=829223';
-import { save } from './quest.js?v=829223';
-import { OL_SERVER } from './olcfg.js?v=829223';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=829223';
-import { SCENES } from './data.js?v=829223';
+import { W, H, bus, input, assets } from './core.js?v=833869';
+import { atlases } from './entities.js?v=833869';
+import { addText, pfx } from './combat.js?v=833869';
+import { ui, button, toast, note, FONT } from './ui.js?v=833869';
+import { save } from './quest.js?v=833869';
+import { OL_SERVER } from './olcfg.js?v=833869';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=833869';
+import { SCENES } from './data.js?v=833869';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }

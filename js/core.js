@@ -89,14 +89,17 @@ export const assets = {
     return (this._lz[name] = this.loadImage(name, u).catch(e => { delete this._lz[name]; throw e; }));
   },
   sliceLazyPack(pk) {
-    return this.loadImage('__lzpack', pk.src.startsWith('assets/') ? pk.src : 'assets/' + pk.src + (pk.h ? '?h=' + pk.h : '')).then(im => {
+    const tmp = '__lz' + pk.src; return this.loadImage(tmp, pk.src.startsWith('assets/') ? pk.src : 'assets/' + pk.src + (pk.h ? '?h=' + pk.h : '')).then(im => {
       for (const [k, [x, y, w, h]] of Object.entries(pk.items)) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h); this.img[k] = c; }
-      delete this.img.__lzpack;
+      delete this.img[tmp];
     });
   },
+  // gói tải lười cần có trước khi vào một chế độ (vd. x_pxo: ảnh pixel bản đồ Online)
+  packReady(re) { return !(this.lazyPacks || []).some(pk => re.test(pk.src) && !pk._done); },
+  needPack(re) { return Promise.all((this.lazyPacks || []).filter(pk => re.test(pk.src)).map(pk => pk._p || (pk._p = this.sliceLazyPack(pk).then(() => { pk._done = true; }, e => { pk._p = null; throw e; })))); },
   async bgLoad() {
     if (this._bg) return; this._bg = true;
-    for (const pk of this.lazyPacks || []) { try { await this.sliceLazyPack(pk); } catch (e) {} }
+    for (const pk of this.lazyPacks || []) { try { await (pk._p || (pk._p = this.sliceLazyPack(pk).then(() => { pk._done = true; }))); } catch (e) { pk._p = null; } }
     for (const k of Object.keys(this.lazyUrl || {})) { if (this.img[k]) continue; try { const im = await this.lazy(k); if (this.onLazy) this.onLazy(k, im); } catch (e) {} await new Promise(r => setTimeout(r, 30)); }
   },
 };
