@@ -1,16 +1,16 @@
 // NHIỆM VỤ CHÍNH bản Online (lối Hiệp Sĩ Online): NPC có dấu ! (giao) và ? (trả), dẫn người chơi từ cấp 1 tới cấp 30.
 // Loại mục tiêu: talk (gặp NPC), kill (hạ N quái), item (nhặt vật phẩm nhiệm vụ rơi từ quái), elite / boss.
-// "Tự tìm đường": tự đi qua các cổng tới đúng bản đồ, tới NPC thì tự nói chuyện, tới bãi quái thì bật tự đánh.
-import { panel } from './olui.js?v=866759';
-import { navSteer, navClear } from './olnav.js?v=866759';
-import { W, H, bus, input } from './core.js?v=866759';
-import { SCENES, CHARACTERS } from './data.js?v=866759';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=866759';
-import { addText, pfx } from './combat.js?v=866759';
-import { save } from './quest.js?v=866759';
-import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS, OL_SECT, olHome } from './oldata.js?v=866759';
-import { olGainExp, olState } from './online.js?v=866759';
-import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=866759';
+// "Chỉ đường": vẽ lối đi tới mục tiêu (qua các cổng tới đúng bản đồ, tới NPC, tới bãi quái) — người chơi tự đi, không tự di chuyển.
+import { panel } from './olui.js?v=870137';
+import { navSteer, navClear } from './olnav.js?v=870137';
+import { W, H, bus, input } from './core.js?v=870137';
+import { SCENES, CHARACTERS } from './data.js?v=870137';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=870137';
+import { addText, pfx } from './combat.js?v=870137';
+import { save } from './quest.js?v=870137';
+import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS, OL_SECT, olHome } from './oldata.js?v=870137';
+import { olGainExp, olState } from './online.js?v=870137';
+import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=870137';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -139,13 +139,12 @@ bus.on('enemy_dead', ({ e }) => {
   if (g.t === 'item') { if (Math.random() < g.p) { const o = olState(st); o.qitems[g.item] = Math.min(g.n, (o.qitems[g.item] || 0) + 1); note(`Nhặt được ${OL_QITEMS[g.item]} (${o.qitems[g.item]}/${g.n})`, [255, 226, 138]); } }
   else if ((g.t === 'kill') || (g.t === 'elite' && e.olKind === 'elite') || (g.t === 'boss' && e.olKind === 'boss')) { m.n++; }
   else return;
-  if (goalDone(st, q, m)) { m.s = 'ready'; toast(`Hoàn thành: ${q.name} · về gặp ${npcName(q.to[1], q.to[0])}`, true); save(st); if (st.ol.autoRoute !== false) setTimeout(() => { if (!game._olRoute) startRoute(game); }, 1200); }
+  if (goalDone(st, q, m)) { m.s = 'ready'; toast(`Hoàn thành: ${q.name} · về gặp ${npcName(q.to[1], q.to[0])}`, true); save(st); }
 });
 function accept(game) {
   const st = game.state, c = omCur(st); if (!c) return; const { q, m } = c;
   m.s = q.goal.t === 'talk' ? 'ready' : 'doing'; m.n = 0; if (q.goal.t === 'item') olState(st).qitems[q.goal.item] = 0;
   toast(`Nhận nhiệm vụ: ${q.name}`, true); save(st);
-  if (st.ol.autoRoute !== false) startRoute(game);
 }
 function finish(game) {
   const st = game.state, c = omCur(st); if (!c) return; const { q, m } = c, o = olState(st), p = game.player, R = q.rew || {};
@@ -158,7 +157,6 @@ function finish(game) {
   note(`Phần thưởng: ${[R.exp ? R.exp + ' kinh nghiệm' : '', R.gold ? R.gold + ' bạc' : '', R.stone ? R.stone + ' đá cường hóa' : '', ...Object.entries(R.items || {}).map(([k, v]) => `${OL_ITEMS[k].name} ×${v}`), ...got].filter(Boolean).join(' · ')}`, [255, 226, 138]);
   pfx('g_rong', p.x, p.y - 40, { s: 0.9, world: true }); bus.emit('sfx', 'upgrade');
   m.i++; m.s = 'avail'; m.n = 0; game._olRoute = null; save(st);
-  const n = omCur(st); if (n && o.lv >= n.q.lv && st.ol.autoRoute !== false) setTimeout(() => startRoute(game), 600);
 }
 // NPC đang có việc với nhiệm vụ: '!' giao · '?' trả · null
 export function omMarker(game, n) {
@@ -192,26 +190,28 @@ function routeTarget(game) {
   if (m.s === 'ready' || q.goal.t === 'talk') return { sid: q.to[0], npc: q.to[1] };
   return { sid: q.goal.map, fight: true };
 }
-export function startRoute(game) { const t = routeTarget(game); if (!t) return; game._olRoute = { ...t }; navClear(game, 'route'); game.state.autoFight = false; }
+export function startRoute(game) { game._olRoute = null; ui.guide = true; }   // giữ tên cũ: chỉ bật chỉ đường
 function nextPortal(from, to) {   // tìm cổng kế tiếp theo BFS trên đồ thị cổng của các bản đồ Online
   const prev = { [from]: null }, Q = [from];
   while (Q.length) { const s = Q.shift(); if (s === to) break; for (const g of (SCENES[s] && SCENES[s].portals) || []) { const to2 = globalThis.__olRedir ? globalThis.__olRedir(g.to) : g.to; if (!SCENES[to2] || OL_LOCKED[to2] || to2 in prev) continue; prev[to2] = [s, g]; Q.push(to2); } }
   if (!(to in prev)) return null; let s = to, step = null; while (prev[s] && prev[s][0] !== from) s = prev[s][0]; return prev[s] ? prev[s][1] : null;
 }
-export function omRoute(game, dt) {
-  const R = game._olRoute, p = game.player; if (!R || !p) return null;
-  const sid = game.scene.id; let tx, ty, near = 30, npc = null;
-  if (sid !== R.sid) { const g = nextPortal(sid, R.sid); if (!g) { game._olRoute = null; return null; } tx = g.x; ty = g.y; near = 0; }
-  else if (R.npc) { npc = (game.npcs || []).find(x => x.def && x.def.id === R.npc); if (!npc) { game._olRoute = null; return null; } tx = npc.x; ty = npc.y + 40; near = 70; }
-  else if (R.fight) { game._olRoute = null; navClear(game, 'route'); globalThis.__autoMove = null; game.state.autoFight = true; toast('Tới bãi quái · bật Tự đánh', false); return 'fight'; }
-  if (npc && Math.hypot(npc.x - p.x, npc.y - p.y) < 115) { game._olRoute = null; navClear(game, 'route'); globalThis.__autoMove = null; if (!ui.dialog) globalThis.__olTalk(npc); return null; }
-  const v = navSteer(game, 'route', tx, ty, dt, near);
-  if (v === 'fail') { // không có đường trên lưới: đi thẳng một đoạn rồi thử lại
-    const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy) || 1; globalThis.__autoMove = [dx / d, dy / d]; return 'move'; }
-  if (v === 'here' && npc) { game._olRoute = null; navClear(game, 'route'); globalThis.__autoMove = null; if (!ui.dialog) globalThis.__olTalk(npc); return null; }
-  if (v === 'here') { globalThis.__autoMove = near ? null : [(tx - p.x) || 0.01, (ty - p.y) || 0.01].map(c => c / (Math.hypot(tx - p.x, ty - p.y) || 1)); return 'move'; }
-  globalThis.__autoMove = v; return 'move';
+// mục tiêu cho lối chỉ đường (guide.js): cổng kế tiếp nếu khác bản đồ · NPC cần gặp · con quái gần nhất cần diệt
+const MAPNAME = sid => (SCENES[sid] && SCENES[sid].name) || (OL_MAPS[sid] && OL_MAPS[sid].name) || sid;
+export function omGuide(game) {
+  const t = routeTarget(game), p = game.player; if (!t || !p) return null;
+  const sid = game.scene.id;
+  if (sid !== t.sid) { const g = nextPortal(sid, t.sid); if (!g) return null; const to = globalThis.__olRedir ? globalThis.__olRedir(g.to) : g.to;
+    return { x: g.x, y: g.y, label: to === t.sid ? `Tới ${MAPNAME(t.sid)}` : `Cổng → ${MAPNAME(to)} (tới ${MAPNAME(t.sid)})` }; }
+  if (t.npc) { const n = (game.npcs || []).find(x => x.def && x.def.id === t.npc); return n ? { x: n.x, y: n.y + 30, label: `Gặp ${npcName(t.npc, sid)}` } : null; }
+  if (t.fight) { const c = omCur(game.state), want = c && c.m.s === 'doing' ? c.q.goal.type : null; let best = null, bd = 1e9;
+    for (const e of game.enemies || []) { if (e.dead || e.olLv == null || (want && e.olType !== want && c.q.goal.t === 'kill')) continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { bd = d; best = e; } }
+    if (!best) for (const e of game.enemies || []) { if (e.dead || e.olLv == null) continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { bd = d; best = e; } }
+    return best ? { x: best.x, y: best.y, label: `Đánh ${(best.olName || '').replace(/【.*?】/, '').split(' · ')[0] || 'quái'}`, col: [255, 140, 110] } : null; }
+  return null;
 }
+globalThis.__omGuide = omGuide;
+export function omRoute(game) { game._olRoute = null; return null; }   // đã bỏ tự di chuyển theo chỉ dẫn
 // ---------- ô theo dõi nhiệm vụ (trái màn hình) ----------
 export function drawOmTracker(ctx, game, x, y) {
   const st = game.state, c = omCur(st), w = 330;
@@ -223,7 +223,7 @@ export function drawOmTracker(ctx, game, x, y) {
   button(ctx, open ? '–' : '+', x + w - 32, y + 6, 24, 20, () => { ui.olTrkMin = !ui.olTrkMin; }, { size: 12 });
   if (!open) return;
   text(ctx, omGoalText(st), x + 12, y + 46, 13, c && c.m.s === 'ready' ? '#9fe68a' : INK, { max: w - 24 });
-  if (c) button(ctx, game._olRoute ? '■ Dừng' : '➤ Tự tìm đường', x + 10, y + 56, 150, 28, () => { if (game._olRoute) { game._olRoute = null; globalThis.__autoMove = null; } else startRoute(game); }, { size: 12, primary: !game._olRoute });
+  if (c) button(ctx, (ui.guide ? '◉ ' : '○ ') + 'Chỉ đường', x + 10, y + 56, 150, 28, () => { ui.guide = !ui.guide; try { localStorage.setItem('tld_guide', ui.guide ? '1' : '0'); } catch (e) {} }, { size: 12, primary: !!ui.guide });
   button(ctx, 'Nhật ký (N)', x + 168, y + 56, 110, 28, () => { ui.panel = 'olmain'; }, { size: 12 });
 }
 // dấu ! ? trên đầu NPC (vẽ ở lớp màn hình)
@@ -242,8 +242,7 @@ export function drawOmLog(ctx, game) {
   const c = omCur(st);
   if (c) { text(ctx, `Đang làm: ${c.q.name} (cấp ${c.q.lv})`, x + 30, y + 80, 18, '#ffe28a', { bold: true }); text(ctx, omGoalText(st), x + 30, y + 106, 15, INK, { max: w - 60 });
     const last = c.q.talk[c.q.talk.length - 1]; text(ctx, `“${last[1]}”`, x + 30, y + 132, 13, DIM, { max: w - 60 });
-    button(ctx, '➤ Tự tìm đường', x + 30, y + 146, 170, 32, () => { ui.panel = null; startRoute(game); }, { size: 13, primary: true });
-    button(ctx, (st.ol.autoRoute !== false ? '◉ ' : '○ ') + 'Tự tìm đường khi nhận nhiệm vụ', x + 210, y + 146, 290, 32, () => { st.ol.autoRoute = st.ol.autoRoute === false; }, { size: 12 }); }
+    button(ctx, (ui.guide ? '◉ ' : '○ ') + 'Hiện lối chỉ đường', x + 30, y + 146, 200, 32, () => { ui.guide = !ui.guide; try { localStorage.setItem('tld_guide', ui.guide ? '1' : '0'); } catch (e) {} }, { size: 13, primary: !!ui.guide }); }
   text(ctx, 'Chuỗi nhiệm vụ', x + 30, y + 210, 16, GOLD, { bold: true });
   const cols = 3, cw = (w - 60) / cols;
   OM.forEach((q, i) => { const cx = x + 30 + (i % cols) * cw, cy = y + 238 + Math.floor(i / cols) * 22, done = i < m.i, cur = i === m.i;

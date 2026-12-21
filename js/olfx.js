@@ -3,10 +3,14 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus } from './core.js?v=866759';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=866759';
+import { bus } from './core.js?v=870137';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=870137';
 
-const L = { craters: [], shots: [], pins: [], drops: [], bites: [], sid: null };
+const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], sid: null };
+// cấp sáng do đập đồ (olforge.js): w = vũ khí, b = toàn thân · 0…5
+const TC = [[255, 255, 255], [120, 255, 140], [90, 170, 255], [200, 110, 255], [255, 205, 70], [255, 90, 60]];
+const tierNow = () => (globalThis.__ofTierNow ? globalThis.__ofTierNow() : { w: 0, b: 0 });
+function spark(x, y, col, n, v = 200, up = 0) { for (let i = 0; i < n && L.sp.length < 400; i++) { const a = Math.random() * 6.28, sp = v * (0.3 + Math.random() * 0.7); L.sp.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6 - up, t: 0, life: 0.35 + Math.random() * 0.35, col, s: 1.5 + Math.random() * 2 }); } }
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const rnd = s => () => ((s = Math.imul(s ^ (s >>> 15), 2246822507) ^ Math.imul(s ^ (s >>> 13), 3266489909), (s ^= s >>> 16) >>> 0) / 4294967296);
 const PIN = new Set(['sword', 'arrow', 'needle', 'dart', 'icesword']);
@@ -15,16 +19,18 @@ const H = 46;   // độ cao thân quái (điểm bay tới)
 // ---------- API ----------
 export function crater(x, y, r = 40, col = [255, 220, 160]) {
   if (L.craters.length > 40) L.craters.shift();
-  L.craters.push({ x, y, r, col, t: 0, life: 4.2, seed: (Math.random() * 1e9) | 0 });
+  L.craters.push({ x, y, r, col, t: 0, life: 4.2, seed: (Math.random() * 1e9) | 0, tier: tierNow().w });
   const R = rnd((x * 7 + y * 13) | 0);
   for (let i = 0; i < Math.min(10, 4 + r / 8); i++) { const a = R() * 6.28, v = 120 + R() * 200;
     particle(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.15, { vx: Math.cos(a) * v, vy: -160 - R() * 220, g: 900, life: 0.55 + R() * 0.3, size: 3 + R() * 3, col: [96, 78, 60], shape: 'sq' }); }
 }
 // vật bay tới 1 mục tiêu. o: { kind, col, speed, size, onHit(target, x, y), hitArt, delay }
-export function shot(p, tg, o) { L.shots.push({ x: p.x + (o.dx || 0), y: p.y - H + (o.dy || 0), tg, tx: tg.x, ty: tg.y - H * (tg.scale || 1), t: -(o.delay || 0), hist: [], ...o, speed: o.speed || 1150, size: o.size || 1 }); }
+export function shot(p, tg, o) { L.shots.push({ tier: o.foe ? 0 : tierNow().w, x: p.x + (o.dx || 0), y: p.y - H + (o.dy || 0), tg, tx: tg.x, ty: tg.y - H * (tg.scale || 1), t: -(o.delay || 0), hist: [], ...o, speed: o.speed || 1150, size: o.size || 1 }); }
 // vật rơi xuống đất tại (x, y). o: { kind, col, size, onLand(x, y), delay }
-export function drop(x, y, o) { L.drops.push({ x, y, h: 520, t: -(o.delay || 0), land: false, life: 1.6, ...o, size: o.size || 1, tilt: (Math.random() - 0.5) * 0.35 }); }
-export function olFxClear() { L.craters.length = L.shots.length = L.pins.length = L.drops.length = L.bites.length = 0; }
+export function drop(x, y, o) { L.drops.push({ tier: tierNow().w, x, y, h: 520, t: -(o.delay || 0), land: false, life: 1.6, ...o, size: o.size || 1, tilt: (Math.random() - 0.5) * 0.35 }); }
+export function olFxClear() { L.craters.length = L.shots.length = L.pins.length = L.drops.length = L.bites.length = L.rings.length = L.sp.length = L.pillars.length = 0; }
+// trận pháp dưới chân khi thi triển chiêu (to và sáng hơn theo cấp vũ khí)
+export function castRing(x, y, col, big) { const t = tierNow().w; L.rings.push({ x, y, col: t ? TC[t] : col, col2: col, t: 0, life: big ? 0.9 : 0.65, r: (big ? 96 : 66) + t * 8, tier: t, spin: Math.random() < 0.5 ? 1 : -1 }); if (t >= 2) spark(x, y - 8, TC[t], 6 + t * 3, 160, 120); }
 // đòn cắn / cào / chém của quái trúng người chơi
 export function bite(x, y, kind, ang, size = 1) { L.bites.push({ x, y, kind, ang, size, t: 0, life: kind === 'bite' ? 0.32 : 0.26 }); }
 
@@ -37,11 +43,13 @@ export function olFxUpdate(dt, game) {
     s.t += dt; if (s.t < 0) continue;
     if (s.tg && !s.tg.dead) { s.tx = s.tg.x; s.ty = s.tg.y - H * (s.tg.scale || 1); }
     const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy), st = s.speed * dt; s.ang = Math.atan2(dy, dx);
-    s.hist.push([s.x, s.y]); if (s.hist.length > 9) s.hist.shift();
+    s.hist.push([s.x, s.y]); if (s.hist.length > 9 + s.tier * 2) s.hist.shift();
+    if (s.tier >= 2 && Math.random() < 0.25 + s.tier * 0.12) spark(s.x, s.y, TC[s.tier], 1, 60);
     if (d <= st + 6) { s.done = true; s.x = s.tx; s.y = s.ty;
       if (s.onHit) s.onHit(s.tg, s.x, s.y);
       if (s.hitArt && PFX[s.hitArt]) pfx(s.hitArt, s.x, s.y + 10, { s: Math.min(0.9, fitS(s.hitArt, 110 * s.size)), speed: 1.5, world: true });
       addFx('impact', s.x, s.y, { life: 0.3, col: s.col.join(','), ang: s.ang, seed: Math.random() * 6, world: true });
+      if (s.tier >= 1) { spark(s.x, s.y, TC[s.tier], 4 + s.tier * 3, 230); if (s.tier >= 3) L.rings.push({ x: s.x, y: s.y + 40, col: TC[s.tier], t: 0, life: 0.35, r: 30 + s.tier * 6, tier: 0, burst: true }); }
       if (PIN.has(s.kind) && s.tg && !s.tg.dead) L.pins.push({ tg: s.tg, ox: s.x - s.tg.x + Math.cos(s.ang) * 8, oy: s.y - s.tg.y, ang: s.ang, kind: s.kind, col: s.col, size: s.size * 0.9, t: 0, life: 1.4, lx: s.x, ly: s.y });
       bus.emit('sfx', 'qihit'); }
     else { s.x += dx / d * st; s.y += dy / d * st; }
@@ -55,13 +63,40 @@ export function olFxUpdate(dt, game) {
     if (!d.land && d.t >= fall) { d.land = true; d.lt = d.t; if (d.onLand) d.onLand(d.x, d.y);
       crater(d.x, d.y, 34 * d.size, d.col); if (d.art && PFX[d.art]) pfx(d.art, d.x, d.y - 16, { s: Math.min(0.5, fitS(d.art, 85 * d.size)), speed: 1.6, world: true });
       addFx('impact', d.x, d.y - 10, { life: 0.35, col: d.col.join(','), big: true, ang: -1.57, seed: Math.random() * 6, world: true });
-      fx.shake = Math.max(fx.shake, 5); bus.emit('sfx', 'crash'); }
+      fx.shake = Math.max(fx.shake, 5); bus.emit('sfx', 'crash');
+      if (d.tier >= 2) { L.pillars.push({ x: d.x, y: d.y, col: TC[d.tier], t: 0, life: 0.45, w: 16 + d.tier * 4 }); spark(d.x, d.y - 10, TC[d.tier], 6 + d.tier * 3, 260, 160); } }
   }
   L.drops = L.drops.filter(d => !d.land || d.t - d.lt < d.life);
+  for (const r of L.rings) r.t += dt; L.rings = L.rings.filter(r => r.t < r.life);
+  for (const q of L.pillars) q.t += dt; L.pillars = L.pillars.filter(q => q.t < q.life);
+  for (const q of L.sp) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 300 * dt; q.vx *= 0.97; } L.sp = L.sp.filter(q => q.t < q.life);
+  // hào quang quanh người chơi: đốm sáng bay lên (từ toàn thân +10 / vũ khí +10 trở lên)
+  const T = tierNow(), at = Math.max(T.b, T.w >= 3 ? T.w - 1 : 0), p = game.player;
+  if (p && !p.dead && at >= 2 && Math.random() < dt * (4 + at * 3)) { const a = Math.random() * 6.28; L.motes.push({ x: p.x + Math.cos(a) * 34, y: p.y + Math.sin(a) * 12, t: 0, life: 0.9 + Math.random() * 0.6, col: TC[at], vy: -40 - Math.random() * 40 - at * 6 }); }
+  for (const m of L.motes) { m.t += dt; m.y += m.vy * dt; } L.motes = L.motes.filter(m => m.t < m.life);
 }
 
 // ---------- vẽ: dưới chân (vết lõm) ----------
 export function olFxGround(g) {
+  const now = performance.now() / 1000, gm = globalThis.__tldGame, p = gm && gm.player, T = tierNow();
+  // hào quang dưới chân theo cấp cường hóa (toàn thân, hoặc vũ khí nếu chưa đủ bộ)
+  const at = Math.max(T.b, T.w >= 1 ? T.w - 1 : 0);
+  if (p && !p.dead && (T.b || T.w)) { const c = TC[Math.max(T.b, T.w)], k = 0.6 + 0.4 * Math.sin(now * 3), R = 38 + Math.max(T.b, T.w) * 5;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.translate(p.x, p.y + 4); g.scale(1, 0.42);
+    const gr = g.createRadialGradient(0, 0, 4, 0, 0, R * 1.3); gr.addColorStop(0, rgb(c, (0.3 + at * 0.07) * k)); gr.addColorStop(1, rgb(c, 0)); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 1.3, 0, 6.29); g.fill();
+    if (at >= 1) { g.strokeStyle = rgb(c, 0.5 * k + 0.25); g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R, 0, 6.29); g.stroke(); }
+    if (at >= 3) { g.rotate(now * 0.8); for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.fillStyle = rgb(c, 0.55); g.beginPath(); g.arc(R, 0, 3.5, 0, 6.29); g.fill(); } }
+    g.restore(); }
+  // trận pháp thi triển
+  for (const r of L.rings) { const k = r.t / r.life, a = Math.min(1, (1 - k) * 2.2), R = r.r * (r.burst ? 0.4 + k : 0.75 + 0.25 * Math.min(1, k * 4));
+    g.save(); g.globalCompositeOperation = 'lighter'; g.translate(r.x, r.y); g.scale(1, 0.45); g.globalAlpha = a;
+    g.globalCompositeOperation = 'source-over'; g.strokeStyle = 'rgba(20,10,30,0.35)'; g.lineWidth = r.burst ? 4 : 6; g.beginPath(); g.arc(0, 0, R, 0, 6.29); g.stroke(); g.globalCompositeOperation = 'lighter';
+    g.strokeStyle = rgb(r.col, 0.95); g.lineWidth = r.burst ? 4 * (1 - k) + 1.5 : 3.5; g.beginPath(); g.arc(0, 0, R, 0, 6.29); g.stroke();
+    if (!r.burst) { g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, R * 0.72, 0, 6.29); g.stroke(); g.rotate(now * 2.2 * r.spin);
+      for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = rgb(i % 2 ? r.col2 : r.col, 0.8); g.fillRect(R * 0.76, -2, R * 0.2, 4); }
+      g.rotate(-now * 4.4 * r.spin); g.strokeStyle = rgb(r.col2, 0.6); g.beginPath(); for (let i = 0; i < 6; i++) { const a0 = i / 6 * 6.283; g.lineTo(Math.cos(a0) * R * 0.7, Math.sin(a0) * R * 0.7); } g.closePath(); g.stroke();
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, rgb(r.col, 0.45 * (1 - k))); gr.addColorStop(1, rgb(r.col, 0)); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R, 0, 6.29); g.fill(); }
+    g.restore(); }
   for (const c of L.craters) {
     const k = c.t / c.life, a = Math.min(1, (1 - k) * 3), R = rnd(c.seed), r = c.r * (k < 0.04 ? 0.6 + k * 10 : 1);
     g.save(); g.translate(c.x, c.y); g.globalAlpha = a;
@@ -77,6 +112,8 @@ export function olFxGround(g) {
     g.restore();
     g.fillStyle = 'rgba(70,56,40,0.9)';
     for (let i = 0; i < 7; i++) { const a0 = R() * 6.28, rr = r * (0.8 + R() * 0.5); g.fillRect(Math.cos(a0) * rr - 2, Math.sin(a0) * rr * 0.48 - 2, 3 + R() * 3, 2 + R() * 2); }
+    if (c.tier >= 3 && c.t < 1.4) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, (1.4 - c.t) * 1.5); g.scale(1, 0.48); g.strokeStyle = rgb(TC[c.tier], 0.9); g.lineWidth = 2; const R2 = rnd(c.seed + 7);
+      for (let i = 0; i < 6; i++) { let a0 = R2() * 6.28, rr = r * 0.3; g.beginPath(); g.moveTo(Math.cos(a0) * rr, Math.sin(a0) * rr); for (let j = 0; j < 3; j++) { a0 += (R2() - 0.5) * 0.8; rr += r * 0.28; g.lineTo(Math.cos(a0) * rr, Math.sin(a0) * rr); } g.stroke(); } g.restore(); }
     if (k < 0.12) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - k / 0.12; g.scale(1, 0.48);
       const gl = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.2); gl.addColorStop(0, rgb(c.col, 0.55)); gl.addColorStop(1, rgb(c.col, 0)); g.fillStyle = gl; g.beginPath(); g.arc(0, 0, r * 1.2, 0, 6.29); g.fill(); }
     g.restore();
@@ -92,8 +129,17 @@ export function olFxTop(g) {
     g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
     for (let i = 1; i < s.hist.length; i++) { const [x0, y0] = s.hist[i - 1], [x1, y1] = s.hist[i]; g.strokeStyle = rgb(s.col, 0.5 * i / s.hist.length); g.lineWidth = (s.kind === 'fireball' || s.kind === 'palm' || s.kind === 'fist' ? 10 : 4) * s.size * i / s.hist.length; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
     g.restore();
+    if (s.tier) { g.save(); g.globalCompositeOperation = 'lighter'; const R = (12 + s.tier * 5) * s.size, gr = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, R); gr.addColorStop(0, rgb(TC[s.tier], 0.5)); gr.addColorStop(1, rgb(TC[s.tier], 0)); g.fillStyle = gr; g.beginPath(); g.arc(s.x, s.y, R, 0, 6.29); g.fill();
+      if (s.tier >= 2) { g.strokeStyle = rgb(TC[s.tier], 0.55); g.lineCap = 'round'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < s.hist.length; i++) { const [hx, hy] = s.hist[i], w = Math.sin(now * 30 + i) * (3 + s.tier); i ? g.lineTo(hx, hy + w) : g.moveTo(hx, hy + w); } g.stroke(); }
+      g.restore(); }
     obj(g, s.kind, s.x, s.y, s.ang, s.col, s.size, now, 1);
   }
+  if (L.pillars.length || L.sp.length || L.motes.length) { g.save(); g.globalCompositeOperation = 'lighter';
+    for (const q of L.pillars) { const k = q.t / q.life, a = 1 - k, w = q.w * (1 + k * 0.6), gr = g.createLinearGradient(q.x - w, 0, q.x + w, 0);
+      gr.addColorStop(0, rgb(q.col, 0)); gr.addColorStop(0.5, rgb(q.col, 0.75 * a)); gr.addColorStop(1, rgb(q.col, 0)); g.fillStyle = gr; g.fillRect(q.x - w, q.y - 260 * (0.4 + k), w * 2, 260 * (0.4 + k)); }
+    for (const q of L.sp) { const a = 1 - q.t / q.life; g.fillStyle = rgb(q.col, a); g.fillRect(q.x - q.s / 2, q.y - q.s / 2, q.s, q.s); }
+    for (const m of L.motes) { const a = Math.sin(Math.PI * m.t / m.life); g.fillStyle = rgb(m.col, 0.8 * a); g.beginPath(); g.arc(m.x, m.y, 2.2, 0, 6.29); g.fill(); }
+    g.restore(); }
   for (const q of L.pins) { const a = Math.min(1, (q.life - q.t) * 3); g.save(); g.globalAlpha = a; g.translate(q.lx, q.ly); g.rotate(q.ang); g.translate(-q.lx, -q.ly);
     // ghim: một nửa thân cắm vào quái → chỉ vẽ phần đuôi
     g.beginPath(); g.rect(q.lx - 200, q.ly - 100, 200, 200); g.clip(); obj(g, q.kind, q.lx + 10 * q.size, q.ly, 0, q.col, q.size, now, a, true); g.restore(); }

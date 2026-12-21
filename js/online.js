@@ -2,24 +2,24 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { W, H, bus, input, assets, dir8 } from './core.js?v=866759';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=866759';
-import { Enemy, Player } from './entities.js?v=866759';
-import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=866759';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=866759';
-import { save } from './quest.js?v=866759';
-import { ogRecalc, ogState } from './olgear.js?v=866759';
-import { oqState } from './olquest.js?v=866759';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=866759';
-import { dgTick, drawDgHud, giftTick } from './olextra.js?v=866759';
-import './mapedits.js?v=866759';
-import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=866759';
-import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=866759';
-import { colReset } from './olcol.js?v=866759';
-import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate } from './olfx.js?v=866759';
-import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=866759';
-import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=866759';
-import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=866759';
+import { W, H, bus, input, assets, dir8 } from './core.js?v=870137';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=870137';
+import { Enemy, Player } from './entities.js?v=870137';
+import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=870137';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=870137';
+import { save } from './quest.js?v=870137';
+import { ogRecalc, ogState } from './olgear.js?v=870137';
+import { oqState } from './olquest.js?v=870137';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=870137';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=870137';
+import './mapedits.js?v=870137';
+import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=870137';
+import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=870137';
+import { colReset } from './olcol.js?v=870137';
+import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing } from './olfx.js?v=870137';
+import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=870137';
+import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=870137';
+import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=870137';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -185,6 +185,7 @@ export function olCast(game, i, quiet) {
   const C = OL_CLASSES[o.cls], col = C.col, a = tg0 ? Math.atan2(tg0.y - p.y, tg0.x - p.x) : aimAng(p, game), k = skK(s, lv), art = PFX[s.art] ? s.art : 'g_slash';
   p.dir = dir8(Math.cos(a), Math.sin(a)); p.atkT = 0.32; p.heroPose = { anim: s.t === 'strike' && s.k > 4 ? 'ult' : 'cast', t: 0, dur: 0.4 };
   addText(p.x, p.y - 150, s.name, rgb(col), 17); bus.emit('sfx', s.t === 'proj' ? 'hgkc' : 'soul');
+  olCastRing(p.x, p.y, s.col || col, ['nova', 'strike', 'rain', 'storm', 'drop5'].includes(s.t));
   const hitArea = (cx, cy, r, kk, opt = {}) => { let n = 0; for (const e of game.enemies) { if (e.dead || e.friendly || e.yielded) continue; if (Math.hypot(e.x - cx, (e.y - cy) * 1.3) > r + 20) continue;
       n++; globalThis.__olDmg(e, 0, p, { olK: kk, olDrain: s.drain, stagger: 0.5, ...opt });
       if (s.st && (!s.stP || Math.random() < s.stP)) applyStatus(e, s.st, s.stDur || 2);
@@ -410,7 +411,7 @@ function olMobAttack(e, dt, game) {
   if (K) {   // đang ra đòn: đứng yên, vào thế rồi tung đòn
     K.t += dt; e.vx = e.vy = 0; e.anim = 'attack'; e.frame = Math.min(7, Math.floor(K.t / (A.wind + 0.3) * 8)); e.move(0, 0, 0, dt, game.scene);
     if (!K.done && K.t >= A.wind) { K.done = true; const tg = K.tg;
-      if (A.kind === 'proj') olShot({ x: e.x, y: e.y - 30 * (e.scale || 1) + 46 }, tg, { kind: A.obj, col: A.col, size: e.olKind === 'boss' ? 1.2 : 0.85, speed: 560, onHit: t => { if (t && !t.dead) globalThis.__olDmg(t, e.d.dmg, e, {}); } });
+      if (A.kind === 'proj') olShot({ x: e.x, y: e.y - 30 * (e.scale || 1) + 46 }, tg, { foe: true, kind: A.obj, col: A.col, size: e.olKind === 'boss' ? 1.2 : 0.85, speed: 560, onHit: t => { if (t && !t.dead) globalThis.__olDmg(t, e.d.dmg, e, {}); } });
       else if (tg && !tg.dead && Math.hypot(tg.x - e.x, (tg.y - e.y) * 1.3) < A.range + 30) { const ok = globalThis.__olDmg(tg, e.d.dmg, e, {}); olBite(tg.x, tg.y - 50, A.kind, Math.atan2(tg.y - e.y, tg.x - e.x), e.olKind === 'boss' ? 1.4 : 1); if (ok) bus.emit('sfx', 'hurt'); }
       else olBite(e.x + Math.cos(K.a) * 60, e.y + Math.sin(K.a) * 40 - 50, A.kind, K.a, 0.8); }
     if (K.t >= A.wind + 0.3) e._olAk = null;

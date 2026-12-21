@@ -4,16 +4,16 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { W, H, bus, input, assets } from './core.js?v=866759';
-import { addText, addFx, pfx, PFX } from './combat.js?v=866759';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=866759';
-import { save } from './quest.js?v=866759';
-import { atlases } from './entities.js?v=866759';
-import { SCENES } from './data.js?v=866759';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=866759';
-import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, OG_MAIN, ogMake, ogTierOfLv } from './olgear.js?v=866759';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=866759';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=866759';
+import { W, H, bus, input, assets } from './core.js?v=870137';
+import { addText, addFx, pfx, PFX } from './combat.js?v=870137';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=870137';
+import { save } from './quest.js?v=870137';
+import { atlases } from './entities.js?v=870137';
+import { SCENES } from './data.js?v=870137';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=870137';
+import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, OG_MAIN, ogMake, ogTierOfLv } from './olgear.js?v=870137';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=870137';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=870137';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -83,6 +83,8 @@ const KYTRAN = [
   { name: '3 Song Bội Kinh Nghiệm Đan', tt: 1, give: (g, o) => { o.items.dbl = (o.items.dbl || 0) + 3; } },
   { name: '5 Tiên Lộ Hoàn', tt: 1, give: (g, o) => { o.items.tienlo = (o.items.tienlo || 0) + 5; } },
   { name: '25 Đá cường hóa', tt: 1, give: (g, o) => { ogState(g.state).stone += 25; } },
+  { name: '5 Đá may mắn', tt: 1, give: (g, o) => { o.items.da_mm = (o.items.da_mm || 0) + 5; } },
+  { name: '2 Bùa bảo hộ (đập đồ)', tt: 2, give: (g, o) => { o.items.bua_bh = (o.items.bua_bh || 0) + 2; } },
   { name: '2 Ngọc cấp 3 ngẫu nhiên', tt: 2, give: (g, o) => { for (let i = 0; i < 2; i++) giveGem(g.state, GEMS[Math.floor(Math.random() * GEMS.length)].id + 3, 1); } },
   { name: 'Trứng linh thú Bảo phẩm', tt: 3, give: (g, o) => { o.pets = o.pets || { list: [], active: null, eggs: [0, 0, 0, 0], seq: 1 }; o.pets.eggs[2] = (o.pets.eggs[2] || 0) + 1; } },
   { name: '1 trang bị Huyền phẩm theo cấp', tt: 3, give: (g, o) => { const it = ogMake(g.state, null, ogTierOfLv(o.lv), 3); ogState(g.state).bag.push(it); note(`Nhận ${ogName(it)}`, [255, 210, 120]); } },
@@ -159,7 +161,7 @@ export function teleport(game, d) {
 // mỗi NPC: lời chào + các nút chức năng (mở bảng tương ứng)
 const open = p => g => { ui.panel = p; };
 export const NPC_FN = {
-  ol_thoren: { greet: 'Binh khí, giáp trụ cần rèn luyện mới bền. Ngươi muốn làm gì?', opts: [['Cường hóa · hợp thành trang bị', g => { ui.bagTab = 'bag'; ui.panel = 'olbag'; }], ['Khảm ngọc · hợp ngọc', open('olgem')], ['Kho đồ', open('olkho')]] },
+  ol_thoren: { greet: 'Binh khí, giáp trụ cần rèn luyện mới bền. Ngươi muốn làm gì?', opts: [['⚒ Đập đồ · cường hóa +15', open('olforge')], ['Mua 1 Đá may mắn · 3.000 bạc', g => { const o = g.state.ol; if (o.gold < 3000) return toast('Không đủ bạc.', false); o.gold -= 3000; o.items.da_mm = (o.items.da_mm || 0) + 1; toast('Mua được 1 Đá may mắn.', true); }], ['Hành trang · phân giải', g => { ui.bagTab = 'bag'; ui.panel = 'olbag'; }], ['Khảm ngọc · hợp ngọc', open('olgem')], ['Kho đồ', open('olkho')]] },
   ol_thuongnhan: { greet: 'Hàng tốt giá phải chăng, khách quan xem qua!', opts: [['Mua đan dược', g => { ui.olShop = 'ol_thuongnhan'; ui.panel = 'olshop'; }], ['Bán · phân giải trang bị', g => { ui.bagTab = 'bag'; ui.panel = 'olbag'; }]] },
   ol_duocsu: { greet: 'Thảo dược Hậu Sơn hái về đều qua tay lão.', opts: [['Mua đan dược', g => { ui.olShop = 'ol_duocsu'; ui.panel = 'olshop'; }], ['Thuốc tự động', open('olvital')]] },
   ol_suGia: { greet: 'Tháp Truyền Tống nối các đại thành. Ngươi muốn đi đâu?', opts: [['Truyền tống', open('oltele')], ['Chọn khu', g => { askKhu(g); ui.panel = 'olkhu'; }]] },
