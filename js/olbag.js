@@ -1,16 +1,16 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, 10 ô trang bị quanh người, chỉ số. Phải: túi đồ gộp (trang bị, đan dược, ngọc, đá, đồ nhiệm vụ)
 // có lọc và trang, bấm một ô xem chi tiết + thao tác; tab Tiềm năng để cộng điểm.
-import { W, H, input, assets } from './core.js?v=858537';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=858537';
-import { save } from './quest.js?v=858537';
-import { atlases } from './entities.js?v=858537';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed } from './oldata.js?v=858537';
+import { W, H, input, assets } from './core.js?v=864190';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=864190';
+import { save } from './quest.js?v=864190';
+import { atlases } from './entities.js?v=864190';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed } from './oldata.js?v=864190';
 import { OG_SLOTS, OG_Q, OG_STAT, OG_BAG, OG_MAXLV, ogState, ogIcon, ogName, ogStats, ogReq, ogCost, ogChance, ogSalvage, ogRecalc,
-  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, OG_MAIN } from './olgear.js?v=858537';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=858537';
-import { usePot } from './olvital.js?v=858537';
-import { addAttr } from './online.js?v=858537';
+  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, OG_MAIN, ogStars, OG_STAR_COL } from './olgear.js?v=864190';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=864190';
+import { usePot } from './olvital.js?v=864190';
+import { addAttr } from './online.js?v=864190';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -128,7 +128,7 @@ function drawDetail(ctx, game, e, x, y, w, h) {
     const line = (s0, col, i) => text(ctx, s0, x + (i % 2) * cw, yy + Math.floor(i / 2) * 18, 12, col, { max: cw - 8 });
     let i = 0;
     for (const k in OG_MAIN[it.slot]) { const v = s[k] - (it.sub[k] || 0); let d = ''; if (cs) { const dv = s[k] - (cs[k] || 0); d = dv > 0.0001 ? ' ▲' : dv < -0.0001 ? ' ▼' : ''; } line(`${OG_STAT[k]} ${ogPct(k, v)}${d}`, d === ' ▲' ? '#9fe68a' : d === ' ▼' ? '#ff9a7a' : INK, i++); }
-    for (const k in it.sub) line(`◆ ${OG_STAT[k]} ${ogPct(k, it.sub[k])}`, Q.col, i++);
+    for (const k in it.sub) { const g2 = it.gr && it.gr[k]; line(`◆ ${OG_STAT[k]} ${ogPct(k, it.sub[k])}${ogStars(g2)}`, g2 != null ? OG_STAR_COL[g2] : Q.col, i++); }
     const ns = sockets(it); if (ns) { const gs = it.gems || []; yy += Math.ceil(i / 2) * 18 + 6; text(ctx, `Lỗ khảm ${gs.filter(Boolean).length}/${ns}: ${gs.filter(Boolean).map(gemName).join(', ') || 'trống'}`, x, yy, 12, '#9fd0ff', { max: ax - x - 12 }); }
     if (cur) text(ctx, `▲▼ so với đang mặc: ${ogName(cur)}`, x, y + h - 4, 11, DIM, { max: ax - x - 12 });
     let by = y;

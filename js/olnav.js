@@ -16,6 +16,7 @@ export function navGrid(scene) {
   const cw = Math.ceil(def.w / CELL), ch = Math.ceil(def.h / CELL), props = (scene.props || def.props || []).filter(p => p.col);
   const ok = new Uint8Array(cw * ch), ok0 = new Uint8Array(cw * ch);
   for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const x = i * CELL + CELL / 2, y = j * CELL + CELL / 2, k = j * cw + i;
+    if (def.online && globalThis.__olFootBlocked) { ok0[k] = globalThis.__olFootBlocked(scene, x, y, 10) ? 0 : 1; ok[k] = ok0[k] && !globalThis.__olFootBlocked(scene, x, y, PAD) ? 1 : 0; continue; }
     ok0[k] = free(def, props, x, y, 10) ? 1 : 0; ok[k] = ok0[k] && free(def, props, x, y, PAD) ? 1 : 0; }
   // khoảng cách tới ô chặn (BFS, tối đa NEAR ô) để đường đi giữ ở giữa lối
   const near = new Uint8Array(cw * ch).fill(NEAR), Q = [];

@@ -3,8 +3,8 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus } from './core.js?v=858537';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=858537';
+import { bus } from './core.js?v=864190';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=864190';
 
 const L = { craters: [], shots: [], pins: [], drops: [], bites: [], sid: null };
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -85,6 +85,7 @@ export function olFxGround(g) {
 }
 // ---------- vẽ: trên cùng (vật bay, vật ghim, vật rơi) ----------
 export function olFxTop(g) {
+  if (globalThis.__olColDbg && globalThis.__olColDraw && globalThis.__tldGame) globalThis.__olColDraw(g, globalThis.__tldGame.scene);
   const now = performance.now() / 1000;
   for (const b of L.bites) drawBite(g, b);
   for (const s of L.shots) { if (s.t < 0) continue;

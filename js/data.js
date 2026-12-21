@@ -1,7 +1,7 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=858537';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=864190';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -1730,6 +1730,19 @@ Object.assign(ENEMIES, {
 });
 ENEMIES.ol_cugiai_v = { ...OLD('ol_cugiai', 'Cự Giải Vương', 1000, 20, 120, 96, 0.6, 1.45, [90, 160, 240], 'heavy'), boss: true, sight: 1500, skills: [{ type: 'multi', art: 'g_ice', n: 3, spreadR: 150, r: 100, dmg: 20, cd: 9, tele: 1.0, maxR: 700, name: 'Cự Giải Vương · Hải Triều' }, { type: 'nova', art: 'g_ice', r: 200, dmg: 22, cd: 10, tele: 1.0, maxR: 220, name: 'Cự Giải Vương · Chấn Địa' }] };
 NPC_ATLASES.push('ol_cugiai', 'ol_haitac', 'ol_quyhon', 'ol_viemma');
+Object.assign(CHARACTERS, { ol_trucyeu: { name: 'Trúc Yêu', atlas: 'ol_trucyeu' }, ol_hauyeu: { name: 'Hầu Yêu', atlas: 'ol_hauyeu' }, ol_banglang: { name: 'Băng Lang', atlas: 'ol_banglang' },
+  ol_tuyetyeu: { name: 'Tuyết Yêu', atlas: 'ol_tuyetyeu' }, ol_sahat: { name: 'Sa Hạt', atlas: 'ol_sahat' }, ol_khulau: { name: 'Khô Lâu Cổ Thành', atlas: 'ol_khulau' } });
+Object.assign(ENEMIES, {
+  ol_trucyeu: OLD('ol_trucyeu', 'Trúc Yêu', 90, 10, 140, 70, 0.5, 1, [120, 220, 120], 'slash'),
+  ol_hauyeu: OLD('ol_hauyeu', 'Hầu Yêu', 110, 12, 190, 74, 0.45, 1, [200, 160, 110], 'heavy', [{ type: 'dash', art: 'g_slash', cd: 7, maxR: 340, minR: 120, tele: 0.45, first: 2 }]),
+  ol_banglang: OLD('ol_banglang', 'Băng Lang', 130, 14, 210, 72, 0.42, 1, [160, 220, 255], 'slash', [{ type: 'dash', art: 'g_ice', cd: 7, maxR: 360, minR: 120, tele: 0.45, first: 2 }]),
+  ol_tuyetyeu: OLD('ol_tuyetyeu', 'Tuyết Yêu', 180, 16, 110, 88, 0.7, 1.1, [200, 230, 255], 'heavy', [{ type: 'aoe', art: 'g_ice', cd: 8, dmg: 18, r: 130, tele: 0.8, maxR: 260, name: 'Tuyết Băng Chấn' }]),
+  ol_sahat: OLD('ol_sahat', 'Sa Hạt', 160, 16, 150, 84, 0.55, 1.05, [230, 190, 90], 'heavy', [{ type: 'aoe', art: 'g_doc', cd: 8, dmg: 17, r: 120, tele: 0.7, maxR: 260, name: 'Độc Châm' }]),
+  ol_khulau: OLD('ol_khulau', 'Khô Lâu Cổ Thành', 150, 17, 140, 80, 0.5, 1.05, [150, 240, 160], 'slash', [{ type: 'dash', art: 'g_slash', cd: 7, maxR: 340, minR: 120, tele: 0.45, first: 2 }]),
+});
+for (const [k, c, nm, hp, col, art] of [['ol_hauyeu_v', 'ol_hauyeu', 'Hầu Vương', 900, [220, 170, 100], 'g_heavy'], ['ol_tuyetyeu_v', 'ol_tuyetyeu', 'Tuyết Yêu Vương', 1100, [200, 230, 255], 'g_ice'], ['ol_sahat_v', 'ol_sahat', 'Sa Hạt Vương', 1200, [240, 200, 90], 'g_doc']])
+  ENEMIES[k] = { ...OLD(c, nm, hp, 20, 140, 96, 0.55, 1.45, col, 'heavy'), boss: true, sight: 1500, skills: [{ type: 'multi', art, n: 3, spreadR: 150, r: 100, dmg: 20, cd: 9, tele: 1.0, maxR: 700, name: nm + ' · Loạn Kích' }, { type: 'nova', art, r: 200, dmg: 22, cd: 10, tele: 1.0, maxR: 220, name: nm + ' · Chấn Địa' }] };
+NPC_ATLASES.push('ol_trucyeu', 'ol_hauyeu', 'ol_banglang', 'ol_tuyetyeu', 'ol_sahat', 'ol_khulau');
 // <</OLMOB>>
 // <<OL5>> sinh tự động bởi tools/olgen.py — 5 bản đồ Online (nền GPT → pixel)
 SCENES.ol_vanson = {
@@ -2691,7 +2704,7 @@ SCENES.ol_matinh.decals.push(['ox_mt_016', 1894, 546, 1.0], ['ox_mt_017', 683, 6
 // <<OLCITY>> sinh tự động bởi tools/olcity_gen.py — 3 đại thành (nền Gemini, nhà đặt trên bệ đá, Tháp Truyền Tống ở giữa)
 SCENES.ol_lacduong = {
   name: 'Lạc Dương Đế Thành', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#9a9a8a', online: true,
-  groundArt: 'ol_ld_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  groundArt: 'ol_ld_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1, colMask: 'colm_ol_lacduong',
   haze: { y0: 0, y1: 260, col: '214,220,240', a: 0.16 },
   walk: [[[172, 54], [2905, 54], [2905, 1826], [1630, 1826], [1630, 2043], [1447, 2043], [1447, 1826], [172, 1826]]],
   blocks: [[628, 0, 812, 192], [628, 300, 825, 645], [2265, 276, 2437, 591], [2228, 743, 2425, 948], [2166, 1194, 2338, 1378], [2006, 1378, 2203, 1812]],
@@ -2702,7 +2715,7 @@ SCENES.ol_lacduong = {
 };
 SCENES.ol_kimlang = {
   name: 'Kim Lăng Thương Thành', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#a89a72', online: true,
-  groundArt: 'ol_kl_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  groundArt: 'ol_kl_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1, colMask: 'colm_ol_kimlang',
   haze: { y0: 0, y1: 260, col: '240,220,190', a: 0.16 },
   walk: [[[135, 320], [1391, 300], [1391, 30], [1686, 30], [1686, 300], [2942, 300], [2954, 1871], [1630, 1940], [1630, 2043], [1447, 2043], [1447, 1940], [148, 1772]]],
   blocks: [[86, 1551, 431, 1735], [431, 1477, 738, 1644], [738, 1378, 1034, 1546], [1034, 1292, 1218, 1440], [1969, 738, 2129, 930], [2166, 537, 2363, 694], [2363, 369, 2462, 529]],
@@ -2713,7 +2726,7 @@ SCENES.ol_kimlang = {
 };
 SCENES.ol_thienkiem = {
   name: 'Thiên Kiếm Sơn Thành', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#9aa8a8', online: true,
-  groundArt: 'ol_tk_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  groundArt: 'ol_tk_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1, colMask: 'colm_ol_thienkiem',
   haze: { y0: 0, y1: 260, col: '230,240,255', a: 0.16 },
   walk: [[[566, 615], [960, 300], [2117, 300], [2535, 615], [2905, 1034], [2831, 1378], [2486, 1723], [1723, 1760], [1698, 1969], [1378, 1969], [1354, 1760], [566, 1723], [246, 1378], [172, 1034]]],
   blocks: [],
@@ -2725,7 +2738,7 @@ SCENES.ol_thienkiem = {
 // ol_vanyeu: tế đàn boss (thế giới) [[923, 492], [2142, 492], [505, 1009], [2560, 1009], [849, 1551], [2191, 1551]]
 SCENES.ol_vanyeu = {
   name: 'Vạn Yêu Cốc', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#4a4440', online: true,
-  groundArt: 'ol_vy_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  groundArt: 'ol_vy_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1, colMask: 'colm_ol_vanyeu',
   haze: { y0: 0, y1: 260, col: '120,90,140', a: 0.16 },
   walk: [[[1883, 1022], [1871, 1083], [1836, 1137], [1782, 1186], [1711, 1223], [1627, 1248], [1538, 1255], [1450, 1248], [1366, 1223], [1295, 1186], [1241, 1137], [1206, 1083], [1194, 1022], [1206, 960], [1241, 906], [1295, 857], [1366, 820], [1450, 795], [1538, 788], [1627, 795], [1711, 820], [1782, 857], [1836, 903], [1871, 960]], [[1231, 492], [1211, 559], [1159, 615], [1078, 660], [977, 682], [869, 682], [768, 660], [687, 615], [635, 559], [615, 492], [635, 426], [687, 369], [768, 325], [869, 303], [977, 303], [1076, 325], [1159, 369], [1211, 426]], [[2449, 492], [2430, 559], [2378, 615], [2294, 660], [2196, 682], [2087, 682], [1989, 660], [1905, 615], [1854, 559], [1834, 492], [1854, 426], [1905, 369], [1989, 325], [2087, 303], [2196, 303], [2294, 325], [2378, 369], [2430, 426]], [[837, 1009], [817, 1081], [758, 1145], [670, 1191], [561, 1216], [448, 1216], [340, 1191], [251, 1145], [192, 1081], [172, 1009], [192, 938], [251, 874], [337, 827], [448, 802], [561, 802], [670, 827], [758, 874], [817, 938]], [[2892, 1009], [2873, 1081], [2814, 1145], [2727, 1191], [2617, 1216], [2503, 1216], [2393, 1191], [2306, 1145], [2247, 1081], [2228, 1009], [2247, 938], [2306, 874], [2393, 827], [2503, 802], [2617, 802], [2727, 827], [2814, 874], [2873, 938]], [[1157, 1551], [1137, 1617], [1086, 1676], [1004, 1721], [903, 1745], [795, 1745], [694, 1721], [613, 1676], [561, 1617], [542, 1551], [561, 1484], [613, 1425], [694, 1381], [795, 1356], [903, 1356], [1002, 1381], [1086, 1425], [1137, 1484]], [[2498, 1551], [2479, 1617], [2427, 1676], [2343, 1721], [2245, 1745], [2137, 1745], [2038, 1721], [1954, 1676], [1903, 1617], [1883, 1551], [1903, 1484], [1954, 1425], [2038, 1381], [2137, 1356], [2245, 1356], [2343, 1381], [2427, 1425], [2479, 1484]], [[1324, 766], [1152, 598], [1063, 692], [1236, 859]], [[1841, 859], [2014, 692], [1925, 598], [1753, 766]], [[1218, 953], [788, 953], [788, 1090], [1218, 1090]], [[1858, 1090], [2277, 1090], [2277, 953], [1858, 953]], [[1265, 1167], [1007, 1364], [1086, 1467], [1344, 1270]], [[1733, 1268], [1979, 1465], [2058, 1366], [1812, 1169]], [[1450, 1243], [1450, 1723], [1627, 1723], [1627, 1243]], [[1255, 1674], [1822, 1674], [1822, 1969], [1255, 1969]], [[1637, 812], [1637, 148], [1440, 148], [1440, 812]]],
   blocks: [],
@@ -2736,7 +2749,7 @@ SCENES.ol_vanyeu = {
 };
 SCENES.ol_vandao = {
   name: 'Vấn Đạo Tông · Kiếm Đài', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#8a9098', online: true,
-  groundArt: 'ol_vd_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  groundArt: 'ol_vd_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1, colMask: 'colm_ol_vandao',
   haze: { y0: 0, y1: 260, col: '220,230,245', a: 0.16 },
   walk: [[[111, 320], [2954, 308], [2966, 1834], [1698, 1834], [1698, 2048], [1391, 2048], [1391, 1834], [111, 1834], [111, 1113], [0, 1113], [0, 965], [111, 965]]],
   blocks: [],
@@ -2747,7 +2760,7 @@ SCENES.ol_vandao = {
 };
 SCENES.ol_thaihuyen = {
   name: 'Thái Huyền Môn · Thái Cực Đài', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#8f8ca8', online: true,
-  groundArt: 'ol_th_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  groundArt: 'ol_th_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1, colMask: 'colm_ol_thaihuyen',
   haze: { y0: 0, y1: 260, col: '220,210,245', a: 0.16 },
   walk: [[[111, 320], [2954, 308], [2966, 1834], [1698, 1834], [1698, 2048], [1391, 2048], [1391, 1834], [111, 1834], [111, 1113], [0, 1113], [0, 965], [111, 965]]],
   blocks: [[2265, 271, 2462, 615], [2277, 738, 2486, 948], [2166, 1157, 2363, 1378], [2018, 1378, 2215, 1895]],
@@ -2758,7 +2771,7 @@ SCENES.ol_thaihuyen = {
 };
 SCENES.ol_quylinh = {
   name: 'Quy Linh Tự · Bồ Đề Đình', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#a89a70', online: true,
-  groundArt: 'ol_ql_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  groundArt: 'ol_ql_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1, colMask: 'colm_ol_quylinh',
   haze: { y0: 0, y1: 260, col: '245,225,180', a: 0.16 },
   walk: [[[111, 320], [2954, 308], [2966, 1834], [1698, 1834], [1698, 2048], [1391, 2048], [1391, 1834], [111, 1834], [111, 1113], [0, 1113], [0, 965], [111, 965]]],
   blocks: [[2215, 246, 2462, 615], [2228, 738, 2437, 948], [2142, 1157, 2363, 1378], [1969, 1378, 2191, 1895], [1391, 812, 1698, 1034]],
@@ -2769,7 +2782,7 @@ SCENES.ol_quylinh = {
 };
 SCENES.ol_honghoa = {
   name: 'Hồng Hoa Cung · Liên Hoa Đài', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#b08a8a', online: true,
-  groundArt: 'ol_hh_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
+  groundArt: 'ol_hh_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1, colMask: 'colm_ol_honghoa',
   haze: { y0: 0, y1: 260, col: '250,215,225', a: 0.16 },
   walk: [[[111, 320], [2954, 308], [2966, 1834], [1698, 1834], [1698, 2048], [1391, 2048], [1391, 1834], [111, 1834], [111, 1113], [0, 1113], [0, 965], [111, 965]]],
   blocks: [[800, 825, 1157, 960], [1637, 591, 1969, 788], [788, 1127, 1034, 1280], [972, 1415, 1378, 1600], [1649, 1415, 2043, 1600], [2122, 1157, 2363, 1329], [2265, 295, 2437, 615], [2289, 738, 2462, 948]],
@@ -2782,6 +2795,14 @@ SCENES.ol_matinh.props.push(P('ol_thaptt', 1360, 1215, 0.6452, C(137, 53))); SCE
 Object.assign(DIALOGUE, {"olc_lacduong_ol_suGia": [["ol_suGia", "Tháp Truyền Tống Lạc Dương nối các đại thành. Ngươi muốn đi đâu?"]], "olc_lacduong_vuongchuongquy": [["vuongchuongquy", "Hàng từ khắp Trung Nguyên đều về Lạc Dương. Khách quan cần gì?"]], "olc_lacduong_nguhuyenco": [["nguhuyenco", "Đan dược của ta luyện từ linh thảo thượng phẩm, đảm bảo hồi khí nhanh."]], "olc_lacduong_ol_thoren": [["ol_thoren", "Lò rèn Đế Thành chưa từng làm hỏng một món binh khí nào."]], "olc_lacduong_ol_thuKho": [["ol_thuKho", "Kho Lạc Dương thông với kho mọi đại thành, gửi ở đâu rút ở đâu cũng được."]], "olc_lacduong_ol_kyTran": [["ol_kyTran", "Kỳ Trân Các Lạc Dương chỉ nhận Tiên Thạch."]], "olc_lacduong_ol_bangHoi": [["ol_bangHoi", "Bang lớn đều đặt tổng đà ở Đế Thành."]], "olc_lacduong_tongdoc": [["tongdoc", "Đế Thành có luật của Đế Thành. Muốn tỷ võ thì ra ngoài thành mà đánh."]], "olc_lacduong_vuongthieu": [["vuongthieu", "Ngươi biết bản thiếu gia là ai không? Tránh đường!"]], "olc_lacduong_bachhoanu": [["bachhoanu", "Hoa đào Lạc Dương đẹp nhất là lúc chiều tà đấy."]], "olc_kimlang_ol_suGia": [["ol_suGia", "Tháp Kim Lăng đưa khách thương đi khắp các đại thành. Ngươi muốn đi đâu?"]], "olc_kimlang_banggiachu": [["banggiachu", "Bàng gia buôn bán khắp Giang Nam, giá cả công bằng."]], "olc_kimlang_chututu": [["chututu", "Thuốc của Tú Tú vừa thơm vừa hiệu nghiệm, mua thêm vài bình đi!"]], "olc_kimlang_ol_thoren": [["ol_thoren", "Sắt Kim Lăng theo thuyền về, rèn binh khí bền chắc lắm."]], "olc_kimlang_ol_thuKho": [["ol_thuKho", "Kho bến cảng Kim Lăng, gửi gì cũng giữ kỹ."]], "olc_kimlang_ol_kyTran": [["ol_kyTran", "Kỳ Trân Các Kim Lăng có nhiều bảo vật từ hải ngoại."]], "olc_kimlang_ol_bangHoi": [["ol_bangHoi", "Thương bang Kim Lăng luôn cần người tài."]], "olc_kimlang_vuongtong": [["vuongtong", "Kim Lăng là thành của tiền bạc. Có tiền thì việc gì cũng xong."]], "olc_kimlang_vuongmylan": [["vuongmylan", "Bến cảng hôm nay đông quá, thuyền buôn về liên tục."]], "olc_kimlang_yeunu": [["yeunu", "Công tử ghé Di Tình Quán nghe đàn một khúc không?"]], "olc_thienkiem_ol_suGia": [["ol_suGia", "Gió trên Thiên Kiếm Sơn lạnh lắm. Cần truyền tống đi đâu cứ nói."]], "olc_thienkiem_chautieudau": [["chautieudau", "Tiêu cục Châu gia chở hàng lên núi, giá có cao hơn chút."]], "olc_thienkiem_hoalienco": [["hoalienco", "Trên núi tuyết, có thuốc của ta mới giữ được khí huyết."]], "olc_thienkiem_ol_thoren": [["ol_thoren", "Kiếm Thiên Kiếm Sơn đều rèn bằng hàn thiết dưới chân núi tuyết."]], "olc_thienkiem_ol_thuKho": [["ol_thuKho", "Kho trên núi, đồ gửi không lo ẩm mốc."]], "olc_thienkiem_ol_kyTran": [["ol_kyTran", "Linh vật trên Thiên Kiếm Sơn chỉ đổi bằng Tiên Thạch."]], "olc_thienkiem_ol_phoBan": [["ol_phoBan", "Muốn thử kiếm tâm thì vào Ải Thử Luyện."]], "olc_thienkiem_nghiembathoang": [["nghiembathoang", "Kiếm khí trên núi này mạnh lắm, kẻ yếu đứng lâu sẽ bị thương."]], "olc_thienkiem_cotruongvo": [["cotruongvo", "Thanh cự kiếm kia đã cắm ở đó cả nghìn năm."]], "olc_thienkiem_longtieuthien": [["longtieuthien", "Ngươi cũng lên núi luyện kiếm sao? Thử so một chiêu không?"]], "olc_vanyeu_ol_suGia": [["ol_suGia", "Vạn Yêu Cốc chỉ có yêu vương trấn giữ sáu tế đàn. Muốn rời đi thì nói với ta."]], "olc_vandao_truonglao_b": [["truonglao_b", "Kiếm Đài là nơi đệ tử Vấn Đạo Tông tụ họp luyện công. Có việc cứ tìm ta."]], "olc_vandao_ol_duocsu": [["ol_duocsu", "Thảo dược Hậu Sơn hái về đều qua tay lão. Đệ tử Vấn Đạo Tông bị thương cứ tới đây."]], "olc_vandao_dongmon": [["dongmon", "Người mới tới Vấn Đạo Tông à? Cứ đi thẳng lên Kiếm Đài, chấp sự đang chờ."]], "olc_vandao_nudetu": [["nudetu", "Ra cổng phía tây là tới Hậu Sơn, đi cổng nam là xuống thành Vân Sơn."]], "olc_vandao_detu_a": [["detu_a", "Sau này đồng môn khắp nơi đều tới Kiếm Đài. Đông vui lắm đây!"]], "olc_vandao_ol_suGia": [["ol_suGia", "Muốn tới các đại thành hay Vạn Yêu Cốc, cứ nói với ta."]], "olc_vandao_ol_thoren": [["ol_thoren", "Binh khí của đệ tử bổn môn đều qua tay ta rèn."]], "olc_vandao_ol_thuKho": [["ol_thuKho", "Đồ quý cứ gửi ở đây."]], "olc_vandao_ol_kyTran": [["ol_kyTran", "Kỳ Trân Các chỉ nhận Tiên Thạch."]], "olc_vandao_cotruongvo": [["cotruongvo", "Thanh cự kiếm giữa Kiếm Đài là tổ sư khai tông cắm xuống, nghìn năm chưa ai rút ra nổi."]], "olc_thaihuyen_truonglao_b": [["truonglao_b", "Thái Cực Đài là nơi đệ tử Thái Huyền Môn tụ họp luyện công. Có việc cứ tìm ta."]], "olc_thaihuyen_ol_duocsu": [["ol_duocsu", "Thảo dược Hậu Sơn hái về đều qua tay lão. Đệ tử Thái Huyền Môn bị thương cứ tới đây."]], "olc_thaihuyen_dongmon": [["dongmon", "Người mới tới Thái Huyền Môn à? Cứ đi thẳng lên Thái Cực Đài, chấp sự đang chờ."]], "olc_thaihuyen_nudetu": [["nudetu", "Ra cổng phía tây là tới Hậu Sơn, đi cổng nam là xuống thành Vân Sơn."]], "olc_thaihuyen_detu_a": [["detu_a", "Sau này đồng môn khắp nơi đều tới Thái Cực Đài. Đông vui lắm đây!"]], "olc_thaihuyen_ol_suGia": [["ol_suGia", "Muốn tới các đại thành hay Vạn Yêu Cốc, cứ nói với ta."]], "olc_thaihuyen_ol_thoren": [["ol_thoren", "Binh khí của đệ tử bổn môn đều qua tay ta rèn."]], "olc_thaihuyen_ol_thuKho": [["ol_thuKho", "Đồ quý cứ gửi ở đây."]], "olc_thaihuyen_ol_kyTran": [["ol_kyTran", "Kỳ Trân Các chỉ nhận Tiên Thạch."]], "olc_thaihuyen_hoangdinhtien": [["hoangdinhtien", "Âm dương tương sinh, động tĩnh hợp nhất. Luyện võ trước phải luyện tâm."]], "olc_quylinh_truonglao_b": [["truonglao_b", "Bồ Đề Đình là nơi đệ tử Quy Linh Tự tụ họp luyện công. Có việc cứ tìm ta."]], "olc_quylinh_ol_duocsu": [["ol_duocsu", "Thảo dược Hậu Sơn hái về đều qua tay lão. Đệ tử Quy Linh Tự bị thương cứ tới đây."]], "olc_quylinh_dongmon": [["dongmon", "Người mới tới Quy Linh Tự à? Cứ đi thẳng lên Bồ Đề Đình, chấp sự đang chờ."]], "olc_quylinh_nudetu": [["nudetu", "Ra cổng phía tây là tới Hậu Sơn, đi cổng nam là xuống thành Vân Sơn."]], "olc_quylinh_detu_a": [["detu_a", "Sau này đồng môn khắp nơi đều tới Bồ Đề Đình. Đông vui lắm đây!"]], "olc_quylinh_ol_suGia": [["ol_suGia", "Muốn tới các đại thành hay Vạn Yêu Cốc, cứ nói với ta."]], "olc_quylinh_ol_thoren": [["ol_thoren", "Binh khí của đệ tử bổn môn đều qua tay ta rèn."]], "olc_quylinh_ol_thuKho": [["ol_thuKho", "Đồ quý cứ gửi ở đây."]], "olc_quylinh_ol_kyTran": [["ol_kyTran", "Kỳ Trân Các chỉ nhận Tiên Thạch."]], "olc_quylinh_thientamhieu": [["thientamhieu", "A Di Đà Phật. Thí chủ tới Quy Linh Tự, xin giữ lòng thanh tịnh."]], "olc_honghoa_truonglao_b": [["truonglao_b", "Liên Hoa Đài là nơi đệ tử Hồng Hoa Cung tụ họp luyện công. Có việc cứ tìm ta."]], "olc_honghoa_ol_duocsu": [["ol_duocsu", "Thảo dược Hậu Sơn hái về đều qua tay lão. Đệ tử Hồng Hoa Cung bị thương cứ tới đây."]], "olc_honghoa_dongmon": [["dongmon", "Người mới tới Hồng Hoa Cung à? Cứ đi thẳng lên Liên Hoa Đài, chấp sự đang chờ."]], "olc_honghoa_nudetu": [["nudetu", "Ra cổng phía tây là tới Hậu Sơn, đi cổng nam là xuống thành Vân Sơn."]], "olc_honghoa_detu_a": [["detu_a", "Sau này đồng môn khắp nơi đều tới Liên Hoa Đài. Đông vui lắm đây!"]], "olc_honghoa_ol_suGia": [["ol_suGia", "Muốn tới các đại thành hay Vạn Yêu Cốc, cứ nói với ta."]], "olc_honghoa_ol_thoren": [["ol_thoren", "Binh khí của đệ tử bổn môn đều qua tay ta rèn."]], "olc_honghoa_ol_thuKho": [["ol_thuKho", "Đồ quý cứ gửi ở đây."]], "olc_honghoa_ol_kyTran": [["ol_kyTran", "Kỳ Trân Các chỉ nhận Tiên Thạch."]], "olc_honghoa_bachhoanu2": [["bachhoanu2", "Hồng Hoa Cung chỉ nhận người có tâm. Hoa đẹp nhưng gai cũng sắc đấy."]]});
 // <</OLCITY>>
 
+// <<OLHUNT>> 3 bãi luyện cấp mới của bản Online (nền vẽ sẵn của bí cảnh; vật cản theo mặt nạ điểm ảnh colm_*)
+for (const [id, src, nm, wx] of [['ol_truclam', 'mm_truclam', 'Vạn Trúc Lâm', 'leaves'], ['ol_bangphong', 'mm_bangphong', 'Băng Phong Cốc', 'snow'], ['ol_hoangmac', 'mm_hoangmac', 'Hoang Mạc Cổ Thành', 'sand']]) {
+  const d = SCENES[src];
+  SCENES[id] = { name: nm, chapter: 'Bản Online', w: d.w, h: d.h, ground: d.ground, online: true, groundArt: d.groundArt, groundFb: 'gr_dongco', paths: [], decals: [], props: [], chests: [], enemies: [], npcs: [],
+    weather: wx, weatherK: 0.5, minY: 40, colMask: 'colm_' + id, blocks: [], spawn: { start: d.spawn.start, down: d.spawn.start },
+    portals: [{ id: 'down', x: d.portals[0].x, y: d.portals[0].y, r: 90, to: 'ol_vanson', at: 'top', label: 'Về thành Vân Sơn' }] };
+}
+// <</OLHUNT>>
 // BẢN ĐỒ PIXEL: các bản đồ chính dùng bản pixel art sinh từ ảnh gốc (tools/pixmaps.py).
 // Nền: px_<nền> (mỗi điểm PX_WB px thế giới, lưu đúng độ phân giải pixel). Vật: px/<ảnh>_b<khối> vẽ phóng to ×khối, không làm mịn (world.js xem def.pixel).
 for (const id of PX_SCENES) {

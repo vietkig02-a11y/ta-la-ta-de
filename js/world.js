@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=858537';
-import { SCENES } from './data.js?v=858537';
+import { W, H, assets, clamp, rand } from './core.js?v=864190';
+import { SCENES } from './data.js?v=864190';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -124,6 +124,7 @@ export class Scene {
 
   // đẩy thực thể ra khỏi vật cản (hình elip ở chân vật thể)
   collide(e) {
+    if (this.def.online && globalThis.__olCollide) return globalThis.__olCollide(this, e);   // bản Online: vật cản theo từng điểm ảnh (olcol.js)
     for (const p of this.props) {
       if (!p.col) continue;
       const cx = p.x, cy = p.y - p.col.oy, rx = p.col.rx + e.r, ry = p.col.ry + e.r * 0.6;

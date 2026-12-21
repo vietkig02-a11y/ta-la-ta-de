@@ -1,0 +1,92 @@
+// VẬT CẢN THEO TỪNG ĐIỂM ẢNH (bản Online): lưới chặn 4px cho mỗi bản đồ, dựng một lần khi vào bản đồ.
+//  · nền: vùng đi được (walk), khối chặn (blocks), mặt nạ nền vẽ tay/Gemini (def.colMask: trắng đi được, đen chặn — nước, vách, tường)
+//  · mô hình: lấy đúng hình bóng (alpha) của ảnh: các cột chạm đất ở đáy hình → chân vật; độ sâu chân theo hình elip của đoạn chân
+//    (thân cây chỉ chặn đúng gốc, tán cây phía trên không chặn; nhà chặn theo đường mép đáy thật của tường)
+//  · di chuyển: chân nhân vật (elip nhỏ) chạm ô chặn thì trượt dọc theo mép, không xuyên qua
+import { assets } from './core.js?v=864190';
+
+export const CS = 4;
+const cache = new Map();
+function inPoly(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [x1, y1] = P[i], [x2, y2] = P[j]; if ((y1 > y) !== (y2 > y) && x < x1 + (y - y1) * (x2 - x1) / (y2 - y1)) c = !c; } return c; }
+
+export function colGrid(scene) {
+  const def = scene.def, key = scene.id; let G = cache.get(key); if (G && G.props === scene.props) return G;
+  const cw = Math.ceil(def.w / CS), ch = Math.ceil(def.h / CS), S = new Uint8Array(cw * ch), minJ = Math.floor((def.minY || 1) / CS);
+  // 1) vùng đi được: ngoài mọi đa giác walk → chặn (quét từng hàng)
+  const polys = (def.walk || []).filter(w => Array.isArray(w[0]));
+  for (let j = 0; j < ch; j++) { const y = j * CS + CS / 2;
+    if (j < minJ) { S.fill(1, j * cw, (j + 1) * cw); continue; }
+    if (!polys.length) continue;
+    const row = new Uint8Array(cw).fill(1);
+    for (const P of polys) { const xs = [];
+      for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const [x1, y1] = P[a], [x2, y2] = P[b]; if ((y1 > y) !== (y2 > y)) xs.push(x1 + (y - y1) * (x2 - x1) / (y2 - y1)); }
+      xs.sort((u, v) => u - v);
+      for (let q = 0; q + 1 < xs.length; q += 2) { const i0 = Math.max(0, Math.ceil(xs[q] / CS - 0.5)), i1 = Math.min(cw - 1, Math.floor(xs[q + 1] / CS - 0.5)); for (let i = i0; i <= i1; i++) row[i] = 0; } }
+    S.set(row, j * cw);
+  }
+  // 2) khối chặn hình chữ nhật
+  for (const [x1, y1, x2, y2] of def.blocks || []) for (let j = Math.max(0, Math.floor(y1 / CS)); j <= Math.min(ch - 1, Math.floor(y2 / CS)); j++) S.fill(1, j * cw + Math.max(0, Math.floor(x1 / CS)), j * cw + Math.min(cw, Math.ceil(x2 / CS)));
+  // 3) mặt nạ nền (nước, vách đá, tường vẽ sẵn trong ảnh nền)
+  const mk = def.colMask && assets.img[def.colMask];
+  if (mk && mk.width) { const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = true; g.drawImage(mk, 0, 0, cw, ch);
+    const d = g.getImageData(0, 0, cw, ch).data; for (let k = 0; k < cw * ch; k++) if (d[k * 4] + d[k * 4 + 1] + d[k * 4 + 2] < 384) S[k] = 1; }
+  // 4) chân mô hình theo điểm ảnh
+  for (const p of scene.props || []) if (p.col && !p.walkOver) footprint(S, cw, ch, p);
+  // viền bản đồ
+  for (let j = 0; j < ch; j++) { for (let i = 0; i < 10; i++) { S[j * cw + i] = 1; S[j * cw + cw - 1 - i] = 1; } }
+  for (let i = 0; i < cw; i++) for (let j = ch - 4; j < ch; j++) S[j * cw + i] = 1;
+  G = { cw, ch, S, props: scene.props }; cache.set(key, G); return G;
+}
+const fpCache = new Map();
+function footprint(S, cw, ch, p) {
+  const im = p.im, sw = Math.max(2, Math.round(p.pw / CS)), sh = Math.max(2, Math.round(p.ph / CS)), x0 = Math.round((p.x - p.pw / 2) / CS), y0 = Math.round((p.y - p.ph) / CS);
+  let F = im && im.width ? fpCache.get(p.img + '@' + sw + 'x' + sh) : null;
+  if (!F && im && im.width) {
+    try { const c = document.createElement('canvas'); c.width = sw; c.height = sh; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, sw, sh);
+      const d = g.getImageData(0, 0, sw, sh).data, yb = new Int16Array(sw).fill(-1); let B = -1;
+      for (let i = 0; i < sw; i++) for (let j = sh - 1; j >= 0; j--) if (d[(j * sw + i) * 4 + 3] > 110) { yb[i] = j; if (j > B) B = j; break; }
+      const tol = Math.max(1, Math.round(sh * 0.1)), base = i => yb[i] >= 0 && yb[i] >= B - tol, cells = [];
+      for (let i = 0; i < sw;) { if (!base(i)) { i++; continue; } let e = i; while (e + 1 < sw && (base(e + 1) || (e + 2 < sw && base(e + 2)))) e++;
+        const wr = e - i + 1, mid = (i + e) / 2, cap = Math.min(0.42 * wr, 0.36 * sh);
+        for (let c2 = i; c2 <= e; c2++) { if (yb[c2] < 0) continue; const q = (c2 - mid) / (wr / 2 + 0.5), dep = Math.max(1, Math.round(cap * Math.sqrt(Math.max(0, 1 - q * q))));
+          for (let r = Math.max(0, yb[c2] - dep); r <= yb[c2]; r++) cells.push(c2, r); }
+        i = e + 1; }
+      F = cells; fpCache.set(p.img + '@' + sw + 'x' + sh, F); } catch (e) { F = null; } }
+  if (F) { for (let k = 0; k < F.length; k += 2) { const i = x0 + F[k], j = y0 + F[k + 1]; if (i >= 0 && j >= 0 && i < cw && j < ch) S[j * cw + i] = 1; } return; }
+  // dự phòng (ảnh chưa tải): elip chân cũ
+  const cx = p.x, cy = p.y - (p.col.oy || 0), rx = p.col.rx, ry = p.col.ry;
+  for (let j = Math.floor((cy - ry) / CS); j <= Math.ceil((cy + ry) / CS); j++) for (let i = Math.floor((cx - rx) / CS); i <= Math.ceil((cx + rx) / CS); i++) {
+    if (i < 0 || j < 0 || i >= cw || j >= ch) continue; const dx = (i * CS + 2 - cx) / rx, dy = (j * CS + 2 - cy) / ry; if (dx * dx + dy * dy < 1) S[j * cw + i] = 1; }
+}
+export function solidAt(scene, x, y) { const G = colGrid(scene), i = Math.floor(x / CS), j = Math.floor(y / CS); if (i < 0 || j < 0 || i >= G.cw || j >= G.ch) return true; return G.S[j * G.cw + i] === 1; }
+// chân nhân vật: elip bán kính r × 0.45r
+export function footBlocked(scene, x, y, r = 18) {
+  if (solidAt(scene, x, y)) return true; const a = r * 0.75, b = r * 0.38;
+  return solidAt(scene, x - a, y) || solidAt(scene, x + a, y) || solidAt(scene, x, y - b) || solidAt(scene, x, y + b) || solidAt(scene, x - a * 0.7, y - b * 0.7) || solidAt(scene, x + a * 0.7, y - b * 0.7) || solidAt(scene, x - a * 0.7, y + b * 0.7) || solidAt(scene, x + a * 0.7, y + b * 0.7);
+}
+export function nearestFree(scene, x, y, r = 18) {
+  if (!footBlocked(scene, x, y, r)) return [x, y];
+  for (let R = CS * 2; R < 600; R += CS * 2) for (let a = 0; a < 24; a++) { const t = a / 24 * Math.PI * 2, nx = x + Math.cos(t) * R, ny = y + Math.sin(t) * R * 0.7; if (!footBlocked(scene, nx, ny, r)) return [nx, ny]; }
+  return [x, y];
+}
+// thay cho Scene.collide trên bản đồ Online: chặn theo lưới điểm ảnh, trượt dọc mép
+export function olCollide(scene, e) {
+  const r = Math.min(26, Math.max(12, (e.r || 22) * 0.8));
+  if (e._csc !== scene) { e._csc = scene; const [nx, ny] = nearestFree(scene, e.x, e.y, r); e.x = nx; e.y = ny; e._cx = nx; e._cy = ny; return; }
+  if (!footBlocked(scene, e.x, e.y, r)) { e._cx = e.x; e._cy = e.y; return; }
+  const px = e._cx ?? e.x, py = e._cy ?? e.y;
+  if (!footBlocked(scene, e.x, py, r)) e.y = py;
+  else if (!footBlocked(scene, px, e.y, r)) e.x = px;
+  else { // trượt chéo theo mép: thử lệch nhẹ hai bên
+    const dx = e.x - px, dy = e.y - py, L = Math.hypot(dx, dy) || 1;
+    let ok = false; for (const s of [1, -1]) { const nx = px + (-dy / L) * L * s, ny = py + (dx / L) * L * s * 0.6; if (!footBlocked(scene, nx, ny, r)) { e.x = nx; e.y = ny; ok = true; break; } }
+    if (!ok) { e.x = px; e.y = py; } }
+  e._cx = e.x; e._cy = e.y;
+}
+globalThis.__olCollide = olCollide; globalThis.__olFootBlocked = footBlocked; globalThis.__olColDraw = (g, sc) => drawColDbg(g, sc);
+export function colReset(id) { if (id) cache.delete(id); else cache.clear(); }
+// gỡ lỗi: globalThis.__olColDbg = true → tô đỏ ô chặn trong khung nhìn
+export function drawColDbg(g, scene) {
+  const G = colGrid(scene), c = scene.cam, z = scene.zoom || 1, i0 = Math.max(0, Math.floor(c.x / CS)), j0 = Math.max(0, Math.floor(c.y / CS)), i1 = Math.min(G.cw - 1, Math.ceil((c.x + 1280 / z) / CS)), j1 = Math.min(G.ch - 1, Math.ceil((c.y + 720 / z) / CS));
+  g.save(); g.fillStyle = 'rgba(255,0,0,0.38)'; for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (G.S[j * G.cw + i]) g.fillRect(i * CS, j * CS, CS, CS); g.restore();
+}

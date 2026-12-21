@@ -2,22 +2,23 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { W, H, bus, input, assets, dir8 } from './core.js?v=858537';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=858537';
-import { Enemy, Player } from './entities.js?v=858537';
-import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=858537';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=858537';
-import { save } from './quest.js?v=858537';
-import { ogRecalc, ogState } from './olgear.js?v=858537';
-import { oqState } from './olquest.js?v=858537';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=858537';
-import { dgTick, drawDgHud, giftTick } from './olextra.js?v=858537';
-import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=858537';
-import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=858537';
-import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate } from './olfx.js?v=858537';
-import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=858537';
-import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=858537';
-import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=858537';
+import { W, H, bus, input, assets, dir8 } from './core.js?v=864190';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=864190';
+import { Enemy, Player } from './entities.js?v=864190';
+import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=864190';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=864190';
+import { save } from './quest.js?v=864190';
+import { ogRecalc, ogState } from './olgear.js?v=864190';
+import { oqState } from './olquest.js?v=864190';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=864190';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=864190';
+import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=864190';
+import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=864190';
+import { colReset } from './olcol.js?v=864190';
+import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate } from './olfx.js?v=864190';
+import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=864190';
+import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=864190';
+import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=864190';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -66,7 +67,7 @@ export function olStats(st, p) {
     spd: 250 * C.spd * (1 + Math.min(0.3, (g.spd || 0))) * (globalThis.__olMountSpd ? globalThis.__olMountSpd(st) : 1), aspd: 1 + Math.min(0.5, A('agi') * 0.004),
     // hồi phục mỗi 5 giây (lối Hiệp Sĩ Online) · hút máu / hút chân khí theo sát thương gây ra
     hpReg: (5 + L * 1.5 + A('vit') * 0.8 + A('str') * 0.2 + (g.hpReg || 0)) * (1 + (B.reg || 0)), mpReg: (5 + L * 0.8 + A('int') * 0.8 + (g.mpReg || 0)) * (1 + (B.reg || 0)),
-    ls: Math.min(0.15, g.ls || 0), ms: Math.min(0.1, g.ms || 0), counter: B.counter || 0, pen: B.pen || 0 };
+    ls: Math.min(0.15, g.ls || 0), ms: Math.min(0.1, g.ms || 0), counter: Math.min(50, (B.counter || 0) + (g.counter || 0) * 100), pen: Math.min(60, (B.pen || 0) + (g.pen || 0) * 100), critd: g.critd || 0, dmg: g.dmg || 0 };
 }
 function applyStats(game, full) {
   const p = game.player; if (!p) return; const S = olStats(game.state, p), kh = p.maxHp ? p.hp / p.maxHp : 1, kq = p.maxQi ? p.qi / p.maxQi : 1;
@@ -93,7 +94,7 @@ globalThis.__olDmg = (t, amount, src, o = {}) => {
   let n, crit = false;
   if (src && src.isPlayer && !t.isPlayer) {
     const S = olStats(game.state, src), k = o.olK ?? amount / 14;
-    let d = S.atk * k; crit = Math.random() * 100 < S.crit; if (crit) d *= 1.6;
+    let d = S.atk * k * (1 + (S.dmg || 0)); crit = Math.random() * 100 < S.crit; if (crit) d *= 1.6 + (S.critd || 0);
     d = Math.max(d * 0.15, d - (t.olDef || 0) * 0.8 * (1 - (S.pen || 0) / 100)) * rand(0.92, 1.08); n = Math.max(1, Math.round(d));
     if (o.olDrain) { const h = Math.min(src.maxHp - src.hp, n * o.olDrain); if (h >= 1) { src.hp += h; addText(src.x, src.y - 150, '+' + Math.round(h), '#9ff0b0', 16); } }
     if (t.group === 'ol' && t.olExp && !t._olRet) { const dealt = Math.min(n, Math.max(0, t.hp)); t._xa = (t._xa || 0) + t.olExp * dealt / t.maxHp * olExpMul(t, olState(game.state)); const g = Math.floor(t._xa); if (g > 0) { t._xa -= g; olGainExp(game, g, true); src._xpT = (src._xpT || 0) + g; } }
@@ -344,6 +345,7 @@ function mapAnchors(game, m) {
   const entry = def.spawn.start || Object.values(def.spawn)[0] || [def.w / 2, def.h / 2];
   const avoid = [...(def.portals || []).map(g => [g.x, g.y]), ...Object.values(def.spawn || {})];
   let pts = spreadPoints(sc, OL_GAP, avoid, 300, entry);
+  for (const gp of [260, 210, 170]) if (pts.length < 16) pts = spreadPoints(sc, gp, avoid, 260, entry);   // bản đồ nhiều vật cản: rải dày hơn cho đủ quái
   if (pts.length > OL_MAXPTS) { const k = pts.length / OL_MAXPTS; pts = pts.filter((_, i) => Math.floor(i / k) !== Math.floor((i - 1) / k) || i === 0).slice(0, OL_MAXPTS); }
   pts.sort((a, b) => Math.hypot(a[0] - entry[0], a[1] - entry[1]) - Math.hypot(b[0] - entry[0], b[1] - entry[1]));
   const n = pts.length, mobs = [...m.mobs].sort((a, b) => a[2] - b[2]);
@@ -394,10 +396,10 @@ function tickMaps(game, dt) {
 export const OL_AGGRO = { mob: 150, elite: 200, boss: 260, provoke: 720, provokeT: 9, leash: 760 };
 // ĐÒN ĐÁNH CỦA QUÁI (bản Online): không bị đẩy lùi, không bị khựng; đánh chậm vừa phải (1,6–2 giây một đòn).
 // Thú dữ cắn / cào; người cầm binh khí chém; yêu linh, độc thú, hỏa thú phóng vật bay (né được bằng lướt, trúng chậm).
-const MOB_PROJ = { bc_moc_yeu: ['fireball', [150, 230, 120]], ol_haitac: ['dart', [220, 220, 235]], ol_quyhon: ['fireball', [150, 220, 255]], ol_huyetthiem: ['fireball', [230, 60, 80]],
+const MOB_PROJ = { ol_trucyeu: ['dart', [140, 230, 120]], bc_moc_yeu: ['fireball', [150, 230, 120]], ol_haitac: ['dart', [220, 220, 235]], ol_quyhon: ['fireball', [150, 220, 255]], ol_huyetthiem: ['fireball', [230, 60, 80]],
   ol_hoaho: ['fireball', [255, 150, 60]], ol_hoalan: ['fireball', [255, 110, 40]], tcm_de: ['palm', [200, 180, 255]], monphai: ['sword', [220, 230, 255]], ol_docxa: ['fireball', [120, 230, 110]] };
-const MOB_BITE = new Set(['ol_haclang', 'ol_cugiai', 'ol_cugiai_v']);
-const MOB_CLAW = new Set(['ol_bachho', 'ol_thiethung', 'ol_thikhoi', 'ol_viemma', 'ol_nhamkhoi', 'bc_moc_tuong']);
+const MOB_BITE = new Set(['ol_haclang', 'ol_cugiai', 'ol_cugiai_v', 'ol_banglang']);
+const MOB_CLAW = new Set(['ol_bachho', 'ol_thiethung', 'ol_thikhoi', 'ol_viemma', 'ol_nhamkhoi', 'bc_moc_tuong', 'ol_tuyetyeu', 'ol_tuyetyeu_v', 'ol_sahat', 'ol_sahat_v']);
 function olAtkOf(type, kind) { const pj = MOB_PROJ[type], cd = kind === 'boss' ? 1.6 : kind === 'elite' ? 1.8 : 2.0;
   if (pj) return { kind: 'proj', obj: pj[0], col: pj[1], range: 430, cd, wind: kind === 'boss' ? 0.55 : 0.45 };
   return { kind: MOB_BITE.has(type) ? 'bite' : MOB_CLAW.has(type) ? 'claw' : 'slash', range: kind === 'boss' ? 130 : 95, cd, wind: kind === 'boss' ? 0.5 : 0.4 }; }
