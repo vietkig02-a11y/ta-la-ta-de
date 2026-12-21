@@ -3,7 +3,7 @@
 //  · mô hình: lấy đúng hình bóng (alpha) của ảnh: các cột chạm đất ở đáy hình → chân vật; độ sâu chân theo hình elip của đoạn chân
 //    (thân cây chỉ chặn đúng gốc, tán cây phía trên không chặn; nhà chặn theo đường mép đáy thật của tường)
 //  · di chuyển: chân nhân vật (elip nhỏ) chạm ô chặn thì trượt dọc theo mép, không xuyên qua
-import { assets } from './core.js?v=864190';
+import { assets } from './core.js?v=866759';
 
 export const CS = 4;
 const cache = new Map();
@@ -30,15 +30,22 @@ export function colGrid(scene) {
   const mk = def.colMask && assets.img[def.colMask];
   if (mk && mk.width) { const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = true; g.drawImage(mk, 0, 0, cw, ch);
     const d = g.getImageData(0, 0, cw, ch).data; for (let k = 0; k < cw * ch; k++) if (d[k * 4] + d[k * 4 + 1] + d[k * 4 + 2] < 384) S[k] = 1; }
-  // 4) chân mô hình theo điểm ảnh
-  for (const p of scene.props || []) if (p.col && !p.walkOver) footprint(S, cw, ch, p);
+  // 3b) mặt nạ đường đi (def.roadMask: trắng = đường, đường mòn, sân lát, bậc thang, cầu, cầu gỗ): luôn đi được, đè lên vùng walk/khối chặn/mặt nạ nền
+  const rm = def.roadMask && assets.img[def.roadMask]; let R = null;
+  if (rm && rm.width) { const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = true; g.drawImage(rm, 0, 0, cw, ch);
+    const d = g.getImageData(0, 0, cw, ch).data; R = new Uint8Array(cw * ch); for (let k = minJ * cw; k < cw * ch; k++) if (d[k * 4] + d[k * 4 + 1] + d[k * 4 + 2] >= 384) { R[k] = 1; S[k] = 0; } }
+  // 4) chân mô hình theo điểm ảnh (vật tách từ chính ảnh nền — ox_: cầu, lan can… — không chặn phần nằm trên đường)
+  for (const p of scene.props || []) if (p.col && !p.walkOver) footprint(S, cw, ch, p, R && /(^|\/)ox_/.test(p.img0 || p.img) ? R : null);
+  // 5) chỉnh tay (trình sửa bản đồ): 1 = chặn, 2 = đi được
+  const E = globalThis.__mapEditGrid ? globalThis.__mapEditGrid(scene, cw, ch) : null;
+  if (E) for (let k = 0; k < cw * ch; k++) { if (E[k] === 1) S[k] = 1; else if (E[k] === 2) S[k] = 0; }
   // viền bản đồ
   for (let j = 0; j < ch; j++) { for (let i = 0; i < 10; i++) { S[j * cw + i] = 1; S[j * cw + cw - 1 - i] = 1; } }
   for (let i = 0; i < cw; i++) for (let j = ch - 4; j < ch; j++) S[j * cw + i] = 1;
   G = { cw, ch, S, props: scene.props }; cache.set(key, G); return G;
 }
 const fpCache = new Map();
-function footprint(S, cw, ch, p) {
+function footprint(S, cw, ch, p, R) {
   const im = p.im, sw = Math.max(2, Math.round(p.pw / CS)), sh = Math.max(2, Math.round(p.ph / CS)), x0 = Math.round((p.x - p.pw / 2) / CS), y0 = Math.round((p.y - p.ph) / CS);
   let F = im && im.width ? fpCache.get(p.img + '@' + sw + 'x' + sh) : null;
   if (!F && im && im.width) {
@@ -52,7 +59,7 @@ function footprint(S, cw, ch, p) {
           for (let r = Math.max(0, yb[c2] - dep); r <= yb[c2]; r++) cells.push(c2, r); }
         i = e + 1; }
       F = cells; fpCache.set(p.img + '@' + sw + 'x' + sh, F); } catch (e) { F = null; } }
-  if (F) { for (let k = 0; k < F.length; k += 2) { const i = x0 + F[k], j = y0 + F[k + 1]; if (i >= 0 && j >= 0 && i < cw && j < ch) S[j * cw + i] = 1; } return; }
+  if (F) { for (let k = 0; k < F.length; k += 2) { const i = x0 + F[k], j = y0 + F[k + 1]; if (i >= 0 && j >= 0 && i < cw && j < ch && !(R && R[j * cw + i])) S[j * cw + i] = 1; } return; }
   // dự phòng (ảnh chưa tải): elip chân cũ
   const cx = p.x, cy = p.y - (p.col.oy || 0), rx = p.col.rx, ry = p.col.ry;
   for (let j = Math.floor((cy - ry) / CS); j <= Math.ceil((cy + ry) / CS); j++) for (let i = Math.floor((cx - rx) / CS); i <= Math.ceil((cx + rx) / CS); i++) {

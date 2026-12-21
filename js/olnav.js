@@ -2,6 +2,7 @@
 // → kéo thẳng đường (bỏ điểm thừa khi nhìn thấy nhau) → bám đường mượt (nhìn trước, hướng đi được làm mịn, kẹt thì tính lại).
 const CELL = 20, PAD = 22, NEAR = 4;
 const cache = new Map();
+export function navReset(id) { if (id) cache.delete(id); else cache.clear(); }
 function inPoly(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [x1, y1] = P[i], [x2, y2] = P[j]; if ((y1 > y) !== (y2 > y) && x < x1 + (y - y1) * (x2 - x1) / (y2 - y1)) c = !c; } return c; }
 function free(def, props, x, y, r) {
   if (x < 40 || x > def.w - 40 || y < (def.minY || 260) || y > def.h - 16) return false;

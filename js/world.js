@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=864190';
-import { SCENES } from './data.js?v=864190';
+import { W, H, assets, clamp, rand } from './core.js?v=866759';
+import { SCENES } from './data.js?v=866759';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -9,7 +9,10 @@ export class Scene {
     this.id = id;
     this.def = SCENES[id];
     this.w = this.def.w; this.h = this.def.h;
-    this.props = this.def.props.map(p => {
+    // bản đồ Online: mô hình thêm/ẩn bằng trình sửa bản đồ (mapedits.js)
+    const ME = this.def.online && globalThis.__mapEditProps ? globalThis.__mapEditProps(id) : null;
+    const src = ME ? [...this.def.props.filter((p, i) => !(ME.hide || []).includes(i)), ...(ME.props || []).filter(p => assets.img[p.img])] : this.def.props;
+    this.props = src.map(p => {
       const im = assets.img[p.img];
       return { ...p, im, pw: im.width * p.s, ph: im.height * p.s, sway: !this.def.pixel && /sakura|pine|oak|willow|cypress|bamboo|bush|maple|juniper|broadleaf|grass|fern|reed|iris|lily|azalea|hydrangea/.test(p.img) };
     });
