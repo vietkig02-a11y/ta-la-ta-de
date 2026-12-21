@@ -4,11 +4,11 @@
 // · Trong thành: hồi mỗi giây 4% · Đả tọa (X, đứng yên ngoài giao chiến): hồi mỗi giây 3%
 // · Đan dược hồi dần trong 3 giây, mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ · Tiên Lộ Hoàn hồi ngay 30%
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút máu / Hút chân khí từ trang bị
-import { W, H, bus, input, assets } from './core.js?v=834717';
-import { addText, addFx } from './combat.js?v=834717';
-import { ui, button, toast, FONT } from './ui.js?v=834717';
-import { save } from './quest.js?v=834717';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=834717';
+import { W, H, bus, input, assets } from './core.js?v=840596';
+import { addText, addFx } from './combat.js?v=840596';
+import { ui, button, toast, FONT } from './ui.js?v=840596';
+import { save } from './quest.js?v=840596';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=840596';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -58,6 +58,7 @@ export function potCount(o, kd) { return (kd === 'tl' ? ['tienlo'] : TIERS[kd]).
 export function usePot(game, kd, auto) {
   const st = game.state, o = st.ol, p = game.player; if (!p || p.dead) return false;
   if ((p.cd['pot_' + kd] || 0) > 0) { if (!auto) addText(p.x, p.y - 130, `Chờ ${Math.ceil(p.cd['pot_' + kd])} giây`, '#c9b8d8', 14); return false; }
+  if (kd === 'dbl') return globalThis.__olUseDbl ? globalThis.__olUseDbl(game) : false;
   if (kd === 'tl') {
     if (!has(o, 'tienlo')) { if (!auto) addText(p.x, p.y - 130, 'Hết Tiên Lộ Hoàn', '#c9b8d8', 15); return false; }
     o.items.tienlo--; const I = OL_ITEMS.tienlo, dh = Math.round(p.maxHp * I.hpP), dm = Math.round(p.maxQi * I.mpP);

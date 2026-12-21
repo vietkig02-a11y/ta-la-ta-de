@@ -15,7 +15,7 @@ export const olMobStat = (L, kind) => {
   const k = kind === 'boss' ? { hp: 14, atk: 1.7, def: 1.4, exp: 18, gold: 20 } : kind === 'elite' ? { hp: 3.2, atk: 1.35, def: 1.2, exp: 4, gold: 4 } : { hp: 1, atk: 1, def: 1, exp: 1, gold: 1 };
   return { hp: Math.round((48 + 24 * L + 1.4 * L * L) * k.hp), atk: Math.round((7 + 3.4 * L) * k.atk), def: Math.round((1 + 1.6 * L) * k.def), exp: Math.round(olMobExp(L) * k.exp), gold: Math.round(olMobGold(L) * k.gold) };
 };
-export const OL_RULE = { ptsLv: 5, skLv: 1, deathExp: 0.05, potCd: 1.2 };
+export const OL_RULE = { ptsLv: 5, skLv: 2, deathExp: 0.05, potCd: 1.2 };
 
 // 4 thuộc tính tiềm năng
 export const OL_ATTR = [
@@ -54,6 +54,8 @@ export const OL_SKILLS = {
     S('Kim Chung Tráo', 10, 'buff', { mp: 20, cd: 18, dur: 8, def: 0.4, heal: 0.06, art: 'kimchung', desc: 'Hộ thể kim chung: phòng thủ +40% (mỗi cấp +3%), hồi 6% máu.' }),
     S('Thái Cực Chấn', 18, 'nova', { k: 2.8, mp: 26, cd: 9, r: 210, art: 'q_thaicuc_h', knock: true, desc: 'Chấn động quanh thân, hất văng quái.' }),
     S('Long Hống Phá Thiên', 25, 'strike', { k: 4.4, mp: 40, cd: 16, r: 250, art: 'g_rong', shake: 14, desc: 'Rồng vàng giáng xuống một vùng rộng.' }),
+    S('Phong Thần Thối', 14, 'cone', { k: 2.5, mp: 18, cd: 6, r: 190, art: 'q_phongthan_f', hit: 'q_phongthan_h', knock: true, desc: 'Liên hoàn cước như gió lốc quét trước mặt, hất văng quái.' }),
+    S('Cửu Dương Bá Quyền', 28, 'rain', { k: 2.2, mp: 48, cd: 20, r: 220, n: 3, art: 'sd_cuuduong', shake: 12, desc: 'Ba quyền Cửu Dương nện liên tiếp xuống một vùng.' }),
   ],
   nguykhisuong: [
     S('Vấn Đạo Kiếm Khí', 1, 'proj', { k: 1.5, mp: 8, cd: 1.8, art: 'nks_kiemkhi', hit: 'g_huyet', pierce: true, desc: 'Kiếm khí bay xuyên thấu.' }),
@@ -61,6 +63,8 @@ export const OL_SKILLS = {
     S('Kiếm Trận Hộ Thân', 10, 'nova', { k: 1.5, mp: 20, cd: 14, r: 170, art: 'nks_kiemtran', buffDef: 0.25, dur: 6, desc: 'Kiếm trận quanh thân gây sát thương, phòng thủ +25% trong 6 giây.' }),
     S('Huyết Kiếm Lạc', 18, 'strike', { k: 3.3, mp: 26, cd: 9, r: 170, art: 'nks_kiemlac', drain: 0.35, desc: 'Huyết kiếm rơi xuống, hút 35% sát thương.' }),
     S('Vạn Kiếm Quy Tông', 25, 'rain', { k: 1.7, mp: 42, cd: 18, r: 260, n: 3, art: 'nks_vankiem', pull: true, desc: 'Vạn kiếm xoáy về một điểm, kéo quái vào và chém 3 đợt.' }),
+    S('Huyết Ma Trảo', 14, 'cone', { k: 2.4, mp: 18, cd: 6, r: 180, art: 'quytrao', drain: 0.25, st: 'cham', stDur: 2, desc: 'Móng vuốt huyết ma xé trước mặt, hút 25% sát thương, làm chậm.' }),
+    S('Huyết Hải Thao Thiên', 28, 'nova', { k: 4.0, mp: 50, cd: 20, r: 280, art: 'mv_mt_huyethai', drain: 0.3, shake: 14, desc: 'Biển máu dâng quanh thân, hút 30% sát thương.' }),
   ],
   tantamtu: [
     S('Hoa Gian Kiếm Chỉ', 1, 'proj', { k: 1.4, mp: 7, cd: 1.5, art: 'hgkc2', hit: 'c_hgbloom', desc: 'Kiếm chỉ hoa gian bắn nhanh.' }),
@@ -68,6 +72,8 @@ export const OL_SKILLS = {
     S('Độc Xà Phệ', 10, 'strike', { k: 1.9, mp: 16, cd: 8, r: 140, art: 'mv_ds_docxa', st: 'doc', stDur: 5, desc: 'Độc xà cắn tại điểm nhắm, gây trúng độc.' }),
     S('Thải Bổ Bí Pháp', 18, 'nova', { k: 2.4, mp: 24, cd: 10, r: 190, art: 'sk_dht2', drain: 0.4, desc: 'Hút tinh khí quanh thân, hồi máu 40% sát thương.' }),
     S('Vạn Xà Phệ Tâm', 25, 'rain', { k: 1.5, mp: 40, cd: 16, r: 90, n: 6, spread: 230, art: 'mv_ds_vandoc', st: 'doc', stDur: 4, desc: 'Vạn xà trồi lên 6 lần quanh điểm nhắm.' }),
+    S('Thiên La Ảnh Võng', 14, 'strike', { k: 2.6, mp: 18, cd: 7, r: 170, art: 'sd_thienla', st: 'cham', stDur: 3, desc: 'Lưới ảnh trùm xuống điểm nhắm, làm chậm 3 giây.' }),
+    S('Cực Lạc Ảnh Sát', 28, 'dash', { k: 4.2, mp: 46, cd: 18, r: 420, art: 'cuclacchi', desc: 'Hóa bóng lướt dài, ám sát mọi kẻ trên đường đi.' }),
   ],
   covandao: [
     S('Phá Quân Tiễn', 1, 'proj', { k: 1.5, mp: 7, cd: 1.4, art: 'sk_cvd_pq', desc: 'Kiếm khí Phá Quân bắn xa.' }),
@@ -75,6 +81,8 @@ export const OL_SKILLS = {
     S('Vô Cực Hóa Kình', 10, 'buff', { mp: 18, cd: 16, dur: 8, atk: 0.25, crit: 10, art: 'sk_cvd_ct', desc: 'Công lực +25% (mỗi cấp +2%), chí mạng +10% trong 8 giây.' }),
     S('Bắc Đẩu Thất Tinh', 18, 'rain', { k: 1.25, mp: 26, cd: 10, r: 75, n: 7, spread: 240, art: 'sk_cvd_tt', st: 'cham', stDur: 2, desc: 'Bảy ngôi sao rơi quanh điểm nhắm.' }),
     S('Thiên Đế Nhất Kiếm', 25, 'strike', { k: 4.5, mp: 42, cd: 16, r: 280, art: 'sk_cvd_kiem', shake: 14, desc: 'Nhất kiếm của Thiên Đế chém xuống vùng rộng.' }),
+    S('Lưu Tinh Truy Nguyệt', 14, 'proj', { k: 1.7, mp: 18, cd: 6, n: 2, art: 'sd_luutinh', pierce: true, desc: 'Hai sao băng xuyên thấu hàng quái.' }),
+    S('Tinh Lạc Cửu Thiên', 28, 'rain', { k: 1.3, mp: 48, cd: 20, r: 80, n: 9, spread: 300, art: 'tinhlac', shake: 10, desc: 'Chín vì sao rơi khắp vùng quanh điểm nhắm.' }),
   ],
   duchongnhan: [
     S('Ma Diễm Chưởng', 1, 'proj', { k: 1.6, mp: 8, cd: 1.6, art: 'madiem', hit: 'g_madiem', st: 'bong', stP: 0.3, stDur: 3, desc: 'Chưởng lửa ma diễm, có thể thiêu đốt.' }),
@@ -82,6 +90,8 @@ export const OL_SKILLS = {
     S('Hỏa Long Quyển', 10, 'proj', { k: 2.6, mp: 20, cd: 7, art: 'hoalong', pierce: true, big: 1.6, desc: 'Rồng lửa lớn bay xuyên hàng quái.' }),
     S('Phượng Hoàng Niết Bàn', 18, 'nova', { k: 2.0, mp: 26, cd: 14, r: 190, art: 'sk_dhn_nb', heal: 0.15, desc: 'Lửa phượng hoàng quanh thân, hồi 15% máu.' }),
     S('Phượng Hoàng Lâm Thế', 25, 'strike', { k: 4.8, mp: 44, cd: 18, r: 300, art: 'phuonghoang', st: 'bong', stDur: 5, shake: 16, desc: 'Phượng hoàng giáng thế thiêu rụi cả vùng.' }),
+    S('Liệt Hỏa Phần Thiên', 14, 'cone', { k: 2.7, mp: 20, cd: 6, r: 200, art: 'q_liethoa_f', hit: 'q_liethoa_h', st: 'bong', stDur: 4, desc: 'Phun liệt hỏa hình quạt, thiêu đốt.' }),
+    S('Cửu U Ma Diễm', 28, 'rain', { k: 1.9, mp: 52, cd: 20, r: 120, n: 5, spread: 260, art: 'hacdiem', st: 'bong', stDur: 5, desc: 'Năm cột hắc diễm trồi lên quanh điểm nhắm.' }),
   ],
   tadaouan: [
     S('Minh Tâm Kiếm', 1, 'proj', { k: 1.5, mp: 7, cd: 1.5, art: 'nguyetnha', hit: 'g_ice', st: 'cham', stP: 0.35, stDur: 2, desc: 'Kiếm khí băng, có thể làm chậm.' }),
@@ -89,9 +99,45 @@ export const OL_SKILLS = {
     S('Kim Cương Kinh', 10, 'heal', { mp: 22, cd: 15, heal: 0.18, def: 0.3, dur: 6, art: 'mv_ph_phatquang', desc: 'Hồi 18% máu (mỗi cấp +1%), phòng thủ +30% trong 6 giây.' }),
     S('Tuyết Trận', 18, 'strike', { k: 2.4, mp: 28, cd: 11, r: 200, art: 'mv_bt_tuyettran', st: 'bang', stDur: 1.5, desc: 'Trận tuyết đóng băng quái trong vùng.' }),
     S('Kiếm Linh Hóa Sinh', 25, 'strike', { k: 4.3, mp: 42, cd: 16, r: 290, art: 'c_kiemlinh', shake: 14, desc: 'Kiếm linh hóa sinh chém xuống vùng rộng.' }),
+    S('Hàn Băng Chưởng', 14, 'cone', { k: 2.3, mp: 18, cd: 6, r: 180, art: 'q_hanbang_f', hit: 'q_hanbang_h', st: 'cham', stDur: 3, desc: 'Chưởng hàn băng phía trước, làm chậm 3 giây.' }),
+    S('Thiên Băng Vạn Nhận', 28, 'rain', { k: 1.6, mp: 48, cd: 20, r: 100, n: 6, spread: 260, art: 'mv_bt_thiencham', st: 'bang', stDur: 1.2, desc: 'Vạn mũi băng từ trời rơi 6 đợt, đóng băng.' }),
   ],
 };
 export const OL_SKMAX = 10;
+// kỹ năng thứ 6, 7 mở ở cấp 14 và 28 (phím 6, 7). Nâng kỹ năng lên cấp n cần nhân vật đạt (cấp mở + n − 1) và tốn bạc
+export const olSkNeed = (s, n) => s.lv + n - 1;
+export const olSkGold = (s, n) => Math.round(20 * n * (1 + s.lv / 4));
+
+// ---------- KỸ NĂNG BỊ ĐỘNG (tâm pháp): 3 mỗi hệ, mở ở cấp 3 · 12 · 22, tối đa 10 cấp; b = chỉ số cộng MỖI cấp ----------
+// atk/hp/red/spd/dodge/ls/ms: tỉ lệ · crit: % · qi/hpReg/mpReg: số cố định
+const P = (name, lv, b, desc) => ({ name, lv, b, desc });
+export const OL_PASSIVES = {
+  tadiem: [P('Thiết Bố Sam', 3, { hp: 0.03, red: 0.004 }, 'Luyện da thịt như sắt: khí huyết, giảm sát thương.'), P('Cương Quyền Tâm Pháp', 12, { atk: 0.025 }, 'Quyền lực cương mãnh: công lực.'), P('Bất Động Minh Vương', 22, { red: 0.008, hpReg: 5 }, 'Đứng vững như núi: giảm sát thương, hồi khí huyết.')],
+  nguykhisuong: [P('Huyết Kiếm Tâm Pháp', 3, { atk: 0.025 }, 'Kiếm pháp nhuốm máu: công lực.'), P('Thị Huyết', 12, { ls: 0.004 }, 'Càng đánh càng hăng: hút máu.'), P('Kiếm Ý Sát Phạt', 22, { crit: 0.7, atk: 0.01 }, 'Kiếm ý ngưng tụ: chí mạng, công lực.')],
+  tantamtu: [P('Ảnh Độn', 3, { dodge: 0.004 }, 'Thân như bóng: né tránh.'), P('Sát Ý', 12, { crit: 0.8 }, 'Nhắm chỗ hiểm: chí mạng.'), P('Độc Tâm Bí Lục', 22, { atk: 0.02, spd: 0.01 }, 'Tâm pháp độc môn: công lực, tốc chạy.')],
+  covandao: [P('Ưng Nhãn', 3, { crit: 0.7 }, 'Mắt chim ưng: chí mạng.'), P('Tinh Thần Lực', 12, { atk: 0.025 }, 'Mượn sức tinh tú: công lực.'), P('Khinh Công Đạp Nguyệt', 22, { spd: 0.012, dodge: 0.003 }, 'Thân nhẹ như yến: tốc chạy, né tránh.')],
+  duchongnhan: [P('Ma Diễm Tâm Kinh', 3, { atk: 0.03 }, 'Ma diễm thiêu tâm: công lực.'), P('Linh Hỏa Hộ Thể', 12, { hp: 0.025, red: 0.004 }, 'Lửa linh bao thân: khí huyết, giảm sát thương.'), P('Tụ Khí Quy Nguyên', 22, { qi: 12, mpReg: 4 }, 'Thu chân khí về đan điền: chân khí, hồi chân khí.')],
+  tadaouan: [P('Băng Tâm Quyết', 3, { atk: 0.025 }, 'Tâm lạnh như băng: công lực.'), P('Kim Cương Bất Hoại', 12, { hp: 0.03, red: 0.005 }, 'Thân kim cương: khí huyết, giảm sát thương.'), P('Thanh Tâm Chú', 22, { qi: 10, mpReg: 5, hpReg: 3 }, 'Lòng thanh tịnh: chân khí, hồi phục.')],
+};
+export const olPasNeed = (s, n) => s.lv + 2 * (n - 1);           // tâm pháp cấp n cần nhân vật đạt cấp mở + 2(n−1)
+
+// ---------- CẢNH GIỚI (danh hiệu theo cấp) cộng chỉ số ----------
+export const OL_REALMS = [
+  { lv: 1, b: {}, note: 'Khởi đầu' },
+  { lv: 10, b: { atk: 0.04, hp: 0.04 }, note: 'Công lực, khí huyết +4%' },
+  { lv: 20, b: { atk: 0.08, hp: 0.08, red: 0.01 }, note: 'Công lực, khí huyết +8% · giảm sát thương +1%' },
+  { lv: 30, b: { atk: 0.12, hp: 0.12, red: 0.02, crit: 2 }, note: 'Công lực, khí huyết +12% · giảm sát thương +2% · chí mạng +2%' },
+];
+// ---------- QUÀ THĂNG CẤP (mốc 5 cấp) ----------
+// gold · items {id: n} · gear [bậc, phẩm] · gems [cấp, số viên ngẫu nhiên] · sk/pts: điểm thưởng thêm
+export const OL_LVGIFT = [
+  { lv: 5, gold: 500, items: { hp1: 20, mp1: 10 }, pts: 2 },
+  { lv: 10, gold: 1500, items: { hp1: 20, mp1: 20, dbl: 1 }, gear: [2, 2], sk: 1 },
+  { lv: 15, gold: 3000, items: { hp2: 15, mp2: 10, tienlo: 2 }, gems: [2, 2], pts: 3 },
+  { lv: 20, gold: 5000, items: { dbl: 2, tienlo: 2 }, gear: [3, 3], sk: 1 },
+  { lv: 25, gold: 8000, items: { hp3: 10, mp3: 6, tienlo: 3 }, gems: [3, 2], pts: 5 },
+  { lv: 30, gold: 15000, items: { dbl: 3, tienlo: 5 }, gear: [4, 4], sk: 2 },
+];
 
 // ---------- BÃI QUÁI cấp 1–30 ----------
 // mỗi loại quái có cấp cố định (kiểu Hiệp Sĩ Online); quái gần cấp người chơi ra nhiều hơn
@@ -118,6 +164,7 @@ export const OL_ITEMS = {
   mp1: { name: 'Hồi Khí Đan', desc: 'Hồi dần 80 chân khí trong 3 giây', k: 'mp', mp: 80, lv: 1, price: 12, col: [90, 150, 255], ic: 1 },
   mp2: { name: 'Đại Hồi Khí Đan', desc: 'Hồi dần 300 chân khí trong 3 giây', k: 'mp', mp: 300, lv: 10, price: 45, col: [150, 110, 255], ic: 6 },
   mp3: { name: 'Cực Phẩm Hồi Khí Đan', desc: 'Hồi dần 700 chân khí trong 3 giây', k: 'mp', mp: 700, lv: 20, price: 110, col: [120, 200, 255], ic: 6, glow: [140, 220, 255] },
+  dbl: { name: 'Song Bội Kinh Nghiệm Đan', desc: 'Kinh nghiệm đánh quái ×2 trong 30 phút (cộng dồn thời gian)', k: 'dbl', lv: 1, price: 600, col: [255, 210, 90], ic: 2, glow: [255, 220, 120] },
   tienlo: { name: 'Tiên Lộ Hoàn', desc: 'Hồi ngay 30% khí huyết và chân khí · hồi chiêu 30 giây', k: 'tl', hpP: 0.3, mpP: 0.3, lv: 1, price: 300, col: [255, 240, 200], ic: 5, glow: [255, 240, 190] },
 };
 // nhịp hồi phục: hồi tự nhiên mỗi 5 giây; thoát chiến sau 5 giây không giao chiến; trong thành và lúc đả tọa hồi mỗi giây
