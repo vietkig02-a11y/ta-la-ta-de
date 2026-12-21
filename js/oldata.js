@@ -49,61 +49,63 @@ export const OL_CLASS_IDS = Object.keys(OL_CLASSES);
 const S = (name, lv, t, o) => ({ name, lv, t, mp: 10, cd: 5, k: 1.5, up: 0.12, r: 140, ...o });
 export const OL_SKILLS = {
   tadiem: [
-    S('Bát Quái Chưởng', 1, 'cone', { k: 1.6, mp: 8, cd: 2.2, r: 150, art: 'q_baquai_f', hit: 'q_baquai_h', desc: 'Chưởng lực quét hình quạt phía trước.' }),
-    S('Lôi Quyền', 5, 'strike', { k: 2.3, mp: 14, cd: 5, r: 120, art: 'q_loiquyen_h', st: 'choang', stDur: 1, desc: 'Nện quyền sấm xuống điểm trước mặt, choáng ngắn.' }),
-    S('Kim Chung Tráo', 10, 'buff', { mp: 20, cd: 18, dur: 8, def: 0.4, heal: 0.06, art: 'kimchung', desc: 'Hộ thể kim chung: phòng thủ +40% (mỗi cấp +3%), hồi 6% máu.' }),
+    S('Bát Quái Chưởng', 1, 'pin', { obj: 'palm', k: 1.8, mp: 8, cd: 2.2, art: 'q_baquai_f', hit: 'q_baquai_h', desc: 'Phóng chưởng ấn Bát Quái đánh thẳng vào một mục tiêu gần.' }),
+    S('Lôi Quyền', 5, 'pin', { obj: 'fist', col: [140, 200, 255], k: 2.6, mp: 14, cd: 5, art: 'q_loiquyen_h', hit: 'q_loiquyen_h', st: 'choang', stDur: 1, desc: 'Quyền ấn sấm sét bay tới một mục tiêu, choáng ngắn.' }),
+    S('Kim Chung Tráo', 10, 'pin', { obj: 'bell', k: 2.4, mp: 20, cd: 18, dur: 8, def: 0.4, heal: 0.06, art: 'kimchung', hit: 'kimchung', desc: 'Ném kim chung trấn một mục tiêu, đồng thời hộ thể: phòng thủ +40% (mỗi cấp +3%), hồi 6% máu.' }),
     S('Thái Cực Chấn', 18, 'nova', { k: 2.8, mp: 26, cd: 9, r: 210, art: 'q_thaicuc_h', knock: true, desc: 'Chấn động quanh thân, hất văng quái.' }),
-    S('Long Hống Phá Thiên', 25, 'strike', { k: 4.4, mp: 40, cd: 16, r: 250, art: 'g_rong', shake: 14, desc: 'Rồng vàng giáng xuống một vùng rộng.' }),
+    S('Long Hống Phá Thiên', 25, 'drop5', { obj: 'fist', col: [255, 215, 120], k: 4.0, mp: 40, cd: 16, art: 'g_rong', land: 'q_loiquyen_h', shake: 10, desc: 'Năm quyền ấn kim long giáng xuống tối đa 5 mục tiêu, nứt đất.' }),
     S('Phong Thần Thối', 14, 'cone', { k: 2.5, mp: 18, cd: 6, r: 190, art: 'q_phongthan_f', hit: 'q_phongthan_h', knock: true, desc: 'Liên hoàn cước như gió lốc quét trước mặt, hất văng quái.' }),
     S('Cửu Dương Bá Quyền', 28, 'rain', { k: 2.2, mp: 48, cd: 20, r: 220, n: 3, art: 'sd_cuuduong', shake: 12, desc: 'Ba quyền Cửu Dương nện liên tiếp xuống một vùng.' }),
   ],
   nguykhisuong: [
-    S('Vấn Đạo Kiếm Khí', 1, 'proj', { k: 1.5, mp: 8, cd: 1.8, art: 'nks_kiemkhi', hit: 'g_huyet', pierce: true, desc: 'Kiếm khí bay xuyên thấu.' }),
-    S('Huyết Liên Trảm', 5, 'cone', { k: 2.1, mp: 14, cd: 5, r: 170, art: 'q_huyetsat_f', hit: 'q_huyetsat_h', drain: 0.2, desc: 'Chém huyết liên, hút 20% sát thương thành máu.' }),
-    S('Kiếm Trận Hộ Thân', 10, 'nova', { k: 1.5, mp: 20, cd: 14, r: 170, art: 'nks_kiemtran', buffDef: 0.25, dur: 6, desc: 'Kiếm trận quanh thân gây sát thương, phòng thủ +25% trong 6 giây.' }),
+    S('Vấn Đạo Kiếm Khí', 1, 'pin', { obj: 'sword', k: 1.7, mp: 8, cd: 1.8, art: 'nks_kiemkhi', hit: 'g_huyet', desc: 'Phi kiếm ghim thẳng vào một mục tiêu gần.' }),
+    S('Huyết Liên Trảm', 5, 'pin', { obj: 'sword', col: [255, 50, 80], k: 2.5, mp: 14, cd: 5, art: 'q_huyetsat_f', hit: 'q_huyetsat_h', drain: 0.2, desc: 'Huyết kiếm ghim vào một mục tiêu, hút 20% sát thương thành máu.' }),
+    S('Kiếm Trận Hộ Thân', 10, 'pin', { obj: 'sword', n: 3, k: 1.0, mp: 20, cd: 14, art: 'nks_kiemtran', hit: 'g_huyet', buffDef: 0.25, dur: 6, desc: 'Ba phi kiếm liên tiếp ghim một mục tiêu, phòng thủ +25% trong 6 giây.' }),
     S('Huyết Kiếm Lạc', 18, 'strike', { k: 3.3, mp: 26, cd: 9, r: 170, art: 'nks_kiemlac', drain: 0.35, desc: 'Huyết kiếm rơi xuống, hút 35% sát thương.' }),
-    S('Vạn Kiếm Quy Tông', 25, 'rain', { k: 1.7, mp: 42, cd: 18, r: 260, n: 3, art: 'nks_vankiem', pull: true, desc: 'Vạn kiếm xoáy về một điểm, kéo quái vào và chém 3 đợt.' }),
+    S('Tịch Tử Kiếm Quyết', 25, 'drop5', { obj: 'sword', col: [210, 60, 100], k: 4.0, mp: 42, cd: 18, art: 'nks_vankiem', land: 'g_huyet', drain: 0.15, desc: 'Năm thanh kiếm từ trời cắm xuống tối đa 5 mục tiêu, hút 15% sát thương.' }),
     S('Huyết Ma Trảo', 14, 'cone', { k: 2.4, mp: 18, cd: 6, r: 180, art: 'quytrao', drain: 0.25, st: 'cham', stDur: 2, desc: 'Móng vuốt huyết ma xé trước mặt, hút 25% sát thương, làm chậm.' }),
     S('Huyết Hải Thao Thiên', 28, 'nova', { k: 4.0, mp: 50, cd: 20, r: 280, art: 'mv_mt_huyethai', drain: 0.3, shake: 14, desc: 'Biển máu dâng quanh thân, hút 30% sát thương.' }),
   ],
   tantamtu: [
-    S('Hoa Gian Kiếm Chỉ', 1, 'proj', { k: 1.4, mp: 7, cd: 1.5, art: 'hgkc2', hit: 'c_hgbloom', desc: 'Kiếm chỉ hoa gian bắn nhanh.' }),
-    S('Liễu Ảnh Bộ', 5, 'dash', { k: 1.7, mp: 12, cd: 6, r: 300, art: 'g_tim', desc: 'Lướt như bóng liễu, chém mọi quái trên đường.' }),
-    S('Độc Xà Phệ', 10, 'strike', { k: 1.9, mp: 16, cd: 8, r: 140, art: 'mv_ds_docxa', st: 'doc', stDur: 5, desc: 'Độc xà cắn tại điểm nhắm, gây trúng độc.' }),
+    S('Hoa Gian Kiếm Chỉ', 1, 'pin', { obj: 'needle', k: 1.6, mp: 7, cd: 1.5, art: 'hgkc2', hit: 'c_hgbloom', desc: 'Phi châm hoa gian ghim vào một mục tiêu gần.' }),
+    S('Liễu Ảnh Phi Tiêu', 5, 'pin', { obj: 'dart', n: 2, k: 1.15, mp: 12, cd: 5, art: 'g_tim', hit: 'g_tim', desc: 'Hai phi tiêu bóng liễu liên tiếp ghim vào một mục tiêu.' }),
+    S('Độc Xà Phệ', 10, 'pin', { obj: 'dart', col: [120, 230, 110], k: 2.3, mp: 16, cd: 8, art: 'mv_ds_docxa', hit: 'g_doc', st: 'doc', stDur: 5, desc: 'Độc tiêu ghim vào một mục tiêu, gây trúng độc.' }),
     S('Thải Bổ Bí Pháp', 18, 'nova', { k: 2.4, mp: 24, cd: 10, r: 190, art: 'sk_dht2', drain: 0.4, desc: 'Hút tinh khí quanh thân, hồi máu 40% sát thương.' }),
-    S('Vạn Xà Phệ Tâm', 25, 'rain', { k: 1.5, mp: 40, cd: 16, r: 90, n: 6, spread: 230, art: 'mv_ds_vandoc', st: 'doc', stDur: 4, desc: 'Vạn xà trồi lên 6 lần quanh điểm nhắm.' }),
+    S('Vạn Xà Phệ Tâm', 25, 'drop5', { obj: 'dart', col: [120, 230, 110], k: 3.6, mp: 40, cd: 16, art: 'mv_ds_vandoc', land: 'g_doc', st: 'doc', stDur: 4, desc: 'Năm độc tiêu từ trên cao cắm xuống tối đa 5 mục tiêu, gây trúng độc.' }),
     S('Thiên La Ảnh Võng', 14, 'strike', { k: 2.6, mp: 18, cd: 7, r: 170, art: 'sd_thienla', st: 'cham', stDur: 3, desc: 'Lưới ảnh trùm xuống điểm nhắm, làm chậm 3 giây.' }),
     S('Cực Lạc Ảnh Sát', 28, 'dash', { k: 4.2, mp: 46, cd: 18, r: 420, art: 'cuclacchi', desc: 'Hóa bóng lướt dài, ám sát mọi kẻ trên đường đi.' }),
   ],
   covandao: [
-    S('Phá Quân Tiễn', 1, 'proj', { k: 1.5, mp: 7, cd: 1.4, art: 'sk_cvd_pq', desc: 'Kiếm khí Phá Quân bắn xa.' }),
-    S('Tam Tinh Liên Châu', 5, 'proj', { k: 1.1, mp: 12, cd: 4, n: 3, art: 'sk_cvd_pq', desc: 'Ba tia kiếm khí xòe hình quạt.' }),
-    S('Vô Cực Hóa Kình', 10, 'buff', { mp: 18, cd: 16, dur: 8, atk: 0.25, crit: 10, art: 'sk_cvd_ct', desc: 'Công lực +25% (mỗi cấp +2%), chí mạng +10% trong 8 giây.' }),
+    S('Phá Quân Tiễn', 1, 'pin', { obj: 'arrow', k: 1.7, mp: 7, cd: 1.4, art: 'sk_cvd_pq', desc: 'Tiễn Phá Quân bắn xa ghim vào một mục tiêu.' }),
+    S('Tam Tinh Liên Châu', 5, 'pin', { obj: 'arrow', n: 3, k: 1.0, mp: 12, cd: 4, art: 'sk_cvd_pq', desc: 'Ba mũi tiễn liên châu bắn liên tiếp vào một mục tiêu.' }),
+    S('Vô Cực Hóa Kình', 10, 'pin', { obj: 'arrow', col: [255, 215, 120], k: 2.0, mp: 18, cd: 16, dur: 8, atk: 0.25, crit: 10, art: 'sk_cvd_ct', desc: 'Bắn một tiễn vô cực, đồng thời công lực +25% (mỗi cấp +2%), chí mạng +10% trong 8 giây.' }),
     S('Bắc Đẩu Thất Tinh', 18, 'rain', { k: 1.25, mp: 26, cd: 10, r: 75, n: 7, spread: 240, art: 'sk_cvd_tt', st: 'cham', stDur: 2, desc: 'Bảy ngôi sao rơi quanh điểm nhắm.' }),
-    S('Thiên Đế Nhất Kiếm', 25, 'strike', { k: 4.5, mp: 42, cd: 16, r: 280, art: 'sk_cvd_kiem', shake: 14, desc: 'Nhất kiếm của Thiên Đế chém xuống vùng rộng.' }),
+    S('Thiên Đế Nhất Kiếm', 25, 'drop5', { obj: 'sword', col: [190, 160, 255], k: 4.2, mp: 42, cd: 16, art: 'sk_cvd_kiem', land: 'sk_cvd_tt', desc: 'Năm thanh thiên kiếm giáng xuống tối đa 5 mục tiêu.' }),
     S('Lưu Tinh Truy Nguyệt', 14, 'proj', { k: 1.7, mp: 18, cd: 6, n: 2, art: 'sd_luutinh', pierce: true, desc: 'Hai sao băng xuyên thấu hàng quái.' }),
     S('Tinh Lạc Cửu Thiên', 28, 'rain', { k: 1.3, mp: 48, cd: 20, r: 80, n: 9, spread: 300, art: 'tinhlac', shake: 10, desc: 'Chín vì sao rơi khắp vùng quanh điểm nhắm.' }),
   ],
   duchongnhan: [
-    S('Ma Diễm Chưởng', 1, 'proj', { k: 1.6, mp: 8, cd: 1.6, art: 'madiem', hit: 'g_madiem', st: 'bong', stP: 0.3, stDur: 3, desc: 'Chưởng lửa ma diễm, có thể thiêu đốt.' }),
-    S('Dục Hỏa Liên Hoa', 5, 'strike', { k: 2.2, mp: 15, cd: 5, r: 150, art: 'mv_ht_hoalien', st: 'bong', stDur: 4, desc: 'Hoa sen lửa nở tại điểm nhắm, thiêu đốt.' }),
-    S('Hỏa Long Quyển', 10, 'proj', { k: 2.6, mp: 20, cd: 7, art: 'hoalong', pierce: true, big: 1.6, desc: 'Rồng lửa lớn bay xuyên hàng quái.' }),
+    S('Ma Diễm Chưởng', 1, 'pin', { obj: 'fireball', k: 1.8, mp: 8, cd: 1.6, art: 'madiem', hit: 'g_madiem', st: 'bong', stP: 0.3, stDur: 3, desc: 'Hỏa cầu ma diễm bay tới một mục tiêu, có thể thiêu đốt.' }),
+    S('Dục Hỏa Liên Hoa', 5, 'pin', { obj: 'fireball', k: 2.6, mp: 15, cd: 5, art: 'mv_ht_hoalien', hit: 'mv_ht_hoalien', st: 'bong', stDur: 4, desc: 'Hỏa liên nở trên một mục tiêu, thiêu đốt.' }),
+    S('Hỏa Long Quyển', 10, 'pin', { obj: 'fireball', size: 1.5, k: 3.0, mp: 20, cd: 7, art: 'hoalong', hit: 'g_fire', desc: 'Hỏa cầu rồng lửa lớn nổ trên một mục tiêu.' }),
     S('Phượng Hoàng Niết Bàn', 18, 'nova', { k: 2.0, mp: 26, cd: 14, r: 190, art: 'sk_dhn_nb', heal: 0.15, desc: 'Lửa phượng hoàng quanh thân, hồi 15% máu.' }),
-    S('Phượng Hoàng Lâm Thế', 25, 'strike', { k: 4.8, mp: 44, cd: 18, r: 300, art: 'phuonghoang', st: 'bong', stDur: 5, shake: 16, desc: 'Phượng hoàng giáng thế thiêu rụi cả vùng.' }),
+    S('Phượng Hoàng Lâm Thế', 25, 'drop5', { obj: 'fireball', k: 4.4, mp: 44, cd: 18, art: 'phuonghoang', land: 'g_fire', st: 'bong', stDur: 5, desc: 'Năm hỏa cầu phượng hoàng rơi xuống tối đa 5 mục tiêu, thiêu đốt.' }),
     S('Liệt Hỏa Phần Thiên', 14, 'cone', { k: 2.7, mp: 20, cd: 6, r: 200, art: 'q_liethoa_f', hit: 'q_liethoa_h', st: 'bong', stDur: 4, desc: 'Phun liệt hỏa hình quạt, thiêu đốt.' }),
     S('Cửu U Ma Diễm', 28, 'rain', { k: 1.9, mp: 52, cd: 20, r: 120, n: 5, spread: 260, art: 'hacdiem', st: 'bong', stDur: 5, desc: 'Năm cột hắc diễm trồi lên quanh điểm nhắm.' }),
   ],
   tadaouan: [
-    S('Minh Tâm Kiếm', 1, 'proj', { k: 1.5, mp: 7, cd: 1.5, art: 'nguyetnha', hit: 'g_ice', st: 'cham', stP: 0.35, stDur: 2, desc: 'Kiếm khí băng, có thể làm chậm.' }),
-    S('Phân Tú Niệm', 5, 'proj', { k: 1.0, mp: 12, cd: 4, n: 3, art: 'c_phantu', hit: 'g_ice', st: 'cham', stDur: 2, desc: 'Ba kiếm khí xòe, làm chậm.' }),
-    S('Kim Cương Kinh', 10, 'heal', { mp: 22, cd: 15, heal: 0.18, def: 0.3, dur: 6, art: 'mv_ph_phatquang', desc: 'Hồi 18% máu (mỗi cấp +1%), phòng thủ +30% trong 6 giây.' }),
+    S('Minh Tâm Kiếm', 1, 'pin', { obj: 'icesword', k: 1.7, mp: 7, cd: 1.5, art: 'nguyetnha', hit: 'g_ice', st: 'cham', stP: 0.35, stDur: 2, desc: 'Băng kiếm ghim vào một mục tiêu, có thể làm chậm.' }),
+    S('Phân Tú Niệm', 5, 'pin', { obj: 'icesword', n: 3, k: 1.0, mp: 12, cd: 4, art: 'c_phantu', hit: 'g_ice', st: 'cham', stDur: 2, desc: 'Ba băng kiếm liên tiếp ghim một mục tiêu, làm chậm.' }),
+    S('Kim Cương Kinh', 10, 'pin', { obj: 'icesword', col: [255, 230, 150], k: 1.8, mp: 22, cd: 15, heal: 0.18, def: 0.3, dur: 6, art: 'mv_ph_phatquang', hit: 'mv_ph_phatquang', desc: 'Phóng kim cương kiếm vào một mục tiêu, hồi 18% máu (mỗi cấp +1%), phòng thủ +30% trong 6 giây.' }),
     S('Tuyết Trận', 18, 'strike', { k: 2.4, mp: 28, cd: 11, r: 200, art: 'mv_bt_tuyettran', st: 'bang', stDur: 1.5, desc: 'Trận tuyết đóng băng quái trong vùng.' }),
-    S('Kiếm Linh Hóa Sinh', 25, 'strike', { k: 4.3, mp: 42, cd: 16, r: 290, art: 'c_kiemlinh', shake: 14, desc: 'Kiếm linh hóa sinh chém xuống vùng rộng.' }),
+    S('Kiếm Linh Hóa Sinh', 25, 'drop5', { obj: 'icesword', k: 4.0, mp: 42, cd: 16, art: 'c_kiemlinh', land: 'g_ice', st: 'bang', stDur: 1, desc: 'Năm băng kiếm linh cắm xuống tối đa 5 mục tiêu, đóng băng.' }),
     S('Hàn Băng Chưởng', 14, 'cone', { k: 2.3, mp: 18, cd: 6, r: 180, art: 'q_hanbang_f', hit: 'q_hanbang_h', st: 'cham', stDur: 3, desc: 'Chưởng hàn băng phía trước, làm chậm 3 giây.' }),
     S('Thiên Băng Vạn Nhận', 28, 'rain', { k: 1.6, mp: 48, cd: 20, r: 100, n: 6, spread: 260, art: 'mv_bt_thiencham', st: 'bang', stDur: 1.2, desc: 'Vạn mũi băng từ trời rơi 6 đợt, đóng băng.' }),
   ],
 };
 export const OL_SKMAX = 10;
+// tầm chiêu: 3 hệ cận chiến đánh gần, 3 hệ tầm xa đánh xa (chiêu đơn mục tiêu cần có quái trong tầm)
+export const OL_RANGE = { near: 340, far: 720, drop: 300 };
 // kỹ năng thứ 6, 7 mở ở cấp 14 và 28 (phím 6, 7). Nâng kỹ năng lên cấp n cần nhân vật đạt (cấp mở + n − 1) và tốn bạc
 export const olSkNeed = (s, n) => s.lv + n - 1;
 export const olSkGold = (s, n) => Math.round(20 * n * (1 + s.lv / 4));
@@ -158,6 +160,12 @@ export const OL_MAPS = {
 // bản đồ chưa mở (cấp 31 trở lên)
 export const OL_LOCKED = { ol_luanvo: 'Luận Võ Đài' };
 export const OL_BOSS_RESPAWN = 240;
+// BẢN ĐỒ BOSS: chỉ có boss, mỗi tế đàn một yêu vương, chết thì hồi sinh riêng sau OL_BOSSMAP.respawn giây
+export const OL_BOSSMAP = {
+  ol_vanyeu: { name: 'Vạn Yêu Cốc', respawn: 180, list: [
+    ['thophi_dau', 'Thổ Phỉ Đầu Lĩnh', 12, 923, 492], ['ol_bachho', 'Bạch Hổ Vương', 18, 2142, 492], ['ol_cugiai_v', 'Cự Giải Vương', 22, 505, 1009],
+    ['ol_huyetthiem', 'Huyết Thiềm Vương', 26, 2560, 1009], ['vuonghungthien_b', 'Vương Hùng Thiên', 28, 849, 1551], ['ol_hoalan', 'Hỏa Kỳ Lân', 30, 2191, 1551]] },
+};
 export const OL_SAFE = { ol_matinh: 'Ma Tình Tông · Vân Đài', ol_vanson: 'Thành Vân Sơn', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng Thương Thành', ol_thienkiem: 'Thiên Kiếm Sơn Thành' };
 
 // ---------- VẬT PHẨM TIÊU HAO ----------
