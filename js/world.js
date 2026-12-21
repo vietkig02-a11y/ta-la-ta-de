@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=840596';
-import { SCENES } from './data.js?v=840596';
+import { W, H, assets, clamp, rand } from './core.js?v=842400';
+import { SCENES } from './data.js?v=842400';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 

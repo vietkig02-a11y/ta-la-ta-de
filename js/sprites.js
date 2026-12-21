@@ -1,5 +1,5 @@
 // Atlas nhân vật: 5 hướng gốc (S, SW, W, NW, N), 3 hướng còn lại lật gương.
-import { assets } from './core.js?v=840596';
+import { assets } from './core.js?v=842400';
 const ROWDIR = [0, 1, 2, 3, 4, 3, 2, 1];
 const LV = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]];
 const FLIP = [false, false, false, false, false, true, true, true];
@@ -53,6 +53,17 @@ export class Atlas {
     // chớp trắng khi trúng đòn: vẽ chồng cộng sáng (filter brightness rất nặng trên điện thoại)
     if (opts.flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (opts.alpha ?? 1) * 0.75; ctx.drawImage(src, f * cw, info.row * chh, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale); }
     ctx.restore();
+  }
+  // chiều cao phần nhìn thấy trên điểm chân (đơn vị ảnh × res), đo một lần ở khung đứng hướng nam: để đặt tên / thanh máu sát đầu
+  topH() {
+    if (this._top !== undefined) return this._top;
+    const img = this.img; if (!img || !img.width || this.lazyName) return null;
+    try { const { cellW: cw, cellH: ch, ay } = this.m, a = this.m.anims.walk || Object.values(this.m.anims)[0], info = a['0'];
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, info.row * ch, cw, ch, 0, 0, cw, ch); const d = g.getImageData(0, 0, cw, ch).data; let top = ch;
+      outer: for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (d[(y * cw + x) * 4 + 3] > 40) { top = y; break outer; }
+      this._top = (ay - top) * (this.m.res || 1); } catch (e) { this._top = null; }
+    return this._top;
   }
   // chân dung: tìm đầu nhân vật trong khung nhìn thẳng một lần, cắt vuông quanh đầu và vai
   // để mọi nhân vật hiện cùng cỡ mặt, cố định, không nhún theo bước đi

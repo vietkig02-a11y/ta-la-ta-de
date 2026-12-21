@@ -1,15 +1,16 @@
 // NHIỆM VỤ CHÍNH bản Online (lối Hiệp Sĩ Online): NPC có dấu ! (giao) và ? (trả), dẫn người chơi từ cấp 1 tới cấp 30.
 // Loại mục tiêu: talk (gặp NPC), kill (hạ N quái), item (nhặt vật phẩm nhiệm vụ rơi từ quái), elite / boss.
 // "Tự tìm đường": tự đi qua các cổng tới đúng bản đồ, tới NPC thì tự nói chuyện, tới bãi quái thì bật tự đánh.
-import { navSteer, navClear } from './olnav.js?v=840596';
-import { W, H, bus, input } from './core.js?v=840596';
-import { SCENES, CHARACTERS } from './data.js?v=840596';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=840596';
-import { addText, pfx } from './combat.js?v=840596';
-import { save } from './quest.js?v=840596';
-import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS } from './oldata.js?v=840596';
-import { olGainExp, olState } from './online.js?v=840596';
-import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=840596';
+import { panel } from './olui.js?v=842400';
+import { navSteer, navClear } from './olnav.js?v=842400';
+import { W, H, bus, input } from './core.js?v=842400';
+import { SCENES, CHARACTERS } from './data.js?v=842400';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=842400';
+import { addText, pfx } from './combat.js?v=842400';
+import { save } from './quest.js?v=842400';
+import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS } from './oldata.js?v=842400';
+import { olGainExp, olState } from './online.js?v=842400';
+import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=842400';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -209,10 +210,15 @@ export function omRoute(game, dt) {
 // ---------- ô theo dõi nhiệm vụ (trái màn hình) ----------
 export function drawOmTracker(ctx, game, x, y) {
   const st = game.state, c = omCur(st), w = 330;
-  ctx.fillStyle = 'rgba(12,8,6,0.66)'; ctx.beginPath(); ctx.roundRect(x, y, w, 92, 10); ctx.fill(); ctx.strokeStyle = 'rgba(217,181,106,0.6)'; ctx.lineWidth = 1; ctx.stroke();
-  text(ctx, c ? `【Chính】${c.q.name}` : '【Chính】Đã hoàn thành', x + 10, y + 22, 15, '#ffe28a', { bold: true, max: w - 20 });
-  text(ctx, omGoalText(st), x + 10, y + 44, 13, c && c.m.s === 'ready' ? '#9fe68a' : INK, { max: w - 20 });
-  if (c) button(ctx, game._olRoute ? '■ Dừng tìm đường' : '➤ Tự tìm đường', x + 10, y + 56, 150, 28, () => { if (game._olRoute) { game._olRoute = null; globalThis.__autoMove = null; } else startRoute(game); }, { size: 12, primary: !game._olRoute });
+  const open = !ui.olTrkMin; panel(ctx, x, y, w, open ? 94 : 30, { alpha: 0.72 });
+  // nhãn "Chính" + thu gọn
+  ctx.fillStyle = '#9a2a1a'; ctx.beginPath(); ctx.roundRect(x + 10, y + 8, 44, 18, 4); ctx.fill(); ctx.strokeStyle = '#e8c26a'; ctx.lineWidth = 1; ctx.stroke();
+  text(ctx, 'Chính', x + 32, y + 21, 11, '#ffe9b0', { bold: true, align: 'center' });
+  text(ctx, c ? c.q.name : 'Đã hoàn thành', x + 62, y + 22, 14, '#ffe28a', { bold: true, max: w - 100 });
+  button(ctx, open ? '–' : '+', x + w - 32, y + 6, 24, 20, () => { ui.olTrkMin = !ui.olTrkMin; }, { size: 12 });
+  if (!open) return;
+  text(ctx, omGoalText(st), x + 12, y + 46, 13, c && c.m.s === 'ready' ? '#9fe68a' : INK, { max: w - 24 });
+  if (c) button(ctx, game._olRoute ? '■ Dừng' : '➤ Tự tìm đường', x + 10, y + 56, 150, 28, () => { if (game._olRoute) { game._olRoute = null; globalThis.__autoMove = null; } else startRoute(game); }, { size: 12, primary: !game._olRoute });
   button(ctx, 'Nhật ký (N)', x + 168, y + 56, 110, 28, () => { ui.panel = 'olmain'; }, { size: 12 });
 }
 // dấu ! ? trên đầu NPC (vẽ ở lớp màn hình)

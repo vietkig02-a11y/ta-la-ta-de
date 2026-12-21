@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=840596';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=840596';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=840596';
-import { ptOn } from './thanthong.js?v=840596';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=840596';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=842400';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=842400';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=842400';
+import { ptOn } from './thanthong.js?v=842400';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=842400';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -1140,7 +1140,7 @@ export class Enemy extends Actor {
     }
     if (!this.dead && !this.d.boss && !this.ch.hidden && this.d.hp > 1) {
       // thanh máu rõ hơn: viền tối, vệt máu vừa mất nhạt dần, vạch chia 25%
-      const k = Math.max(0, this.hp / this.maxHp), y = this.y - 132 * this.scale * (this.dk || 1), w = 68, x = this.x - w / 2;
+      const th = this.group === 'ol' && this.atlas && this.atlas.topH ? this.atlas.topH() : null, k = Math.max(0, this.hp / this.maxHp), y = th ? this.y - (th * (this.scale || 0.85) + 4) * (this.dk || 1) : this.y - 132 * this.scale * (this.dk || 1), w = 68, x = this.x - w / 2;
       this.hpTrail = Math.max(k, (this.hpTrail ?? k) - 0.012);
       ctx.save();
       ctx.fillStyle = 'rgba(10,6,6,0.85)'; ctx.fillRect(x - 2, y - 2, w + 4, 11);

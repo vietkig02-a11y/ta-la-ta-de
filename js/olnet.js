@@ -1,14 +1,14 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { W, H, bus, input, assets } from './core.js?v=840596';
-import { atlases } from './entities.js?v=840596';
-import { addText, pfx } from './combat.js?v=840596';
-import { ui, button, toast, note, FONT } from './ui.js?v=840596';
-import { save } from './quest.js?v=840596';
-import { OL_SERVER } from './olcfg.js?v=840596';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=840596';
-import { SCENES } from './data.js?v=840596';
+import { W, H, bus, input, assets } from './core.js?v=842400';
+import { atlases } from './entities.js?v=842400';
+import { addText, pfx } from './combat.js?v=842400';
+import { ui, button, toast, note, FONT } from './ui.js?v=842400';
+import { save } from './quest.js?v=842400';
+import { OL_SERVER } from './olcfg.js?v=842400';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=842400';
+import { SCENES } from './data.js?v=842400';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -179,7 +179,7 @@ function sendChat(s) { s = s.trim(); if (!s) return; let ch = 'w', to = null, mm
   send({ t: 'chat', ch, m: s, to }); }
 export function drawChat(ctx, game) {
   if (!netOn() && NET.state !== 'lost') return;
-  const x = 12, w = 420, n = 7, lines = NET.chat.slice(-n), y0 = H - 112 - n * 18;
+  const x = 12, w = 420, n = 7, lines = NET.chat.slice(-n), y0 = H - 100 - n * 18;
   ctx.fillStyle = 'rgba(8,5,3,0.42)'; ctx.beginPath(); ctx.roundRect(x, y0 - 18, w, n * 18 + 26, 8); ctx.fill();
   lines.forEach((l, i) => { const [nm, col] = CH[l.ch] || CH.w; text(ctx, `[${nm}] ${l.n ? (l.ch === 'm' && l.to ? `→${l.to}` : l.n) + ': ' : ''}${l.m}`, x + 8, y0 + i * 18, 12, col, { max: w - 16 }); });
   button(ctx, 'Chat (Enter)', x + w - 104, y0 - 16, 100, 20, () => openChat(), { size: 10 });
@@ -190,7 +190,7 @@ export function drawChat(ctx, game) {
     button(ctx, 'Đồng ý', bx + 270, by + 12, 76, 32, () => { send(v.k === 'party' ? { t: 'pacc', from: v.from } : { t: 'cacc', clan: v.clan }); NET.invites = NET.invites.filter(x => x !== v); }, { primary: true, size: 12 });
     button(ctx, 'Từ chối', bx + 352, by + 12, 76, 32, () => { NET.invites = NET.invites.filter(x => x !== v); }, { size: 12 }); });
   // khung tổ đội nhỏ
-  if (NET.party.lead) { const px = 12, py = 216; NET.party.mem.forEach((m, i) => { const yy = py + i * 30; ctx.fillStyle = 'rgba(12,8,6,0.6)'; ctx.fillRect(px, yy, 200, 26);
+  if (NET.party.lead) { const px = 12, py = 262; NET.party.mem.forEach((m, i) => { const yy = py + i * 30; ctx.fillStyle = 'rgba(12,8,6,0.6)'; ctx.fillRect(px, yy, 200, 26);
     text(ctx, `${m.n === NET.party.lead ? '★ ' : ''}${m.n} · ${m.lv}`, px + 6, yy + 12, 11, m.n === NET.name ? GOLD : INK, { max: 190 });
     ctx.fillStyle = '#ff6a5a'; ctx.fillRect(px + 6, yy + 17, 188 * Math.max(0, Math.min(1, m.hp / (m.mh || 1))), 4); }); }
 }

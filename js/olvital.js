@@ -4,11 +4,11 @@
 // · Trong thành: hồi mỗi giây 4% · Đả tọa (X, đứng yên ngoài giao chiến): hồi mỗi giây 3%
 // · Đan dược hồi dần trong 3 giây, mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ · Tiên Lộ Hoàn hồi ngay 30%
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút máu / Hút chân khí từ trang bị
-import { W, H, bus, input, assets } from './core.js?v=840596';
-import { addText, addFx } from './combat.js?v=840596';
-import { ui, button, toast, FONT } from './ui.js?v=840596';
-import { save } from './quest.js?v=840596';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=840596';
+import { W, H, bus, input, assets } from './core.js?v=842400';
+import { addText, addFx } from './combat.js?v=842400';
+import { ui, button, toast, FONT } from './ui.js?v=842400';
+import { save } from './quest.js?v=842400';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=842400';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -93,7 +93,8 @@ function potIcon(ctx, id, x, y, s) {
 export function potSlot(ctx, game, x, y, kd, key) {
   const o = game.state.ol, p = game.player, v = vs(p), n = potCount(o, kd);
   const id = kd === 'tl' ? 'tienlo' : (TIERS[kd].filter(i => has(o, i)).pop() || TIERS[kd][0]);
-  ctx.fillStyle = 'rgba(12,8,6,0.78)'; ctx.beginPath(); ctx.roundRect(x - 22, y - 22, 44, 44, 8); ctx.fill();
+  { const g = ctx.createLinearGradient(0, y - 24, 0, y + 24); g.addColorStop(0, '#3a2814'); g.addColorStop(1, '#120b06'); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.roundRect(x - 23, y - 21, 48, 48, 10); ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x - 24, y - 24, 48, 48, 10); ctx.fill(); ctx.strokeStyle = '#a87a32'; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x - 22, y - 22, 44, 44, 8); }
   ctx.strokeStyle = v.hot[kd] ? (kd === 'hp' ? '#7dff9a' : '#8fd0ff') : GOLD; ctx.lineWidth = v.hot[kd] ? 3 : 1; ctx.stroke(); ctx.lineWidth = 1;
   ctx.globalAlpha = n ? 1 : 0.35; potIcon(ctx, id, x, y, 38); ctx.globalAlpha = 1;
   const cd = Math.max(0, p.cd['pot_' + kd] || 0), cdm = kd === 'tl' ? V.tlCd : V.potCd;
@@ -102,14 +103,14 @@ export function potSlot(ctx, game, x, y, kd, key) {
   ui.buttons.push({ x: x - 22, y: y - 22, w: 44, h: 44, onClick: () => usePot(game, kd) });
 }
 // trạng thái cạnh khung nhân vật: giao chiến / thoát chiến / đả tọa / thuốc đang hồi
-export function drawVitalHud(ctx, game, x, y) {
+export function drawVitalHud(ctx, game, x, y, noChips) {
   const p = game.player; if (!p) return; const v = vs(p), st = game.state, safe = game.scene && OL_SAFE[game.scene.id], chips = [];
   if (p.dead) return;
   chips.push(v.sit ? ['☯ Đả tọa · hồi 3%/giây', '#bfe3ff'] : safe ? ['☘ Trong thành · hồi nhanh', '#9fe68a'] : v.ct < V.outT ? ['⚔ Đang giao chiến', '#ff9a7a'] : ['☯ Thoát chiến · X đả tọa', '#d8f0c0']);
   for (const kd of ['hp', 'mp']) { const h = v.hot[kd]; if (h) chips.push([`${OL_ITEMS[h.id].name} ${(h.n * 0.5).toFixed(1)}s`, kd === 'hp' ? '#7dff9a' : '#8fd0ff']); }
   if ((p.cd.pot_tl || 0) > 0) chips.push([`Tiên Lộ chờ ${Math.ceil(p.cd.pot_tl)}s`, '#e8dcc0']);
   ctx.font = `bold 12px ${FONT}`;
-  chips.forEach(([s, c], i) => { const w = ctx.measureText(s).width + 16, yy = y + i * 22;
+  if (!noChips) chips.forEach(([s, c], i) => { const w = ctx.measureText(s).width + 16, yy = y + i * 22;
     ctx.fillStyle = 'rgba(12,8,6,0.72)'; ctx.beginPath(); ctx.roundRect(x, yy, w, 19, 9); ctx.fill(); text(ctx, s, x + 8, yy + 14, 12, c, { bold: true }); });
   // dưới 25% khí huyết: viền đỏ nhấp nháy
   const k = p.hp / p.maxHp; if (k < 0.25) { const a = (0.25 - k) * 1.6 * (0.6 + 0.4 * Math.sin(performance.now() / 160));

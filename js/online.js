@@ -2,19 +2,20 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { W, H, bus, input, assets, dir8 } from './core.js?v=840596';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=840596';
-import { Enemy, Player } from './entities.js?v=840596';
-import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx } from './combat.js?v=840596';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=840596';
-import { save } from './quest.js?v=840596';
-import { ogRecalc, ogState } from './olgear.js?v=840596';
-import { oqState } from './olquest.js?v=840596';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=840596';
-import { dgTick, drawDgHud, giftTick } from './olextra.js?v=840596';
-import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=840596';
-import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=840596';
-import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, olSkNeed, olSkGold, OL_PASSIVES, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=840596';
+import { W, H, bus, input, assets, dir8 } from './core.js?v=842400';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=842400';
+import { Enemy, Player } from './entities.js?v=842400';
+import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx } from './combat.js?v=842400';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=842400';
+import { save } from './quest.js?v=842400';
+import { ogRecalc, ogState } from './olgear.js?v=842400';
+import { oqState } from './olquest.js?v=842400';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=842400';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=842400';
+import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=842400';
+import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=842400';
+import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=842400';
+import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, olSkNeed, olSkGold, OL_PASSIVES, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=842400';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -93,7 +94,7 @@ globalThis.__olDmg = (t, amount, src, o = {}) => {
     let d = S.atk * k; crit = Math.random() * 100 < S.crit; if (crit) d *= 1.6;
     d = Math.max(d * 0.15, d - (t.olDef || 0) * 0.8) * rand(0.92, 1.08); n = Math.max(1, Math.round(d));
     if (o.olDrain) { const h = Math.min(src.maxHp - src.hp, n * o.olDrain); if (h >= 1) { src.hp += h; addText(src.x, src.y - 150, '+' + Math.round(h), '#9ff0b0', 16); } }
-    vitalHit(src); if (o.olK == null) src.qi = Math.min(src.maxQi, src.qi + src.maxQi * OL_VITAL.basicMp);
+    vitalHit(src); src._olTgt = t; src._olTgtT = performance.now(); if (o.olK == null) src.qi = Math.min(src.maxQi, src.qi + src.maxQi * OL_VITAL.basicMp);
     if (S.ls) src.hp = Math.min(src.maxHp, src.hp + n * S.ls); if (S.ms) src.qi = Math.min(src.maxQi, src.qi + n * S.ms);
   } else if (t.isPlayer && src && !src.isPlayer) {
     const S = olStats(game.state, t);
@@ -425,10 +426,10 @@ const MENU = [
 function drawOlMenu(ctx, game, o) {
   const net = !!globalThis.__olNetOn && globalThis.__olNetOn(), open = !!ui.olMenu, hotAny = MENU.some(m => m[4] && m[4](o, game));
   if (input.hit('z') && !ui.panel && !ui.dialog) ui.olMenu = !open;
-  const bx = 14, by = H - 70, R = 28;
+  const bx = 14, by = H - 86, R = 28;
   // lưới chức năng
-  if (open) { const cols = 5, tw = 100, th = 64, gw = cols * (tw + 6) + 10, gh = Math.ceil(MENU.length / cols) * (th + 6) + 10, gx = bx - 4, gy = by - 14 - gh;
-    ctx.fillStyle = 'rgba(20,13,8,0.94)'; ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, 12); ctx.fill(); ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5; ctx.stroke();
+  if (open) { const cols = 6, tw = 100, th = 64, gw = cols * (tw + 6) + 10, gh = Math.ceil(MENU.length / cols) * (th + 6) + 10, gx = bx - 4, gy = by - 14 - gh;
+    panel(ctx, gx, gy, gw, gh, { alpha: 0.94 });
     MENU.forEach(([nm, key, ic, fn, hot], i) => { const x = gx + 8 + (i % cols) * (tw + 6), y = gy + 8 + Math.floor(i / cols) * (th + 6), h = hot && hot(o, game), label = typeof nm === 'function' ? nm(o) : nm;
       const hv = input.mouse.x > x && input.mouse.x < x + tw && input.mouse.y > y && input.mouse.y < y + th;
       ctx.fillStyle = hv ? 'rgba(255,220,140,0.18)' : 'rgba(255,255,255,0.06)'; ctx.beginPath(); ctx.roundRect(x, y, tw, th, 9); ctx.fill(); if (h) { ctx.strokeStyle = '#ffcf6a'; ctx.stroke(); }
@@ -436,60 +437,141 @@ function drawOlMenu(ctx, game, o) {
       if (key) text(ctx, key, x + tw - 7, y + 15, 10, '#ffe28a', { align: 'right', bold: true }); if (h) { ctx.fillStyle = '#ff5a4a'; ctx.beginPath(); ctx.arc(x + 9, y + 9, 4, 0, 7); ctx.fill(); }
       ui.buttons.push({ x, y, w: tw, h: th, onClick: () => { ui.olMenu = false; fn(game); } }); });
   }
-  // nút tròn
-  const cx = bx + R, cy = by + R / 2 + 8, g = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, R);
-  g.addColorStop(0, open ? '#ffe3a0' : '#e2b867'); g.addColorStop(1, open ? '#9a6a26' : '#6b4416'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); ctx.strokeStyle = '#3a2410'; ctx.lineWidth = 2; ctx.stroke();
-  text(ctx, open ? '✕' : '☰', cx, cy + 8, 24, '#2a170a', { align: 'center', bold: true });
-  if (hotAny && !open) { ctx.fillStyle = '#ff5a4a'; ctx.beginPath(); ctx.arc(cx + R * 0.7, cy - R * 0.7, 6, 0, 7); ctx.fill(); }
+  // nút tròn chức năng + trò chuyện
+  const cx = bx + R, cy = by + R / 2 + 8;
+  orb(ctx, cx, cy, R, open ? [210, 160, 70] : [150, 100, 40], { active: open });
+  txt(ctx, open ? '✕' : '☰', cx, cy + 8, 24, '#fff6d8', { align: 'center', bold: true, stroke: 3 }); badge(ctx, cx + R * 0.7, cy - R * 0.72, 'Z');
+  if (hotAny && !open) { ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.arc(cx - R * 0.7, cy - R * 0.7, 6, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
   ui.buttons.push({ x: cx - R, y: cy - R, w: R * 2, h: R * 2, onClick: () => { ui.olMenu = !ui.olMenu; } });
-  text(ctx, 'Chức năng (Z)', cx + R + 8, cy - 2, 12, GOLD, { bold: true }); text(ctx, net ? '● Đang online' : '○ Chơi một mình', cx + R + 8, cy + 15, 11, net ? '#9fe68a' : DIM, { bold: true });
+  txt(ctx, 'Chức năng', cx, cy + R + 14, 11, '#ffe9b0', { align: 'center', bold: true, stroke: 3 });
+  { const x2 = cx + 64, y2 = cy + 4; orb(ctx, x2, y2, 22, [90, 120, 150]); txt(ctx, '💬', x2, y2 + 6, 16, '#fff', { align: 'center' });
+    txt(ctx, net ? 'Trò chuyện' : 'Một mình', x2, y2 + 36, 10, net ? '#bfe3ff' : DIM, { align: 'center', bold: true, stroke: 3 });
+    ui.buttons.push({ x: x2 - 22, y: y2 - 22, w: 44, h: 44, onClick: () => { if (globalThis.__olOpenChat) globalThis.__olOpenChat(); } }); }
 }
 export function drawOnlineHud(ctx, game) {
   if (!olOn(game) || game.mode !== 'play' || game.cutscene) return;
-  const st = game.state, o = olState(st), p = game.player, C = OL_CLASSES[o.cls], S = olStats(st, p);
-  // khung nhân vật (trái trên)
-  ctx.fillStyle = 'rgba(12,8,6,0.72)'; ctx.beginPath(); ctx.roundRect(10, 10, 330, 96, 12); ctx.fill(); ctx.strokeStyle = rgb(C.col, 0.8); ctx.lineWidth = 1.5; ctx.stroke();
-  portrait(ctx, o.cls, 58, 58, 84, 'diamond_ink');
-  text(ctx, `${C.who} · ${C.name}`, 106, 32, 15, rgb(C.col), { bold: true, max: 170 }); text(ctx, `Cấp ${o.lv}`, 330, 32, 15, '#ffe28a', { bold: true, align: 'right' });
-  text(ctx, olTitle(o.lv), 106, 50, 12, DIM, { max: 220 });
-  bar(ctx, 106, 58, 224, 17, p.hp / p.maxHp, '#ff7a6a', '#a82a22', `${Math.round(p.hp)} / ${p.maxHp}`);
-  bar(ctx, 106, 80, 224, 15, p.qi / p.maxQi, '#7ab6ff', '#244c9a', `${Math.round(p.qi)} / ${p.maxQi}`);
-  // thanh kinh nghiệm dưới đáy
-  { const need = olExpNeed(o.lv), k = o.lv >= OL_MAXLV ? 1 : o.exp / need; ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, H - 10, W, 10); ctx.fillStyle = '#e8c15a'; ctx.fillRect(0, H - 9, W * k, 8);
-    text(ctx, o.lv >= OL_MAXLV ? 'Đã đạt cấp tối đa của bản thử nghiệm (30)' : `Kinh nghiệm ${fmt(o.exp)} / ${fmt(need)} (${(k * 100).toFixed(1)}%)`, W / 2, H - 13, 11, '#ffe9b0', { align: 'center' }); }
-  // bản đồ nhỏ + tên vùng (phải trên)
-  { const sc = game.scene, mm = sc.mini, mw = 210, mh = 140, x = W - mw - 12, y = 12;
-    ctx.fillStyle = 'rgba(12,8,6,0.75)'; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, mw + 8, mh + 34, 10); ctx.fill();
-    if (mm) { ctx.drawImage(mm, x, y, mw, mh); const px = x + p.x / sc.def.w * mw, py = y + p.y / sc.def.h * mh;
-      for (const e of game.enemies) if (!e.dead) { ctx.fillStyle = e.olKind === 'boss' ? '#ff4040' : '#ff9a6a'; ctx.fillRect(x + e.x / sc.def.w * mw - 1.5, y + e.y / sc.def.h * mh - 1.5, 3, 3); }
-      for (const n of game.npcs || []) { const mk = omMarker(game, n); if (mk) { ctx.fillStyle = '#ffe14a'; ctx.fillRect(x + n.x / sc.def.w * mw - 2.5, y + n.y / sc.def.h * mh - 2.5, 5, 5); } }
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, py, 4, 0, 7); ctx.fill(); }
-    ctx.strokeStyle = GOLD; ctx.lineWidth = 1.2; ctx.strokeRect(x, y, mw, mh);
-    const m = OL_MAPS[sc.id]; text(ctx, sc.def.name, x + mw / 2, y + mh + 14, 13, GOLD, { align: 'center', bold: true, max: mw });
-    text(ctx, m ? `Quái cấp ${m.lv[0]}–${m.lv[1]}` : OL_SAFE[sc.id] ? 'Vùng an toàn' : '', x + mw / 2, y + mh + 27, 11, m ? '#ffcf9a' : '#9fe68a', { align: 'center' }); }
-  // nút treo máy + bạc
-  { const x = W - 222, y = 190;
-    button(ctx, (st.autoFight ? '◉ ' : '○ ') + 'Tự đánh (H)', x, y, 106, 28, () => { st.autoFight = !st.autoFight; if (!st.autoFight) globalThis.__autoMove = null; }, { size: 12, primary: !!st.autoFight });
-    button(ctx, (o.auto.skill ? '◉ ' : '○ ') + 'Tự dùng chiêu', x + 110, y, 106, 28, () => { o.auto.skill = !o.auto.skill; }, { size: 11, primary: !!o.auto.skill });
-    text(ctx, `Bạc ${fmt(o.gold)}`, x + 216, y + 46, 13, '#ffd76a', { align: 'right', bold: true });
-    button(ctx, `⚕ Thuốc tự động ${o.auto.pot ? Math.round(o.auto.hpAt * 100) + '%·' + Math.round(o.auto.mpAt * 100) + '%' : 'tắt'}`, x, y + 56, 216, 26, () => { ui.panel = 'olvital'; }, { size: 11, primary: !!o.auto.pot }); }
-  drawVitalHud(ctx, game, 348, 14);
-  // nhiệm vụ chính (trái)
-  drawOmTracker(ctx, game, 12, 118);
-  // menu chức năng (trái dưới)
+  const st = game.state, o = olState(st), p = game.player, C = OL_CLASSES[o.cls];
+  hudPlayer(ctx, game, o, p, C);
+  hudBuffs(ctx, game, o, p, 22, 130);
+  drawOmTracker(ctx, game, 10, 156);
+  hudMap(ctx, game, o, st);
+  hudTarget(ctx, game);
   drawDgHud(ctx, game);
   drawOlMenu(ctx, game, o);
-  // thanh kỹ năng (phải dưới): đánh thường + 5 chiêu + 2 bình thuốc
-  skBtn.length = 0;
-  { const R0 = 34, cx0 = W - 70, cy0 = H - 92;
-    roundBtn(ctx, cx0, cy0, 42, 'J', 'Đánh', C.col, 0, () => { input.pressed.add('j'); });
-    const pos = [[-96, 10], [-90, -74], [-24, -128], [-178, -36], [-178, 34], [-166, -112], [-256, -4]];
-    OL_SKILLS[o.cls].forEach((s, i) => { const lv = o.sk[i] || 0, [dx, dy] = pos[i], cd = Math.max(0, p.cd['sk' + i] || 0), cdm = s.cd;
-      roundBtn(ctx, cx0 + dx, cy0 + dy, R0 * 0.82, String(i + 1), lv ? s.name.split(' ').slice(0, 2).join(' ') : o.lv < s.lv ? `Cấp ${s.lv}` : 'Chưa học', C.col, lv ? cd / cdm : 1, () => olCast(game, i), !lv || p.qi < s.mp); });
-    const it = o.items;
-    potSlot(ctx, game, W - 470, H - 40, 'hp', 'Q'); potSlot(ctx, game, W - 420, H - 40, 'mp', 'F'); potSlot(ctx, game, W - 445, H - 92, 'tl', 'R'); }
-  if (game._ol && game._ol.nearBoard) text(ctx, 'E · Xem Bảng nhiệm vụ ngày', W / 2, H - 150, 18, '#ffe28a', { align: 'center', bold: true });
-  if (p.olBuf) text(ctx, `Hộ thể ${Math.ceil(p.olBuf.t)}s`, 340 + 10, 100, 12, '#ffe08a');
+  hudSkills(ctx, game, o, p, C);
+  // đan dược giữa dưới
+  potSlot(ctx, game, W / 2 - 58, H - 46, 'hp', 'Q'); potSlot(ctx, game, W / 2, H - 46, 'mp', 'F'); potSlot(ctx, game, W / 2 + 58, H - 46, 'tl', 'R');
+  hudExp(ctx, o);
+  drawVitalHud(ctx, game, 0, 0, true);
+  if (game._ol && game._ol.nearBoard) txt(ctx, 'E · Xem Bảng nhiệm vụ ngày', W / 2, H - 92, 18, '#ffe28a', { align: 'center', bold: true, stroke: 4 });
+}
+// ---- khung nhân vật (trái trên) ----
+function hudPlayer(ctx, game, o, p, C) {
+  const x = 10, y = 10, w = 350, h = 104; panel(ctx, x, y, w, h);
+  const cx = x + 50, cy = y + 50, g = ctx.createRadialGradient(cx, cy, 6, cx, cy, 46); g.addColorStop(0, rgb(C.col, 0.35)); g.addColorStop(1, rgb(C.col, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 46, 0, 7); ctx.fill();
+  portrait(ctx, o.cls, cx, cy + 2, 82, 'diamond_ink');
+  // huy hiệu cấp
+  const lx = x + 18, ly = y + h - 18; const lg = ctx.createRadialGradient(lx - 4, ly - 4, 1, lx, ly, 16); lg.addColorStop(0, '#fff0b8'); lg.addColorStop(1, '#b07a24');
+  ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, 15, 0, 7); ctx.fill(); ctx.strokeStyle = '#3a2208'; ctx.lineWidth = 2; ctx.stroke();
+  txt(ctx, String(o.lv), lx, ly + 5, 14, '#2a1406', { align: 'center', bold: true });
+  txt(ctx, C.who, x + 102, y + 28, 16, rgb(C.col), { bold: true, max: 150 }); txt(ctx, C.name, x + w - 12, y + 28, 12, DIM, { align: 'right' });
+  txt(ctx, olTitle(o.lv), x + 102, y + 45, 12, '#e6c2ff', { max: 220 });
+  const t = p._hudT = p._hudT || { hp: 1, mp: 1 }, kh = p.hp / p.maxHp, km = p.qi / p.maxQi;
+  t.hp = Math.max(kh, t.hp - 0.004); t.mp = Math.max(km, t.mp - 0.006);
+  gbar(ctx, x + 102, y + 52, w - 114, 18, kh, '#ff8a76', '#9c1e18', `${fmt(p.hp)} / ${fmt(p.maxHp)}`, t.hp);
+  gbar(ctx, x + 102, y + 74, w - 114, 13, km, '#8cc4ff', '#1f4592', `${fmt(p.qi)} / ${fmt(p.maxQi)}`, t.mp);
+  const need = olExpNeed(o.lv), ke = o.lv >= OL_MAXLV ? 1 : o.exp / need;
+  gbar(ctx, x + 102, y + 91, w - 114, 5, ke, '#ffe9a0', '#c8902a');
+}
+// ---- trạng thái / bùa lợi dưới khung nhân vật ----
+function hudBuffs(ctx, game, o, p, x, y) {
+  const v = p._v || {}, safe = OL_SAFE[game.scene.id], chips = [];
+  chips.push(v.sit ? ['☯', '#bfe3ff', 'Đả tọa'] : safe ? ['☘', '#9fe68a', 'Thành'] : (v.ct ?? 99) < OL_VITAL.outT ? ['⚔', '#ff8a7a', 'Chiến'] : ['☯', '#d8f0c0', 'Nghỉ']);
+  if (v.hot && v.hot.hp) chips.push(['♥', '#7dff9a', (v.hot.hp.n * 0.5).toFixed(0) + 's']);
+  if (v.hot && v.hot.mp) chips.push(['◆', '#8fd0ff', (v.hot.mp.n * 0.5).toFixed(0) + 's']);
+  if ((p.cd.pot_tl || 0) > 0) chips.push(['✿', '#e8dcc0', Math.ceil(p.cd.pot_tl) + 's']);
+  if (o.dblMs > 0) chips.push(['×2', '#ffd76a', Math.ceil(o.dblMs / 60000) + 'p']);
+  if (p.olBuf) chips.push(['⛨', '#ffe08a', Math.ceil(p.olBuf.t) + 's']);
+  if (o.pk) chips.push(['☠', '#ff5a4a', 'PK']);
+  if (o.mountOn) chips.push(['🐎', '#d9c7a0', '']);
+  chips.forEach(([g, c, s], i) => chip(ctx, x + i * 34, y, g, c, s));
+}
+// ---- bản đồ nhỏ + nút treo máy + bạc (phải trên) ----
+function hudMap(ctx, game, o, st) {
+  const sc = game.scene, mm = sc.mini, p = game.player, w = 232, x = W - w - 10, y = 10, mw = w - 16, mh = 132; panel(ctx, x, y, w, mh + 54);
+  if (mm) { ctx.save(); ctx.beginPath(); ctx.roundRect(x + 8, y + 8, mw, mh, 6); ctx.clip(); ctx.drawImage(mm, x + 8, y + 8, mw, mh);
+    const X = v => x + 8 + v / sc.def.w * mw, Y = v => y + 8 + v / sc.def.h * mh;
+    for (const e of game.enemies) if (!e.dead && e.group === 'ol') { ctx.fillStyle = e.olKind === 'boss' ? '#ff3030' : e.olKind === 'elite' ? '#ffb040' : 'rgba(255,140,110,0.9)'; const r = e.olKind === 'boss' ? 4 : 2; ctx.fillRect(X(e.x) - r / 2, Y(e.y) - r / 2, r, r); }
+    for (const g of sc.def.portals || []) { ctx.fillStyle = '#9fe6ff'; ctx.beginPath(); ctx.arc(X(g.x), Y(g.y), 3, 0, 7); ctx.fill(); }
+    for (const n of game.npcs || []) { const mk = omMarker(game, n); ctx.fillStyle = mk ? '#ffe14a' : 'rgba(255,255,255,0.55)'; ctx.fillRect(X(n.x) - (mk ? 3 : 1.5), Y(n.y) - (mk ? 3 : 1.5), mk ? 6 : 3, mk ? 6 : 3); }
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 4, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  ctx.strokeStyle = 'rgba(217,181,106,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x + 8, y + 8, mw, mh, 6); ctx.stroke();
+  const m = OL_MAPS[sc.id], net = !!globalThis.__olNetOn && globalThis.__olNetOn();
+  txt(ctx, sc.def.name, x + w / 2, y + mh + 28, 14, GOLD, { align: 'center', bold: true, max: w - 20 });
+  txt(ctx, m ? `Quái cấp ${m.lv[0]}–${m.lv[1]}` : OL_SAFE[sc.id] ? 'Vùng an toàn' : '', x + w / 2, y + mh + 44, 11, m ? '#ffcf9a' : '#9fe68a', { align: 'center' });
+  ctx.fillStyle = net ? '#6fe07a' : '#8a7a66'; ctx.beginPath(); ctx.arc(x + 16, y + mh + 24, 4, 0, 7); ctx.fill();
+  // ba nút tròn: tự đánh · tự chiêu · thuốc
+  const by = y + mh + 86, T = [['⚔', 'Tự đánh', 'H', !!st.autoFight, () => { st.autoFight = !st.autoFight; if (!st.autoFight) globalThis.__autoMove = null; }],
+    ['✦', 'Tự chiêu', '', !!o.auto.skill, () => { o.auto.skill = !o.auto.skill; }],
+    ['⚕', o.auto.pot ? `Thuốc ${Math.round(o.auto.hpAt * 100)}%` : 'Thuốc tắt', '', !!o.auto.pot, () => { ui.panel = 'olvital'; }]];
+  T.forEach(([g, nm, key, on, fn], i) => { const cx = x + 40 + i * 76; orb(ctx, cx, by, 24, on ? [200, 150, 60] : [70, 58, 48], { active: on });
+    txt(ctx, g, cx, by + 7, 20, on ? '#fff6d0' : '#cdbfa6', { align: 'center', bold: true }); txt(ctx, nm, cx, by + 40, 11, on ? '#ffe28a' : DIM, { align: 'center', bold: true, stroke: 3 });
+    if (key) badge(ctx, cx + 18, by - 18, key); ui.buttons.push({ x: cx - 26, y: by - 26, w: 52, h: 52, onClick: fn }); });
+  // bạc
+  const gy = by + 52; panel(ctx, x + 40, gy, w - 50, 26, { r: 13, corners: false });
+  ctx.fillStyle = '#f0c040'; ctx.beginPath(); ctx.arc(x + 58, gy + 13, 8, 0, 7); ctx.fill(); ctx.strokeStyle = '#7a5410'; ctx.lineWidth = 1.5; ctx.stroke();
+  txt(ctx, fmt(o.gold), x + w - 20, gy + 18, 14, '#ffd76a', { align: 'right', bold: true }); txt(ctx, 'Bạc', x + 72, gy + 18, 12, DIM);
+}
+// ---- khung mục tiêu (giữa trên): con quái vừa đánh ----
+function hudTarget(ctx, game) {
+  const p = game.player, e = p && p._olTgt; if (!e || e.dead || !game.enemies.includes(e) || performance.now() - (p._olTgtT || 0) > 8000) return;
+  const w = 320, x = W / 2 - w / 2, y = game._dg ? 70 : 12, boss = e.olKind === 'boss', el = e.olKind === 'elite';
+  panel(ctx, x, y, w, 48, { col: boss ? '#ff6a5a' : el ? '#ffb040' : undefined });
+  txt(ctx, (e.olName || (e.d && e.d.name) || 'Quái').replace(/ · Cấp \d+$/, ''), x + 14, y + 20, 14, boss ? '#ff9a8a' : el ? '#ffcf8a' : INK, { bold: true, max: 190 });
+  txt(ctx, `${boss ? 'BOSS · ' : el ? 'Tinh anh · ' : ''}Cấp ${e.olLv}`, x + w - 14, y + 20, 12, boss ? '#ff9a8a' : DIM, { align: 'right', bold: boss });
+  const t = e._hudT = Math.max(e.hp / e.maxHp, (e._hudT ?? 1) - 0.006);
+  gbar(ctx, x + 12, y + 28, w - 24, 12, e.hp / e.maxHp, '#ff7a5a', '#8a1a12', `${fmt(e.hp)} / ${fmt(e.maxHp)}`, t);
+}
+// ---- vòng kỹ năng (phải dưới) ----
+const SK_POS = [[100, 180], [100, 210], [100, 240], [100, 270], [178, 192], [178, 220], [178, 248]];
+function hudSkills(ctx, game, o, p, C) {
+  skBtn.length = 0; const cx0 = W - 82, cy0 = H - 96;
+  // đánh thường
+  orb(ctx, cx0, cy0, 46, C.col); txt(ctx, 'J', cx0, cy0 + 2, 26, '#fff', { align: 'center', bold: true, stroke: 4 }); txt(ctx, 'Đánh', cx0, cy0 + 22, 11, '#ffe9b0', { align: 'center', bold: true, stroke: 3 });
+  ui.buttons.push({ x: cx0 - 46, y: cy0 - 46, w: 92, h: 92, onClick: () => { input.pressed.add('j'); } });
+  // né
+  { const dx = cx0 - 92, dy = cy0 + 56, cd = Math.max(0, p.cd.dodge || 0); orb(ctx, dx, dy, 19, [120, 150, 170]); cdSweep(ctx, dx, dy, 16, cd / 1.6);
+    txt(ctx, 'Né', dx, dy + 5, 13, '#fff', { align: 'center', bold: true, stroke: 3 }); badge(ctx, dx - 15, dy - 15, 'Space', undefined, undefined, 8);
+    ui.buttons.push({ x: dx - 22, y: dy - 22, w: 44, h: 44, onClick: () => { input.pressed.add(' '); } }); }
+  let tip = null;
+  OL_SKILLS[o.cls].forEach((s, i) => { const [r, an] = SK_POS[i], a = an * Math.PI / 180, x = cx0 + Math.cos(a) * r, y = cy0 + Math.sin(a) * r, lv = o.sk[i] || 0, R = 29;
+    const cd = Math.max(0, p.cd['sk' + i] || 0), cdm = s.cd * (1 - 0.02 * (Math.max(1, lv) - 1)), lowMp = lv && p.qi < s.mp;
+    orb(ctx, x, y, R, lv ? C.col : [70, 62, 56], { dim: !lv });
+    if (lv) { cdSweep(ctx, x, y, R - 3, cd / cdm);
+      if (cd > 0.05) txt(ctx, cd >= 1 ? String(Math.ceil(cd)) : cd.toFixed(1), x, y + 6, 17, '#fff', { align: 'center', bold: true, stroke: 3 });
+      else txt(ctx, s.name.split(' ')[0], x, y + 5, 13, '#fff', { align: 'center', bold: true, stroke: 3, max: R * 1.7 });
+      if (lowMp) { ctx.fillStyle = 'rgba(40,80,200,0.38)'; ctx.beginPath(); ctx.arc(x, y, R - 3, 0, 7); ctx.fill(); }
+      badge(ctx, x + R * 0.62, y + R * 0.7, String(lv), '#fff', 'rgba(30,20,10,0.92)', 9); }
+    else { txt(ctx, '🔒', x, y + 2, 13, '#cdbfa6', { align: 'center' }); txt(ctx, o.lv < s.lv ? `Cấp ${s.lv}` : 'Học (K)', x, y + 16, 9, '#e8dcc0', { align: 'center', bold: true, stroke: 2 }); }
+    badge(ctx, x - R * 0.66, y - R * 0.66, String(i + 1));
+    ui.buttons.push({ x: x - R, y: y - R, w: R * 2, h: R * 2, onClick: () => olCast(game, i) });
+    if (Math.hypot(input.mouse.x - x, input.mouse.y - y) < R && performance.now() - input.mouse.moved < 4000) tip = { s, lv, x, y, i }; });
+  if (tip) { const { s, lv } = tip, k = skK(s, Math.max(1, lv)), w = 270, tx = W - w - 12, ty = H - 418;
+    panel(ctx, tx, ty, w, 98, { r: 10 });
+    txt(ctx, `${s.name}`, tx + 12, ty + 22, 15, rgb(C.col), { bold: true }); txt(ctx, lv ? `Cấp ${lv}/${OL_SKMAX}` : `Mở ở cấp ${s.lv}`, tx + w - 12, ty + 22, 11, '#ffe28a', { align: 'right' });
+    txt(ctx, s.desc, tx + 12, ty + 44, 11, INK, { max: w - 24 });
+    txt(ctx, `${s.t !== 'buff' && s.t !== 'heal' ? Math.round(k * 100) + '% công · ' : ''}${s.mp} chân khí · hồi ${s.cd}s`, tx + 12, ty + 66, 11, DIM, { max: w - 24 });
+    txt(ctx, `Phím ${tip.i + 1}`, tx + 12, ty + 86, 10, '#ffe9b0'); }
+}
+// ---- thanh kinh nghiệm đáy màn hình ----
+function hudExp(ctx, o) {
+  const need = olExpNeed(o.lv), k = o.lv >= OL_MAXLV ? 1 : Math.min(1, o.exp / need), h = 12, y = H - h;
+  ctx.fillStyle = 'rgba(8,5,3,0.85)'; ctx.fillRect(0, y, W, h);
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#fff0b0'); g.addColorStop(1, '#c88a24'); ctx.fillStyle = g; ctx.fillRect(0, y + 2, W * k, h - 3);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; for (let i = 1; i < 10; i++) ctx.fillRect(W * i / 10, y + 2, 1, h - 3);
+  ctx.fillStyle = 'rgba(217,181,106,0.8)'; ctx.fillRect(0, y, W, 1);
+  txt(ctx, o.lv >= OL_MAXLV ? `Cấp ${o.lv} · tối đa` : `Cấp ${o.lv} · ${fmt(o.exp)} / ${fmt(need)} · ${(k * 100).toFixed(1)}%${o.dblMs > 0 ? ' · ×2' : ''}`, W / 2, y + 10, 10, '#2a1406', { align: 'center', bold: true });
 }
 function roundBtn(ctx, x, y, r, key, label, col, cdK, fn, dim) {
   ctx.save(); ctx.globalAlpha = dim ? 0.55 : 1;
