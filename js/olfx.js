@@ -3,26 +3,26 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus, assets } from './core.js?v=883871';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=883871';
+import { bus, assets } from './core.js?v=889275';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=889275';
 
 const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], gb: [], ga: [], gs: [], sid: null };
-// CHUỖI HIỆU ỨNG GEMINI → pixel art (assets/gfx_<hệ>_<chiêu>.webp: 4×4 khung, có alpha, vẽ thường + không làm mịn cho sắc nét)
+// CHUỖI HIỆU ỨNG GEMINI (assets/gfx_<hệ>_<chiêu>.webp: 4×4 khung có alpha, vẽ thường không cộng sáng): chiêu tấn công kiểu tranh vẽ, gọn ở tâm; vòng hộ thể (số 8) dạng pixel
 //  chiêu bắn: khung 0–3 vật bay (hướng sang phải; chiêu rơi hướng xuống) · khung 4–13 nổ ở mục tiêu
 //  chiêu đánh tại chỗ (GAT): cả 16 khung diễn ra ngay trên mục tiêu · chiêu hộ thể (số 8): vòng pháp trận phẳng dưới chân
 const GR = {};
 export function gfxImg(k) { if (!k) return null; const im = assets.img[k]; if (im && im.width) return im;
   if (!GR[k] && assets.lazyUrl && assets.lazyUrl[k]) { GR[k] = 1; assets.lazy(k).catch(() => { GR[k] = 0; }); } return null; }
-function gcell(g, im, f, x, y, size, ang = 0, alpha = 1, sy = 1) { const fw = im.width / 4, fh = im.height / 4;
-  g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = alpha; g.translate(Math.round(x), Math.round(y)); if (ang) g.rotate(ang); if (sy !== 1) g.scale(1, sy);
+function gcell(g, im, f, x, y, size, ang = 0, alpha = 1, sy = 1, px = false) { const fw = im.width / 4, fh = im.height / 4;
+  g.save(); g.imageSmoothingEnabled = !px; if (!px) g.imageSmoothingQuality = 'high'; g.globalAlpha = alpha; g.translate(Math.round(x), Math.round(y)); if (ang) g.rotate(ang); if (sy !== 1) g.scale(1, sy);
   g.drawImage(im, (f % 4) * fw, ((f / 4) | 0) * fh, fw, fh, -size / 2, -size / 2, size, size); g.restore(); }
 const GFPS = 20, GMAX = 6;
 export const GAT = new Set(['tadiem_2', 'nguykhisuong_2', 'tantamtu_2', 'covandao_2', 'duchongnhan_2', 'tadaouan_2']);
 export const gfxAt = k => !!k && GAT.has(k.slice(4));
 // nổ tại (x, y): f0 = khung đầu (4 với chiêu bắn, 0 với chiêu tại chỗ); quá GMAX cái cùng lúc thì bỏ cái cũ nhất
-export function gfxBurst(k, x, y, size = 192, delay = 0, f0 = 4) { if (!gfxImg(k)) return false; if (L.gb.length >= GMAX) L.gb.shift(); L.gb.push({ k, x, y, size, t: -delay, f0 }); return true; }
+export function gfxBurst(k, x, y, size = 220, delay = 0, f0 = 4) { if (!gfxImg(k)) return false; if (L.gb.length >= GMAX) L.gb.shift(); L.gb.push({ k, x, y, size, t: -delay, f0 }); return true; }
 // đòn tại chỗ: diễn cả 16 khung ngay trên mục tiêu (bám theo), gây sát thương ở khung 4 (0,2 giây)
-export function gfxStrike(k, tg, o = {}) { if (!gfxImg(k) || !tg) return false; L.gs.push({ k, tg, x: tg.x, y: tg.y - H * (tg.scale || 1) + 8, t: -(o.delay || 0), size: o.size || 192, onHit: o.onHit, hit: false }); return true; }
+export function gfxStrike(k, tg, o = {}) { if (!gfxImg(k) || !tg) return false; L.gs.push({ k, tg, x: tg.x, y: tg.y - H * (tg.scale || 1) + 8, t: -(o.delay || 0), size: o.size || 220, onHit: o.onHit, hit: false }); return true; }
 // vòng pháp trận dưới chân (chiêu hộ thể)
 export function gfxAura(k, who, dur = 3, size = 168) { if (!gfxImg(k)) return false; L.ga = L.ga.filter(a => a.who !== who); L.ga.push({ k, who, t: 0, dur, size }); return true; }
 globalThis.__gfxAura = gfxAura;
@@ -75,7 +75,7 @@ export function olFxUpdate(dt, game) {
     if (s.tier >= 2 && Math.random() < 0.25 + s.tier * 0.12) spark(s.x, s.y, TC[s.tier], 1, 60);
     if (d <= st + 6) { s.done = true; s.x = s.tx; s.y = s.ty;
       if (s.onHit) s.onHit(s.tg, s.x, s.y);
-      if (s.gfx && gfxBurst(s.gfx, s.x, s.y + 8, 192 * Math.min(1, s.size))) { bus.emit('sfx', 'qihit'); continue; }
+      if (s.gfx && gfxBurst(s.gfx, s.x, s.y + 8, 220 * Math.min(1, s.size))) { bus.emit('sfx', 'qihit'); continue; }
       if (s.hitArt && PFX[s.hitArt]) pfx(s.hitArt, s.x, s.y + 10, { s: Math.min(0.9, fitS(s.hitArt, 110 * s.size)), speed: 1.5, world: true });
       addFx('impact', s.x, s.y, { life: 0.3, col: s.col.join(','), ang: s.ang, seed: Math.random() * 6, world: true });
       if (s.tier >= 1) { spark(s.x, s.y, TC[s.tier], 4 + s.tier * 3, 230); if (s.tier >= 3) L.rings.push({ x: s.x, y: s.y + 40, col: TC[s.tier], t: 0, life: 0.35, r: 30 + s.tier * 6, tier: 0, burst: true }); }
@@ -90,7 +90,7 @@ export function olFxUpdate(dt, game) {
     d.t += dt; if (d.t < 0) continue;
     const fall = FALL;
     if (!d.land && d.t >= fall) { d.land = true; d.lt = d.t; if (d.onLand) d.onLand(d.x, d.y);
-      if (d.gfx && gfxBurst(d.gfx, d.x, d.y - 40, 192)) { d.life = 0.05; fx.shake = Math.max(fx.shake, 4); bus.emit('sfx', 'crash'); continue; }
+      if (d.gfx && gfxBurst(d.gfx, d.x, d.y - 50, 230)) { d.life = 0.05; fx.shake = Math.max(fx.shake, 4); bus.emit('sfx', 'crash'); continue; }
       crater(d.x, d.y, 34 * d.size, d.col); if (d.art && PFX[d.art]) pfx(d.art, d.x, d.y - 16, { s: Math.min(0.5, fitS(d.art, 85 * d.size)), speed: 1.6, world: true });
       addFx('impact', d.x, d.y - 10, { life: 0.35, col: d.col.join(','), big: true, ang: -1.57, seed: Math.random() * 6, world: true });
       fx.shake = Math.max(fx.shake, 5); bus.emit('sfx', 'crash');
@@ -132,7 +132,7 @@ export function olFxGround(g) {
     g.restore(); }
   // chiêu hộ thể: vòng pháp trận phẳng dưới chân (ép dẹt theo phối cảnh)
   for (const q of L.ga) { const im = gfxImg(q.k); if (!im || !q.who) continue; const fr = q.t * 10, f = fr < 4 ? Math.floor(fr) : 4 + Math.floor((fr - 4) % 12), al = Math.min(1, (q.dur - q.t) * 2.5, q.t * 8);
-    gcell(g, im, f, q.who.x, q.who.y + 2, q.size, 0, al, 0.5); }
+    gcell(g, im, f, q.who.x, q.who.y + 2, q.size, 0, al, 0.5, true); }
   // trận pháp thi triển
   for (const r of L.rings) { const k = r.t / r.life, a = Math.min(1, (1 - k) * 2.2), R = r.r * (r.burst ? 0.4 + k : 0.75 + 0.25 * Math.min(1, k * 4));
     g.save(); g.globalCompositeOperation = 'lighter'; g.translate(r.x, r.y); g.scale(1, 0.45); g.globalAlpha = a;
@@ -172,7 +172,7 @@ export function olFxTop(g) {
   const now = performance.now() / 1000;
   for (const b of L.bites) drawBite(g, b);
   for (const s of L.shots) { if (s.t < 0) continue;
-    const gi = s.gfx && gfxImg(s.gfx); if (gi) { gcell(g, gi, Math.floor(now * 12 + (s.size * 7)) % 4, s.x, s.y, 128 * Math.min(1, s.size), s.ang); continue; }
+    const gi = s.gfx && gfxImg(s.gfx); if (gi) { gcell(g, gi, Math.floor(now * 12 + (s.size * 7)) % 4, s.x, s.y, 150 * Math.min(1, s.size), s.ang); continue; }
     g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
     for (let i = 1; i < s.hist.length; i++) { const [x0, y0] = s.hist[i - 1], [x1, y1] = s.hist[i]; g.strokeStyle = rgb(s.col, 0.5 * i / s.hist.length); g.lineWidth = (s.kind === 'fireball' || s.kind === 'palm' || s.kind === 'fist' ? 10 : 4) * s.size * i / s.hist.length; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
     g.restore();
@@ -194,7 +194,7 @@ export function olFxTop(g) {
     g.beginPath(); g.rect(q.lx - 200, q.ly - 100, 200, 200); g.clip(); obj(g, q.kind, q.lx + 10 * q.size, q.ly, 0, q.col, q.size, now, a, true); g.restore(); }
   for (const d of L.drops) { if (d.t < 0) continue;
     const k = d.land ? 1 : Math.min(1, d.t / FALL), y = d.y - d.h * (1 - k) * (1 - k), a = d.land ? Math.min(1, (d.life - (d.t - d.lt)) * 2.5) : Math.min(1, d.t * 8);
-    const gi = d.gfx && gfxImg(d.gfx); if (gi) { if (!d.land) gcell(g, gi, Math.floor(now * 14) % 4, d.x, y - 40 * d.size, 170 * d.size, 0, a); continue; }
+    const gi = d.gfx && gfxImg(d.gfx); if (gi) { if (!d.land) gcell(g, gi, Math.floor(now * 14) % 4, d.x, y - 40 * d.size, 180 * d.size, 0, a); continue; }
     g.save(); g.globalAlpha = a;
     if (d.kind === 'fireball' || d.kind === 'fist' || d.kind === 'palm') { if (!d.land) obj(g, d.kind, d.x - (1 - k) * 120, y - 18 * d.size, Math.PI / 2 - 0.4, d.col, d.size * 1.3, now, a); }
     else { g.translate(d.x, y); g.rotate(Math.PI / 2 + d.tilt); g.translate(-d.x, -y); obj(g, d.kind, d.x + 6 * d.size, y, 0, d.col, d.size * 1.25, now, a, d.land); }
