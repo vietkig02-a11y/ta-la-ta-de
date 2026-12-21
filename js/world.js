@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=870137';
-import { SCENES } from './data.js?v=870137';
+import { W, H, assets, clamp, rand } from './core.js?v=872063';
+import { SCENES } from './data.js?v=872063';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -70,6 +70,7 @@ export class Scene {
   artGround() {
     const c = document.createElement('canvas'); c.width = this.w; c.height = this.h;
     const g = c.getContext('2d'), im = assets.img[this.def.art] || assets.img[this.def.artFb];
+    g.imageSmoothingEnabled = !this.def.pixel;
     if (im) g.drawImage(im, 0, 0, this.w, this.h); else { g.fillStyle = '#2a2420'; g.fillRect(0, 0, this.w, this.h); }
     if (this.def.tint) { g.fillStyle = this.def.tint; g.fillRect(0, 0, this.w, this.h); }
     return c;

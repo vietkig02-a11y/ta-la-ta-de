@@ -1,7 +1,8 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=870137';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=872063';
+import { TREE_SWAP } from './pxnprops.js?v=872063';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -2811,11 +2812,15 @@ for (const id of PX_SCENES) {
   // ảnh nguồn đã phóng ×2 (px/<ảnh>_u<khối>, vẽ ở s/2) → ưu tiên; không có thì bản thường (_b)
   const pxi = (img, s) => { if (s >= 1.9) { const s2 = s / 2, b2 = Math.max(1, Math.floor(wb / s2 + 0.5)), k2 = `px/${img}_u${b2}`; if (PX_SET.has(k2)) return [k2, s2 * b2]; }
     const b = Math.max(1, Math.floor(wb / s + 0.5)), k = `px/${img}_b${b}`; return PX_SET.has(k) ? [k, s * b] : null; };
-  d.pixel = wb; d.groundArt0 = d.groundArt; d.groundArt = 'px_' + d.groundArt;
+  d.pixel = wb; if (d.art) { d.art0 = d.art; d.art = 'px_' + d.art; } else { d.groundArt0 = d.groundArt; d.groundArt = 'px_' + d.groundArt; }
   d.props = (d.props || []).map(p => { const r = pxi(p.img, p.s); return r ? { ...p, img: r[0], s: r[1], img0: p.img, s0: p.s } : p; });
   d.decals = (d.decals || []).map(x => { const r = pxi(x[0], x[3]); return r ? [r[0], x[1], x[2], r[1]] : x; });
 }
 
+
+// CÂY CỐI → MÔ HÌNH PIXEL (pxnprops.js): cây, bụi, đá, đèn đá cũ trên mọi bản đồ đổi sang mô hình pixel cùng chiều cao hiển thị
+for (const d of Object.values(SCENES)) for (const p of d.props || []) { const o = p.img0 || p.img, T = TREE_SWAP[o]; if (!T) continue;
+  const s0 = p.s0 || p.s; p.img0 = o; p.s0 = s0; p.img = T[0]; p.s = Math.max(0.5, Math.round(T[1] * s0 / T[2] * 4) / 4); p.pxn = true; }
 
 // Online: mặt nạ đường đi (đường, đường mòn, sân lát, bậc thang, cầu luôn đi được, đè lên vùng chặn) — assets/rdm_<mã bản đồ>.webp (tools/olroad.py)
 for (const [id, d] of Object.entries(SCENES)) if (d.online && !d.roadMask) d.roadMask = 'rdm_' + id;

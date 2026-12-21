@@ -3,8 +3,8 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus } from './core.js?v=870137';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=870137';
+import { bus } from './core.js?v=872063';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=872063';
 
 const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], sid: null };
 // cấp sáng do đập đồ (olforge.js): w = vũ khí, b = toàn thân · 0…5
@@ -86,6 +86,19 @@ export function olFxGround(g) {
     const gr = g.createRadialGradient(0, 0, 4, 0, 0, R * 1.3); gr.addColorStop(0, rgb(c, (0.3 + at * 0.07) * k)); gr.addColorStop(1, rgb(c, 0)); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 1.3, 0, 6.29); g.fill();
     if (at >= 1) { g.strokeStyle = rgb(c, 0.5 * k + 0.25); g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R, 0, 6.29); g.stroke(); }
     if (at >= 3) { g.rotate(now * 0.8); for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.fillStyle = rgb(c, 0.55); g.beginPath(); g.arc(R, 0, 3.5, 0, 6.29); g.fill(); } }
+    g.restore(); }
+  // hào quang bộ đồng nhất (10 món cùng bậc): vòng phù văn xoay, cột sáng mờ và lá ấn bay quanh — màu theo phẩm của bộ
+  if (p && !p.dead && T.s) { const c = T.s.col, q = T.s.q, R = 52 + Math.min(19, T.s.t) * 1.6, k = 0.75 + 0.25 * Math.sin(now * 2.2);
+    g.save(); g.translate(p.x, p.y + 2);
+    g.save(); g.scale(1, 0.4); g.strokeStyle = 'rgba(0,0,0,0.38)'; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, R, 0, 6.29); g.stroke(); g.beginPath(); g.arc(0, 0, R * 0.84, 0, 6.29); g.stroke(); g.restore();
+    g.globalCompositeOperation = 'lighter';
+    g.save(); g.scale(1, 0.4); g.rotate(now * 0.5);
+    g.strokeStyle = rgb(c, 0.95 * k); g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, R, 0, 6.29); g.stroke(); g.beginPath(); g.arc(0, 0, R * 0.84, 0, 6.29); g.stroke();
+    for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.fillStyle = rgb(c, 0.95 * k); g.fillRect(R * 0.86, -3, R * 0.13, 6); }
+    g.rotate(-now * 1.2); g.strokeStyle = rgb(c, 0.7 * k); g.lineWidth = 2.2; g.beginPath(); for (let i = 0; i <= 8; i++) { const a0 = i * 3 * Math.PI / 4; g.lineTo(Math.cos(a0) * R * 0.8, Math.sin(a0) * R * 0.8); } g.stroke();
+    g.restore();
+    if (q >= 2) { const hh = 120 + q * 30, gr = g.createLinearGradient(0, -hh, 0, 0); gr.addColorStop(0, rgb(c, 0)); gr.addColorStop(1, rgb(c, 0.12 + q * 0.03)); g.fillStyle = gr; g.beginPath(); g.ellipse(0, -hh / 2, R * 0.55, hh / 2, 0, 0, 6.29); g.fill(); }
+    if (q >= 3) for (let i = 0; i < 3 + q; i++) { const a0 = now * 1.4 + i * 6.283 / (3 + q), yy = -40 - 30 * Math.sin(now * 2 + i); g.fillStyle = rgb(c, 0.85); g.beginPath(); g.arc(Math.cos(a0) * R * 0.7, yy + Math.sin(a0) * R * 0.25, 2.6, 0, 6.29); g.fill(); }
     g.restore(); }
   // trận pháp thi triển
   for (const r of L.rings) { const k = r.t / r.life, a = Math.min(1, (1 - k) * 2.2), R = r.r * (r.burst ? 0.4 + k : 0.75 + 0.25 * Math.min(1, k * 4));

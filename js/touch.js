@@ -1,7 +1,7 @@
 // Điều khiển cảm ứng cho điện thoại / máy tính bảng: cần điều hướng ảo bên trái, nút kỹ năng bên phải.
 // Phát ra đúng các phím game đang đọc (w a s d, j k l, space, e, f, g, z x c v, q, tab, i, m, y, escape),
 // nên PC vẫn chơi bằng bàn phím/chuột như cũ. Tự bật khi máy có cảm ứng; nút "🎮" góc trên để bật/tắt.
-import { input } from './core.js?v=870137';
+import { input } from './core.js?v=872063';
 
 // phím một ký tự còn phát thêm sự kiện keydown để các đoạn QTE (bấm nhanh, bấm liên tục) nhận được trên điện thoại
 const press = k => { if (!input.keys.has(k)) { input.pressed.add(k); if (k.length === 1) window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k === ' ' ? 'Space' : 'Key' + k.toUpperCase() })); } input.keys.add(k); };
@@ -37,9 +37,15 @@ export function initTouch(canvas) {
   #tc-top{top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);display:flex;gap:6px}
   .tct{pointer-events:auto;padding:4px 7px;border-radius:8px;background:rgba(20,12,8,.7);color:#ffe7a8;border:1px solid rgba(255,215,140,.6);font-size:12px;white-space:nowrap}
   #tc.ol #tc-btns,#tc.ol #tc-top{display:none}
-  #tc.ol #tc-joy{bottom:calc(env(safe-area-inset-bottom) + 15vh);left:calc(env(safe-area-inset-left) + 3vw);width:min(30vmin,170px);height:min(30vmin,170px);
-    background:radial-gradient(circle,rgba(255,220,150,.14),rgba(20,12,8,.5));border:2px solid rgba(255,215,140,.6)}
-  #tc.ol #tc-joy::after{content:'';position:absolute;inset:14%;border-radius:50%;border:1px dashed rgba(255,215,140,.35)}
+  #tc.ol #tc-joy{bottom:calc(env(safe-area-inset-bottom) + 5vh);left:calc(env(safe-area-inset-left) + 4vw);width:min(36vmin,200px);height:min(36vmin,200px);
+    background:radial-gradient(circle,rgba(255,220,150,.16),rgba(20,12,8,.55));border:2px solid rgba(255,215,140,.7);pointer-events:none;transition:opacity .15s}
+  #tc.ol #tc-joy::after{content:'';position:absolute;inset:16%;border-radius:50%;border:1px dashed rgba(255,215,140,.35)}
+  .tca{position:absolute;color:rgba(255,231,168,.85);font-size:min(4.4vmin,22px);line-height:1;text-shadow:0 0 6px rgba(0,0,0,.8);pointer-events:none}
+  #tc-jz{display:none;left:0;bottom:0;width:42vw;height:60vh}
+  #tc.ol #tc-jz{display:block}
+  #tc.ol #tc-joy{opacity:.8}
+  #tc.ol.joyon #tc-joy{opacity:1}
+  #tc.ol.pnl #tc-jz,#tc.ol.pnl #tc-joy{display:none}
   #tc-tog{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:calc(env(safe-area-inset-left) + 6px);z-index:11;pointer-events:auto;padding:4px 8px;border-radius:8px;
     background:rgba(20,12,8,.7);border:1px solid rgba(255,215,140,.6);color:#ffe7a8;font-size:16px;touch-action:manipulation}
   `;
@@ -47,7 +53,8 @@ export function initTouch(canvas) {
 
   const root = document.createElement('div'); root.id = 'tc'; if (!enabled) root.className = 'off';
   root.innerHTML = `
-    <div class="tcz" id="tc-joy"><div id="tc-knob"></div></div>
+    <div class="tcz" id="tc-jz"></div>
+    <div class="tcz" id="tc-joy"><span class="tca" style="left:50%;top:5%;transform:translateX(-50%)">▲</span><span class="tca" style="left:50%;bottom:5%;transform:translateX(-50%)">▼</span><span class="tca" style="left:6%;top:50%;transform:translateY(-50%)">◀</span><span class="tca" style="right:6%;top:50%;transform:translateY(-50%)">▶</span><div id="tc-knob"></div></div>
     <div class="tcz" id="tc-btns"></div>
     <div class="tcz" id="tc-top"></div>`;
   document.body.appendChild(root);
@@ -82,6 +89,20 @@ export function initTouch(canvas) {
   joy.addEventListener('mousedown', e => { if (root.classList.contains('edit')) return; mdrag = true; joyMove(e); e.preventDefault(); });
   addEventListener('mousemove', e => { if (mdrag) joyMove(e); });
   addEventListener('mouseup', () => { if (mdrag) { mdrag = false; knob.style.transform = ''; setDir(0, 0); globalThis.__joy = null; } });
+
+  // ---- bản Online: vùng điều hướng nổi (nửa trái dưới màn hình) ----
+  // chạm vào đâu trong vùng thì cần điều hướng hiện ngay dưới ngón tay; chạm nhanh không kéo thì tính là bấm vào màn (nút, NPC…)
+  const jz = root.querySelector('#tc-jz'); let zt = null;
+  const zStart = e => { if (editing()) return; e.preventDefault(); const t = e.changedTouches ? e.changedTouches[0] : e; if (zt) return;
+    zt = { id: t.identifier, x: t.clientX, y: t.clientY, t0: performance.now(), moved: false };
+    const R = joy.offsetWidth / 2; joy.style.left = (t.clientX - R) + 'px'; joy.style.top = (t.clientY - R) + 'px'; joy.style.bottom = 'auto'; root.classList.add('joyon'); };
+  const zMove = e => { if (!zt) return; const t = e.changedTouches ? [...e.changedTouches].find(q => q.identifier === zt.id) : e; if (!t) return; e.preventDefault();
+    if (Math.hypot(t.clientX - zt.x, t.clientY - zt.y) > 10) zt.moved = true; if (zt.moved) joyMove(t); };
+  const zEnd = e => { if (!zt) return; const t = e.changedTouches ? [...e.changedTouches].find(q => q.identifier === zt.id) : e; if (!t) return;
+    if (!zt.moved && performance.now() - zt.t0 < 320) { const r = canvas.getBoundingClientRect(); input.mouse.x = (t.clientX - r.left) * canvas.width / r.width; input.mouse.y = (t.clientY - r.top) * canvas.height / r.height; input.mouse.clicked = true; input.mouse.down = false; }
+    zt = null; knob.style.transform = ''; setDir(0, 0); globalThis.__joy = null; root.classList.remove('joyon'); joy.style.left = ''; joy.style.top = ''; joy.style.bottom = ''; };
+  jz.addEventListener('touchstart', zStart, { passive: false }); jz.addEventListener('touchmove', zMove, { passive: false }); jz.addEventListener('touchend', zEnd); jz.addEventListener('touchcancel', zEnd);
+  jz.addEventListener('mousedown', zStart); addEventListener('mousemove', e => { if (zt && zt.id === undefined) zMove(e); }); addEventListener('mouseup', e => { if (zt && zt.id === undefined) zEnd(e); });
 
   // ---- nút kỹ năng (vị trí % trong khung 100x100, góc dưới phải) ----
   const btns = [
@@ -149,7 +170,8 @@ export function initTouch(canvas) {
   if (saved.joy) { joy.style.left = saved.joy[0] + 'px'; joy.style.top = saved.joy[1] + 'px'; joy.style.bottom = 'auto'; }
 
   // bản Online: giao diện riêng vẽ trên màn (nút chiêu, thuốc, menu) → chỉ giữ cần điều hướng, đặt cao hơn để không đè nút Chức năng
-  setInterval(() => { const g = window.__game, ol = !!(g && g.state && g.state.online && g.mode === 'play'); if (ol !== root.classList.contains('ol')) { root.classList.toggle('ol', ol); if (ol && saved.joy) { joy.style.left = ''; joy.style.top = ''; joy.style.bottom = ''; } } }, 400);
+  setInterval(() => { const g = window.__game, ol = !!(g && g.state && g.state.online && g.mode === 'play'), U = window.__ui || {};
+    root.classList.toggle('pnl', !!(U.panel || U.map || U.dialog || U.olNpc || U.olShop || U.olInsp || U.olCreate)); if (ol !== root.classList.contains('ol')) { root.classList.toggle('ol', ol); if (ol && saved.joy) { joy.style.left = ''; joy.style.top = ''; joy.style.bottom = ''; } } }, 400);
   // chạm vào màn chơi: chọn nút giao diện/hội thoại như cú nhấp chuột, không phóng to trang
   const pos = t => { const r = canvas.getBoundingClientRect(); input.mouse.x = (t.clientX - r.left) * canvas.width / r.width; input.mouse.y = (t.clientY - r.top) * canvas.height / r.height; };
   canvas.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; pos(t); input.mouse.down = true; input.mouse.clicked = true; }, { passive: false });

@@ -5,10 +5,10 @@
 //  · Chỉ số: chính +8%/cấp, dòng phụ +3%/cấp. Hào quang toàn thân: đủ 10 món, món thấp nhất từ +5 trở lên được cộng thêm.
 //  · Chuyển cường hóa: chuyển cấp từ món cũ sang món mới cùng ô (mất 1 cấp).
 //  · Hào quang theo cấp vũ khí đổi màu và làm chiêu thức sáng hơn (olfx.js): +4 lục · +7 lam · +10 tử · +13 kim · +15 xích diệm.
-import { W, H, bus } from './core.js?v=870137';
-import { ui, button, toast, note, FONT } from './ui.js?v=870137';
-import { save } from './quest.js?v=870137';
-import { OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogStats, ogRecalc, ogPct, OG_MAIN, ogCost, ogGoldCost } from './olgear.js?v=870137';
+import { W, H, bus } from './core.js?v=872063';
+import { ui, button, toast, note, FONT } from './ui.js?v=872063';
+import { save } from './quest.js?v=872063';
+import { OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogStats, ogRecalc, ogPct, OG_MAIN, ogCost, ogGoldCost } from './olgear.js?v=872063';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -39,7 +39,9 @@ export function ofWeaponTier(st) { const g = ogState(st), it = g.bag.find(b => b
 globalThis.__ofSet = (worn, b) => { if (worn.length < OG_SLOTS.length) return; const m = Math.min(...worn.map(it => it.lv || 0)); let cur = null; for (const s of OF_SET) if (m >= s[0]) cur = s; if (cur) for (const k in cur[1]) b[k] = (b[k] || 0) + cur[1][k]; };
 // olfx.js đọc: cấp sáng vũ khí + cấp hào quang toàn thân của người chơi (đệm 0.3 giây)
 let tc = { t: 0, w: 0, b: 0 };
-globalThis.__ofTierNow = () => { const now = performance.now(); if (now - tc.t > 300) { const g = globalThis.__tldGame; tc = { t: now, w: g && g.state && g.state.online && g.state.ol ? ofWeaponTier(g.state) : 0, b: g && g.state && g.state.online && g.state.ol ? ofTier(ofBodyLv(g.state)) : 0 }; } return tc; };
+// bộ đồng nhất: đủ 10 món cùng bậc → hào quang bộ (màu theo phẩm thấp nhất trong bộ, độ lớn theo bậc)
+export function ofSetInfo(st) { const w = wornOf(st); if (w.length < OG_SLOTS.length || !w.every(it => it.t === w[0].t)) return null; const q = Math.min(...w.map(it => it.q)); return { t: w[0].t, q, col: OG_Q[q].rgb, name: OG_Q[q].name }; }
+globalThis.__ofTierNow = () => { const now = performance.now(); if (now - tc.t > 300) { const g = globalThis.__tldGame, ok = g && g.state && g.state.online && g.state.ol; tc = { t: now, w: ok ? ofWeaponTier(g.state) : 0, b: ok ? ofTier(ofBodyLv(g.state)) : 0, s: ok ? ofSetInfo(g.state) : null }; } return tc; };
 
 // rơi vật liệu: boss 60% đá may mắn (1–2), 15% bùa · tinh anh 10% đá · quái thường 0.6% đá
 bus.on('enemy_dead', ({ e }) => {
