@@ -1,17 +1,17 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, 10 ô trang bị quanh người, chỉ số. Phải: túi đồ gộp (trang bị, đan dược, ngọc, đá, đồ nhiệm vụ)
 // có lọc và trang, bấm một ô xem chi tiết + thao tác; tab Tiềm năng để cộng điểm.
-import { W, H, input, assets } from './core.js?v=889275';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=889275';
-import { save } from './quest.js?v=889275';
-import { atlases } from './entities.js?v=889275';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed } from './oldata.js?v=889275';
+import { W, H, input, assets } from './core.js?v=892319';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=892319';
+import { save } from './quest.js?v=892319';
+import { atlases } from './entities.js?v=892319';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=892319';
 import { OG_SLOTS, OG_Q, OG_STAT, OG_BAG, OG_MAXLV, ogState, ogIcon, ogName, ogStats, ogReq, ogCost, ogChance, ogSalvage, ogRecalc,
-  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, OG_MAIN, ogStars, OG_STAR_COL } from './olgear.js?v=889275';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=889275';
-import { usePot } from './olvital.js?v=889275';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=889275';
-import { addAttr } from './online.js?v=889275';
+  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, OG_MAIN, ogStars, OG_STAR_COL, ogFits, ogBrOk, ogClsName, ogBrName } from './olgear.js?v=892319';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=892319';
+import { usePot } from './olvital.js?v=892319';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=892319';
+import { addAttr } from './online.js?v=892319';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -126,12 +126,13 @@ function drawDetail(ctx, game, e, x, y, w, h) {
     ogIcon(ctx, it, x, y, 76);
     text(ctx, ogName(it), x + 90, y + 20, 17, Q.col, { bold: true, max: ax - x - 100 });
     text(ctx, `${Q.name} phẩm · ${OG_SLOTS.find(a => a[0] === it.slot)[1]} · bậc ${it.t}${on ? ' · đang mặc' : ''}`, x + 90, y + 42, 12, '#c9b48a', { max: ax - x - 100 });
-    text(ctx, `Cấp mặc ${ogReq(it.t)}`, x + 90, y + 62, 12, o.lv >= ogReq(it.t) ? '#9fe68a' : '#ff8a7a', { bold: true });
+    text(ctx, `Cấp mặc ${ogReq(it.t)} · ${ogClsName(it)}${it.br ? ' · ' + ogBrName(it) : ''}`, x + 90, y + 62, 12, o.lv >= ogReq(it.t) && ogFits(game.state, it) ? (ogBrOk(game.state, it) ? '#9fe68a' : '#ffcf6a') : '#ff8a7a', { bold: true, max: ax - x - 100 });
     let yy = y + 96; const cw = (ax - x - 20) / 2;
     const line = (s0, col, i) => text(ctx, s0, x + (i % 2) * cw, yy + Math.floor(i / 2) * 18, 12, col, { max: cw - 8 });
     let i = 0;
-    for (const k in OG_MAIN[it.slot]) { const v = s[k] - (it.sub[k] || 0); let d = ''; if (cs) { const dv = s[k] - (cs[k] || 0); d = dv > 0.0001 ? ' ▲' : dv < -0.0001 ? ' ▼' : ''; } line(`${OG_STAT[k]} ${ogPct(k, v)}${d}`, d === ' ▲' ? '#9fe68a' : d === ' ▼' ? '#ff9a7a' : INK, i++); }
-    for (const k in it.sub) { const g2 = it.gr && it.gr[k]; line(`◆ ${OG_STAT[k]} ${ogPct(k, it.sub[k])}${ogStars(g2)}`, g2 != null ? OG_STAR_COL[g2] : Q.col, i++); }
+    const KB = k => k === 'atk' && it.br ? (it.br === 'm' ? 'matk' : 'patk') : k;
+    for (const k0 in OG_MAIN[it.slot]) { const k = KB(k0), v = s[k] - (it.sub[k0] || 0); let d = ''; if (cs) { const dv = s[k] - (cs[k] || 0); d = dv > 0.0001 ? ' ▲' : dv < -0.0001 ? ' ▼' : ''; } line(`${OG_STAT[k]} ${ogPct(k, v)}${d}`, d === ' ▲' ? '#9fe68a' : d === ' ▼' ? '#ff9a7a' : INK, i++); }
+    for (const k in it.sub) { const g2 = it.gr && it.gr[k]; line(`◆ ${OG_STAT[KB(k)]} ${ogPct(k, it.sub[k])}${ogStars(g2)}`, g2 != null ? OG_STAR_COL[g2] : Q.col, i++); }
     const ns = sockets(it); if (ns) { const gs = it.gems || []; yy += Math.ceil(i / 2) * 18 + 6; text(ctx, `Lỗ khảm ${gs.filter(Boolean).length}/${ns}: ${gs.filter(Boolean).map(gemName).join(', ') || 'trống'}`, x, yy, 12, '#9fd0ff', { max: ax - x - 12 }); }
     if (cur) text(ctx, `▲▼ so với đang mặc: ${ogName(cur)}`, x, y + h - 4, 11, DIM, { max: ax - x - 12 });
     let by = y;
@@ -163,9 +164,11 @@ function drawDetail(ctx, game, e, x, y, w, h) {
 function drawAttr(ctx, game, x, y, w) {
   const st = game.state, o = st.ol, C = OL_CLASSES[o.cls];
   text(ctx, `Điểm tiềm năng: ${o.pts}`, x, y + 22, 18, o.pts ? '#ffe28a' : INK, { bold: true });
-  text(ctx, `Mỗi cấp +${OL_RULE.ptsLv} điểm. Hệ ${C.name} tăng công lực theo ${OL_ATTR.find(a => a.id === C.main).name}.`, x + 220, y + 22, 12, DIM, { max: w - 220 });
+  const MN = olBrMain(o, C), BR = olBranch(o);
+  text(ctx, `Mỗi cấp +${OL_RULE.ptsLv} điểm. Nhánh ${OL_BRANCH[BR].name} tăng công lực theo ${OL_ATTR.find(a => a.id === MN).name}.`, x + 220, y + 22, 12, DIM, { max: w - 500 });
+  button(ctx, o.br ? `☯ ${OL_BRNAME[o.cls][o.br]} (${OL_BRANCH[o.br].name}) · đổi` : o.lv >= OL_BRLV ? '★ Chọn nhánh tu luyện' : `☯ Nhánh tu luyện (cấp ${OL_BRLV})`, x + w - 270, y + 2, 270, 32, () => { ui.panel = 'olbranch'; }, { size: 12, primary: !o.br && o.lv >= OL_BRLV });
   let ry = y + 40;
-  for (const a of OL_ATTR) { const v = (o.attr[a.id] || 0) + (C.base[a.id] || 0), main = a.id === C.main;
+  for (const a of OL_ATTR) { const v = (o.attr[a.id] || 0) + (C.base[a.id] || 0), main = a.id === MN;
     box(ctx, x, ry, w, 96, 10, main ? 'rgba(255,220,140,0.09)' : 'rgba(255,255,255,0.05)');
     text(ctx, a.name + (main ? ' · chủ' : ''), x + 16, ry + 32, 19, a.col, { bold: true }); text(ctx, String(v), x + 260, ry + 32, 22, INK, { bold: true, align: 'right' });
     text(ctx, a.desc, x + 16, ry + 64, 13, DIM, { max: w - 260 });

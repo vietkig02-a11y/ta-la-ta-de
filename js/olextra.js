@@ -3,13 +3,13 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { W, H, bus, assets, input } from './core.js?v=889275';
-import { addText, pfx } from './combat.js?v=889275';
-import { ui, button, toast, note, FONT } from './ui.js?v=889275';
-import { save } from './quest.js?v=889275';
-import { olExpNeed, OL_MAPS, OL_ITEMS } from './oldata.js?v=889275';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=889275';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=889275';
+import { W, H, bus, assets, input } from './core.js?v=892319';
+import { addText, pfx } from './combat.js?v=892319';
+import { ui, button, toast, note, FONT } from './ui.js?v=892319';
+import { save } from './quest.js?v=892319';
+import { olExpNeed, OL_MAPS, OL_ITEMS } from './oldata.js?v=892319';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=892319';
+import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=892319';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -87,7 +87,7 @@ function fuseGear(game) {
     const use = list.splice(0, 3), o = olState(st), cost = 40 * (use[0].q + 1) * use[0].t; if (o.gold < cost) break;
     o.gold -= cost; g.bag = g.bag.filter(x => !use.includes(x));
     for (const x of use) for (const k of x.gems || []) if (k) giveGem(st, k);   // ngọc đã khảm trả về túi
-    const it = ogMake(st, use[Math.floor(Math.random() * 3)].slot, use[0].t, use[0].q + 1); it.lv = Math.max(...use.map(x => x.lv || 0)) >> 1; g.bag.push(it); made++;
+    const pk = use[Math.floor(Math.random() * 3)], it = ogMake(st, pk.slot, use[0].t, use[0].q + 1, { cls: pk.cls, br: pk.br }); it.lv = Math.max(...use.map(x => x.lv || 0)) >> 1; g.bag.push(it); made++;
   }
   if (made) { toast(`Hợp thành ${made} món phẩm cao hơn`, true); bus.emit('sfx', 'upgrade'); save(st); } else toast('Cần 3 món cùng bậc, cùng phẩm (không mặc, không khóa) và đủ bạc.', false);
 }

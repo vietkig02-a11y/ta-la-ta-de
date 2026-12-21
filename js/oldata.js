@@ -127,7 +127,36 @@ export const OL_PASSIVES = {
   duchongnhan: [P('Ma Diễm Tâm Kinh', 3, { atk: 0.03 }, 'Ma diễm thiêu tâm: công lực.'), P('Linh Hỏa Hộ Thể', 12, { hp: 0.025, red: 0.004 }, 'Lửa linh bao thân: khí huyết, giảm sát thương.'), P('Tụ Khí Quy Nguyên', 22, { qi: 12, mpReg: 4 }, 'Thu chân khí về đan điền: chân khí, hồi chân khí.')],
   tadaouan: [P('Băng Tâm Quyết', 3, { atk: 0.025 }, 'Tâm lạnh như băng: công lực.'), P('Kim Cương Bất Hoại', 12, { hp: 0.03, red: 0.005 }, 'Thân kim cương: khí huyết, giảm sát thương.'), P('Thanh Tâm Chú', 22, { qi: 10, mpReg: 5, hpReg: 3 }, 'Lòng thanh tịnh: chân khí, hồi phục.')],
 };
-export const olPasNeed = (s, n) => s.lv + 2 * (n - 1);           // tâm pháp cấp n cần nhân vật đạt cấp mở + 2(n−1)
+export const olPasNeed = (s, n) => s.lv + 2 * (n - 1);
+// ---------- 2 NHÁNH TU LUYỆN (chọn ở cấp 10): p = vật lý · m = đạo pháp ----------
+// nhánh quyết định thuộc tính chủ, 2 tâm pháp cấp 12 · 22, và đồ nào được tính công lực (Công vật lý / Công đạo pháp)
+export const OL_BRLV = 10;
+export const OL_BRANCH = { p: { name: 'Vật lý', short: 'VL', col: [255, 190, 110], desc: 'Quyền cước, binh khí. Chí mạng và xuyên giáp cao hơn.' },
+  m: { name: 'Đạo pháp', short: 'ĐP', col: [170, 150, 255], desc: 'Vận chân khí thành pháp thuật. Chân khí dồi dào, sát thương chiêu cao hơn.' } };
+export const OL_BRDEF = { tadiem: 'p', nguykhisuong: 'p', tantamtu: 'p', covandao: 'p', duchongnhan: 'm', tadaouan: 'm' };
+export const olBranch = o => (o && (o.br || OL_BRDEF[o.cls])) || 'p';
+export const olBrMain = (o, C) => olBranch(o) === 'm' ? 'int' : (C.main === 'int' ? 'str' : C.main);   // thuộc tính tăng công lực theo nhánh
+export const OL_BRNAME = { tadiem: { p: 'Cương Quyền', m: 'Phật Môn Kim Cương' }, nguykhisuong: { p: 'Huyết Kiếm', m: 'Huyết Ma Đạo' }, tantamtu: { p: 'Ảnh Sát', m: 'Mị Độc Thuật' },
+  covandao: { p: 'Tinh Xạ', m: 'Tinh Thần Đạo' }, duchongnhan: { p: 'Liệt Diễm Chưởng', m: 'Ma Diễm Pháp' }, tadaouan: { p: 'Băng Kiếm', m: 'Băng Tâm Đạo' } };
+export const OL_BRPAS = {
+  tadiem: { p: [P('Cương Quyền Tâm Pháp', 12, { atk: 0.025 }, 'Quyền lực cương mãnh: công lực.'), P('Bất Động Minh Vương', 22, { red: 0.008, hpReg: 5 }, 'Đứng vững như núi: giảm sát thương, hồi khí huyết.')],
+    m: [P('Kim Cương Bát Nhã', 12, { atk: 0.02, qi: 6 }, 'Niệm kinh vận khí: công lực, chân khí.'), P('Phật Quang Hộ Thể', 22, { red: 0.006, mpReg: 4, hpReg: 3 }, 'Phật quang bao thân: giảm sát thương, hồi phục.')] },
+  nguykhisuong: { p: [P('Thị Huyết', 12, { ls: 0.004 }, 'Càng đánh càng hăng: hút máu.'), P('Kiếm Ý Sát Phạt', 22, { crit: 0.7, atk: 0.01 }, 'Kiếm ý ngưng tụ: chí mạng, công lực.')],
+    m: [P('Huyết Ma Công', 12, { atk: 0.022, ms: 0.002 }, 'Luyện máu thành khí: công lực, hút chân khí.'), P('Huyết Hải Vô Biên', 22, { ls: 0.003, qi: 8 }, 'Biển máu dưỡng thân: hút máu, chân khí.')] },
+  tantamtu: { p: [P('Sát Ý', 12, { crit: 0.8 }, 'Nhắm chỗ hiểm: chí mạng.'), P('Độc Tâm Bí Lục', 22, { atk: 0.02, spd: 0.01 }, 'Tâm pháp độc môn: công lực, tốc chạy.')],
+    m: [P('Mị Ảnh Tâm Kinh', 12, { atk: 0.022, dodge: 0.002 }, 'Mê hoặc tâm trí: công lực, né tránh.'), P('Vạn Độc Quy Tông', 22, { atk: 0.015, mpReg: 4 }, 'Trăm độc về một mối: công lực, hồi chân khí.')] },
+  covandao: { p: [P('Tinh Thần Lực', 12, { atk: 0.025 }, 'Mượn sức tinh tú: công lực.'), P('Khinh Công Đạp Nguyệt', 22, { spd: 0.012, dodge: 0.003 }, 'Thân nhẹ như yến: tốc chạy, né tránh.')],
+    m: [P('Chu Thiên Tinh Đồ', 12, { atk: 0.022, qi: 6 }, 'Vẽ trận sao trời: công lực, chân khí.'), P('Tinh Hà Hộ Thân', 22, { red: 0.005, mpReg: 5 }, 'Dải ngân hà bao thân: giảm sát thương, hồi chân khí.')] },
+  duchongnhan: { p: [P('Liệt Hỏa Chưởng Ý', 12, { atk: 0.022, crit: 0.5 }, 'Chưởng nóng như lửa: công lực, chí mạng.'), P('Hỏa Giáp', 22, { hp: 0.025, red: 0.005 }, 'Giáp lửa: khí huyết, giảm sát thương.')],
+    m: [P('Linh Hỏa Hộ Thể', 12, { hp: 0.025, red: 0.004 }, 'Lửa linh bao thân: khí huyết, giảm sát thương.'), P('Tụ Khí Quy Nguyên', 22, { qi: 12, mpReg: 4 }, 'Thu chân khí về đan điền: chân khí, hồi chân khí.')] },
+  tadaouan: { p: [P('Hàn Băng Kiếm Ý', 12, { atk: 0.022, crit: 0.5 }, 'Kiếm lạnh thấu xương: công lực, chí mạng.'), P('Băng Phách Hộ Thể', 22, { hp: 0.025, red: 0.005 }, 'Băng phách bao thân: khí huyết, giảm sát thương.')],
+    m: [P('Kim Cương Bất Hoại', 12, { hp: 0.03, red: 0.005 }, 'Thân kim cương: khí huyết, giảm sát thương.'), P('Thanh Tâm Chú', 22, { qi: 10, mpReg: 5, hpReg: 3 }, 'Lòng thanh tịnh: chân khí, hồi phục.')] },
+};
+// danh sách 3 tâm pháp của nhân vật: tâm pháp cấp 3 dùng chung, 2 cái sau theo nhánh
+export const olPas = o => { const L = OL_PASSIVES[o.cls] || []; const B = OL_BRPAS[o.cls]; return B ? [L[0], ...B[olBranch(o)]] : L; };
+// đổi nhánh: lần đầu (cấp 10) miễn phí; về sau tốn bạc theo cấp
+export const olBrCost = o => o.br ? 300 * o.lv : 0;
+           // tâm pháp cấp n cần nhân vật đạt cấp mở + 2(n−1)
 
 // ---------- CẢNH GIỚI (danh hiệu theo cấp) cộng chỉ số ----------
 export const OL_REALMS = [
