@@ -3,8 +3,8 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus, assets } from './core.js?v=883156';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=883156';
+import { bus, assets } from './core.js?v=883871';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=883871';
 
 const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], gb: [], ga: [], gs: [], sid: null };
 // CHUỖI HIỆU ỨNG GEMINI → pixel art (assets/gfx_<hệ>_<chiêu>.webp: 4×4 khung, có alpha, vẽ thường + không làm mịn cho sắc nét)
