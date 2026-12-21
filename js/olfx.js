@@ -3,8 +3,8 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus } from './core.js?v=872063';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=872063';
+import { bus } from './core.js?v=876849';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=876849';
 
 const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], sid: null };
 // cấp sáng do đập đồ (olforge.js): w = vũ khí, b = toàn thân · 0…5

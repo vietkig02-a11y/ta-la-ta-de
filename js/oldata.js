@@ -168,6 +168,23 @@ export const OL_MAPS = {
     elite: ['ol_thikhoi', 'Thi Khôi Thống Lĩnh', 27], boss: ['ol_huyetthiem', 'Huyết Thiềm Vương', 28] },
   ol_hoadiem: { name: 'Hỏa Diệm Sơn', lv: [24, 30], n: 13, mobs: [['ol_hoaho', 'Hỏa Linh Hồ', 24, 26], ['ol_viemma', 'Viêm Ma', 26, 28], ['ol_nhamkhoi', 'Nham Thạch Khôi', 28, 30]],
     elite: ['ol_nhamkhoi', 'Nham Thạch Cự Khôi', 29], boss: ['ol_hoalan', 'Hỏa Kỳ Lân', 30] },
+  // vùng riêng của từng tông môn: hậu sơn (cấp 1–10, cùng loại quái với Hậu Sơn Ma Tình Tông cho nhiệm vụ nhập môn) + sơn đạo xuống thành
+  ol_vd_hauson: { name: 'Lôi Kiếm Phong', lv: [1, 10], n: 11, mobs: [['bc_moc_yeu', 'Lôi Hoa Yêu', 1, 3], ['thophi', 'Sơn Tặc', 3, 6], ['sontac_e', 'Sơn Tặc Đao Thủ', 5, 8]],
+    elite: ['bc_moc_tuong', 'Mộc Tướng', 8], boss: ['thophi_dau', 'Thổ Phỉ Đầu Lĩnh', 10] },
+  ol_th_hauson: { name: 'Thiên Trì', lv: [1, 10], n: 11, mobs: [['bc_moc_yeu', 'Thủy Hoa Yêu', 1, 3], ['thophi', 'Sơn Tặc', 3, 6], ['sontac_e', 'Sơn Tặc Đao Thủ', 5, 8]],
+    elite: ['bc_moc_tuong', 'Mộc Tướng', 8], boss: ['thophi_dau', 'Thổ Phỉ Đầu Lĩnh', 10] },
+  ol_ql_hauson: { name: 'Bồ Đề Lâm', lv: [1, 10], n: 11, mobs: [['bc_moc_yeu', 'Hoa Yêu', 1, 3], ['thophi', 'Sơn Tặc', 3, 6], ['sontac_e', 'Sơn Tặc Đao Thủ', 5, 8]],
+    elite: ['bc_moc_tuong', 'Mộc Tướng Bồ Đề', 8], boss: ['thophi_dau', 'Thổ Phỉ Đầu Lĩnh', 10] },
+  ol_hh_hauson: { name: 'Đào Hoa Đảo', lv: [1, 10], n: 11, mobs: [['bc_moc_yeu', 'Đào Hoa Yêu', 1, 3], ['thophi', 'Hải Tặc Lên Đảo', 3, 6], ['sontac_e', 'Hải Tặc Đao Thủ', 5, 8]],
+    elite: ['bc_moc_tuong', 'Mộc Tướng', 8], boss: ['thophi_dau', 'Thủ Lĩnh Hải Tặc', 10] },
+  ol_vd_sondao: { name: 'Vấn Kiếm Sơn Đạo', lv: [7, 14], n: 12, mobs: [['ol_banglang', 'Tuyết Lang', 7, 10], ['ol_tuyetyeu', 'Tuyết Yêu Kiếm Trủng', 10, 13]],
+    elite: ['monphai', 'Kiếm Si Lạc Đạo', 13], boss: ['ol_tuyetyeu_v', 'Kiếm Trủng Tuyết Yêu Vương', 14] },
+  ol_th_sondao: { name: 'Thanh Vân Lĩnh', lv: [6, 13], n: 12, mobs: [['ol_hauyeu', 'Vân Hầu', 6, 9], ['ol_quyhon', 'Cô Hồn Lạc Lĩnh', 9, 12]],
+    elite: ['ol_hauyeu', 'Vân Hầu Thống Lĩnh', 12], boss: ['ol_hauyeu_v', 'Thanh Vân Hầu Vương', 13] },
+  ol_ql_sondao: { name: 'Thiền Lâm Cổ Đạo', lv: [6, 13], n: 12, mobs: [['ol_trucyeu', 'Mộc Yêu Tháp Lâm', 6, 9], ['thophi', 'Thổ Phỉ Cướp Đường', 9, 12]],
+    elite: ['sontac_e', 'Đao Thủ Cướp Đường', 12], boss: ['bc_moc_tuong', 'Mộc Khôi Tháp Lâm', 13] },
+  ol_hh_sondao: { name: 'Liên Hồ Thủy Đạo', lv: [6, 13], n: 12, mobs: [['ol_cugiai', 'Thủy Giải', 6, 9], ['bc_moc_yeu', 'Liên Hoa Yêu', 9, 12]],
+    elite: ['ol_docxa', 'Thủy Xà Yêu', 12], boss: ['ol_cugiai_v', 'Liên Hồ Cự Giải', 13] },
 };
 // bản đồ chưa mở (cấp 31 trở lên)
 export const OL_LOCKED = { ol_luanvo: 'Luận Võ Đài' };
@@ -179,6 +196,9 @@ export const OL_BOSSMAP = {
     ['ol_huyetthiem', 'Huyết Thiềm Vương', 26, 2560, 1009], ['vuonghungthien_b', 'Vương Hùng Thiên', 28, 849, 1551], ['ol_hoalan', 'Hỏa Kỳ Lân', 30, 2191, 1551]] },
 };
 // MÔN PHÁI KHỞI ĐẦU: mỗi hệ có tông môn riêng (nhiệm vụ nhập môn, cổng Hậu Sơn / Vân Sơn dẫn về tông môn của mình)
+// hậu sơn và đường xuống núi của từng tông môn: [hậu sơn, tên hậu sơn, sơn đạo, thành gần nhất]
+export const OL_REGION = { ol_matinh: ['ol_hauson', 'Hậu Sơn', null, 'ol_vanson'], ol_vandao: ['ol_vd_hauson', 'Lôi Kiếm Phong', 'ol_vd_sondao', 'ol_thienkiem'],
+  ol_thaihuyen: ['ol_th_hauson', 'Thiên Trì', 'ol_th_sondao', 'ol_vanson'], ol_quylinh: ['ol_ql_hauson', 'Bồ Đề Lâm', 'ol_ql_sondao', 'ol_lacduong'], ol_honghoa: ['ol_hh_hauson', 'Đào Hoa Đảo', 'ol_hh_sondao', 'ol_kimlang'] };
 export const OL_HOME = { tadiem: 'ol_matinh', nguykhisuong: 'ol_vandao', covandao: 'ol_thaihuyen', tadaouan: 'ol_quylinh', duchongnhan: 'ol_honghoa', tantamtu: 'ol_honghoa' };
 export const OL_SECT = { ol_matinh: ['Ma Tình Tông', 'Vân Đài'], ol_vandao: ['Vấn Đạo Tông', 'Kiếm Đài'], ol_thaihuyen: ['Thái Huyền Môn', 'Thái Cực Đài'], ol_quylinh: ['Quy Linh Tự', 'Bồ Đề Đình'], ol_honghoa: ['Hồng Hoa Cung', 'Liên Hoa Đài'] };
 export const olHome = o => OL_HOME[(o && o.cls) || 'tadiem'] || 'ol_matinh';
