@@ -4,16 +4,17 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { W, H, bus, input, assets } from './core.js?v=950938';
-import { addText, addFx, pfx, PFX } from './combat.js?v=950938';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=950938';
-import { save } from './quest.js?v=950938';
-import { atlases } from './entities.js?v=950938';
-import { SCENES } from './data.js?v=950938';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=950938';
-import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, OG_MAIN, ogMake, ogTierOfLv } from './olgear.js?v=950938';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=950938';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=950938';
+import { W, H, bus, input, assets } from './core.js?v=956793';
+import { addText, addFx, pfx, PFX } from './combat.js?v=956793';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=956793';
+import { save } from './quest.js?v=956793';
+import { atlases } from './entities.js?v=956793';
+import { SCENES } from './data.js?v=956793';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=956793';
+import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, OG_MAIN, ogMake, ogTierOfLv } from './olgear.js?v=956793';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=956793';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=956793';
+import { skImg } from './olskfx.js?v=956793';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -21,7 +22,8 @@ const IC_CL = ['tadiem', 'duchongnhan', 'tantamtu', 'tadaouan', 'nguykhisuong', 
 function icImg() { return assets.img.ol_skicons || null; }
 // art: chiêu dùng hiệu ứng bản gốc → biểu tượng là khung đẹp nhất của chính hiệu ứng đó
 export function skIcon(ctx, cls, i, x, y, r, dim, art) {
-  if (art) { const m = PFX[art], im2 = m && (assets.img['pfx/pfx_' + art + '_b'] || assets.img['pfx/pfx_' + art]); if (im2) { const f = Math.min(m.n - 1, Math.floor(m.n * 0.42)), sx = (f % m.cols) * m.fw, sy = Math.floor(f / m.cols) * m.fh, k = (r * 2.3) / Math.max(m.fw, m.fh);
+  if (art && art.startsWith('x16_')) skImg(art.slice(4));   // gọi tải tờ ảnh nếu chưa có
+  if (art) { const m = PFX[art], im2 = m && (assets.img['pfx/pfx_' + art + '_b'] || assets.img['pfx/pfx_' + art]); if (im2) { const f = m.ic ?? Math.min(m.n - 1, Math.floor(m.n * 0.42)), sx = (f % m.cols) * m.fw, sy = Math.floor(f / m.cols) * m.fh, k = (r * 2.3) / Math.max(m.fw, m.fh);
       ctx.save(); if (dim) { ctx.globalAlpha = 0.42; ctx.filter = 'grayscale(0.8)'; } ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip(); ctx.fillStyle = '#0c0810'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
       ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im2, sx, sy, m.fw, m.fh, x - m.fw * k / 2, y - m.fh * k / 2, m.fw * k, m.fh * k); ctx.restore(); return true; } }
   const im = icImg(), row = IC_CL.indexOf(cls); if (!im || row < 0) return false;
@@ -31,6 +33,7 @@ export function skIcon(ctx, cls, i, x, y, r, dim, art) {
 export function skArt(ctx, art, x, y, w, h, col) {
   ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.clip();
   const g = ctx.createRadialGradient(x + w / 2, y + h * 0.55, 10, x + w / 2, y + h / 2, w * 0.7); g.addColorStop(0, rgb(col, 0.35)); g.addColorStop(1, 'rgba(6,4,3,0.95)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  if (art && art.startsWith('x16_')) skImg(art.slice(4));
   const m = PFX[art], im = assets.img['pfx/pfx_' + art + '_b'] || assets.img['pfx/pfx_' + art];
   if (m && im) { const t = performance.now() / 1000, i = Math.floor(t * m.fps) % m.n, sx = (i % m.cols) * m.fw, sy = Math.floor(i / m.cols) * m.fh, k = Math.min((w - 20) / m.fw, (h - 20) / m.fh) * 0.95;
     ctx.globalCompositeOperation = m.add === false ? 'source-over' : 'lighter'; ctx.drawImage(im, sx, sy, m.fw, m.fh, x + w / 2 - m.fw * k / 2, y + h / 2 - m.fh * k / 2, m.fw * k, m.fh * k); }

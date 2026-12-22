@@ -3,8 +3,9 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus, assets } from './core.js?v=950938';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=950938';
+import { bus, assets } from './core.js?v=956793';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=956793';
+import { skUpdate, skDraw, skDrawGround, skClear, skPreload } from './olskfx.js?v=956793';
 
 const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], gb: [], ga: [], gs: [], sid: null };
 // CHUỖI HIỆU ỨNG GEMINI (assets/gfx_<hệ>_<chiêu>.webp: 4×4 khung có alpha, vẽ thường không cộng sáng): chiêu tấn công kiểu tranh vẽ, gọn ở tâm; vòng hộ thể (số 8) dạng pixel
@@ -49,7 +50,7 @@ export const OL_SHOT_V = 820;   // tốc độ bay chung của mọi chiêu (px/
 export function shot(p, tg, o) { L.shots.push({ tier: o.foe ? 0 : tierNow().w, x: p.x + (o.dx || 0), y: p.y - H + (o.dy || 0), tg, tx: tg.x, ty: tg.y - H * (tg.scale || 1), t: -(o.delay || 0), hist: [], ...o, speed: o.speed || OL_SHOT_V, size: o.size || 1 }); }
 // vật rơi xuống đất tại (x, y). o: { kind, col, size, onLand(x, y), delay }
 export function drop(x, y, o) { L.drops.push({ tier: tierNow().w, x, y, h: 520, t: -(o.delay || 0), land: false, life: 1.6, ...o, size: o.size || 1, tilt: (Math.random() - 0.5) * 0.35 }); }
-export function olFxClear() { L.gb.length = L.ga.length = L.gs.length = 0; L.craters.length = L.shots.length = L.pins.length = L.drops.length = L.bites.length = L.rings.length = L.sp.length = L.pillars.length = 0; }
+export function olFxClear() { skClear(); L.gb.length = L.ga.length = L.gs.length = 0; L.craters.length = L.shots.length = L.pins.length = L.drops.length = L.bites.length = L.rings.length = L.sp.length = L.pillars.length = 0; }
 // trận pháp dưới chân khi thi triển chiêu (to và sáng hơn theo cấp vũ khí)
 export function castRing(x, y, col, big) { const t = tierNow().w; L.rings.push({ x, y, col: t ? TC[t] : col, col2: col, t: 0, life: big ? 0.9 : 0.65, r: (big ? 96 : 66) + t * 8, tier: t, spin: Math.random() < 0.5 ? 1 : -1 }); if (t >= 2) spark(x, y - 8, TC[t], 6 + t * 3, 160, 120); }
 // đòn cắn / cào / chém của quái trúng người chơi
@@ -69,6 +70,7 @@ function drawArt(g, s) { const m = PFX[s.art], nm = 'pfx/pfx_' + s.art, im = ass
   g.drawImage(im, (i % m.cols) * m.fw, Math.floor(i / m.cols) * m.fh, m.fw, m.fh, -m.fw * k / 2, -m.fh * k / 2, m.fw * k, m.fh * k); g.restore(); }
 export function olFxUpdate(dt, game) {
   const sid = game.scene && game.scene.id; if (sid !== L.sid) { L.sid = sid; olFxClear(); }
+  skUpdate(dt);
   for (const c of L.craters) c.t += dt; L.craters = L.craters.filter(c => c.t < c.life);
   for (const b of L.gb) b.t += dt; L.gb = L.gb.filter(b => b.f0 + b.t * GFPS < 14);
   for (const q of L.gs) { q.t += dt; if (q.t < 0) continue; if (q.tg && !q.tg.dead) { q.x = q.tg.x; q.y = q.tg.y - H * (q.tg.scale || 1) + 8; }
@@ -76,7 +78,7 @@ export function olFxUpdate(dt, game) {
   L.gs = L.gs.filter(q => q.t * GFPS < 14);
   for (const a of L.ga) a.t += dt; L.ga = L.ga.filter(a => a.t < a.dur && a.who && !a.who.dead);
   // tải trước chuỗi hiệu ứng của hệ đang chơi
-  const o = game.state && game.state.online && game.state.ol; if (o && L.pre !== o.cls) { L.pre = o.cls; gfxImg('gfx_' + o.cls + '_8'); }
+  const o = game.state && game.state.online && game.state.ol; if (o && L.pre !== o.cls) { L.pre = o.cls; gfxImg('gfx_' + o.cls + '_8'); skPreload(o.cls); }
   for (const b of L.bites) b.t += dt; L.bites = L.bites.filter(b => b.t < b.life);
   for (const s of L.shots) {
     s.t += dt; if (s.t < 0) continue;
@@ -176,6 +178,7 @@ export function olFxGround(g) {
       const gl = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.2); gl.addColorStop(0, rgb(c.col, 0.55)); gl.addColorStop(1, rgb(c.col, 0)); g.fillStyle = gl; g.beginPath(); g.arc(0, 0, r * 1.2, 0, 6.29); g.fill(); }
     g.restore();
   }
+  skDrawGround(g);
   for (const d of L.drops) if (d.t >= 0 && !d.land) { const k = Math.min(1, d.t / FALL); g.save(); g.globalAlpha = 0.25 + 0.35 * k; g.fillStyle = '#000'; g.beginPath(); g.ellipse(d.x, d.y, 14 * d.size * (0.5 + k), 6 * d.size * (0.5 + k), 0, 0, 6.29); g.fill(); g.restore(); }
 }
 // ---------- vẽ: trên cùng (vật bay, vật ghim, vật rơi) ----------
@@ -213,6 +216,7 @@ export function olFxTop(g) {
     else { g.translate(d.x, y); g.rotate(Math.PI / 2 + d.tilt); g.translate(-d.x, -y); obj(g, d.kind, d.x + 6 * d.size, y, 0, d.col, d.size * 1.25, now, a, d.land); }
     g.restore();
   }
+  skDraw(g);
 }
 function drawBite(g, b) {
   const k = b.t / b.life; g.save(); g.translate(b.x, b.y); g.scale(b.size, b.size); g.globalAlpha = Math.min(1, (1 - k) * 2.5); g.lineCap = 'round';

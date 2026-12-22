@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=950938';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=950938';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=950938';
-import { ptOn } from './thanthong.js?v=950938';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=950938';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=956793';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=956793';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=956793';
+import { ptOn } from './thanthong.js?v=956793';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=956793';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -153,6 +153,7 @@ export class Player extends Actor {
       c.hit = true;
       const hx = this.x + Math.cos(c.ang) * 52, hy = this.y + Math.sin(c.ang) * 34;
       if (this.hero && !waSheet(this)) heroHitFx(this, hx, hy, c, s);   // cầm binh khí có hoạt ảnh riêng: dùng hiệu ứng của binh khí
+      else if (this.state && this.state.online && !this.hero && globalThis.__olSk) globalThis.__olSk.basic(this, c.ang, c.i, s);   // Online · Tạ Diệm: quyền cước 16 khung vừa người
       else if (this.world === 'quanhung') {
         // kiếm: vệt kiếm khí xanh bạc đúng tầm đánh
         fx.list.push({ kind: 'crescent', x: hx, y: hy - 46, t: 0, life: 0.26, ang: c.ang, R: s.reach * 0.9, w: s.knock ? 26 : 18, col: [170, 225, 255], flip: c.i % 2 === 1, world: true });

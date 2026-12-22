@@ -1,0 +1,256 @@
+// Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
+//  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
+//  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
+import { assets, bus } from './core.js?v=956793';
+import { fx, particle, PFX } from './combat.js?v=956793';
+import { crater } from './olfx.js?v=956793';
+
+// điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
+const A = {
+  td1: [0.5, 0.5], td2: [0.5, 0.91], td4: [0.55, 0.5], td5: [0.5, 0.9], td6: [0.5, 0.88], td7: [0.5, 0.88], td8: [0.5, 0.5],
+  nks2: [0.5, 0.5], nks3: [0.5, 0.73], nks4a: [0.5, 0.5], nks4b: [0.5, 0.5], nks5: [0.5, 0.89], nks6: [0.5, 0.68], nks7: [0.5, 0.5], nks8a: [0.5, 0.5], nks8b: [0.5, 0.88],
+  cvd8: [0.5, 0.5], dhnclaw: [0.5, 0.68], dhnpillar: [0.5, 0.89], ttt: [0.5, 0.88],
+  nks_ult: [0.5, 0.867], tdj: [0.5, 0.5], tdk: [0.5, 0.5],
+};
+// đăng ký vào PFX để biểu tượng và ảnh minh hoạ trong bảng Kỹ năng dùng chính hoạt ảnh mới (ic = khung đẹp nhất)
+const IC = { td1: 5, td2: 4, td4: 9, td5: 2, td6: 6, td7: 9, td8: 6, nks2: 6, nks3: 6, nks4a: 6, nks4b: 6, nks5: 6, nks6: 7, nks7: 6, nks8a: 7, nks8b: 6, cvd8: 11, dhnclaw: 6, dhnpillar: 9, ttt: 10 };
+for (const k of Object.keys(IC)) PFX['x16_' + k] = { fw: 384, fh: 384, cols: 4, n: 16, fps: 14, pivot: [384 * A[k][0], 384 * A[k][1]], add: false, ic: IC[k], smooth: true };
+const SETS = { tadiem: ['tdj', 'tdk', 'td1', 'td2', 'td4', 'td5', 'td6', 'td7', 'td8'], nguykhisuong: ['nks2', 'nks3', 'nks4a', 'nks4b', 'nks5', 'nks6', 'nks7', 'nks8a', 'nks8b'],
+  covandao: ['cvd8'], duchongnhan: ['dhnclaw', 'dhnpillar'], tantamtu: ['ttt'] };
+const REQ = {};
+export function skImg(k) {
+  if (k === 'nks_ult') return assets.img.pfx_nks_ult || assets.img['pfx/pfx_nks_ult'] || null;
+  const key = 'pfx/pfx_x16_' + k, im = assets.img[key]; if (im) return im;
+  const u = assets.skUrl && assets.skUrl[key];
+  if (u && !REQ[key]) { REQ[key] = 1; assets.loadImage(key, u).catch(() => { REQ[key] = 0; }); }
+  return null;
+}
+export function skPreload(cls) { for (const k of SETS[cls] || []) skImg(k); }
+
+// ---------- vẽ một khung: (x, y) là điểm neo, size = cạnh ô trên màn hình (đơn vị thế giới) ----------
+function cell(g, k, f, x, y, size, o = {}) {
+  const im = skImg(k); if (!im || size <= 0) return;
+  const fw = im.width / 4, fh = im.height / 4, a = A[k] || [0.5, 0.5], al = o.alpha ?? 1; if (al <= 0) return;
+  f = Math.max(0, Math.min(15, f | 0));
+  g.save(); g.translate(x, y); if (o.rot) g.rotate(o.rot); if (o.flip) g.scale(1, -1); if (o.sx || o.sy) g.scale(o.sx || 1, o.sy || 1);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.globalAlpha = al;
+  const sx = (f % 4) * fw, sy = ((f / 4) | 0) * fh, dx = -a[0] * size, dy = -a[1] * size;
+  g.drawImage(im, sx, sy, fw, fh, dx, dy, size, size);
+  const glow = o.glow ?? 0.28; if (glow > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * glow; g.drawImage(im, sx, sy, fw, fh, dx, dy, size, size); }
+  g.restore();
+}
+
+// ---------- hàng đợi hiệu ứng ----------
+let E = [];
+export function skClear() { E = []; }
+const add = (o) => { if (E.length > 90) E.shift(); o.t = -(o.delay || 0); E.push(o); return o; };
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k;
+const inQ = k => k * k * k, outQ = k => 1 - (1 - k) ** 3;
+const shake = v => { fx.shake = Math.max(fx.shake, v); };
+const thud = (v = 6) => { shake(v); bus.emit('sfx', 'crash'); };
+const tap = () => bus.emit('sfx', 'qihit');
+function debris(x, y, col, n = 8, v = 220) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = v * (0.35 + Math.random() * 0.65);
+  particle(x, y - 4, { vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.45 - 140 - Math.random() * 120, g: 820, life: 0.45 + Math.random() * 0.3, size: 2 + Math.random() * 3, col, shape: 'sq' }); } }
+// khung theo thời gian: list = [[khung, giây], ...]
+function at(list, t) { for (const [f, d] of list) { if (t < d) return { f, k: t / d }; t -= d; } return null; }
+const dur = list => list.reduce((a, s) => a + s[1], 0);
+const run = (a, b, d) => { const L = [], n = Math.abs(b - a) + 1; for (let i = 0; i < n; i++) L.push([a + (b >= a ? i : -i), d]); return L; };
+// bám theo mục tiêu còn sống
+const track = e => { if (e.tg && !e.tg.dead) { e.x = e.tg.x; e.y = e.tg.y; } };
+const body = tg => 44 * (tg.scale || 1);
+
+// ---- diễn tại chỗ: chạy list khung ở (x, y) hoặc bám mục tiêu; hitAt = giây gây sát thương ----
+function stamp(k, o) {
+  const T = dur(o.list);
+  return add({ k, ...o, upd(e) { track(e); if (!e.done && e.t >= (e.hitAt ?? 0)) { e.done = true; if (e.onHit) e.onHit(e); } return e.t < T; },
+    draw(g, e) { const s = at(e.list, e.t); if (!s) return; const al = Math.min(1, e.t * 14 + 0.2);
+      cell(g, k, s.f, e.x + (e.ox || 0), e.y + (e.oy || 0), e.size, { alpha: al * (e.alpha ?? 1), rot: e.rot }); } });
+}
+
+// ---- TỪ TRỜI GIÁNG XUỐNG: treo trên cao → lao nhanh dần → khựng một nhịp sát đích → nện ----
+function fall(k, o) {
+  const tg = o.tg, H0 = o.h, P = o.p || {}; // p: { hover:[khung…], fall:[khung…], slow: khung, hit:[[khung, giây]…] }
+  const tH = P.th ?? 0.18, tF = P.tf ?? 0.2, tS = P.ts ?? 0.13, T = tH + tF + tS + dur(P.hit);
+  return add({ tg, x: tg.x, y: tg.y, delay: o.delay, off: 0, upd(e) {
+      track(e);
+      if (!e.done && e.t >= tH + tF + tS) { e.done = true; thud(o.shake || 7); crater(e.x, e.y + 4, o.cr || 34, o.col); debris(e.x, e.y, o.col || [255, 210, 140], o.deb || 8); if (o.onHit) o.onHit(e); }
+      return e.t < T; },
+    draw(g, e) {
+      const t = e.t; let f, off = 0, al = Math.min(1, t * 12 + 0.15), sx = 1, sy = 1;
+      if (t < tH) { const q = t / tH; f = P.hover[Math.min(P.hover.length - 1, (q * P.hover.length) | 0)]; off = H0 * (1 + 0.06 * Math.sin(q * Math.PI)); }
+      else if (t < tH + tF) { const q = (t - tH) / tF; f = P.fall[Math.min(P.fall.length - 1, (q * P.fall.length) | 0)]; off = lerp(H0, H0 * 0.16, inQ(q)); sy = 1 + 0.16 * q; sx = 1 - 0.07 * q; }
+      else if (t < tH + tF + tS) { const q = (t - tH - tF) / tS; f = P.slow; off = lerp(H0 * 0.16, 0, outQ(q)); sy = 1.16 - 0.16 * q; sx = 0.93 + 0.07 * q; }
+      else { const s = at(P.hit, t - tH - tF - tS); if (!s) return; f = s.f; }
+      // vệt gió phía sau khi đang lao
+      if (t >= tH && t < tH + tF && off > 40) { g.save(); g.globalCompositeOperation = 'lighter'; const c = o.col || [255, 220, 160];
+        for (let i = -1; i <= 1; i++) { const x = e.x + i * o.size * 0.13, y1 = e.y - off - o.size * 0.55, gr = g.createLinearGradient(0, y1 - 120, 0, y1 + 40);
+          gr.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},0)`); gr.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0.45)`); g.fillStyle = gr; g.fillRect(x - 2.5, y1 - 120, 5, 160); }
+        g.restore(); }
+      cell(g, k, f, e.x, e.y + (o.dy || 0) - off, o.size, { alpha: al, sx, sy });
+    },
+    ground(g, e) { if (e.done) return; const q = clamp01(e.t / (tH + tF + tS)); g.save(); g.globalAlpha = 0.18 + 0.34 * q; g.fillStyle = '#000'; g.beginPath(); g.ellipse(e.x, e.y + 4, o.size * 0.22 * (0.45 + 0.55 * q), o.size * 0.09 * (0.45 + 0.55 * q), 0, 0, 6.29); g.fill(); g.restore(); } });
+}
+
+// ---- TỪ DƯỚI TRỒI LÊN: nứt đất chậm → bùng cực nhanh → treo một nhịp → tan ----
+function rise(k, o) {
+  const tg = o.tg, L = o.list, T = dur(L);
+  return add({ tg, x: tg.x, y: tg.y, delay: o.delay, upd(e) {
+      if (!e.done) track(e);   // đất đã nổ thì đứng yên tại chỗ
+      if (!e.done && e.t >= o.hitAt) { e.done = true; thud(o.shake || 7); crater(e.x, e.y + 5, o.cr || 36, o.col); debris(e.x, e.y, o.col || [255, 210, 140], o.deb || 12, 280); if (o.onHit) o.onHit(e); }
+      return e.t < T; },
+    draw(g, e) { const s = at(L, e.t); if (!s) return;
+      let sy = 1, sx = 1; const q = e.t - o.hitAt; if (q >= 0 && q < 0.16) { const p = 1 - q / 0.16; sy = 1 + 0.18 * p; sx = 1 - 0.08 * p; }
+      cell(g, k, s.f, e.x, e.y + 6, o.size, { alpha: Math.min(1, e.t * 14 + 0.2), sx, sy }); } });
+}
+
+// ---- BAY THEO ĐƯỜNG CONG tới mục tiêu: form (hiện hình tại chỗ) → loop (bay, nhanh dần) → hit (nổ) ----
+function missile(k, o) {
+  const tg = o.tg, tF = o.tForm ?? 0.12, tv = o.tFly ?? 0.3, H = o.hit || [], T = tF + tv + dur(H);
+  return add({ tg, delay: o.delay, x0: o.x0, y0: o.y0, tx: tg.x, ty: tg.y - body(tg), rot: 0, upd(e) {
+      if (e.tg && !e.tg.dead) { e.tx = e.tg.x; e.ty = e.tg.y - body(e.tg); }
+      if (!e.done && e.t >= tF + tv) { e.done = true; e.hx = e.tx; e.hy = e.ty; tap(); shake(o.shake || 3); if (o.col) debris(e.hx, e.hy + 30, o.col, 5, 180); if (o.onHit) o.onHit(e); }
+      return e.t < T; },
+    draw(g, e) {
+      const t = e.t;
+      if (t >= tF + tv) { const s = at(H, t - tF - tv); if (!s) return; cell(g, o.hitArt || k, s.f, e.hx, e.hy, o.hitSize || o.size, { sx: e.left ? -1 : 1 }); return; }
+      const a = [e.tx, e.ty];
+      const cx = o.cx != null ? o.cx : (e.x0 + a[0]) / 2, cy = o.cy != null ? o.cy : (e.y0 + a[1]) / 2;
+      let x = e.x0, y = e.y0, ang = Math.atan2(cy - e.y0, cx - e.x0), f, al = 1;
+      if (t < tF) { const q = t / tF; f = o.form[Math.min(o.form.length - 1, (q * o.form.length) | 0)]; al = 0.4 + 0.6 * q; x -= Math.cos(ang) * 10 * (1 - q); y -= Math.sin(ang) * 10 * (1 - q); }
+      else { const q0 = (t - tF) / tv, q = Math.pow(q0, o.ease || 1.9), u = 1 - q;
+        x = u * u * e.x0 + 2 * u * q * cx + q * q * a[0]; y = u * u * e.y0 + 2 * u * q * cy + q * q * a[1];
+        const dx = 2 * u * (cx - e.x0) + 2 * q * (a[0] - cx), dy = 2 * u * (cy - e.y0) + 2 * q * (a[1] - cy); ang = Math.atan2(dy, dx);
+        f = o.loop[((t - tF) * 20 | 0) % o.loop.length]; }
+      const flip = e.left = Math.cos(ang) < 0;
+      cell(g, k, f, x, y, o.size, { rot: ang, flip, alpha: al });
+    } });
+}
+
+// ---- QUANH THÂN: hiện hình, xoay vòng quanh người, rồi lần lượt phóng tới quái ----
+function orbitThenFly(k, o) {
+  const p = o.p, n = o.n, list = o.list;
+  for (let j = 0; j < n; j++) {
+    const tg = list[j % list.length], g0 = j / n * 6.283, tF = 0.2, hold = 0.34 + j * 0.085, tv = 0.24, H = run(11, 15, 0.045), T = hold + tv + dur(H);
+    add({ tg, delay: j * 0.035, upd(e) {
+        if (e.tg && !e.tg.dead) { e.tx = e.tg.x; e.ty = e.tg.y - body(e.tg); }
+        if (e.t >= hold && e.x0 == null) { e.x0 = e.px; e.y0 = e.py; bus.emit('sfx', 'dash'); }
+        if (!e.done && e.t >= hold + tv) { e.done = true; tap(); shake(3); if (o.onHit) o.onHit(j, tg); }
+        return e.t < T; },
+      tx: tg.x, ty: tg.y - body(tg), px: p.x, py: p.y - 50,
+      draw(g, e) {
+        const t = e.t;
+        if (t >= hold + tv) { const s = at(H, t - hold - tv); if (s) cell(g, 'td1', s.f, e.tx, e.ty, o.size * 1.45, {}); return; }
+        if (t < hold) { const a = g0 + t * 5.2, r = 52 * outQ(clamp01(t / tF)); e.px = p.x + Math.cos(a) * r; e.py = p.y - 52 + Math.sin(a) * r * 0.55;
+          const f = Math.min(6, (t / tF * 6) | 0), ang = Math.atan2(e.ty - e.py, e.tx - e.px);
+          cell(g, k, t < tF ? f : 7 + ((t * 16 | 0) % 4), e.px, e.py, o.size, { rot: ang, flip: Math.cos(ang) < 0, alpha: clamp01(t / 0.1) }); return; }
+        const q = inQ((t - hold) / tv) * 0.7 + ((t - hold) / tv) * 0.3, x = lerp(e.x0 ?? e.px, e.tx, q), y = lerp(e.y0 ?? e.py, e.ty, q), ang = Math.atan2(e.ty - y, e.tx - x);
+        cell(g, k, 8 + ((t * 24 | 0) % 8), x, y, o.size * 1.08, { rot: ang, flip: Math.cos(ang) < 0 });
+      } });
+  }
+}
+
+// ---- HỘ THỂ: hiện → vòng lặp bám người suốt thời gian buff → tan ----
+export function skBuff(k, who, secs, size) {
+  E = E.filter(e => !(e.buff && e.who === who));
+  const open = k === 'nks6' ? run(0, 4, 0.08) : k === 'nks3' ? run(0, 2, 0.09) : run(0, 3, 0.08), tO = dur(open);
+  const loop = k === 'nks6' ? [5, 6, 7, 8, 9, 10, 11] : k === 'nks3' ? [3, 4, 5, 6, 7, 8, 9, 10, 11] : [4, 5, 6, 7, 8, 9, 10, 11], tC = 0.4, T = Math.max(tO + tC + 0.6, secs || 6);
+  const e = add({ buff: true, who, upd(e) { return e.t < T && who && !who.dead; }, frame(e) {
+      if (e.t < tO) { const s = at(open, e.t); return s ? s.f : loop[0]; }
+      if (e.t > T - tC) return 12 + Math.min(3, ((e.t - (T - tC)) / tC * 4) | 0);
+      return loop[((e.t - tO) * 12 | 0) % loop.length]; },
+    // sau 1,6 giây vòng hộ thể mờ bớt để không che tầm nhìn
+    al(e) { return e.t < 1.6 ? 1 : Math.max(0.5, 1 - (e.t - 1.6) * 1.2); },
+    ground(g, e) { cell(g, k, e.frame(e), who.x, who.y + 4, size, { alpha: e.al(e) }); },
+    draw(g, e) { cell(g, k, e.frame(e), who.x, who.y + 4, size, { alpha: (e.t < 1.6 ? 0.42 : 0.2), glow: 0 }); } });
+  shake(4); return e;
+}
+
+// ---- ĐÁNH THƯỜNG (nút J) của Tạ Diệm: hoạt ảnh quyền · cước 16 khung, cỡ vừa nắm tay nhân vật ----
+//  i = đòn thứ mấy trong chuỗi 5 đòn: 0, 1 đấm thẳng · 2 quét cước trước sau · 3 cước hất lên · 4 đấm kết liễu (to hơn 1,2 lần)
+const JAB = [[0, 0.025], [1, 0.03], [2, 0.04], [3, 0.05], [4, 0.05], [5, 0.045], ...run(6, 8, 0.035), ...run(9, 12, 0.03)];
+const ARC = [[0, 0.02], [1, 0.025], [2, 0.025], [3, 0.03], [4, 0.03], [5, 0.035], [6, 0.045], [7, 0.04], ...run(8, 11, 0.032), [12, 0.03], [13, 0.03]];
+export function skBasic(p, ang, i, s) {
+  const x0 = p.x, y0 = p.y - 54, cx = Math.cos(ang), cy = Math.sin(ang), left = cx < -0.01;
+  const jab = (size, dy = 0) => add({ upd: e => e.t < dur(JAB), draw(g, e) { const f = at(JAB, e.t); if (!f) return;
+    const r = lerp(24, 50, outQ(clamp01(e.t / 0.12)));   // lao ra từ tay rồi nổ ở đầu đòn
+    cell(g, 'tdj', f.f, x0 + cx * r, y0 + dy + cy * r * 0.62, size, { rot: ang, flip: left, glow: 0.22 }); } });
+  const arc = (a, size, delay = 0, dy = 0) => add({ delay, upd: e => e.t < dur(ARC), draw(g, e) { const f = at(ARC, e.t); if (!f) return;
+    const l = Math.cos(a) < -0.01;
+    cell(g, 'tdk', f.f, x0 + Math.cos(a) * 22, y0 + 6 + dy + Math.sin(a) * 14, size, { rot: a, flip: l, glow: 0.2 }); } });
+  if (s.spin) { arc(ang, 118); arc(ang + Math.PI, 104, 0.07); }
+  else if (i === 3) arc(ang + (left ? 0.75 : -0.75), 118);
+  else jab(s.knock ? 154 : 128, i === 1 ? 7 : 0);
+}
+
+// ======================================================================
+//  CHIÊU:  skCast(mã, { p, list, size, hit(e, kk), k, a })
+// ======================================================================
+const GOLD = [255, 205, 110], RED = [255, 80, 90], VIOLET = [190, 140, 255], FIRE = [255, 140, 60], VENOM = [140, 235, 110], JADE = [180, 255, 190], STAR = [160, 190, 255];
+const CAST = {
+  // Tạ Diệm 1 · một nắm đấm bắn ra
+  td_fist(c) { for (const [j, tg] of c.list.entries()) missile('td1', { tg, delay: j * 0.07, x0: c.p.x + Math.cos(c.a) * 34, y0: c.p.y - 48 + Math.sin(c.a) * 16, size: c.size * 0.82, form: [0, 1, 2], loop: [3, 4, 5, 6, 7, 8, 9, 10], tForm: 0.13, tFly: 0.24, ease: 1.7, hit: run(11, 15, 0.05), hitSize: c.size * 0.95, shake: 5, col: GOLD, onHit: () => c.hit(tg, c.k) }); },
+  // Tạ Diệm 2 · quyền từ trên trời giáng xuống
+  td_skyfist(c) { for (const [j, tg] of c.list.entries()) fall('td2', { tg, delay: j * 0.12, h: 250, size: c.size * 1.05, col: GOLD, cr: 34, shake: 8, onHit: () => c.hit(tg, c.k),
+    p: { hover: [0, 1], fall: [2, 3, 4], slow: 5, th: 0.16, tf: 0.2, ts: 0.13, hit: [[6, 0.08], ...run(7, 12, 0.05), ...run(13, 15, 0.06)] } }); },
+  // Tạ Diệm 4 · loạt quyền quanh thân rồi phóng tới quái
+  td_orbit(c) { const n = Math.max(6, c.list.length * 2), per = {}; for (let j = 0; j < n; j++) per[j % c.list.length] = (per[j % c.list.length] || 0) + 1;
+    orbitThenFly('td4', { p: c.p, n, list: c.list, size: c.size * 0.64, onHit: (j, tg) => c.hit(tg, c.k / per[j % c.list.length]) }); },
+  // Tạ Diệm 5 · Thanh Giao Xung Thiên Quyền: long quyền từ trời nện xuống
+  td_dragon(c) { for (const [j, tg] of c.list.entries()) fall('td5', { tg, delay: j * 0.14, h: 190, size: c.size * 1.12, col: GOLD, cr: 40, shake: 9, deb: 12, onHit: () => c.hit(tg, c.k),
+    p: { hover: [0, 1, 2, 3, 4], fall: [5, 6], slow: 6, th: 0.3, tf: 0.16, ts: 0.13, hit: [[7, 0.09], ...run(8, 11, 0.07), ...run(12, 15, 0.06)] } }); },
+  // Tạ Diệm 7 · nắm đấm từ dưới đất trồi lên
+  td_uppercut(c) { for (const [j, tg] of c.list.entries()) rise('td7', { tg, delay: j * 0.11, size: c.size * 1.1, col: GOLD, cr: 40, shake: 9, hitAt: 0.36,
+    list: [...run(0, 3, 0.09), [4, 0.035], [5, 0.035], [6, 0.05], [7, 0.07], [8, 0.11], [9, 0.11], [10, 0.08], ...run(11, 15, 0.055)], onHit: () => c.hit(tg, c.k) }); },
+  // Tạ Diệm 8 · Phong Thần Thối tuyệt kĩ: bão cước khí bay tới, nổ lốc
+  td_storm(c) { for (const [j, tg] of c.list.entries()) missile('td8', { tg, delay: j * 0.09, x0: c.p.x + Math.cos(c.a) * 30, y0: c.p.y - 52, size: c.size * 0.9, form: [0, 1, 2, 3], loop: [4, 5, 6, 7, 8, 9], tForm: 0.24, tFly: 0.26, ease: 2.2, hit: run(10, 15, 0.075), hitSize: c.size * 0.98, shake: 8, col: JADE,
+    onHit: e => { c.hit(tg, c.k); crater(e.hx, e.hy + body(tg), 36, JADE); } }); },
+
+  // Ngụy Khi Sương 1 · kiếm trời rơi từ rất cao, gần chạm thì chậm lại, lõm đất
+  nks_fall(c) { for (const [j, tg] of c.list.entries()) fall('nks_ult', { tg, delay: j * 0.13, h: 430, size: c.size * 1.28, col: RED, cr: 36, shake: 8, onHit: () => c.hit(tg, c.k),
+    p: { hover: [1, 2], fall: [2], slow: 2, th: 0.14, tf: 0.24, ts: 0.18, hit: [...run(3, 8, 0.055), ...run(9, 15, 0.06)] } }); },
+  // Ngụy Khi Sương 2 · phi kiếm
+  nks_fly(c) { for (const [j, tg] of c.list.entries()) missile('nks2', { tg, delay: j * 0.1, x0: c.p.x + Math.cos(c.a) * 30, y0: c.p.y - 50, size: c.size * 0.9, form: [0, 1, 2, 3], loop: [4, 5, 6, 7, 8, 9, 10, 11], tForm: 0.2, tFly: 0.24, ease: 2.1, hit: run(12, 15, 0.06), hitSize: c.size, shake: 4, col: RED, onHit: () => c.hit(tg, c.k) }); },
+  // Ngụy Khi Sương 4 · 3 kiếm bay ra → 4 kiếm tứ phía cắm vào người
+  nks_tri(c) { for (const [j, tg] of c.list.entries()) { const d = j * 0.1;
+      missile('nks4a', { tg, delay: d, x0: c.p.x + Math.cos(c.a) * 34, y0: c.p.y - 52, size: c.size * 1.0, form: [0, 1, 2, 3], loop: [4, 5, 6, 7, 8, 9, 10, 11], tForm: 0.22, tFly: 0.24, ease: 2, hit: run(12, 15, 0.05), hitSize: c.size * 0.9, shake: 4, col: RED, onHit: () => c.hit(tg, c.k * 0.4) });
+      stamp('nks4b', { tg, x: tg.x, y: tg.y, oy: -body(tg), delay: d + 0.56, size: c.size * 1.2, hitAt: 0.45, list: [...run(0, 4, 0.065), [5, 0.04], [6, 0.035], [7, 0.035], [8, 0.11], ...run(9, 11, 0.06), ...run(12, 15, 0.055)], onHit: e => { thud(7); crater(e.x, e.y + 5, 34, RED); c.hit(tg, c.k * 0.6); } }); } },
+  // Ngụy Khi Sương 5 · đại kiếm treo trên đầu quái rồi giáng sấm tím
+  nks_great(c) { for (const [j, tg] of c.list.entries()) fall('nks5', { tg, delay: j * 0.14, h: 105, size: c.size * 1.3, col: VIOLET, cr: 46, shake: 10, deb: 12, onHit: () => c.hit(tg, c.k),
+    p: { hover: [0, 1, 2, 3, 4, 5, 6, 7], fall: [7], slow: 8, th: 0.55, tf: 0.09, ts: 0.08, hit: [...run(9, 12, 0.085), ...run(13, 15, 0.08)] } }); },
+  // Ngụy Khi Sương 7 · rất nhiều ma kiếm bay vòng cung từ sau lưng
+  nks_swarm(c) { const n = Math.max(10, c.list.length * 2), seen = new Set(), p = c.p;
+    for (let j = 0; j < n; j++) { const tg = c.list[j % c.list.length], side = j % 2 ? 1 : -1, sp = 0.35 + (j / n) * 0.9, x0 = p.x - Math.cos(c.a) * 36 + Math.cos(c.a + 1.57) * side * 62 * sp, y0 = p.y - 74 - (j % 3) * 22;
+      missile('nks7', { tg, delay: j * 0.055, x0, y0, cx: (x0 + tg.x) / 2 + Math.cos(c.a + 1.57) * side * 150 * sp, cy: Math.min(y0, tg.y) - 110 - (j % 4) * 26, size: c.size * 0.72, form: [0, 1, 2, 3], loop: [4, 5, 6, 7, 8, 9, 10, 11], tForm: 0.22, tFly: 0.4, ease: 2.3, hit: run(12, 15, 0.055), hitSize: c.size * 0.82, shake: 4,
+        col: VIOLET, onHit: () => { if (!seen.has(tg)) { seen.add(tg); c.hit(tg, c.k); crater(tg.x, tg.y + 5, 26, VIOLET); } } }); } },
+  // Ngụy Khi Sương 8 · vạn tiểu kiếm quanh thân → bay lên → mưa kiếm cắm vào mục tiêu
+  nks_myriad(c) { const p = c.p;
+    add({ x: p.x, y: p.y, upd(e) { return e.t < 1.05; }, draw(g, e) { const t = e.t, f = t < 0.25 ? (t / 0.05) | 0 : t < 0.75 ? 5 + (((t - 0.25) * 18 | 0) % 7) : 12 + Math.min(3, ((t - 0.75) / 0.075) | 0);
+        cell(g, 'nks8a', f, p.x, p.y - 46, c.size * 1.35, { alpha: Math.min(1, t * 8) }); } });
+    for (let j = 0; j < 14; j++) { const tg = c.list[j % c.list.length], a0 = j / 14 * 6.283, x0 = p.x + Math.cos(a0) * 58, y0 = p.y - 46 + Math.sin(a0) * 32;
+      add({ delay: 0.52 + j * 0.028, upd(e) { return e.t < 0.38; }, draw(g, e) { const q = inQ(clamp01(e.t / 0.38)), tx = tg.x + Math.cos(a0 * 3) * 30, ty = tg.y - 330, cx = x0 + (x0 - p.x) * 0.8, cy = y0 - 200, u = 1 - q;
+          const x = u * u * x0 + 2 * u * q * cx + q * q * tx, y = u * u * y0 + 2 * u * q * cy + q * q * ty, ang = Math.atan2(2 * u * (cy - y0) + 2 * q * (ty - cy), 2 * u * (cx - x0) + 2 * q * (tx - cx));
+          cell(g, 'nks2', 6, x, y, c.size * 0.4, { rot: ang, flip: Math.cos(ang) < 0, alpha: 1 - q * 0.5 }); } }); }
+    for (const [j, tg] of c.list.entries()) stamp('nks8b', { tg, x: tg.x, y: tg.y, oy: 6, delay: 0.98 + j * 0.09, size: c.size * 1.35, hitAt: 0.29, list: [...run(0, 3, 0.05), [4, 0.05], [5, 0.04], ...run(6, 8, 0.075), ...run(9, 12, 0.06), ...run(13, 15, 0.07)], onHit: e => { thud(9); crater(e.x, e.y + 5, 48, RED); debris(e.x, e.y, RED, 12, 260); c.hit(tg, c.k); } }); },
+
+  // Cơ Vân Đào 8 · chuỗi sao nổ nối tiếp nhau
+  cvd_stars(c) { const L = c.list.map(tg => ({ tg, ox: 0, oy: 0 })), m = c.list[0];
+    for (let i = 0; L.length < 5 && i < 5; i++) L.push({ tg: m, ox: Math.cos(i * 2.4) * 62, oy: Math.sin(i * 2.4) * 34 });
+    const seen = new Set();
+    L.forEach((q, j) => stamp('cvd8', { tg: q.tg, x: q.tg.x, y: q.tg.y, ox: q.ox, oy: q.oy - body(q.tg), delay: j * 0.17, size: c.size * 1.08, hitAt: 0.46, list: [...run(0, 7, 0.038), ...run(8, 11, 0.055), ...run(12, 15, 0.055)],
+      onHit: () => { tap(); shake(6); debris(q.tg.x + q.ox, q.tg.y + q.oy, STAR, 6, 220); if (!seen.has(q.tg)) { seen.add(q.tg); c.hit(q.tg, c.k); crater(q.tg.x, q.tg.y + 4, 30, STAR); } } })); },
+  // Dục Hồng Nhan 5 · trảo ma diễm xé xuống
+  dhn_claw(c) { for (const [j, tg] of c.list.entries()) fall('dhnclaw', { tg, delay: j * 0.1, h: 120, size: c.size * 1.05, dy: -body(tg) + 6, col: FIRE, cr: 30, shake: 7, onHit: () => c.hit(tg, c.k),
+    p: { hover: [0, 1, 2, 3], fall: [4, 5, 6], slow: 6, th: 0.2, tf: 0.14, ts: 0.1, hit: [...run(7, 11, 0.06), ...run(12, 15, 0.06)] } }); },
+  // Dục Hồng Nhan 8 · trụ lửa phượng hoàng phun từ đất
+  dhn_pillar(c) { for (const [j, tg] of c.list.entries()) rise('dhnpillar', { tg, delay: j * 0.1, size: c.size * 1.16, col: FIRE, cr: 42, shake: 10, hitAt: 0.43,
+    list: [...run(0, 3, 0.09), [4, 0.035], [5, 0.04], [6, 0.05], ...run(7, 11, 0.09), ...run(12, 15, 0.065)], onHit: () => c.hit(tg, c.k) }); },
+  // Tần Tâm Từ 8 · vạn xà trồi lên cắn
+  ttt_snakes(c) { for (const [j, tg] of c.list.entries()) rise('ttt', { tg, delay: j * 0.1, size: c.size * 1.14, col: VENOM, cr: 36, shake: 8, hitAt: 0.75,
+    list: [...run(0, 3, 0.09), ...run(4, 9, 0.065), [10, 0.09], [11, 0.08], [12, 0.08], ...run(13, 15, 0.07)], onHit: () => c.hit(tg, c.k) }); },
+};
+export function skCast(id, c) { const f = CAST[id]; if (!f) return false; f(c); return true; }
+
+export function skUpdate(dt) { if (!E.length) return; for (const e of E) { e.t += dt; if (e.t >= 0 && e.upd(e) === false) e.gone = true; } E = E.filter(e => !e.gone); }
+export function skDrawGround(g) { for (const e of E) if (e.t >= 0 && e.ground) e.ground(g, e); }
+export function skDraw(g) { for (const e of E) if (e.t >= 0 && e.draw) e.draw(g, e); }
+globalThis.__olSk = { list: () => E, img: skImg, cast: skCast, basic: skBasic };

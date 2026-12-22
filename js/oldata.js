@@ -58,25 +58,25 @@ export const OL_SKSET = 4;   // đổi bộ chiêu → hoàn điểm kỹ năng 
 export const OL_SKILLS = {
   // Tạ Diệm: các lộ quyền/chưởng của bản gốc
   tadiem: [
-    O('Bát Quái Chưởng', 1, 'bolt', { m: 1, k: 1.8, mp: 8, cd: 2.2, art: 'q_baquai_f', hit: 'q_baquai_h', knock: true, desc: 'Chưởng lực Bát Quái đánh thẳng một mục tiêu, đẩy lùi.' }),
-    O('Lôi Đình Quyền', 5, 'bolt', { m: 2, k: 2.2, mp: 14, cd: 5, art: 'q_loiquyen_h', hit: 'q_loiquyen_f', st: 'choang', stDur: 0.8, desc: 'Quyền nhanh như sét, nổ lôi cầu, choáng ngắn.' }),
+    O('Bát Quái Quyền', 1, 'bolt', { anim: 'td_fist', m: 1, k: 1.8, mp: 8, cd: 2.2, art: 'x16_td1', knock: true, desc: 'Một nắm đấm kình khí bắn thẳng vào mục tiêu, đẩy lùi.' }),
+    O('Lôi Đình Quyền', 5, 'hit', { anim: 'td_skyfist', m: 2, k: 2.2, mp: 14, cd: 5, art: 'x16_td2', st: 'choang', stDur: 0.8, desc: 'Một quyền từ trên trời giáng xuống từng mục tiêu, choáng ngắn.' }),
     S('Bất Động Minh Vương Ấn', 8, 'pbuff', { mp: 30, cd: 45, dur: 20, counter: 20, pen: 10, art: 'kimchung', desc: 'Bản thân và đồng đội tổ đội ở gần: phản đòn 20%, xuyên giáp 10% trong 20 giây.' }),
-    O('Thái Cực Quyền', 10, 'hit', { m: 3, k: 2.3, mp: 20, cd: 8, art: 'q_thaicuc_f', st: 'cham', stDur: 2, desc: 'Lấy nhu chế cương: xoáy Thái Cực trên từng mục tiêu, làm chậm.' }),
-    O('Phong Thần Thối', 14, 'bolt', { m: 3, k: 2.2, mp: 18, cd: 6, art: 'q_phongthan_f', hit: 'q_phongthan_h', desc: 'Cước khí gió lốc bay tới từng mục tiêu.' }),
-    O('Thường Thắng Quyền', 18, 'bolt', { m: 4, k: 2.5, mp: 26, cd: 9, art: 'thuongthang', hit: 'g_quyen', knock: true, desc: 'Quyền ấn Thường Thắng đánh từng mục tiêu, hất văng.' }),
-    O('Thiên Kình Bá Quyền', 25, 'bolt', { m: 5, k: 3.4, mp: 40, cd: 15, art: 'c_thienkinh', hit: 'g_quyen', knock: true, desc: 'Trường Sinh Lưu: quyền ý hóa cá kình vượt sóng lao tới từng mục tiêu.' }),
-    O('Thanh Giao Xung Thiên Quyền', 28, 'hit', { m: 6, k: 4.2, mp: 48, cd: 18, art: 'g_rong', shake: 9, desc: 'Vuốt giao long từ trên giáng xuống từng mục tiêu, nứt đất.' }),
+    O('Thái Cực Liên Hoàn Quyền', 10, 'bolt', { anim: 'td_orbit', m: 3, k: 2.3, mp: 20, cd: 8, art: 'x16_td4', st: 'cham', stDur: 2, desc: 'Loạt quyền ảnh xoay quanh thân rồi lần lượt phóng tới quái, làm chậm.' }),
+    O('Thanh Giao Xung Thiên Quyền', 14, 'hit', { anim: 'td_dragon', m: 3, k: 2.3, mp: 20, cd: 7, art: 'x16_td5', shake: 9, desc: 'Long quyền từ trên giáng xuống từng mục tiêu, nứt đất.' }),
+    O('Trường Sinh Chiến Ý', 18, 'buff', { anim: 'td6', mp: 24, cd: 24, dur: 10, atk: 0.3, crit: 10, art: 'x16_td6', desc: 'Chiến ý bùng phát: công lực +30% (mỗi cấp +2%), chí mạng +10% trong 10 giây.' }),
+    O('Thiên Kình Bá Quyền', 25, 'hit', { anim: 'td_uppercut', m: 5, k: 3.4, mp: 40, cd: 15, art: 'x16_td7', knock: true, desc: 'Nứt đất, một nắm đấm khổng lồ trồi từ dưới lên, hất văng.' }),
+    O('Phong Thần Thối · Tuyệt', 28, 'bolt', { anim: 'td_storm', m: 6, k: 4.2, mp: 48, cd: 18, art: 'x16_td8', knock: true, shake: 9, desc: 'Bão cước khí cuộn tới từng mục tiêu rồi nổ thành lốc xoáy.' }),
   ],
   // Ngụy Khi Sương: Tịch Tử Kiếm Quyết + bộ chiêu bản Offline (nks_*) + 2 chiêu mới (ol_*)
   nguykhisuong: [
-    O('Tịch Tử Kiếm Quyết', 1, 'hit', { m: 5, k: 2.1, mp: 16, cd: 5, art: 'nks_tt', drain: 0.1, shake: 6, desc: 'Huyết kiếm từ trời cắm xuống, mỗi mục tiêu một thanh, hút 10% sát thương.' }),
-    O('Vấn Đạo Kiếm Khí', 5, 'bolt', { m: 2, k: 1.9, mp: 14, cd: 4, art: 'nks_kiemkhi', hit: 'g_huyet', desc: 'Trăng khuyết huyết sắc bay tới từng mục tiêu.' }),
-    O('Huyết Ảnh Kiếm Bộ', 8, 'dash', { m: 3, k: 1.7, mp: 14, cd: 8, r: 300, art: 'ol_kiembo', desc: 'Hóa huyết ảnh lướt tới, chém kẻ địch trên đường.' }),
-    O('Huyết Kiếm Lạc', 10, 'hit', { m: 3, k: 2.6, mp: 22, cd: 9, art: 'nks_kiemlac', drain: 0.2, shake: 7, desc: 'Vấn Đạo Trảm: huyết kiếm rơi xuống từng mục tiêu, hút 20% sát thương.' }),
-    O('Kiếm Trận Hộ Thân', 14, 'buff', { mp: 20, cd: 20, dur: 8, def: 0.25, art: 'nks_kiemtran', desc: 'Kiếm trận quấn thân: phòng thủ +25% (mỗi cấp +3%) trong 8 giây.' }),
-    O('Huyết Mạch Nghịch Lưu', 18, 'hit', { m: 5, k: 2.7, mp: 28, cd: 11, art: 'ol_huyetxoay', st: 'nghichhuyet', stDur: 4, desc: 'Xoáy huyết dưới chân từng mục tiêu, huyết mạch chảy ngược.' }),
-    O('Đạo Yên Vạn Pháp Kiếp', 25, 'hit', { m: 6, k: 3.6, mp: 40, cd: 15, art: 'nks_ult', st: 'nghichhuyet', stDur: 4, shake: 9, desc: 'Kiếm trời giáng xuống từng mục tiêu.' }),
-    O('Vạn Kiếm Quy Tông', 28, 'hit', { m: 6, k: 4.2, mp: 48, cd: 18, art: 'nks_vankiem', shake: 10, desc: 'Vạn kiếm xoáy về từng mục tiêu rồi nổ thành vòng kiếm.' }),
+    O('Tịch Tử Kiếm Quyết', 1, 'hit', { anim: 'nks_fall', m: 5, k: 2.1, mp: 16, cd: 5, art: 'nks_ult', drain: 0.1, shake: 8, desc: 'Huyết kiếm rơi từ rất cao, khựng lại sát đất rồi cắm xuống làm lõm đất, hút 10% sát thương.' }),
+    O('Vấn Đạo Phi Kiếm', 5, 'bolt', { anim: 'nks_fly', m: 2, k: 1.9, mp: 14, cd: 4, art: 'x16_nks2', desc: 'Phi kiếm huyết sắc bay tới từng mục tiêu.' }),
+    O('Huyết Ảnh Kiếm Tâm', 8, 'buff', { anim: 'nks3', mp: 16, cd: 20, dur: 10, atk: 0.25, crit: 8, art: 'x16_nks3', desc: 'Kiếm vòng quanh thân: công lực +25% (mỗi cấp +2%), chí mạng +8% trong 10 giây.' }),
+    O('Tứ Phương Huyết Kiếm', 10, 'hit', { anim: 'nks_tri', m: 3, k: 2.6, mp: 22, cd: 9, art: 'x16_nks4b', drain: 0.2, shake: 7, desc: 'Ba kiếm bay tới, rồi bốn kiếm từ bốn phía cắm vào người, hút 20% sát thương.' }),
+    O('Tử Lôi Cự Kiếm', 14, 'hit', { anim: 'nks_great', m: 3, k: 2.8, mp: 24, cd: 10, art: 'x16_nks5', st: 'choang', stDur: 1, shake: 10, desc: 'Cự kiếm treo trên đầu quái rồi giáng xuống cùng sấm tím, choáng.' }),
+    O('Huyết Mạch Nghịch Lưu', 18, 'buff', { anim: 'nks6', mp: 28, cd: 24, dur: 10, def: 0.2, atk: 0.2, art: 'x16_nks6', desc: 'Huyết liên nở dưới chân: phòng thủ +20% (mỗi cấp +3%), công lực +20% trong 10 giây.' }),
+    O('Đạo Yên Vạn Pháp Kiếp', 25, 'hit', { anim: 'nks_swarm', m: 6, k: 3.6, mp: 40, cd: 15, art: 'x16_nks7', st: 'nghichhuyet', stDur: 4, shake: 9, desc: 'Hàng loạt ma kiếm vòng cung từ sau lưng lao tới từng mục tiêu.' }),
+    O('Vạn Kiếm Quy Tông', 28, 'hit', { anim: 'nks_myriad', m: 6, k: 4.2, mp: 48, cd: 18, art: 'x16_nks8b', shake: 10, desc: 'Vô số tiểu kiếm xoáy quanh thân, bay vút lên rồi mưa xuống cắm vào mục tiêu.' }),
   ],
   // Tần Tâm Từ: Hoa Gian Kiếm Chỉ, Xà Nữ Kinh, Hoan Hỉ bí pháp, Ma Ngọc (bản gốc)
   tantamtu: [
@@ -87,7 +87,7 @@ export const OL_SKILLS = {
     O('Hoa Gian Kiếm Chỉ · Kiếm Khí Như Ý', 14, 'bolt', { m: 4, k: 2.0, mp: 18, cd: 7, art: 'hgkc2', hit: 'c_hgbloom', desc: 'Kiếm khí như ý tự tìm tới từng mục tiêu.' }),
     O('Xà Nữ Triền Thân', 18, 'hit', { m: 5, k: 2.7, mp: 28, cd: 12, art: 'kientamma', st: 'doc', stDur: 4, desc: 'Xà Nữ Kinh: xà ảnh quấn lấy từng mục tiêu, gây độc.' }),
     O('Ma Ngọc Khuynh Thành', 25, 'hit', { m: 6, k: 3.8, mp: 42, cd: 16, art: 'lucduc', st: 'choang', stDur: 1.2, shake: 8, desc: 'Ma Ngọc mê hồn khuynh thành: từng mục tiêu ngây người, choáng.' }),
-    O('Vạn Xà Phệ Tâm', 28, 'hit', { m: 6, k: 4.2, mp: 48, cd: 18, art: 'ol_vanxa', st: 'doc', stDur: 6, shake: 8, desc: 'Vạn xà trồi lên quấn cắn từng mục tiêu, gây độc.' }),
+    O('Vạn Xà Phệ Tâm', 28, 'hit', { anim: 'ttt_snakes', m: 6, k: 4.2, mp: 48, cd: 18, art: 'x16_ttt', st: 'doc', stDur: 6, shake: 8, desc: 'Vạn xà trồi lên cắn từng mục tiêu, gây độc.' }),
   ],
   // Cơ Vân Đạo: bộ chiêu gốc (Phá Quân, Bắc Đẩu, Vô Cực Hóa Kình, Ngũ Diệu Kiếm Mang, Thiên Đế Cự Thủ, Nhất Kiếm)
   covandao: [
@@ -98,7 +98,7 @@ export const OL_SKILLS = {
     O('Ngũ Diệu Kiếm Mang', 14, 'hit', { m: 5, k: 2.0, mp: 20, cd: 7, art: 'bacdau', desc: 'Năm cột kiếm mang tinh tú, mỗi cột giáng một mục tiêu.' }),
     O('Thiên Đế Cự Thủ', 18, 'hit', { m: 4, k: 2.9, mp: 30, cd: 11, art: 'sk_cvd_ct', shake: 7, desc: 'Bàn tay của Thiên Đế vồ xuống từng mục tiêu.' }),
     O('Uyên Thông Thiên Đế · Nhất Kiếm', 25, 'hit', { m: 6, k: 4.0, mp: 44, cd: 16, art: 'sk_cvd_kiem', shake: 9, desc: 'Kiếm của Uyên Thông Thiên Đế cắm xuống từng mục tiêu, nổ vòng kiếm khí.' }),
-    O('Tinh Hà Đảo Quyển', 28, 'hit', { m: 6, k: 4.3, mp: 50, cd: 19, art: 'ol_tinhha', st: 'cham', stDur: 3, shake: 9, desc: 'Ngân hà đảo cuộn, sụp xuống từng mục tiêu, làm chậm.' }),
+    O('Tinh Hà Đảo Quyển', 28, 'hit', { anim: 'cvd_stars', m: 6, k: 4.3, mp: 50, cd: 19, art: 'x16_cvd8', st: 'cham', stDur: 3, shake: 9, desc: 'Chuỗi tinh bạo hình sao nổ nối tiếp nhau trên các mục tiêu, làm chậm.' }),
   ],
   // Dục Hồng Nhan: Ma Diễm, Dục Hỏa, Phượng Hoàng (bản gốc) + Hỏa Liên chưởng
   duchongnhan: [
@@ -106,10 +106,10 @@ export const OL_SKILLS = {
     O('Dục Hỏa Liên Hoa', 5, 'hit', { m: 2, k: 2.3, mp: 14, cd: 5, art: 'mv_ht_hoalien', st: 'bong', stDur: 4, desc: 'Hỏa liên nở trên từng mục tiêu, thiêu đốt.' }),
     O('Dục Hỏa Hộ Thân', 8, 'buff', { mp: 18, cd: 20, dur: 8, def: 0.3, art: 'phuonghoang', desc: 'Lửa dục hỏa bao thân: phòng thủ +30% (mỗi cấp +3%) trong 8 giây.' }),
     O('Phượng Hoàng Niết Bàn', 10, 'hit', { m: 3, k: 2.1, mp: 26, cd: 14, art: 'sk_dhn_nb', heal: 0.16, st: 'bong', stDur: 3, desc: 'Phượng hoàng niết bàn trên từng mục tiêu: thiêu đốt, bản thân hồi 16% máu.' }),
-    O('Ma Diễm Trảo', 14, 'hit', { m: 3, k: 2.6, mp: 22, cd: 8, art: 'ol_matrao', st: 'bong', stDur: 3, desc: 'Trảo ma diễm xé xuống từng mục tiêu.' }),
+    O('Ma Diễm Trảo', 14, 'hit', { anim: 'dhn_claw', m: 3, k: 2.6, mp: 22, cd: 8, art: 'x16_dhnclaw', st: 'bong', stDur: 3, desc: 'Trảo ma diễm xé xuống từng mục tiêu.' }),
     O('Hỏa Liên Chưởng', 18, 'hit', { m: 4, k: 2.9, mp: 28, cd: 10, art: 'hoalien', st: 'bong', stDur: 3, desc: 'Hỏa liên nở dưới chân từng mục tiêu, thiêu đốt.' }),
     O('Ma Thai Dục Tiên Thể · Phượng Hoàng', 25, 'hit', { m: 6, k: 4.0, mp: 46, cd: 18, art: 'phuonghoang', st: 'bong', stDur: 5, shake: 9, desc: 'Ma Thai hóa phượng hoàng lửa giáng xuống từng mục tiêu.' }),
-    O('Dục Hỏa Phần Thiên', 28, 'hit', { m: 6, k: 4.3, mp: 50, cd: 19, art: 'ol_hoatru', st: 'bong', stDur: 5, shake: 10, desc: 'Cột lửa phần thiên bùng lên dưới từng mục tiêu.' }),
+    O('Dục Hỏa Phần Thiên', 28, 'hit', { anim: 'dhn_pillar', m: 6, k: 4.3, mp: 50, cd: 19, art: 'x16_dhnpillar', st: 'bong', stDur: 5, shake: 10, desc: 'Đất nứt, cột lửa phượng hoàng phun lên dưới từng mục tiêu.' }),
   ],
   // Tạ Đạo Uẩn: Tu La Hắc Diễm, Thanh Giao Phiên Hải, Trấn Hồn Phù Trận, Cửu Thiên Lôi Phạt
   tadaouan: [
