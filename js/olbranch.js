@@ -4,10 +4,10 @@
 // Nhánh quyết định: thuộc tính chủ, 2 tâm pháp cấp 12 · 22, đồ nào được tính công lực.
 // Lần đầu chọn miễn phí; đổi nhánh tốn bạc, hoàn điểm tiềm năng (nếu đổi thuộc tính chủ) và điểm 2 tâm pháp nhánh.
 // ============================================================
-import { W, H, bus } from './core.js?v=898486';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=898486';
-import { save } from './quest.js?v=898486';
-import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, olBranch, olBrMain, olBrCost } from './oldata.js?v=898486';
+import { W, H, bus } from './core.js?v=937944';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=937944';
+import { save } from './quest.js?v=937944';
+import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, olBranch, olBrMain, olBrCost } from './oldata.js?v=937944';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e', GOLD = '#e6c27a';
 const rgb = c => `rgb(${c.join(',')})`;

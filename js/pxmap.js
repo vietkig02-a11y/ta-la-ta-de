@@ -5,8 +5,8 @@
 //  Bước 3 · ĐẶT MÔ HÌNH của pxmodel.js đè lên, xếp theo chiều sâu; bóng đổ in sẵn xuống nền
 //  Mỗi bản đồ chỉ là một bảng bố cục (LAYOUT) → thêm bản đồ mới = thêm bố cục, không viết lại phần vẽ
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, at, rect, blit, mix, dim, tone, bay, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=898486';
-import * as M from './pxmodel.js?v=898486';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, at, rect, blit, mix, dim, tone, bay, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=937944';
+import * as M from './pxmodel.js?v=937944';
 
 export const PS = 2;   // 1 chấm bản đồ = 2 điểm thế giới
 const V = 0, GRASS = 1, PATH = 2, PLAZA = 3, WATER = 4, TOP = 5, WALL = 6, STEP = 7, DECK = 8, RAMP = 9;
@@ -18,6 +18,7 @@ const model = (k, f) => MODELS[k] || (MODELS[k] = f());
 export const LAYOUTS = {
   matinh: {
     w: 1372, h: 1065, seed: 21,
+    bare: true,   // chỉ còn nền (cỏ, đường, gạch, bệ, bậc thang, hồ, cầu); đổi thành false để hiện lại mô hình
     island: [[-20, 352], [40, 330], [100, 306], [180, 292], [255, 266], [330, 248], [410, 226], [470, 204], [686, 196], [902, 204], [962, 226], [1040, 250], [1110, 278], [1190, 300], [1255, 318], [1312, 336], [1392, 356], [1392, 884], [1300, 902], [1230, 928], [1150, 940], [1060, 948], [980, 936], [900, 912], [845, 900], [528, 900], [470, 896], [420, 922], [340, 940], [250, 930], [180, 918], [110, 888], [50, 862], [-20, 846]],
     water: [{ e: [1110, 436, 74, 62] }, { e: [1180, 622, 110, 52] }, { p: [[1070, 470], [1152, 470], [1152, 600], [1080, 600]] }],
     paths: [
@@ -116,6 +117,7 @@ export function compose(L, stage) {
   const freeG = (x, y, d) => { for (const [a, c] of [[0, 0], [-d, 0], [d, 0], [0, -d * 0.6], [0, d * 0.6], [-d, d * 0.5], [d, d * 0.5]]) { const X = x + a | 0, Y = y + c | 0; if (!at2(X, Y) || mat[Y * PW + X] !== GRASS || occ[Y * PW + X] || pq[Y * PW + X] > -5) return false; } return true; };
   const spots = []; for (let i = 0; i < 2600 && spots.length < 78; i++) { const x = r() * PW | 0, y = 220 + r() * 720 | 0; const nearEdge = !freeG(x, y, 26); if (!freeG(x, y, 12) || (!nearEdge && r() < 0.8) || spots.some(s => Math.hypot(s[0] - x, (s[1] - y) * 1.5) < 26)) continue; spots.push([x, y]); const k = r() * 6 | 0; put('shr' + k, () => M.shrub(k + 1, 34 + k * 4, 24 + k * 2, [PAL.violet, null, PAL.violet, PAL.pink, null, PAL.violet][k]), x, y + 4, { small: 1 }); foot(x, y, 12, 5); }
   const tufts = []; for (let i = 0; i < 4200 && tufts.length < 210; i++) { const x = r() * PW | 0, y = 220 + r() * 720 | 0; if (freeG(x, y, 6)) tufts.push([x, y, r() * 5 | 0]); }
+  if (L.bare) { const keep = props.filter(p => /^bridge/.test(p.k)); props.length = 0; props.push(...keep); occ.fill(0); tufts.length = 0; }
 
   // ===== bóng đổ của mô hình (nghiêng phải, lùi lên) + bóng tiếp đất =====
   for (const p of props) { if (p.noshade) continue; const b = p.b, x0 = Math.round(p.x - b.w / 2), lim = p.back ? 26 : p.rail ? 30 : 150; for (let j = 0; j < b.h; j++) { const hh = b.h - 1 - j; if (hh > lim) continue; const sx = Math.round(hh * 0.5), sy = Math.round(hh * -0.2); for (let i = 0; i < b.w; i++) if (b.d[j * b.w + i]) { const X = x0 + i + sx, Y = p.y - 2 + sy; if (at2(X, Y)) shade[Y * PW + X] = 1; } }
@@ -150,9 +152,9 @@ export function compose(L, stage) {
   // mép cỏ rủ xuống vách
   for (let x = 0; x < PW; x++) for (let y = 830; y < 970; y++) { const k = y * PW + x; if (mat[k] === GRASS && !mat[k + PW]) { const n = 2 + hsh(x, 3, 8) * 7 | 0; for (let j = 1; j <= n; j++) px(out, x, y + j, PAL.grass[j < 2 ? 3 : j < n ? 1 : 4]); break; } }
   // đá bước, hoa cỏ sát đất, lá sen
-  for (const [sx, sy, n, dx, dy] of [[180, 352, 5, -24, 5], [1186, 356, 4, 24, 6], [226, 650, 4, -26, 8], [70, 800, 1, 0, 0], [1130, 800, 5, 18, 14], [1290, 800, 3, 16, -16], [1010, 860, 4, 26, 6], [420, 800, 3, 26, -7]]) for (let i = 0; i < n; i++) { const x = sx + dx * i | 0, y = sy + dy * i + (i & 1) * 5 | 0; if (freeG(x, y, 4)) { const b = model('ss' + (i % 4), () => M.stepStone(i % 4 + 1, 20 + (i % 3) * 3, 10 + (i % 2) * 2)); blit(out, b, x - b.w / 2, y - 6); } }
+  if (!L.bare) for (const [sx, sy, n, dx, dy] of [[180, 352, 5, -24, 5], [1186, 356, 4, 24, 6], [226, 650, 4, -26, 8], [70, 800, 1, 0, 0], [1130, 800, 5, 18, 14], [1290, 800, 3, 16, -16], [1010, 860, 4, 26, 6], [420, 800, 3, 26, -7]]) for (let i = 0; i < n; i++) { const x = sx + dx * i | 0, y = sy + dy * i + (i & 1) * 5 | 0; if (freeG(x, y, 4)) { const b = model('ss' + (i % 4), () => M.stepStone(i % 4 + 1, 20 + (i % 3) * 3, 10 + (i % 2) * 2)); blit(out, b, x - b.w / 2, y - 6); } }
   for (const [x, y, t] of tufts.sort((a, b) => a[1] - b[1])) { const b = model('tuft' + t, () => M.tuft(t + 1, [null, PAL.violet, null, PAL.pink, PAL.violet][t])); blit(out, b, x - 9, y - 13); }
-  for (const [x, y, f] of [[1078, 410, 1], [1106, 424, 0], [1130, 446, 1], [1086, 452, 0], [1118, 640, 1], [1150, 628, 0], [1196, 642, 1], [1228, 622, 1], [1180, 612, 0], [1250, 606, 0], [1140, 598, 0]]) if (mat[y * PW + x] === WATER) { const i = (x + f) % 3, b = model('lot' + i + f, () => M.lotus(i + f * 3 + 1, f)); blit(out, b, x - 17, y - 11); }
+  if (!L.bare) for (const [x, y, f] of [[1078, 410, 1], [1106, 424, 0], [1130, 446, 1], [1086, 452, 0], [1118, 640, 1], [1150, 628, 0], [1196, 642, 1], [1228, 622, 1], [1180, 612, 0], [1250, 606, 0], [1140, 598, 0]]) if (mat[y * PW + x] === WATER) { const i = (x + f) % 3, b = model('lot' + i + f, () => M.lotus(i + f * 3 + 1, f)); blit(out, b, x - 17, y - 11); }
   // mây che chân vách
   const c2 = []; for (let i = 0; i < 60; i++) { const x = r() * (PW + 100) - 50; if (x > 480 && x < 892) continue; c2.push([x, edgeY(Math.max(2, Math.min(PW - 3, x))) + 128 + r() * 70, r() * 6 | 0]); } for (const [x, y, k] of c2.sort((a, b) => a[1] - b[1])) blit(out, puffs[k], x - puffs[k].w / 2, y - puffs[k].h * 0.7, k & 1);
 
@@ -162,7 +164,7 @@ export function compose(L, stage) {
   for (const t of L.tops) { const [x0, y0, x1, y1] = box(t); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { if (!inTop(t, x, y)) continue; if (!inTop(t, x - 4, y) || !inTop(t, x + 4, y) || !inTop(t, x, y - 4)) mask.d[y * PW + x] = INK; } }
   for (let x = B.x0 - 2; x < B.x1 + 2; x++) { const h = Math.round(M.hump(x - B.x0, LB, B.H)); for (let y = B.y0 - 24; y < B.y1 + 8; y++) mask.d[y * PW + x] = y > B.y0 + h + 5 && y < B.y1 + h - 2 ? WH : mat[y * PW + x] === DECK || (x >= B.x0 && x < B.x1) ? INK : mask.d[y * PW + x]; }
   for (let k = 0; k < N; k++) if (occ[k] === 2) mask.d[k] = INK;
-  { const t = L.tops[0]; for (let y = t.y0 - 20; y < t.y0 + 74; y++) for (let x = t.x0; x < t.x1; x++) if (at2(x, y)) mask.d[y * PW + x] = INK; }
+  if (!L.bare) { const t = L.tops[0]; for (let y = t.y0 - 20; y < t.y0 + 74; y++) for (let x = t.x0; x < t.x1; x++) if (at2(x, y)) mask.d[y * PW + x] = INK; }
   for (const s of L.steps) for (let y = s.y0 - 3; y < Math.min(PH, s.y1 + 3); y++) for (let x = s.x0 + 2; x < s.x1 - 2; x++) mask.d[y * PW + x] = WH;
   return { ground: out, mask, props, mat, stats: { tiles: Object.values(T).reduce((a, v) => a + (Array.isArray(v) ? v.flat().length : 0), 0) } };
 }
