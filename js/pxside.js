@@ -6,7 +6,7 @@
 //  obj    : mô hình đặt tay [ảnh, x, y chân, tỉ lệ] · groves: cụm cây [x, y, bán kính, số cây]
 // Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới)
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=963330';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=963610';
 
 const R = (...a) => a.map(hex);
 const W0 = 1920, H0 = 1408;
@@ -263,7 +263,7 @@ export function composeSide(L, LIBSZ) {
   const lib = [], tint = B.tint || null;
   const put = (k, x, y, s, o = {}) => { const z = LIBSZ[k]; if (!z) return null; const e = { k, x: x | 0, y: y | 0, s, w: z[0] * s / 2, h: z[1] * s / 2, ...o }; lib.push(e); return e; };
   const foot = (cx, cy, rx, ry) => each(cx - rx, cy - ry, cx + rx + 1, cy + ry + 1, (x, y, k) => { if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) block[k] = 1; });
-  const shade = (cx, cy, rx, ry) => each(cx - rx, cy - ry, cx + rx + 1, cy + ry + 1, (x, y, k) => { if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) lit[k] = 2; });
+  const shade = (cx, cy, rx, ry) => L._ref || each(cx - rx, cy - ry, cx + rx + 1, cy + ry + 1, (x, y, k) => { if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) lit[k] = 2; });
   const isExit = (x, y, d) => Object.values(L.exits).some(([s, t]) => s === 'N' ? y < d && Math.abs(x - t) < 90 : s === 'S' ? y > PH - d && Math.abs(x - t) < 90 : s === 'W' ? x < d && Math.abs(y - t) < 90 : x > PW - d && Math.abs(y - t) < 90);
   const inCamp = (x, y, k = 0.9) => L.camps.some(([cx, cy, rad]) => Math.hypot(x - cx, (y - cy) * 1.2) < rad * k) || Math.hypot(x - L.boss[0], y - L.boss[1]) < 130;
   const free = (x, y, d) => { for (const [a, c] of [[0, 0], [-d, 0], [d, 0], [0, -d], [0, d]]) { const X = x + a | 0, Y = y + c | 0; if (X < 0 || Y < 0 || X >= PW || Y >= PH) continue; const m = mat[Y * PW + X]; if ((m !== LAND && m !== TOP && m !== DIRT) || onPath[Y * PW + X] || block[Y * PW + X]) return false; } return true; };

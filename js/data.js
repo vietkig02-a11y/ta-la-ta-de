@@ -1,9 +1,9 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=963330';
-import { applySide } from './pxside.js?v=963330';
-import { TREE_SWAP } from './pxnprops.js?v=963330';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=963610';
+import { applySide } from './pxside.js?v=963610';
+import { TREE_SWAP } from './pxnprops.js?v=963610';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
