@@ -4,16 +4,16 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { W, H, bus, input, assets } from './core.js?v=944289';
-import { addText, addFx, pfx, PFX } from './combat.js?v=944289';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=944289';
-import { save } from './quest.js?v=944289';
-import { atlases } from './entities.js?v=944289';
-import { SCENES } from './data.js?v=944289';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=944289';
-import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, OG_MAIN, ogMake, ogTierOfLv } from './olgear.js?v=944289';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=944289';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=944289';
+import { W, H, bus, input, assets } from './core.js?v=945684';
+import { addText, addFx, pfx, PFX } from './combat.js?v=945684';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=945684';
+import { save } from './quest.js?v=945684';
+import { atlases } from './entities.js?v=945684';
+import { SCENES } from './data.js?v=945684';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=945684';
+import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, OG_MAIN, ogMake, ogTierOfLv } from './olgear.js?v=945684';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=945684';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=945684';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -148,7 +148,7 @@ const teleList = game => { const h = olHome(game.state.ol), S = OL_SECT[h] || OL
 export function drawTelePanel(ctx, game) {
   const o = game.state.ol, TL = teleList(game), RH = 50, w = 620, h = 120 + TL.length * RH, x = W / 2 - w / 2, y = H / 2 - h / 2, SC = SCENES;
   ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.96 });
-  txt(ctx, 'Tháp Truyền Tống', x + w / 2, y + 34, 21, GOLD, { align: 'center', bold: true }); button(ctx, '✕', x + w - 44, y + 10, 32, 28, () => { ui.panel = null; }, { size: 13 });
+  txt(ctx, game.scene.def.teleName || 'Tháp Truyền Tống', x + w / 2, y + 34, 21, GOLD, { align: 'center', bold: true }); button(ctx, '✕', x + w - 44, y + 10, 32, 28, () => { ui.panel = null; }, { size: 13 });
   txt(ctx, `Bạc: ${fmt(o.gold)} · chọn nơi muốn tới`, x + w / 2, y + 58, 13, '#ffd76a', { align: 'center' });
   TL.forEach((d, i) => { const yy = y + 72 + i * RH, here = game.scene.id === d.id, ready = !!SC[d.id], ok = o.lv >= d.lv && ready;
     ctx.fillStyle = here ? 'rgba(159,230,138,0.1)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(x + 20, yy, w - 40, RH - 6, 8); ctx.fill();

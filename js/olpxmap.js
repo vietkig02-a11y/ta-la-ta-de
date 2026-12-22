@@ -6,8 +6,8 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=944289';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=944289';
+import { assets } from './core.js?v=945684';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=945684';
 
 export const PS = 4;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
@@ -331,6 +331,16 @@ function tintImg(im, [hue, sk, vk]) { const c = document.createElement('canvas')
         o = Math.round((r + (r1 + m0 - r) * w) * 255) << 16 | Math.round((gg + (g1 + m0 - gg) * w) * 255) << 8 | Math.round((b + (b1 + m0 - b) * w) * 255); } memo.set(key, o); }
     d[i] = o >> 16; d[i + 1] = o >> 8 & 255; d[i + 2] = o & 255; }
   g.putImageData(I, 0, 0); return c; }
+// vòng thái cực xoay của trận truyền tống: dựng sẵn các khung hình pixel (elip dẹt theo góc nhìn), vẽ dưới chân nhân vật
+let TELEFR = null;
+globalThis.__olTeleDraw = (g, pt, t) => { const r = (pt.r0 || 40) * 0.8, N = 48;
+  if (!TELEFR || TELEFR.r !== r) { TELEFR = []; TELEFR.r = r; const w = Math.ceil(r) * 2 + 2, h = Math.ceil(r * 0.65) * 2 + 2, COL = { li: [244, 244, 244], l2: [214, 214, 220], dk: [42, 42, 48], d2: [22, 22, 26], rm: [190, 234, 255] };
+    for (let f = 0; f < N; f++) { const c = mk(w, h), cg = c.getContext('2d'), I = cg.createImageData(w, h), an = f / N * Math.PI * 2, cs = Math.cos(an), sn = Math.sin(an);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = x + 0.5 - w / 2, dy = (y + 0.5 - h / 2) / 0.65, R = Math.hypot(dx, dy) / r; if (R > 1) continue; const U = (dx * cs + dy * sn) / r, V = (-dx * sn + dy * cs) / r, up = Math.hypot(U, V + 0.5), dn = Math.hypot(U, V - 0.5), li = up < 0.16 ? 0 : dn < 0.16 ? 1 : up < 0.5 ? 1 : dn < 0.5 ? 0 : U < 0 ? 1 : 0;
+        I.data.set([...(R > 0.93 ? COL.rm : li ? (R > 0.8 ? COL.l2 : COL.li) : (R > 0.8 ? COL.d2 : COL.dk)), 255], (y * w + x) * 4); }
+      cg.putImageData(I, 0, 0); TELEFR.push(c); } }
+  const im = TELEFR[Math.floor(t * 8) % N], sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(im, pt.x - im.width, pt.y - im.height, im.width * 2, im.height * 2); g.imageSmoothingEnabled = sm;
+  g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) { const k = (t * 0.4 + i / 2) % 1, rr = (r + 6 + k * 30) * 2; g.strokeStyle = `rgba(170,225,255,${0.5 * (1 - k)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(pt.x, pt.y, rr, rr * 0.65, 0, 0, Math.PI * 2); g.stroke(); } g.restore(); };
 function buildTileMap(def, id) {
   const L = PXL[def.tileMap]; if (!L || def._cg) return; const t0 = performance.now(), R = compose(L), S = 2, gk = 'cg_' + id, ck = gk + '_col';
   assets.img[gk] = toCanvas(R.ground); assets.img[ck] = toCanvas(R.mask); const props = [];
@@ -340,6 +350,9 @@ let frames = null; if (p.frames) { frames = [key]; p.frames.forEach((b, i) => { 
   // mô hình lấy từ kho có sẵn của game: bóng đổ do Scene tự in xuống nền
   for (const e of R.lib || []) { if (!assets.img[e.k]) continue; if (e.tint) { const tk = 'cg/' + def.tileMap + '/' + e.k; if (!assets.img[tk]) assets.img[tk] = tintImg(assets.img[e.k], e.tint); e.k = tk; } props.push({ img: e.k, x: Math.round(e.x * S), y: Math.round(e.y * S), s: e.s, col: null, nofade: !(e.big || e.tree), noshadow: !!e.small, walkOver: true }); }
   for (const n of def.npcs || []) if (L.npc && L.npc[n.id]) [n.x, n.y] = L.npc[n.id];
+  if (L.spawn) Object.assign(def.spawn, L.spawn);
+  // trận truyền tống: bước vào vòng thái cực nhỏ là mở bảng chọn nơi tới (online.js: __olPortal)
+  if (L.tele) { def.teleName = L.tele.name; if (!(def.portals || []).some(q => q.tele)) (def.portals = def.portals || []).push({ id: 'tele', x: L.tele.x * S, y: L.tele.y * S, r: L.tele.r * S, r0: L.tele.r, tele: true, label: L.tele.name }); }
   Object.assign(def, { w: L.w * S, h: L.h * S, groundArt: gk, groundFb: null, pixel: S, colMask: ck, roadMask: null, props, decals: [], blocks: [], paths: [], haze: null, minY: 400, walk: [[[0, 400], [L.w * S, 400], [L.w * S, L.h * S], [0, L.h * S]]], _cg: true });
   console.log(`[tilemap] ${id}: ${L.w}×${L.h}, ${props.length} mô hình, ${Math.round(performance.now() - t0)}ms`);
 }
