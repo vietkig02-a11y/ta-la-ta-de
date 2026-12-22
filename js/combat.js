@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=978163';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=978163';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=978163';
+import { assets, bus, dist, rand } from './core.js?v=979250';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=979250';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=979250';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -111,7 +111,8 @@ export class Projectile {
   }
   update(dt, targets) {
     this.age = (this.age || 0) + dt; this.trailT = (this.trailT || 0) - dt;
-    if (this.trailT <= 0 && this.heroArt) { this.trailT = 0.03; particle(this.x - Math.cos(this.ang) * 30, this.y - Math.sin(this.ang) * 30, { vx: -Math.cos(this.ang) * 80, vy: -Math.sin(this.ang) * 80 - 20, g: 0, life: 0.35, size: 4, col: this.heroCol, shape: 'ember' }); }
+    if (this.owner && this.owner.state && this.owner.state.online) { /* Online: đuôi sáng vẽ liền khối, không rải hạt */ }
+    else if (this.trailT <= 0 && this.heroArt) { this.trailT = 0.03; particle(this.x - Math.cos(this.ang) * 30, this.y - Math.sin(this.ang) * 30, { vx: -Math.cos(this.ang) * 80, vy: -Math.sin(this.ang) * 80 - 20, g: 0, life: 0.35, size: 4, col: this.heroCol, shape: 'ember' }); }
     else if (this.trailT <= 0) {
       this.trailT = 0.025;
       fx.list.push({ kind: 'petal', x: this.x - Math.cos(this.ang) * 40 + (Math.random() - 0.5) * 20, y: this.y - Math.sin(this.ang) * 40 + (Math.random() - 0.5) * 14, vx: -Math.cos(this.ang) * 60 + (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 40 + 30, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, t: 0, life: 0.6, col: PETAL[Math.floor(Math.random() * 3)] });
@@ -147,6 +148,7 @@ export class Projectile {
   draw(ctx) {
     if (this.skk && globalThis.__olSk && globalThis.__olSk.fly(ctx, this)) return;   // đạn đánh thường 16 khung (Online)
     if (this.heroArt) { const m = PFX[this.heroArt], im = assets.img['pfx/pfx_' + this.heroArt + '_b'] || assets.img['pfx/pfx_' + this.heroArt];
+      if (globalThis.__olSk && this.owner && this.owner.state && this.owner.state.online) globalThis.__olSk.colTail(ctx, this.heroCol, this.x, this.y, this.ang, Math.min(130, (this.age || 0) * this.speed), 34, Math.min(1, this.life * 6));
       if (m && im) { const f0 = Math.floor((this.age || 0) * m.fps), i = m.fly ? (f0 < m.fly[0] ? f0 : m.fly[0] + (f0 - m.fly[0]) % (m.fly[1] - m.fly[0])) : f0 % m.n, sx = (i % m.cols) * m.fw, sy = Math.floor(i / m.cols) * m.fh, s = 150 / m.fw * (this.vscale || 0.8) * 1.3 * (m.k || 1), a = Math.min(1, this.life * 6, (this.age || 0) * 14);
         ctx.save(); ctx.globalAlpha = a; ctx.translate(this.x, this.y); ctx.rotate(this.ang); if (m.add !== false) ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, sx, sy, m.fw, m.fh, -m.pivot[0] * s, -m.pivot[1] * s, m.fw * s, m.fh * s); ctx.restore(); }
       return; }

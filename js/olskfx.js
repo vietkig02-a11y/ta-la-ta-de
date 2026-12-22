@@ -1,9 +1,9 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus } from './core.js?v=978163';
-import { fx, particle, PFX } from './combat.js?v=978163';
-import { crater } from './olfx.js?v=978163';
+import { assets, bus } from './core.js?v=979250';
+import { fx, particle, PFX } from './combat.js?v=979250';
+import { crater } from './olfx.js?v=979250';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -13,8 +13,8 @@ const A = {
   nks_ult: [0.5, 0.867], tdj: [0.5, 0.5], tdk: [0.5, 0.5],
   tttj: [0.5, 0.55], ttt1: [0.5, 0.5], ttt2: [0.5, 0.5], ttt3: [0.5, 0.84], ttt4: [0.5, 0.5], ttt5: [0.5, 0.5], hacbang: [0.5, 0.88], ttt6: [0.5, 0.76], ttt7: [0.5, 0.89], ttt8: [0.5, 0.74],
   dhn2: [0.5, 0.5], dhn3: [0.5, 0.82], dhn5: [0.5, 0.84], dhn6: [0.5, 0.78], dhn8: [0.5, 0.5],
-  cvdj: [0.5, 0.5], cvd6: [0.5, 0.72], tdqj: [0.5, 0.5], tdq3: [0.5, 0.75], tdq4: [0.5, 0.5], tdq5: [0.5, 0.78], tdq6: [0.5, 0.76], tdq7: [0.5, 0.86], tdq8: [0.5, 0.84],
-  td3: [0.5, 0.85], td8c: [0.5, 0.86], nks2h: [0.5, 0.5], nks7h: [0.5, 0.85], nks8c: [0.5, 0.82], cvd3: [0.5, 0.76], cvd6b: [0.5, 0.77], cvd7: [0.5, 0.76], cvd8k: [0.5, 0.84],
+  cvdj: [0.5, 0.5], cvd6: [0.5, 0.72], tdqj: [0.5, 0.5], tdq3: [0.5, 0.75], tdq4: [0.5, 0.5], tdq5: [0.5, 0.78], tdq6: [0.5, 0.8], tdq7: [0.5, 0.86], tdq8: [0.5, 0.84],
+  td3: [0.5, 0.85], td8c: [0.5, 0.86], nks2h: [0.5, 0.5], nks7h: [0.5, 0.85], nks8c: [0.5, 0.82], cvd3: [0.5, 0.76], cvd6b: [0.5, 0.82], cvd7: [0.5, 0.76], cvd8k: [0.5, 0.84],
   ttt2b: [0.5, 0.5], ttt4b: [0.5, 0.5], ttt5b: [0.5, 0.5], tdq1: [0.5, 0.84], tdq4b: [0.5, 0.5], tdq5b: [0.5, 0.72], dhn7: [0.5, 0.8],
 };
 // đăng ký vào PFX để biểu tượng và ảnh minh hoạ trong bảng Kỹ năng dùng chính hoạt ảnh mới (ic = khung đẹp nhất)
@@ -44,6 +44,23 @@ function cell(g, k, f, x, y, size, o = {}) {
   const glow = o.glow ?? 0.28; if (glow > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * glow; g.drawImage(im, sx, sy, fw, fh, dx, dy, size, size); }
   g.restore();
 }
+
+// ---------- đuôi sáng cho vật đang bay (tờ 6 dải Gemini: vàng, đỏ, hồng, tím sao, lửa, băng) ----------
+export const TAIL_ROW = k => k.startsWith('tdq') ? 5 : k.startsWith('td') ? 0 : k.startsWith('nks') ? 1 : k.startsWith('ttt') ? 2 : k.startsWith('cvd') ? 3 : 4;
+export function tail(g, row, x, y, ang, len, h, al = 1) {
+  const im = assets.img['pfx/pfx_tails']; if (!im || len < 8 || al <= 0.02) return;
+  const rh = im.height / 6, hh = h * (1 + 0.14 * Math.sin(performance.now() / 28 + x * 0.07));
+  g.save(); g.translate(x, y); g.rotate(ang); if (Math.cos(ang) < 0) g.scale(1, -1);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.globalAlpha = al * 0.95;
+  g.drawImage(im, 0, row * rh, im.width, rh, -len + hh * 0.25, -hh / 2, len, hh);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.35; g.drawImage(im, 0, row * rh, im.width, rh, -len + hh * 0.25, -hh / 2, len, hh);
+  g.restore();
+}
+
+// màu chiêu → dải đuôi cùng tông (không có tông gần thì trả -1, vd. độc xanh)
+const TAIL_COL = [[255, 205, 110], [255, 80, 90], [255, 140, 180], [180, 150, 255], [255, 130, 60], [170, 225, 255]];
+export function tailRowOf(c) { if (!c) return -1; let b = -1, bd = 95; TAIL_COL.forEach((t, i) => { const d = Math.hypot(t[0] - c[0], t[1] - c[1], t[2] - c[2]); if (d < bd) { bd = d; b = i; } }); return b; }
+function colTail(g, c, x, y, ang, len, h, al) { const r = tailRowOf(c); if (r < 0) return false; tail(g, r, x, y, ang, len, h, al); return true; }
 
 // ---------- hàng đợi hiệu ứng ----------
 let E = [];
@@ -127,6 +144,7 @@ function missile(k, o) {
         const dx = 2 * u * (cx - e.x0) + 2 * q * (a[0] - cx), dy = 2 * u * (cy - e.y0) + 2 * q * (a[1] - cy); ang = Math.atan2(dy, dx);
         f = o.loop[((t - tF) * 20 | 0) % o.loop.length]; }
       const flip = e.left = Math.cos(ang) < 0;
+      if (t >= tF) tail(g, TAIL_ROW(k), x - Math.cos(ang) * o.size * 0.12, y - Math.sin(ang) * o.size * 0.12, ang, Math.min(o.size * 1.5, Math.hypot(x - e.x0, y - e.y0)), o.size * 0.4, al);
       cell(g, k, f, x, y, o.size, { rot: ang, flip, alpha: al });
     } });
 }
@@ -149,6 +167,7 @@ function orbitThenFly(k, o) {
           const f = Math.min(6, (t / tF * 6) | 0), ang = Math.atan2(e.ty - e.py, e.tx - e.px);
           cell(g, k, t < tF ? f : 7 + ((t * 16 | 0) % 4), e.px, e.py, o.size, { rot: ang, flip: Math.cos(ang) < 0, alpha: clamp01(t / 0.1) }); return; }
         const q = inQ((t - hold) / tv) * 0.7 + ((t - hold) / tv) * 0.3, x = lerp(e.x0 ?? e.px, e.tx, q), y = lerp(e.y0 ?? e.py, e.ty, q), ang = Math.atan2(e.ty - y, e.tx - x);
+        tail(g, TAIL_ROW(k), x - Math.cos(ang) * o.size * 0.15, y - Math.sin(ang) * o.size * 0.15, ang, Math.min(o.size * 1.6, Math.hypot(x - (e.x0 ?? e.px), y - (e.y0 ?? e.py))), o.size * 0.45);
         cell(g, k, 8 + ((t * 24 | 0) % 8), x, y, o.size * 1.08, { rot: ang, flip: Math.cos(ang) < 0 });
       } });
   }
@@ -160,7 +179,7 @@ function soar(k, o) {
   return add({ delay: o.delay, upd(e) { if (!e.snd && e.t >= tF) { e.snd = true; if (Math.random() < 0.3) bus.emit('sfx', 'dash'); } return e.t < T; },
     draw(g, e) { const t = e.t, q = t < tF ? 0 : inQ((t - tF) / tv), y = o.y - q * 460, f = o.frames[(t * 20 | 0) % o.frames.length];
       const al = t < tF ? t / tF : 1 - clamp01((q - 0.55) / 0.45);
-      if (q > 0.05) { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(0, y, 0, y + 90); gr.addColorStop(0, `rgba(255,120,150,${0.5 * al})`); gr.addColorStop(1, 'rgba(255,60,90,0)'); g.fillStyle = gr; g.fillRect(o.x - 2, y, 4, 90); g.restore(); }
+      if (q > 0.01) tail(g, TAIL_ROW(k), o.x, y + o.size * 0.18, -Math.PI / 2, Math.min(o.size * 2, q * 460), o.size * 0.46, al);
       cell(g, k, f, o.x, y, o.size, { rot: -Math.PI / 2, alpha: al }); } });
 }
 
@@ -169,10 +188,12 @@ export function skBuff(k, who, secs, size) {
   E = E.filter(e => !(e.buff && e.who === who));
   const open = k === 'nks6' ? run(0, 4, 0.08) : k === 'nks3' ? run(0, 2, 0.09) : run(0, 3, 0.08), tO = dur(open);
   const loop = k === 'nks6' ? [5, 6, 7, 8, 9, 10, 11] : k === 'nks3' ? [3, 4, 5, 6, 7, 8, 9, 10, 11] : [4, 5, 6, 7, 8, 9, 10, 11], tC = 0.4, T = Math.max(tO + tC + 0.6, secs || 6);
-  const keep = k === 'cvd6b' ? 0.85 : k === 'cvd3' || k === 'td3' ? 0.7 : 0.5, front = k === 'cvd6b' ? 0.45 : k === 'cvd3' || k === 'td3' ? 0.32 : 0.2;
+  const keep = k === 'cvd6b' || k === 'tdq6' ? 0.92 : k === 'cvd3' || k === 'td3' ? 0.7 : 0.5, front = k === 'cvd6b' || k === 'tdq6' ? 0.7 : k === 'cvd3' || k === 'td3' ? 0.32 : 0.2;
   const big = k === 'cvd6b' || k === 'cvd3' ? 1.18 : 1;
   // lúc mới thi triển, sét sao của chiêu 3 kéo dài từ trên cao giáng xuống rồi thu về quanh thân
   const tall = e => k === 'cvd3' && e.t < 0.55 ? 1 + 0.9 * (1 - e.t / 0.55) : 1;
+  // chiêu 3 Tinh Xạ: sét sao giáng xuống xong thì còn lại các vì sao bay quanh thân (không còn vòng tròn dưới chân)
+  const sheet = e => k === 'cvd3' && e.t > 0.95 ? 'cvd6b' : k;
   const e = add({ buff: true, who, upd(e) { return e.t < T && who && !who.dead; }, frame(e) {
       if (e.t < tO) { const s = at(open, e.t); return s ? s.f : loop[0]; }
       if (e.t > T - tC) return 12 + Math.min(3, ((e.t - (T - tC)) / tC * 4) | 0);
@@ -180,8 +201,8 @@ export function skBuff(k, who, secs, size) {
     // sau 1,6 giây vòng hộ thể mờ bớt để không che tầm nhìn
     al(e) { return e.t < 1.6 ? 1 : Math.max(keep, 1 - (e.t - 1.6) * 1.2); },
     // hộ thể sao của Cơ Vân Đào: to và rực hơn (cộng sáng mạnh) để không bị chìm vào nền cỏ
-    ground(g, e) { cell(g, k, e.frame(e), who.x, who.y + 4, size * big, { alpha: e.al(e), glow: big > 1 ? 0.75 : undefined, sy: tall(e) }); },
-    draw(g, e) { cell(g, k, e.frame(e), who.x, who.y + 4, size * big, { alpha: (e.t < 1.6 ? Math.max(0.42, front) : front), glow: big > 1 ? 0.3 : 0, sy: tall(e) }); } });
+    ground(g, e) { cell(g, sheet(e), e.frame(e), who.x, who.y + 4, size * big * (sheet(e) === k ? 1 : 0.86), { alpha: e.al(e), glow: big > 1 ? 0.75 : undefined, sy: tall(e) }); },
+    draw(g, e) { cell(g, sheet(e), e.frame(e), who.x, who.y + 4, size * big * (sheet(e) === k ? 1 : 0.86), { alpha: (e.t < 1.6 ? Math.max(0.42, front) : front), glow: big > 1 ? 0.3 : 0, sy: tall(e) }); } });
   shake(4); return e;
 }
 
@@ -199,7 +220,8 @@ function basicPetal(p, ang, i, s) {
   add({ upd: e => e.t < dur(SLASH), draw(g, e) { const f = at(SLASH, e.t); if (f) cell(g, 'tttj', f.f, x0, y0, size, { rot, flip, glow: 0.2 }); } });
 }
 // đạn đánh thường của hệ tầm xa bay theo Projectile: khung 0 hiện hình, 3–9 lặp khi bay, 10–15 nổ khi trúng
-export function skFly(g, pj) { if (!skImg(pj.skk)) return false; const age = pj.age || 0;
+export function skFly(g, pj) { if (!skImg(pj.skk)) return false; const age = pj.age || 0, sz = pj.sksize || 100;
+  tail(g, TAIL_ROW(pj.skk), pj.x - Math.cos(pj.ang) * sz * 0.14, pj.y - Math.sin(pj.ang) * sz * 0.14, pj.ang, Math.min(sz * 1.35, age * (pj.speed || 800)), sz * 0.36, Math.min(1, pj.life * 9));
   cell(g, pj.skk, age < 0.05 ? 1 : 3 + ((age * 22 | 0) % 7), pj.x, pj.y, pj.sksize || 100, { rot: pj.ang, flip: Math.cos(pj.ang) < 0, alpha: Math.min(1, pj.life * 9) }); return true; }
 export function skBurst(k, x, y, ang, size) { if (!skImg(k)) return false; stamp(k, { x, y, size, rot: Math.cos(ang) < 0 ? ang - Math.PI : ang, list: run(10, 15, 0.045) }); return true; }
 export function skBasic(p, ang, i, s) {
@@ -320,4 +342,4 @@ export function skCast(id, c) { const f = CAST[id]; if (!f) return false; f(c); 
 export function skUpdate(dt) { if (!E.length) return; for (const e of E) { e.t += dt; if (e.t >= 0 && e.upd(e) === false) e.gone = true; } E = E.filter(e => !e.gone); }
 export function skDrawGround(g) { for (const e of E) if (e.t >= 0 && e.ground) e.ground(g, e); }
 export function skDraw(g) { for (const e of E) if (e.t >= 0 && e.draw) e.draw(g, e); }
-globalThis.__olSk = { list: () => E, img: skImg, cast: skCast, basic: skBasic, hasBasic, fly: skFly, burst: skBurst };
+globalThis.__olSk = { list: () => E, img: skImg, cast: skCast, basic: skBasic, hasBasic, fly: skFly, burst: skBurst, colTail };
