@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=956793';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=956793';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=956793';
-import { ptOn } from './thanthong.js?v=956793';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=956793';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=960325';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=960325';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=960325';
+import { ptOn } from './thanthong.js?v=960325';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=960325';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -132,7 +132,11 @@ export class Player extends Actor {
     // lộ quyền đã lắp thay HẲN bộ 5 đòn cơ bản (Quần Hùng dùng kiếm của thân võ lâm)
     const Q0 = this.world !== 'quanhung' ? quyenOf(this.state) : null, list = Q0 && Q0.combo ? Q0.combo : SKILLS['td.basic'].combo;
     const i = this.comboGap > 0 && this.comboSet === list ? (this.comboI + 1) % list.length : 0; this.comboSet = list;
-    const tg = this.autoTarget(game, list[i]), a = tg ? Math.atan2(tg.y - this.y, tg.x - this.x) : this.aim(game);
+    let tg = this.autoTarget(game, list[i]);
+    // Online: cả chuỗi đánh thường bám MỘT mục tiêu (không nhảy sang con khác giữa chuỗi)
+    const lk = this.comboLock; if (this.state && this.state.online && i > 0 && lk && !lk.dead && game.enemies.includes(lk) && Math.hypot(lk.x - this.x, lk.y - this.y) < 150) tg = lk;
+    this.comboLock = tg;
+    const a = tg ? Math.atan2(tg.y - this.y, tg.x - this.x) : this.aim(game);
     this.combo = { i, t: 0, hit: false, ang: a, step: list[i], queued: false, tg };
     this.comboI = i; this.dir = dir8(Math.cos(a), Math.sin(a));
     bus.emit('sfx', 'swing');
@@ -140,8 +144,8 @@ export class Player extends Actor {
   updateCombo(dt, game) {
     const c = this.combo, s = c.step;
     const QS = this.world !== 'quanhung' ? quyenOf(this.state) : null, own = !!(QS && QS.combo);
-    if (QS && !own) dt *= QS.spd || 1;
-    dt *= heroCls(this.state).atkSpd || 1;   // tốc độ đánh theo hệ tu
+    const online = !!(this.state && this.state.online);   // Online: tốc đánh khóa (olPlayerUpdate đã nhân hệ số chung)
+    if (!online) { if (QS && !own) dt *= QS.spd || 1; dt *= heroCls(this.state).atkSpd || 1; }   // tốc độ đánh theo hệ tu
     c.t += dt;
     const k = c.t / s.dur;
     // lướt tới trong nửa đầu đòn
@@ -152,8 +156,8 @@ export class Player extends Actor {
     if (!c.hit && k >= (s.hitAt ?? 0.42)) {
       c.hit = true;
       const hx = this.x + Math.cos(c.ang) * 52, hy = this.y + Math.sin(c.ang) * 34;
-      if (this.hero && !waSheet(this)) heroHitFx(this, hx, hy, c, s);   // cầm binh khí có hoạt ảnh riêng: dùng hiệu ứng của binh khí
-      else if (this.state && this.state.online && !this.hero && globalThis.__olSk) globalThis.__olSk.basic(this, c.ang, c.i, s);   // Online · Tạ Diệm: quyền cước 16 khung vừa người
+      if (online && globalThis.__olSk && globalThis.__olSk.hasBasic(this)) globalThis.__olSk.basic(this, c.ang, c.i, s);   // Online: đòn J 16 khung vẽ riêng cho nhân vật
+      else if (this.hero && !waSheet(this)) heroHitFx(this, hx, hy, c, s);   // cầm binh khí có hoạt ảnh riêng: dùng hiệu ứng của binh khí
       else if (this.world === 'quanhung') {
         // kiếm: vệt kiếm khí xanh bạc đúng tầm đánh
         fx.list.push({ kind: 'crescent', x: hx, y: hy - 46, t: 0, life: 0.26, ang: c.ang, R: s.reach * 0.9, w: s.knock ? 26 : 18, col: [170, 225, 255], flip: c.i % 2 === 1, world: true });
@@ -178,7 +182,14 @@ export class Player extends Actor {
         if (s.around) return Math.hypot(e.x - this.x, (e.y - this.y) * 1.4) < s.around * RK;
         if (s.line) { const dx = e.x - this.x, dy = (e.y - this.y) * 1.3, al = dx * Math.cos(c.ang) + dy * Math.sin(c.ang), sd = Math.abs(-dx * Math.sin(c.ang) + dy * Math.cos(c.ang)); return al > -10 && al < s.line * RK && sd < 70; }
         return Math.hypot(e.x - hx, e.y - hy) < qr; };
-      for (const e of game.enemies) if (!e.dead && inHit(e)) {
+      let tgs = game.enemies.filter(e => !e.dead && inHit(e));
+      if (online) {   // Online: đánh thường luôn chỉ trúng MỘT mục tiêu (ưu tiên kẻ đang nhắm, rồi kẻ gần nhất)
+        tgs = tgs.filter(e => !e.friendly && !e.yielded).concat((globalThis.__olPvpList ? globalThis.__olPvpList() : []).filter(inHit));
+        const d = e => e === c.tg ? -1 : Math.hypot(e.x - this.x, e.y - this.y);
+        if (tgs.length > 1) tgs = [tgs.reduce((a, b) => d(a) <= d(b) ? a : b)];
+        if (tgs[0] && tgs[0]._net) { globalThis.__olPvpHit(tgs[0], (s.dmg || 14) / 14); tgs = []; any = true; }
+      }
+      for (const e of tgs) {
         // cung: tầm xa nhưng kém chính xác · càng xa càng dễ trượt (12% → 32%)
         if (Q && Q.wp === 'cung' && s.line) { const d = Math.hypot(e.x - this.x, e.y - this.y); if (Math.random() < 0.12 + 0.2 * Math.min(1, d / (s.line * RK))) { addText(e.x, e.y - 130 * (e.scale || 1), 'Trượt', '#cfd6e0', 16); continue; } }
         any = true; const ok = damage(e, s.dmg * (own ? 1 : (Q && Q.dmg) || 1), this, { stagger: s.knock ? 0.6 : 0.3 }); if (ok && this.hero) heroOnHit(this, e);

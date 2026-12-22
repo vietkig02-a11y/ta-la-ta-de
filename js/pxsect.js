@@ -4,7 +4,7 @@
 //  Hồng Hoa: thủy cung giữa hồ sen · Tâm Ma: đoạn nhai nứt đôi, cầu qua vực
 //  Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới). Ma Tình Tông giữ bố cục cũ trong pxmap.js
 // ============================================================
-import { PAL, hex, rngOf, hsh, noiseOf, buf, px, rect, tone, mix, outline, trim } from './pxkit.js?v=956793';
+import { PAL, hex, rngOf, hsh, noiseOf, buf, px, rect, tone, mix, outline, trim } from './pxkit.js?v=960325';
 
 // ---------- đá tảng tròn: nhiều khối elip chồng nhau, sáng từ trên trái, vân nứt, rêu phủ đỉnh ----------
 export function boulder(seed, w, h, pal = PAL.rock, moss = 0.4) {
@@ -144,7 +144,7 @@ export const SECT_LAYOUTS = {
     ring: { cx: 768, cy: 596, rx: 146, ry: 96 },
     steps: [{ x0: 690, x1: 846, y0: 350, y1: 406, ramp: 14 }, { x0: 690, x1: 846, y0: 898, y1: 1024, ramp: 16, h: 60 }],
     paths: [{ w: 30, p: [[-10, 620], [80, 620], [196, 620]] }, { w: 28, p: [[200, 620], [170, 470], [300, 330], [500, 260], [600, 380]] }, { w: 28, p: [[1340, 620], [1370, 470], [1240, 330], [1036, 260], [936, 380]] }, { w: 28, p: [[200, 620], [250, 780], [450, 880], [710, 860]] }, { w: 28, p: [[1340, 620], [1290, 780], [1090, 880], [826, 860]] }],
-    b3: [['lotus', 768, 600, { R: 46 }]],
+    b3: [], paint: 'olg_honghoa', falls2: [[300, 846, 84], [1232, 846, 84]],
     lib: [['pxa/mt_dien', 768, 338, 2, { r: [176, 50] }], ['pxa/mt_congchinh', 768, 893, 2, 'gate'],
       ['pxa/mt_dinh', 410, 530, 2, { r: [50, 24] }], ['pxa/mt_dinh', 1126, 530, 2, { r: [50, 24] }],
       ['pxa/mt_tongchu', 340, 380, 2, { r: [74, 30] }], ['pxa/mt_phong', 1196, 380, 2, { r: [80, 30] }], ['pxa/mt_diep', 170, 790, 2, { r: [62, 26] }], ['pxa/mt_chuong', 1366, 800, 2, { r: [42, 20] }], ['pxa/mt_vandai', 440, 930, 2, { r: [60, 28] }], ['pxa/mt_nghisu', 1100, 918, 2, { r: [72, 22] }],

@@ -20,7 +20,7 @@ export const OL_RULE = { ptsLv: 5, skLv: 2, deathExp: 0.05, potCd: 1.2 };
 // 4 thuộc tính tiềm năng
 export const OL_ATTR = [
   { id: 'str', name: 'Sức mạnh', col: '#ff9a7a', desc: 'Công lực hệ cận chiến (+2.2), khí huyết +3' },
-  { id: 'agi', name: 'Thân pháp', col: '#9fd8ff', desc: 'Công lực hệ nhanh (+2.2), chí mạng +0.15%, né +0.1%, tốc đánh' },
+  { id: 'agi', name: 'Thân pháp', col: '#9fd8ff', desc: 'Công lực hệ nhanh (+2.2), chí mạng +0.15%, né +0.1%, xuyên giáp +0.08%' },
   { id: 'vit', name: 'Thể chất', col: '#9fe68a', desc: 'Khí huyết +14, phòng thủ +0.6, hồi khí huyết +0.8 mỗi 5 giây' },
   { id: 'int', name: 'Tinh thần', col: '#d9b0ff', desc: 'Công lực hệ pháp (+2.4), chân khí +8, hồi chân khí +0.8 mỗi 5 giây' },
 ];
@@ -35,11 +35,11 @@ export const OL_CLASSES = {
   tantamtu: { name: 'Ảnh Sát', who: 'Tần Tâm Từ', role: 'Sát thủ · chí mạng', col: [240, 130, 210], main: 'agi', hpG: 19, atkG: 3.6, defG: 0.95, mpG: 7, spd: 1.1, crit: 12,
     base: { str: 2, agi: 8, vit: 4, int: 1 }, desc: 'Nhanh nhất, chí mạng cao, lướt ảnh và gieo độc. Máu mỏng, sống nhờ né tránh.' },
   covandao: { name: 'Tinh Xạ', who: 'Cơ Vân Đạo', role: 'Tầm xa · sát thương vật lý', col: [180, 150, 255], main: 'agi', hpG: 18, atkG: 3.5, defG: 0.9, mpG: 8, spd: 1.03, crit: 9, ranged: true,
-    base: { str: 2, agi: 7, vit: 4, int: 2 }, desc: 'Phóng kiếm khí từ xa, chiêu sao rơi phủ diện rộng. Đánh thường tầm xa.' },
+    jArt: 'cvdj', base: { str: 2, agi: 7, vit: 4, int: 2 }, desc: 'Phóng kiếm khí từ xa, chiêu sao rơi phủ diện rộng. Đánh thường tầm xa.' },
   duchongnhan: { name: 'Hỏa Pháp', who: 'Dục Hồng Nhan', role: 'Pháp sư · sát thương diện rộng', col: [255, 130, 80], main: 'int', hpG: 17, atkG: 3.8, defG: 0.85, mpG: 12, spd: 1, crit: 5, ranged: true,
     base: { str: 1, agi: 2, vit: 4, int: 8 }, desc: 'Ma diễm hệ hỏa, thiêu đốt cả bãi quái. Công cao nhất nhưng tốn chân khí.' },
-  tadaouan: { name: 'Băng Tâm', who: 'Tạ Đạo Uẩn', role: 'Pháp sư · khống chế, hồi máu', col: [170, 220, 255], main: 'int', hpG: 20, atkG: 3.3, defG: 1.05, mpG: 11, spd: 1, crit: 5, ranged: true,
-    bArt: 'nguyetnha', bHit: 'g_ice', base: { str: 1, agi: 3, vit: 5, int: 6 }, desc: 'Kiếm khí băng làm chậm và đóng băng, có Kim Cương Kinh hồi máu. Dễ chơi, treo máy bền.' },
+  tadaouan: { name: 'Băng Tâm', who: 'Tạ Đạo Uẩn', role: 'Pháp sư · khống chế', col: [170, 220, 255], main: 'int', hpG: 20, atkG: 3.3, defG: 1.05, mpG: 11, spd: 1, crit: 5, ranged: true,
+    bArt: 'nguyetnha', bHit: 'g_ice', jArt: 'tdqj', base: { str: 1, agi: 3, vit: 5, int: 6 }, desc: 'Hàn khí làm chậm và choáng, hộ thể phản đòn né đòn. Dễ chơi, treo máy bền.' },
 };
 export const OL_CLASS_IDS = Object.keys(OL_CLASSES);
 
@@ -54,7 +54,7 @@ const S = (name, lv, t, o) => ({ name, lv, t, mp: 10, cd: 5, k: 1.5, up: 0.12, r
 // mảng xếp theo cấp mở tăng dần: tự đánh ưu tiên chiêu ở cuối (mạnh nhất) trước
 export const OL_FXS = 130, OL_FXLAST = 1.2;
 const O = (name, lv, t, o) => S(name, lv, t, { oart: true, m: 1, ...o });
-export const OL_SKSET = 4;   // đổi bộ chiêu → hoàn điểm kỹ năng đã cộng
+export const OL_SKSET = 5;   // đổi bộ chiêu → hoàn điểm kỹ năng đã cộng
 export const OL_SKILLS = {
   // Tạ Diệm: các lộ quyền/chưởng của bản gốc
   tadiem: [
@@ -63,7 +63,7 @@ export const OL_SKILLS = {
     S('Bất Động Minh Vương Ấn', 8, 'pbuff', { mp: 30, cd: 45, dur: 20, counter: 20, pen: 10, art: 'kimchung', desc: 'Bản thân và đồng đội tổ đội ở gần: phản đòn 20%, xuyên giáp 10% trong 20 giây.' }),
     O('Thái Cực Liên Hoàn Quyền', 10, 'bolt', { anim: 'td_orbit', m: 3, k: 2.3, mp: 20, cd: 8, art: 'x16_td4', st: 'cham', stDur: 2, desc: 'Loạt quyền ảnh xoay quanh thân rồi lần lượt phóng tới quái, làm chậm.' }),
     O('Thanh Giao Xung Thiên Quyền', 14, 'hit', { anim: 'td_dragon', m: 3, k: 2.3, mp: 20, cd: 7, art: 'x16_td5', shake: 9, desc: 'Long quyền từ trên giáng xuống từng mục tiêu, nứt đất.' }),
-    O('Trường Sinh Chiến Ý', 18, 'buff', { anim: 'td6', mp: 24, cd: 24, dur: 10, atk: 0.3, crit: 10, art: 'x16_td6', desc: 'Chiến ý bùng phát: công lực +30% (mỗi cấp +2%), chí mạng +10% trong 10 giây.' }),
+    O('Trường Sinh Chiến Ý', 18, 'buff', { anim: 'td6', mp: 24, cd: 24, dur: 10, crit: 12, pen: 10, art: 'x16_td6', desc: 'Chiến ý bùng phát: chí mạng +12%, xuyên giáp +10% trong 10 giây.' }),
     O('Thiên Kình Bá Quyền', 25, 'hit', { anim: 'td_uppercut', m: 5, k: 3.4, mp: 40, cd: 15, art: 'x16_td7', knock: true, desc: 'Nứt đất, một nắm đấm khổng lồ trồi từ dưới lên, hất văng.' }),
     O('Phong Thần Thối · Tuyệt', 28, 'bolt', { anim: 'td_storm', m: 6, k: 4.2, mp: 48, cd: 18, art: 'x16_td8', knock: true, shake: 9, desc: 'Bão cước khí cuộn tới từng mục tiêu rồi nổ thành lốc xoáy.' }),
   ],
@@ -71,62 +71,64 @@ export const OL_SKILLS = {
   nguykhisuong: [
     O('Tịch Tử Kiếm Quyết', 1, 'hit', { anim: 'nks_fall', m: 5, k: 2.1, mp: 16, cd: 5, art: 'nks_ult', drain: 0.1, shake: 8, desc: 'Huyết kiếm rơi từ rất cao, khựng lại sát đất rồi cắm xuống làm lõm đất, hút 10% sát thương.' }),
     O('Vấn Đạo Phi Kiếm', 5, 'bolt', { anim: 'nks_fly', m: 2, k: 1.9, mp: 14, cd: 4, art: 'x16_nks2', desc: 'Phi kiếm huyết sắc bay tới từng mục tiêu.' }),
-    O('Huyết Ảnh Kiếm Tâm', 8, 'buff', { anim: 'nks3', mp: 16, cd: 20, dur: 10, atk: 0.25, crit: 8, art: 'x16_nks3', desc: 'Kiếm vòng quanh thân: công lực +25% (mỗi cấp +2%), chí mạng +8% trong 10 giây.' }),
+    O('Huyết Ảnh Kiếm Tâm', 8, 'buff', { anim: 'nks3', mp: 16, cd: 20, dur: 10, crit: 10, pen: 8, art: 'x16_nks3', desc: 'Kiếm vòng quanh thân: chí mạng +10%, xuyên giáp +8% trong 10 giây.' }),
     O('Tứ Phương Huyết Kiếm', 10, 'hit', { anim: 'nks_tri', m: 3, k: 2.6, mp: 22, cd: 9, art: 'x16_nks4b', drain: 0.2, shake: 7, desc: 'Ba kiếm bay tới, rồi bốn kiếm từ bốn phía cắm vào người, hút 20% sát thương.' }),
     O('Tử Lôi Cự Kiếm', 14, 'hit', { anim: 'nks_great', m: 3, k: 2.8, mp: 24, cd: 10, art: 'x16_nks5', st: 'choang', stDur: 1, shake: 10, desc: 'Cự kiếm treo trên đầu quái rồi giáng xuống cùng sấm tím, choáng.' }),
-    O('Huyết Mạch Nghịch Lưu', 18, 'buff', { anim: 'nks6', mp: 28, cd: 24, dur: 10, def: 0.2, atk: 0.2, art: 'x16_nks6', desc: 'Huyết liên nở dưới chân: phòng thủ +20% (mỗi cấp +3%), công lực +20% trong 10 giây.' }),
+    O('Huyết Mạch Nghịch Lưu', 18, 'buff', { anim: 'nks6', mp: 28, cd: 24, dur: 10, counter: 20, dodge: 10, art: 'x16_nks6', desc: 'Huyết liên nở dưới chân: phản đòn 20%, né đòn +10% trong 10 giây.' }),
     O('Đạo Yên Vạn Pháp Kiếp', 25, 'hit', { anim: 'nks_swarm', m: 6, k: 3.6, mp: 40, cd: 15, art: 'x16_nks7', st: 'nghichhuyet', stDur: 4, shake: 9, desc: 'Hàng loạt ma kiếm vòng cung từ sau lưng lao tới từng mục tiêu.' }),
     O('Vạn Kiếm Quy Tông', 28, 'hit', { anim: 'nks_myriad', m: 6, k: 4.2, mp: 48, cd: 18, art: 'x16_nks8b', shake: 10, desc: 'Vô số tiểu kiếm xoáy quanh thân, bay vút lên rồi mưa xuống cắm vào mục tiêu.' }),
   ],
-  // Tần Tâm Từ: Hoa Gian Kiếm Chỉ, Xà Nữ Kinh, Hoan Hỉ bí pháp, Ma Ngọc (bản gốc)
+  // Tần Tâm Từ: bộ chiêu hoa đào — sắc, nhỏ, thanh thoát
   tantamtu: [
-    O('Hoa Gian Kiếm Chỉ', 1, 'bolt', { m: 1, k: 1.6, mp: 7, cd: 1.5, art: 'hgkc2', hit: 'c_hgbloom', desc: 'Kiếm khí hồng từ đầu ngón tay bắn vào một mục tiêu, nở hoa khi trúng.' }),
-    O('Xà Ảnh Thôn Tâm', 5, 'bolt', { m: 2, k: 1.9, mp: 13, cd: 5, art: 'xaanh', hit: 'g_doc', st: 'doc', stDur: 5, desc: 'Bóng độc xà lao tới cắn, gây trúng độc.' }),
-    O('Nhược Liễu Phù Phong', 8, 'dash', { m: 3, k: 1.6, mp: 14, cd: 8, r: 300, art: 'g_tim', desc: 'Thân như cành liễu theo gió lướt tới, chém kẻ địch trên đường.' }),
-    O('Hoan Hỉ Bí Pháp · Thải Bổ', 10, 'hit', { m: 3, k: 2.3, mp: 22, cd: 10, art: 'sk_dht2', drain: 0.4, desc: 'Hút tinh khí từng mục tiêu, hồi máu 40% sát thương.' }),
-    O('Hoa Gian Kiếm Chỉ · Kiếm Khí Như Ý', 14, 'bolt', { m: 4, k: 2.0, mp: 18, cd: 7, art: 'hgkc2', hit: 'c_hgbloom', desc: 'Kiếm khí như ý tự tìm tới từng mục tiêu.' }),
-    O('Xà Nữ Triền Thân', 18, 'hit', { m: 5, k: 2.7, mp: 28, cd: 12, art: 'kientamma', st: 'doc', stDur: 4, desc: 'Xà Nữ Kinh: xà ảnh quấn lấy từng mục tiêu, gây độc.' }),
-    O('Ma Ngọc Khuynh Thành', 25, 'hit', { m: 6, k: 3.8, mp: 42, cd: 16, art: 'lucduc', st: 'choang', stDur: 1.2, shake: 8, desc: 'Ma Ngọc mê hồn khuynh thành: từng mục tiêu ngây người, choáng.' }),
-    O('Vạn Xà Phệ Tâm', 28, 'hit', { anim: 'ttt_snakes', m: 6, k: 4.2, mp: 48, cd: 18, art: 'x16_ttt', st: 'doc', stDur: 6, shake: 8, desc: 'Vạn xà trồi lên cắn từng mục tiêu, gây độc.' }),
+    O('Đào Hoa Kiếm Chỉ', 1, 'bolt', { anim: 'ttt_dart', k: 1.6, mp: 7, cd: 1.5, art: 'x16_ttt1', desc: 'Kiếm chỉ sắc mảnh phóng một đạo đào hoa khí vào một mục tiêu.' }),
+    O('Đào Hoa Phi Nhận', 5, 'bolt', { anim: 'ttt_flower', k: 1.9, mp: 13, cd: 5, art: 'x16_ttt2', desc: 'Hoa đào năm cánh hóa thành phi nhận xoáy tới, cắt từng mục tiêu.' }),
+    O('Đào Ảnh Bộ', 8, 'buff', { anim: 'ttt3', mp: 14, cd: 20, dur: 10, dodge: 15, crit: 8, art: 'x16_ttt3', desc: 'Thân ẩn trong màn hoa: né đòn +15%, chí mạng +8% trong 10 giây.' }),
+    O('Lạc Anh Cuồng Vũ', 10, 'hit', { anim: 'ttt_whirl', k: 2.3, mp: 20, cd: 9, art: 'x16_ttt4', desc: 'Lốc cánh đào sắc như dao xoáy quanh từng mục tiêu.' }),
+    O('Hoa Gian Thập Tự Trảm', 14, 'hit', { anim: 'ttt_cross', k: 2.6, mp: 22, cd: 10, art: 'x16_ttt5', drain: 0.25, desc: 'Hai đường kiếm mảnh chém chữ thập rồi nở hoa, hút 25% sát thương.' }),
+    O('Đào Hoa Sát Tâm', 18, 'buff', { anim: 'ttt6', mp: 24, cd: 24, dur: 10, crit: 12, pen: 12, art: 'x16_ttt6', desc: 'Sát ý nở thành hoa: chí mạng +12%, xuyên giáp +12% trong 10 giây.' }),
+    O('Phi Hoa Châm Vũ', 25, 'hit', { anim: 'ttt_needle', k: 3.4, mp: 38, cd: 15, art: 'x16_ttt7', st: 'cham', stDur: 2, desc: 'Mưa hoa châm mảnh dài trút xuống từng mục tiêu, làm chậm.' }),
+    O('Đào Yêu Tuyệt Sát', 28, 'hit', { anim: 'ttt_bloom', k: 4.2, mp: 48, cd: 18, art: 'x16_ttt8', st: 'choang', stDur: 1, shake: 8, desc: 'Đại đào hoa nở dưới chân rồi cánh hoa hóa lưỡi dao bung lên.' }),
   ],
   // Cơ Vân Đạo: bộ chiêu gốc (Phá Quân, Bắc Đẩu, Vô Cực Hóa Kình, Ngũ Diệu Kiếm Mang, Thiên Đế Cự Thủ, Nhất Kiếm)
   covandao: [
     O('Phá Quân Kiếm', 1, 'bolt', { m: 1, k: 1.7, mp: 7, cd: 1.5, art: 'sk_cvd_pq', hit: 'sk_cvd_tt', desc: 'Kiếm khí Phá Quân bắn xa vào một mục tiêu.' }),
     O('Phá Quân Thất Sát', 5, 'bolt', { m: 3, k: 1.7, mp: 12, cd: 4, art: 'sk_cvd_pq', hit: 'sk_cvd_tt', desc: 'Kiếm khí Thất Sát bắn vào từng mục tiêu.' }),
-    O('Vô Cực Hóa Kình', 8, 'buff', { mp: 18, cd: 20, dur: 8, atk: 0.25, crit: 10, art: 'sk_cvd_ct', desc: 'Hóa kình vô cực: công lực +25% (mỗi cấp +2%), chí mạng +10% trong 8 giây.' }),
-    O('Bắc Đẩu Thất Tinh', 10, 'hit', { m: 7, k: 1.6, mp: 24, cd: 9, art: 'sk_cvd_tt', st: 'cham', stDur: 2, desc: 'Bảy ngôi sao Bắc Đẩu, mỗi sao giáng một mục tiêu, làm chậm.' }),
+    O('Vô Cực Hóa Kình', 8, 'buff', { mp: 18, cd: 20, dur: 10, crit: 12, pen: 8, art: 'sk_cvd_ct', desc: 'Hóa kình vô cực: chí mạng +12%, xuyên giáp +8% trong 10 giây.' }),
+    O('Bắc Đẩu Thất Tinh', 10, 'hit', { m: 7, k: 1.6, mp: 24, cd: 9, art: 'sk_cvd_tt', st: 'cham', stDur: 2, desc: 'Bảy ngôi sao Bắc Đẩu giáng xuống bốn mục tiêu, làm chậm.' }),
     O('Ngũ Diệu Kiếm Mang', 14, 'hit', { m: 5, k: 2.0, mp: 20, cd: 7, art: 'bacdau', desc: 'Năm cột kiếm mang tinh tú, mỗi cột giáng một mục tiêu.' }),
-    O('Thiên Đế Cự Thủ', 18, 'hit', { m: 4, k: 2.9, mp: 30, cd: 11, art: 'sk_cvd_ct', shake: 7, desc: 'Bàn tay của Thiên Đế vồ xuống từng mục tiêu.' }),
+    O('Tinh Thần Hộ Thể', 18, 'buff', { anim: 'cvd6', mp: 26, cd: 24, dur: 10, dodge: 12, counter: 15, art: 'x16_cvd6', desc: 'Sao trời kết trận quanh thân: né đòn +12%, phản đòn 15% trong 10 giây.' }),
     O('Uyên Thông Thiên Đế · Nhất Kiếm', 25, 'hit', { m: 6, k: 4.0, mp: 44, cd: 16, art: 'sk_cvd_kiem', shake: 9, desc: 'Kiếm của Uyên Thông Thiên Đế cắm xuống từng mục tiêu, nổ vòng kiếm khí.' }),
     O('Tinh Hà Đảo Quyển', 28, 'hit', { anim: 'cvd_stars', m: 6, k: 4.3, mp: 50, cd: 19, art: 'x16_cvd8', st: 'cham', stDur: 3, shake: 9, desc: 'Chuỗi tinh bạo hình sao nổ nối tiếp nhau trên các mục tiêu, làm chậm.' }),
   ],
-  // Dục Hồng Nhan: Ma Diễm, Dục Hỏa, Phượng Hoàng (bản gốc) + Hỏa Liên chưởng
+  // Dục Hồng Nhan: ma diễm và phượng hoàng lửa
   duchongnhan: [
-    O('Ma Diễm Chưởng', 1, 'bolt', { m: 1, k: 1.8, mp: 8, cd: 1.6, art: 'madiem', hit: 'g_madiem', st: 'bong', stP: 0.3, stDur: 3, desc: 'Chưởng ma diễm bay tới một mục tiêu, có thể thiêu đốt.' }),
-    O('Dục Hỏa Liên Hoa', 5, 'hit', { m: 2, k: 2.3, mp: 14, cd: 5, art: 'mv_ht_hoalien', st: 'bong', stDur: 4, desc: 'Hỏa liên nở trên từng mục tiêu, thiêu đốt.' }),
-    O('Dục Hỏa Hộ Thân', 8, 'buff', { mp: 18, cd: 20, dur: 8, def: 0.3, art: 'phuonghoang', desc: 'Lửa dục hỏa bao thân: phòng thủ +30% (mỗi cấp +3%) trong 8 giây.' }),
-    O('Phượng Hoàng Niết Bàn', 10, 'hit', { m: 3, k: 2.1, mp: 26, cd: 14, art: 'sk_dhn_nb', heal: 0.16, st: 'bong', stDur: 3, desc: 'Phượng hoàng niết bàn trên từng mục tiêu: thiêu đốt, bản thân hồi 16% máu.' }),
-    O('Ma Diễm Trảo', 14, 'hit', { anim: 'dhn_claw', m: 3, k: 2.6, mp: 22, cd: 8, art: 'x16_dhnclaw', st: 'bong', stDur: 3, desc: 'Trảo ma diễm xé xuống từng mục tiêu.' }),
-    O('Hỏa Liên Chưởng', 18, 'hit', { m: 4, k: 2.9, mp: 28, cd: 10, art: 'hoalien', st: 'bong', stDur: 3, desc: 'Hỏa liên nở dưới chân từng mục tiêu, thiêu đốt.' }),
-    O('Ma Thai Dục Tiên Thể · Phượng Hoàng', 25, 'hit', { m: 6, k: 4.0, mp: 46, cd: 18, art: 'phuonghoang', st: 'bong', stDur: 5, shake: 9, desc: 'Ma Thai hóa phượng hoàng lửa giáng xuống từng mục tiêu.' }),
-    O('Dục Hỏa Phần Thiên', 28, 'hit', { anim: 'dhn_pillar', m: 6, k: 4.3, mp: 50, cd: 19, art: 'x16_dhnpillar', st: 'bong', stDur: 5, shake: 10, desc: 'Đất nứt, cột lửa phượng hoàng phun lên dưới từng mục tiêu.' }),
+    O('Ma Diễm Chưởng', 1, 'bolt', { k: 1.8, mp: 8, cd: 1.6, art: 'madiem', hit: 'g_madiem', st: 'bong', stP: 0.3, stDur: 3, desc: 'Chưởng ma diễm bay tới một mục tiêu, có thể thiêu đốt.' }),
+    O('Hỏa Phượng Xuất Thể', 5, 'bolt', { anim: 'dhn_fly', k: 2.1, mp: 14, cd: 5, art: 'x16_dhn2', st: 'bong', stDur: 3, desc: 'Hỏa phượng bay ra từ thân, lao tới từng mục tiêu.' }),
+    O('Phượng Dực Hộ Thân', 8, 'buff', { anim: 'dhn3', mp: 18, cd: 20, dur: 10, counter: 18, dodge: 8, art: 'x16_dhn3', desc: 'Đôi cánh lửa che thân: phản đòn 18%, né đòn +8% trong 10 giây.' }),
+    O('Phượng Hoàng Niết Bàn', 10, 'hit', { k: 2.1, mp: 26, cd: 14, art: 'sk_dhn_nb', heal: 0.16, st: 'bong', stDur: 3, desc: 'Phượng hoàng niết bàn trên từng mục tiêu: thiêu đốt, bản thân hồi 16% máu.' }),
+    O('Thiên Phượng Giáng Thế', 14, 'hit', { anim: 'dhn_dive', k: 2.7, mp: 24, cd: 9, art: 'x16_dhn5', st: 'bong', stDur: 3, desc: 'Phượng hoàng lửa từ trời bổ nhào xuống từng mục tiêu.' }),
+    O('Niết Bàn Chi Tâm', 18, 'buff', { anim: 'dhn6', mp: 26, cd: 24, dur: 10, crit: 12, pen: 10, art: 'x16_dhn6', desc: 'Hỏa liên và tiểu phượng quanh thân: chí mạng +12%, xuyên giáp +10% trong 10 giây.' }),
+    O('Hỏa Liên Chưởng', 25, 'hit', { k: 3.4, mp: 36, cd: 14, art: 'hoalien', st: 'bong', stDur: 3, shake: 7, desc: 'Hỏa liên nở dưới chân từng mục tiêu, thiêu đốt.' }),
+    O('Cửu Thiên Phượng Vũ', 28, 'hit', { anim: 'dhn_coil', k: 4.3, mp: 50, cd: 19, art: 'x16_dhn8', st: 'bong', stDur: 5, shake: 9, desc: 'Phượng hoàng cuốn quanh thân quái rồi lao thẳng vào, nổ lửa.' }),
   ],
-  // Tạ Đạo Uẩn: Tu La Hắc Diễm, Thanh Giao Phiên Hải, Trấn Hồn Phù Trận, Cửu Thiên Lôi Phạt
+  // Tạ Đạo Uẩn: hàn băng
   tadaouan: [
-    O('Tu La Hắc Diễm', 1, 'hit', { m: 2, k: 1.6, mp: 8, cd: 2.2, art: 'hacdiem', st: 'bong', stP: 0.3, stDur: 3, desc: 'Hắc diễm Tu La bùng lên trên từng mục tiêu, có thể thiêu đốt.' }),
-    O('Thanh Giao Phiên Hải', 5, 'hit', { m: 3, k: 2.2, mp: 16, cd: 7, art: 'u_dct', st: 'cham', stDur: 3, desc: 'Thanh giao cuộn sóng lật biển trên từng mục tiêu, làm chậm.' }),
-    O('Nhất Kiếm Phân Tú Niệm', 8, 'bolt', { m: 3, k: 2.0, mp: 14, cd: 6, art: 'c_phantu', hit: 'g_ice', st: 'cham', stDur: 2, desc: 'Kiếm khí phân hóa bay tới từng mục tiêu, làm chậm.' }),
-    O('Trấn Hồn Phù Trận', 10, 'hit', { m: 4, k: 2.7, mp: 24, cd: 10, art: 'u_banggia', st: 'choang', stDur: 1, desc: 'Phù trận trấn hồn bốc lửa giam từng mục tiêu, choáng.' }),
-    O('Kim Cương Kinh', 14, 'buff', { mp: 20, cd: 20, dur: 8, def: 0.3, heal: 0.08, art: 'mv_ph_phatquang', desc: 'Phật quang hộ thể: phòng thủ +30% (mỗi cấp +3%), hồi khí huyết.' }),
-    O('Cửu Thiên Lôi Phạt', 18, 'hit', { m: 6, k: 3.7, mp: 36, cd: 14, art: 'u_ungvo', st: 'choang', stDur: 0.8, shake: 9, desc: 'Sấm phạt từ chín tầng trời giáng xuống từng mục tiêu.' }),
-    O('Thanh Minh Kiếm Tâm', 25, 'hit', { m: 5, k: 3.3, mp: 34, cd: 13, art: 'nguyetnha', st: 'cham', stDur: 3, desc: 'Kiếm tâm thanh minh: trăng kiếm chém từng mục tiêu.' }),
-    O('Kiếm Linh Hóa Sinh', 28, 'hit', { m: 6, k: 4.2, mp: 46, cd: 18, art: 'c_kiemlinh', st: 'cham', stDur: 3, shake: 9, desc: 'Kiếm linh giáng thế trên từng mục tiêu.' }),
+    O('Tu La Hàn Diễm', 1, 'hit', { anim: 'tdq_flame', k: 1.6, mp: 8, cd: 2.2, art: 'x16_hacbang', st: 'cham', stP: 0.4, stDur: 2, desc: 'Hàn diễm Tu La bùng lên trên một mục tiêu, có thể làm chậm.' }),
+    O('Thanh Giao Phiên Hải', 5, 'hit', { k: 2.2, mp: 16, cd: 7, art: 'u_dct', st: 'cham', stDur: 3, desc: 'Thanh giao cuộn sóng lật biển trên từng mục tiêu, làm chậm.' }),
+    O('Băng Tâm Hộ Thể', 8, 'buff', { anim: 'tdq3', mp: 18, cd: 20, dur: 10, crit: 10, pen: 10, art: 'x16_tdq3', desc: 'Tuyết trận quanh thân: chí mạng +10%, xuyên giáp +10% trong 10 giây.' }),
+    O('Nhất Kiếm Phân Tú Niệm', 10, 'bolt', { anim: 'tdq_beam', k: 2.3, mp: 20, cd: 8, art: 'x16_tdq4', st: 'cham', stDur: 2, desc: 'Tia băng bay ra, chạm địch thì vỡ thành vô số băng kiếm.' }),
+    O('Trấn Hồn Băng Trận', 14, 'hit', { anim: 'tdq_cage', k: 2.7, mp: 24, cd: 10, art: 'x16_tdq5', st: 'choang', stDur: 1, desc: 'Băng trụ mọc lên giam từng mục tiêu rồi vỡ tung, choáng.' }),
+    O('Kim Cương Hàn Khí', 18, 'buff', { anim: 'tdq6', mp: 24, cd: 24, dur: 10, counter: 20, dodge: 10, art: 'x16_tdq6', desc: 'Giáp băng hộ thể: phản đòn 20%, né đòn +10% trong 10 giây.' }),
+    O('Cửu Thiên Hàn Lôi', 25, 'hit', { anim: 'tdq_bolt', k: 3.5, mp: 36, cd: 14, art: 'x16_tdq7', st: 'choang', stDur: 0.8, shake: 9, desc: 'Tia sét băng từ chín tầng trời giáng xuống từng mục tiêu.' }),
+    O('Thiên Băng Nhất Kiếm', 28, 'hit', { anim: 'tdq_sword', k: 4.2, mp: 46, cd: 18, art: 'x16_tdq8', st: 'cham', stDur: 3, shake: 9, desc: 'Một thanh băng kiếm từ trên đầu giáng thẳng xuống từng mục tiêu.' }),
   ],
 };
-for (const L of Object.values(OL_SKILLS)) L.forEach((s, i) => { s.fxs = OL_FXS * (i === L.length - 1 ? OL_FXLAST : 1); });
+// số mục tiêu theo vị trí chiêu, mọi hệ như nhau (chiêu 3 và 6 là cường hóa)
+export const OL_SKM = [1, 3, 0, 4, 5, 0, 5, 7];
+for (const L of Object.values(OL_SKILLS)) L.forEach((s, i) => { if (OL_SKM[i]) s.m = OL_SKM[i]; s.fxs = OL_FXS * (i === L.length - 1 ? OL_FXLAST : 1); });
 export const OL_SKMAX = 10;
 // tầm chiêu: 3 hệ cận chiến đánh gần, 3 hệ tầm xa đánh xa (chiêu đơn mục tiêu cần có quái trong tầm)
-export const OL_RANGE = { near: 340, far: 720, drop: 440 };
+export const OL_RANGE = { near: 320, far: 560, drop: 440 };
 // kỹ năng thứ 6, 7 mở ở cấp 14 và 28 (phím 6, 7). Nâng kỹ năng lên cấp n cần nhân vật đạt (cấp mở + n − 1) và tốn bạc
 export const olSkNeed = (s, n) => s.lv + n - 1;
 export const olSkGold = (s, n) => Math.round(20 * n * (1 + s.lv / 4));

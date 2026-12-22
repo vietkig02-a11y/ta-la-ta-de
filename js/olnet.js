@@ -1,14 +1,14 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { W, H, bus, input, assets } from './core.js?v=956793';
-import { atlases } from './entities.js?v=956793';
-import { addText, pfx } from './combat.js?v=956793';
-import { ui, button, toast, note, FONT } from './ui.js?v=956793';
-import { save } from './quest.js?v=956793';
-import { OL_SERVER } from './olcfg.js?v=956793';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=956793';
-import { SCENES } from './data.js?v=956793';
+import { W, H, bus, input, assets } from './core.js?v=960325';
+import { atlases } from './entities.js?v=960325';
+import { addText, pfx } from './combat.js?v=960325';
+import { ui, button, toast, note, FONT } from './ui.js?v=960325';
+import { save } from './quest.js?v=960325';
+import { OL_SERVER } from './olcfg.js?v=960325';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=960325';
+import { SCENES } from './data.js?v=960325';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -142,14 +142,8 @@ function pvpTaken(game, m) {
   p.hurt(n, { x: m.x, y: m.y, isPlayer: false }, { stagger: 0.2 });
   if ((p.dead || p.hp <= 0) && !p._pvpDead) { p._pvpDead = true; send({ t: 'died', by: m.from }); game._olPvpDeath = m.from; }
 }
-// đánh thường cận chiến trúng người chơi khác
-export function pvpComboHook(Player) {
-  const u0 = Player.prototype.updateCombo;
-  Player.prototype.updateCombo = function (dt, game) {
-    const c = this.combo, was = c && c.hit; u0.call(this, dt, game);
-    if (c && !was && c.hit && this.state && this.state.online) { const hx = this.x + Math.cos(c.ang) * 52, hy = this.y + Math.sin(c.ang) * 34; globalThis.__olPvp && globalThis.__olPvp(hx, hy, (c.step.reach || 80), (c.step.dmg || 14) / 14); }
-  };
-}
+// đánh thường cận chiến trúng người chơi khác: xử lý chung trong updateCombo (mỗi đòn chỉ một mục tiêu)
+export function pvpComboHook() {}
 
 // ---------- nhãn trên đầu người chơi khác + bấm chọn ----------
 export function drawNetLabels(ctx, game) {

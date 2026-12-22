@@ -2,13 +2,13 @@
 //  · Vật cản: tô từng ô 4px — "Chặn" (đỏ đậm), "Mở đường" (xanh lá), "Tẩy" (bỏ chỉnh tay, trả về như gốc)
 //  · Mô hình: đặt cây cối, nhà cửa, đồ vật (20 mô hình pixel + mô hình có sẵn của bản đồ), kéo để dời, ẩn/xóa
 //  · Lưu ngay vào trình duyệt (localStorage) → mở game trên cùng trình duyệt là thấy; "Xuất file" để gửi đưa vào game cho mọi người
-import { assets } from './core.js?v=956793';
-import { SCENES } from './data.js?v=956793';
-import { colGrid, colReset, CS } from './olcol.js?v=956793';
-import { MAP_EDITS, ME_KEY, decodeEdit, encodeEdit } from './mapedits.js?v=956793';
-import { PXN } from './pxnprops.js?v=956793';
-import { LIBSZ } from './pxmap.js?v=956793';
-import './olpxmap.js?v=956793';
+import { assets } from './core.js?v=960325';
+import { SCENES } from './data.js?v=960325';
+import { colGrid, colReset, CS } from './olcol.js?v=960325';
+import { MAP_EDITS, ME_KEY, decodeEdit, encodeEdit } from './mapedits.js?v=960325';
+import { PXN } from './pxnprops.js?v=960325';
+import { LIBSZ } from './pxmap.js?v=960325';
+import './olpxmap.js?v=960325';
 
 const $ = (t, a = {}, ...ch) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (k === 'style') e.style.cssText = v; else if (k in e) e[k] = v; else e.setAttribute(k, v); } for (const c of ch) e.append(c); return e; };
 const NAMES = { ol_matinh: 'Ma Tình Tông', ol_vanson: 'Vân Sơn Thành', ol_hauson: 'Hậu Sơn', ol_quanhung: 'Quần Hùng', ol_haigiac: 'Hải Giác', ol_luanvo: 'Luận Võ Đài', ol_vanthu: 'Vạn Thú Lâm', ol_umminh: 'U Minh Trạch', ol_hoadiem: 'Hỏa Diệm', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng', ol_thienkiem: 'Thiên Kiếm Sơn Thành', ol_vanyeu: 'Vạn Yêu Cốc', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_truclam: 'Vạn Trúc Lâm', ol_bangphong: 'Băng Phong Cốc', ol_hoangmac: 'Hoang Mạc Cổ Thành' };
@@ -87,8 +87,8 @@ function fit() { const r = cv.getBoundingClientRect(); st.z = Math.min(r.width /
 function draw() {
   const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1; if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#14100c'; g.fillRect(0, 0, r.width, r.height); if (!st.def) return;
-  g.save(); g.scale(st.z, st.z); g.translate(-st.ox, -st.oy); g.imageSmoothingEnabled = false;
-  const gr = assets.img[st.def.groundArt]; if (gr) g.drawImage(gr, 0, 0, st.def.w, st.def.h);
+  g.save(); g.scale(st.z, st.z); g.translate(-st.ox, -st.oy); g.imageSmoothingEnabled = !!st.def.paint;
+  const gr = assets.img[st.def.groundArt]; if (gr) g.drawImage(gr, 0, 0, st.def.w, st.def.h); g.imageSmoothingEnabled = false;
   if (st.showProps) for (const p of [...st.all].sort((a, b) => a.y - b.y)) { g.globalAlpha = p._hid ? 0.22 : st.fadeProps ? 0.45 : 1; g.drawImage(p.im, p.x - p.pw / 2, p.y - p.ph, p.pw, p.ph);
     if (p._hid) { g.globalAlpha = 0.8; g.strokeStyle = '#ff5050'; g.lineWidth = 2 / st.z; g.beginPath(); g.moveTo(p.x - 20, p.y - 20); g.lineTo(p.x + 20, p.y + 20); g.moveTo(p.x + 20, p.y - 20); g.lineTo(p.x - 20, p.y + 20); g.stroke(); } }
   g.globalAlpha = 1;

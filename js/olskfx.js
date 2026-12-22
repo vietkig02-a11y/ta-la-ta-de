@@ -1,9 +1,9 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus } from './core.js?v=956793';
-import { fx, particle, PFX } from './combat.js?v=956793';
-import { crater } from './olfx.js?v=956793';
+import { assets, bus } from './core.js?v=960325';
+import { fx, particle, PFX } from './combat.js?v=960325';
+import { crater } from './olfx.js?v=960325';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -11,12 +11,15 @@ const A = {
   nks2: [0.5, 0.5], nks3: [0.5, 0.73], nks4a: [0.5, 0.5], nks4b: [0.5, 0.5], nks5: [0.5, 0.89], nks6: [0.5, 0.68], nks7: [0.5, 0.5], nks8a: [0.5, 0.5], nks8b: [0.5, 0.88],
   cvd8: [0.5, 0.5], dhnclaw: [0.5, 0.68], dhnpillar: [0.5, 0.89], ttt: [0.5, 0.88],
   nks_ult: [0.5, 0.867], tdj: [0.5, 0.5], tdk: [0.5, 0.5],
+  tttj: [0.5, 0.55], ttt1: [0.5, 0.5], ttt2: [0.5, 0.5], ttt3: [0.5, 0.84], ttt4: [0.5, 0.5], ttt5: [0.5, 0.5], hacbang: [0.5, 0.88], ttt6: [0.5, 0.76], ttt7: [0.5, 0.89], ttt8: [0.5, 0.74],
+  dhn2: [0.5, 0.5], dhn3: [0.5, 0.82], dhn5: [0.5, 0.84], dhn6: [0.5, 0.78], dhn8: [0.5, 0.5],
+  cvdj: [0.5, 0.5], cvd6: [0.5, 0.72], tdqj: [0.5, 0.5], tdq3: [0.5, 0.75], tdq4: [0.5, 0.5], tdq5: [0.5, 0.78], tdq6: [0.5, 0.76], tdq7: [0.5, 0.86], tdq8: [0.5, 0.84],
 };
 // đăng ký vào PFX để biểu tượng và ảnh minh hoạ trong bảng Kỹ năng dùng chính hoạt ảnh mới (ic = khung đẹp nhất)
-const IC = { td1: 5, td2: 4, td4: 9, td5: 2, td6: 6, td7: 9, td8: 6, nks2: 6, nks3: 6, nks4a: 6, nks4b: 6, nks5: 6, nks6: 7, nks7: 6, nks8a: 7, nks8b: 6, cvd8: 11, dhnclaw: 6, dhnpillar: 9, ttt: 10 };
+const IC = { td1: 5, td2: 4, td4: 9, td5: 2, td6: 6, td7: 9, td8: 6, nks2: 6, nks3: 6, nks4a: 6, nks4b: 6, nks5: 6, nks6: 7, nks7: 6, nks8a: 7, nks8b: 6, cvd8: 11, tttj: 6, ttt1: 3, ttt2: 2, ttt3: 6, ttt4: 7, ttt5: 7, hacbang: 6, ttt6: 6, ttt7: 9, ttt8: 9, dhn2: 3, dhn3: 5, dhn5: 9, dhn6: 6, dhn8: 6, cvdj: 3, cvd6: 6, tdqj: 3, tdq3: 7, tdq4: 11, tdq5: 7, tdq6: 6, tdq7: 10, tdq8: 7 };
 for (const k of Object.keys(IC)) PFX['x16_' + k] = { fw: 384, fh: 384, cols: 4, n: 16, fps: 14, pivot: [384 * A[k][0], 384 * A[k][1]], add: false, ic: IC[k], smooth: true };
 const SETS = { tadiem: ['tdj', 'tdk', 'td1', 'td2', 'td4', 'td5', 'td6', 'td7', 'td8'], nguykhisuong: ['nks2', 'nks3', 'nks4a', 'nks4b', 'nks5', 'nks6', 'nks7', 'nks8a', 'nks8b'],
-  covandao: ['cvd8'], duchongnhan: ['dhnclaw', 'dhnpillar'], tantamtu: ['ttt'] };
+  covandao: ['cvd8', 'cvdj', 'cvd6'], duchongnhan: ['dhn2', 'dhn3', 'dhn5', 'dhn6', 'dhn8'], tantamtu: ['tttj', 'ttt1', 'ttt2', 'ttt3', 'ttt4', 'ttt5', 'ttt6', 'ttt7', 'ttt8'], tadaouan: ['hacbang', 'tdqj', 'tdq3', 'tdq4', 'tdq5', 'tdq6', 'tdq7', 'tdq8'] };
 const REQ = {};
 export function skImg(k) {
   if (k === 'nks_ult') return assets.img.pfx_nks_ult || assets.img['pfx/pfx_nks_ult'] || null;
@@ -169,7 +172,21 @@ export function skBuff(k, who, secs, size) {
 //  i = đòn thứ mấy trong chuỗi 5 đòn: 0, 1 đấm thẳng · 2 quét cước trước sau · 3 cước hất lên · 4 đấm kết liễu (to hơn 1,2 lần)
 const JAB = [[0, 0.025], [1, 0.03], [2, 0.04], [3, 0.05], [4, 0.05], [5, 0.045], ...run(6, 8, 0.035), ...run(9, 12, 0.03)];
 const ARC = [[0, 0.02], [1, 0.025], [2, 0.025], [3, 0.03], [4, 0.03], [5, 0.035], [6, 0.045], [7, 0.04], ...run(8, 11, 0.032), [12, 0.03], [13, 0.03]];
+const clsOf = p => p && p.state && p.state.ol && p.state.ol.cls;
+export function hasBasic(p) { const c = clsOf(p); return c === 'tadiem' || c === 'tantamtu'; }
+// Tần Tâm Từ: nhát chém mảnh, đổi chiều mỗi đòn; khung chém cong lồi về phía mục tiêu
+const SLASH = [...run(0, 3, 0.022), ...run(4, 7, 0.028), [8, 0.04], [9, 0.04], ...run(10, 12, 0.035)];
+function basicPetal(p, ang, i, s) {
+  const flip = (Math.cos(ang) < -0.01) !== (i % 2 === 1), size = s.knock ? 138 : 116;
+  const x0 = p.x + Math.cos(ang) * 34, y0 = p.y - 48 + Math.sin(ang) * 22, rot = ang + (flip ? 0.79 : -0.79);
+  add({ upd: e => e.t < dur(SLASH), draw(g, e) { const f = at(SLASH, e.t); if (f) cell(g, 'tttj', f.f, x0, y0, size, { rot, flip, glow: 0.2 }); } });
+}
+// đạn đánh thường của hệ tầm xa bay theo Projectile: khung 0 hiện hình, 3–9 lặp khi bay, 10–15 nổ khi trúng
+export function skFly(g, pj) { if (!skImg(pj.skk)) return false; const age = pj.age || 0;
+  cell(g, pj.skk, age < 0.05 ? 1 : 3 + ((age * 22 | 0) % 7), pj.x, pj.y, pj.sksize || 100, { rot: pj.ang, flip: Math.cos(pj.ang) < 0, alpha: Math.min(1, pj.life * 9) }); return true; }
+export function skBurst(k, x, y, ang, size) { if (!skImg(k)) return false; stamp(k, { x, y, size, rot: Math.cos(ang) < 0 ? ang - Math.PI : ang, list: run(10, 15, 0.045) }); return true; }
 export function skBasic(p, ang, i, s) {
+  if (clsOf(p) === 'tantamtu') return basicPetal(p, ang, i, s);
   const x0 = p.x, y0 = p.y - 54, cx = Math.cos(ang), cy = Math.sin(ang), left = cx < -0.01;
   const jab = (size, dy = 0) => add({ upd: e => e.t < dur(JAB), draw(g, e) { const f = at(JAB, e.t); if (!f) return;
     const r = lerp(24, 50, outQ(clamp01(e.t / 0.12)));   // lao ra từ tay rồi nổ ở đầu đòn
@@ -185,7 +202,7 @@ export function skBasic(p, ang, i, s) {
 // ======================================================================
 //  CHIÊU:  skCast(mã, { p, list, size, hit(e, kk), k, a })
 // ======================================================================
-const GOLD = [255, 205, 110], RED = [255, 80, 90], VIOLET = [190, 140, 255], FIRE = [255, 140, 60], VENOM = [140, 235, 110], JADE = [180, 255, 190], STAR = [160, 190, 255];
+const PINK = [255, 140, 180], ICE = [170, 225, 255], GOLD = [255, 205, 110], RED = [255, 80, 90], VIOLET = [190, 140, 255], FIRE = [255, 140, 60], VENOM = [140, 235, 110], JADE = [180, 255, 190], STAR = [160, 190, 255];
 const CAST = {
   // Tạ Diệm 1 · một nắm đấm bắn ra
   td_fist(c) { for (const [j, tg] of c.list.entries()) missile('td1', { tg, delay: j * 0.07, x0: c.p.x + Math.cos(c.a) * 34, y0: c.p.y - 48 + Math.sin(c.a) * 16, size: c.size * 0.82, form: [0, 1, 2], loop: [3, 4, 5, 6, 7, 8, 9, 10], tForm: 0.13, tFly: 0.24, ease: 1.7, hit: run(11, 15, 0.05), hitSize: c.size * 0.95, shake: 5, col: GOLD, onHit: () => c.hit(tg, c.k) }); },
@@ -238,19 +255,46 @@ const CAST = {
     const seen = new Set();
     L.forEach((q, j) => stamp('cvd8', { tg: q.tg, x: q.tg.x, y: q.tg.y, ox: q.ox, oy: q.oy - body(q.tg), delay: j * 0.17, size: c.size * 1.08, hitAt: 0.46, list: [...run(0, 7, 0.038), ...run(8, 11, 0.055), ...run(12, 15, 0.055)],
       onHit: () => { tap(); shake(6); debris(q.tg.x + q.ox, q.tg.y + q.oy, STAR, 6, 220); if (!seen.has(q.tg)) { seen.add(q.tg); c.hit(q.tg, c.k); crater(q.tg.x, q.tg.y + 4, 30, STAR); } } })); },
-  // Dục Hồng Nhan 5 · trảo ma diễm xé xuống
-  dhn_claw(c) { for (const [j, tg] of c.list.entries()) fall('dhnclaw', { tg, delay: j * 0.1, h: 120, size: c.size * 1.05, dy: -body(tg) + 6, col: FIRE, cr: 30, shake: 7, onHit: () => c.hit(tg, c.k),
-    p: { hover: [0, 1, 2, 3], fall: [4, 5, 6], slow: 6, th: 0.2, tf: 0.14, ts: 0.1, hit: [...run(7, 11, 0.06), ...run(12, 15, 0.06)] } }); },
-  // Dục Hồng Nhan 8 · trụ lửa phượng hoàng phun từ đất
-  dhn_pillar(c) { for (const [j, tg] of c.list.entries()) rise('dhnpillar', { tg, delay: j * 0.1, size: c.size * 1.16, col: FIRE, cr: 42, shake: 10, hitAt: 0.43,
-    list: [...run(0, 3, 0.09), [4, 0.035], [5, 0.04], [6, 0.05], ...run(7, 11, 0.09), ...run(12, 15, 0.065)], onHit: () => c.hit(tg, c.k) }); },
-  // Tần Tâm Từ 8 · vạn xà trồi lên cắn
-  ttt_snakes(c) { for (const [j, tg] of c.list.entries()) rise('ttt', { tg, delay: j * 0.1, size: c.size * 1.14, col: VENOM, cr: 36, shake: 8, hitAt: 0.75,
-    list: [...run(0, 3, 0.09), ...run(4, 9, 0.065), [10, 0.09], [11, 0.08], [12, 0.08], ...run(13, 15, 0.07)], onHit: () => c.hit(tg, c.k) }); },
+  // Tần Tâm Từ 1 · kiếm chỉ đào hoa: mũi khí mảnh phóng thẳng
+  ttt_dart(c) { for (const [j, tg] of c.list.entries()) missile('ttt1', { tg, delay: j * 0.07, x0: c.p.x + Math.cos(c.a) * 30, y0: c.p.y - 50, size: c.size * 0.86, form: [0, 1], loop: [2, 3, 4, 5, 6, 7, 8, 9], tForm: 0.1, tFly: 0.2, ease: 1.6, hit: run(10, 15, 0.05), hitSize: c.size * 0.82, shake: 3, col: PINK, onHit: () => c.hit(tg, c.k) }); },
+  // Tần Tâm Từ 2 · phi nhận hoa đào: xoáy vòng cung hai bên tới từng kẻ
+  ttt_flower(c) { const p = c.p; for (const [j, tg] of c.list.entries()) { const side = j % 2 ? 1 : -1, x0 = p.x + Math.cos(c.a) * 28, y0 = p.y - 52;
+    missile('ttt2', { tg, delay: j * 0.09, x0, y0, cx: (x0 + tg.x) / 2 - Math.sin(c.a) * side * 90, cy: (y0 + tg.y - body(tg)) / 2 + Math.cos(c.a) * side * 50 - 30, size: c.size * 0.8, form: [0, 1, 2], loop: [3, 4, 5, 6, 7, 8, 9], tForm: 0.14, tFly: 0.3, ease: 1.5, hit: run(10, 15, 0.055), hitSize: c.size * 0.95, shake: 3, col: PINK, onHit: () => c.hit(tg, c.k) }); } },
+  // Tần Tâm Từ 4 · lốc cánh đào sắc xoáy quanh mục tiêu
+  ttt_whirl(c) { for (const [j, tg] of c.list.entries()) stamp('ttt4', { tg, x: tg.x, y: tg.y, oy: -body(tg), delay: j * 0.09, size: c.size * 1.05, hitAt: 0.28, list: [...run(0, 4, 0.045), ...run(5, 9, 0.06), ...run(10, 15, 0.055)], onHit: () => { tap(); shake(4); c.hit(tg, c.k); debris(tg.x, tg.y - 10, PINK, 5, 190); } }); },
+  // Tần Tâm Từ 5 · hai đường chém chữ thập rồi nở hoa
+  ttt_cross(c) { for (const [j, tg] of c.list.entries()) stamp('ttt5', { tg, x: tg.x, y: tg.y, oy: -body(tg), delay: j * 0.09, size: c.size * 1.1, hitAt: 0.3, list: [...run(0, 3, 0.05), ...run(4, 8, 0.05), ...run(9, 15, 0.05)], onHit: () => { thud(5); c.hit(tg, c.k); } }); },
+
+  // Tần Tâm Từ 7 · mưa hoa châm mảnh trút xuống
+  ttt_needle(c) { for (const [j, tg] of c.list.entries()) fall('ttt7', { tg, delay: j * 0.1, h: 95, size: c.size * 1.12, col: PINK, cr: 26, shake: 6, deb: 6, onHit: () => c.hit(tg, c.k),
+    p: { hover: [0, 1, 2, 3], fall: [4, 5], slow: 6, th: 0.22, tf: 0.12, ts: 0.08, hit: [[7, 0.08], ...run(8, 11, 0.06), ...run(12, 15, 0.055)] } }); },
+  // Tần Tâm Từ 8 · đại đào hoa nở dưới chân rồi hóa lưỡi dao bung lên
+  ttt_bloom(c) { for (const [j, tg] of c.list.entries()) rise('ttt8', { tg, delay: j * 0.09, size: c.size * 1.12, col: PINK, cr: 34, shake: 8, deb: 8, hitAt: 0.58,
+    list: [...run(0, 3, 0.07), ...run(4, 7, 0.075), [8, 0.1], [9, 0.12], ...run(10, 15, 0.055)], onHit: () => c.hit(tg, c.k) }); },
+
+  // Dục Hồng Nhan 2 · hỏa phượng bay ra từ thân, lao tới từng kẻ
+  dhn_fly(c) { for (const [j, tg] of c.list.entries()) missile('dhn2', { tg, delay: j * 0.11, x0: c.p.x + Math.cos(c.a) * 26, y0: c.p.y - 56, size: c.size * 1.05, form: [0, 1, 2], loop: [3, 4, 5, 6, 7, 8], tForm: 0.24, tFly: 0.32, ease: 1.8, hit: run(9, 15, 0.055), hitSize: c.size * 1.05, shake: 6, col: FIRE, onHit: () => c.hit(tg, c.k) }); },
+  // Dục Hồng Nhan 5 · phượng hoàng từ trời bổ nhào
+  dhn_dive(c) { for (const [j, tg] of c.list.entries()) fall('dhn5', { tg, delay: j * 0.11, h: 250, size: c.size * 1.14, col: FIRE, cr: 36, shake: 8, onHit: () => c.hit(tg, c.k),
+    p: { hover: [0, 1, 2, 3], fall: [4, 5], slow: 6, th: 0.24, tf: 0.2, ts: 0.12, hit: [...run(7, 9, 0.08), ...run(10, 15, 0.055)] } }); },
+  // Dục Hồng Nhan 8 · phượng hoàng cuốn quanh thân quái rồi lao thẳng vào
+  dhn_coil(c) { for (const [j, tg] of c.list.entries()) stamp('dhn8', { tg, x: tg.x, y: tg.y, oy: -body(tg), delay: j * 0.1, size: c.size * 1.25, hitAt: 0.52, list: [...run(0, 6, 0.06), ...run(7, 8, 0.05), ...run(9, 15, 0.055)],
+    onHit: () => { thud(8); c.hit(tg, c.k); crater(tg.x, tg.y + 5, 32, FIRE); debris(tg.x, tg.y - 20, FIRE, 8, 240); } }); },
+  // Tạ Đạo Uẩn 1 · hàn diễm Tu La bùng lên từ đất
+  tdq_flame(c) { for (const [j, tg] of c.list.entries()) stamp('hacbang', { tg, x: tg.x, y: tg.y, oy: 6, delay: j * 0.08, size: c.size * 1.08, hitAt: 0.3, list: [...run(0, 5, 0.05), ...run(6, 10, 0.065), ...run(11, 15, 0.05)], onHit: () => { tap(); shake(4); c.hit(tg, c.k); } }); },
+  // Tạ Đạo Uẩn 4 · tia băng bay ra, chạm địch thì vỡ thành băng kiếm tỏa tròn
+  tdq_beam(c) { for (const [j, tg] of c.list.entries()) missile('tdq4', { tg, delay: j * 0.08, x0: c.p.x + Math.cos(c.a) * 40, y0: c.p.y - 52, size: c.size * 1.05, form: [0, 1], loop: [2, 3, 4, 5, 6, 7, 8, 9], tForm: 0.14, tFly: 0.2, ease: 1.5, hit: run(10, 15, 0.06), hitSize: c.size * 1.12, shake: 5, col: ICE, onHit: () => c.hit(tg, c.k) }); },
+  // Tạ Đạo Uẩn 5 · trận băng mở dưới chân → băng trụ mọc lên giam → vỡ tung
+  tdq_cage(c) { for (const [j, tg] of c.list.entries()) stamp('tdq5', { tg, x: tg.x, y: tg.y, oy: 6, delay: j * 0.09, size: c.size * 1.18, hitAt: 0.5, list: [...run(0, 3, 0.065), ...run(4, 9, 0.085), ...run(10, 15, 0.06)], onHit: () => { thud(6); c.hit(tg, c.k); debris(tg.x, tg.y - 10, ICE, 7, 220); } }); },
+  // Tạ Đạo Uẩn 7 · tia sét băng đánh từ trời xuống → băng nhọn bùng lên
+  tdq_bolt(c) { for (const [j, tg] of c.list.entries()) stamp('tdq7', { tg, x: tg.x, y: tg.y, oy: 6, delay: j * 0.1, size: c.size * 1.3, hitAt: 0.3, list: [...run(0, 3, 0.05), ...run(4, 6, 0.045), [7, 0.07], ...run(8, 11, 0.07), ...run(12, 15, 0.055)], onHit: e => { thud(8); crater(e.x, e.y + 5, 34, ICE); debris(e.x, e.y, ICE, 8, 260); c.hit(tg, c.k); } }); },
+  // Tạ Đạo Uẩn 8 · băng kiếm rơi từ trên đầu: treo một nhịp → lao nhanh dần → khựng sát đích → cắm, nổ băng
+  tdq_sword(c) { for (const [j, tg] of c.list.entries()) fall('tdq8', { tg, delay: j * 0.11, h: 440, size: c.size * 1.34, col: ICE, cr: 40, shake: 9, deb: 10, onHit: () => c.hit(tg, c.k),
+    p: { hover: [2, 3], fall: [4, 5], slow: 6, th: 0.2, tf: 0.2, ts: 0.16, hit: [[7, 0.06], ...run(8, 11, 0.07), ...run(12, 15, 0.06)] } }); },
 };
 export function skCast(id, c) { const f = CAST[id]; if (!f) return false; f(c); return true; }
 
 export function skUpdate(dt) { if (!E.length) return; for (const e of E) { e.t += dt; if (e.t >= 0 && e.upd(e) === false) e.gone = true; } E = E.filter(e => !e.gone); }
 export function skDrawGround(g) { for (const e of E) if (e.t >= 0 && e.ground) e.ground(g, e); }
 export function skDraw(g) { for (const e of E) if (e.t >= 0 && e.draw) e.draw(g, e); }
-globalThis.__olSk = { list: () => E, img: skImg, cast: skCast, basic: skBasic };
+globalThis.__olSk = { list: () => E, img: skImg, cast: skCast, basic: skBasic, hasBasic, fly: skFly, burst: skBurst };

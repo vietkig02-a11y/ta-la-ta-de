@@ -6,8 +6,8 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=956793';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=956793';
+import { assets } from './core.js?v=960325';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=960325';
 
 export const PS = 4;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
@@ -341,10 +341,34 @@ globalThis.__olTeleDraw = (g, pt, t) => { const r = (pt.r0 || 40) * 0.8, N = 48;
       cg.putImageData(I, 0, 0); TELEFR.push(c); } }
   const im = TELEFR[Math.floor(t * 8) % N], sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(im, pt.x - im.width, pt.y - im.height, im.width * 2, im.height * 2); g.imageSmoothingEnabled = sm;
   g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) { const k = (t * 0.4 + i / 2) % 1, rr = (r + 6 + k * 30) * 2; g.strokeStyle = `rgba(170,225,255,${0.5 * (1 - k)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(pt.x, pt.y, rr, rr * 0.65, 0, 0, Math.PI * 2); g.stroke(); } g.restore(); };
+// ---------- nước động đặt trên nền vẽ: gợn sóng, ánh lấp lánh, thác đổ khỏi mép đảo ----------
+function waterFx(L, R, S) {
+  const out = [], W = L.w, H = L.h, mat = R.mat, rnd = mulberry(L.seed * 17 + 3), WATER = 4;
+  const set = (name, n, w, h, draw) => { const keys = []; for (let f = 0; f < n; f++) { const k = 'cg/fx/' + name + '_' + f; if (!assets.img[k]) { const c = mk(w, h), g = c.getContext('2d'); draw(g, f, w, h); assets.img[k] = c; } keys.push(k); } return keys; };
+  const shift = (keys, s) => keys.slice(s).concat(keys.slice(0, s));
+  const ripple = set('ripple', 12, 22, 9, (g, f) => { if (f > 7) return; const rx = 2 + f * 1.25, ry = rx * 0.38; g.fillStyle = `rgba(214,248,250,${0.85 - f * 0.1})`;
+    for (let a = 0; a < 6.283; a += 1 / (rx * 1.4)) { if (f > 3 && Math.sin(a * 3 + f) > 0.55) continue; g.fillRect(Math.round(11 + Math.cos(a) * rx), Math.round(4 + Math.sin(a) * ry), 1, 1); } });
+  const glint = set('glint', 10, 7, 7, (g, f) => { if (f > 4) return; const r = [1, 2, 3, 2, 1][f]; g.fillStyle = 'rgba(255,255,255,0.95)'; g.fillRect(3 - r + 1, 3, r * 2 - 1, 1); g.fillRect(3, 3 - r + 1, 1, r * 2 - 1); });
+  const open = (x, y, r) => { for (let dy = -r; dy <= r; dy += 4) for (let dx = -r - 6; dx <= r + 6; dx += 4) { const i = x + dx, j = y + dy; if (i < 0 || j < 0 || i >= W || j >= H || mat[j * W + i] !== WATER) return false; } return true; };
+  const used = [];
+  for (let t = 0; t < 5000 && used.length < 34; t++) { const x = rnd() * W | 0, y = rnd() * H | 0; if (!open(x, y, 14) || used.some(u => Math.hypot(u[0] - x, u[1] - y) < 46)) continue; used.push([x, y]);
+    const big = used.length % 3 !== 0, keys = shift(big ? ripple : glint, rnd() * (big ? 12 : 10) | 0); out.push({ img: keys[0], frames: keys, x: x * S, y: (y + 4) * S, s: S, col: null, nofade: true, noshadow: true, walkOver: true }); }
+  (L.falls2 || []).forEach(([x, y, h], n) => { const w = 24;
+    const keys = set('fall' + h, 6, w + 16, h + 14, (g, f) => { const x0 = 8;
+      for (let j = 0; j < h; j++) { const k = j / h, spread = Math.round(k * 3), a = 1 - Math.max(0, k - 0.6) * 1.7;
+        for (let i = -spread; i < w + spread; i++) { const edge = i <= -spread + 1 || i >= w + spread - 2, p = hsh(i + 31, 0, 61), v = ((j - f * 7 + (p * 42 | 0)) % 14 + 14) % 14;
+          let col = v < 3 ? '236,252,255' : v < 7 ? '158,222,234' : v < 11 ? '96,184,206' : '70,150,182'; if (edge) col = '214,244,250'; if (k > 0.72 && hsh(i, j - f * 7, 62) < (k - 0.72) * 2.4) continue;
+          g.fillStyle = `rgba(${col},${(edge ? 0.75 : 0.92) * a})`; g.fillRect(x0 + i, j, 1, 1); } }
+      g.fillStyle = '#dff8fc'; g.fillRect(x0 - 1, 0, w + 2, 2); g.fillStyle = '#8fd4e0'; g.fillRect(x0 - 2, 2, w + 4, 1);
+      for (let i = 0; i < 90; i++) { const q = (hsh(i, f, 63)), qx = x0 - 7 + hsh(i, 1, 64) * (w + 14), qy = h - 9 + q * 20; g.fillStyle = `rgba(255,255,255,${0.35 + hsh(i, f, 65) * 0.5})`; const s = hsh(i, f, 66) < 0.35 ? 3 : 2; g.fillRect(qx | 0, qy | 0, s, s); } });
+    const ks = shift(keys, n * 2 % 6); out.push({ img: ks[0], frames: ks, x: x * S, y: (y + h + 14) * S, s: S, col: null, nofade: true, noshadow: true, walkOver: true }); });
+  return out;
+}
 function buildTileMap(def, id) {
   const L = PXL[def.tileMap]; if (!L || def._cg) return; const t0 = performance.now(), R = compose(L), S = 2, gk = 'cg_' + id, ck = gk + '_col';
   assets.img[gk] = toCanvas(R.ground); assets.img[ck] = toCanvas(R.mask); const props = [];
-  for (const p of R.props) { const key = 'cg/' + def.tileMap + '/' + p.k; if (!assets.img[key]) assets.img[key] = toCanvas(p.b); const big = /^(hall|house|fort|inn|gaz|bell|gate|pagoda|board|cherry|bamboo|lan)/.test(p.k);
+  for (const p of R.props) { if (L.paint && (p.rail || /^bd_(rim|edge)/.test(p.k))) continue;   // nền vẽ sẵn đã có lan can, mép vách
+    const key = 'cg/' + def.tileMap + '/' + p.k; if (!assets.img[key]) assets.img[key] = toCanvas(p.b); const big = /^(hall|house|fort|inn|gaz|bell|gate|pagoda|board|cherry|bamboo|lan)/.test(p.k);
 let frames = null; if (p.frames) { frames = [key]; p.frames.forEach((b, i) => { const fk = key + '~' + (i + 1); if (!assets.img[fk]) assets.img[fk] = toCanvas(b); frames.push(fk); }); }
     props.push({ img: key, x: Math.round(p.x * S), y: Math.round(p.y * S), s: S, col: null, nofade: !(big || p.big), noshadow: true, walkOver: true, ...(frames ? { frames } : {}) }); }
   // mô hình lấy từ kho có sẵn của game: bóng đổ do Scene tự in xuống nền
@@ -354,7 +378,8 @@ let frames = null; if (p.frames) { frames = [key]; p.frames.forEach((b, i) => { 
   if (L.gates) for (const g of def.portals || []) if (L.gates[g.id]) [g.x, g.y] = [L.gates[g.id][0] * S, L.gates[g.id][1] * S];
   // trận truyền tống: bước vào vòng thái cực nhỏ là mở bảng chọn nơi tới (online.js: __olPortal)
   if (L.tele) { def.teleName = L.tele.name; if (!(def.portals || []).some(q => q.tele)) (def.portals = def.portals || []).push({ id: 'tele', x: L.tele.x * S, y: L.tele.y * S, r: L.tele.r * S, r0: L.tele.r, tele: true, label: L.tele.name }); }
-  Object.assign(def, { w: L.w * S, h: L.h * S, groundArt: gk, groundFb: null, pixel: S, colMask: ck, roadMask: null, props, decals: [], blocks: [], paths: [], haze: null, minY: L.side ? 1 : 400, walk: [[[0, L.side ? 0 : 400], [L.w * S, L.side ? 0 : 400], [L.w * S, L.h * S], [0, L.h * S]]], _cg: true });
+  if (L.paint) props.push(...waterFx(L, R, S));
+  Object.assign(def, { w: L.w * S, h: L.h * S, groundArt: L.paint || gk, groundFb: L.paint ? gk : null, paint: !!L.paint, pixel: S, colMask: ck, roadMask: null, props, decals: [], blocks: [], paths: [], haze: null, minY: L.side ? 1 : 400, walk: [[[0, L.side ? 0 : 400], [L.w * S, L.side ? 0 : 400], [L.w * S, L.h * S], [0, L.h * S]]], _cg: true });
   console.log(`[tilemap] ${id}: ${L.w}×${L.h}, ${props.length} mô hình, ${Math.round(performance.now() - t0)}ms`);
 }
 export function buildCodeMap(def, id) {

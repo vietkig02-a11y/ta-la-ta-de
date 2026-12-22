@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=956793';
-import { SCENES } from './data.js?v=956793';
+import { W, H, assets, clamp, rand } from './core.js?v=960325';
+import { SCENES } from './data.js?v=960325';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -41,7 +41,7 @@ export class Scene {
     const g = c.getContext('2d');
     const im = assets.img[d.groundArt] || assets.img[d.groundFb || 'gr_dongco'];
     const k = Math.max(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k;
-    g.save(); g.imageSmoothingEnabled = !d.pixel; g.imageSmoothingQuality = 'high';
+    g.save(); g.imageSmoothingEnabled = !d.pixel || !!d.paint; g.imageSmoothingQuality = 'high';
     if (d.groundFlip) { g.translate(w, 0); g.scale(-1, 1); }
     g.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih); g.restore();
     for (const [img, x, y, s] of d.decals) {
@@ -191,7 +191,7 @@ export class Scene {
     // bản đồ pixel: khóa máy quay vào đúng điểm ảnh màn hình để nền không lăn tăn khi đi
     ctx.save(); ctx.scale(z, z); if (this.def.pixel) ctx.translate(-Math.round(cx * z) / z, -Math.round(cy * z) / z); else ctx.translate(-cx, -cy);
     { const sx = Math.max(0, Math.floor(cx)), sy = Math.max(0, Math.floor(cy)), sw = Math.min(this.w, Math.ceil(cx + vw) + 1) - sx, sh = Math.min(this.h, Math.ceil(cy + vh) + 1) - sy;
-      if (this.def.pixel) ctx.imageSmoothingEnabled = false;
+      if (this.def.pixel && !this.def.paint) ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.ground, sx, sy, sw, sh, sx, sy, sw, sh); ctx.imageSmoothingEnabled = true; }
     under(ctx);
     const list = [];

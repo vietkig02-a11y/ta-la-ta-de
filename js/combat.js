@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=956793';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=956793';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=956793';
+import { assets, bus, dist, rand } from './core.js?v=960325';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=960325';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=960325';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -136,15 +136,16 @@ export class Projectile {
         damage(t, this.dmg, this.owner, { projectile: true, stagger: 0.25, olDrain: this.olDrain, olK: this.olK });
         if (this.olKnock && !t.dead) { t.kx = Math.cos(this.ang) * 360; t.ky = Math.sin(this.ang) * 260; }
         if (this.bloom && !t.dead) t.hgEmbed = { t: 0.7, dmg: this.dmg * 0.9, owner: this.owner };   // Kiếm Khí Nhập Thể: cắm vào thân, chốc lát nở thành Bách Hoa Điêu Linh
-        if (this.heroArt) { pfx(this.heroHit, this.x, this.y - 10, { s: fitS(this.heroHit, 150), speed: 1.4, world: true }); if (this.heroSt) applyStatus(t, this.heroSt, 3); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: `rgb(${this.heroCol.join(',')})` }); bus.emit('sfx', 'qihit'); } else {
+        if (this.heroArt) { if (!(this.skk && globalThis.__olSk && globalThis.__olSk.burst(this.skk, this.x, this.y, this.ang, this.sksize))) pfx(this.heroHit, this.x, this.y - 10, { s: fitS(this.heroHit, 150), speed: 1.4, world: true }); if (this.heroSt) applyStatus(t, this.heroSt, 3); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: `rgb(${this.heroCol.join(',')})` }); bus.emit('sfx', 'qihit'); } else {
         petalBurst(this.x, this.y, 16, 260); pfx('bhdl', this.x, this.y - 10, { s: 0.75, speed: 1.4 }); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: '#ff9cc4' }); bus.emit('sfx', 'qihit'); }
-        pfxDir('g_kiem_hit', t.x, t.y - 34, this.ang, { s: 0.85, speed: 1.3, fb: 'slash', fbS: 1.1 });
+        if (!this.skk) pfxDir('g_kiem_hit', t.x, t.y - 34, this.ang, { s: 0.85, speed: 1.3, fb: 'slash', fbS: 1.1 });
         if (!this.pierce) { this.life = 0; break; }
       }
     }
     return this.life > 0;
   }
   draw(ctx) {
+    if (this.skk && globalThis.__olSk && globalThis.__olSk.fly(ctx, this)) return;   // đạn đánh thường 16 khung (Online)
     if (this.heroArt) { const m = PFX[this.heroArt], im = assets.img['pfx/pfx_' + this.heroArt + '_b'] || assets.img['pfx/pfx_' + this.heroArt];
       if (m && im) { const f0 = Math.floor((this.age || 0) * m.fps), i = m.fly ? (f0 < m.fly[0] ? f0 : m.fly[0] + (f0 - m.fly[0]) % (m.fly[1] - m.fly[0])) : f0 % m.n, sx = (i % m.cols) * m.fw, sy = Math.floor(i / m.cols) * m.fh, s = 150 / m.fw * (this.vscale || 0.8) * 1.3 * (m.k || 1), a = Math.min(1, this.life * 6, (this.age || 0) * 14);
         ctx.save(); ctx.globalAlpha = a; ctx.translate(this.x, this.y); ctx.rotate(this.ang); if (m.add !== false) ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, sx, sy, m.fw, m.fh, -m.pivot[0] * s, -m.pivot[1] * s, m.fw * s, m.fh * s); ctx.restore(); }
