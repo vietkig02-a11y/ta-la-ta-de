@@ -1,9 +1,9 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=965829';
-import { applySide } from './pxside.js?v=965829';
-import { TREE_SWAP } from './pxnprops.js?v=965829';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=966457';
+import { applySide } from './pxside.js?v=966457';
+import { TREE_SWAP } from './pxnprops.js?v=966457';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -2888,9 +2888,29 @@ for (const id of PX_SCENES) {
 }
 
 // Online: nền vẽ lại hẳn thành pixel art (Gemini, khớp bố cục cũ) — chỉ bản Online, bản Offline giữ nền cũ
-const PX_GR = new Set(["ol_umminh", "ol_hoadiem", "ol_vanyeu", "ol_truclam", "ol_vd_hauson", "ol_ql_hauson", "ol_vd_sondao", "ol_tamma", "ol_tm_sondao", "ol_tm_hauson"]);   // <<PXGR>>
-for (const id of ['ol_umminh', 'ol_hoadiem', 'ol_vanyeu', 'ol_truclam', 'ol_vd_hauson', 'ol_ql_hauson', 'ol_vd_sondao', 'ol_tamma', 'ol_tm_sondao', 'ol_tm_hauson'])
+const PX_GR = new Set(["ol_umminh", "ol_hoadiem", "ol_truclam", "ol_vd_hauson", "ol_ql_hauson", "ol_vd_sondao", "ol_tamma", "ol_tm_sondao", "ol_tm_hauson"]);   // <<PXGR>>
+for (const id of ['ol_umminh', 'ol_hoadiem', 'ol_truclam', 'ol_vd_hauson', 'ol_ql_hauson', 'ol_vd_sondao', 'ol_tamma', 'ol_tm_sondao', 'ol_tm_hauson'])
   if (SCENES[id] && PX_GR.has(id)) SCENES[id].groundArt = 'px_' + id + '_pg';
+// Vạn Yêu Cốc: nền Gemini vẽ sẵn KHÔNG vật thể (olg_ol_vanyeu) + mô hình phế tích pixel đặt lên (toạ độ đo trên ảnh 1536×1024, nhân 2)
+{
+  const d = SCENES.ol_vanyeu; d.groundArt = 'olg_ol_vanyeu'; d.paint = true;
+  const R = { trudacu: 18, trugay: 20, congdo: 0, biayeu: 26, louahon: 16, caykho: 16, xuongthu: 0 };
+  const put = (k, x, y) => d.props.push(P('pxn/' + k, Math.round(x * 2), Math.round(y * 2), 2, R[k] ? C(R[k], Math.round(R[k] * .55), -6) : null));
+  // 2 đài trên (s: phía ngoài), 2 đài giữa, 2 đài dưới — quanh mép đài, chừa lối cầu
+  for (const [cx, s] of [[465, -1], [1070, 1]]) { const cy = 248;
+    put('congdo', cx + s * 108, cy - 56); put('trudacu', cx - s * 66, cy - 84); put('trugay', cx - s * 158, cy - 24); put('trudacu', cx - s * 146, cy + 62);
+    put('trudacu', cx - s * 58, cy + 110); put('trugay', cx + s * 62, cy + 110); put('trudacu', cx + s * 152, cy + 44); }
+  for (const [cx, s] of [[247, -1], [1289, 1]]) { const cy = 505;
+    put('congdo', cx + s * 128, cy - 34); put('trudacu', cx + s * 56, cy - 92); put('trudacu', cx - s * 62, cy - 90); put('trugay', cx - s * 140, cy - 46);
+    put('trudacu', cx + s * 146, cy + 56); put('trugay', cx + s * 58, cy + 110); put('trudacu', cx - s * 70, cy + 108); }
+  for (const [cx, s] of [[433, -1], [1100, 1]]) { const cy = 786;
+    put('louahon', cx - s * 62, cy - 90); put('trudacu', cx + s * 62, cy - 90); put('trugay', cx + s * 156, cy - 22); put('trudacu', cx + s * 150, cy + 48);
+    put('trudacu', cx + s * 60, cy + 112); put('trugay', cx - s * 66, cy + 112); put('trudacu', cx - s * 158, cy + 22); }
+  for (const [x, y] of [[693, 368], [843, 368], [580, 434], [956, 434], [577, 588], [959, 588]]) put('louahon', x, y);   // lò lửa hồn quanh đại trận
+  put('biayeu', 684, 164); put('biayeu', 852, 164); put('biayeu', 590, 958); put('biayeu', 946, 958);
+  for (const [x, y] of [[150, 148], [652, 104], [884, 112], [1318, 176], [1446, 322], [64, 356], [96, 910], [1452, 952]]) put('caykho', x, y);
+  for (const [x, y] of [[262, 226], [1272, 226], [704, 262], [832, 214], [142, 640], [1392, 640], [622, 742], [918, 738], [262, 902], [1262, 902]]) put('xuongthu', x, y);
+}
 // tách lớp (OLLAYER): nền ảnh gốc đã gỡ vật có chiều sâu, bản pixel
 for (const id of ['ol_matinh', 'ol_vanson', 'ol_hauson']) if (SCENES[id]) SCENES[id].groundArt = 'px_' + id + '_ly';
 
