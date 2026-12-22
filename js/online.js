@@ -2,26 +2,26 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { W, H, bus, input, assets, dir8 } from './core.js?v=961389';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=961389';
-import { Enemy, Player } from './entities.js?v=961389';
-import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=961389';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=961389';
-import { save } from './quest.js?v=961389';
-import { ogRecalc, ogState } from './olgear.js?v=961389';
-import { oqState } from './olquest.js?v=961389';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=961389';
-import { dgTick, drawDgHud, giftTick } from './olextra.js?v=961389';
-import './mapedits.js?v=961389';
-import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=961389';
-import { lootTick, lootCfg } from './olloot.js?v=961389';
-import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=961389';
-import { colReset } from './olcol.js?v=961389';
-import { skCast, skBuff } from './olskfx.js?v=961389';
-import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, artAt } from './olfx.js?v=961389';
-import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=961389';
-import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=961389';
-import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=961389';
+import { W, H, bus, input, assets, dir8 } from './core.js?v=962876';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=962876';
+import { Enemy, Player } from './entities.js?v=962876';
+import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=962876';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=962876';
+import { save } from './quest.js?v=962876';
+import { ogRecalc, ogState } from './olgear.js?v=962876';
+import { oqState } from './olquest.js?v=962876';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=962876';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=962876';
+import './mapedits.js?v=962876';
+import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=962876';
+import { lootTick, lootCfg } from './olloot.js?v=962876';
+import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=962876';
+import { colReset } from './olcol.js?v=962876';
+import { skCast, skBuff } from './olskfx.js?v=962876';
+import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, artAt } from './olfx.js?v=962876';
+import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=962876';
+import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=962876';
+import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=962876';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }

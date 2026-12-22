@@ -6,8 +6,8 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=961389';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=961389';
+import { assets } from './core.js?v=962876';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=962876';
 
 export const PS = 4;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
@@ -343,7 +343,7 @@ globalThis.__olTeleDraw = (g, pt, t) => { const r = (pt.r0 || 40) * 0.8, N = 48;
   g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) { const k = (t * 0.4 + i / 2) % 1, rr = (r + 6 + k * 30) * 2; g.strokeStyle = `rgba(170,225,255,${0.5 * (1 - k)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(pt.x, pt.y, rr, rr * 0.65, 0, 0, Math.PI * 2); g.stroke(); } g.restore(); };
 // ---------- nước động đặt trên nền vẽ: gợn sóng, ánh lấp lánh, thác đổ khỏi mép đảo ----------
 function waterFx(L, R, S) {
-  const out = [], W = L.w, H = L.h, mat = R.mat, rnd = mulberry(L.seed * 17 + 3), WATER = 4;
+  const out = [], W = L.w, H = L.h, mat = R.mat, rnd = mulberry(L.seed * 17 + 3), WATER = L.side ? 3 : 4;
   const set = (name, n, w, h, draw) => { const keys = []; for (let f = 0; f < n; f++) { const k = 'cg/fx/' + name + '_' + f; if (!assets.img[k]) { const c = mk(w, h), g = c.getContext('2d'); draw(g, f, w, h); assets.img[k] = c; } keys.push(k); } return keys; };
   const shift = (keys, s) => keys.slice(s).concat(keys.slice(0, s));
   const ripple = set('ripple', 12, 22, 9, (g, f) => { if (f > 7) return; const rx = 2 + f * 1.25, ry = rx * 0.38; g.fillStyle = `rgba(214,248,250,${0.85 - f * 0.1})`;

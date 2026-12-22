@@ -6,7 +6,7 @@
 //  obj    : mô hình đặt tay [ảnh, x, y chân, tỉ lệ] · groves: cụm cây [x, y, bán kính, số cây]
 // Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới)
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=961389';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=962876';
 
 const R = (...a) => a.map(hex);
 const W0 = 1920, H0 = 1408;
@@ -177,6 +177,27 @@ export const SIDE = {
 
 for (const [id, L] of Object.entries(SIDE)) { L.side = id; L.w = L.w || W0; L.h = L.h || H0; }
 
+// ---------------- nền vẽ sẵn + viền ngoại cảnh ----------------
+// Bản đồ có trong danh sách dùng nền Gemini vẽ (assets/olg_<mã>.webp); mô hình pixel đặt lên trên.
+const PAINTED = [];
+// rim: bề dày vùng trời / núi / biển mây quanh rìa [trên, phải, dưới, trái] — thu hẹp lại nếu vướng bãi quái, đài trùm, mô hình, NPC
+function autoRim(L) {
+  const P = [...L.camps.map(([x, y, r]) => [x, y, r * 0.6]), [L.boss[0], L.boss[1], 110], ...(L.obj || []).map(([k, x, y]) => [x, y, /lausen|den|tangda|chumvai/.test(k) ? 20 : 60]),
+    ...(L.pads || []).map(p => p.e ? [p.e[0], p.e[1], Math.min(p.e[2], p.e[3])] : [(p.x[0] + p.x[2]) / 2, (p.x[1] + p.x[3]) / 2, Math.min(p.x[2] - p.x[0], p.x[3] - p.x[1]) / 2]), ...Object.values(L.npc || {}).map(([x, y]) => [x, y, 40])];
+  const m = f => Math.min(...P.map(f)), fit = (v, lo, hi) => Math.max(lo, Math.min(hi, v | 0));
+  return [fit(m(([, y, r]) => y - r), 90, 180), fit(m(([x, , r]) => L.w - x - r), 70, 95), fit(m(([, y, r]) => L.h - y - r), 70, 120), fit(m(([x, , r]) => x - r), 70, 95)];
+}
+for (const [id, L] of Object.entries(SIDE)) { L.rim = L.rim || autoRim(L); if (PAINTED.includes(id)) L.paint = 'olg_' + id; if (/lava|swamp|dark/.test(L.bio)) L.noWaterFx = 1; }
+// màu cảnh ngoài rìa cho ảnh mẫu: [trời trên, chân trời, núi gần, núi xa, mây/sương, biển dưới (nếu có)]
+const SKY = {
+  bamboo: ['#9fd0e8', '#e8f6e4', '#4e7e5a', '#8cb496', '#eef6ee'], jungle: ['#8cc0d8', '#def0d6', '#2a5436', '#628e72', '#d8e6da'],
+  autumn: ['#e8a868', '#fde6b4', '#8a4a2c', '#c08464', '#faead6'], coast: ['#72b4f0', '#d8f2fc', '#38688a', '#78a8c6', '#f4fbff', '#1c7aac'],
+  swamp: ['#4e5e4e', '#9aa484', '#22301e', '#465640', '#848e74'], lava: ['#32100c', '#c4481c', '#1a0a0a', '#48180f', '#6a463e', '#c8400c'],
+  desert: ['#f4c070', '#fff0c4', '#a46434', '#d2985c', '#e0c084'], snow: ['#9cbcdc', '#eef6fc', '#6c84a8', '#a8bcd6', '#f6faff'],
+  green: ['#84bcf0', '#e6f6fc', '#34645a', '#7aa49e', '#f4f8fa'], peach: ['#f0b0c4', '#fdeee6', '#84567a', '#bc8ca6', '#fceef4', '#2486b4'],
+  dark: ['#100820', '#4a2a68', '#080612', '#231338', '#4e3270'],
+};
+
 // toạ độ cổng (điểm thế giới) theo cạnh
 export function sideExit(L, id) {
   const [s, t] = L.exits[id], W = L.w * 2, H = L.h * 2, v = t * 2;
@@ -225,11 +246,18 @@ export function composeSide(L, LIBSZ) {
     for (let x = Math.max(0, x0 - 16); x < Math.min(PW, x1 + 16); x++) { let in0 = false, last = -1; for (let y = Math.max(0, y0 - 16); y < Math.min(PH, y1 + c.h + 24); y++) { const k = y * PW + x, inside = inPoly(c.p, jx(x, y, 10), jy(x, y, 10)); if (inside) { mat[k] = TOP; lit[k] = 1; in0 = true; last = y; } else if (in0) { in0 = false; for (let j = 0; j < c.h && y + j < PH; j++) { const q = (y + j) * PW + x; mat[q] = WALL; wallK[q] = c.h; lv[q] = j; } y += c.h - 1; } } } }
   // 4) sân lát đá
   for (const p of L.pads || []) { const f = (x, y, k) => { mat[k] = p.dirt ? DIRT : PAD; }; if (p.e) ell(...p.e, f, 2); else each(...p.x, f); }
+  // 4b) viền ngoại cảnh (không đi được): chỉ khi có nền vẽ sẵn hoặc đang dựng ảnh mẫu
+  const rim = (L.paint || L._ref) && L.rim;
+  if (rim) { const [rT, rR, rB, rL] = rim; for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const w = (n3(x / 150 + 3, y / 150) - 0.5) * 70, X = jx(x, y, 24), Y = jy(x, y, 24); if (Y < rT + w || Y > PH - rB + w * 0.5 || X < rL + w * 0.5 || X > PW - rR + w * 0.5) mat[y * PW + x] = V; } }
   // 5) đường: đè lên đất thành đường, lên vách thành bậc thang, lên nước thành cầu ván
   const onPath = new Uint8Array(N), pq = new Float32Array(N), ps = new Float32Array(N);
   const road = p => stroke(p.p, p.w, (x, y, k, q, s) => { if (q < pq[k]) return; pq[k] = q; ps[k] = s; onPath[k] = p.brick ? 2 : p.plank ? 3 : 1; }, p.brick || p.plank ? 0 : 10);
   for (const p of L.paths || []) road(p); for (const p of L.bridges || []) road({ ...p, plank: true });
   for (let k = 0; k < N; k++) { if (!onPath[k]) continue; const m = mat[k]; if (m === WATER) mat[k] = PLANK; else if (m === WALL || (m === TOP && (mat[k + 3 * PW] === WALL || mat[k - 3 * PW] === WALL))) mat[k] = STEP; else if (m !== PAD && !(onPath[k] === 3 && m !== DIRT)) mat[k] = PATH; else if (onPath[k] === 3) mat[k] = PATH; }
+
+  // lối ra cổng: chừa một đoạn đất xuyên qua viền
+  if (rim) for (const [s, t] of Object.values(L.exits)) { const [rT, rR, rB, rL] = rim, hw = 62, f = (x, y, k) => { if (mat[k] === V) mat[k] = DIRT; };
+    if (s === 'N') each(t - hw, 0, t + hw, rT + 60, f); else if (s === 'S') each(t - hw, PH - rB - 60, t + hw, PH, f); else if (s === 'W') each(0, t - hw, rL + 60, t + hw, f); else each(PW - rR - 60, t - hw, PW, t + hw, f); }
 
   // ===== mô hình =====
   const lib = [], tint = B.tint || null;
@@ -246,7 +274,8 @@ export function composeSide(L, LIBSZ) {
   for (const [gx, gy, gr, n] of L.groves || []) { const at = []; for (let i = 0; i < n * 14 && at.length < n; i++) { const a = r() * 6.283, q = Math.sqrt(r()), x = gx + Math.cos(a) * q * gr | 0, y = gy + Math.sin(a) * q * gr * 0.8 | 0; if (x < 20 || y < 30 || x > PW - 20 || y > PH - 4 || isExit(x, y, 220) || inCamp(x, y, 0.72) || !free(x, y, 24) || at.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.5) < 44)) continue; at.push([x, y]); tree(x, y); } }
   // viền rừng quanh bản đồ: chừa đúng chỗ cổng
   { const at = []; const ring = (x, y) => { if (isExit(x, y, 200) || x < 14 || x > PW - 14 || y < 24 || y > PH - 2) return; const m = mat[y * PW + x]; if (m !== LAND && m !== TOP && m !== DIRT) return; if (onPath[y * PW + x] || inCamp(x, y, 0.85) || at.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.4) < 56)) return; at.push([x, y]); tree(x, y); };
-    for (let i = 0; i < 1100; i++) { const side = r() * 4 | 0, d = 18 + r() * r() * 90; ring(side === 2 ? d | 0 : side === 3 ? PW - d | 0 : r() * PW | 0, side === 0 ? d + 20 | 0 : side === 1 ? PH - d * 0.6 | 0 : r() * PH | 0); } }
+    const [oT, oR, oB, oL] = rim || [0, 0, 0, 0];
+    for (let i = 0; i < 1100; i++) { const side = r() * 4 | 0, d = 18 + r() * r() * 90; ring(side === 2 ? oL + d | 0 : side === 3 ? PW - oR - d | 0 : r() * PW | 0, side === 0 ? oT + d + 20 | 0 : side === 1 ? PH - oB - d * 0.6 | 0 : r() * PH | 0); } }
   // đá
   const rock = (x, y, big) => { const [k, s0] = ROCKS[r() * ROCKS.length | 0], s = s0 * (big ? 0.9 + r() * 0.6 : 0.4 + r() * 0.35); const e = put(k, x, y, s, { tint: B.ftint || null }); if (!e) return; foot(x, y - 8, e.w * 0.36, Math.max(5, e.h * 0.18)); shade(x, y - 3, e.w * 0.45, 8); };
   for (let i = 0, n = 0, want = L.rocks ?? 18; i < 4000 && n < want; i++) { const x = 30 + r() * (PW - 60) | 0, y = 40 + r() * (PH - 60) | 0; if (!free(x, y, 34) || inCamp(x, y, 1) || isExit(x, y, 240) || lib.some(e => Math.hypot(e.x - x, e.y - y) < 80)) continue; rock(x, y, r() < 0.3); n++; }
@@ -257,6 +286,12 @@ export function composeSide(L, LIBSZ) {
   for (let i = 0, n = 0; i < 9000 && n < 320; i++) { const x = r() * PW | 0, y = r() * PH | 0; if (!free(x, y, 12) || (inCamp(x, y, 0.7) && r() < 0.85)) continue; const k = B.flora[r() * B.flora.length | 0]; if (lava && r() < 0.7) { n++; continue; } if (put(k, x, y, k === 'pxn/tangda' || r() < 0.7 ? 1 : 2, { small: true, tint: B.ftint || null })) n++; }
 
   // ===== lát từng chấm =====
+  const sky = SKY[L.bio] && SKY[L.bio].map(hex), rT0 = rim ? rim[0] : 0;
+  const scene = (x, y, k) => { if (y < rT0 + 60) { const far = rT0 * 0.55 - 46 * n1(x / 90, 7.3) - 20 * n2(x / 31, 2.1), near = rT0 * 0.86 - 58 * n1(x / 64 + 11, 3.7) - 16 * n2(x / 19, 9.4);
+      if (y > near) return mix(sky[2], Math.min(0.7, Math.max(0, (y - near - 20) / 60)), sky[4]); if (y > far) return sky[3]; return mix(sky[0], Math.max(0, Math.min(1, y / (rT0 * 0.7))), sky[1]); }
+    for (let j = 1; j <= 34; j++) if (y - j >= 0 && mat[k - j * PW] !== V) return tone(PL.rock, 0.6 - j / 60 + (hsh(x / 13 | 0, j / 12 | 0, 8) - 0.5) * 0.35 + (x % 13 === 0 ? -0.2 : 0), x, y, 0.5);
+    if (sky[5]) { const v = n2(x / 40, y / 18); return mix(sky[5], v > 0.62 ? 0.35 : 0, sky[4]); }
+    const v = n1(x / 55, y / 38) * 0.65 + n2(x / 22, y / 16) * 0.35; return v > 0.56 ? sky[4] : v > 0.46 ? mix(sky[4], 0.45, sky[3]) : sky[3]; };
   for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const k = y * PW + x, m = mat[k]; let c;
     const green = () => { const j = (hsh(x, y >> 1, 3) - 0.5) * 0.07, z = n1(x / 130, y / 130) * 0.6 + n2(x / 36, y / 36) * 0.4 + j; const S = z < 0.4 ? T.grassD : z > 0.63 ? T.grassL : T.grass; return tileAt(n3(x / 80 + 9, y / 80) > 0.68 ? T.lush : S, x, y, 1); };
     if (m === LAND || m === TOP) { c = green(); if (m === TOP) c = mix(c, 0.07, hex('#fff6d0')); if (lava && Math.abs(n3(x / 46, y / 46) - 0.5) < 0.012 && n1(x / 90, y / 90) > 0.45) c = PL.water[Math.abs(n3(x / 46, y / 46) - 0.5) < 0.005 ? 6 : 3];
@@ -271,6 +306,7 @@ export function composeSide(L, LIBSZ) {
     else if (m === PLANK) { const hor = mat[k - 14] === PLANK && mat[k + 14] === PLANK, f = hor ? x % 14 : y % 14; c = tone(PAL.wood, 0.62 + (hsh((hor ? x : y) / 14 | 0, 3, 2) - 0.5) * 0.3 + (f === 0 ? -0.45 : f === 1 ? 0.14 : 0) + (hsh(x >> 2, y, 13) < 0.06 ? -0.16 : 0));
       if (mat[k - 3] === WATER || mat[k + 3] === WATER || mat[k - 3 * PW] === WATER) c = PAL.wood[2]; if (mat[k - 1] === WATER || mat[k + 1] === WATER) c = PAL.wood[5]; if (mat[k + 3 * PW] === WATER) c = PAL.wood[1]; }
     else if (m === WALL) { const h = wallK[k], j = lv[k], col = x + (j / 14 | 0) * 7; let v = 0.56 - j / h * 0.34 + (hsh(col / 13 | 0, j / 14 | 0, 7) - 0.5) * 0.3; if (col % 13 === 0 || j % 14 === 13) v -= 0.22; else if (col % 13 === 1) v += 0.1; c = tone(PL.rock, v, x, y, 0.6); if (j < 3) c = PL.grass[j < 1 ? 5 : 3]; else if (j < 8 && hsh(x, 1, 14) < 0.3) c = PL.grass[2]; if (j > h - 4) c = dim(c, 0.35); }
+    else if (m === V) { out.d[k] = scene(x, y, k); continue; }
     else if (m === STEP) { const j = y % 9; c = PL.slab[j === 0 ? 7 : j < 5 ? 5 : j < 7 ? 3 : 1]; if (pq[k] < 5) c = PL.slab[pq[k] < 2 ? 1 : 6]; }
     // bóng dưới chân vách, mép đất sáng cạnh nước
     if (m !== WATER && m !== WALL && (mat[k - PW] === WALL || mat[k - 6 * PW] === WALL || mat[k - 11 * PW] === WALL)) c = dim(c, 0.32);

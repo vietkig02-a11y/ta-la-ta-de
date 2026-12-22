@@ -1,17 +1,17 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, 10 ô trang bị quanh người, chỉ số. Phải: túi đồ gộp (trang bị, đan dược, ngọc, đá, đồ nhiệm vụ)
 // có lọc và trang, bấm một ô xem chi tiết + thao tác; tab Tiềm năng để cộng điểm.
-import { W, H, input, assets } from './core.js?v=961389';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=961389';
-import { save } from './quest.js?v=961389';
-import { atlases } from './entities.js?v=961389';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=961389';
+import { W, H, input, assets } from './core.js?v=962876';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=962876';
+import { save } from './quest.js?v=962876';
+import { atlases } from './entities.js?v=962876';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=962876';
 import { OG_SLOTS, OG_Q, OG_STAT, OG_BAG, OG_MAXLV, ogState, ogIcon, ogName, ogStats, ogReq, ogCost, ogChance, ogSalvage, ogRecalc,
-  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, OG_MAIN, ogStars, OG_STAR_COL, ogFits, ogBrOk, ogClsName, ogBrName } from './olgear.js?v=961389';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=961389';
-import { usePot } from './olvital.js?v=961389';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=961389';
-import { addAttr } from './online.js?v=961389';
+  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, OG_MAIN, ogStars, OG_STAR_COL, ogFits, ogBrOk, ogClsName, ogBrName } from './olgear.js?v=962876';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=962876';
+import { usePot } from './olvital.js?v=962876';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=962876';
+import { addAttr } from './online.js?v=962876';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
