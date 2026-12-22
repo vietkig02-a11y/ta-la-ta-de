@@ -1,9 +1,9 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=969831';
-import { applySide } from './pxside.js?v=969831';
-import { TREE_SWAP } from './pxnprops.js?v=969831';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=974842';
+import { applySide } from './pxside.js?v=974842';
+import { TREE_SWAP } from './pxnprops.js?v=974842';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -2941,8 +2941,8 @@ for (const k of ['vandao', 'thaihuyen', 'quylinh', 'honghoa', 'tamma']) SCENES['
 // <<OL40>> vùng cấp 31–40: 4 bản đồ đi nối tiếp, vào bằng Tháp Truyền Tống (hình học + nền ở pxside.js)
 for (const [id, name, weather, weatherK, portals] of [
   ['ol_phudao', 'Cửu Thiên Phù Đảo', 'sparkle', 0.5, [['n', 'ol_kiemtrung', 's', 'Vạn Kiếm Trủng']]],
-  ['ol_kiemtrung', 'Vạn Kiếm Trủng', 'fog', 0.35, [['s', 'ol_phudao', 'n', 'Cửu Thiên Phù Đảo'], ['e', 'ol_diacung', 'w', 'U Tinh Địa Cung']]],
-  ['ol_diacung', 'U Tinh Địa Cung', 'sparkle', 0.35, [['w', 'ol_kiemtrung', 'e', 'Vạn Kiếm Trủng'], ['n', 'ol_mavuc', 's', 'Huyết Nguyệt Ma Vực']]],
+  ['ol_kiemtrung', 'Vạn Kiếm Trủng', 'fog', 0.35, [['s', 'ol_phudao', 'n', 'Cửu Thiên Phù Đảo'], ['n', 'ol_diacung', 's', 'U Tinh Địa Cung']]],
+  ['ol_diacung', 'U Tinh Địa Cung', 'sparkle', 0.35, [['s', 'ol_kiemtrung', 'n', 'Vạn Kiếm Trủng'], ['n', 'ol_mavuc', 's', 'Huyết Nguyệt Ma Vực']]],
   ['ol_mavuc', 'Huyết Nguyệt Ma Vực', 'embers', 0.45, [['s', 'ol_diacung', 'n', 'U Tinh Địa Cung']]]])
   SCENES[id] = { name, chapter: 'Bản Online', w: 2, h: 2, ground: '#222', online: true, tileMap: id, paths: [], decals: [], props: [], chests: [], enemies: [], npcs: [], weather, weatherK, minY: 1, blocks: [], spawn: {},
     portals: portals.map(([pid, to, at, label]) => ({ id: pid, to, at, label })) };

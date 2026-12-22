@@ -1,8 +1,9 @@
 // ============================================================
 // BIA ĐÁ PHÂN KHU (bản Online): tấm bia chấm pixel đặt gần lối vào mỗi bản đồ — chạm vào để đổi khu
 // ============================================================
-import { buf, px, rect, hex, hsh, PAL, outline, rngOf } from './pxkit.js?v=969831';
-import { nearestFree } from './olcol.js?v=969831';
+import { buf, px, rect, hex, hsh, PAL, outline, rngOf } from './pxkit.js?v=974842';
+import { nearestFree } from './olcol.js?v=974842';
+import { assets } from './core.js?v=974842';
 
 let ART = null;
 function art() {
@@ -39,7 +40,7 @@ export function steleTick(game) {
 }
 globalThis.__olSteleActors = game => {
   const p = steleTick(game); if (!p) return [];
-  return [{ x: p.x, y: p.y, draw: g => { const im = art(), w = im.width * 2, h = im.height * 2, t = performance.now() / 1000, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
+  return [{ x: p.x, y: p.y, draw: g => { const hd = game.scene.def.smooth && assets.img['pxh/bia_khu'], im = hd || art(), w = im.width * (hd ? 1 : 2), h = im.height * (hd ? 1 : 2), t = performance.now() / 1000, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = !!hd;
     g.fillStyle = 'rgba(10,8,20,0.35)'; g.beginPath(); g.ellipse(p.x + 8, p.y - 6, 48, 13, 0, 0, 7); g.fill();
     g.drawImage(im, p.x - w / 2, p.y - h + 4, w, h); g.imageSmoothingEnabled = sm;
     g.save(); g.globalCompositeOperation = 'lighter'; const a = 0.22 + Math.sin(t * 2.4) * 0.1, gl = g.createRadialGradient(p.x, p.y - 70, 4, p.x, p.y - 70, 60); gl.addColorStop(0, `rgba(120,230,255,${a})`); gl.addColorStop(1, 'rgba(120,230,255,0)'); g.fillStyle = gl; g.fillRect(p.x - 60, p.y - 130, 120, 120); g.restore();

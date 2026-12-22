@@ -6,8 +6,8 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=969831';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=969831';
+import { assets } from './core.js?v=974842';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=974842';
 
 export const PS = 4;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
@@ -334,6 +334,7 @@ export function tintImg(im, [hue, sk, vk]) { const c = document.createElement('c
 // vòng thái cực xoay của trận truyền tống: dựng sẵn các khung hình pixel (elip dẹt theo góc nhìn), vẽ dưới chân nhân vật
 let TELEFR = null;
 globalThis.__olTeleDraw = (g, pt, t) => { const r = (pt.r0 || 40) * 0.8, N = 48;
+  if (pt.smooth) return smoothTele(g, pt, t, r * 2);
   if (!TELEFR || TELEFR.r !== r) { TELEFR = []; TELEFR.r = r; const w = Math.ceil(r) * 2 + 2, h = Math.ceil(r * 0.65) * 2 + 2, COL = { li: [244, 244, 244], l2: [214, 214, 220], dk: [42, 42, 48], d2: [22, 22, 26], rm: [190, 234, 255] };
     for (let f = 0; f < N; f++) { const c = mk(w, h), cg = c.getContext('2d'), I = cg.createImageData(w, h), an = f / N * Math.PI * 2, cs = Math.cos(an), sn = Math.sin(an);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = x + 0.5 - w / 2, dy = (y + 0.5 - h / 2) / 0.65, R = Math.hypot(dx, dy) / r; if (R > 1) continue; const U = (dx * cs + dy * sn) / r, V = (-dx * sn + dy * cs) / r, up = Math.hypot(U, V + 0.5), dn = Math.hypot(U, V - 0.5), li = up < 0.16 ? 0 : dn < 0.16 ? 1 : up < 0.5 ? 1 : dn < 0.5 ? 0 : U < 0 ? 1 : 0;
@@ -341,6 +342,22 @@ globalThis.__olTeleDraw = (g, pt, t) => { const r = (pt.r0 || 40) * 0.8, N = 48;
       cg.putImageData(I, 0, 0); TELEFR.push(c); } }
   const im = TELEFR[Math.floor(t * 8) % N], sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(im, pt.x - im.width, pt.y - im.height, im.width * 2, im.height * 2); g.imageSmoothingEnabled = sm;
   g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) { const k = (t * 0.4 + i / 2) % 1, rr = (r + 6 + k * 30) * 2; g.strokeStyle = `rgba(170,225,255,${0.5 * (1 - k)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(pt.x, pt.y, rr, rr * 0.65, 0, 0, Math.PI * 2); g.stroke(); } g.restore(); };
+// trận truyền tống trên bản đồ nền vẽ: thái cực + vòng bát quái vẽ mịn (vẽ sẵn cỡ gấp đôi rồi thu lại)
+let TAIJI = null;
+function taijiArt() { const c = mk(320, 320), g = c.getContext('2d'), C = 160, R = 112; g.translate(C, C);
+  const disc = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+  const ring = (r, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke(); };
+  const glow = g.createRadialGradient(0, 0, R * 0.8, 0, 0, C); glow.addColorStop(0, 'rgba(150,225,255,0.55)'); glow.addColorStop(1, 'rgba(150,225,255,0)'); disc(0, 0, C, glow);
+  disc(0, 0, C - 14, 'rgba(14,28,48,0.82)'); ring(C - 14, 4, '#d9b86a'); ring(R + 6, 3, '#d9b86a');
+  g.fillStyle = '#bfeaff'; [7, 3, 5, 1, 0, 4, 2, 6].forEach((bits, i) => { g.save(); g.rotate(i * Math.PI / 4); for (let b = 0; b < 3; b++) { const y = -(R + 14 + b * 8); if (bits >> b & 1) g.fillRect(-18, y - 5, 36, 5); else { g.fillRect(-18, y - 5, 15, 5); g.fillRect(3, y - 5, 15, 5); } } g.restore(); });
+  const lit = g.createLinearGradient(-R, -R, R, R); lit.addColorStop(0, '#ffffff'); lit.addColorStop(1, '#cfdbea');
+  const ink = g.createLinearGradient(-R, -R, R, R); ink.addColorStop(0, '#33394a'); ink.addColorStop(1, '#10121a');
+  disc(0, 0, R, lit); g.fillStyle = ink; g.beginPath(); g.arc(0, 0, R, -Math.PI / 2, Math.PI / 2); g.arc(0, R / 2, R / 2, Math.PI / 2, -Math.PI / 2); g.arc(0, -R / 2, R / 2, Math.PI / 2, -Math.PI / 2, true); g.fill();
+  disc(0, -R / 2, R * 0.14, ink); disc(0, R / 2, R * 0.14, lit); ring(R, 4, '#bfeaff'); return c; }
+function smoothTele(g, pt, t, R) { const im = TAIJI || (TAIJI = taijiArt()), k = R * 160 / 112, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true;
+  g.save(); g.translate(pt.x, pt.y); g.scale(1, 0.62); g.rotate(t * 0.7); g.drawImage(im, -k, -k, k * 2, k * 2); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) { const q = (t * 0.4 + i / 2) % 1, rr = R * 1.3 + q * 55; g.strokeStyle = `rgba(170,225,255,${0.45 * (1 - q)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(pt.x, pt.y, rr, rr * 0.62, 0, 0, Math.PI * 2); g.stroke(); } g.restore(); g.imageSmoothingEnabled = sm; }
+
 // ---------- nước động đặt trên nền vẽ: gợn sóng, ánh lấp lánh, thác đổ khỏi mép đảo ----------
 function waterFx(L, R, S) {
   const out = [], W = L.w, H = L.h, mat = R.mat, rnd = mulberry(L.seed * 17 + 3), WATER = L.side ? 3 : 4;
@@ -374,14 +391,14 @@ function buildTileMap(def, id) {
 let frames = null; if (p.frames) { frames = [key]; p.frames.forEach((b, i) => { const fk = key + '~' + (i + 1); if (!assets.img[fk]) assets.img[fk] = toCanvas(b); frames.push(fk); }); }
     props.push({ img: key, x: Math.round(p.x * S), y: Math.round(p.y * S), s: S, col: null, nofade: !(big || p.big), noshadow: true, walkOver: true, ...(frames ? { frames } : {}) }); }
   // mô hình lấy từ kho có sẵn của game: bóng đổ do Scene tự in xuống nền
-  for (const e of R.lib || []) { if (!assets.img[e.k]) continue; if (e.tint) { const tk = 'cg/' + def.tileMap + '/' + e.k; if (!assets.img[tk]) assets.img[tk] = tintImg(assets.img[e.k], e.tint); e.k = tk; } props.push({ img: e.k, x: Math.round(e.x * S), y: Math.round(e.y * S), s: e.s, col: null, nofade: !(e.big || e.tree), noshadow: !!e.small, walkOver: true }); }
+  for (const e of R.lib || []) { if (!assets.img[e.k]) continue; if (e.tint) { const tk = 'cg/' + def.tileMap + '/' + e.k; if (!assets.img[tk]) assets.img[tk] = tintImg(assets.img[e.k], e.tint); e.k = tk; } props.push({ img: e.k, x: Math.round(e.x * S), y: Math.round(e.y * S), s: e.s, col: null, nofade: !(e.big || e.tree), noshadow: !!e.small, walkOver: true, ...(e.flip ? { flip: true } : {}) }); }
   for (const n of def.npcs || []) if (L.npc && L.npc[n.id]) [n.x, n.y] = L.npc[n.id];
   if (L.spawn) Object.assign(def.spawn, L.spawn);
   if (L.gates) for (const g of def.portals || []) if (L.gates[g.id]) [g.x, g.y] = [L.gates[g.id][0] * S, L.gates[g.id][1] * S];
   // trận truyền tống: bước vào vòng thái cực nhỏ là mở bảng chọn nơi tới (online.js: __olPortal)
-  if (L.tele) { def.teleName = L.tele.name; if (!(def.portals || []).some(q => q.tele)) (def.portals = def.portals || []).push({ id: 'tele', x: L.tele.x * S, y: L.tele.y * S, r: L.tele.r * S, r0: L.tele.r, tele: true, label: L.tele.name }); }
+  if (L.tele) { const T = [].concat(L.tele); def.teleName = T[0].name; if (!(def.portals || []).some(q => q.tele)) T.forEach((t, i) => (def.portals = def.portals || []).push({ id: i ? 'tele' + i : 'tele', x: t.x * S, y: t.y * S, r: t.r * S, r0: t.r, tele: true, smooth: !!L.smooth, label: t.name })); }
   if (L.paint && !L.noWaterFx) props.push(...waterFx(L, R, S));
-  Object.assign(def, { w: L.w * S, h: L.h * S, groundArt: L.paint || gk, groundFb: L.paint ? gk : null, paint: !!L.paint, pixel: S, colMask: ck, roadMask: null, props, decals: [], blocks: [], paths: [], haze: null, minY: L.side ? 1 : 400, walk: [[[0, L.side ? 0 : 400], [L.w * S, L.side ? 0 : 400], [L.w * S, L.h * S], [0, L.h * S]]], _cg: true });
+  Object.assign(def, { w: L.w * S, h: L.h * S, groundArt: L.paint || gk, groundFb: L.paint ? gk : null, paint: !!L.paint, smooth: !!L.smooth, ...(L.smooth ? { softDark: true } : {}), pixel: S, colMask: ck, roadMask: null, props, decals: [], blocks: [], paths: [], haze: null, minY: L.side ? 1 : 400, walk: [[[0, L.side ? 0 : 400], [L.w * S, L.side ? 0 : 400], [L.w * S, L.h * S], [0, L.h * S]]], _cg: true });
   console.log(`[tilemap] ${id}: ${L.w}×${L.h}, ${props.length} mô hình, ${Math.round(performance.now() - t0)}ms`);
 }
 export function buildCodeMap(def, id) {

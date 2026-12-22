@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=969831';
-import { SCENES } from './data.js?v=969831';
+import { W, H, assets, clamp, rand } from './core.js?v=974842';
+import { SCENES } from './data.js?v=974842';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -89,7 +89,7 @@ export class Scene {
     c.width = Math.round(this.w * k); c.height = Math.round(this.h * k);
     const g = c.getContext('2d');
     g.drawImage(this.ground, 0, 0, c.width, c.height);
-    for (const p of this.props) g.drawImage(p.im, (p.x - p.pw / 2) * k, (p.y - p.ph) * k, p.pw * k, p.ph * k);
+    for (const p of this.props) if (p.flip) { g.save(); g.translate(p.x * k, 0); g.scale(-1, 1); g.drawImage(p.im, -p.pw / 2 * k, (p.y - p.ph) * k, p.pw * k, p.ph * k); g.restore(); } else g.drawImage(p.im, (p.x - p.pw / 2) * k, (p.y - p.ph) * k, p.pw * k, p.ph * k);
     this.miniK = k; return c;
   }
 
@@ -207,13 +207,14 @@ export class Scene {
         if (!p.nofade) {
         if (player && player.y < p.y - 10 && player.y > p.y - p.ph * 0.85 && Math.abs(player.x - p.x) < p.pw * 0.42) a = 0.5;
         }
-        ctx.globalAlpha = a; const px = this.def.pixel; if (px) ctx.imageSmoothingEnabled = false;
+        ctx.globalAlpha = a; const px = this.def.pixel && !(p.img && p.img.startsWith('pxh/')); if (px) ctx.imageSmoothingEnabled = false;
         if (p.sway) {
           // cây đung đưa theo gió, gốc đứng yên
           const k = Math.sin(t * 1.3 + p.x * 0.013) * 0.018 + Math.sin(t * 2.9 + p.y * 0.02) * 0.006;
           ctx.save(); ctx.translate(p.x, p.y); ctx.transform(1, 0, -k, 1, 0, 0);
           ctx.drawImage(p.im, -p.pw / 2, -p.ph, p.pw, p.ph); ctx.restore();
-        } else ctx.drawImage(p.fr ? p.fr[(t * 7 | 0) % p.fr.length] : p.im, p.x - p.pw / 2, p.y - p.ph, p.pw, p.ph);
+        } else if (p.flip) { ctx.save(); ctx.translate(p.x, 0); ctx.scale(-1, 1); ctx.drawImage(p.im, -p.pw / 2, p.y - p.ph, p.pw, p.ph); ctx.restore(); }
+        else ctx.drawImage(p.fr ? p.fr[(t * 7 | 0) % p.fr.length] : p.im, p.x - p.pw / 2, p.y - p.ph, p.pw, p.ph);
         ctx.globalAlpha = 1; if (px) ctx.imageSmoothingEnabled = true;
       } });
     }
@@ -265,13 +266,13 @@ function drawTorch(ctx, sc, p, t) {
   if (!torchCv) { torchCv = document.createElement('canvas'); torchCv.width = W; torchCv.height = H;
     holeCv = document.createElement('canvas'); holeCv.width = holeCv.height = 256; const g = holeCv.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
     gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
-  const [sx, sy0] = sc.toScreen(p.x, p.y), sy = sy0 - 50 * sc.zoom, fl = 1 + Math.sin(t * 11) * 0.025 + Math.sin(t * 17.3) * 0.02, R = 300 * sc.zoom * fl;
+  const [sx, sy0] = sc.toScreen(p.x, p.y), sy = sy0 - 50 * sc.zoom, soft = sc.def.softDark, fl = 1 + Math.sin(t * 11) * 0.025 + Math.sin(t * 17.3) * 0.02, R = (soft ? 460 : 300) * sc.zoom * fl;
   const g = torchCv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
-  g.fillStyle = 'rgba(4,4,14,0.62)'; g.fillRect(0, 0, W, H);
+  g.fillStyle = soft ? 'rgba(4,4,14,0.24)' : 'rgba(4,4,14,0.62)';   // bản đồ nền vẽ: tối nhẹ để còn thấy chi tiết g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = 'destination-out'; g.drawImage(holeCv, sx - R, sy - R * 0.8, R * 2, R * 1.6);
   ctx.drawImage(torchCv, 0, 0);
   // quầng lửa ấm quanh người
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  const w = ctx.createRadialGradient(sx, sy, 0, sx, sy, R * 0.75); w.addColorStop(0, `rgba(255,170,80,${0.2 * fl})`); w.addColorStop(1, 'rgba(255,140,60,0)');
+  const w = ctx.createRadialGradient(sx, sy, 0, sx, sy, R * 0.75); w.addColorStop(0, `rgba(255,170,80,${(soft ? 0.08 : 0.2) * fl})`); w.addColorStop(1, 'rgba(255,140,60,0)');
   ctx.fillStyle = w; ctx.fillRect(sx - R, sy - R, R * 2, R * 2); ctx.restore();
 }
