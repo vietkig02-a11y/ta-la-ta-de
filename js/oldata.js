@@ -239,7 +239,7 @@ for (const [c, L] of Object.entries(OL_SKILLS)) L.forEach((s, i) => { s.gfx = s.
 export const OL_HOME = { tadiem: 'ol_matinh', nguykhisuong: 'ol_vandao', covandao: 'ol_thaihuyen', tadaouan: 'ol_quylinh', duchongnhan: 'ol_honghoa', tantamtu: 'ol_tamma' };
 export const OL_SECT = { ol_matinh: ['Ma Tình Tông', 'Vân Đài'], ol_vandao: ['Vấn Đạo Tông', 'Kiếm Đài'], ol_thaihuyen: ['Thái Huyền Môn', 'Thái Cực Đài'], ol_quylinh: ['Quy Linh Tự', 'Bồ Đề Đình'], ol_honghoa: ['Hồng Hoa Cung', 'Liên Hoa Đài'], ol_tamma: ['Tâm Ma Tông', 'Ma Tâm Đài'] };
 export const olHome = o => OL_HOME[(o && o.cls) || 'tadiem'] || 'ol_matinh';
-export const OL_SAFE = { ol_tamma: 'Tâm Ma Tông', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_matinh: 'Ma Tình Tông · Vân Đài', ol_vanson: 'Thành Vân Sơn', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng Thương Thành', ol_thienkiem: 'Thiên Kiếm Sơn Thành' };
+export const OL_SAFE = { ol_tamma: 'Tâm Ma Tông', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_matinh: 'Ma Tình Tông · Vân Đài', ol_vanson: 'Thành Vân Sơn', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng Thương Thành', ol_thienkiem: 'Thiên Kiếm Sơn Thành', ol_giengco: 'Bãi Cỏ Giếng Cổ' };
 
 // ---------- VẬT PHẨM TIÊU HAO ----------
 // Đan dược (lối Hiệp Sĩ Online): Huyết Đan / Hồi Khí Đan hồi DẦN trong 3 giây, mỗi loại có hồi chiêu riêng; bậc cao cần cấp

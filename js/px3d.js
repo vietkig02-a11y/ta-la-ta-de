@@ -5,7 +5,7 @@
 //  Trục: x sang phải · y lùi ra sau · z lên cao. Chiếu: màn x = x', màn y = −(y'·KY + z·KZ).
 //  Ánh sáng từ trên-trái-trước. Vật liệu = hàm (u, v, độ sáng, X, Y) → màu, tô theo từng mặt.
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, outline, mix, dim, tone } from './pxkit.js?v=949240';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, outline, mix, dim, tone } from './pxkit.js?v=954183';
 
 export const KY = 0.5, KZ = 0.866;
 const LG = [-0.55, -0.38, 0.74];
@@ -81,7 +81,7 @@ export class S3 {
     // bản đồ bóng: độ gần đèn lớn nhất tại mỗi ô nhìn từ phía đèn
     const sw = Math.ceil(A1 - A0) + 3, shh = Math.ceil(B1 - B0) + 3, sax = Math.floor(A0) - 1, say = Math.floor(B0) - 1, SM = new Float32Array(sw * shh).fill(-1e9);
     for (const Lp of SH) for (const [i0, i1, i2] of [[0, 1, 2], [0, 2, 3]]) { const A = Lp[i0], B = Lp[i1], C = Lp[i2]; rast(A, B, C, sw, shh, sax, say, (i, w0, w1, w2) => { const d = w0 * A[2] + w1 * B[2] + w2 * C[2]; if (d > SM[i]) SM[i] = d; }); }
-    const lit = (x, y, z, bias) => { const p = [x, y, z], i = (Math.floor(dot(p, LY)) - say) * sw + Math.floor(dot(p, LX)) - sax; return !(SM[i] > dot(p, LG) + bias); };
+    const lit = (x, y, z, bias) => { const p = [x, y, z], lx = Math.floor(dot(p, LX)) - sax, ly = Math.floor(dot(p, LY)) - say; return lx < 0 || ly < 0 || lx >= sw || ly >= shh || !(SM[ly * sw + lx] > dot(p, LG) + bias); };   // ngoài tầm bản đồ bóng = sáng (không để chỉ số tràn sang hàng khác)
     if (!o.noSelf) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!ID[i]) continue; const ndl = F[FI[i]][5]; if (ndl < 0.06) continue; const sy = -(y + oy + 0.5), dz = Z[i], yr = sy * KY + dz * KZ, z = sy * KZ - dz * KY; if (!lit(x + ox + 0.5, yr, z, 1.3 + (1 - ndl) * 2.2)) b.d[i] = dim(b.d[i], o.selfK || 0.36); }
     // nét tối chỗ khối trước che khối sau
     const E = new Uint8Array(W * H); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (!ID[i]) continue; for (const j of [i - 1, i + 1, i - W, i + W]) if (ID[j] && ID[j] !== ID[i] && Z[j] < Z[i] - (o.edge || 2.2)) { E[i] = 1; break; } }
@@ -254,3 +254,111 @@ export function falls(o = {}) { const S = new S3(0, o.sc), seed = o.seed || 5, r
   // hơi nước bay quanh chân thác
   for (let i = 0; i < 46; i++) { const a = hsh(i, seed, 1) * 6.28, q = hsh(i, seed, 2), x = m.ax + Math.cos(a) * (8 + q * 20), y = m.ay + 6 - hsh(i, seed, 3) * 22 - ((ph * 2 + i) % 3); if (hsh(i, ph, 5) < 0.75) { px(m.b, x, y, W7[7]); if (q < 0.4) px(m.b, x + 1, y, W7[6]); } }
   return m; }
+
+// ---------------- giếng cổ ----------------
+// thành đá tròn xếp ba hàng khối, phủ rêu, nứt, mẻ mất một viên đá miệng · lòng giếng có nước · khung gỗ cũ: hai cột, xà ngang, trục quay quấn dây, tay quay, gàu treo
+// ph = pha mặt nước (0 = lặng, 1…3 = gợn lan từ chỗ gàu nhỏ giọt) → dựng vài pha làm khung động; gốc mô hình = tâm giếng trên mặt đất
+const TAU = Math.PI * 2, OLDWOOD = R('#17110d', '#2a2018', '#3f3226', '#574636', '#705c48', '#8c765e', '#a8937a'), ROPE = R('#3e3019', '#6b5630', '#9c8250', '#c9b17c'), IRON = R('#141218', '#2a2730', '#474350');
+export function ancientWell(o = {}) {
+  const S = new S3(0), ph = o.ph || 0, seed = o.seed || 7, ST = o.stone || PAL.rock, MS = o.moss || PAL.moss, WD = o.wood || OLDWOOD, WT = o.water || PAL.water;
+  const n = 18, Rb = 22.5, Rc = 24, ri = 16.5, Hb = 19, Hc = 25, zw = 15, nz = noiseOf(seed * 31 + 3), da = TAU / n, gone = o.gone || [11, 12];   // gone = các đoạn đá miệng đã rơi mất
+  const P = (r, i) => [Math.cos(i * da) * r, Math.sin(i * da) * r];
+  // --- vật liệu ---
+  const moss = (sh, hi) => MS[Math.max(0, Math.min(4, Math.round(sh * 2.2 + (hi ? 1.2 : 0))))];
+  // thân giếng: ba hàng đá so le, mạch tối, rêu bò từ chân lên, một vết nứt dọc
+  const wallM = (u, v, sh, X, Y) => { const bh = Hb / 3, row = Math.min(2, Math.floor(v / bh)), bw = 12.5 + row, uu = u + row * 5.3, col = Math.floor(uu / bw), fu = uu - col * bw, fv = v - row * bh;
+    let k = sh * 0.8 + 0.12 + (hsh(col, row, seed) - 0.5) * 0.22;
+    const mh = (nz(u / 6, 3.1) - 0.43) * 17 + (fu < 1.2 ? 2.2 : 0); if (v < mh) return moss(sh, v > mh - 1.5 || hsh(X, Y, seed + 1) < 0.12);
+    if (Math.abs(u - 99 - Math.sin(v * 0.9) * 1.6) < 0.62 && v > 4) return ST[0];
+    if (v > Hb - 1.5) k -= 0.2; else if (v < 1.3) k -= 0.24;
+    if (fv < 1 || fu < 1) k -= 0.26; else if (fv > bh - 1.4) k += 0.1; else if (hsh(Math.floor(uu / 2.4), Math.floor(v / 2.2), seed + 4) < 0.07) k -= 0.13;
+    return tone(ST, k); };
+  // đá miệng giếng (mặt đứng): viên to, mép trên sáng, rêu rủ xuống
+  const capM = (u, v, sh, X, Y) => { const bw = 16.76, col = Math.floor(u / bw), fu = u - col * bw; let k = sh * 0.82 + 0.2 + (hsh(col, 9, seed) - 0.5) * 0.16;
+    const dr = (nz(u / 5, 7.7) - 0.5) * 9; if (Hc - Hb - v < dr) return moss(sh, hsh(X, Y, seed + 2) < 0.15);
+    if (v > Hc - Hb - 1.2) k += 0.16; else if (v < 1.1) k -= 0.26; if (fu < 1) k -= 0.3;
+    return tone(ST, k); };
+  // mặt trên miệng giếng: chín viên hình quạt, mép trong mòn tối, rêu loang
+  const topM = (x, y, sh, X, Y) => { const rad = Math.hypot(x, y), ang = md(Math.atan2(y, x), TAU), st = Math.floor(ang / (TAU / 9)), fa = (ang - st * TAU / 9) * rad; let k = sh * 0.86 + 0.12 + (hsh(st, 4, seed) - 0.5) * 0.14;
+    if (nz(x / 6 + 5, y / 6) > 0.63) return moss(sh * 0.9, hsh(X, Y, seed + 3) < 0.2);
+    if (fa < 0.9) k -= 0.3; if (rad < ri + 1.3) k -= 0.22; else if (rad > Rc - 1.4) k += 0.08;
+    return tone(ST, k); };
+  const brokeM = (x, y, sh, X, Y) => tone(ST, sh * 0.74 + 0.04 + (hsh(X >> 1, Y, seed + 8) - 0.5) * 0.3);   // mặt đá vỡ
+  // vách trong: ẩm tối, càng xuống càng tối, rêu ở mép trên
+  const innerM = (u, v, sh) => { const d = Hc - zw - v; if (d < 2.4 && nz(u / 4, 5.5) > 0.45) return MS[d < 1.2 ? 1 : 0]; const row = Math.floor(v / 3.4), fu = md(u + row * 4, 9); let k = sh * 0.42 + 0.08 - d * 0.022; if (md(v, 3.4) < 1 || fu < 1) k -= 0.12; return tone(ST, k); };
+  // mặt nước: tối, vệt trời hắt ở mé sau, gợn tròn lan ra theo ph
+  const bx = -2, waterM = (x, y) => { const rad = Math.hypot(x, y), a = Math.atan2(y, x), rp = Math.hypot(x - bx, y - 2); if (rad > ri - 1.1) return WT[0];
+    if (ph && Math.abs(rp - (1.6 + ph * 2.3)) < 0.7) return WT[ph === 1 ? 5 : ph === 2 ? 4 : 3];
+    if (Math.abs(rad - 11.2) < 1.3 && a > 0.25 && a < 2.1) return WT[a > 0.9 && a < 1.3 + ph * 0.1 ? 5 : 3];
+    if (Math.abs(rad - 6.5) < 0.6 && a > 0.5 && a < 1.6) return WT[2];
+    return WT[rad < 9 && y < 2 ? 0 : 1]; };
+  // gỗ cũ, dây thừng, sắt
+  const woodM = (base = 0) => (u, v, sh) => tone(WD, sh * 0.9 + 0.12 + base - (md(v, 2.6) < 0.8 ? 0.1 : 0));
+  const postM = (u, v, sh) => { const mh = (nz(u * 1.7 + 3, 9.3) - 0.36) * 13; if (v < mh) return moss(sh, v > mh - 1.3); let k = sh * 0.95 + 0.12; if (v > 62) k -= 0.16; if (hsh(Math.floor(u / 1.96), Math.floor(v / 2.5), seed + 13) < 0.08) k -= 0.2; return tone(WD, k); };
+  const ropeM = (u, v, sh) => ROPE[md(u, 2.4) < 1 ? 1 : sh > 0.5 ? 3 : 2], ironM = (u, v, sh) => IRON[sh > 0.6 ? 2 : 1], stoneM = (u, v, sh) => tone(ST, sh * 0.8 + 0.1);
+
+  // --- thành giếng: thân · đá miệng · mặt trên · vách trong · mặt nước ---
+  S.prism(n, 0, 0, Rb, 0, Hb, wallM);
+  S.part(); S.prism(n, 0, 0, Rc, Hb, Hc, capM, { skip: gone });
+  let ui = 0; const li = 2 * ri * Math.sin(da / 2);
+  for (let i = 0; i < n; i++) { const g = gone.includes(i), zt = g ? Hb : Hc, ro = g ? Rb : Rc, a = P(ri, i), b = P(ri, i + 1), A = P(ro, i), B = P(ro, i + 1);
+    S.quad([a[0], a[1], zt], [A[0], A[1], zt], [B[0], B[1], zt], [b[0], b[1], zt], g ? brokeM : topM, { uv: [a, A, B, b] });
+    S.quad([b[0], b[1], zw], [a[0], a[1], zw], [a[0], a[1], zt], [b[0], b[1], zt], innerM, { uv: [[ui, 0], [ui + li, 0], [ui + li, zt - zw], [ui, zt - zw]] }); ui += li;
+    S.quad([0, 0, zw], [a[0], a[1], zw], [b[0], b[1], zw], [b[0], b[1], zw], waterM, { uv: [[0, 0], a, b, b], noCast: 1 });
+    // mặt cắt của viên đá miệng nằm cạnh chỗ mẻ
+    if (g && !gone.includes(i - 1)) { const q = P(Rc, i); S.quad([q[0], q[1], Hb], [a[0], a[1], Hb], [a[0], a[1], Hc], [q[0], q[1], Hc], brokeM); }
+    if (g && !gone.includes(i + 1)) { const q = P(Rc, i + 1); S.quad([b[0], b[1], Hb], [q[0], q[1], Hb], [q[0], q[1], Hc], [b[0], b[1], Hc], brokeM); } }
+
+  // --- khung gỗ: hai cột tròn kê đá, xà ngang, thanh chống chéo ---
+  const px0 = 28.6, zp = 66, zr = 50;
+  for (const q of [-1, 1]) { S.part(); S.prism(8, q * px0, 0, 2.5, 0, zp, postM, { rot: Math.PI / 8 }); S.prism(8, q * px0, 0, 3.4, 0, 1.8, { s: stoneM, t: stoneM }, { rot: Math.PI / 8 }); }
+  S.part(); S.box(-px0 - 5.5, -2.4, zp, px0 + 5.5, 2.4, zp + 4.6, { f: (u, v, sh) => { let k = sh * 0.9 + 0.14; if (v < 1) k -= 0.22; else if (v > 3.6) k += 0.12; else if (v > 1.7 && v < 2.7 && hsh(Math.floor(u / 5), 1, seed) < 0.55) k -= 0.1; if (u < 1.2 || u > 2 * px0 + 9.8) k -= 0.2; return tone(WD, k); }, s: woodM(),
+    t: (u, v, sh, X, Y) => nz(u / 5, 2.2) > 0.6 ? moss(0.8, hsh(X, Y, seed + 14) < 0.3) : tone(WD, sh * 0.9 + 0.16 - (hsh(Math.floor(u / 6), 2, seed) < 0.4 ? 0.1 : 0)) });
+  S.part(); for (const q of [-1, 1]) S.tube([[q * px0, 0, zp - 13], [q * (px0 - 11), 0, zp - 0.5]], 1.35, woodM(-0.04));
+  // --- trục quay (ống nằm ngang) + tay quay + dây + gàu ---
+  const cylX = (x0, x1, z, r, m, k = 8) => { for (let i = 0; i < k; i++) { const a0 = i / k * TAU, a1 = (i + 1) / k * TAU, y0 = Math.cos(a0) * r, z0 = z + Math.sin(a0) * r, y1 = Math.cos(a1) * r, z1 = z + Math.sin(a1) * r; S.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z1], [x1, y1, z1], m, { uv: [[x1, i * r * 0.78], [x0, i * r * 0.78], [x0, (i + 1) * r * 0.78], [x1, (i + 1) * r * 0.78]] }); } };
+  S.part(); cylX(-px0 + 2, px0 + 6.5, zr, 1.25, woodM(-0.06), 6);
+  S.part(); cylX(-12.5, 12.5, zr, 3.5, (u, v, sh) => { const e = Math.min(u + 12.5, 12.5 - u); if (e < 1.4) return tone(WD, sh * 0.7 + 0.02); if (Math.abs(u - bx) < 6.2) return ROPE[md(u, 2) < 0.9 ? 1 : sh > 0.62 ? 3 : 2]; return tone(WD, sh * 0.9 + 0.14 - (md(v, 2.6) < 0.8 ? 0.1 : 0)); }, 10);
+  S.part(); S.tube([[px0 + 6, 0, zr + 0.5], [px0 + 6, 0, zr - 8.5]], 1, ironM); S.tube([[px0 + 5.2, 0, zr - 8], [px0 + 11, 0, zr - 8]], 1, woodM(0.06));
+  const zb0 = 19.5, zb1 = 28.5, za = zb1 + 4.6;
+  S.part(); S.tube([[bx, 0, za], [bx, 0, zr - 3]], 0.75, ropeM);
+  S.part(); S.prism(10, bx, 0, 4.4, zb0, zb1, { s: (u, v, sh) => { if (Math.abs(v - 2) < 0.6 || Math.abs(v - 6.8) < 0.6) return IRON[sh > 0.55 ? 2 : 1]; return tone(WD, sh * 0.9 + 0.3 - (md(u, 2.9) < 0.75 ? 0.18 : 0)); },
+    t: (x, y) => Math.hypot(x - bx, y) > 4.4 ? tone(WD, 0.86) : WD[1] }, { r1: 5.8 });
+  S.tube([[bx - 5.4, 0, zb1 - 0.4], [bx - 3, 0, za], [bx + 3, 0, za], [bx + 5.4, 0, zb1 - 0.4]], 0.6, () => ROPE[2]);
+
+  // dấu chân hình chữ D: mép trước phẳng, ngang mép dưới của ảnh (= đường xếp trước–sau) và rộng tới hết tay quay → không còn chỗ đứng "trước chân cột mà vẫn bị cột vẽ đè"; nửa sau ôm theo thành giếng
+  const fw = px0 + 11.4, ff = Rc + 4.5, fb = Rc + 2, cr = 6, foot = [];
+  for (let i = 0; i <= 4; i++) { const a = -Math.PI / 2 + i / 8 * Math.PI; foot.push([fw - cr + Math.cos(a) * cr, cr - ff + Math.sin(a) * cr]); }
+  for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI; foot.push([Math.cos(a) * fw, Math.sin(a) * fb]); }
+  for (let i = 0; i <= 4; i++) { const a = Math.PI + i / 8 * Math.PI; foot.push([cr - fw + Math.cos(a) * cr, cr - ff + Math.sin(a) * cr]); }
+  const m = S.render({ edge: 1.8, selfK: 0.36, foot, noOutline: 1 });
+  // chấm thêm sau khi chiếu: cỏ mọc sát chân thành giếng + chân cột, dây leo rủ từ xà xuống
+  const r = rngOf(seed * 53 + 1), G = PAL.grass, LF = PAL.leaf, tuft = (x, y) => { const h = 2 + (r() * 3 | 0); for (let j = 0; j < h; j++) px(m.b, x, y - j, G[j === h - 1 ? 5 : j ? 4 : 2]); if (r() < 0.6) { px(m.b, x + 1, y, G[2]); px(m.b, x + 1, y - 1, G[4]); } if (r() < 0.4) px(m.b, x - 1, y, G[3]); };
+  for (let i = 0; i < 12; i++) { const a = Math.PI * (1.04 + r() * 0.92), x = m.ax + Math.cos(a) * (Rb + 0.6), y = m.ay - Math.sin(a) * (Rb + 0.6) * KY; tuft(Math.round(x), Math.min(m.b.h - 1, Math.round(y))); }
+  for (const q of [-1, 1]) for (let i = 0; i < 2; i++) tuft(Math.round(m.ax + q * px0 + (i ? 2 : -2)), m.ay + 1);
+  const vine = (x, y, len) => { for (let j = 0; j < len; j++) { const xx = x + Math.round(Math.sin(j * 0.9 + x) * 0.6); px(m.b, xx, y + j, LF[j % 3 === 1 ? 4 : 2]); if (j % 3 === 2 && j < len - 1) px(m.b, xx + (j % 2 ? 1 : -1), y + j, LF[5]); } };
+  const by = Math.round(m.ay - zp * KZ) + 1; for (const [dx, len] of [[-22, 9], [-19, 5], [-25, 4], [13, 6], [16, 3]]) vine(Math.round(m.ax + dx), by, len);
+  // viền nét, rồi cắt hàng trống bên dưới: mép dưới ảnh = mép trước của thành giếng (để xếp trước–sau với nhân vật cho đúng)
+  const ob = outline(m.b); let hb = ob.h; while (hb > 1 && !ob.d.subarray((hb - 1) * ob.w, hb * ob.w).some(c => c)) hb--;
+  const b = buf(ob.w, hb); b.d.set(ob.d.subarray(0, ob.w * hb));
+  return { ...m, b, ax: m.ax + 1, ay: m.ay + 1 }; }
+
+// sân đá quanh giếng, IN XUỐNG NỀN (đi lên được): hai vòng đá lát hình quạt, viên còn viên mất, mép ngoài lởm chởm, rêu chen khe; kèm viên đá miệng giếng rơi nằm trong cỏ
+// trả về { b, ax, ay }: gốc (ax, ay) = tâm giếng
+export function wellApron(o = {}) { const seed = o.seed || 7, ST = o.stone || PAL.rock, MS = o.moss || PAL.moss, R0 = 22, R1 = 39, W = (R1 + 6) * 2, H = Math.ceil((R1 + 6) * 2 * KY) + 2, ax = W >> 1, ay = H >> 1, b = buf(W, H), id = new Int16Array(W * H), nz = noiseOf(seed * 13 + 1);
+  // mỗi điểm thuộc viên đá nào (0 = cỏ): vòng trong 10 viên, vòng ngoài 15 viên dài ngắn khác nhau, khuyết vài viên
+  const stone = (x, y) => { const rad = Math.hypot(x, y), t = md(Math.atan2(y, x), TAU) / TAU, rm = (R0 + R1) / 2 + (nz(t * 9, 1.5) - 0.5) * 3, k = rad < rm ? 0 : 1, N = k ? 15 : 10, s = Math.floor(md(t + (k ? 0.02 : 0.05), 1) * N), h = hsh(s, k, seed);
+    if (rad < R0 || h < (k ? 0.27 : 0.08)) return 0; if (k && rad > R1 - 3 + hsh(s, 7, seed) * 7) return 0; return 1 + k * 32 + s; };
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) id[j * W + i] = stone(i - ax + 0.5, -(j - ay + 0.5) / KY);
+  const I = (i, j) => i < 0 || j < 0 || i >= W || j >= H ? 0 : id[j * W + i];
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = I(i, j); if (!k) continue; const up = I(i, j - 1), dn = I(i, j + 1), lf = I(i - 1, j), rt = I(i + 1, j), x = i - ax, y = -(j - ay) / KY, e = hsh(k, 3, seed);
+    if ((!up || !dn || !lf || !rt) && hsh(i, j, seed + 5) < 0.14) continue;   // mép mẻ
+    const v = 0.56 + (e - 0.5) * 0.3; let c;
+    if (dn !== k) c = dn && hsh(i, j, seed + 6) < 0.3 ? MS[1] : ST[1]; else if (rt !== k) c = rt ? ST[2] : tone(ST, v - 0.14);
+    else if (up !== k || lf !== k) c = tone(ST, v + 0.14); else if (nz(x / 7 + 3, y / 7) > 0.64) c = MS[hsh(i, j, seed + 1) < 0.25 ? 3 : 2]; else c = tone(ST, v - (hsh(i >> 1, j, seed + 2) < 0.08 ? 0.12 : 0));
+    b.d[j * W + i] = c; }
+  // viên đá miệng giếng rơi xuống cỏ (phía trước bên trái): mặt trên sáng, mặt trước tối, bám rêu
+  const fx = ax - 33, fy = ay + 14; [[1, 9, 6], [0, 11, 5], [0, 11, 5]].forEach(([x, w, c], j) => { for (let i = 0; i < w; i++) px(b, fx + x + i, fy + j, ST[i === 0 || (j === 0 && i < 2) ? 6 : c]); });
+  for (let j = 3; j < 7; j++) for (let i = 0; i < 11; i++) { if (j === 6 && (i < 1 || i > 9)) continue; px(b, fx + i, fy + j, j === 6 ? ST[1] : ST[i > 8 ? 2 : i < 1 ? 4 : 3]); }
+  for (const [x, y, c] of [[2, 1, 2], [3, 1, 3], [4, 2, 2], [3, 2, 1], [7, 0, 3], [6, 0, 2], [8, 3, 1], [9, 4, 1], [1, 5, 1], [2, 5, 2]]) px(b, fx + x, fy + y, MS[c]);
+  return { b, ax, ay }; }

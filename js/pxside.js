@@ -4,9 +4,12 @@
 //  camps  : bãi quái [x, y, bán kính] (xếp theo thứ tự cấp) · boss: đài trùm [x, y]
 //  water  : sông {r:[điểm], w} hoặc hồ {e:[x,y,rx,ry]} · cliffs: bệ đá cao {p:[đa giác], h} · paths: đường {p:[điểm], w, brick}
 //  obj    : mô hình đặt tay [ảnh, x, y chân, tỉ lệ] · groves: cụm cây [x, y, bán kính, số cây]
+//  m3     : mô hình có khối dựng bằng code (px3d.js) [loại, x, y gốc] — tự in lớp lót nền, bóng đổ, dấu chân
+//  ring: 0 = không trồng viền rừng · rocks / flora = số đá / bụi hoa rải (0 = không rải) · start: chỗ đứng khi tới (bản không có cổng cạnh)
 // Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới)
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=949240';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, bay, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=954183';
+import { ancientWell, wellApron } from './px3d.js?v=954183';
 
 const R = (...a) => a.map(hex);
 const W0 = 1920, H0 = 1408;
@@ -173,9 +176,18 @@ export const SIDE = {
     camps: [[1280, 860, 170], [240, 860, 165], [1000, 1650, 180], [330, 1780, 130]], boss: [720, 1360],
     obj: [['pxn/luhuong', 700, 300, 3], ['pxn/luhuong', 900, 300, 3], ['pxn/denda', 640, 1400, 2], ['pxn/denda', 800, 1400, 2]],
     groves: [[230, 170, 130, 9], [1380, 150, 130, 9], [120, 1240, 110, 8], [820, 1150, 40, 1], [1100, 260, 80, 4], [520, 260, 70, 4], [1280, 1800, 110, 7], [110, 1760, 80, 4], [640, 1800, 100, 5]], rocks: 26 },
+  // ===== bãi cỏ: 60×40 ô cỏ 16×16, không viền rừng / đá / bụi hoa; cả bản đồ chỉ có một mô hình là giếng cổ; ra vào bằng trận truyền tống =====
+  ol_giengco: { bio: 'green', seed: 517, w: 960, h: 640, exits: {}, start: [480, 525], camps: [], ring: 0, rocks: 0, flora: 0, meadow: 1,
+    m3: [['well', 480, 380]], tele: { x: 380, y: 565, r: 30, name: 'Trận Truyền Tống' } },
 };
 
 for (const [id, L] of Object.entries(SIDE)) { L.side = id; L.w = L.w || W0; L.h = L.h || H0; }
+
+// mô hình có khối (m3): m = mô hình px3d · frames = các khung hình tiếp theo · deco = lớp lót in xuống nền (đi lên được)
+// giếng cổ: mặt nước lặng, cứ ~2 giây gợn một lần (khung hình chạy 7 hình/giây)
+const M3 = {
+  well: P => { const F = [0, 1, 2, 3].map(ph => ancientWell({ stone: P.rock, water: P.water, ph })); return { m: F[0], frames: [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 0, 0].map(i => F[i].b), deco: wellApron({ stone: P.rock }) }; },
+};
 
 // toạ độ cổng (điểm thế giới) theo cạnh
 export function sideExit(L, id) {
@@ -194,8 +206,8 @@ export function applySide(SCENES) {
     S.props = []; S.decals = []; S.blocks = []; S.paths = []; S.chests = []; S.walk = [[[0, 0], [S.w, 0], [S.w, S.h], [0, S.h]]]; S.minY = 1;
     S.spawn = {};
     S.portals = (S.portals || []).filter(p => L.exits[p.id]).map(p => { const e = sideExit(L, p.id); S.spawn[p.id] = [...e.in]; return { ...p, x: e.g[0], y: e.g[1], r: 90 }; });
-    S.spawn.start = [...Object.values(S.spawn)[0]];
-    S.camps = L.camps.map(([x, y, r]) => [x * 2, y * 2, r * 2]); S.bossAt = [L.boss[0] * 2, L.boss[1] * 2];
+    S.spawn.start = L.start ? [L.start[0] * 2, L.start[1] * 2] : [...Object.values(S.spawn)[0]];
+    S.camps = L.camps.length ? L.camps.map(([x, y, r]) => [x * 2, y * 2, r * 2]) : null; S.bossAt = L.boss ? [L.boss[0] * 2, L.boss[1] * 2] : null;
     for (const n of S.npcs || []) if (L.npc && L.npc[n.id]) [n.x, n.y] = [L.npc[n.id][0] * 2, L.npc[n.id][1] * 2];
   }
 }
@@ -237,15 +249,22 @@ export function composeSide(L, LIBSZ) {
   const foot = (cx, cy, rx, ry) => each(cx - rx, cy - ry, cx + rx + 1, cy + ry + 1, (x, y, k) => { if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) block[k] = 1; });
   const shade = (cx, cy, rx, ry) => each(cx - rx, cy - ry, cx + rx + 1, cy + ry + 1, (x, y, k) => { if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) lit[k] = 2; });
   const isExit = (x, y, d) => Object.values(L.exits).some(([s, t]) => s === 'N' ? y < d && Math.abs(x - t) < 90 : s === 'S' ? y > PH - d && Math.abs(x - t) < 90 : s === 'W' ? x < d && Math.abs(y - t) < 90 : x > PW - d && Math.abs(y - t) < 90);
-  const inCamp = (x, y, k = 0.9) => L.camps.some(([cx, cy, rad]) => Math.hypot(x - cx, (y - cy) * 1.2) < rad * k) || Math.hypot(x - L.boss[0], y - L.boss[1]) < 130;
+  const inCamp = (x, y, k = 0.9) => L.camps.some(([cx, cy, rad]) => Math.hypot(x - cx, (y - cy) * 1.2) < rad * k) || (!!L.boss && Math.hypot(x - L.boss[0], y - L.boss[1]) < 130);
   const free = (x, y, d) => { for (const [a, c] of [[0, 0], [-d, 0], [d, 0], [0, -d], [0, d]]) { const X = x + a | 0, Y = y + c | 0; if (X < 0 || Y < 0 || X >= PW || Y >= PH) continue; const m = mat[Y * PW + X]; if ((m !== LAND && m !== TOP && m !== DIRT) || onPath[Y * PW + X] || block[Y * PW + X]) return false; } return true; };
+  // mô hình có khối (px3d): gốc đặt tại (x, y); in lớp lót xuống nền, bóng đổ theo đúng hình khối, dấu chân chặn đường
+  const props = [], deco = L.m3 ? new Uint32Array(N) : null;
+  for (const [t, x, y] of L.m3 || []) { const f = M3[t](PL), m = f.m; props.push({ k: t + props.length, b: m.b, x: x - m.ax + m.b.w / 2, y: y - m.ay + m.b.h, frames: f.frames });
+    const stamp = (d, ox, oy, fn) => { for (let j = 0; j < d.h; j++) for (let i = 0; i < d.w; i++) { const c = d.d[j * d.w + i], X = x + ox + i, Y = y + oy + j; if (c && X >= 0 && Y >= 0 && X < PW && Y < PH) fn(Y * PW + X, c); } };
+    if (f.deco) stamp(f.deco.b, -f.deco.ax, -f.deco.ay, (k, c) => { deco[k] = c; });
+    if (m.shadow) stamp(m.shadow, m.shadow.ox, m.shadow.oy, k => { lit[k] = 2; });
+    if (m.foot.length) { const F = m.foot.map(q => [x + q[0], y + q[1]]); each(...bb(F), (X, Y, k) => { if (inPoly(F, X, Y)) block[k] = 1; }); } }
   // đặt tay: chân vật chặn đường đi theo bề rộng
   for (const [k, x, y, s] of L.obj || []) { const e = put(k, x, y, s, { big: true }); if (!e) continue; const tree = /daithu|cothu|caykho|phong/.test(k); foot(e.x, e.y - 7, Math.max(8, tree ? e.w * 0.14 : e.w * 0.4), Math.max(5, tree ? 9 : Math.min(26, e.h * 0.14))); shade(e.x, e.y - 3, Math.min(150, e.w * 0.46), Math.max(5, Math.min(22, e.w * 0.09))); }
   const tree = (x, y) => { const [k, s0] = B.trees[r() * B.trees.length | 0], s = s0 * (0.88 + r() * 0.24); const e = put(k, x, y, s, { tree: true, tint }); if (!e) return; foot(x, y - 5, 12, 7); shade(x, y - 2, Math.min(52, e.w * 0.34), 9); };
   // cụm cây
   for (const [gx, gy, gr, n] of L.groves || []) { const at = []; for (let i = 0; i < n * 14 && at.length < n; i++) { const a = r() * 6.283, q = Math.sqrt(r()), x = gx + Math.cos(a) * q * gr | 0, y = gy + Math.sin(a) * q * gr * 0.8 | 0; if (x < 20 || y < 30 || x > PW - 20 || y > PH - 4 || isExit(x, y, 220) || inCamp(x, y, 0.72) || !free(x, y, 24) || at.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.5) < 44)) continue; at.push([x, y]); tree(x, y); } }
   // viền rừng quanh bản đồ: chừa đúng chỗ cổng
-  { const at = []; const ring = (x, y) => { if (isExit(x, y, 200) || x < 14 || x > PW - 14 || y < 24 || y > PH - 2) return; const m = mat[y * PW + x]; if (m !== LAND && m !== TOP && m !== DIRT) return; if (onPath[y * PW + x] || inCamp(x, y, 0.85) || at.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.4) < 56)) return; at.push([x, y]); tree(x, y); };
+  if (L.ring !== 0) { const at = []; const ring = (x, y) => { if (isExit(x, y, 200) || x < 14 || x > PW - 14 || y < 24 || y > PH - 2) return; const m = mat[y * PW + x]; if (m !== LAND && m !== TOP && m !== DIRT) return; if (onPath[y * PW + x] || inCamp(x, y, 0.85) || at.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.4) < 56)) return; at.push([x, y]); tree(x, y); };
     for (let i = 0; i < 1100; i++) { const side = r() * 4 | 0, d = 18 + r() * r() * 90; ring(side === 2 ? d | 0 : side === 3 ? PW - d | 0 : r() * PW | 0, side === 0 ? d + 20 | 0 : side === 1 ? PH - d * 0.6 | 0 : r() * PH | 0); } }
   // đá
   const rock = (x, y, big) => { const [k, s0] = ROCKS[r() * ROCKS.length | 0], s = s0 * (big ? 0.9 + r() * 0.6 : 0.4 + r() * 0.35); const e = put(k, x, y, s, { tint: B.ftint || null }); if (!e) return; foot(x, y - 8, e.w * 0.36, Math.max(5, e.h * 0.18)); shade(x, y - 3, e.w * 0.45, 8); };
@@ -254,11 +273,11 @@ export function composeSide(L, LIBSZ) {
   for (const [cx, cy, rad] of L.camps) for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + r() * 0.3, x = cx + Math.cos(a) * rad * 0.95 | 0, y = cy + Math.sin(a) * rad * 0.72 | 0; if (r() < 0.45 && free(x, y, 20)) put('pxn/tangda', x, y, r() < 0.5 ? 1 : 2, { small: true, tint: B.ftint || null }); }
   // hoa cỏ
   const lava = L.bio === 'lava';
-  for (let i = 0, n = 0; i < 9000 && n < 320; i++) { const x = r() * PW | 0, y = r() * PH | 0; if (!free(x, y, 12) || (inCamp(x, y, 0.7) && r() < 0.85)) continue; const k = B.flora[r() * B.flora.length | 0]; if (lava && r() < 0.7) { n++; continue; } if (put(k, x, y, k === 'pxn/tangda' || r() < 0.7 ? 1 : 2, { small: true, tint: B.ftint || null })) n++; }
+  for (let i = 0, n = 0, want = L.flora ?? 320; i < 9000 && n < want; i++) { const x = r() * PW | 0, y = r() * PH | 0; if (!free(x, y, 12) || (inCamp(x, y, 0.7) && r() < 0.85)) continue; const k = B.flora[r() * B.flora.length | 0]; if (lava && r() < 0.7) { n++; continue; } if (put(k, x, y, k === 'pxn/tangda' || r() < 0.7 ? 1 : 2, { small: true, tint: B.ftint || null })) n++; }
 
   // ===== lát từng chấm =====
   for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const k = y * PW + x, m = mat[k]; let c;
-    const green = () => { const j = (hsh(x, y >> 1, 3) - 0.5) * 0.07, z = n1(x / 130, y / 130) * 0.6 + n2(x / 36, y / 36) * 0.4 + j; const S = z < 0.4 ? T.grassD : z > 0.63 ? T.grassL : T.grass; return tileAt(n3(x / 80 + 9, y / 80) > 0.68 ? T.lush : S, x, y, 1); };
+    const green = () => { const j = L.meadow ? bay(x, y) * 0.05 : (hsh(x, y >> 1, 3) - 0.5) * 0.07, z = n1(x / 130, y / 130) * 0.6 + n2(x / 36, y / 36) * 0.4 + j; const S = z < 0.4 ? T.grassD : z > 0.63 ? T.grassL : T.grass; return tileAt(n3(x / 80 + 9, y / 80) > 0.68 ? T.lush : S, x, y, 1); };
     if (m === LAND || m === TOP) { c = green(); if (m === TOP) c = mix(c, 0.07, hex('#fff6d0')); if (lava && Math.abs(n3(x / 46, y / 46) - 0.5) < 0.012 && n1(x / 90, y / 90) > 0.45) c = PL.water[Math.abs(n3(x / 46, y / 46) - 0.5) < 0.005 ? 6 : 3];
       if (m === TOP) { for (let q = 1; q <= 3; q++) if (mat[k + q * PW] === WALL) { c = PL.rock[q === 1 ? 6 : 5]; break; } if (mat[k - 1] === LAND || mat[k + 1] === LAND || mat[k - PW] === LAND) c = PL.rock[4]; } }
     else if (m === DIRT) { c = tileAt(T.dirt, x, y, 2); if (n2(x / 14, y / 14) > 0.66) c = green(); else if (hsh(x >> 1, y >> 1, 9) < 0.012) c = PL.rock[5]; }
@@ -275,10 +294,20 @@ export function composeSide(L, LIBSZ) {
     // bóng dưới chân vách, mép đất sáng cạnh nước
     if (m !== WATER && m !== WALL && (mat[k - PW] === WALL || mat[k - 6 * PW] === WALL || mat[k - 11 * PW] === WALL)) c = dim(c, 0.32);
     if ((m === LAND || m === DIRT) && (mat[k + 3] === WATER || mat[k - 3] === WATER || mat[k + 3 * PW] === WATER)) c = mat[k + PW] === WATER || mat[k + 1] === WATER || mat[k - 1] === WATER ? PL.rock[2] : PL.rock[5];
+    if (deco && deco[k] && m !== WATER && m !== WALL) c = deco[k];   // lớp lót của mô hình có khối (sân đá quanh giếng…)
     if (lit[k] === 2 && m !== WATER) c = dim(c, 0.3);
     out.d[k] = c; }
   // sỏi, hoa li ti
-  for (let i = 0; i < 9000; i++) { const x = 2 + r() * (PW - 4) | 0, y = 2 + r() * (PH - 4) | 0, k = y * PW + x; if (mat[k] !== LAND || n2(x / 90, y / 90) < 0.55) continue; const col = [PL.grass[6], hex('#f6f2e4'), hex('#f2d04a'), PL.pink[3]][L.bio === 'lava' || L.bio === 'snow' || L.bio === 'dark' ? 0 : n3(x / 110, y / 110) * 3.99 | 0]; px(out, x, y, col); px(out, x + 1, y, col); px(out, x, y - 1, PL.grass[5]); }
+  for (let i = 0, nf = L.meadow ? Math.round(9000 * N / (W0 * H0)) : 9000; i < nf; i++) { const x = 2 + r() * (PW - 4) | 0, y = 2 + r() * (PH - 4) | 0, k = y * PW + x; if (mat[k] !== LAND || n2(x / 90, y / 90) < 0.55 || (deco && deco[k])) continue; const col = [PL.grass[6], hex('#f6f2e4'), hex('#f2d04a'), PL.pink[3]][L.bio === 'lava' || L.bio === 'snow' || L.bio === 'dark' ? 0 : n3(x / 110, y / 110) * 3.99 | 0]; px(out, x, y, col); px(out, x + 1, y, col); px(out, x, y - 1, PL.grass[5]); }
+  // bãi cỏ (meadow): chấm thêm khóm cỏ cao, cụm hoa dại, sỏi nhỏ thẳng xuống nền (không phải mô hình, đi qua được)
+  if (L.meadow) { const rm = rngOf(L.seed * 131 + 7), G = PL.grass, dot = (x, y, c) => { if (x < 0 || y < 0 || x >= PW || y >= PH) return; const k = y * PW + x; if (mat[k] !== LAND || block[k] || (deco && deco[k])) return; out.d[k] = lit[k] === 2 ? dim(c, 0.3) : c; };
+    const art = (rows, x, y, pal) => rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') dot(x + i, y + j, pal[ch]); }));
+    const TUFTS = [['..6....', '6.5..6.', '.5.5.5.', '.4.4.4.', '..424..', '...1...'], ['.6...6.', '..5.5..', '6.5.5.6', '.5.4.5.', '..424..', '...1...'], ['..6..', '6.5.6', '.545.', '.424.', '..1..'], ['.6.6.', '.5.5.', '5.4.5', '.424.', '..1..'], ['6..', '.5.', '.46', '.4.', '.1.']];
+    for (let i = 0; i < 420; i++) { const x = rm() * PW | 0, y = rm() * PH | 0, t = TUFTS[rm() * TUFTS.length | 0]; if (n2(x / 70 + 5, y / 70) > 0.34) art(t, x, y, G); }
+    const FL = [[hex('#f6f2e4'), hex('#f2d04a')], [hex('#f2d04a'), hex('#c98a1e')], [PL.pink[4], PL.pink[2]], [hex('#b9a4ec'), hex('#f2d04a')]];
+    for (let i = 0; i < 26; i++) { const cx = rm() * PW, cy = rm() * PH, [pc, cc] = FL[rm() * FL.length | 0], n = 5 + (rm() * 8 | 0); for (let q = 0; q < n; q++) { const a = rm() * 6.283, d = Math.sqrt(rm()) * 26, x = cx + Math.cos(a) * d | 0, y = cy + Math.sin(a) * d * 0.7 | 0;
+        if (rm() < 0.6) { dot(x, y - 1, pc); dot(x - 1, y, pc); dot(x + 1, y, pc); dot(x, y + 1, pc); dot(x, y, cc); dot(x, y + 2, G[1]); } else { dot(x, y, pc); dot(x + 1, y, pc); dot(x, y + 1, G[1]); } } }
+    for (let i = 0; i < 46; i++) { const x = rm() * PW | 0, y = rm() * PH | 0; dot(x, y, PL.rock[6]); dot(x + 1, y, PL.rock[5]); if (rm() < 0.5) dot(x + 2, y, PL.rock[4]); dot(x, y + 1, G[1]); dot(x + 1, y + 1, G[1]); } }
 
   // ===== mặt nạ va chạm (trắng đi được) =====
   const mask = buf(PW, PH, INK), WH = 0xffffffff;
@@ -286,5 +315,5 @@ export function composeSide(L, LIBSZ) {
   // mép bệ cao không nhảy qua được
   for (let y = 4; y < PH - 4; y++) for (let x = 4; x < PW - 4; x++) { const k = y * PW + x; if (mat[k] === TOP && !onPath[k] && (mat[k - 4] === LAND || mat[k + 4] === LAND || mat[k - 4 * PW] === LAND)) mask.d[k] = INK; }
   for (let k = 0; k < N; k++) if (block[k] && !(onPath[k] && pq[k] > 6)) mask.d[k] = INK;
-  return { ground: out, mask, props: [], lib, mat, stats: {} };
+  return { ground: out, mask, props, lib, mat, stats: {} };
 }

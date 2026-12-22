@@ -3,8 +3,8 @@
 //  · "Mã chuyển máy": bản lưu được mã hóa bằng mật khẩu (PBKDF2 + AES-GCM), dán sang máy khác để đăng nhập tiếp
 //  · Mật khẩu không lưu thẳng: chỉ lưu muối + băm PBKDF2-SHA256
 // Khi máy chủ được bật (olcfg.js), màn đăng nhập máy chủ (olnet.showLogin) thay thế phần này.
-import { input } from './core.js?v=949240';
-import { FONT } from './ui.js?v=949240';
+import { input } from './core.js?v=954183';
+import { FONT } from './ui.js?v=954183';
 
 const ACCS = 'tld_olaccs', CUR = 'tld_olcur', LEGACY = 'talatade_online_v2';
 const keyOf = n => 'tld_olacc_' + n.toLowerCase();

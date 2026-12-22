@@ -1,9 +1,9 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=949240';
-import { applySide } from './pxside.js?v=949240';
-import { TREE_SWAP } from './pxnprops.js?v=949240';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=954183';
+import { applySide } from './pxside.js?v=954183';
+import { TREE_SWAP } from './pxnprops.js?v=954183';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -2906,6 +2906,8 @@ SCENES.ol_hauson.codeMap = 'hauson';
 SCENES.ol_matinh.tileMap = 'matinh';
 for (const k of ['vandao', 'thaihuyen', 'quylinh', 'honghoa', 'tamma']) SCENES['ol_' + k].tileMap = k;   // các tông môn còn lại: nền ghép ô + mô hình pixel có khối (pxmap.js)
 
+// Bãi Cỏ Giếng Cổ: nền cỏ ghép ô 16×16, cả bản đồ một mô hình giếng cổ dựng bằng code (bố cục: pxside.js · mô hình: px3d.js); vùng an toàn, ra vào bằng truyền tống
+SCENES.ol_giengco = { name: 'Bãi Cỏ Giếng Cổ', chapter: 'Bản Online', w: 1920, h: 1280, ground: '#608837', online: true, groundFb: 'gr_dongco', paths: [], decals: [], props: [], chests: [], enemies: [], npcs: [], blocks: [], portals: [], spawn: {}, minY: 1, noStele: true };
 // Bản đồ phụ dựng lại (pxside.js): to hơn, mỗi nơi một bố cục, quái tụ thành bãi, cổng ra đúng cạnh
 applySide(SCENES);
 // Nối bản đồ theo đúng hướng: đi ra cạnh nào thì bản kế vào từ cạnh đối diện (các bản đồ vẽ tay dời cổng)

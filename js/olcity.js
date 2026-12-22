@@ -4,16 +4,16 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { W, H, bus, input, assets } from './core.js?v=949240';
-import { addText, addFx, pfx, PFX } from './combat.js?v=949240';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=949240';
-import { save } from './quest.js?v=949240';
-import { atlases } from './entities.js?v=949240';
-import { SCENES } from './data.js?v=949240';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=949240';
-import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, OG_MAIN, ogMake, ogTierOfLv } from './olgear.js?v=949240';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=949240';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=949240';
+import { W, H, bus, input, assets } from './core.js?v=954183';
+import { addText, addFx, pfx, PFX } from './combat.js?v=954183';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=954183';
+import { save } from './quest.js?v=954183';
+import { atlases } from './entities.js?v=954183';
+import { SCENES } from './data.js?v=954183';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=954183';
+import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, OG_MAIN, ogMake, ogTierOfLv } from './olgear.js?v=954183';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=954183';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=954183';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -142,6 +142,7 @@ export const TELE = [
   { id: 'ol_truclam', name: 'Vạn Trúc Lâm · luyện cấp 5–14', lv: 5, cost: 100, at: 'start', hunt: true },
   { id: 'ol_bangphong', name: 'Băng Phong Cốc · luyện cấp 16–26', lv: 16, cost: 250, at: 'start', hunt: true },
   { id: 'ol_hoangmac', name: 'Hoang Mạc Cổ Thành · luyện cấp 22–30', lv: 22, cost: 350, at: 'start', hunt: true },
+  { id: 'ol_giengco', name: 'Bãi Cỏ Giếng Cổ · vùng an toàn', lv: 1, cost: 0, at: 'start' },
 ];
 globalThis.__olTELE = TELE;   // cho lối chỉ đường (olmain) tính cả truyền tống
 const teleList = game => { const h = olHome(game.state.ol), S = OL_SECT[h] || OL_SECT.ol_matinh; return [{ ...TELE[0], id: h, name: `${S[0]} · ${S[1]} (tông môn)` }, ...TELE.slice(1)]; };
