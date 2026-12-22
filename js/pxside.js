@@ -6,7 +6,7 @@
 //  obj    : mô hình đặt tay [ảnh, x, y chân, tỉ lệ] · groves: cụm cây [x, y, bán kính, số cây]
 // Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới)
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=964919';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=965293';
 
 const R = (...a) => a.map(hex);
 const W0 = 1920, H0 = 1408;
@@ -14,7 +14,7 @@ const W0 = 1920, H0 = 1408;
 // ---------------- sinh cảnh ----------------
 const BIO = {
   bamboo: { grass: R('#24421c', '#315522', '#406a2a', '#528034', '#699841', '#87b055', '#aaca74'), trees: [['pxn/tre', 2], ['pxn/tre', 2.4], ['px/ly_mt_tre', 1.3], ['px/ly_mt_tre', 1.7]], flora: ['pxn/mangtre', 'pxn/duongxi', 'pxn/co', 'pxn/nam'] },
-  jungle: { grass: R('#152c14', '#1f3f1a', '#2b5422', '#3a6a2a', '#4f8334', '#6a9c44', '#8cb85a'), trees: [['pxn/cothu', 1.5], ['pxn/daithu', 0.85], ['px/ly_hs_cay1', 0.8], ['px/ly_hs_cay2', 0.75], ['pxn/phong', 2]], flora: ['pxn/duongxi', 'pxn/buihoa', 'pxn/nam', 'pxn/co'] },
+  jungle: { grass: R('#152c14', '#1f3f1a', '#2b5422', '#3a6a2a', '#4f8334', '#6a9c44', '#8cb85a'), trees: [['pxn/cothu', 1.5], ['pxn/cothu', 1.2], ['px/ly_hs_cay1', 0.8], ['px/ly_hs_cay2', 0.75], ['pxn/phong', 2]], flora: ['pxn/duongxi', 'pxn/buihoa', 'pxn/nam', 'pxn/co'] },
   autumn: { grass: R('#4a3a16', '#63501c', '#7e6824', '#98822e', '#b39c3c', '#ccb654', '#e4d07a'), trees: [['pxn/phong', 2], ['px/ly_vs_phong', 0.75], ['pxn/cothu', 1.3], ['pxn/thong', 2]], tint: [32, 1.25, 1.2], flora: ['pxn/hoadai', 'pxn/co', 'pxn/bingan', 'pxn/buihoa'] },
   green: { grass: R('#2d471d', '#3c5c25', '#4d722d', '#608837', '#769f43', '#92b755', '#b4cf74'), trees: [['pxn/thong', 2], ['px/ly_vs_tung', 0.75], ['pxn/lieu', 2], ['px/ly_hs_cay1', 0.65]], flora: ['pxn/buihoa', 'pxn/dienvi', 'pxn/hoadai', 'pxn/co'] },
   peach: { grass: R('#31492a', '#416034', '#547840', '#6a904e', '#84a860', '#a2c076', '#c4d894'), trees: [['pxn/anhdao', 2], ['px/ly_vs_dao1', 0.75], ['px/ly_vs_dao2', 0.7], ['px/ly_mt_dao1', 0.85]], flora: ['pxn/buihoa', 'pxn/canhhoa', 'pxn/hoadai', 'pxn/dienvi'] },
@@ -179,7 +179,7 @@ for (const [id, L] of Object.entries(SIDE)) { L.side = id; L.w = L.w || W0; L.h 
 
 // ---------------- nền vẽ sẵn + viền ngoại cảnh ----------------
 // Bản đồ có trong danh sách dùng nền Gemini vẽ (assets/olg_<mã>.webp); mô hình pixel đặt lên trên.
-const PAINTED = ['ol_hauson', 'ol_vd_hauson', 'ol_th_hauson', 'ol_ql_hauson', 'ol_hh_hauson', 'ol_tm_hauson', 'ol_vd_sondao', 'ol_th_sondao', 'ol_ql_sondao', 'ol_hh_sondao', 'ol_tm_sondao', 'ol_truclam'];
+const PAINTED = ['ol_hauson', 'ol_vd_hauson', 'ol_th_hauson', 'ol_ql_hauson', 'ol_hh_hauson', 'ol_tm_hauson', 'ol_vd_sondao', 'ol_th_sondao', 'ol_ql_sondao', 'ol_hh_sondao', 'ol_tm_sondao', 'ol_truclam', 'ol_vanthu', 'ol_umminh', 'ol_hoangmac', 'ol_hoadiem', 'ol_haigiac'];
 // rim: bề dày vùng trời / núi / biển mây quanh rìa [trên, phải, dưới, trái] — thu hẹp lại nếu vướng bãi quái, đài trùm, mô hình, NPC
 function autoRim(L) {
   const P = [...L.camps.map(([x, y, r]) => [x, y, r * 0.6]), [L.boss[0], L.boss[1], 110], ...(L.obj || []).map(([k, x, y]) => [x, y, /lausen|den|tangda|chumvai/.test(k) ? 20 : 60]),
