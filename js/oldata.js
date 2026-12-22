@@ -249,6 +249,9 @@ export const OL_MAPS = {
   ol_mavuc: { name: 'Huyết Nguyệt Ma Vực', lv: [37, 40], n: 13, mobs: [['ol_huyetthi', 'Huyết Thi', 37, 38], ['ol_huyetma', 'Huyết Ma', 39, 40]],
     elite: ['ol_huyetma', 'Huyết Ma Tướng', 40], boss: ['ol_malan', 'Huyết Nguyệt Ma Lân', 40] },
 };
+// phòng boss '<mã>_boss' dùng chung quái của bản đồ '<mã>'
+export const olBase = sid => String(sid || '').replace(/_boss$/, '');
+export const olRoom = sid => /_boss$/.test(sid || '') && !!OL_MAPS[olBase(sid)];
 // bản đồ chưa mở
 export const OL_LOCKED = { ol_luanvo: 'Luận Võ Đài' };
 export const OL_BOSS_RESPAWN = 240;

@@ -6,7 +6,7 @@
 //  obj    : mô hình đặt tay [ảnh, x, y chân, tỉ lệ] · groves: cụm cây [x, y, bán kính, số cây]
 // Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới)
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=981173';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=981631';
 
 const R = (...a) => a.map(hex);
 const W0 = 1920, H0 = 1408;
@@ -236,6 +236,31 @@ export const SIDE = {
     groves: [[140, 1330, 60, 3], [160, 820, 60, 3], [180, 540, 60, 3], [560, 120, 50, 2], [520, 1630, 60, 3]], rocks: 14 },
 };
 
+// ---------------- PHÒNG BOSS ----------------
+// Boss không đứng chung bản đồ quái nhỏ: cổng ma đầu rồng đặt ở cuối một ngõ cụt, dẫn vào phòng riêng (không thông đi đâu nữa).
+// g: chỗ cổng (chấm bản đồ) · spur: đoạn đường rẽ tới cổng · axis: bản đồ đối xứng (cổng nằm trên trục, không dựng mô hình cổng)
+export const BOSSGATE = {
+  ol_hauson: { g: [268, 836] }, ol_vanthu: { g: [1108, 1140] }, ol_quanhung: { g: [200, 962], spur: [[430, 820], [300, 900], [200, 962]] },
+  ol_truclam: { g: [190, 1450], spur: [[360, 1280], [190, 1450]] }, ol_bangphong: { g: [800, 745] }, ol_hoangmac: { g: [302, 640] }, ol_haigiac: { g: [1748, 640] },
+  ol_umminh: { g: [890, 600] }, ol_hoadiem: { g: [382, 700] }, ol_vd_hauson: { g: [800, 262] }, ol_th_hauson: { g: [800, 768] }, ol_ql_hauson: { g: [800, 1020] },
+  ol_hh_hauson: { g: [318, 300] }, ol_tm_hauson: { g: [300, 1200] }, ol_vd_sondao: { g: [1420, 700], spur: [[1180, 760], [1420, 700]] },
+  ol_th_sondao: { g: [200, 495], spur: [[420, 520], [200, 495]] }, ol_ql_sondao: { g: [1320, 720], spur: [[800, 760], [1080, 720], [1320, 720]] },
+  ol_hh_sondao: { g: [240, 1500] }, ol_tm_sondao: { g: [620, 1770], spur: [[620, 1500], [620, 1770]] },
+  ol_phudao: { g: [150, 450], both: 1 }, ol_kiemtrung: { g: [800, 868], nomodel: 1 }, ol_diacung: { g: [800, 765], nomodel: 1 }, ol_mavuc: { g: [800, 335], nomodel: 1 },
+};
+const ROOM_W = 960, ROOM_H = 640;
+for (const [id, G] of Object.entries(BOSSGATE)) {
+  const L = SIDE[id]; if (!L) continue;
+  if (G.spur) L.paths = [...(L.paths || []), { w: 34, p: G.spur }];
+  L.bossGate = G.g; L.gateBoth = !!G.both;
+  if (!G.nomodel) L.obj = [...(L.obj || []), ['pxh/mv_cong', G.g[0], G.g[1] + 6, 0.5]];
+  // phòng: sân tròn giữa, một lối vào từ đáy; ngoài sân không đi được. Nền vẽ dùng chung theo sinh cảnh.
+  SIDE[id + '_boss'] = { bio: L.bio, seed: L.seed + 7, w: ROOM_W, h: ROOM_H, norim: 1, smooth: 1, noWaterFx: 1, paint: 'olg_boss_' + L.bio, room: id,
+    exits: { out: ['S', ROOM_W / 2] }, camps: [], boss: [480, 290], rocks: 0,
+    arena: { e: [[480, 300, 300, 200]], r: [[420, 420, 540, 640]] },
+    obj: [['pxh/den_da', 262, 175, 0.7], ['pxh/den_da', 698, 175, 0.7], ['pxh/den_da', 262, 430, 0.7], ['pxh/den_da', 698, 430, 0.7]] };
+}
+
 for (const [id, L] of Object.entries(SIDE)) { L.side = id; L.w = L.w || W0; L.h = L.h || H0; }
 
 // ---------------- nền vẽ sẵn + viền ngoại cảnh ----------------
@@ -279,6 +304,9 @@ export function applySide(SCENES) {
     S.spawn = {};
     S.portals = (S.portals || []).filter(p => L.exits[p.id]).map(p => { const e = sideExit(L, p.id); S.spawn[p.id] = [...e.in]; return { ...p, x: e.g[0], y: e.g[1], r: 90 }; });
     S.spawn.start = [...Object.values(S.spawn)[0]];
+    // cổng phòng boss
+    if (L.bossGate) { const [gx, gy] = L.bossGate, add = (pid, x) => { S.portals.push({ id: pid, x: x * 2, y: gy * 2, r: 70, to: id + '_boss', at: 'out', label: 'Phòng Boss' }); S.spawn[pid] = [x * 2, gy * 2 + 110]; };
+      add('boss', gx); if (L.gateBoth) add('boss2', L.w - gx); }
     S.camps = L.camps.map(([x, y, r]) => [x * 2, y * 2, r * 2]); S.bossAt = [L.boss[0] * 2, L.boss[1] * 2];
     for (const n of S.npcs || []) if (L.npc && L.npc[n.id]) [n.x, n.y] = [L.npc[n.id][0] * 2, L.npc[n.id][1] * 2];
   }
@@ -317,6 +345,9 @@ export function composeSide(L, LIBSZ) {
   const road = p => stroke(p.p, p.w, (x, y, k, q, s) => { if (q < pq[k]) return; pq[k] = q; ps[k] = s; onPath[k] = p.brick ? 2 : p.plank ? 3 : 1; }, p.brick || p.plank ? 0 : 10);
   for (const p of L.paths || []) road(p); for (const p of L.bridges || []) road({ ...p, plank: true });
   for (let k = 0; k < N; k++) { if (!onPath[k]) continue; const m = mat[k]; if (m === WATER) mat[k] = PLANK; else if (m === WALL || (m === TOP && (mat[k + 3 * PW] === WALL || mat[k - 3 * PW] === WALL))) mat[k] = STEP; else if (m !== PAD && !(onPath[k] === 3 && m !== DIRT)) mat[k] = PATH; else if (onPath[k] === 3) mat[k] = PATH; }
+
+  // phòng boss: chỉ sân tròn và lối vào là đi được
+  if (L.arena) for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const k = y * PW + x, ok = L.arena.e.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) || L.arena.r.some(([x0, y0, x1, y1]) => x >= x0 && x < x1 && y >= y0 && y < y1); mat[k] = ok ? PAD : V; onPath[k] = 0; }
 
   // lối ra cổng: chừa một đoạn đất xuyên qua viền
   if (rim) for (const [s, t] of Object.values(L.exits)) { const [rT, rR, rB, rL] = rim, hw = 62, f = (x, y, k) => { if (mat[k] === V) mat[k] = DIRT; };

@@ -4,13 +4,13 @@
 // - Chiêu riêng của Tạ Diệm theo tiến độ truyện: tới chương nào thì lĩnh ngộ chiêu đó (Ngũ Thập Liên Trảm, Bát Nạn Ma Công, Thiên Ma Bảo Luân Vũ, Hồng Quang Độn, Kiếm Sinh Nguyên Linh…).
 // - Đồ phổ chiêu thức (Hệ thống → Đồ Phổ): xem toàn bộ chiêu của từng nhân vật, xem hiệu ứng, khiêu chiến ngay.
 // Hiệu ứng mới (c_*) do Gemini vẽ, gửi kèm ảnh mẫu từ truyện để giữ đúng nét màu.
-import { W, H, assets, bus } from './core.js?v=981173';
-import { ENEMIES, SIDE, SKILLS, CHARACTERS, ARENA, SIDE_MAX, QUYEN, QUYEN_BY, quyenOf } from './data.js?v=981173';
-import { damage, addText, addFx, pfx, pfxDir, fitS, applyStatus, fx, PFX, STATUS } from './combat.js?v=981173';
-import { ui, button, toast, note, FONT } from './ui.js?v=981173';
-import { atlases } from './entities.js?v=981173';
-import { drawSheetUI } from './dao.js?v=981173';
-import { startArena } from './arena.js?v=981173';
+import { W, H, assets, bus } from './core.js?v=981631';
+import { ENEMIES, SIDE, SKILLS, CHARACTERS, ARENA, SIDE_MAX, QUYEN, QUYEN_BY, quyenOf } from './data.js?v=981631';
+import { damage, addText, addFx, pfx, pfxDir, fitS, applyStatus, fx, PFX, STATUS } from './combat.js?v=981631';
+import { ui, button, toast, note, FONT } from './ui.js?v=981631';
+import { atlases } from './entities.js?v=981631';
+import { drawSheetUI } from './dao.js?v=981631';
+import { startArena } from './arena.js?v=981631';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }

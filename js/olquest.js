@@ -1,13 +1,13 @@
 // Bản Online · BẢNG NHIỆM VỤ: mỗi ngày 6 nhiệm vụ theo cấp người chơi (săn quái từng bãi, tinh anh, boss, thăng cấp, hạ quái bất kỳ).
 // Thưởng: kinh nghiệm, đá cường hóa, trang bị theo bậc của người chơi; xong cả 6 thêm 1 món Địa phẩm.
-import { W, H, bus } from './core.js?v=981173';
-import { ENEMIES, CHARACTERS } from './data.js?v=981173';
+import { W, H, bus } from './core.js?v=981631';
+import { ENEMIES, CHARACTERS } from './data.js?v=981631';
 const eName = t => { const d = ENEMIES[t]; return d ? (d.name || (CHARACTERS[d.char] || {}).name || t) : t; };
-import { ui, button, toast, note, FONT } from './ui.js?v=981173';
-import { save } from './quest.js?v=981173';
-import { OL_MAPS, olMobExp } from './oldata.js?v=981173';
-import { olGainExp } from './online.js?v=981173';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogIcon, ogName, OG_Q } from './olgear.js?v=981173';
+import { ui, button, toast, note, FONT } from './ui.js?v=981631';
+import { save } from './quest.js?v=981631';
+import { OL_MAPS, olMobExp } from './oldata.js?v=981631';
+import { olGainExp } from './online.js?v=981631';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogIcon, ogName, OG_Q } from './olgear.js?v=981631';
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const pick = (a, r) => a[Math.floor(r() * a.length)];
@@ -25,14 +25,14 @@ export function oqState(st, force) {
   for (let i = 0; i < 3; i++) { const [sid, m] = ms[i % ms.length], mb = pick(m.mobs, r), type = mb[0], need = 20 + 10 * Math.floor(r() * 3);
     add({ kind: 'kill', map: sid, type, need, text: `Săn ${need} ${mb[1]} ở ${m.name}`, rew: { pts: Math.round(R * need * 0.7), stone: 3 + i, gq: 1 + (r() < 0.4 ? 1 : 0) } }); }
   { const [sid, m] = ms[0]; add({ kind: 'elite', map: null, need: 4, text: `Hạ 4 quái tinh anh bất kỳ`, rew: { pts: Math.round(R * 25), stone: 6, gq: 3 } });
-    add({ kind: 'boss', map: sid, type: m.boss[0], need: 1, text: `Hạ boss ${m.boss[1]} ở ${m.name}`, rew: { pts: Math.round(R * 40), stone: 10, gq: 3 } }); }
+    add({ kind: 'boss', map: sid, type: m.boss[0], need: 1, text: `Hạ boss ${m.boss[1]} ở phòng boss ${m.name}`, rew: { pts: Math.round(R * 40), stone: 10, gq: 3 } }); }
   add({ kind: 'any', need: 120, text: 'Hạ 120 quái bất kỳ (treo máy)', rew: { pts: Math.round(R * 50), stone: 8, gq: 2 } });
   o.q = { day: today(), list, bonus: false };
   return o.q;
 }
 bus.on('enemy_dead', ({ e }) => {
   const game = globalThis.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._oqDone) return; e._oqDone = true;
-  const Q = oqState(game.state), sid = game.scene && game.scene.id;
+  const Q = oqState(game.state), sid = String((game.scene && game.scene.id) || '').replace(/_boss$/, '');
   for (const q of Q.list) {
     if (q.claimed || q.have >= q.need) continue;
     const hit = q.kind === 'any' || (q.kind === 'elite' && e.olKind === 'elite') || ((q.kind === 'kill' || q.kind === 'boss') && (e.olType || e.type) === q.type && (!q.map || q.map === sid));

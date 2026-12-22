@@ -1,9 +1,9 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=981173';
-import { applySide } from './pxside.js?v=981173';
-import { TREE_SWAP } from './pxnprops.js?v=981173';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=981631';
+import { SIDE as PXSIDE, applySide } from './pxside.js?v=981631';
+import { TREE_SWAP } from './pxnprops.js?v=981631';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -2952,6 +2952,9 @@ for (const [id, name, weather, weatherK, portals] of [
     portals: portals.map(([pid, to, at, label]) => ({ id: pid, to, at, label })) };
 // <</OL40>>
 
+// phòng boss: mỗi bản đồ quái một phòng riêng, chỉ vào được từ cổng ở ngõ cụt (pxside.js: BOSSGATE)
+for (const [id, L] of Object.entries(PXSIDE)) if (L.room && SCENES[L.room]) SCENES[id] = { name: SCENES[L.room].name + ' · Phòng Boss', chapter: 'Bản Online', w: 2, h: 2, ground: '#222', online: true, tileMap: id, paths: [], decals: [], props: [], chests: [], enemies: [], npcs: [],
+  weather: SCENES[L.room].weather, weatherK: SCENES[L.room].weatherK, minY: 1, blocks: [], spawn: {}, portals: [{ id: 'out', to: L.room, at: 'boss', label: 'Rời phòng' }] };
 // Bản đồ phụ dựng lại (pxside.js): to hơn, mỗi nơi một bố cục, quái tụ thành bãi, cổng ra đúng cạnh
 applySide(SCENES);
 // Nối bản đồ theo đúng hướng: đi ra cạnh nào thì bản kế vào từ cạnh đối diện (các bản đồ vẽ tay dời cổng)

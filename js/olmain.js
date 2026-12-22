@@ -1,16 +1,16 @@
 // NHIỆM VỤ CHÍNH bản Online (lối Hiệp Sĩ Online): NPC có dấu ! (giao) và ? (trả), dẫn người chơi từ cấp 1 tới cấp 30.
 // Loại mục tiêu: talk (gặp NPC), kill (hạ N quái), item (nhặt vật phẩm nhiệm vụ rơi từ quái), elite / boss.
 // "Chỉ đường": vẽ lối đi tới mục tiêu (qua các cổng tới đúng bản đồ, tới NPC, tới bãi quái) — người chơi tự đi, không tự di chuyển.
-import { panel } from './olui.js?v=981173';
-import { navSteer, navClear } from './olnav.js?v=981173';
-import { W, H, bus, input } from './core.js?v=981173';
-import { SCENES, CHARACTERS } from './data.js?v=981173';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=981173';
-import { addText, pfx } from './combat.js?v=981173';
-import { save } from './quest.js?v=981173';
-import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS, OL_SECT, OL_REGION, olHome } from './oldata.js?v=981173';
-import { olGainExp, olState } from './online.js?v=981173';
-import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=981173';
+import { panel } from './olui.js?v=981631';
+import { navSteer, navClear } from './olnav.js?v=981631';
+import { W, H, bus, input } from './core.js?v=981631';
+import { SCENES, CHARACTERS } from './data.js?v=981631';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=981631';
+import { addText, pfx } from './combat.js?v=981631';
+import { save } from './quest.js?v=981631';
+import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS, OL_SECT, OL_REGION, olHome } from './oldata.js?v=981631';
+import { olGainExp, olState } from './online.js?v=981631';
+import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=981631';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -147,7 +147,7 @@ const suggestSid = (lv, st) => lv < 9 ? (st ? homeHS(st) : HS) : lv < 18 ? VT : 
 bus.on('enemy_dead', ({ e }) => {
   const game = globalThis.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._omDone) return; e._omDone = true;
   const st = game.state, c = omCur(st); if (!c || c.m.s !== 'doing') return;
-  const { q, m } = c, g = q.goal, sid = game.scene && game.scene.id; if (g.map && g.map !== sid) return;
+  const { q, m } = c, g = q.goal, sid = String((game.scene && game.scene.id) || '').replace(/_boss$/, ''); if (g.map && g.map !== sid) return;
   if (e.olType !== g.type) return;
   if (g.t === 'item') { if (Math.random() < g.p) { const o = olState(st); o.qitems[g.item] = Math.min(g.n, (o.qitems[g.item] || 0) + 1); note(`Nhặt được ${OL_QITEMS[g.item]} (${o.qitems[g.item]}/${g.n})`, [255, 226, 138]); } }
   else if ((g.t === 'kill') || (g.t === 'elite' && e.olKind === 'elite') || (g.t === 'boss' && e.olKind === 'boss')) { m.n++; }
@@ -201,7 +201,7 @@ function routeTarget(game) {
   const st = game.state, c = omCur(st), o = olState(st); if (!c) return null; const { q, m } = c;
   if (m.s === 'avail') return o.lv >= q.lv ? { sid: q.giver[0], npc: q.giver[1] } : { sid: suggestSid(o.lv, st), fight: true };
   if (m.s === 'ready' || q.goal.t === 'talk') return { sid: q.to[0], npc: q.to[1] };
-  return { sid: q.goal.map, fight: true };
+  return { sid: q.goal.t === 'boss' && SCENES[q.goal.map + '_boss'] ? q.goal.map + '_boss' : q.goal.map, fight: true };
 }
 export function startRoute(game) { game._olRoute = null; ui.guide = true; }   // giữ tên cũ: chỉ bật chỉ đường
 // tìm bước kế tiếp trên đường tới bản đồ đích: đi qua cổng (1 bước, vào bãi quái cao hơn cấp mình thì tính nặng hơn)

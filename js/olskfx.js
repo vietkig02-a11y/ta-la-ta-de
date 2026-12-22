@@ -1,9 +1,9 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus } from './core.js?v=981173';
-import { fx, particle, PFX } from './combat.js?v=981173';
-import { crater } from './olfx.js?v=981173';
+import { assets, bus } from './core.js?v=981631';
+import { fx, particle, PFX } from './combat.js?v=981631';
+import { crater } from './olfx.js?v=981631';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
