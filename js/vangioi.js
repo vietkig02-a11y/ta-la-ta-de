@@ -1,14 +1,14 @@
 // BÍ CẢNH VẠN GIỚI: 30 tầng, mỗi tầng 5 boss lớn lần lượt xuất hiện (boss sau ra khi boss trước gục, từ tầng 11 hai boss cùng lúc).
 // Tầng 30: sau 5 boss là SIÊU BOSS · Vạn Giới Chi Chủ, mạnh gấp 5 lần boss độ khó 30 của Khiêu chiến Thiên Kiêu (máu ×5, sát thương ×5).
 // Chạy như một "khoảng không riêng" dùng chung khung game.arena (cờ vg) nên mọi chỗ đã chặn khi ở đấu trường đều áp dụng.
-import { W, H, assets, bus } from './core.js?v=940220';
-import { ARENA, makeEquip, EQ_Q, eqName } from './data.js?v=940220';
-import { Player } from './entities.js?v=940220';
-import { Scene } from './world.js?v=940220';
-import { addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=940220';
-import { ui, button, toast, note, FONT } from './ui.js?v=940220';
-import { save } from './quest.js?v=940220';
-import { makeFoe, leaveArena, drawEqIcon } from './arena.js?v=940220';
+import { W, H, assets, bus } from './core.js?v=942892';
+import { ARENA, makeEquip, EQ_Q, eqName } from './data.js?v=942892';
+import { Player } from './entities.js?v=942892';
+import { Scene } from './world.js?v=942892';
+import { addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=942892';
+import { ui, button, toast, note, FONT } from './ui.js?v=942892';
+import { save } from './quest.js?v=942892';
+import { makeFoe, leaveArena, drawEqIcon } from './arena.js?v=942892';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 export const VG_MAX = 30, VG_BOSSES = 5;

@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=940220';
-import { SCENES } from './data.js?v=940220';
+import { W, H, assets, clamp, rand } from './core.js?v=942892';
+import { SCENES } from './data.js?v=942892';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -17,7 +17,7 @@ export class Scene {
     const src = ME ? [...this.def.props.filter((p, i) => !(ME.hide || []).includes(i)), ...(ME.props || []).filter(p => assets.img[p.img])] : this.def.props;
     this.props = src.map(p => {
       const im = assets.img[p.img];
-      return { ...p, im, pw: im.width * p.s, ph: im.height * p.s, sway: !this.def.pixel && /sakura|pine|oak|willow|cypress|bamboo|bush|maple|juniper|broadleaf|grass|fern|reed|iris|lily|azalea|hydrangea/.test(p.img) };
+      return { ...p, im, fr: p.frames ? p.frames.map(k => assets.img[k]).filter(Boolean) : null, pw: im.width * p.s, ph: im.height * p.s, sway: !this.def.pixel && /sakura|pine|oak|willow|cypress|bamboo|bush|maple|juniper|broadleaf|grass|fern|reed|iris|lily|azalea|hydrangea/.test(p.img) };
     });
     this.water = [];
     this.indoor = !!this.def.interior;
@@ -209,7 +209,7 @@ export class Scene {
           const k = Math.sin(t * 1.3 + p.x * 0.013) * 0.018 + Math.sin(t * 2.9 + p.y * 0.02) * 0.006;
           ctx.save(); ctx.translate(p.x, p.y); ctx.transform(1, 0, -k, 1, 0, 0);
           ctx.drawImage(p.im, -p.pw / 2, -p.ph, p.pw, p.ph); ctx.restore();
-        } else ctx.drawImage(p.im, p.x - p.pw / 2, p.y - p.ph, p.pw, p.ph);
+        } else ctx.drawImage(p.fr ? p.fr[(t * 7 | 0) % p.fr.length] : p.im, p.x - p.pw / 2, p.y - p.ph, p.pw, p.ph);
         ctx.globalAlpha = 1; if (px) ctx.imageSmoothingEnabled = true;
       } });
     }

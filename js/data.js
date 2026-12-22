@@ -1,8 +1,8 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=940220';
-import { TREE_SWAP } from './pxnprops.js?v=940220';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=942892';
+import { TREE_SWAP } from './pxnprops.js?v=942892';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -2903,3 +2903,4 @@ for (const [id, d] of Object.entries(SCENES)) if (d.online && !d.roadMask) d.roa
 SCENES.ol_hauson.codeMap = 'hauson';
 // Ma Tình Tông ghép từ ô pixel nhỏ (pxkit.js · pxmodel.js · pxmap.js)
 SCENES.ol_matinh.tileMap = 'matinh';
+for (const k of ['vandao', 'thaihuyen', 'quylinh', 'honghoa', 'tamma']) SCENES['ol_' + k].tileMap = k;   // các tông môn còn lại: nền ghép ô + mô hình pixel có khối (pxmap.js)

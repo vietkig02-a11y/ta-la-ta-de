@@ -86,27 +86,27 @@ function stepTile(pal, seed) { const W = 32, H = 8, b = buf(W, H), r = rngOf(see
   const col = [6, 5, 5, 4, 4, 2, 1, 1]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let i = col[y]; if (x === J) i = Math.min(i, 2); else if (x === J + 1 && y < 5) i = Math.min(7, i + 1); b.d[y * W + x] = pal[i]; }
   for (let i = 0; i < 9; i++) { const x = r() * W | 0, y = 1 + r() * 4 | 0; b.d[y * W + x] = pal[r() < 0.6 ? 3 : 6]; } if (r() < 0.3) for (let i = 0; i < 6; i++) b.d[7 * W + (r() * W | 0)] = PAL.moss[2]; return b; }
 // nước 16×16: nền theo độ sâu, gợn cung nhỏ nối liền
-function waterTile(seed, lv) { const P0 = PAL.water, b = buf(16, 16, P0[lv]), r = rngOf(seed); const P = (x, y, i) => { b.d[((y + 32) & 15) * 16 + ((x + 32) & 15)] = P0[Math.min(7, i)]; };
+function waterTile(seed, lv, P0 = PAL.water) { const b = buf(16, 16, P0[lv]), r = rngOf(seed); const P = (x, y, i) => { b.d[((y + 32) & 15) * 16 + ((x + 32) & 15)] = P0[Math.min(7, i)]; };
   for (let k = 0; k < 3; k++) { const x = r() * 16 | 0, y = r() * 16 | 0, n = 3 + (r() * 4 | 0); for (let i = 0; i < n; i++) P(x + i, y + (i === 0 || i === n - 1 ? 0 : 1), lv + 1); if (r() < 0.45) for (let i = 1; i < n - 1; i++) P(x + i, y + 2, lv + 2); }
   for (let k = 0; k < 3; k++) { const x = r() * 16 | 0, y = r() * 16 | 0, n = 3 + (r() * 4 | 0); for (let i = 0; i < n; i++) P(x + i, y, Math.max(0, lv - 1)); }
   if (r() < 0.3) { const x = r() * 16 | 0, y = r() * 16 | 0; P(x, y, 7); P(x + 1, y, 6); } return b; }
 // đất 16×16
-function dirtTile(seed) { const b = buf(16, 16, PAL.dirt[3]), r = rngOf(seed); const P = (x, y, i) => { b.d[((y + 32) & 15) * 16 + ((x + 32) & 15)] = PAL.dirt[i]; };
+function dirtTile(seed, DP = PAL.dirt) { const b = buf(16, 16, DP[3]), r = rngOf(seed); const P = (x, y, i) => { b.d[((y + 32) & 15) * 16 + ((x + 32) & 15)] = DP[i]; };
   for (let i = 0; i < 16; i++) P(r() * 16 | 0, r() * 16 | 0, r() < 0.5 ? 2 : 4); for (let i = 0; i < 3; i++) { const x = r() * 16 | 0, y = r() * 16 | 0; P(x, y, 5); P(x + 1, y, 4); P(x, y + 1, 1); P(x + 1, y + 1, 1); } return b; }
 // tường bệ đá 24×n: gờ trên, thân ô vuông chạm chìm, chân đế
 function wallTile(pal, h, seed) { const W = 24, b = buf(W, h), r = rngOf(seed); for (let y = 0; y < h; y++) for (let x = 0; x < W; x++) { let i; if (y === 0) i = 6; else if (y === 1) i = 5; else if (y === 2) i = 1; else if (y >= h - 1) i = 0; else if (y >= h - 3) i = 2; else { const in0 = x > 2 && x < 21 && y > 4 && y < h - 5; i = 3; if (h > 12) { if (x > 1 && x < 22 && y > 3 && y < h - 4 && !in0) i = y === 4 || x === 2 ? 1 : 4; else if (in0) i = 2; } if (x === 0) i = 1; else if (x === 1) i = 4; } b.d[y * W + x] = pal[i]; }
   if (h > 16) { const cy = (h >> 1); for (const [x, y, i] of [[11, cy - 2, 5], [12, cy - 2, 5], [10, cy - 1, 4], [13, cy - 1, 4], [9, cy, 4], [11, cy, 5], [12, cy, 5], [14, cy, 4], [8, cy + 1, 4], [10, cy + 1, 3], [13, cy + 1, 3], [15, cy + 1, 4], [9, cy + 2, 3], [11, cy + 2, 4], [12, cy + 2, 4], [14, cy + 2, 3], [6, cy, 3], [17, cy, 3], [5, cy + 1, 4], [18, cy + 1, 4]]) px(b, x, y, pal[i]); }
   for (let i = 0; i < 4; i++) { const x = r() * W | 0, y = 3 + r() * (h - 5) | 0; b.d[y * W + x] = pal[r() < 0.5 ? 2 : 4]; } return b; }
 
-export function makeTiles() {
+export function makeTiles(P = PAL) {
   const T = { grass: [], grassD: [], grassL: [], lush: [], slab: [], slabW: [], brick: [], step: [], water: [[], [], []], dirt: [], wall: {} };
-  const gD = PAL.grass.map((c, i) => PAL.grass[Math.max(0, i - 1)]), gL = PAL.grass.map((c, i) => PAL.grass[Math.min(6, i + (i > 1 ? 1 : 0))]);
-  for (let i = 0; i < 12; i++) { T.grass.push(grassTile(PAL.grass, 100 + i, 3 + i % 4)); T.grassD.push(grassTile(gD, 200 + i, 3 + i % 4)); T.grassL.push(grassTile(gL, 300 + i, 2 + i % 3)); T.lush.push(grassTile(PAL.lush, 400 + i, 5 + i % 3)); }
-  const K = [0, 0, 0, 0, 1, 1, 0, 0, 0, 3, 4, 0]; for (let i = 0; i < 24; i++) T.slab.push(slabTile(PAL.slab, 500 + i, i === 14 ? 2 : K[i % 12], i % 6 === 3 ? 5 : i % 12 === 7 ? 3 : 4));
-  for (let i = 0; i < 8; i++) T.slabW.push(slabTile(PAL.slab, 560 + i, i % 4 === 3 ? 1 : 0, 5));
-  for (let i = 0; i < 10; i++) T.brick.push(brickTile(PAL.path, 600 + i)); for (let i = 0; i < 8; i++) T.step.push(stepTile(PAL.slab, 700 + i));
-  for (let l = 0; l < 3; l++) for (let i = 0; i < 6; i++) T.water[l].push(waterTile(800 + l * 20 + i, 4 - l)); for (let i = 0; i < 4; i++) T.dirt.push(dirtTile(900 + i));
-  for (const h of [10, 14, 22, 26]) T.wall[h] = [0, 1, 2].map(i => wallTile(PAL.slab, h, 950 + h * 3 + i));
+  const gD = P.grass.map((c, i) => P.grass[Math.max(0, i - 1)]), gL = P.grass.map((c, i) => P.grass[Math.min(6, i + (i > 1 ? 1 : 0))]);
+  for (let i = 0; i < 12; i++) { T.grass.push(grassTile(P.grass, 100 + i, 3 + i % 4)); T.grassD.push(grassTile(gD, 200 + i, 3 + i % 4)); T.grassL.push(grassTile(gL, 300 + i, 2 + i % 3)); T.lush.push(grassTile(P.lush, 400 + i, 5 + i % 3)); }
+  const K = [0, 0, 0, 0, 1, 1, 0, 0, 0, 3, 4, 0]; for (let i = 0; i < 24; i++) T.slab.push(slabTile(P.slab, 500 + i, i === 14 ? 2 : K[i % 12], i % 6 === 3 ? 5 : i % 12 === 7 ? 3 : 4));
+  for (let i = 0; i < 8; i++) T.slabW.push(slabTile(P.slab, 560 + i, i % 4 === 3 ? 1 : 0, 5));
+  for (let i = 0; i < 10; i++) T.brick.push(brickTile(P.path, 600 + i)); for (let i = 0; i < 8; i++) T.step.push(stepTile(P.slab, 700 + i));
+  for (let l = 0; l < 3; l++) for (let i = 0; i < 6; i++) T.water[l].push(waterTile(800 + l * 20 + i, 4 - l, P.water)); for (let i = 0; i < 4; i++) T.dirt.push(dirtTile(900 + i, P.dirt));
+  for (const h of [10, 14, 22, 26]) T.wall[h] = [0, 1, 2].map(i => wallTile(P.slab, h, 950 + h * 3 + i));
   return T; }
 // lấy điểm ảnh của ô lát tại (x, y): chọn biến thể theo ô lưới
 export const tileAt = (set, x, y, k = 0) => { const t0 = set[0], cx = Math.floor(x / t0.w), cy = Math.floor(y / t0.h), t = set[Math.floor(hsh(cx, cy, k) * set.length)]; return t.d[(y - cy * t0.h) * t0.w + (x - cx * t0.w)]; };

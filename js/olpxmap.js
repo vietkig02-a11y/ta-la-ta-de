@@ -6,8 +6,8 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=940220';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=940220';
+import { assets } from './core.js?v=942892';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=942892';
 
 export const PS = 4;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
@@ -327,7 +327,8 @@ function buildTileMap(def, id) {
   const L = PXL[def.tileMap]; if (!L || def._cg) return; const t0 = performance.now(), R = compose(L), S = 2, gk = 'cg_' + id, ck = gk + '_col';
   assets.img[gk] = toCanvas(R.ground); assets.img[ck] = toCanvas(R.mask); const props = [];
   for (const p of R.props) { const key = 'cg/' + def.tileMap + '/' + p.k; if (!assets.img[key]) assets.img[key] = toCanvas(p.b); const big = /^(hall|house|fort|inn|gaz|bell|gate|pagoda|board|cherry|bamboo|lan)/.test(p.k);
-props.push({ img: key, x: p.x * S, y: p.y * S, s: S, col: null, nofade: !big, noshadow: true, walkOver: true }); }
+let frames = null; if (p.frames) { frames = [key]; p.frames.forEach((b, i) => { const fk = key + '~' + (i + 1); if (!assets.img[fk]) assets.img[fk] = toCanvas(b); frames.push(fk); }); }
+    props.push({ img: key, x: Math.round(p.x * S), y: Math.round(p.y * S), s: S, col: null, nofade: !(big || p.big), noshadow: true, walkOver: true, ...(frames ? { frames } : {}) }); }
   // mô hình lấy từ kho có sẵn của game: bóng đổ do Scene tự in xuống nền
   for (const e of R.lib || []) { if (!assets.img[e.k]) continue; props.push({ img: e.k, x: Math.round(e.x * S), y: Math.round(e.y * S), s: e.s, col: null, nofade: !(e.big || e.tree), noshadow: !!e.small, walkOver: true }); }
   for (const n of def.npcs || []) if (L.npc && L.npc[n.id]) [n.x, n.y] = L.npc[n.id];
