@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=960325';
-import { SCENES } from './data.js?v=960325';
+import { W, H, assets, clamp, rand } from './core.js?v=961389';
+import { SCENES } from './data.js?v=961389';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -52,7 +52,10 @@ export class Scene {
     // bóng đổ của công trình để khối nhà đứng vững trên nền ảnh
     const sh = document.createElement('canvas'), sg = sh.getContext('2d');
     const PX = d.pixel ? Math.max(1, Math.round(+d.pixel) || 3) : 1, sl = PX > 1 ? document.createElement('canvas') : null, sc = sl ? (sl.width = Math.ceil(w / PX), sl.height = Math.ceil(h / PX), sl.getContext('2d')) : null;
-    const tg = sc || g; if (sc) { sc.scale(1 / PX, 1 / PX); sc.imageSmoothingEnabled = false; }
+    const land = d.landMask && assets.img[d.landMask], lay = land ? document.createElement('canvas') : null;
+    if (lay) { lay.width = w; lay.height = h; }
+    const out = lay ? lay.getContext('2d') : g;
+    const tg = sc || out; if (sc) { sc.scale(1 / PX, 1 / PX); sc.imageSmoothingEnabled = false; }
     for (const p of this.props) {
       if (p.noshadow) continue;   // vật tách từ ảnh nền đã có bóng vẽ sẵn
       sh.width = p.im.width; sh.height = p.im.height;
@@ -64,8 +67,9 @@ export class Scene {
     }
     if (sc) {   // bóng pixel: cứng mép, một tông, phóng to không làm mịn
       const id = sc.getImageData(0, 0, sl.width, sl.height), a = id.data; for (let i = 3; i < a.length; i += 4) a[i] = a[i] > 90 ? 255 : 0; sc.putImageData(id, 0, 0);
-      g.save(); g.globalAlpha = 0.24; g.imageSmoothingEnabled = false; g.drawImage(sl, 0, 0, sl.width * PX, sl.height * PX); g.restore();
+      out.save(); out.globalAlpha = 0.24; out.imageSmoothingEnabled = false; out.drawImage(sl, 0, 0, sl.width * PX, sl.height * PX); out.restore();
     }
+    if (lay) { out.globalCompositeOperation = 'destination-in'; out.drawImage(land, 0, 0, w, h); g.drawImage(lay, 0, 0); }
     return c;
   }
 

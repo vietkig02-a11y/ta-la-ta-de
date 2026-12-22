@@ -4,7 +4,7 @@
 //  Hồng Hoa: thủy cung giữa hồ sen · Tâm Ma: đoạn nhai nứt đôi, cầu qua vực
 //  Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới). Ma Tình Tông giữ bố cục cũ trong pxmap.js
 // ============================================================
-import { PAL, hex, rngOf, hsh, noiseOf, buf, px, rect, tone, mix, outline, trim } from './pxkit.js?v=960325';
+import { PAL, hex, rngOf, hsh, noiseOf, buf, px, rect, tone, mix, outline, trim } from './pxkit.js?v=961389';
 
 // ---------- đá tảng tròn: nhiều khối elip chồng nhau, sáng từ trên trái, vân nứt, rêu phủ đỉnh ----------
 export function boulder(seed, w, h, pal = PAL.rock, moss = 0.4) {
@@ -80,7 +80,7 @@ const round = (cx, cy, rx, ry, wy) => { const P = [[-20, wy - 36], [-20, wy + 36
 
 export const SECT_LAYOUTS = {
   // ===== VẤN ĐẠO TÔNG: núi kiếm, leo ba tầng đài, không hồ =====
-  vandao: base({ theme: 'vandao', seed: 31, motif: 'bagua', edgeBush: 0, rockMoss: 0.2, tint: [215, 0.95, 1.05],
+  vandao: base({ theme: 'vandao', seed: 31, motif: 'bagua', paint: 'olg_vandao', edgeBush: 0, rockMoss: 0.2, tint: [215, 0.95, 1.05],
     flora: [['pxn/co', 1], ['pxn/duongxi', 1], ['pxn/bingan', 1], ['pxn/hoadai', 1], ['pxn/duongxi', 2]],
     island: [[-20, 600], [60, 576], [110, 520], [290, 420], [420, 300], [560, 208], [976, 208], [1116, 300], [1250, 420], [1420, 520], [1450, 700], [1320, 830], [1150, 900], [950, 930], [586, 930], [386, 900], [220, 830], [90, 700], [40, 660], [-20, 650]],
     tops: [{ x0: 520, y0: 216, x1: 1016, y1: 372, h: 30 }, { x0: 410, y0: 448, x1: 1126, y1: 596, h: 28 }],
@@ -97,7 +97,7 @@ export const SECT_LAYOUTS = {
     npc: { truonglao_b: [1800, 740], dongmon: [1360, 1730], nudetu: [2080, 1560], detu_a: [1000, 1560], ol_duocsu: [1000, 1140], ol_suGia: [2140, 1060], ol_thoren: [2340, 1490], ol_thuKho: [640, 1400], ol_kyTran: [1780, 1500], cotruongvo: [1300, 1130] } }, PINE),
 
   // ===== THÁI HUYỀN MÔN: đảo tròn, đài thái cực giữa, hai hồ âm dương, đường vòng bát quái =====
-  thaihuyen: base({ theme: 'thaihuyen', seed: 37, motif: 'none', flora: FL0, rockMoss: 0.5,
+  thaihuyen: base({ theme: 'thaihuyen', seed: 37, motif: 'none', paint: 'olg_thaihuyen', flora: FL0, rockMoss: 0.5,
     island: round(768, 572, 716, 362, 620),
     water: [{ e: [262, 556, 128, 88] }, { e: [1274, 556, 128, 88] }],
     tops: [{ x0: 560, y0: 214, x1: 976, y1: 356, h: 26 }, { ell: [768, 590, 212, 140], h: 14, cast: 1, tab: [674, 862, 742], marks: 191 }, { ell: [768, 590, 168, 108], h: 14, cast: 1, tab: [704, 832, 698], taiji: 1 }],
@@ -117,7 +117,7 @@ export const SECT_LAYOUTS = {
     npc: { truonglao_b: [1840, 760], dongmon: [1360, 1730], nudetu: [2030, 1480], detu_a: [1080, 1480], ol_duocsu: [1130, 1000], ol_suGia: [1980, 1000], ol_thoren: [2300, 1350], ol_thuKho: [800, 1340], ol_kyTran: [820, 1560], hoangdinhtien: [1300, 760] } }, [['pxn/tre', 2], ['pxn/lieu', 2], ['px/ly_mt_tre', 1.3], ['pxn/thong', 2]]),
 
   // ===== QUY LINH TỰ: chùa đối xứng theo trục dọc, sân bồ đề, lầu chuông – lầu trống, hai tháp, hai ao phóng sinh =====
-  quylinh: base({ theme: 'quylinh', seed: 43, motif: 'wheel', flora: FL0, rockMoss: 0.5, tint: [44, 1.2, 1.3],
+  quylinh: base({ theme: 'quylinh', seed: 43, motif: 'wheel', paint: 'olg_quylinh', flora: FL0, rockMoss: 0.5, tint: [44, 1.2, 1.3],
     island: [[-20, 560], [70, 548], [80, 300], [200, 236], [470, 218], [1066, 218], [1336, 236], [1456, 300], [1470, 860], [1390, 928], [1000, 940], [536, 940], [146, 928], [66, 860], [70, 624], [-20, 612]],
     water: [{ p: [[280, 800], [530, 800], [530, 900], [280, 900]] }, { p: [[1006, 800], [1256, 800], [1256, 900], [1006, 900]] }],
     tops: [{ x0: 520, y0: 214, x1: 1016, y1: 354, h: 26 }, { x0: 140, y0: 420, x1: 340, y1: 520, h: 18 }, { x0: 1196, y0: 420, x1: 1396, y1: 520, h: 18 }],
@@ -157,7 +157,7 @@ export const SECT_LAYOUTS = {
     npc: { truonglao_b: [1580, 900], dongmon: [1360, 1730], nudetu: [1800, 1360], detu_a: [1290, 1360], ol_duocsu: [860, 1100], ol_suGia: [2200, 1100], ol_thoren: [2460, 1240], ol_thuKho: [500, 1240], ol_kyTran: [1140, 1230], bachhoanu2: [1900, 1060] } }, CHERRY),
 
   // ===== TÂM MA TÔNG: đảo vỡ lởm chởm, vực tím xé đôi, cầu sang tế đàn ma kiếm =====
-  tamma: base({ theme: 'tamma', seed: 53, motif: 'star', edgeBush: 0, rockMoss: 0.15, tint: [272, 0.9, 0.92],
+  tamma: base({ theme: 'tamma', seed: 53, motif: 'star', paint: 'olg_tamma', noWaterFx: 1, edgeBush: 0, rockMoss: 0.15, tint: [272, 0.9, 0.92],
     flora: [['pxn/nam', 1], ['pxn/nam', 2], ['pxn/duongxi', 1], ['pxn/co', 1], ['pxn/bingan', 1], ['pxn/duongxi', 2]],
     island: [[-20, 548], [60, 540], [70, 420], [200, 300], [330, 330], [420, 220], [760, 208], [860, 300], [1000, 260], [1070, 370], [1240, 300], [1310, 420], [1486, 430], [1430, 600], [1500, 760], [1330, 800], [1260, 920], [1070, 866], [940, 930], [720, 896], [600, 940], [340, 900], [262, 820], [110, 840], [146, 660], [60, 610], [-20, 604]],
     water: [{ p: [[928, 170], [1038, 170], [1016, 360], [1104, 496], [1070, 636], [1156, 810], [1136, 1000], [1024, 1000], [1040, 824], [952, 646], [998, 520], [902, 380]] }],
