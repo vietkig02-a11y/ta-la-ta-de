@@ -6,7 +6,7 @@
 //  obj    : mô hình đặt tay [ảnh, x, y chân, tỉ lệ] · groves: cụm cây [x, y, bán kính, số cây]
 // Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới)
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=962876';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=963330';
 
 const R = (...a) => a.map(hex);
 const W0 = 1920, H0 = 1408;
@@ -236,7 +236,7 @@ export function composeSide(L, LIBSZ) {
       each(Math.min(ax, bx) - hw - wob - 2, Math.min(ay, by) - hw - wob - 2, Math.max(ax, bx) + hw + wob + 2, Math.max(ay, by) + hw + wob + 2, (x, y, k) => { let t = ((x - ax) * dx + (y - ay) * dy) / (l * l); t = Math.max(0, Math.min(1, t)); const d = Math.hypot(x - ax - dx * t, y - ay - dy * t), q = hw - d + (n3(x / 19, y / 19) - 0.5) * wob; if (q > 0) { const o = best.get(k); if (o === undefined || q > o) best.set(k, q); f(x, y, k, q, s + t * l); } }); s += l; } };
 
   // 1) đất: bãi trại (đất nện), sân đá
-  for (const [x, y, rad] of L.camps) ell(x, y, rad * 0.78, rad * 0.6, (X, Y, k) => { if (n3(X / 17, Y / 17) > 0.3) mat[k] = DIRT; }, 18);
+  for (const [x, y, rad] of L.camps) ell(x, y, rad * 0.78, rad * 0.6, (X, Y, k) => { if (L._ref || n3(X / 17, Y / 17) > 0.3) mat[k] = DIRT; }, L._ref ? 10 : 18);
   // 2) nước / vực / dung nham, đảo, bãi cát
   for (const w of L.water || []) if (w.r) stroke(w.r, w.w, (x, y, k) => { mat[k] = WATER; }, 26); else if (w.e) ell(...w.e, (x, y, k) => { mat[k] = WATER; }, 20); else each(...bb(w.p), (x, y, k) => { if (inPoly(w.p, jx(x, y, 22), jy(x, y, 22))) mat[k] = WATER; });
   for (const [x, y, rx, ry] of L.isles || []) { if (L.beach) ell(x, y, rx + L.beach, ry + L.beach * 0.75, (X, Y, k) => { mat[k] = DIRT; }, 18); ell(x, y, rx, ry, (X, Y, k) => { mat[k] = LAND; }, 18); }
@@ -293,10 +293,10 @@ export function composeSide(L, LIBSZ) {
     if (sky[5]) { const v = n2(x / 40, y / 18); return mix(sky[5], v > 0.62 ? 0.35 : 0, sky[4]); }
     const v = n1(x / 55, y / 38) * 0.65 + n2(x / 22, y / 16) * 0.35; return v > 0.56 ? sky[4] : v > 0.46 ? mix(sky[4], 0.45, sky[3]) : sky[3]; };
   for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const k = y * PW + x, m = mat[k]; let c;
-    const green = () => { const j = (hsh(x, y >> 1, 3) - 0.5) * 0.07, z = n1(x / 130, y / 130) * 0.6 + n2(x / 36, y / 36) * 0.4 + j; const S = z < 0.4 ? T.grassD : z > 0.63 ? T.grassL : T.grass; return tileAt(n3(x / 80 + 9, y / 80) > 0.68 ? T.lush : S, x, y, 1); };
+    const green = () => { const j = (hsh(x, y >> 1, 3) - 0.5) * 0.07, z = n1(x / 130, y / 130) * 0.6 + n2(x / 36, y / 36) * 0.4 + j; const S = L._ref ? T.grass : z < 0.4 ? T.grassD : z > 0.63 ? T.grassL : T.grass; return tileAt(!L._ref && n3(x / 80 + 9, y / 80) > 0.68 ? T.lush : S, x, y, 1); };
     if (m === LAND || m === TOP) { c = green(); if (m === TOP) c = mix(c, 0.07, hex('#fff6d0')); if (lava && Math.abs(n3(x / 46, y / 46) - 0.5) < 0.012 && n1(x / 90, y / 90) > 0.45) c = PL.water[Math.abs(n3(x / 46, y / 46) - 0.5) < 0.005 ? 6 : 3];
       if (m === TOP) { for (let q = 1; q <= 3; q++) if (mat[k + q * PW] === WALL) { c = PL.rock[q === 1 ? 6 : 5]; break; } if (mat[k - 1] === LAND || mat[k + 1] === LAND || mat[k - PW] === LAND) c = PL.rock[4]; } }
-    else if (m === DIRT) { c = tileAt(T.dirt, x, y, 2); if (n2(x / 14, y / 14) > 0.66) c = green(); else if (hsh(x >> 1, y >> 1, 9) < 0.012) c = PL.rock[5]; }
+    else if (m === DIRT) { c = tileAt(T.dirt, x, y, 2); if (!L._ref && n2(x / 14, y / 14) > 0.66) c = green(); else if (hsh(x >> 1, y >> 1, 9) < 0.012) c = PL.rock[5]; }
     else if (m === PATH) { if (onPath[k] === 2) { c = tileAt(T.brick, x, y, 4); if (pq[k] < 3.5) c = PL.path[pq[k] < 1.5 ? 1 : 5]; else if (hsh(x >> 3, y >> 3, 5) < 0.03) c = green(); } else if (onPath[k] === 3) { c = tileAt(T.dirt, x, y, 2); } else { c = tileAt(T.dirt, x, y, 2); if (pq[k] < 3) c = hsh(x, y, 4) < 0.5 ? green() : PL.dirt[1]; else if (hsh(x >> 2, y >> 1, 6) < 0.02) c = PL.rock[5]; } }
     else if (m === PAD) { c = tileAt(T.slab, x, y, 8); const up = mat[k - 2 * PW], e = mat[k - 2] !== PAD || mat[k + 2] !== PAD || up !== PAD || mat[k + 2 * PW] !== PAD; if (e) c = PL.slab[6]; if (!e && (mat[k - 7] !== PAD || mat[k + 7] !== PAD || mat[k - 7 * PW] !== PAD || mat[k + 7 * PW] !== PAD)) c = PL.slab[2]; if (mat[k + 2 * PW] !== PAD) c = PL.slab[1]; if (n1(x / 40, y / 40) > 0.7 && hsh(x, y, 11) < 0.25) c = PL.grass[2]; }
     else if (m === WATER) { let nn = 0; for (let q = 1; q <= 9; q++) { const a = y - q < 0 ? WATER : mat[(y - q) * PW + x]; if (a !== WATER && a !== PLANK) { nn = q; break; } }
