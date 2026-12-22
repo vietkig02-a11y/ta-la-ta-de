@@ -3,7 +3,7 @@
 //  · mô hình: lấy đúng hình bóng (alpha) của ảnh: các cột chạm đất ở đáy hình → chân vật; độ sâu chân theo hình elip của đoạn chân
 //    (thân cây chỉ chặn đúng gốc, tán cây phía trên không chặn; nhà chặn theo đường mép đáy thật của tường)
 //  · di chuyển: chân nhân vật (elip nhỏ) chạm ô chặn thì trượt dọc theo mép, không xuyên qua
-import { assets } from './core.js?v=980089';
+import { assets } from './core.js?v=981173';
 
 export const CS = 4;
 const cache = new Map();
@@ -36,6 +36,11 @@ export function colGrid(scene) {
     const d = g.getImageData(0, 0, cw, ch).data; R = new Uint8Array(cw * ch); for (let k = minJ * cw; k < cw * ch; k++) if (d[k * 4] + d[k * 4 + 1] + d[k * 4 + 2] >= 384) { R[k] = 1; S[k] = 0; } }
   // 4) chân mô hình theo điểm ảnh (vật tách từ chính ảnh nền — ox_: cầu, lan can… — không chặn phần nằm trên đường)
   for (const p of scene.props || []) if (p.col && !p.walkOver) footprint(S, cw, ch, p, R && /(^|\/)ox_/.test(p.img0 || p.img) ? R : null);
+  // 4b) cầu thang, lối mòn vẽ sẵn trong ảnh nền (def.open, toạ độ thế giới): luôn đi được — mặt nạ nền tự động hay tô nhầm thành tường
+  //     mỗi mục là đa giác [[x,y],…] hoặc đường {w, p:[[x,y],…]}
+  for (const O of def.open || []) { const P = O.p || O, h = O.p ? O.w / 2 : 0, xs = P.map(q => q[0]), ys = P.map(q => q[1]);
+    const near = (x, y) => P.some((q, k) => { if (!k) return false; const [ax, ay] = P[k - 1], dx = q[0] - ax, dy = q[1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * t, y - ay - dy * t) <= h; });
+    for (let j = Math.max(minJ, Math.floor((Math.min(...ys) - h) / CS)); j <= Math.min(ch - 1, Math.ceil((Math.max(...ys) + h) / CS)); j++) for (let i = Math.max(0, Math.floor((Math.min(...xs) - h) / CS)); i <= Math.min(cw - 1, Math.ceil((Math.max(...xs) + h) / CS)); i++) { const x = i * CS + CS / 2, y = j * CS + CS / 2; if (O.p ? near(x, y) : inPoly(P, x, y)) S[j * cw + i] = 0; } }
   // 5) chỉnh tay (trình sửa bản đồ): 1 = chặn, 2 = đi được
   const E = globalThis.__mapEditGrid ? globalThis.__mapEditGrid(scene, cw, ch) : null;
   if (E) for (let k = 0; k < cw * ch; k++) { if (E[k] === 1) S[k] = 1; else if (E[k] === 2) S[k] = 0; }

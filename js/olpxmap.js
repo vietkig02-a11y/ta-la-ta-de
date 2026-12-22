@@ -6,8 +6,8 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=980089';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=980089';
+import { assets } from './core.js?v=981173';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=981173';
 
 export const PS = 4;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
@@ -381,6 +381,10 @@ function waterFx(L, R, S) {
     const ks = shift(keys, n * 2 % 6); out.push({ img: ks[0], frames: ks, x: x * S, y: (y + h + 14) * S, s: S, col: null, nofade: true, noshadow: true, walkOver: true }); });
   return out;
 }
+// cổng sơn môn mở rộng: tách đôi ảnh cổng, lát thêm dải mái giữa cửa cho lối đi rộng bằng cầu thang
+function wideGate(im, extra) { const W = im.width, H = im.height, m = W >> 1, sw = 28, c = mk(W + extra, H), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.drawImage(im, 0, 0, m, H, 0, 0, m, H); for (let x = 0; x < extra; x += sw) { const w = Math.min(sw, extra - x); g.drawImage(im, m - sw / 2, 0, w, H, m + x, 0, w, H); }
+  g.drawImage(im, m, 0, W - m, H, m + extra, 0, W - m, H); return c; }
 function buildTileMap(def, id) {
   const L = PXL[def.tileMap]; if (!L || def._cg) return; const t0 = performance.now(), R = compose(L), S = 2, gk = 'cg_' + id, ck = gk + '_col';
   assets.img[gk] = toCanvas(R.ground); assets.img[ck] = toCanvas(R.mask); const props = [];
@@ -391,7 +395,7 @@ function buildTileMap(def, id) {
 let frames = null; if (p.frames) { frames = [key]; p.frames.forEach((b, i) => { const fk = key + '~' + (i + 1); if (!assets.img[fk]) assets.img[fk] = toCanvas(b); frames.push(fk); }); }
     props.push({ img: key, x: Math.round(p.x * S), y: Math.round(p.y * S), s: S, col: null, nofade: !(big || p.big), noshadow: true, walkOver: true, ...(frames ? { frames } : {}) }); }
   // mô hình lấy từ kho có sẵn của game: bóng đổ do Scene tự in xuống nền
-  for (const e of R.lib || []) { if (!assets.img[e.k]) continue; if (e.tint) { const tk = 'cg/' + def.tileMap + '/' + e.k; if (!assets.img[tk]) assets.img[tk] = tintImg(assets.img[e.k], e.tint); e.k = tk; } props.push({ img: e.k, x: Math.round(e.x * S), y: Math.round(e.y * S), s: e.s, col: null, nofade: !(e.big || e.tree), noshadow: !!e.small, walkOver: true, ...(e.flip ? { flip: true } : {}) }); }
+  for (const e of R.lib || []) { if (!assets.img[e.k]) continue; if (e.tint) { const tk = 'cg/' + def.tileMap + '/' + e.k; if (!assets.img[tk]) assets.img[tk] = tintImg(assets.img[e.k], e.tint); e.k = tk; } if (e.wide) { const wk = 'cg/' + def.tileMap + '/gate_wide'; if (!assets.img[wk]) assets.img[wk] = wideGate(assets.img[e.k], e.wide); e.k = wk; } props.push({ img: e.k, x: Math.round(e.x * S), y: Math.round(e.y * S), s: e.s, col: null, nofade: !(e.big || e.tree), noshadow: !!e.small, walkOver: true, ...(e.flip ? { flip: true } : {}) }); }
   for (const n of def.npcs || []) if (L.npc && L.npc[n.id]) [n.x, n.y] = L.npc[n.id];
   if (L.spawn) Object.assign(def.spawn, L.spawn);
   if (L.gates) for (const g of def.portals || []) if (L.gates[g.id]) [g.x, g.y] = [L.gates[g.id][0] * S, L.gates[g.id][1] * S];
