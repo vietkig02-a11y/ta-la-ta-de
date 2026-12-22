@@ -4,11 +4,11 @@
 //  Tầng 2 · Bộc Phát   (bấm 8 lần nữa): 12 giây · công +45%, miễn khống chế · đốt 1,2% khí huyết/giây · hồi 40 giây.
 //  Tầng 3 · Tuyệt Cảnh (tự bùng khi khí huyết dưới 30% lúc đang biến thân): 8 giây · nhận sát thương −50%, hồi 3% khí huyết/giây, chấn lui · hồi 60 giây.
 //  Phím 9 / nút: giải biến thân.
-import { W, input, bus } from './core.js?v=981631';
-import { CHARACTERS } from './data.js?v=981631';
-import { atlases } from './entities.js?v=981631';
-import { STATUS, applyStatus, addText, addFx, pfx, fitS, fx, PFX } from './combat.js?v=981631';
-import { ui, button, toast } from './ui.js?v=981631';
+import { W, input, bus } from './core.js?v=982500';
+import { CHARACTERS } from './data.js?v=982500';
+import { atlases } from './entities.js?v=982500';
+import { STATUS, applyStatus, addText, addFx, pfx, fitS, fx, PFX } from './combat.js?v=982500';
+import { ui, button, toast } from './ui.js?v=982500';
 
 export const BT = { drain1: 2, dur2: 12, cd2: 40, burn2: 0.012, dur3: 8, cd3: 60, at3: 0.3 };
 export const BT_TIER = [null,

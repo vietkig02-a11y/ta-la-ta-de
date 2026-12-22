@@ -4,17 +4,17 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { W, H, bus, input, assets } from './core.js?v=981631';
-import { addText, addFx, pfx, PFX } from './combat.js?v=981631';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=981631';
-import { save } from './quest.js?v=981631';
-import { atlases } from './entities.js?v=981631';
-import { SCENES } from './data.js?v=981631';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=981631';
-import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, OG_MAIN, ogMake, ogTierOfLv } from './olgear.js?v=981631';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=981631';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=981631';
-import { skImg } from './olskfx.js?v=981631';
+import { W, H, bus, input, assets } from './core.js?v=982500';
+import { addText, addFx, pfx, PFX } from './combat.js?v=982500';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=982500';
+import { save } from './quest.js?v=982500';
+import { atlases } from './entities.js?v=982500';
+import { SCENES } from './data.js?v=982500';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=982500';
+import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, OG_MAIN, ogMake, ogTierOfLv } from './olgear.js?v=982500';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=982500';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=982500';
+import { skImg } from './olskfx.js?v=982500';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------

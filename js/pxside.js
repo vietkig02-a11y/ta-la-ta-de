@@ -6,7 +6,7 @@
 //  obj    : mô hình đặt tay [ảnh, x, y chân, tỉ lệ] · groves: cụm cây [x, y, bán kính, số cây]
 // Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới)
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=981631';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=982500';
 
 const R = (...a) => a.map(hex);
 const W0 = 1920, H0 = 1408;
@@ -249,16 +249,26 @@ export const BOSSGATE = {
   ol_phudao: { g: [150, 450], both: 1 }, ol_kiemtrung: { g: [800, 868], nomodel: 1 }, ol_diacung: { g: [800, 765], nomodel: 1 }, ol_mavuc: { g: [800, 335], nomodel: 1 },
 };
 const ROOM_W = 960, ROOM_H = 640;
+// vùng đi được khớp theo từng nền vẽ: e = mặt sân [tâm x, tâm y, bán kính ngang, dọc], r = lối vào [x0,y0,x1,y1]
+const ROOMGEO = {
+  bamboo: { e: [482, 282, 284, 170], r: [398, 420, 566, 640] }, jungle: { e: [480, 292, 280, 184], r: [404, 440, 560, 640] },
+  autumn: { e: [482, 292, 268, 168], r: [404, 440, 556, 640] }, snow: { e: [481, 278, 282, 158], r: [414, 410, 548, 640] },
+  desert: { e: [482, 282, 290, 178], r: [418, 430, 548, 640] }, coast: { e: [482, 262, 262, 166], r: [420, 400, 544, 640] },
+  swamp: { e: [482, 278, 290, 174], r: [412, 420, 550, 640] }, lava: { e: [482, 268, 266, 166], r: [416, 400, 546, 640] },
+  green: { e: [482, 278, 282, 170], r: [414, 420, 548, 640] }, peach: { e: [482, 278, 282, 170], r: [414, 420, 548, 640] },
+  dark: { e: [482, 280, 282, 168], r: [414, 420, 548, 640] }, sky: { e: [482, 278, 282, 170], r: [414, 420, 548, 640] },
+  tomb: { e: [482, 278, 282, 170], r: [414, 420, 548, 640] }, cave: { e: [482, 278, 282, 170], r: [414, 420, 548, 640] }, demon: { e: [482, 278, 282, 170], r: [414, 420, 548, 640] },
+};
 for (const [id, G] of Object.entries(BOSSGATE)) {
   const L = SIDE[id]; if (!L) continue;
   if (G.spur) L.paths = [...(L.paths || []), { w: 34, p: G.spur }];
   L.bossGate = G.g; L.gateBoth = !!G.both;
   if (!G.nomodel) L.obj = [...(L.obj || []), ['pxh/mv_cong', G.g[0], G.g[1] + 6, 0.5]];
   // phòng: sân tròn giữa, một lối vào từ đáy; ngoài sân không đi được. Nền vẽ dùng chung theo sinh cảnh.
+  const geo = ROOMGEO[L.bio] || { e: [480, 282, 284, 172], r: [412, 420, 548, 640] };
   SIDE[id + '_boss'] = { bio: L.bio, seed: L.seed + 7, w: ROOM_W, h: ROOM_H, norim: 1, smooth: 1, noWaterFx: 1, paint: 'olg_boss_' + L.bio, room: id,
-    exits: { out: ['S', ROOM_W / 2] }, camps: [], boss: [480, 290], rocks: 0,
-    arena: { e: [[480, 300, 300, 200]], r: [[420, 420, 540, 640]] },
-    obj: [['pxh/den_da', 262, 175, 0.7], ['pxh/den_da', 698, 175, 0.7], ['pxh/den_da', 262, 430, 0.7], ['pxh/den_da', 698, 430, 0.7]] };
+    exits: { out: ['S', ROOM_W / 2] }, camps: [], boss: [geo.e[0], geo.e[1]], rocks: 0,
+    arena: { e: [geo.e], r: [geo.r] }, obj: [] };
 }
 
 for (const [id, L] of Object.entries(SIDE)) { L.side = id; L.w = L.w || W0; L.h = L.h || H0; }
