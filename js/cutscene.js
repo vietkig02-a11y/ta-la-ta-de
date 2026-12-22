@@ -2,10 +2,10 @@
 // Lời thoại vẫn lấy từ kich_ban.json theo mã dòng ({ "say": "c198_01_01" }); file cutscenes chỉ lo máy quay,
 // diễn viên, chiêu thức, hiệu ứng. Dòng thoại nào không được nhắc tới vẫn tự hiện đúng thứ tự, nên sửa kịch bản không làm kẹt phim.
 // Một phần tử là mảng [...] thì các lệnh bên trong chạy song song.
-import { dir8, W, H } from './core.js?v=966876';
-import { ui, FONT } from './ui.js?v=966876';
-import { NPC } from './entities.js?v=966876';
-import { fx, addFx, pfx, fitS, addText, petalBurst, setWeather } from './combat.js?v=966876';
+import { dir8, W, H } from './core.js?v=967588';
+import { ui, FONT } from './ui.js?v=967588';
+import { NPC } from './entities.js?v=967588';
+import { fx, addFx, pfx, fitS, addText, petalBurst, setWeather } from './combat.js?v=967588';
 
 // ---- lớp phủ điện ảnh: tên chiêu lớn giữa màn hình, vệt tốc độ, quay chậm ----
 const ov = { banner: null, lines: null, objs: [], scene: null, still: null };

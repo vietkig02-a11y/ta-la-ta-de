@@ -2,7 +2,7 @@
 // MÔ HÌNH PIXEL (bản Online): nhà cửa, tháp, cầu, lan can, cây, đá… chấm từng điểm bằng code
 // Mỗi hàm trả về bộ đệm {w, h, d}; gốc đặt = giữa đáy. Ánh sáng từ trên trái.
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, at, rect, blit, outline, trim, mix, dim, tone, bay, curve } from './pxkit.js?v=966876';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, at, rect, blit, outline, trim, mix, dim, tone, bay, curve } from './pxkit.js?v=967588';
 
 const G = PAL.gold, RD = PAL.red, WD = PAL.wood, CR = PAL.cream, SL = PAL.slab, RK = PAL.rock;
 const line = (b, x0, y0, x1, y1, c, w = 1) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0))); for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); for (let k = 0; k < w; k++) px(b, x + k, y, c); } };
