@@ -3,13 +3,13 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { W, H, bus, assets, input } from './core.js?v=945684';
-import { addText, pfx } from './combat.js?v=945684';
-import { ui, button, toast, note, FONT } from './ui.js?v=945684';
-import { save } from './quest.js?v=945684';
-import { olExpNeed, OL_MAPS, OL_ITEMS } from './oldata.js?v=945684';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=945684';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=945684';
+import { W, H, bus, assets, input } from './core.js?v=947498';
+import { addText, pfx } from './combat.js?v=947498';
+import { ui, button, toast, note, FONT } from './ui.js?v=947498';
+import { save } from './quest.js?v=947498';
+import { olExpNeed, OL_MAPS, OL_ITEMS } from './oldata.js?v=947498';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=947498';
+import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=947498';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -73,8 +73,9 @@ function fuseGem(game, k, all) {
 bus.on('enemy_dead', ({ e }) => {
   const game = G(); if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._gemDrop) return; e._gemDrop = true;
   const kind = e.olKind || 'mob', st = game.state, hiL = e.olLv >= 18 ? 2 : 1;
-  if (kind === 'boss') { for (let i = 0; i < 2; i++) giveGem(st, randGem(Math.random() < 0.4 ? hiL + 1 : hiL), 1, e.x + i * 40, e.y); }
-  else if (Math.random() < (kind === 'elite' ? 0.3 : 0.025)) giveGem(st, randGem(kind === 'elite' && Math.random() < 0.3 ? hiL + 1 : hiL), 1, e.x, e.y);
+  const gem = (k, x) => { if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: GEM[gparse(k).id].col, x, y: e.y, give: (px, py) => giveGem(st, k, 1, px, py), icon: (c, ix, iy, s) => gemIcon(c, k, ix, iy, s) }); else giveGem(st, k, 1, x, e.y); };
+  if (kind === 'boss') { for (let i = 0; i < 2; i++) gem(randGem(Math.random() < 0.4 ? hiL + 1 : hiL), e.x + i * 40); }
+  else if (Math.random() < (kind === 'elite' ? 0.3 : 0.025)) gem(randGem(kind === 'elite' && Math.random() < 0.3 ? hiL + 1 : hiL), e.x);
 });
 
 // =================== HỢP THÀNH TRANG BỊ ===================

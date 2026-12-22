@@ -6,8 +6,8 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=945684';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=945684';
+import { assets } from './core.js?v=947498';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=947498';
 
 export const PS = 4;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
@@ -324,7 +324,7 @@ function sprite(k, L) { if (MD[k]) return MD[k]; const r = mulberry([...k].reduc
 // bản đồ ghép bằng ô pixel (pxmap.js): đổi bộ đệm điểm ảnh thành canvas, giao nền + mô hình + mặt nạ cho Scene
 const toCanvas = b => { const c = mk(b.w, b.h); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer, b.d.byteOffset, b.d.length * 4), b.w, b.h), 0, 0); return c; };
 // đổi tông phần xanh ngọc (ngói viền, cột, hoa văn) của mô hình kiến trúc sang sắc độ của tông môn; các màu khác giữ nguyên
-function tintImg(im, [hue, sk, vk]) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const I = g.getImageData(0, 0, c.width, c.height), d = I.data, memo = new Map();
+export function tintImg(im, [hue, sk, vk]) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const I = g.getImageData(0, 0, c.width, c.height), d = I.data, memo = new Map();
   for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; const key = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; let o = memo.get(key);
     if (o === undefined) { const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), dl = mx - mn, s = mx ? dl / mx : 0; let h = 0; if (dl) h = mx === r ? ((gg - b) / dl + 6) % 6 : mx === gg ? (b - r) / dl + 2 : (r - gg) / dl + 4; h *= 60;
       const w = Math.max(0, Math.min(1, (s - 0.1) / 0.1)) * Math.max(0, Math.min(1, (h - 80) / 18, (196 - h) / 18)); if (w <= 0) o = key; else { const S2 = Math.min(1, s * sk), V2 = Math.min(1, mx * vk), C = V2 * S2, hp = hue / 60, x = C * (1 - Math.abs(hp % 2 - 1)), m0 = V2 - C, [r1, g1, b1] = hp < 1 ? [C, x, 0] : hp < 2 ? [x, C, 0] : hp < 3 ? [0, C, x] : hp < 4 ? [0, x, C] : hp < 5 ? [x, 0, C] : [C, 0, x];
@@ -353,7 +353,7 @@ let frames = null; if (p.frames) { frames = [key]; p.frames.forEach((b, i) => { 
   if (L.spawn) Object.assign(def.spawn, L.spawn);
   // trận truyền tống: bước vào vòng thái cực nhỏ là mở bảng chọn nơi tới (online.js: __olPortal)
   if (L.tele) { def.teleName = L.tele.name; if (!(def.portals || []).some(q => q.tele)) (def.portals = def.portals || []).push({ id: 'tele', x: L.tele.x * S, y: L.tele.y * S, r: L.tele.r * S, r0: L.tele.r, tele: true, label: L.tele.name }); }
-  Object.assign(def, { w: L.w * S, h: L.h * S, groundArt: gk, groundFb: null, pixel: S, colMask: ck, roadMask: null, props, decals: [], blocks: [], paths: [], haze: null, minY: 400, walk: [[[0, 400], [L.w * S, 400], [L.w * S, L.h * S], [0, L.h * S]]], _cg: true });
+  Object.assign(def, { w: L.w * S, h: L.h * S, groundArt: gk, groundFb: null, pixel: S, colMask: ck, roadMask: null, props, decals: [], blocks: [], paths: [], haze: null, minY: L.side ? 1 : 400, walk: [[[0, L.side ? 0 : 400], [L.w * S, L.side ? 0 : 400], [L.w * S, L.h * S], [0, L.h * S]]], _cg: true });
   console.log(`[tilemap] ${id}: ${L.w}×${L.h}, ${props.length} mô hình, ${Math.round(performance.now() - t0)}ms`);
 }
 export function buildCodeMap(def, id) {

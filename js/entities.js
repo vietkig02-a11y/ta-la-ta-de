@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=945684';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=945684';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=945684';
-import { ptOn } from './thanthong.js?v=945684';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=945684';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=947498';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=947498';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=947498';
+import { ptOn } from './thanthong.js?v=947498';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=947498';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -564,7 +564,7 @@ function drawWeapon(ctx, p, c) {
 // ---- vẽ cảnh báo đòn đánh ----
 const TAU2 = Math.PI * 2;
 // vòng tròn mặt đất: nền đỏ thẫm mờ, viền vàng đỏ mảnh, vòng sáng lấp từ tâm ra, vạch chia xoay chậm
-function teleCircle(ctx, x, y, rx, ry, q, now, small) {
+function teleCircle(ctx, x, y, rx, ry, q, now, small) { q = Math.max(0, Math.min(1, q || 0));
   const g = ctx.createRadialGradient(x, y, 0, x, y, rx);
   g.addColorStop(0, `rgba(120,10,20,${0.05 + q * 0.12})`); g.addColorStop(0.75, `rgba(170,20,30,${0.12 + q * 0.14})`); g.addColorStop(1, `rgba(230,60,50,${0.22 + q * 0.2})`);
   ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx);
@@ -894,7 +894,7 @@ export class Enemy extends Actor {
     const targets = [game.player, ...game.allies].filter(a => !a.dead);
     let tgt = null, td = 1e9;
     for (const a of targets) { const d = dist(this, a); if (d < td) { td = d; tgt = a; } }
-    if (this.d.boss && !game.state.flags.boss_started) tgt = null;
+    if (this.d.boss && this.group !== 'ol' && !game.state.flags.boss_started) tgt = null;
     this.guardT = Math.max(0, this.guardT - dt);
     // boss dưới 20% máu: nổi giận (nhanh hơn, ra chiêu dày hơn)
     if (this.d.boss && !this.enraged && this.hp < this.maxHp * 0.2) {

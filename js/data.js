@@ -1,8 +1,9 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=945684';
-import { TREE_SWAP } from './pxnprops.js?v=945684';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=947498';
+import { applySide } from './pxside.js?v=947498';
+import { TREE_SWAP } from './pxnprops.js?v=947498';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -2904,3 +2905,10 @@ SCENES.ol_hauson.codeMap = 'hauson';
 // Ma Tình Tông ghép từ ô pixel nhỏ (pxkit.js · pxmodel.js · pxmap.js)
 SCENES.ol_matinh.tileMap = 'matinh';
 for (const k of ['vandao', 'thaihuyen', 'quylinh', 'honghoa', 'tamma']) SCENES['ol_' + k].tileMap = k;   // các tông môn còn lại: nền ghép ô + mô hình pixel có khối (pxmap.js)
+
+// Bản đồ phụ dựng lại (pxside.js): to hơn, mỗi nơi một bố cục, quái tụ thành bãi, cổng ra đúng cạnh
+applySide(SCENES);
+// Nối bản đồ theo đúng hướng: đi ra cạnh nào thì bản kế vào từ cạnh đối diện (các bản đồ vẽ tay dời cổng)
+for (const [sid, pid, x, y, ix, iy] of [['ol_luanvo', 'down', 40, 1100, 220, 1100], ['ol_thienkiem', 'r_vd', 1540, 60, 1540, 260], ['ol_kimlang', 'west', 800, 60, 800, 260]]) {
+  const S = SCENES[sid], g = S && (S.portals || []).find(p => p.id === pid); if (!g) continue; g.x = x; g.y = y; S.spawn[pid] = [ix, iy];
+}

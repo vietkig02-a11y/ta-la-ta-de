@@ -5,9 +5,10 @@
 //  Bước 3 · ĐẶT MÔ HÌNH của pxmodel.js đè lên, xếp theo chiều sâu; bóng đổ in sẵn xuống nền
 //  Mỗi bản đồ chỉ là một bảng bố cục (LAYOUT) → thêm bản đồ mới = thêm bố cục, không viết lại phần vẽ
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, at, rect, blit, mix, dim, tone, bay, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=945684';
-import * as M from './pxmodel.js?v=945684';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, at, rect, blit, mix, dim, tone, bay, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=947498';
+import * as M from './pxmodel.js?v=947498';
 import * as D3 from './px3d.js?v=940220';
+import { SIDE, composeSide } from './pxside.js?v=947498';
 
 // KHO MÔ HÌNH CÓ SẴN của game (ảnh trong gói x_pxo / x_pxn): [rộng, cao] điểm ảnh gốc — thả lên nền bằng bảng lib của từng bản đồ + tự rải
 export const LIBSZ = { 'px/mt_dien_b2': [442, 304], 'px/mt_tongchu_b3': [191, 183], 'px/mt_dinh_b2': [156, 179], 'px/mt_vandai_b3': [130, 113], 'px/mt_diep_b4': [140, 98], 'px/mt_chuong_b3': [113, 117], 'px/mt_congchinh_b4': [247, 110], 'px/ol_bangnv_b6': [60, 63], 'px/ol_thaptt_b3': [197, 376], 'px/ly_mt_dao1': [222, 181], 'px/ly_mt_dao2': [183, 232], 'px/ly_mt_dao3': [232, 176], 'px/ly_mt_dao4': [219, 219], 'px/ly_mt_dao5': [223, 225], 'px/ly_mt_daotung': [230, 184], 'px/ly_mt_tre': [162, 222], 'px/ly_vs_dao1': [237, 196], 'px/ly_vs_dao2': [244, 226], 'pxn/anhdao': [130, 135], 'pxn/lieu': [118, 145], 'pxn/thong': [96, 150], 'pxn/tre': [100, 140], 'px/ly_mt_den1': [126, 241], 'px/ly_mt_den2': [103, 217], 'pxn/denda': [30, 60], 'px/ly_mt_da1': [226, 138], 'px/ly_mt_da2': [236, 127], 'px/ly_vs_da1': [223, 178], 'px/ly_vs_da2': [229, 142], 'px/ly_vs_da3': [236, 178], 'px/ly_vs_da4': [241, 176], 'pxn/tangda': [65, 58], 'pxn/buihoa': [60, 50], 'pxn/dienvi': [46, 49], 'pxn/hoadai': [48, 41], 'pxn/co': [42, 40], 'pxn/duongxi': [48, 38], 'pxn/bingan': [45, 51], 'pxn/nam': [45, 39], 'pxn/canhhoa': [40, 29], 'pxn/lausen': [63, 60], 'pxn/mangtre': [45, 50], 'px/ly_vs_buidao': [231, 151], 'pxn/luhuong': [52, 61], 'pxn/chumvai': [65, 50], 'pxn/gieng': [61, 75], 'pxn/xego': [80, 65] , 'pxn/caykho': [81, 120], 'pxn/cothu': [212, 200], 'pxn/daithu': [384, 357], 'pxn/phong': [130, 135], 'px/ly_vs_tung': [222, 228], 'px/ly_vs_lieu1': [221, 224], 'px/ly_vs_lieu2': [168, 225], 'px/ly_vs_phong': [205, 228], 'px/ly_hs_cay1': [207, 242], 'px/ly_hs_cay2': [248, 226], 'px/ly_vs_den': [87, 231], 'px/ol_kiemlon_b3': [162, 367], 'pxn/dinh': [125, 148], 'pxn/lauthap': [178, 210], 'pxa/mt_dien': [422, 290], 'pxa/mt_tongchu': [172, 165], 'pxa/mt_dinh': [136, 156], 'pxa/mt_vandai': [138, 119], 'pxa/mt_diep': [136, 95], 'pxa/mt_chuong': [120, 125], 'pxa/mt_congchinh': [280, 124], 'pxa/mt_phong': [178, 119], 'pxa/mt_nghisu': [162, 69], 'pxa/ol_thaptt': [194, 369], 'pxa/ol_kiemlon': [126, 283], 'pxa/ol_bangnv': [64, 66] };
@@ -120,8 +121,11 @@ Object.assign(LAYOUTS, {
   tamma: sect({ theme: 'tamma', seed: 53, motif: 'star', falls: 0, bush: 0, trees: [['pxn/caykho', 2], ['pxn/caykho', 1.6], ['pxn/thong', 1.8], ['pxn/caykho', 2.3]], tint: [272, 0.9, 0.92], centerLib: ['pxa/ol_kiemlon', 771, 650, 2, [44, 18, 12]], moss: 0.15, flora: [['pxn/nam', 1], ['pxn/nam', 2], ['pxn/duongxi', 1], ['pxn/co', 1], ['pxn/bingan', 1], ['pxn/duongxi', 2]] }),
 });
 
+Object.assign(LAYOUTS, SIDE);   // bản đồ phụ (pxside.js)
+
 // ---------------- dựng ----------------
 export function compose(L, stage) {
+  if (L.side) return composeSide(L, LIBSZ);
   const TK = L.theme || 'matinh', PL = { ...PAL, ...(L.pal || {}) }, SL = PL.slab, LV = PL.lav, TH = D3.THEMES[TK], RKO = { pal: PL.rock, moss: L.rockMoss ?? 0.4 }; if (!TSETS[TK]) TSETS[TK] = makeTiles(PL);
   const RC = TK === 'matinh' ? null : new Map([...PAL.slab.map((c, i) => [c, PL.slab[i]]), ...PAL.lav.map((c, i) => [c, PL.lav[i]]), ...PAL.rock.map((c, i) => [c, PL.rock[i]])]), RCC = RC && new Map(PAL.cloud.map((c, i) => [c, PL.cloud[i]]));
   const model = (k, f) => { const key = TK + '/' + k; if (MODELS[key]) return MODELS[key]; let b = f(); if (RC && b.d) { const mp = /^puff/.test(k) ? RCC : RC; b = { w: b.w, h: b.h, d: new Uint32Array(b.d) }; for (let i = 0; i < b.d.length; i++) { const c = mp.get(b.d[i]); if (c !== undefined) b.d[i] = c; } } return (MODELS[key] = b); };
