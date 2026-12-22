@@ -2,8 +2,8 @@
 //  · Bản đang sửa trên máy người chơi: localStorage 'tld_me_<mã bản đồ>' (ưu tiên, game áp dụng ngay khi vào lại bản đồ)
 //  · Bản đã đưa vào game: MAP_EDITS bên dưới (dán từ file xuất của trình sửa)
 //  Mỗi bản: { cw, ch, e: ảnh PNG dataURL cỡ cw×ch (đỏ = chặn, xanh lá = đi được, trong suốt = giữ nguyên), props: [{img,x,y,s,col}], hide: [chỉ số mô hình gốc bị ẩn] }
-import { colReset } from './olcol.js?v=937944';
-import { navReset } from './olnav.js?v=937944';
+import { colReset } from './olcol.js?v=940220';
+import { navReset } from './olnav.js?v=940220';
 
 export const MAP_EDITS = {};   // <<MAPEDITS>>
 
@@ -29,8 +29,8 @@ export function encodeEdit(a, cw, ch) {
   g.putImageData(I, 0, 0); return c.toDataURL('image/png');
 }
 function load(id) { const E = mapEdit(id); if (!E || !E.e) { delete grids[id]; return; }
-  decodeEdit(E).then(G => { if (G) { grids[id] = G; colReset(id); navReset(id); } }); }
+  decodeEdit(E).then(G => { if (G) { G.tm = E.tm; grids[id] = G; colReset(id); navReset(id); } }); }
 const ids = new Set(Object.keys(MAP_EDITS)); try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('tld_me_')) ids.add(k.slice(7)); } } catch (e) {}
 for (const id of ids) load(id);
-globalThis.__mapEditGrid = (scene, cw, ch) => { const G = grids[scene.id]; return G && G.cw === cw && G.ch === ch ? G.a : null; };
+globalThis.__mapEditGrid = (scene, cw, ch) => { const G = grids[scene.id]; return G && G.cw === cw && G.ch === ch && !(scene.def && scene.def.tileMap && G.tm !== scene.def.tileMap) ? G.a : null; };
 globalThis.__mapEditProps = id => { const E = mapEdit(id); return E && ((E.props && E.props.length) || (E.hide && E.hide.length)) ? E : null; };

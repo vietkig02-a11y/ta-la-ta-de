@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=937944';
-import { SCENES } from './data.js?v=937944';
+import { W, H, assets, clamp, rand } from './core.js?v=940220';
+import { SCENES } from './data.js?v=940220';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -11,7 +11,9 @@ export class Scene {
     if ((this.def.codeMap || this.def.tileMap) && globalThis.__cgBuild) globalThis.__cgBuild(this.def, id);   // bản đồ vẽ bằng code pixel (olpxmap.js)
     this.w = this.def.w; this.h = this.def.h;
     // bản đồ Online: mô hình thêm/ẩn bằng trình sửa bản đồ (mapedits.js)
-    const ME = this.def.online && globalThis.__mapEditProps ? globalThis.__mapEditProps(id) : null;
+    let ME = this.def.online && globalThis.__mapEditProps ? globalThis.__mapEditProps(id) : null;
+    if (ME && this.def.tileMap && ME.tm !== this.def.tileMap) ME = null;   // chỉnh sửa cũ của bản vẽ tay
+    if (ME && ME.np != null && ME.np !== this.def.props.length) ME = { ...ME, hide: [] };
     const src = ME ? [...this.def.props.filter((p, i) => !(ME.hide || []).includes(i)), ...(ME.props || []).filter(p => assets.img[p.img])] : this.def.props;
     this.props = src.map(p => {
       const im = assets.img[p.img];

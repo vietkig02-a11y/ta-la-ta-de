@@ -2,11 +2,13 @@
 //  · Vật cản: tô từng ô 4px — "Chặn" (đỏ đậm), "Mở đường" (xanh lá), "Tẩy" (bỏ chỉnh tay, trả về như gốc)
 //  · Mô hình: đặt cây cối, nhà cửa, đồ vật (20 mô hình pixel + mô hình có sẵn của bản đồ), kéo để dời, ẩn/xóa
 //  · Lưu ngay vào trình duyệt (localStorage) → mở game trên cùng trình duyệt là thấy; "Xuất file" để gửi đưa vào game cho mọi người
-import { assets } from './core.js?v=937944';
-import { SCENES } from './data.js?v=937944';
-import { colGrid, colReset, CS } from './olcol.js?v=937944';
-import { MAP_EDITS, ME_KEY, decodeEdit, encodeEdit } from './mapedits.js?v=937944';
-import { PXN } from './pxnprops.js?v=937944';
+import { assets } from './core.js?v=940220';
+import { SCENES } from './data.js?v=940220';
+import { colGrid, colReset, CS } from './olcol.js?v=940220';
+import { MAP_EDITS, ME_KEY, decodeEdit, encodeEdit } from './mapedits.js?v=940220';
+import { PXN } from './pxnprops.js?v=940220';
+import { LIBSZ } from './pxmap.js?v=940220';
+import './olpxmap.js?v=940220';
 
 const $ = (t, a = {}, ...ch) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (k === 'style') e.style.cssText = v; else if (k in e) e[k] = v; else e.setAttribute(k, v); } for (const c of ch) e.append(c); return e; };
 const NAMES = { ol_matinh: 'Ma Tình Tông', ol_vanson: 'Vân Sơn Thành', ol_hauson: 'Hậu Sơn', ol_quanhung: 'Quần Hùng', ol_haigiac: 'Hải Giác', ol_luanvo: 'Luận Võ Đài', ol_vanthu: 'Vạn Thú Lâm', ol_umminh: 'U Minh Trạch', ol_hoadiem: 'Hỏa Diệm', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng', ol_thienkiem: 'Thiên Kiếm Sơn Thành', ol_vanyeu: 'Vạn Yêu Cốc', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_truclam: 'Vạn Trúc Lâm', ol_bangphong: 'Băng Phong Cốc', ol_hoangmac: 'Hoang Mạc Cổ Thành' };
@@ -55,7 +57,7 @@ function rebuild() {
 globalThis.__mapEditGrid = (sc, cw, ch) => (st.sc && sc.id === st.id && cw === st.cw && ch === st.ch ? st.E : null);
 
 // ---------- lưu / xuất ----------
-function snapshot() { const has = st.E.some(v => v); return { v: 1, cw: st.cw, ch: st.ch, e: has ? encodeEdit(st.E, st.cw, st.ch) : null, props: st.add.map(p => ({ img: p.img, x: Math.round(p.x), y: Math.round(p.y), s: p.s, ...(p.col ? { col: p.col } : {}), ...(p.nofade ? { nofade: true } : {}) })), hide: [...st.hide].sort((a, b) => a - b) }; }
+function snapshot() { const has = st.E.some(v => v); return { v: 1, np: st.def.props.length, ...(st.def.tileMap ? { tm: st.def.tileMap } : {}), cw: st.cw, ch: st.ch, e: has ? encodeEdit(st.E, st.cw, st.ch) : null, props: st.add.map(p => ({ img: p.img, x: Math.round(p.x), y: Math.round(p.y), s: p.s, ...(p.col ? { col: p.col } : {}), ...(p.nofade ? { nofade: true } : {}) })), hide: [...st.hide].sort((a, b) => a - b) }; }
 let saveT = 0;
 function save() { st.dirty = true; clearTimeout(saveT); saveT = setTimeout(() => { const S = snapshot(); try { if (!S.e && !S.props.length && !S.hide.length) localStorage.removeItem(ME_KEY(st.id)); else localStorage.setItem(ME_KEY(st.id), JSON.stringify(S)); msg('Đã lưu vào trình duyệt · mở game trên trình duyệt này sẽ thấy ngay'); } catch (e) { msg('Không lưu được: ' + e.message, true); } st.dirty = false; }, 400); }
 function download(name, obj) { const a = $('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' })), download: name }); document.body.append(a); a.click(); a.remove(); }
@@ -70,9 +72,12 @@ async function importFile(f) {
 // ---------- mở bản đồ ----------
 async function openMap(id) {
   st.id = id; const def = st.def = SCENES[id]; msg('Đang tải ' + (NAMES[id] || id) + '…');
+  if ((def.tileMap || def.codeMap) && !def._cg && globalThis.__cgBuild) { await need(Object.keys(LIBSZ)); globalThis.__cgBuild(def, id); }   // bản đồ ghép ô: dựng nền + thả mô hình kho trước khi mở
   await need([def.groundArt, def.colMask, def.roadMask, ...def.props.map(p => p.img), ...PXN.map(p => p.k)]);
   st.cw = Math.ceil(def.w / CS); st.ch = Math.ceil(def.h / CS); st.E = new Uint8Array(st.cw * st.ch); st.add = []; st.hide = new Set(); st.sel = null; st.undo = []; st.redo = [];
   let S = null; try { const s = localStorage.getItem(ME_KEY(id)); if (s) S = JSON.parse(s); } catch (e) {} if (!S) S = MAP_EDITS[id] || null;
+  if (S && def.tileMap && S.tm !== def.tileMap) S = null;   // chỉnh sửa cũ của bản vẽ tay: không áp lên bản ghép ô
+  if (S && S.np != null && S.np !== def.props.length) S.hide = [];   // bố cục đã đổi: chỉ số mô hình ẩn không còn đúng
   if (S) { const D = await decodeEdit(S); if (D && D.cw === st.cw && D.ch === st.ch) st.E = D.a; st.add = (S.props || []).map(p => ({ ...p })); st.hide = new Set(S.hide || []); await need(st.add.map(p => p.img)); }
   ov.width = st.cw; ov.height = st.ch; fit(); buildPalette(); rebuild(); msg((NAMES[id] || id) + ` · ${def.w}×${def.h}px · lưới ${st.cw}×${st.ch} ô (mỗi ô ${CS}px)`);
 }

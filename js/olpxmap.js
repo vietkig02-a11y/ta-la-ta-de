@@ -6,8 +6,8 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=937944';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=937944';
+import { assets } from './core.js?v=940220';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=940220';
 
 export const PS = 4;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
@@ -328,6 +328,8 @@ function buildTileMap(def, id) {
   assets.img[gk] = toCanvas(R.ground); assets.img[ck] = toCanvas(R.mask); const props = [];
   for (const p of R.props) { const key = 'cg/' + def.tileMap + '/' + p.k; if (!assets.img[key]) assets.img[key] = toCanvas(p.b); const big = /^(hall|house|fort|inn|gaz|bell|gate|pagoda|board|cherry|bamboo|lan)/.test(p.k);
 props.push({ img: key, x: p.x * S, y: p.y * S, s: S, col: null, nofade: !big, noshadow: true, walkOver: true }); }
+  // mô hình lấy từ kho có sẵn của game: bóng đổ do Scene tự in xuống nền
+  for (const e of R.lib || []) { if (!assets.img[e.k]) continue; props.push({ img: e.k, x: Math.round(e.x * S), y: Math.round(e.y * S), s: e.s, col: null, nofade: !(e.big || e.tree), noshadow: !!e.small, walkOver: true }); }
   for (const n of def.npcs || []) if (L.npc && L.npc[n.id]) [n.x, n.y] = L.npc[n.id];
   Object.assign(def, { w: L.w * S, h: L.h * S, groundArt: gk, groundFb: null, pixel: S, colMask: ck, roadMask: null, props, decals: [], blocks: [], paths: [], haze: null, minY: 400, walk: [[[0, 400], [L.w * S, 400], [L.w * S, L.h * S], [0, L.h * S]]], _cg: true });
   console.log(`[tilemap] ${id}: ${L.w}×${L.h}, ${props.length} mô hình, ${Math.round(performance.now() - t0)}ms`);
