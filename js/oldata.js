@@ -1,10 +1,10 @@
 // DỮ LIỆU BẢN ONLINE — game riêng, không dùng bất kỳ chỉ số / công pháp / cảnh giới sức mạnh nào của bản cốt truyện.
 // Thiết kế theo lối Hiệp Sĩ Online: chọn hệ khi tạo nhân vật, đánh quái lấy kinh nghiệm, lên cấp được điểm tiềm năng + điểm kỹ năng,
-// nhiệm vụ chính dẫn đường tới cấp 30. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
+// nhiệm vụ chính dẫn đường tới cấp 30, cấp 31–40 luyện ở vùng 4 bản đồ trên cao. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
 const NUM = ['nhất', 'nhị', 'tam', 'tứ', 'ngũ', 'lục', 'thất', 'bát', 'cửu'];
-export const OL_MAXLV = 30;
+export const OL_MAXLV = 40;
 export const OL_STAGE = s => s <= 0 ? 'Phàm thể' : s <= 9 ? `Hậu Thiên ${NUM[s - 1]} trọng` : `Tiên Thiên ${NUM[Math.min(8, s - 10)]} trọng`;
-export const olStage = lv => Math.floor(lv / 10);          // 1–9 Phàm thể · 10–19 Hậu Thiên nhất trọng · 20–29 nhị trọng · 30 tam trọng
+export const olStage = lv => Math.floor(lv / 10);          // 1–9 Phàm thể · 10–19 Hậu Thiên nhất trọng · 20–29 nhị trọng · 30–39 tam trọng · 40 tứ trọng
 export const olTitle = lv => OL_STAGE(olStage(lv));
 // kinh nghiệm cần để lên từ cấp L → L+1, và kinh nghiệm quái cấp L
 export const olExpNeed = L => Math.round(60 * L ** 1.6 + 40);
@@ -181,6 +181,7 @@ export const OL_REALMS = [
   { lv: 10, b: { atk: 0.04, hp: 0.04 }, note: 'Công lực, khí huyết +4%' },
   { lv: 20, b: { atk: 0.08, hp: 0.08, red: 0.01 }, note: 'Công lực, khí huyết +8% · giảm sát thương +1%' },
   { lv: 30, b: { atk: 0.12, hp: 0.12, red: 0.02, crit: 2 }, note: 'Công lực, khí huyết +12% · giảm sát thương +2% · chí mạng +2%' },
+  { lv: 40, b: { atk: 0.16, hp: 0.16, red: 0.03, crit: 3 }, note: 'Công lực, khí huyết +16% · giảm sát thương +3% · chí mạng +3%' },
 ];
 // ---------- QUÀ THĂNG CẤP (mốc 5 cấp) ----------
 // gold · items {id: n} · gear [bậc, phẩm] · gems [cấp, số viên ngẫu nhiên] · sk/pts: điểm thưởng thêm
@@ -191,6 +192,8 @@ export const OL_LVGIFT = [
   { lv: 20, gold: 5000, items: { dbl: 2, tienlo: 2 }, gear: [3, 3], sk: 1 },
   { lv: 25, gold: 8000, items: { hp3: 10, mp3: 6, tienlo: 3 }, gems: [3, 2], pts: 5 },
   { lv: 30, gold: 15000, items: { dbl: 3, tienlo: 5 }, gear: [4, 4], sk: 2 },
+  { lv: 35, gold: 20000, items: { hp3: 15, mp3: 10, tienlo: 5 }, gems: [3, 3], pts: 5 },
+  { lv: 40, gold: 30000, items: { dbl: 3, tienlo: 8 }, gear: [4, 5], sk: 2 },
 ];
 
 // ---------- BÃI QUÁI cấp 1–30 ----------
@@ -236,8 +239,17 @@ export const OL_MAPS = {
     elite: ['bc_moc_tuong', 'Huyết Mộc Tướng', 8], boss: ['thophi_dau', 'Tà Tu Đầu Lĩnh', 10] },
   ol_tm_sondao: { name: 'U Hồn Sơn Đạo', lv: [6, 13], n: 12, mobs: [['ol_docxa', 'U Hồn Độc Xà', 6, 9], ['ol_quyhon', 'Huyết Vụ Cô Hồn', 9, 12]],
     elite: ['ol_quyhon', 'Cô Hồn Thống Lĩnh', 12], boss: ['ol_huyetthiem', 'Huyết Vụ Thiềm Tinh', 13] },
+  // vùng cấp 31–40 (đi nối tiếp: Phù Đảo → Kiếm Trủng → Địa Cung → Ma Vực)
+  ol_phudao: { name: 'Cửu Thiên Phù Đảo', lv: [31, 34], n: 13, mobs: [['ol_thienlang', 'Thiên Lang', 31, 32], ['ol_bachvien', 'Bạch Viên', 33, 34]],
+    elite: ['ol_bachvien', 'Bạch Viên Vương', 34], boss: ['ol_loiho', 'Lôi Hổ Vương', 34] },
+  ol_kiemtrung: { name: 'Vạn Kiếm Trủng', lv: [33, 36], n: 13, mobs: [['ol_kiemhon', 'Kiếm Hồn Khô Lâu', 33, 34], ['ol_oanlinh', 'Tàn Kiếm Oán Linh', 35, 36]],
+    elite: ['ol_kiemhon', 'Kiếm Trủng Tướng', 36], boss: ['ol_thietkhoi', 'Thiết Kiếm Cự Khôi', 36] },
+  ol_diacung: { name: 'U Tinh Địa Cung', lv: [35, 38], n: 13, mobs: [['ol_tinhgiai', 'Tử Tinh Giải', 35, 36], ['ol_uxa', 'U Lam Xà', 37, 38]],
+    elite: ['ol_uxa', 'U Lam Xà Cơ', 38], boss: ['ol_tinhthiem', 'Tử Tinh Thiềm Vương', 38] },
+  ol_mavuc: { name: 'Huyết Nguyệt Ma Vực', lv: [37, 40], n: 13, mobs: [['ol_huyetthi', 'Huyết Thi', 37, 38], ['ol_huyetma', 'Huyết Ma', 39, 40]],
+    elite: ['ol_huyetma', 'Huyết Ma Tướng', 40], boss: ['ol_malan', 'Huyết Nguyệt Ma Lân', 40] },
 };
-// bản đồ chưa mở (cấp 31 trở lên)
+// bản đồ chưa mở
 export const OL_LOCKED = { ol_luanvo: 'Luận Võ Đài' };
 export const OL_BOSS_RESPAWN = 240;
 // BẢN ĐỒ BOSS: chỉ có boss, mỗi tế đàn một yêu vương, chết thì hồi sinh riêng sau OL_BOSSMAP.respawn giây

@@ -1,12 +1,12 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { W, H, bus, input, assets } from './core.js?v=967588';
-import { addText, pfx } from './combat.js?v=967588';
-import { ui, button, toast, note, FONT } from './ui.js?v=967588';
-import { save } from './quest.js?v=967588';
-import { OL_MAXLV, OL_RULE, OL_SKILLS, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, olStage, OL_STAGE } from './oldata.js?v=967588';
-import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=967588';
-import { giveGem, GEMS } from './olextra.js?v=967588';
+import { W, H, bus, input, assets } from './core.js?v=969831';
+import { addText, pfx } from './combat.js?v=969831';
+import { ui, button, toast, note, FONT } from './ui.js?v=969831';
+import { save } from './quest.js?v=969831';
+import { OL_MAXLV, OL_RULE, OL_SKILLS, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, olStage, OL_STAGE } from './oldata.js?v=969831';
+import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=969831';
+import { giveGem, GEMS } from './olextra.js?v=969831';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -125,20 +125,20 @@ export function drawLevelPanel(ctx, game) {
     .forEach((l, i) => text(ctx, '• ' + l, lx + 4, y + 322 + i * 21, 12, INK, { max: lw - 8 }));
   // cảnh giới
   text(ctx, 'Cảnh giới', lx, y + 424, 15, GOLD, { bold: true });
-  OL_REALMS.forEach((R, i) => { const yy = y + 436 + i * 46, cur = realmOf(o.lv) === R, done = o.lv >= R.lv;
-    box(ctx, lx, yy, lw, 40, 8, cur ? 'rgba(255,200,255,0.12)' : 'rgba(255,255,255,0.04)');
-    text(ctx, OL_STAGE(olStage(R.lv)), lx + 12, yy + 18, 14, cur ? '#ffc8ff' : done ? INK : DIM, { bold: true }); text(ctx, R.lv > 1 ? `từ cấp ${R.lv}` : `cấp 1–9`, lx + 12, yy + 34, 11, DIM);
-    text(ctx, R.note, lx + lw - 12, yy + 25, 12, done ? '#9fe68a' : DIM, { align: 'right', max: 290 }); });
+  OL_REALMS.forEach((R, i) => { const yy = y + 436 + i * 37, cur = realmOf(o.lv) === R, done = o.lv >= R.lv;
+    box(ctx, lx, yy, lw, 34, 8, cur ? 'rgba(255,200,255,0.12)' : 'rgba(255,255,255,0.04)');
+    text(ctx, OL_STAGE(olStage(R.lv)), lx + 12, yy + 15, 13, cur ? '#ffc8ff' : done ? INK : DIM, { bold: true }); text(ctx, R.lv > 1 ? `từ cấp ${R.lv}` : `cấp 1–9`, lx + 12, yy + 29, 10, DIM);
+    text(ctx, R.note, lx + lw - 12, yy + 22, 11, done ? '#9fe68a' : DIM, { align: 'right', max: 290 }); });
   // --- phải: quà thăng cấp
   const rx = x + 520, rw = w - 544;
   text(ctx, 'Quà thăng cấp', rx, y + 74, 16, GOLD, { bold: true });
-  OL_LVGIFT.forEach((G0, i) => { const yy = y + 88 + i * 88, got = !!o.lvGift[G0.lv], can = o.lv >= G0.lv && !got;
-    box(ctx, rx, yy, rw, 80, 10, can ? 'rgba(255,220,140,0.12)' : 'rgba(255,255,255,0.04)');
-    if (im) { ctx.globalAlpha = got ? 0.4 : 1; ctx.drawImage(im, 7 * 128, 0, 128, 128, rx + 8, yy + 10, 60, 60); ctx.globalAlpha = 1; }
-    text(ctx, `Cấp ${G0.lv}`, rx + 80, yy + 26, 17, can ? '#ffcf6a' : got ? DIM : INK, { bold: true });
+  OL_LVGIFT.forEach((G0, i) => { const yy = y + 86 + i * 68, got = !!o.lvGift[G0.lv], can = o.lv >= G0.lv && !got;
+    box(ctx, rx, yy, rw, 62, 10, can ? 'rgba(255,220,140,0.12)' : 'rgba(255,255,255,0.04)');
+    if (im) { ctx.globalAlpha = got ? 0.4 : 1; ctx.drawImage(im, 7 * 128, 0, 128, 128, rx + 8, yy + 8, 46, 46); ctx.globalAlpha = 1; }
+    text(ctx, `Cấp ${G0.lv}`, rx + 66, yy + 20, 15, can ? '#ffcf6a' : got ? DIM : INK, { bold: true });
     { const parts = giftText(G0).split(' · '), h2 = Math.ceil(parts.length / 2);
-      text(ctx, parts.slice(0, h2).join(' · '), rx + 80, yy + 50, 12, got ? DIM : INK, { max: rw - 200 }); text(ctx, parts.slice(h2).join(' · '), rx + 80, yy + 68, 12, got ? DIM : INK, { max: rw - 200 }); }
-    if (got) text(ctx, '✓ Đã nhận', rx + rw - 64, yy + 46, 13, '#9fe68a', { align: 'center', bold: true });
-    else button(ctx, can ? 'Nhận' : `Cấp ${G0.lv}`, rx + rw - 112, yy + 24, 96, 32, () => claim(game, G0), { size: 13, primary: can }); });
+      text(ctx, parts.slice(0, h2).join(' · '), rx + 66, yy + 38, 11, got ? DIM : INK, { max: rw - 186 }); text(ctx, parts.slice(h2).join(' · '), rx + 66, yy + 55, 11, got ? DIM : INK, { max: rw - 186 }); }
+    if (got) text(ctx, '✓ Đã nhận', rx + rw - 64, yy + 36, 13, '#9fe68a', { align: 'center', bold: true });
+    else button(ctx, can ? 'Nhận' : `Cấp ${G0.lv}`, rx + rw - 112, yy + 16, 96, 30, () => claim(game, G0), { size: 13, primary: can }); });
 }
 globalThis.__olGiftReady = o => OL_LVGIFT.some(g => o.lv >= g.lv && !(o.lvGift || {})[g.lv]);

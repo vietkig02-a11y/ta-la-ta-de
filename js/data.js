@@ -1,9 +1,9 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=967588';
-import { applySide } from './pxside.js?v=967588';
-import { TREE_SWAP } from './pxnprops.js?v=967588';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=969831';
+import { applySide } from './pxside.js?v=969831';
+import { TREE_SWAP } from './pxnprops.js?v=969831';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -1745,6 +1745,18 @@ Object.assign(ENEMIES, {
 for (const [k, c, nm, hp, col, art] of [['ol_hauyeu_v', 'ol_hauyeu', 'Hầu Vương', 900, [220, 170, 100], 'g_heavy'], ['ol_tuyetyeu_v', 'ol_tuyetyeu', 'Tuyết Yêu Vương', 1100, [200, 230, 255], 'g_ice'], ['ol_sahat_v', 'ol_sahat', 'Sa Hạt Vương', 1200, [240, 200, 90], 'g_doc']])
   ENEMIES[k] = { ...OLD(c, nm, hp, 20, 140, 96, 0.55, 1.45, col, 'heavy'), boss: true, sight: 1500, skills: [{ type: 'multi', art, n: 3, spreadR: 150, r: 100, dmg: 20, cd: 9, tele: 1.0, maxR: 700, name: nm + ' · Loạn Kích' }, { type: 'nova', art, r: 200, dmg: 22, cd: 10, tele: 1.0, maxR: 220, name: nm + ' · Chấn Địa' }] };
 NPC_ATLASES.push('ol_trucyeu', 'ol_hauyeu', 'ol_banglang', 'ol_tuyetyeu', 'ol_sahat', 'ol_khulau');
+// <<OLMOB2>> quái vùng cấp 31–40: đổi màu từ quái cũ (tools/monrecolor.py)
+const M40 = { ol_thienlang: 'Thiên Lang', ol_bachvien: 'Bạch Viên', ol_loiho: 'Lôi Hổ Vương', ol_kiemhon: 'Kiếm Hồn Khô Lâu', ol_oanlinh: 'Tàn Kiếm Oán Linh', ol_thietkhoi: 'Thiết Kiếm Cự Khôi',
+  ol_tinhgiai: 'Tử Tinh Giải', ol_uxa: 'U Lam Xà', ol_tinhthiem: 'Tử Tinh Thiềm Vương', ol_huyetthi: 'Huyết Thi', ol_huyetma: 'Huyết Ma', ol_malan: 'Huyết Nguyệt Ma Lân' };
+for (const [k, name] of Object.entries(M40)) CHARACTERS[k] = { name, atlas: k };
+NPC_ATLASES.push(...Object.keys(M40));
+for (const [k, src] of [['ol_thienlang', 'ol_banglang'], ['ol_bachvien', 'ol_hauyeu'], ['ol_kiemhon', 'ol_khulau'], ['ol_oanlinh', 'ol_quyhon'], ['ol_tinhgiai', 'ol_cugiai'], ['ol_uxa', 'ol_docxa'], ['ol_huyetthi', 'ol_thikhoi'], ['ol_huyetma', 'ol_viemma']])
+  ENEMIES[k] = { ...ENEMIES[src], char: k, name: M40[k] };
+for (const [k, scale, col, art] of [['ol_loiho', 1.45, [190, 140, 255], 'g_tim'], ['ol_thietkhoi', 1.45, [190, 215, 240], 'g_slash'], ['ol_tinhthiem', 1.5, [160, 120, 255], 'g_tim'], ['ol_malan', 1.5, [220, 80, 220], 'g_huyet']]) {
+  const nm = M40[k];
+  ENEMIES[k] = { ...OLD(k, nm, 1300, 22, 150, 96, 0.5, scale, col, 'heavy'), boss: true, sight: 1500, skills: [{ type: 'multi', art, n: 4, spreadR: 170, r: 100, dmg: 22, cd: 9, tele: 1.0, maxR: 700, name: nm + ' · Loạn Kích' }, { type: 'nova', art, r: 210, dmg: 24, cd: 10, tele: 1.0, maxR: 230, name: nm + ' · Chấn Địa' }, { type: 'dash', art: 'g_slash', cd: 7, maxR: 420, minR: 140, tele: 0.5 }] };
+}
+// <</OLMOB2>>
 // <</OLMOB>>
 // <<OL5>> sinh tự động bởi tools/olgen.py — 5 bản đồ Online (nền GPT → pixel)
 SCENES.ol_vanson = {
@@ -2925,6 +2937,16 @@ SCENES.ol_hauson.codeMap = 'hauson';
 // Ma Tình Tông ghép từ ô pixel nhỏ (pxkit.js · pxmodel.js · pxmap.js)
 SCENES.ol_matinh.tileMap = 'matinh';
 for (const k of ['vandao', 'thaihuyen', 'quylinh', 'honghoa', 'tamma']) SCENES['ol_' + k].tileMap = k;   // các tông môn còn lại: nền ghép ô + mô hình pixel có khối (pxmap.js)
+
+// <<OL40>> vùng cấp 31–40: 4 bản đồ đi nối tiếp, vào bằng Tháp Truyền Tống (hình học + nền ở pxside.js)
+for (const [id, name, weather, weatherK, portals] of [
+  ['ol_phudao', 'Cửu Thiên Phù Đảo', 'sparkle', 0.5, [['n', 'ol_kiemtrung', 's', 'Vạn Kiếm Trủng']]],
+  ['ol_kiemtrung', 'Vạn Kiếm Trủng', 'fog', 0.35, [['s', 'ol_phudao', 'n', 'Cửu Thiên Phù Đảo'], ['e', 'ol_diacung', 'w', 'U Tinh Địa Cung']]],
+  ['ol_diacung', 'U Tinh Địa Cung', 'sparkle', 0.35, [['w', 'ol_kiemtrung', 'e', 'Vạn Kiếm Trủng'], ['n', 'ol_mavuc', 's', 'Huyết Nguyệt Ma Vực']]],
+  ['ol_mavuc', 'Huyết Nguyệt Ma Vực', 'embers', 0.45, [['s', 'ol_diacung', 'n', 'U Tinh Địa Cung']]]])
+  SCENES[id] = { name, chapter: 'Bản Online', w: 2, h: 2, ground: '#222', online: true, tileMap: id, paths: [], decals: [], props: [], chests: [], enemies: [], npcs: [], weather, weatherK, minY: 1, blocks: [], spawn: {},
+    portals: portals.map(([pid, to, at, label]) => ({ id: pid, to, at, label })) };
+// <</OL40>>
 
 // Bản đồ phụ dựng lại (pxside.js): to hơn, mỗi nơi một bố cục, quái tụ thành bãi, cổng ra đúng cạnh
 applySide(SCENES);
