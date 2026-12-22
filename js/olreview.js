@@ -1,15 +1,15 @@
 // DUYỆT CHIÊU (bản Online): xem và thử toàn bộ chiêu của 6 hệ ngay trong game, đánh dấu Duyệt / Cần sửa + ghi chú, xuất kết quả gửi lại để sửa.
 // Mở: Chức năng → "Duyệt chiêu". Thử chiêu không tốn chân khí, hồi chiêu 0.6 giây; "Gọi bù nhìn" đặt 5 hình nhân đứng yên để đánh thử.
-import { W, H } from './core.js?v=895237';
-import { ui, button, toast, FONT } from './ui.js?v=895237';
-import { ENEMIES } from './data.js?v=895237';
-import { OL_CLASSES, OL_SKILLS, OL_MAPS } from './oldata.js?v=895237';
-import { olCast, spawnMob } from './online.js?v=895237';
+import { W, H } from './core.js?v=898486';
+import { ui, button, toast, FONT } from './ui.js?v=898486';
+import { ENEMIES } from './data.js?v=898486';
+import { OL_CLASSES, OL_SKILLS, OL_MAPS } from './oldata.js?v=898486';
+import { olCast, spawnMob } from './online.js?v=898486';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 function text(ctx, s, x, y, sz = 14, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
-const TYPE = { pin: 'Ghim 1 mục tiêu', multi: 'Nhiều mục tiêu', chain: 'Nảy liên tiếp', storm: 'Mưa vật bay', drop5: 'Giáng 5 mục tiêu', proj: 'Phóng xuyên', cone: 'Quét hình nón', nova: 'Nổ quanh thân',
+const TYPE = { bolt: 'Bay tới từng mục tiêu', hit: 'Giáng từng mục tiêu', pin: 'Ghim 1 mục tiêu', multi: 'Nhiều mục tiêu', chain: 'Nảy liên tiếp', storm: 'Mưa vật bay', drop5: 'Giáng 5 mục tiêu', proj: 'Phóng xuyên', cone: 'Quét hình nón', nova: 'Nổ quanh thân',
   strike: 'Giáng đòn vùng', rain: 'Mưa đòn vùng', dash: 'Lướt chém', buff: 'Tự cường hóa', heal: 'Hồi máu', pbuff: 'Buff tổ đội' };
 const KEY = 'tld_duyet';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };

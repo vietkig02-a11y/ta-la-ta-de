@@ -3,10 +3,10 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus, assets } from './core.js?v=895237';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=895237';
+import { bus, assets } from './core.js?v=898486';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=898486';
 
-const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], gb: [], ga: [], gs: [], sw: [], sid: null };
+const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], gb: [], ga: [], gs: [], sid: null };
 // CHUỖI HIỆU ỨNG GEMINI (assets/gfx_<hệ>_<chiêu>.webp: 4×4 khung có alpha, vẽ thường không cộng sáng): chiêu tấn công kiểu tranh vẽ, gọn ở tâm; vòng hộ thể (số 8) dạng pixel
 //  chiêu bắn: khung 0–3 vật bay (hướng sang phải; chiêu rơi hướng xuống) · khung 4–13 nổ ở mục tiêu
 //  chiêu đánh tại chỗ (GAT): cả 16 khung diễn ra ngay trên mục tiêu · chiêu hộ thể (số 8): vòng pháp trận phẳng dưới chân
@@ -49,7 +49,7 @@ export const OL_SHOT_V = 820;   // tốc độ bay chung của mọi chiêu (px/
 export function shot(p, tg, o) { L.shots.push({ tier: o.foe ? 0 : tierNow().w, x: p.x + (o.dx || 0), y: p.y - H + (o.dy || 0), tg, tx: tg.x, ty: tg.y - H * (tg.scale || 1), t: -(o.delay || 0), hist: [], ...o, speed: o.speed || OL_SHOT_V, size: o.size || 1 }); }
 // vật rơi xuống đất tại (x, y). o: { kind, col, size, onLand(x, y), delay }
 export function drop(x, y, o) { L.drops.push({ tier: tierNow().w, x, y, h: 520, t: -(o.delay || 0), land: false, life: 1.6, ...o, size: o.size || 1, tilt: (Math.random() - 0.5) * 0.35 }); }
-export function olFxClear() { L.gb.length = L.ga.length = L.gs.length = 0; L.craters.length = L.shots.length = L.pins.length = L.drops.length = L.sw.length = L.bites.length = L.rings.length = L.sp.length = L.pillars.length = 0; }
+export function olFxClear() { L.gb.length = L.ga.length = L.gs.length = 0; L.craters.length = L.shots.length = L.pins.length = L.drops.length = L.bites.length = L.rings.length = L.sp.length = L.pillars.length = 0; }
 // trận pháp dưới chân khi thi triển chiêu (to và sáng hơn theo cấp vũ khí)
 export function castRing(x, y, col, big) { const t = tierNow().w; L.rings.push({ x, y, col: t ? TC[t] : col, col2: col, t: 0, life: big ? 0.9 : 0.65, r: (big ? 96 : 66) + t * 8, tier: t, spin: Math.random() < 0.5 ? 1 : -1 }); if (t >= 2) spark(x, y - 8, TC[t], 6 + t * 3, 160, 120); }
 // đòn cắn / cào / chém của quái trúng người chơi
@@ -57,52 +57,17 @@ export function bite(x, y, kind, ang, size = 1) { L.bites.push({ x, y, kind, ang
 
 // ---------- cập nhật ----------
 
-// ---------- KIẾM PIXEL (Tịch Tử Kiếm Quyết): thanh huyết kiếm vẽ bằng code từng điểm ảnh, vẽ thường (không cộng sáng) cho rõ nét ----------
-let SWD = null;
-function swordSprite() {
-  if (SWD) return SWD;
-  const W2 = 19, H2 = 80, c = document.createElement('canvas'); c.width = W2; c.height = H2; const g = c.getContext('2d');
-  const P = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); }, R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-  const OUT = '#1a0508', cx = 9;
-  // chuôi kiếm (trên cùng: mũi kiếm chĩa xuống đất)
-  R(cx - 3, 0, 7, 6, OUT); R(cx - 2, 1, 5, 4, '#7a1426'); R(cx - 1, 1, 3, 1, '#c8344e'); P(cx, 2, '#ff5a78'); P(cx, 3, '#ffd0d8'); R(cx - 2, 4, 5, 1, '#4a0a16');   // núm + ngọc
-  R(cx - 2, 6, 5, 13, OUT); for (let y = 7; y < 18; y++) { R(cx - 1, y, 3, 1, y % 3 === 0 ? '#6a1a28' : '#2b0a10'); if (y % 3 === 0) P(cx - 1, y, '#9a2a3c'); }   // cán quấn dây
-  // đốc kiếm
-  R(0, 18, W2, 6, OUT); R(1, 19, W2 - 2, 4, '#5a0d1c'); R(1, 19, W2 - 2, 1, '#a8233a'); R(2, 20, W2 - 4, 1, '#8a1a2e');
-  R(1, 19, 2, 3, '#e8b04a'); R(W2 - 3, 19, 2, 3, '#c08a30'); P(1, 19, '#ffe39a'); R(cx - 1, 20, 3, 2, '#ff3355'); P(cx - 1, 20, '#ffb0c0');
-  // lưỡi: 7 điểm rộng, sáng bên trái tối bên phải, rãnh máu đỏ ở giữa, mũi nhọn 9 dòng cuối
-  const top = 24, len = 47;
-  for (let i = 0; i < len; i++) { const y = top + i, w = i < len - 9 ? 3 : Math.max(0, Math.round(3 * (len - i) / 9) - (i === len - 1 ? 1 : 0));
-    R(cx - w - 1, y, w * 2 + 3, 1, OUT);
-    for (let x = -w; x <= w; x++) { const col = x === 0 ? (i % 5 === 0 ? '#ff6a84' : '#d41e40') : x < 0 ? (x === -w ? '#ffffff' : '#e4dde4') : (x === w ? '#4a3646' : '#948294'); P(cx + x, y, col); } }
-  R(cx - 1, top + len, 3, 1, OUT); P(cx, top + len, '#ffd0d8');
-  // vệt sáng dọc lưỡi
-  for (let i = 2; i < len - 12; i += 1) if ((i >> 2) % 2 === 0) P(cx - 2, top + i, '#ffffff');
-  return (SWD = c);
-}
-// x, y: điểm mũi kiếm chạm đất · sc: tỉ lệ điểm ảnh · delay: chờ trước khi rơi
-export function swordFall(x, y, o = {}) { L.sw.push({ x, y, sc: o.sc || 3, t: -(o.delay || 0), life: o.life || 1.15, hit: false, onHit: o.onHit, sh: 0 }); }
-const SW_FALL = 0.16;
-function swUpdate(dt) { for (const q of L.sw) { q.t += dt; if (!q.hit && q.t >= SW_FALL) { q.hit = true; q.sh = 0.12; if (q.onHit) q.onHit(q.x, q.y); bus.emit('sfx', 'crash');
-      for (let i = 0; i < 14; i++) { const a = -Math.PI * Math.random(), v = 120 + Math.random() * 260; L.sp.push({ x: q.x, y: q.y - 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, t: 0, life: 0.35 + Math.random() * 0.3, s: 3 + (Math.random() * 3 | 0), col: Math.random() < 0.5 ? [255, 70, 100] : [255, 200, 210] }); } }
-    if (q.sh > 0) q.sh -= dt; }
-  L.sw = L.sw.filter(q => q.t < q.life); }
-function swDraw(g) {
-  const im = swordSprite();
-  for (const q of L.sw) { if (q.t < 0) continue;
-    const k = Math.min(1, q.t / SW_FALL), dy = -460 * (1 - k * k), a = q.t > q.life - 0.3 ? (q.life - q.t) / 0.3 : 1, w = im.width * q.sc, h = im.height * q.sc;
-    const sx = q.sh > 0 ? (Math.random() - 0.5) * 4 : 0, depth = 10 * q.sc / 3;   // mũi cắm sâu vào đất
-    g.save(); g.globalAlpha = Math.max(0, a);
-    if (!q.hit) { g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(0, q.y + dy - h - 260, 0, q.y + dy - h); gr.addColorStop(0, 'rgba(255,40,80,0)'); gr.addColorStop(1, 'rgba(255,60,90,0.55)'); g.fillStyle = gr; g.fillRect(q.x - w * 0.18, q.y + dy - h - 260, w * 0.36, 260); g.globalCompositeOperation = 'source-over'; }
-    else { // vết nứt + quầng đỏ dưới chân kiếm
-      const r = 34 * q.sc / 3, f = Math.min(1, (q.t - SW_FALL) * 6); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(q.x, q.y, 2, q.x, q.y, r * 1.6); gr.addColorStop(0, `rgba(255,50,80,${0.55 * a})`); gr.addColorStop(1, 'rgba(255,40,70,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(q.x, q.y, r * 1.6, r * 0.6, 0, 0, 7); g.fill();
-      g.globalCompositeOperation = 'source-over'; g.fillStyle = '#1a0508'; const n = 6; for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2 + 0.3, L2 = r * (0.6 + (i % 2) * 0.5) * f; for (let j = 0; j < L2; j += 3) g.fillRect(Math.round(q.x + Math.cos(an) * j), Math.round(q.y + Math.sin(an) * j * 0.4), 3, 2); } }
-    g.imageSmoothingEnabled = false; g.beginPath(); g.rect(q.x - w, q.y + dy - h - 20, w * 2, h + 20 - (q.hit ? 0 : -depth)); g.clip();
-    g.drawImage(im, Math.round(q.x - w / 2 + sx), Math.round(q.y + dy - h + depth), w, h);
-    g.restore(); }
-}
+// ---------- HIỆU ỨNG BẢN GỐC, CỠ CHUẨN ----------
+// mọi tấm hiệu ứng gốc có nội dung chiếm ~91% cạnh dài khung → quy về cùng cỡ thật trên màn hình
+export const artScale = (name, size) => { const m = PFX[name]; return m ? size / (0.91 * Math.max(m.fw, m.fh)) : 1; };
+// diễn hiệu ứng gốc ngay trên mục tiêu: loại có chân (tâm ở đáy khung) đặt dưới chân, loại nổ đặt ở thân
+export function artAt(name, x, y, size, o = {}) { const m = PFX[name]; if (!m) return; const s = artScale(name, size), foot = m.pivot[1] > m.fh * 0.8;
+  pfx(name, x - (m.fw / 2 - m.pivot[0]) * s, foot ? y + 8 : y - H + (m.pivot[1] - m.fh / 2) * s, { s, speed: o.speed || 1.25, delay: o.delay || 0, world: true }); }
+function drawArt(g, s) { const m = PFX[s.art], nm = 'pfx/pfx_' + s.art, im = assets.img[nm + '_b'] || assets.img[nm]; if (!m || !im) return;
+  const i = Math.min(Math.floor(m.n * 0.55), Math.floor(m.n * 0.12) + Math.floor(s.t * 22)), k = artScale(s.art, s.asize || 130), flip = Math.cos(s.ang || 0) < 0;
+  g.save(); g.translate(s.x, s.y); g.rotate(s.ang || 0); if (flip) g.scale(1, -1); g.globalAlpha = Math.min(1, s.t * 14); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.globalCompositeOperation = assets.img[nm + '_b'] ? 'source-over' : 'screen';
+  g.drawImage(im, (i % m.cols) * m.fw, Math.floor(i / m.cols) * m.fh, m.fw, m.fh, -m.fw * k / 2, -m.fh * k / 2, m.fw * k, m.fh * k); g.restore(); }
 export function olFxUpdate(dt, game) {
-  swUpdate(dt);
   const sid = game.scene && game.scene.id; if (sid !== L.sid) { L.sid = sid; olFxClear(); }
   for (const c of L.craters) c.t += dt; L.craters = L.craters.filter(c => c.t < c.life);
   for (const b of L.gb) b.t += dt; L.gb = L.gb.filter(b => b.f0 + b.t * GFPS < 14);
@@ -121,6 +86,7 @@ export function olFxUpdate(dt, game) {
     if (s.tier >= 2 && Math.random() < 0.25 + s.tier * 0.12) spark(s.x, s.y, TC[s.tier], 1, 60);
     if (d <= st + 6) { s.done = true; s.x = s.tx; s.y = s.ty;
       if (s.onHit) s.onHit(s.tg, s.x, s.y);
+      if (s.art) { artAt(s.hitArt || s.art, s.x, s.y + H, s.asize || 130, { speed: 1.5 }); bus.emit('sfx', 'qihit'); continue; }
       if (s.gfx && gfxBurst(s.gfx, s.x, s.y + 8, 220 * Math.min(1, s.size))) { bus.emit('sfx', 'qihit'); continue; }
       if (s.hitArt && PFX[s.hitArt]) pfx(s.hitArt, s.x, s.y + 10, { s: Math.min(0.9, fitS(s.hitArt, 110 * s.size)), speed: 1.5, world: true });
       addFx('impact', s.x, s.y, { life: 0.3, col: s.col.join(','), ang: s.ang, seed: Math.random() * 6, world: true });
@@ -214,11 +180,11 @@ export function olFxGround(g) {
 }
 // ---------- vẽ: trên cùng (vật bay, vật ghim, vật rơi) ----------
 export function olFxTop(g) {
-  swDraw(g);
   if (globalThis.__olColDbg && globalThis.__olColDraw && globalThis.__tldGame) globalThis.__olColDraw(g, globalThis.__tldGame.scene);
   const now = performance.now() / 1000;
   for (const b of L.bites) drawBite(g, b);
   for (const s of L.shots) { if (s.t < 0) continue;
+    if (s.art) { drawArt(g, s); continue; }
     const gi = s.gfx && gfxImg(s.gfx); if (gi) { gcell(g, gi, Math.floor(now * 12 + (s.size * 7)) % 4, s.x, s.y, 150 * Math.min(1, s.size), s.ang); continue; }
     g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
     for (let i = 1; i < s.hist.length; i++) { const [x0, y0] = s.hist[i - 1], [x1, y1] = s.hist[i]; g.strokeStyle = rgb(s.col, 0.5 * i / s.hist.length); g.lineWidth = (s.kind === 'fireball' || s.kind === 'palm' || s.kind === 'fist' ? 10 : 4) * s.size * i / s.hist.length; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }

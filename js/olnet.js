@@ -1,14 +1,14 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { W, H, bus, input, assets } from './core.js?v=895237';
-import { atlases } from './entities.js?v=895237';
-import { addText, pfx } from './combat.js?v=895237';
-import { ui, button, toast, note, FONT } from './ui.js?v=895237';
-import { save } from './quest.js?v=895237';
-import { OL_SERVER } from './olcfg.js?v=895237';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=895237';
-import { SCENES } from './data.js?v=895237';
+import { W, H, bus, input, assets } from './core.js?v=898486';
+import { atlases } from './entities.js?v=898486';
+import { addText, pfx } from './combat.js?v=898486';
+import { ui, button, toast, note, FONT } from './ui.js?v=898486';
+import { save } from './quest.js?v=898486';
+import { OL_SERVER } from './olcfg.js?v=898486';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=898486';
+import { SCENES } from './data.js?v=898486';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -131,6 +131,9 @@ function pvpHit(game, r, k) {
 }
 globalThis.__olPvp = (cx, cy, R, k) => { const game = G(); if (!netOn() || !game || !game.state.ol.pk || OL_SAFE[game.scene.id]) return;
   for (const r of netActors(game)) if (!r.dead && pvpOk(r) && Math.hypot(r.x - cx, (r.y - cy) * 1.3) < R + 30) pvpHit(game, r, k); };
+// chiêu đánh theo số mục tiêu: danh sách người chơi đánh được + gây sát thương từng người
+globalThis.__olPvpList = () => { const game = G(); if (!netOn() || !game || !game.state || !game.state.ol || !game.state.ol.pk || !game.scene || OL_SAFE[game.scene.id]) return []; return netActors(game).filter(r => !r.dead && pvpOk(r)).map(r => (r._net = true, r)); };
+globalThis.__olPvpHit = (r, k) => { const game = G(); if (game && !r.dead) pvpHit(game, r, k); };
 function pvpTaken(game, m) {
   const p = game.player, S = globalThis.__olStats(game.state, p); if (p.invuln > 0) return;
   // PK: sát thương giữa người chơi chỉ còn 35% để trận đấu kéo dài

@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=895237';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=895237';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=895237';
+import { assets, bus, dist, rand } from './core.js?v=898486';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=898486';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=898486';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -408,6 +408,7 @@ export function pfx(name, x, y, o = {}) {
 // HIỆU ỨNG RIÊNG CỦA NGỤY KHI SƯƠNG (người dùng vẽ bằng Gemini, 4×4 khung, nền đen vẽ cộng sáng)
 Object.assign(PFX, {
   nks_ult: { fw: 512, fh: 512, cols: 4, n: 16, fps: 14, pivot: [256, 444] },        // Tịch Tử Kiếm Quyết · Đạo Yên Vạn Pháp Kiếp: kiếm trời giáng (độ phân giải đầy đủ, không mờ)
+  nks_tt: { fw: 256, fh: 256, cols: 4, n: 16, fps: 16, pivot: [128, 222] },         // bản nhỏ của nks_ult (có thêm lớp thân kiếm đặc) cho chiêu Online
   nks_vankiem: { fw: 512, fh: 512, cols: 4, n: 16, fps: 13, pivot: [256, 256] },    // Vạn Kiếm Quy Tông: vạn kiếm xoáy về một mối rồi nổ thành vòng kiếm
   nks_kiemlac: { fw: 384, fh: 384, cols: 4, n: 16, fps: 15, pivot: [192, 333] },
   nks_kiemkhi: { fw: 384, fh: 384, cols: 4, n: 16, fps: 16, pivot: [232, 192], fly: [3, 12], k: 1.55 },   // Vấn Đạo Kiếm Khí (Gemini vẽ lại): trăng lưỡi liềm huyết sắc có bóng kiếm    // Huyết Kiếm Lạc: chém vòng rồi cắm kiếm nổ đất

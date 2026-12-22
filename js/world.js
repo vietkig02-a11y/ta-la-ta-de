@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=895237';
-import { SCENES } from './data.js?v=895237';
+import { W, H, assets, clamp, rand } from './core.js?v=898486';
+import { SCENES } from './data.js?v=898486';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -8,7 +8,7 @@ export class Scene {
   constructor(id) {
     this.id = id;
     this.def = SCENES[id];
-    if (this.def.codeMap && globalThis.__cgBuild) globalThis.__cgBuild(this.def, id);   // bản đồ vẽ bằng code pixel (olpxmap.js)
+    if ((this.def.codeMap || this.def.tileMap) && globalThis.__cgBuild) globalThis.__cgBuild(this.def, id);   // bản đồ vẽ bằng code pixel (olpxmap.js)
     this.w = this.def.w; this.h = this.def.h;
     // bản đồ Online: mô hình thêm/ẩn bằng trình sửa bản đồ (mapedits.js)
     const ME = this.def.online && globalThis.__mapEditProps ? globalThis.__mapEditProps(id) : null;

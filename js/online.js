@@ -2,24 +2,24 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { W, H, bus, input, assets, dir8 } from './core.js?v=895237';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=895237';
-import { Enemy, Player } from './entities.js?v=895237';
-import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=895237';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=895237';
-import { save } from './quest.js?v=895237';
-import { ogRecalc, ogState } from './olgear.js?v=895237';
-import { oqState } from './olquest.js?v=895237';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=895237';
-import { dgTick, drawDgHud, giftTick } from './olextra.js?v=895237';
-import './mapedits.js?v=895237';
-import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=895237';
-import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=895237';
-import { colReset } from './olcol.js?v=895237';
-import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, swordFall as olSword } from './olfx.js?v=895237';
-import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=895237';
-import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=895237';
-import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=895237';
+import { W, H, bus, input, assets, dir8 } from './core.js?v=898486';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=898486';
+import { Enemy, Player } from './entities.js?v=898486';
+import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=898486';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=898486';
+import { save } from './quest.js?v=898486';
+import { ogRecalc, ogState } from './olgear.js?v=898486';
+import { oqState } from './olquest.js?v=898486';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=898486';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=898486';
+import './mapedits.js?v=898486';
+import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=898486';
+import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=898486';
+import { colReset } from './olcol.js?v=898486';
+import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, artAt } from './olfx.js?v=898486';
+import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=898486';
+import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=898486';
+import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=898486';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -173,14 +173,18 @@ function basicShot(game, p, S) {
   p.cd.basic = 0.62 / S.aspd; p.atkT = 0.24; p.dir = dir8(Math.cos(a), Math.sin(a)); p.heroPose = { anim: 'cast', t: 0, dur: 0.28 };
   const pj = new Projectile(p.x + Math.cos(a) * 30, p.y - 45 + Math.sin(a) * 20, a, { dmg: 14, life: 0.85, owner: p, speed: 860 });
   const C0 = OL_CLASSES[cls], ba = C0.bArt || s0.art, bh = C0.bHit || s0.hit;
-  pj.heroArt = PFX[ba] ? ba : 'nguyetnha'; pj.heroHit = bh && PFX[bh] ? bh : pj.heroArt; pj.heroCol = OL_CLASSES[cls].col; pj.vscale = 0.62; pj.bloom = false;
+  pj.heroArt = PFX[ba] ? ba : 'nguyetnha'; pj.heroHit = bh && PFX[bh] ? bh : pj.heroArt; pj.heroCol = OL_CLASSES[cls].col; pj.vscale = 0.5; pj.bloom = false;
   game.projectiles.push(pj); bus.emit('sfx', 'swing');
 }
 
 // ---------- KỸ NĂNG ----------
-const OBJ_T = new Set(['pin', 'drop5', 'multi', 'chain', 'storm', 'swords5']), NODMG = new Set(['buff', 'heal', 'pbuff']);
+const OBJ_T = new Set(['pin', 'drop5', 'multi', 'chain', 'storm', 'bolt', 'hit', 'dash']), NODMG = new Set(['buff', 'heal', 'pbuff']);
 export function olSkillOf(st, i) { const o = olState(st), s = OL_SKILLS[o.cls][i], lv = o.sk[i] || 0; return { s, lv }; }
 const skK = (s, lv) => s.k + s.up * (lv - 1);
+// danh sách mục tiêu của chiêu: quái + người chơi đang PK, gần mục tiêu chính trước
+function olTargets(game, tg, m) { const pv = globalThis.__olPvpList ? globalThis.__olPvpList() : [];
+  return [tg, ...[...game.enemies.filter(e => !e.dead && !e.friendly && !e.yielded), ...pv].filter(e => e !== tg && Math.hypot(e.x - tg.x, (e.y - tg.y) * 1.25) < OL_RANGE.drop).sort((u, v) => Math.hypot(u.x - tg.x, u.y - tg.y) - Math.hypot(v.x - tg.x, v.y - tg.y))].slice(0, m); }
+function mainTarget(game, p, R) { let b = nearestFoe(game, p, R), bd = b ? Math.hypot(b.x - p.x, b.y - p.y) : R; for (const r of globalThis.__olPvpList ? globalThis.__olPvpList() : []) { const d = Math.hypot(r.x - p.x, r.y - p.y); if (d < bd) { bd = d; b = r; } } return b; }
 export function olCast(game, i, quiet, ov) {   // ov = { s, cls }: thử chiêu của hệ bất kỳ (bảng Duyệt chiêu), không tốn chân khí
   const st = game.state, o = olState(st), p = game.player, { s, lv } = ov ? { s: ov.s, lv: 5 } : olSkillOf(st, i); if (!s) return false;
   const id = ov ? 'rv' : 'sk' + i, ocls = ov ? ov.cls : o.cls;
@@ -188,7 +192,7 @@ export function olCast(game, i, quiet, ov) {   // ov = { s, cls }: thử chiêu 
   if (p.cd[id] > 0 || p.combo || p.dashT > 0) return false;
   if (p.qi < s.mp) { if (!quiet) addText(p.x, p.y - 130, 'Không đủ chân khí', '#9fc8ff', 16); return false; }
   // chiêu đơn mục tiêu / 5 mục tiêu: cần có quái trong tầm (cận chiến gần, tầm xa xa)
-  const RNG = OL_CLASSES[ocls].ranged ? OL_RANGE.far : OL_RANGE.near, objT = OBJ_T.has(s.t), tg0 = objT ? nearestFoe(game, p, RNG) : null;
+  const RNG = OL_CLASSES[ocls].ranged ? OL_RANGE.far : OL_RANGE.near, objT = OBJ_T.has(s.t), tg0 = objT ? mainTarget(game, p, RNG) : null;
   if (objT && !tg0) { if (!quiet) addText(p.x, p.y - 130, 'Không có mục tiêu trong tầm', '#c9b8d8', 15); return false; }
   if (!ov) { p.qi -= s.mp; p.cd[id] = s.cd * (1 - 0.02 * (lv - 1)); } else p.cd[id] = 0.6;
   const C = OL_CLASSES[ocls], col = C.col, a = tg0 ? Math.atan2(tg0.y - p.y, tg0.x - p.x) : aimAng(p, game), k = skK(s, lv), art = PFX[s.art] ? s.art : 'g_slash';
@@ -202,7 +206,7 @@ export function olCast(game, i, quiet, ov) {   // ov = { s, cls }: thử chiêu 
     if (globalThis.__olPvp) n += globalThis.__olPvp(cx, cy, r, kk) || 0;
     return n; };
   const R = s.r * (1 + 0.02 * (lv - 1));
-  const hitOne = (e, kk) => { if (!e || e.dead) return; globalThis.__olDmg(e, 0, p, { olK: kk, olDrain: s.drain, stagger: 0.4 }); if (s.st && (!s.stP || Math.random() < s.stP)) applyStatus(e, s.st, s.stDur || 2);
+  const hitOne = (e, kk) => { if (!e || e.dead) return; if (e._net) { globalThis.__olPvpHit(e, kk); return; } globalThis.__olDmg(e, 0, p, { olK: kk, olDrain: s.drain, stagger: 0.4 }); if (s.st && (!s.stP || Math.random() < s.stP)) applyStatus(e, s.st, s.stDur || 2);
     if (s.knock && !e.dead) { const g = Math.atan2(e.y - p.y, e.x - p.x); e.kx = Math.cos(g) * 360; e.ky = Math.sin(g) * 260; } };
   const foes = (cx, cy, r, skip) => game.enemies.filter(e => !e.dead && !e.friendly && !e.yielded && !(skip && skip.has(e)) && Math.hypot(e.x - cx, (e.y - cy) * 1.25) < r).sort((u, v) => Math.hypot(u.x - cx, u.y - cy) - Math.hypot(v.x - cx, v.y - cy));
   const selfBuff = () => { if (s.heal) heal(p, p.maxHp * (s.heal + (s.def && s.dur ? 0.01 * (lv - 1) : 0)));
@@ -243,13 +247,13 @@ export function olCast(game, i, quiet, ov) {   // ov = { s, cls }: thử chiêu 
       olDrop(x, y, { gfx: s.gfx, kind: s.obj, col: objCol, size: 0.85, delay: 0.12 + j * 0.1, art: s.land || null,
         onLand: (lx, ly) => { if (e) hitOne(e, k); else for (const q of game.enemies) if (!q.dead && !q.friendly && Math.hypot(q.x - lx, (q.y - ly) * 1.3) < 50) { hitOne(q, k * 0.6); break; } } }); }
     if (globalThis.__olPvp) globalThis.__olPvp(tg0.x, tg0.y, 160, k);
-  } else if (s.t === 'swords5') {
-    // Tịch Tử Kiếm Quyết: 5 thanh kiếm cắm xuống, lan từ mục tiêu ra 4 phía; mỗi kiếm nổ một vùng nhỏ
-    const OFF = [[0, 0, 0, 1.25], [-125, -38, 0.14, 1], [125, -38, 0.14, 1], [-80, 62, 0.28, 1], [80, 62, 0.28, 1]], ms = PFX[s.art] ? s.art : 'g_huyet';
-    for (const [dx, dy, dl, kk] of OFF) { const x = tg0.x + dx, y = tg0.y + dy + 6, sc = kk > 1 ? 0.62 : 0.5;
-      pfx(ms, x, y, { s: sc * 0.85, speed: 1.35, delay: dl, world: true });   // sấm huyết nổ quanh chỗ kiếm cắm
-      olSword(x, y, { sc: kk > 1 ? 3.4 : 2.8, delay: dl, onHit: () => { hitArea(x, y, R * (kk > 1 ? 1.15 : 1), k * kk); fx.shake = Math.max(fx.shake, kk > 1 ? 9 : 5); } }); }
-    if (globalThis.__olPvp) globalThis.__olPvp(tg0.x, tg0.y, 160, k);
+  } else if (s.t === 'bolt' || s.t === 'hit') {
+    // đánh lan theo SỐ MỤC TIÊU: mục tiêu chính + (m − 1) kẻ gần nhất quanh đó, mỗi kẻ một hiệu ứng, một lần sát thương
+    const list = olTargets(game, tg0, s.m || 1), sz = s.fxs || 130, T = (PFX[art].n / PFX[art].fps) / 1.25;
+    list.forEach((e, j) => {
+      if (s.t === 'bolt') olShot(p, e, { art, asize: sz, hitArt: s.hit && PFX[s.hit] ? s.hit : art, col, delay: j * 0.07, dx: Math.cos(a) * 30, onHit: t => hitOne(t, k) });
+      else { const dl = j * 0.07; artAt(art, e.x, e.y, sz, { delay: dl }); setTimeout(() => { hitOne(e, k); bus.emit('sfx', 'qihit'); if (!j) fx.shake = Math.max(fx.shake, s.shake || 4); }, (dl + Math.min(0.35, T * 0.35)) * 1000); } });
+    selfBuff();
   } else if (s.t === 'proj') {
     const n = s.n || 1;
     for (let j = 0; j < n; j++) { const aa = a + (j - (n - 1) / 2) * 0.22;
@@ -280,24 +284,23 @@ export function olCast(game, i, quiet, ov) {   // ov = { s, cls }: thử chiêu 
       hitArea(x, y, R, k); fx.shake = Math.max(fx.shake, 6); if (!s.oart) olCrater(x, y, Math.min(60, R * 0.42), col);
     }, 260 + j * (s.spread ? 110 : 330));
   } else if (s.t === 'dash') {
-    const v = [Math.cos(a), Math.sin(a)]; p.dashV = v; p.dashT = R / 1100; p.dashSp = 1100; p.invuln = p.dashT + 0.1; p.olDash = { k, hit: new Set(), art };
-    pfxDir(art, p.x, p.y - 44, a, { s: 1.2, speed: 1.3, world: true });
+    const v = [Math.cos(a), Math.sin(a)]; p.dashV = v; p.dashT = R / 1100; p.dashSp = 1100; p.invuln = p.dashT + 0.1; p.olDash = { k, hit: new Set(), art, m: s.m, sz: s.fxs };
   } else if (s.t === 'pbuff') {
     const m = 1 + 0.06 * (lv - 1), B = { t: s.dur || 20, nm: s.name, art: s.art, gfx: s.gfx };
     for (const f of ['dodge', 'crit', 'counter', 'pen']) if (s[f]) B[f] = Math.round(s[f] * m * 10) / 10;
     applyPB(p, B, true); if (globalThis.__olNetOn && globalThis.__olNetOn()) globalThis.__olSend({ t: 'pbuff', b: B, x: Math.round(p.x), y: Math.round(p.y) });
   } else if (s.t === 'buff' || s.t === 'heal') {
-    pfx(art, p.x, p.y - 10, { s: Math.min(3, fitS(art, 200)), speed: 1.2, world: true });
+    artAt(art, p.x, p.y, s.fxs || 130, { speed: 1.2 });
     if (s.heal) heal(p, p.maxHp * (s.heal + (s.t === 'heal' ? 0.01 * (lv - 1) : 0)));
     p.olBuf = { t: s.dur || 6, def: s.def ? s.def + 0.03 * (lv - 1) : 0, atk: s.atk ? s.atk + 0.02 * (lv - 1) : 0, crit: s.crit || 0 };
     toast(`${s.name}: ${s.def ? 'phòng thủ +' + Math.round(p.olBuf.def * 100) + '% ' : ''}${s.atk ? 'công +' + Math.round(p.olBuf.atk * 100) + '% ' : ''}${s.crit ? 'chí mạng +' + s.crit + '%' : ''}`, false);
   }
   return true;
 }
-function olDashHit(p, game) { const D = p.olDash; for (const e of game.enemies) if (!e.dead && !D.hit.has(e) && Math.hypot(e.x - p.x, (e.y - p.y) * 1.3) < 80) { D.hit.add(e); globalThis.__olDmg(e, 0, p, { olK: D.k, stagger: 0.5 }); pfx(D.art, e.x, e.y - 50, { s: 0.8, speed: 1.4, world: true }); } }
+function olDashHit(p, game) { const D = p.olDash; for (const e of game.enemies) if (D.hit.size < (D.m || 99) && !e.dead && !e.friendly && !D.hit.has(e) && Math.hypot(e.x - p.x, (e.y - p.y) * 1.3) < 80) { D.hit.add(e); globalThis.__olDmg(e, 0, p, { olK: D.k, stagger: 0.5 }); artAt(D.art, e.x, e.y, D.sz || 130, { speed: 1.4 }); } }
 // hộ thể tổ đội (chiêu 8): né tránh / chí mạng / phản đòn / xuyên giáp theo %
 export function applyPB(p, B, self) { if (!p) return; p.olPB = { ...B };
-  if (!(B.gfx && gfxAura(B.gfx, p, 3.2))) { pfx(PFX[B.art] ? B.art : 'g_tim', p.x, p.y - 20, { s: 0.7, speed: 1.2, world: true }); addFx('ring', p.x, p.y - 10, { color: '#bfe8ff', life: 0.6, world: true }); }
+  if (!(B.gfx && gfxAura(B.gfx, p, 3.2, 130))) { pfx(PFX[B.art] ? B.art : 'g_tim', p.x, p.y - 20, { s: 0.7, speed: 1.2, world: true }); addFx('ring', p.x, p.y - 10, { color: '#bfe8ff', life: 0.6, world: true }); }
   const L = [B.dodge && `né +${B.dodge}%`, B.crit && `chí mạng +${B.crit}%`, B.counter && `phản đòn ${B.counter}%`, B.pen && `xuyên giáp ${B.pen}%`].filter(Boolean).join(' · ');
   addText(p.x, p.y - 170, B.nm, '#bfe8ff', 16); if (!self) toast(`${B.from || 'Đồng đội'} truyền ${B.nm}: ${L}`, true); else toast(`${B.nm}: ${L} (${B.t}s)`, false); }
 globalThis.__olApplyPB = (B, fx2, fy) => { const g = G(); if (!olOn(g) || !g.player) return; if (fx2 != null && Math.hypot(g.player.x - fx2, g.player.y - fy) > 900) return; applyPB(g.player, B, false); };
@@ -836,7 +839,7 @@ export function drawOlSkill(ctx, game) {
     text(ctx, lv ? `Cấp ${lv}/${OL_SKMAX}` : o.lv >= s.lv ? 'Chưa học' : `Mở ở cấp ${s.lv}`, x + 310, yy + 22, 13, lv ? '#ffe28a' : DIM);
     text(ctx, s.desc, x + 98, yy + 40, 12, INK, { max: 360 });
     const L = Math.max(1, lv), k = skK(s, L);
-    text(ctx, `${!NODMG.has(s.t) ? Math.round(k * 100) + '% công' + (s.n > 1 ? ' × ' + s.n : '') + ' · ' : ''}${s.mp} chân khí · hồi ${(s.cd * (1 - 0.02 * (L - 1))).toFixed(1)}s`, x + 98, yy + 57, 11, DIM, { max: 360 });
+    text(ctx, `${!NODMG.has(s.t) ? Math.round(k * 100) + '% công · ' + (s.m > 1 ? `đánh lan ${s.m} mục tiêu · ` : '1 mục tiêu · ') : ''}${s.mp} chân khí · hồi ${(s.cd * (1 - 0.02 * (L - 1))).toFixed(1)}s`, x + 98, yy + 57, 11, DIM, { max: 360 });
     if (lv < OL_SKMAX) { button(ctx, lv ? 'Nâng cấp' : 'Học', x + 24 + RW - 140, yy + 8, 124, 30, () => learnSk(game, i), { size: 13, primary: ok && o.skPts > 0 && o.gold >= cost });
       text(ctx, `cấp ${need} · ${cost} bạc`, x + 24 + RW - 78, yy + 54, 11, ok ? DIM : '#ff9a7a', { align: 'center' }); }
     else text(ctx, 'Tối đa', x + 24 + RW - 78, yy + 36, 14, '#ffcf6a', { align: 'center', bold: true }); });
@@ -847,13 +850,13 @@ export function drawOlSkill(ctx, game) {
     text(ctx, s.name, px + 94, py + 40, 20, rgb(C.col), { bold: true, max: pw - 104 }); text(ctx, TYPE_NAME[s.t] || '', px + 94, py + 62, 12, '#c9b48a');
     let yy = py + 316; text(ctx, s.desc, px, yy, 13, INK, { max: pw }); yy += 30;
     const rows = [[lv ? `Cấp hiện tại` : 'Chưa học', lv ? `${lv}/${OL_SKMAX}` : `mở ở cấp ${s.lv}`]];
-    if (!NODMG.has(s.t)) rows.push(['Sát thương', `${Math.round(k * 100)}% công${s.n > 1 ? ' × ' + s.n : ''}`]);
+    if (!NODMG.has(s.t)) rows.push(['Sát thương', `${Math.round(k * 100)}% công`], ['Số mục tiêu', s.m > 1 ? `tối đa ${s.m}` : '1']);
     rows.push(['Chân khí', String(s.mp)], ['Hồi chiêu', `${(s.cd * (1 - 0.02 * (L - 1))).toFixed(1)}s`]); if (OBJ_T.has(s.t)) rows.push(['Tầm', C.ranged ? `xa (${OL_RANGE.far})` : `gần (${OL_RANGE.near})`]); else if (s.r && !NODMG.has(s.t)) rows.push(['Tầm', String(Math.round(s.r * (1 + 0.02 * (L - 1))))]);
     if (lv && lv < OL_SKMAX) { const k2 = skK(s, lv + 1); rows.push([`Cấp ${lv + 1}`, !NODMG.has(s.t) ? `${Math.round(k2 * 100)}% công` : 'mạnh hơn']); }
     rows.forEach(([a, b], j) => { ctx.fillStyle = j % 2 ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.06)'; ctx.fillRect(px, yy + j * 26 - 17, pw, 24); text(ctx, a, px + 10, yy + j * 26, 13, DIM); text(ctx, b, px + pw - 10, yy + j * 26, 13, INK, { align: 'right', bold: true }); }); }
   text(ctx, 'Phím 1–7 dùng chiêu · J đánh thường · Space lướt né · Tự dùng chiêu ưu tiên chiêu mạnh', x + w / 2, y + h - 14, 12, DIM, { align: 'center' });
 }
-const TYPE_NAME = { swords5: 'Diện rộng · 5 kiếm cắm lan', pbuff: 'Hộ thể tổ đội', multi: 'Nhiều mục tiêu · vật bay', chain: 'Nảy mục tiêu · vật bay', storm: 'Mưa vật bay', pin: 'Đơn mục tiêu · vật bay', drop5: 'Diện rộng · tối đa 5 mục tiêu', proj: 'Phóng xa', cone: 'Chém quạt', nova: 'Quanh thân', strike: 'Giáng điểm', rain: 'Nhiều đợt', dash: 'Lướt chém', buff: 'Hộ thể', heal: 'Hồi phục' };
+const TYPE_NAME = { bolt: 'Bay tới từng mục tiêu', hit: 'Giáng lên từng mục tiêu', pbuff: 'Hộ thể tổ đội', multi: 'Nhiều mục tiêu · vật bay', chain: 'Nảy mục tiêu · vật bay', storm: 'Mưa vật bay', pin: 'Đơn mục tiêu · vật bay', drop5: 'Diện rộng · tối đa 5 mục tiêu', proj: 'Phóng xa', cone: 'Chém quạt', nova: 'Quanh thân', strike: 'Giáng điểm', rain: 'Nhiều đợt', dash: 'Lướt chém', buff: 'Tự cường hóa', heal: 'Hồi phục' };
 const PAS_NAME = { atk: 'Công lực', hp: 'Khí huyết', red: 'Giảm sát thương', crit: 'Chí mạng', dodge: 'Né tránh', spd: 'Tốc chạy', ls: 'Hút máu', ms: 'Hút khí', qi: 'Chân khí', hpReg: 'Hồi máu/5s', mpReg: 'Hồi khí/5s' };
 const fmtB = (k, v) => k === 'crit' ? (Math.round(v * 10) / 10) + '%' : k === 'qi' || k === 'hpReg' || k === 'mpReg' ? Math.round(v) : (Math.round(v * 1000) / 10) + '%';
 function learnPas(game, i) { const o = olState(game.state), ps = olPas(o)[i], n = (o.pas[i] || 0) + 1, need = olPasNeed(ps, n), cost = olSkGold(ps, n) * 2;
