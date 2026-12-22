@@ -29,6 +29,6 @@ var el=document.getElementById('upd');el.onclick=function(){try{dispatchEvent(ne
 function chk(){if(!cur)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.v&&String(j.v)!==cur)el.style.display='block'}).catch(function(){})}
 setTimeout(chk,20000);setInterval(chk,180000);})();
 </script>
-<script type="module" src="js/main.js?v=948459"></script>
+<script type="module" src="js/main.js?v=949240"></script>
 </body>
 </html>
