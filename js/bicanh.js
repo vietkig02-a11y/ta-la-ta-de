@@ -1,12 +1,12 @@
 // Bí cảnh Ngũ Hành: vào như một "khoảng không riêng" (cất nguyên trạng cảnh và mạch truyện), đi lại giữa 6 bản đồ,
 // quái hồi sinh liên tục, rương mở lại sau 5 phút, trang bị rơi xuống đất để nhặt.
-import { W, H, assets, bus } from './core.js?v=979250';
-import { ENEMIES, BC_MAPS, SCENES, makeEquip, rollQuality, eqName, EQ_Q, EQ_SLOTS, eqVariant, eqRarity } from './data.js?v=979250';
-import { Enemy, Player, atlases } from './entities.js?v=979250';
-import { Scene } from './world.js?v=979250';
-import { addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=979250';
-import { ui, button, toast, note, FONT } from './ui.js?v=979250';
-import { save } from './quest.js?v=979250';
+import { W, H, assets, bus } from './core.js?v=980089';
+import { ENEMIES, BC_MAPS, SCENES, makeEquip, rollQuality, eqName, EQ_Q, EQ_SLOTS, eqVariant, eqRarity } from './data.js?v=980089';
+import { Enemy, Player, atlases } from './entities.js?v=980089';
+import { Scene } from './world.js?v=980089';
+import { addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=980089';
+import { ui, button, toast, note, FONT } from './ui.js?v=980089';
+import { save } from './quest.js?v=980089';
 
 const KEEP = ['scene', 'player', 'npcs', 'enemies', 'allies', 'projectiles', 'eproj', 'chests', 'items', 'pzones', 'zones', 'camFocus', 'extras', 'crowd', 'spot', 'near', 'inPortal'];
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -119,7 +119,7 @@ export function drawBCPanel(ctx, game, x0, y0) {
   BC_MAPS.forEach((m, i) => {
     const x = x0 + (i % 3) * 290, y = y0 + 56 + Math.floor(i / 3) * 140, lv = bcLevel(game, m);
     ctx.fillStyle = 'rgba(30,24,18,0.7)'; ctx.beginPath(); ctx.roundRect(x, y, 280, 130, 10); ctx.fill(); ctx.strokeStyle = `rgba(${m.col.join(',')},0.7)`; ctx.lineWidth = 1.5; ctx.stroke();
-    const im = assets.img['mm_' + m.id]; if (im) { ctx.save(); ctx.beginPath(); ctx.roundRect(x + 6, y + 6, 110, 82, 6); ctx.clip(); ctx.drawImage(im, x + 6, y + 6, 110, 82); ctx.restore(); }
+    const im = assets.img['mm_' + m.id]; if (!im && assets.lazyUrl?.['mm_' + m.id]) assets.lazy('mm_' + m.id).catch(() => {}); if (im) { ctx.save(); ctx.beginPath(); ctx.roundRect(x + 6, y + 6, 110, 82, 6); ctx.clip(); ctx.drawImage(im, x + 6, y + 6, 110, 82); ctx.restore(); }
     text(ctx, m.name, x + 124, y + 24, 15, `rgb(${m.col.join(',')})`, { bold: true, max: 150 });
     text(ctx, `Hành ${m.el} · quái cấp ${lv}`, x + 124, y + 44, 12, INK, { max: 150 });
     text(ctx, `Boss: ${ENEMIES[m.boss].name}`, x + 124, y + 62, 11, DIM, { max: 150 });

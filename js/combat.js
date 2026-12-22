@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=979250';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=979250';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=979250';
+import { assets, bus, dist, rand } from './core.js?v=980089';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=980089';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=980089';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -448,16 +448,18 @@ export const hasSwordAura = a => !!a && ((a.isPlayer && a.heroId === 'nguykhisuo
 export const RED_ARTS = ['kiemvu', 'w_kiem_h', 'w_kiem_f', 'c_vankiemam', 'g_dash', 'c_kiemlinh', 'nguyetnha', 'g_kiem_fly', 'g_kiem_hit'];
 for (const n of RED_ARTS) if (PFX[n]) PFX[n + '_r'] = { ...PFX[n] };
 export function makeRedArts() {
-  if (assets.img['pfx/pfx_nks_kiemtran']) assets.img['pfx/pfx_nks_slash'] = assets.img['pfx/pfx_nks_kiemtran'];
+  if (assets.real('pfx/pfx_nks_kiemtran')) assets.img['pfx/pfx_nks_slash'] = assets.real('pfx/pfx_nks_kiemtran');
   // hiệu ứng của Ngụy Khi Sương đã có kênh trong suốt: lớp thường (rõ nét) + lớp cộng sáng (phát quang) dùng chung một ảnh
-  for (const n of ['nks_ult', 'nks_vankiem', 'nks_kiemlac', 'nks_kiemtran', 'nks_slash', 'nks_kiemkhi']) if (assets.img['pfx/pfx_' + n]) assets.img['pfx/pfx_' + n + '_b'] = assets.img['pfx/pfx_' + n];
+  for (const n of ['nks_ult', 'nks_vankiem', 'nks_kiemlac', 'nks_kiemtran', 'nks_slash', 'nks_kiemkhi']) if (assets.real('pfx/pfx_' + n)) assets.img['pfx/pfx_' + n + '_b'] = assets.real('pfx/pfx_' + n);
   for (const n of RED_ARTS) for (const suf of ['', '_b']) {
-    const src = assets.img['pfx/pfx_' + n + suf]; if (!src || !src.width) continue;
+    const key = 'pfx/pfx_' + n + '_r' + suf, src = assets.real('pfx/pfx_' + n + suf);
+    if (!src) { const load = assets._od['pfx/pfx_' + n + suf]; if (load) assets.stub(key, () => { if (!assets.img['pfx/pfx_' + n + suf]) return undefined; makeRedArts(); return assets.real(key) || undefined; }); continue; }
+    if (assets.real(key) || !src.width) continue;
     try {
       const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0);
       const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
       for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const l = Math.max(a[i], a[i + 1], a[i + 2]); a[i] = Math.min(255, 30 + l * 1.05); a[i + 1] = Math.max(0, (l - 175) * 1.6); a[i + 2] = Math.max(0, (l - 175) * 1.35); }
-      g.putImageData(d, 0, 0); assets.img['pfx/pfx_' + n + '_r' + suf] = c;
+      g.putImageData(d, 0, 0); assets.img[key] = c;
     } catch (e) {}
   }
 }

@@ -94,13 +94,43 @@ export const assets = {
       delete this.img[tmp];
     });
   },
+  // ẢNH THEO YÊU CẦU: trang hiệu ứng chỉ tải khi một ảnh trong trang được dùng; từng ảnh chỉ cắt ra ở lần dùng đầu
+  _od: {},
+  onDemand(packs, after) {
+    for (const pk of packs) {
+      const S = { im: null, req: null }, url = 'assets/' + pk.src + (pk.h ? '?h=' + pk.h : ''), tmp = '__od' + pk.src;
+      const load = () => S.req || (S.req = this.loadImage(tmp, url).then(im => { S.im = im; delete this.img[tmp]; after && after(); }).catch(() => { S.req = null; }));
+      for (const [k, [x, y, w, h]] of Object.entries(pk.items)) {
+        this._od[k] = load;
+        this.stub(k, () => { if (!S.im) { load(); return undefined; } const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(S.im, x, y, w, h, 0, 0, w, h); return c; });
+      }
+    }
+  },
+  onDemandFiles(list) {
+    for (const [k, url] of list) { let req = null; const load = () => { if (!req) req = this.loadImage(k, url).catch(() => { req = null; }); }; this._od[k] = load; this.stub(k, () => { load(); return undefined; }); }
+  },
+  // ô ảnh "ảo": lần đọc đầu mới tạo (make trả undefined khi còn đang tải)
+  stub(k, make) {
+    if (Object.getOwnPropertyDescriptor(this.img, k)) return;
+    const fix = v => Object.defineProperty(this.img, k, { configurable: true, enumerable: true, writable: true, value: v });
+    Object.defineProperty(this.img, k, { configurable: true, enumerable: false, get: () => { const v = make(); if (v) fix(v); return v; }, set: fix });
+  },
+  // ảnh đã có sẵn trong bộ nhớ (không kích hoạt tải)
+  real(k) { const d = Object.getOwnPropertyDescriptor(this.img, k); return (d && d.value) || null; },
   // gói tải lười cần có trước khi vào một chế độ (vd. x_pxo: ảnh pixel bản đồ Online)
   packReady(re) { return !(this.lazyPacks || []).some(pk => re.test(pk.src) && !pk._done); },
   needPack(re) { return Promise.all((this.lazyPacks || []).filter(pk => re.test(pk.src)).map(pk => pk._p || (pk._p = this.sliceLazyPack(pk).then(() => { pk._done = true; }, e => { pk._p = null; throw e; })))); },
   async bgLoad() {
     if (this._bg) return; this._bg = true;
-    for (const pk of this.lazyPacks || []) { try { await (pk._p || (pk._p = this.sliceLazyPack(pk).then(() => { pk._done = true; }))); } catch (e) { pk._p = null; } }
-    for (const k of Object.keys(this.lazyUrl || {})) { if (this.img[k]) continue; try { const im = await this.lazy(k); if (this.onLazy) this.onLazy(k, im); } catch (e) {} await new Promise(r => setTimeout(r, 30)); }
+    // TẢI NHẸ: chỉ tải trước gói mô hình bản đồ; ảnh nền, nhân vật phụ, bộ binh khí đều tải đúng lúc cần
+    try { await this.needPack(/x_pxo/); } catch (e) {}
+  },
+  // giải phóng ảnh nền các bản đồ đã rời đi (mỗi ảnh chiếm hàng chục MB bộ nhớ)
+  _gr: [],
+  keepGround(k) {
+    if (!k || !this.lazyUrl || !this.lazyUrl[k]) return;
+    this._gr = this._gr.filter(x => x !== k); this._gr.push(k);
+    while (this._gr.length > 2) { const old = this._gr.shift(); delete this.img[old]; delete this._lz[old]; }
   },
 };
 

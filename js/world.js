@@ -1,6 +1,6 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=979250';
-import { SCENES } from './data.js?v=979250';
+import { W, H, assets, clamp, rand } from './core.js?v=980089';
+import { SCENES } from './data.js?v=980089';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -24,7 +24,7 @@ export class Scene {
     this.zoom = this.def.zoom || 1;
     this.ground = this.def.art ? this.artGround() : this.buildGround();
     // ảnh nền tải sau: dựng tạm bằng nền dự phòng, tải xong thì dựng lại
-    { const need = this.def.art || this.def.groundArt;
+    { const need = this.def.art || this.def.groundArt; assets.keepGround?.(need);
       if (need && !assets.img[need] && assets.lazyUrl && assets.lazyUrl[need]) { this.loading = true; const t0 = performance.now();
         assets.lazy(need).then(() => { this.ground = this.def.art ? this.artGround() : this.buildGround(); this.mini = this.buildMini(); this._dark = null; this.loading = false; })
           .catch(() => { this.loading = false; });
