@@ -1,17 +1,17 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, 10 ô trang bị quanh người, chỉ số. Phải: túi đồ gộp (trang bị, đan dược, ngọc, đá, đồ nhiệm vụ)
 // có lọc và trang, bấm một ô xem chi tiết + thao tác; tab Tiềm năng để cộng điểm.
-import { W, H, input, assets } from './core.js?v=974842';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=974842';
-import { save } from './quest.js?v=974842';
-import { atlases } from './entities.js?v=974842';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=974842';
+import { W, H, input, assets } from './core.js?v=978163';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=978163';
+import { save } from './quest.js?v=978163';
+import { atlases } from './entities.js?v=978163';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=978163';
 import { OG_SLOTS, OG_Q, OG_STAT, OG_BAG, OG_MAXLV, ogState, ogIcon, ogName, ogStats, ogReq, ogCost, ogChance, ogSalvage, ogRecalc,
-  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, OG_MAIN, ogStars, OG_STAR_COL, ogFits, ogBrOk, ogClsName, ogBrName } from './olgear.js?v=974842';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=974842';
-import { usePot } from './olvital.js?v=974842';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=974842';
-import { addAttr } from './online.js?v=974842';
+  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, OG_MAIN, ogStars, OG_STAR_COL, ogFits, ogBrOk, ogClsName, ogBrName } from './olgear.js?v=978163';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=978163';
+import { usePot } from './olvital.js?v=978163';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=978163';
+import { addAttr } from './online.js?v=978163';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -84,7 +84,7 @@ export function drawBagPanel(ctx, game) {
     text(ctx, `Đang mặc ${worn.length}/10${set ? ` · bộ bậc ${worn[0].t}: +${worn[0].t}% công, máu · có hào quang bộ` : ' · đủ 10 món cùng bậc: cộng bộ + hào quang'}`, lx + 160, my + mh + 28, 12, set ? '#9fe68a' : DIM, { max: 296 }); }
   // chỉ số
   const rows = [['Công lực', S.atk], ['Phòng thủ', S.def], ['Khí huyết', `${fmt(p ? p.hp : S.hp)}/${fmt(S.hp)}`], ['Chân khí', `${fmt(p ? p.qi : S.mp)}/${fmt(S.mp)}`], ['Chí mạng', S.crit + '%'], ['Né tránh', S.dodge + '%'],
-    ['Tốc đánh', '×' + S.aspd.toFixed(2)], ['Tốc chạy', Math.round(S.spd)], ['Hồi máu /5s', Math.round(S.hpReg)], ['Hồi khí /5s', Math.round(S.mpReg)], ['Hút máu', (S.ls * 100).toFixed(1) + '%'], ['Hút khí', (S.ms * 100).toFixed(1) + '%']];
+    ['Xuyên giáp', S.pen + '%'], ['Tốc chạy', Math.round(S.spd)], ['Hồi máu /5s', Math.round(S.hpReg)], ['Hồi khí /5s', Math.round(S.mpReg)], ['Hút máu', (S.ls * 100).toFixed(1) + '%'], ['Hút khí', (S.ms * 100).toFixed(1) + '%']];
   rows.forEach(([a, b], i) => { const cx = lx + (i % 2) * 230, cy = my + mh + 46 + Math.floor(i / 2) * 24; box(ctx, cx, cy, 224, 21, 5, i % 4 < 2 ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.03)');
     text(ctx, a, cx + 8, cy + 15, 12, DIM); text(ctx, String(b), cx + 216, cy + 15, 12, INK, { align: 'right', bold: true }); });
 

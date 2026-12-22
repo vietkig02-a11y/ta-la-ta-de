@@ -1,16 +1,16 @@
 // Vạn Đạo: 10 con đường tu luyện phụ (Cổ Trùng, Hồn Tu, Ngự Thú, Luyện Thi, Trận Pháp, Luyện Đan, Phù Lục, Kiếm Tu, Huyết Mạch, Thiên Cơ).
 // Phần chạy trong trận: đạo kỹ (phím T / P), phi kiếm hộ thân, linh thú, âm thi, trận pháp, hút máu, bạo kích, né tránh.
-import { W, H, assets, bus, input } from './core.js?v=974842';
-import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=974842';
-import { Ally, atlases } from './entities.js?v=974842';
-import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX, drawPhapTuong, lifesteal } from './combat.js?v=974842';
-import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=974842';
-import { drawNCPanel } from './noicong.js?v=974842';
-import { save } from './quest.js?v=974842';
-import { drawEqIcon } from './arena.js?v=974842';
-import { equipItem, exText } from './equip.js?v=974842';
-import { adminDo, ADMIN_TOGGLES } from './gear.js?v=974842';
-import { drawAdminExtra, adminTab, allPT, playerPT, myPT } from './admin.js?v=974842';
+import { W, H, assets, bus, input } from './core.js?v=978163';
+import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=978163';
+import { Ally, atlases } from './entities.js?v=978163';
+import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX, drawPhapTuong, lifesteal } from './combat.js?v=978163';
+import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=978163';
+import { drawNCPanel } from './noicong.js?v=978163';
+import { save } from './quest.js?v=978163';
+import { drawEqIcon } from './arena.js?v=978163';
+import { equipItem, exText } from './equip.js?v=978163';
+import { adminDo, ADMIN_TOGGLES } from './gear.js?v=978163';
+import { drawAdminExtra, adminTab, allPT, playerPT, myPT } from './admin.js?v=978163';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
