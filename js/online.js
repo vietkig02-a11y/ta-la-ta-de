@@ -2,25 +2,25 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { W, H, bus, input, assets, dir8 } from './core.js?v=949240';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=949240';
-import { Enemy, Player } from './entities.js?v=949240';
-import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=949240';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=949240';
-import { save } from './quest.js?v=949240';
-import { ogRecalc, ogState } from './olgear.js?v=949240';
-import { oqState } from './olquest.js?v=949240';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=949240';
-import { dgTick, drawDgHud, giftTick } from './olextra.js?v=949240';
-import './mapedits.js?v=949240';
-import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=949240';
-import { lootTick, lootCfg } from './olloot.js?v=949240';
-import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=949240';
-import { colReset } from './olcol.js?v=949240';
-import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, artAt } from './olfx.js?v=949240';
-import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=949240';
-import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=949240';
-import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=949240';
+import { W, H, bus, input, assets, dir8 } from './core.js?v=950938';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=950938';
+import { Enemy, Player } from './entities.js?v=950938';
+import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=950938';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=950938';
+import { save } from './quest.js?v=950938';
+import { ogRecalc, ogState } from './olgear.js?v=950938';
+import { oqState } from './olquest.js?v=950938';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=950938';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=950938';
+import './mapedits.js?v=950938';
+import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=950938';
+import { lootTick, lootCfg } from './olloot.js?v=950938';
+import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=950938';
+import { colReset } from './olcol.js?v=950938';
+import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, artAt } from './olfx.js?v=950938';
+import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=950938';
+import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=950938';
+import { OL_MAXLV, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=950938';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -39,6 +39,7 @@ export function olState(st) {
   o.sk = o.sk || [1, 0, 0, 0, 0]; o.items = o.items || { hp1: 10, mp1: 5 }; o.qitems = o.qitems || {};
   o.auto = o.auto || { pot: true, hpAt: 0.45, mpAt: 0.25, skill: true }; o.kills = o.kills || 0;
   // đổi bộ chiêu (bản gốc): hoàn điểm kỹ năng đã cộng + bạc tương ứng, chiêu đầu học sẵn
+  if (o.skset === 3 && o.cls === 'tadiem') o.skset = OL_SKSET;   // bộ chiêu Tạ Diệm không đổi: giữ điểm đã cộng
   if (o.skset !== OL_SKSET) { const back = Math.max(0, o.sk.reduce((a, v) => a + (v || 0), 0) - 1); if (o.skset != null || back) { o.skPts += back; o.gold += Math.round(back * 40 * (1 + o.lv / 6)); o._skMsg = back; }
     o.sk = OL_SKILLS[o.cls].map((_, i) => i === 0 ? 1 : 0); o.skset = OL_SKSET; }
   while (o.sk.length < OL_SKILLS[o.cls].length) o.sk.push(0);
