@@ -6,8 +6,8 @@
 //  obj    : mô hình đặt tay [ảnh, x, y chân, tỉ lệ] · groves: cụm cây [x, y, bán kính, số cây]
 // Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới)
 // ============================================================
-import { LANDS } from './pxland.js?v=042579';
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=042579';
+import { LANDS } from './pxland.js?v=044567';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=044567';
 
 const R = (...a) => a.map(hex);
 const W0 = 1920, H0 = 1408;

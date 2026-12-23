@@ -1,6 +1,6 @@
 // SƠ ĐỒ KINH MẠCH (bảng Kỹ Năng bản Online): người nửa đen nửa trắng trên vòng thái cực,
 // các huyệt đạo là ô chiêu (tròn) và tâm pháp (thoi). Lớp tĩnh vẽ một lần; khí chạy theo kinh mạch mỗi khung.
-import { FONT } from './ui.js?v=042579';
+import { FONT } from './ui.js?v=044567';
 
 export const BODY_W = 600, BODY_H = 640;
 const CX = 300, RC = 340, RR = 292;   // tâm vòng thái cực trong khung

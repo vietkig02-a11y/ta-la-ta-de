@@ -1,17 +1,17 @@
 // ============================================================
 // ĐỘ KIẾP ĐỘT PHÁ (bản Online): cấp 50 → Tiên Thiên (tu tiếp tới 60)
 //  · 4 nguyên liệu: Lôi Tinh (đánh quái) · Yêu Đan (boss) · Thiên Liên (phó bản) · Ngộ Đạo Quả (nhiệm vụ đặc biệt)
-//  · Tỉ lệ: chính đạo 60% · ma đạo 40% · mỗi lần thất bại +5%
-//  · Độ kiếp diễn ra ngay trên bản đồ chính: mây đen, 9 đạo thiên lôi, linh khí tụ thân, trụ sáng lên trời (olkiep.js)
+//  · Không còn quay tỉ lệ: chịu được 9 đạo thiên lôi mà còn sống là vượt kiếp. Ma đạo bị sét mạnh hơn 20% · mỗi lần thất bại sét yếu đi 5%
+//  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời, né sét trong vòng trận (olkiep.js)
 //  · Mã quà "admin1": kinh nghiệm lớn + nguyên liệu + 100 tiên thạch, nhập không giới hạn
 // ============================================================
-import { W, H, bus, input, assets } from './core.js?v=042579';
-import { addText } from './combat.js?v=042579';
-import { ui, button, toast, note, FONT } from './ui.js?v=042579';
-import { save } from './quest.js?v=042579';
-import { OL_CAP1, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_SAFE, olHome, olBase } from './oldata.js?v=042579';
-import { olGainExp } from './online.js?v=042579';
-import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=042579';
+import { W, H, bus, input, assets } from './core.js?v=044567';
+import { addText } from './combat.js?v=044567';
+import { ui, button, toast, note, FONT } from './ui.js?v=044567';
+import { save } from './quest.js?v=044567';
+import { OL_CAP1, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP } from './oldata.js?v=044567';
+import { olGainExp, olStats, olTaken } from './online.js?v=044567';
+import { kiepNew, kiepRelease, drawKiepSky, KIEP_SUM } from './olkiep.js?v=044567';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
@@ -21,7 +21,12 @@ export const OL_MATS = [
 ];
 export const NGQ = { kills: 40, boss: 1, p: 0.6 };
 export const matsOf = o => o.mats || (o.mats = {});
-export const breakChance = o => Math.min(0.95, (olBranch(o) === 'm' ? 0.4 : 0.6) + 0.05 * (o.dpFail || 0));
+// sức thiên lôi: ma đạo mạnh hơn 20%, mỗi lần thất bại yếu đi 5% (tối đa 40%)
+export const kiepPower = o => (olBranch(o) === 'm' ? 1.2 : 1) * Math.max(0.6, 1 - 0.05 * (o.dpFail || 0));
+// hệ số sát thương sét sau phòng thủ, giảm sát thương trên đồ
+function kiepTaken(game) { const p = game.player, S = olStats(game.state, p); return kiepPower(game.state.ol) * (0.35 + 0.65 * olTaken(S, 55)); }
+// % máu mất nếu trúng đủ cả 9 đạo
+const kiepTotal = game => Math.round(KIEP_SUM * kiepTaken(game) * 100);
 const matsFull = o => OL_MATS.every(m => (matsOf(o)[m.id] || 0) >= m.need);
 export const breakReady = o => !!o && !o.dp && o.lv >= OL_CAP1 && o.exp >= olExpNeed(o.lv) && matsFull(o);
 globalThis.__olBreakReady = breakReady;
@@ -57,17 +62,17 @@ export function matIcon(ctx, id, x, y, s) {
 
 // hỏi lại lần nữa trước khi độ kiếp (mất nguyên liệu, không hoàn lại): che bảng, chỉ còn hai nút
 function drawKiepAsk(ctx, game) {
-  const o = game.state.ol, w = 500, h = 250, x = W / 2 - w / 2, y = H / 2 - h / 2;
+  const o = game.state.ol, w = 540, h = 280, x = W / 2 - w / 2, y = H / 2 - h / 2;
   ui.buttons.length = 0;
   ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, 0, W, H);
   box(ctx, x, y, w, h, 14, 'rgba(34,20,46,0.99)', '#e0c070');
-  text(ctx, 'Xác nhận độ kiếp?', x + w / 2, y + 44, 24, '#ffe28a', { align: 'center', bold: true });
-  text(ctx, `Tỉ lệ thành công ${Math.round(breakChance(o) * 100)}%`, x + w / 2, y + 82, 18, '#e8ccff', { align: 'center', bold: true });
-  text(ctx, 'Dùng hết số nguyên liệu yêu cầu, không hoàn lại.', x + w / 2, y + 112, 14, INK, { align: 'center' });
-  text(ctx, 'Thất bại: giữ nguyên cấp và kinh nghiệm, lần sau +5%.', x + w / 2, y + 134, 14, DIM, { align: 'center' });
-  text(ctx, 'Lôi kiếp giáng tại tông môn (đang ở nơi khác sẽ được đưa về).', x + w / 2, y + 156, 13, '#c8b4ff', { align: 'center' });
-  button(ctx, 'Huỷ', x + 36, y + 170, 200, 50, () => { ui.kiepAsk = false; }, { size: 18 });
-  button(ctx, '⚡  Độ kiếp', x + w - 236, y + 170, 200, 50, () => { ui.kiepAsk = false; if (breakReady(o)) startKiep(game); }, { size: 18, primary: true });
+  text(ctx, 'Xác nhận độ kiếp?', x + w / 2, y + 42, 24, '#ffe28a', { align: 'center', bold: true });
+  text(ctx, '9 đạo thiên lôi giáng ngay tại chỗ đang đứng, càng về sau càng mạnh.', x + w / 2, y + 76, 14, '#e8ccff', { align: 'center' });
+  text(ctx, 'Chỉ đi được trong vòng trận: rời vòng sét để né, máu mất không hồi được.', x + w / 2, y + 100, 14, INK, { align: 'center' });
+  text(ctx, `Trúng đủ 9 đạo: mất khoảng ${kiepTotal(game)}% máu tối đa. Còn sống là thành công.`, x + w / 2, y + 126, 15, '#ffb0a0', { align: 'center', bold: true });
+  text(ctx, 'Dùng hết nguyên liệu yêu cầu. Thất bại: giữ cấp, lần sau sét yếu đi 5%.', x + w / 2, y + 152, 13, DIM, { align: 'center' });
+  button(ctx, 'Huỷ', x + 40, y + 190, 210, 54, () => { ui.kiepAsk = false; }, { size: 18 });
+  button(ctx, '⚡  Độ kiếp', x + w - 250, y + 190, 210, 54, () => { ui.kiepAsk = false; if (breakReady(o)) startKiep(game); }, { size: 18, primary: true });
   if (input.hit('escape')) ui.kiepAsk = false;
 }
 export function drawBreakPanel(ctx, game) {
@@ -96,13 +101,13 @@ export function drawBreakPanel(ctx, game) {
   } else {
     const rows = [[`Đạt cấp ${OL_CAP1}`, o.lv >= OL_CAP1], [`Kinh nghiệm đầy (${Math.floor((o.lv >= OL_CAP1 ? ep : 0) * 100)}%)`, o.lv >= OL_CAP1 && ep >= 1], ['Đủ 4 nguyên liệu', matsFull(o)]];
     rows.forEach(([s, ok], i) => text(ctx, `${ok ? '✓' : '✕'}  ${s}`, rx + 22, y + 108 + i * 28, 15, ok ? '#9fe68a' : '#ff9a8a', { bold: true }));
-    const ch = breakChance(o), br = olBranch(o);
-    text(ctx, `${Math.round(ch * 100)}%`, rx + rw / 2, y + 232, 46, ch >= 0.6 ? '#9fe68a' : '#ffd76a', { align: 'center', bold: true });
-    text(ctx, `Tỉ lệ thành công · ${OL_BRANCH[br].name}${br === 'm' ? ' (thấp hơn chính đạo 20%)' : ''}`, rx + rw / 2, y + 256, 12, DIM, { align: 'center', max: rw - 16 });
-    if (o.dpFail) text(ctx, `Đã thất bại ${o.dpFail} lần: +${o.dpFail * 5}%`, rx + rw / 2, y + 276, 12, '#e8ccff', { align: 'center' });
+    const tot = kiepTotal(game), br = olBranch(o);
+    text(ctx, `${tot}%`, rx + rw / 2, y + 232, 44, tot <= 100 ? '#9fe68a' : '#ffd76a', { align: 'center', bold: true });
+    text(ctx, 'máu mất nếu trúng đủ 9 đạo thiên lôi', rx + rw / 2, y + 254, 12, DIM, { align: 'center', max: rw - 16 });
+    text(ctx, `${OL_BRANCH[br].name}${br === 'm' ? ' (sét mạnh hơn 20%)' : ''}${o.dpFail ? ` · đã bại ${o.dpFail} lần (−${Math.min(40, o.dpFail * 5)}%)` : ''}`, rx + rw / 2, y + 274, 12, '#e8ccff', { align: 'center', max: rw - 16 });
     const ready = breakReady(o);
     button(ctx, '⚡  ĐỘ KIẾP', rx + rw / 2 - 110, y + 292, 220, 46, () => { if (!breakReady(o)) return toast('Chưa đủ điều kiện độ kiếp.', false); ui.kiepAsk = true; }, { size: 19, primary: ready });
-    text(ctx, 'Thất bại: mất nguyên liệu, giữ nguyên kinh nghiệm.', rx + rw / 2, y + 362, 11, DIM, { align: 'center', max: rw - 16 });
+    text(ctx, 'Sống sót là vượt kiếp · bại thì mất nguyên liệu.', rx + rw / 2, y + 362, 11, DIM, { align: 'center', max: rw - 16 });
   }
   // nhiệm vụ ngộ đạo
   const qy = y + 394; box(ctx, x + 24, qy, w - 48, 196, 12, 'rgba(210,240,120,0.06)', 'rgba(210,240,120,0.35)');
@@ -125,26 +130,26 @@ export function drawBreakPanel(ctx, game) {
 // ---------- ĐỘ KIẾP (cảnh diễn ra ngay trên bản đồ: olkiep.js) ----------
 export function startKiep(game) {
   const st = game.state, o = st.ol, p = game.player; if (!p || !breakReady(o) || game._kiep) return;
-  const ok = Math.random() < breakChance(o);
-  for (const m of OL_MATS) o.mats[m.id] -= m.need;
-  if (ok) { o.dp = 1; o.dpFail = 0; if (!o.dpPts) { o.dpPts = 1; o.pts += OL_DP.pts; } } else o.dpFail = (o.dpFail || 0) + 1;
-  save(st); ui.panel = null; ui.olMenu = false;
-  // phải độ kiếp ở bản đồ chính: đang ở bãi quái / phó bản thì đưa về tông môn
-  const here = game.scene && game.scene.id, home = OL_SAFE[olBase(here)] ? here : olHome(o);
-  const K = game._kiep = kiepNew(ok, olTitle(OL_CAP1 + 1));
-  K.home = home; K.failMsg = `Đạo cơ chấn động · lần sau tỉ lệ ${Math.round(breakChance(o) * 100)}%`;
-  K.onRes = () => { if (ok && !K.lvl) { K.lvl = true; olGainExp(game, 0, true); } };
+  if (game.arena || game.pocket || game.pvp || game._dg) return toast('Không thể độ kiếp trong phó bản hay đấu trường.', false);
+  const k = kiepTaken(game);
+  ui.panel = null; ui.olMenu = false; ui.menu = null; game._olRoute = null;
+  // ngay tại chỗ đang đứng (không đưa về tông môn)
+  const K = game._kiep = kiepNew(olTitle(OL_CAP1 + 1), { k });
+  // nguyên liệu chỉ mất khi đạo thiên lôi đầu tiên giáng xuống: thoát game lúc đang tụ linh khí không mất gì
+  K.onStorm = () => { if (K.paid) return; K.paid = true; for (const m of OL_MATS) o.mats[m.id] -= m.need; save(st); };
+  K.onWin = () => { o.dp = 1; o.dpFail = 0; if (!o.dpPts) { o.dpPts = 1; o.pts += OL_DP.pts; } olGainExp(game, 0, true); save(st); };
+  K.onLose = () => { o.dpFail = (o.dpFail || 0) + 1; save(st); K.failMsg = `Đạo cơ chấn động · lần sau thiên lôi yếu đi ${Math.min(40, o.dpFail * 5)}%`; };
   K.done = () => endKiep(game);
-  if (here !== home) globalThis.__tldLoadScene(home, 'start');
 }
 export function drawKiep(ctx, game) { drawKiepSky(ctx, game); }
-// hoạt ảnh lỗi giữa chừng: vẫn áp kết quả đã quay và báo cho người chơi, không để kẹt màn
+// hoạt ảnh lỗi giữa chừng: chưa phân thắng bại thì hoàn nguyên liệu, không để kẹt màn
 export function kiepAbort(game) {
-  const K = game._kiep; if (!K) return; const ok = K.ok;
-  endKiep(game); toast(ok ? 'ĐỘT PHÁ THÀNH CÔNG — bước vào Tiên Thiên!' : `Đột phá thất bại · lần sau tỉ lệ ${Math.round(breakChance(game.state.ol) * 100)}%`, ok);
+  const K = game._kiep; if (!K) return; const phase = K.phase;
+  if (K.paid && phase !== 'win' && phase !== 'lose') { for (const m of OL_MATS) matsOf(game.state.ol)[m.id] += m.need; }
+  endKiep(game); toast(phase === 'win' ? 'ĐỘT PHÁ THÀNH CÔNG — bước vào Tiên Thiên!' : phase === 'lose' ? 'Độ kiếp thất bại.' : 'Cảnh độ kiếp bị lỗi — đã hoàn lại nguyên liệu.', phase === 'win');
 }
 export function endKiep(game) {
-  const K = game._kiep; if (!K) return; K.onRes(); kiepRelease(game); game._kiep = null; const p = game.player;
+  const K = game._kiep; if (!K) return; kiepRelease(game); game._kiep = null; const p = game.player;
   if (p) { if (globalThis.__olRefresh) globalThis.__olRefresh(); p.hp = p.maxHp; p.qi = p.maxQi; }
   save(game.state);
 }

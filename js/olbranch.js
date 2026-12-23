@@ -4,11 +4,11 @@
 // Đạo quyết định bộ chiêu và 2 tâm pháp cấp 12 · 22. Lần đầu chọn miễn phí; đổi đạo tốn bạc, cấp chiêu giữ theo ô,
 // điểm 2 tâm pháp của đạo cũ được hoàn lại.
 // ============================================================
-import { W, H, bus } from './core.js?v=042579';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=042579';
-import { save } from './quest.js?v=042579';
-import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, olBranch, olBrMain, olBrCost } from './oldata.js?v=042579';
-import { skIcon } from './olcity.js?v=042579';
+import { W, H, bus } from './core.js?v=044567';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=044567';
+import { save } from './quest.js?v=044567';
+import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, olBranch, olBrMain, olBrCost } from './oldata.js?v=044567';
+import { skIcon } from './olcity.js?v=044567';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e', GOLD = '#e6c27a';
 const rgb = c => `rgb(${c.join(',')})`;
@@ -73,6 +73,6 @@ export function drawBranchPanel(ctx, game) {
 export function branchTick(game) {
   const o = game.state && game.state.ol; if (!o || !o.cls) return;
   if (o.lv >= OL_BRLV && !o.br && !o._brSeen) { o._brSeen = 1; o.brAsk = 1; }
-  if (o.brAsk && !ui.panel && !ui.dialog && !game.cutscene && !(globalThis.__olLvFxBusy && globalThis.__olLvFxBusy())) { o.brAsk = 0; ui.panel = 'olbranch'; }
+  if (o.brAsk && !ui.panel && !ui.dialog && !game.cutscene && !game._kiep && !(globalThis.__olLvFxBusy && globalThis.__olLvFxBusy())) { o.brAsk = 0; ui.panel = 'olbranch'; }
 }
 globalThis.__olBrTick = branchTick;

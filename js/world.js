@@ -1,8 +1,8 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand, gfx } from './core.js?v=042579';
-import { SCENES } from './data.js?v=042579';
-import { groundFx } from './olgfx.js?v=042579';
-import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=042579';
+import { W, H, assets, clamp, rand, gfx } from './core.js?v=044567';
+import { SCENES } from './data.js?v=044567';
+import { groundFx } from './olgfx.js?v=044567';
+import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=044567';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -218,6 +218,8 @@ export class Scene {
         let a = 1;
         if (!p.nofade) {
         if (player && player.y < p.y - 10 && player.y > p.y - p.ph * 0.85 && Math.abs(player.x - p.x) < p.pw * 0.42) a = 0.5;
+        // vòng trận độ kiếp (kz): vật nào che vào vòng thì làm trong suốt
+        const k = this.kz; if (k && p.y > k.y - k.ry - 30 && p.y - p.ph < k.y + k.ry && p.x + p.pw * 0.5 > k.x - k.rx && p.x - p.pw * 0.5 < k.x + k.rx) a = Math.min(a, k.a);
         }
         ctx.globalAlpha = a; const px = this.def.pixel && !(p.img && p.img.startsWith('pxh/')); if (px) ctx.imageSmoothingEnabled = false;
         if (p.sway && (gfx.anim || !this.def.online)) {
