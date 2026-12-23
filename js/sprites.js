@@ -1,5 +1,5 @@
 // Atlas nhân vật: 5 hướng gốc (S, SW, W, NW, N), 3 hướng còn lại lật gương.
-import { assets } from './core.js?v=056690';
+import { assets } from './core.js?v=059014';
 const ROWDIR = [0, 1, 2, 3, 4, 3, 2, 1];
 const LV = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]];
 const FLIP = [false, false, false, false, false, true, true, true];
@@ -68,6 +68,7 @@ export class Atlas {
     if (opts.breath != null) { const s = Math.sin(opts.breath); ctx.scale(1 - 0.008 * s, 1 + 0.017 * s); }
     const blit = () => opts.wave != null ? waveBlit(ctx, src, sx, 0, I.w, I.h, I.ax, I.ay, scale, opts.wave) : ctx.drawImage(src, sx, 0, I.w, I.h, -I.ax * scale, -I.ay * scale, I.w * scale, I.h * scale);
     blit();
+    if (opts.f1 != null && opts.mix > 0) { ctx.globalAlpha = (opts.alpha ?? 1) * opts.mix; ctx.drawImage(src, (opts.f1 % I.n) * I.w, 0, I.w, I.h, -I.ax * scale, -I.ay * scale, I.w * scale, I.h * scale); ctx.globalAlpha = opts.alpha ?? 1; }
     if (opts.flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (opts.alpha ?? 1) * 0.75; blit(); }
     ctx.restore();
     return true;

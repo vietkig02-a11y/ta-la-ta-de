@@ -51,7 +51,7 @@ export class World {
   online() { return this.socks().filter(w => this.att(w).name); }
   sys(ws, m) { this.send(ws, { t: 'sys', m }); }
   bcast(m, filter) { for (const w of this.online()) if (!filter || filter(w, this.att(w))) this.send(w, m); }
-  pub(a) { return { n: a.name, s: a.s, x: a.x, y: a.y, d: a.d, an: a.an, c: a.c, lv: a.lv, hp: a.hp, mh: a.mh, pk: !!a.pk, cl: a.clan || '', ti: a.ti || '', pet: a.pet || '', mt: a.mt || '', dead: !!a.dead }; }
+  pub(a) { return { n: a.name, s: a.s, x: a.x, y: a.y, d: a.d, an: a.an, c: a.c, lv: a.lv, hp: a.hp, mh: a.mh, pk: !!a.pk, cl: a.clan || '', ti: a.ti || '', pet: a.pet || '', mt: a.mt || '', br: a.br || 'p', vt: a.vt == null ? null : a.vt, of: a.of || '', dead: !!a.dead }; }
 
   // ---------- vòng nhận tin ----------
   async webSocketMessage(ws, raw) {
@@ -112,7 +112,7 @@ export class World {
   // ---------- vị trí ----------
   on_pos(ws, a, m) {
     const prev = a.s;
-    Object.assign(a, { s: String(m.s || '').slice(0, 40), x: +m.x || 0, y: +m.y || 0, d: m.d | 0, an: String(m.an || 'walk').slice(0, 12), c: String(m.c || '').slice(0, 20), lv: m.lv | 0, hp: m.hp | 0, mh: m.mh | 0, pk: !!m.pk, ti: String(m.ti || '').slice(0, 24), pet: String(m.pet || '').slice(0, 20), mt: String(m.mt || '').slice(0, 20), dead: !!m.dead });
+    Object.assign(a, { s: String(m.s || '').slice(0, 40), x: +m.x || 0, y: +m.y || 0, d: m.d | 0, an: String(m.an || 'walk').slice(0, 12), c: String(m.c || '').slice(0, 20), lv: m.lv | 0, hp: m.hp | 0, mh: m.mh | 0, pk: !!m.pk, br: m.br === 'm' ? 'm' : 'p', vt: m.vt == null ? null : Math.max(0, Math.min(5, m.vt | 0)), of: String(m.of || '').replace(/[^0-9.]/g, '').slice(0, 14), ti: String(m.ti || '').slice(0, 24), pet: String(m.pet || '').slice(0, 20), mt: String(m.mt || '').slice(0, 20), dead: !!m.dead });
     this.setAtt(ws, a);
     if (prev && prev !== a.s) this.bcast({ t: 'gone', n: a.name }, (w, b) => b.s === prev && w !== ws);
     const msg = { t: 'p', ...this.pub(a) };

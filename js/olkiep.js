@@ -6,13 +6,13 @@
 //  · Máu mất không hồi được: còn sống qua đạo thứ 9 là vượt kiếp, hết máu là thất bại
 //  Ảnh trời mây, mây rời, sét, Lôi Long, nổ sét, rồng, phượng vẽ bằng Gemini (pfx/pfx_x16_kp_*).
 // ============================================================
-import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=056690';
-import { fx, PFX } from './combat.js?v=056690';
-import { button, FONT, ui } from './ui.js?v=056690';
-import { skImg } from './olskfx.js?v=056690';
-import { zigzag } from './olforge.js?v=056690';
-import { olBranch } from './oldata.js?v=056690';
-import { INK_ART, inkRelease, drawDragonCoil, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=056690';
+import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=059014';
+import { fx, PFX } from './combat.js?v=059014';
+import { button, FONT, ui } from './ui.js?v=059014';
+import { skImg } from './olskfx.js?v=059014';
+import { zigzag } from './olforge.js?v=059014';
+import { olBranch } from './oldata.js?v=059014';
+import { INK_ART, inkRelease, drawDragonCoil, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=059014';
 
 const ARX = 250, ARY = 150, SQ = 0.55;        // vòng trận (đơn vị bản đồ) · độ dẹt góc nhìn 2.5D
 const T_BURST = 1.7, T_PT = 7;                   // vượt kiếp: lúc cột sáng bùng nổ · lúc pháp tướng hiện trong cột

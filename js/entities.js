@@ -1,10 +1,10 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { idlePose, drawSeated } from './sprites.js?v=056690';
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=056690';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=056690';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=056690';
-import { ptOn } from './thanthong.js?v=056690';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=056690';
+import { idlePose, drawSeated } from './sprites.js?v=059014';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=059014';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=059014';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=059014';
+import { ptOn } from './thanthong.js?v=059014';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=059014';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -112,11 +112,11 @@ class Actor {
     if (fight && !A.m.anims[anim] && !A.m.anims.walk) { A = late || this.atlas; own = A !== this.atlas; }
     const has = A.m.anims[anim];
     const still = !this.dead && (anim === 'walk' || anim === 'idle') && Math.floor(fr) === 0 && Math.abs(this.vx || 0) + Math.abs(this.vy || 0) < 12;
-    const opts = { breath: still ? performance.now() / 420 + ((this.x * 0.013 + this.y * 0.007) % 6.28) : null, wave: still && !this.down && (this instanceof Player || this instanceof NPC) ? performance.now() / 300 + ((this.x * 0.013 + this.y * 0.007) % 6.28) : null, tint: own ? (this.tint || null) : this.tint || this.ch.tint || (this.d && this.d.tint) || (this.ch.fbTint && this.atlas !== atlases[this.ch.atlas] ? this.ch.fbTint : null), flash: this.flash > 0, alpha: this.dead ? Math.max(0, 1 - Math.max(0, this.deadT - 1.2)) : (this.invuln > 0 && this.isPlayer && !this._solid ? 0.55 : 1) };
+    const opts = { breath: still && !(this instanceof NPC) && !A.m.anims.idle ? performance.now() / 420 + ((this.x * 0.013 + this.y * 0.007) % 6.28) : null, wave: null, tint: own ? (this.tint || null) : this.tint || this.ch.tint || (this.d && this.d.tint) || (this.ch.fbTint && this.atlas !== atlases[this.ch.atlas] ? this.ch.fbTint : null), flash: this.flash > 0, alpha: this.dead ? Math.max(0, 1 - Math.max(0, this.deadT - 1.2)) : (this.invuln > 0 && this.isPlayer && !this._solid ? 0.55 : 1) };
     // NPC đứng trên bản đồ Online: chạy hoạt ảnh nghỉ (thở, tóc áo lay, thỉnh thoảng làm một động tác riêng)
-    if (still && this instanceof NPC && !this.down && this.dir === 0 && A.m.idle && window.__OL_ONLY && A.drawIdle(ctx, this.x, this.y - (this._lift || 0), this.scale, idleFrame(this, A.m.idle.n), opts)) return;
+    if (still && this instanceof NPC && !this.down && this.dir === 0 && A.m.idle && window.__OL_ONLY && idleMix(this, A.m.idle.n, opts) && A.drawIdle(ctx, this.x, this.y - (this._lift || 0), this.scale, opts.f0, opts)) return;
     // model nhân vật chính bản mới: có hàng đứng thở riêng (đứng là chạy vòng thở, tóc áo lay theo gió)
-    if (A.m.anims.idle && !this.dead && !this.down && (anim === 'walk' || anim === 'idle' || (this._onMount && anim === 'run')) && (this.isPlayer || still)) { const q = idlePose(A, this, this.dir); opts.wave = null; if (opts.breath == null) opts.breath = performance.now() / 420; if (this._onMount && this._sit) drawSeated(A, ctx, q, this.dir, this.x, this.y - (this._lift || 0), this.scale, this._sit, opts); else A.draw(ctx, q[0], this.dir, q[1], this.x, this.y - (this._lift || 0), this.scale, opts); return; }
+    if (A.m.anims.idle && !this.dead && !this.down && (anim === 'walk' || anim === 'idle' || (this._onMount && anim === 'run')) && (this.isPlayer || still)) { const q = idlePose(A, this, this.dir); if (this._onMount && this._sit) drawSeated(A, ctx, q, this.dir, this.x, this.y - (this._lift || 0), this.scale, this._sit, opts); else A.draw(ctx, q[0], this.dir, q[1], this.x, this.y - (this._lift || 0), this.scale, opts); return; }
     A.draw(ctx, has ? anim : 'walk', this.dir, fr, this.x, this.y - (this._lift || 0), this.scale * (own && A.m.res ? 1 : 1), opts);
   }
 }
@@ -479,7 +479,7 @@ export class Player extends Actor {
 }
 
 Player.prototype.draw = function (ctx) { const lift = globalThis.__mountDraw ? globalThis.__mountDraw(ctx, this) : 0; this._onMount = lift > 0; if (lift) { ctx.save(); ctx.translate(0, -lift); } this.drawMain(ctx); if (lift) ctx.restore(); };
-Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && this.form !== 'soul' && !(this.state && this.state.auraOff) ? Math.max(this.auraA, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) { const b = this.bf || {}; { const au = this.state && this.state.aura, cl = au && AURA_CLS.find(c => c.id === au.cls); drawAura(ctx, this, cl ? cl.col : [255, 190, 220], aa, b.kimchung > 0 ? 'thanh' : b.cuuduong > 0 ? 'long' : (au && au.kind) || 'hoa'); } } const sa = hasSwordAura(this) && this.form !== 'soul'; if (sa) drawSwordAura(ctx, this, 'back', aa > 0 ? 1 : 0.55); this.drawBody(ctx); if (sa) drawSwordAura(ctx, this, 'front', aa > 0 ? 1 : 0.55); if (!this.hidden && this.form !== 'soul') drawShield(ctx, this); };
+Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && this.form !== 'soul' && !(this.state && this.state.auraOff) ? Math.max(this.auraA, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) { const b = this.bf || {}; { const au = this.state && this.state.aura, cl = au && AURA_CLS.find(c => c.id === au.cls); drawAura(ctx, this, cl ? cl.col : [255, 190, 220], aa, b.kimchung > 0 ? 'thanh' : b.cuuduong > 0 ? 'long' : (au && au.kind) || 'hoa'); } } const sa = hasSwordAura(this) && this.form !== 'soul'; if (sa) drawSwordAura(ctx, this, 'back', aa > 0 ? 1 : 0.55); const vk = globalThis.__olVk; if (vk) vk(ctx, this, false); this.drawBody(ctx); if (vk) vk(ctx, this, true); if (sa) drawSwordAura(ctx, this, 'front', aa > 0 ? 1 : 0.55); if (!this.hidden && this.form !== 'soul') drawShield(ctx, this); };
 // bộ khung đánh tải sau: chưa về kịp thì dùng tạm model đi lại, không để nhân vật biến mất
 function fightAtl(a) { const F = a.fightAtlas; if (F && F.lazyName) { F.need(); return a.atlas; } return F || a.atlas; }
 Player.prototype.drawBody = function (ctx) {
@@ -1184,16 +1184,15 @@ export class Enemy extends Actor {
   }
 }
 
-// khung hoạt ảnh nghỉ: đứng thở một lúc rồi làm động tác (khung 1→6, dừng ở đỉnh), mỗi NPC lệch pha nhau
-const IDLE_STEPS = [[1, 0.13], [2, 0.13], [3, 0.16], [4, 0.5], [5, 0.15], [6, 0.16]];
+// hoạt ảnh nghỉ của NPC: đứng yên hẳn 7–15 giây rồi mới làm một động tác, các khung hòa dần vào nhau (không giật, không rung)
+const IDLE_STEPS = [[1, 0.2], [2, 0.2], [3, 0.24], [4, 0.9], [5, 0.24], [6, 0.24]];
 const IDLE_ACT = IDLE_STEPS.reduce((s, q) => s + q[1], 0);
-function idleFrame(a, n) {
+function idleMix(a, n, o) {
   if (a._idleH == null) a._idleH = Math.abs(Math.sin(a.x * 12.9898 + a.y * 78.233) * 43758.5453) % 1;
-  const rest = 0.9 + a._idleH * 1.5, T = rest + IDLE_ACT;
-  let t = (performance.now() / 1000 + a._idleH * T * 7) % T - rest;
-  if (t < 0) return 0;
-  for (const [f, d] of IDLE_STEPS) { if (t < d) return Math.min(f, n - 1); t -= d; }
-  return 0;
+  const rest = 7 + a._idleH * 8, T = rest + IDLE_ACT; let t = (performance.now() / 1000 + a._idleH * T * 7) % T - rest; o.f0 = 0; o.f1 = null;
+  if (t < 0) { if (t > -0.14) { o.f1 = 1; o.mix = 1 + t / 0.14; } return true; }
+  for (let i = 0; i < IDLE_STEPS.length; i++) { const [f, d] = IDLE_STEPS[i]; if (t < d) { o.f0 = Math.min(f, n - 1); if (d - t < 0.14) { o.f1 = i + 1 < IDLE_STEPS.length ? Math.min(IDLE_STEPS[i + 1][0], n - 1) : 0; o.mix = 1 - (d - t) / 0.14; } return true; } t -= d; }
+  return true;
 }
 
 export class NPC extends Actor {

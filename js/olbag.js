@@ -1,19 +1,20 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, 10 ô trang bị quanh người, chỉ số. Phải: túi đồ gộp (trang bị, đan dược, ngọc, đá, đồ nhiệm vụ)
 // có lọc và trang, bấm một ô xem chi tiết + thao tác; tab Tiềm năng để cộng điểm.
-import { W, H, input, assets } from './core.js?v=056690';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=056690';
-import { save } from './quest.js?v=056690';
-import { atlases } from './entities.js?v=056690';
-import { idlePose } from './sprites.js?v=056690';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=056690';
+import { W, H, input, assets } from './core.js?v=059014';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=059014';
+import { save } from './quest.js?v=059014';
+import { atlases } from './entities.js?v=059014';
+import { idlePose } from './sprites.js?v=059014';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=059014';
 import { OG_SLOTS, OG_Q, OG_STAT, OG_BAG, OG_MAXLV, ogState, ogIcon, ogName, ogStats, ogReq, ogCost, ogChance, ogSalvage, ogRecalc,
-  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=056690';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=056690';
-import { usePot } from './olvital.js?v=056690';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=056690';
-import { DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=056690';
-import { addAttr } from './online.js?v=056690';
+  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=059014';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=059014';
+import { usePot } from './olvital.js?v=059014';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=059014';
+import { DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=059014';
+import { addAttr } from './online.js?v=059014';
+import { drawVk, vkInfo } from './olvk.js?v=059014';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -69,9 +70,11 @@ export function drawBagPanel(ctx, game) {
   const mx = lx, my = y0 + 110, mw = lw, mh = 370; box(ctx, mx, my, mw, mh, 12, 'rgba(255,255,255,0.035)');
   { const cx = mx + mw / 2, fy = my + mh - 46, gr = ctx.createRadialGradient(cx, fy - 120, 10, cx, fy - 120, 190); gr.addColorStop(0, rgb(C.col, 0.22)); gr.addColorStop(1, rgb(C.col, 0)); ctx.fillStyle = gr; ctx.fillRect(mx, my, mw, mh);
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(cx, fy, 70, 18, 0, 0, 7); ctx.fill(); ctx.strokeStyle = rgb(C.col, 0.5); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, fy, 82, 22, 0, 0, 7); ctx.stroke();
-    const A = atlases[WALK[o.cls]] || atlases.tadiem, dir = ui.bagDir ?? 0;
-    if (A) { const t = performance.now() / 1000; if (A.m.anims.idle) { const q = ui.bagWalk ? ['walk', t * 13] : idlePose(A, ui, dir); A.draw(ctx, q[0], dir, q[1], cx, fy, 2.05); } else A.draw(ctx, 'walk', dir, ui.bagWalk ? t * 8 : 0, cx, fy + Math.sin(t * 2) * 1.5, 2.05); }
-    else portrait(ctx, o.cls, cx, fy - 120, 150, 'diamond_ink');
+    const pl = game.player, A = (pl && pl._of && pl.atlas) || atlases[WALK[o.cls]] || atlases.tadiem, dir = ui.bagDir ?? 0, vk = f => { if (!o.noVk) drawVk(ctx, ui, cx, fy, dir, 2.05, { ...vkInfo(st), front: f, still: 1 }); };
+    vk(false); if (A) { const t = performance.now() / 1000; if (A.m.anims.idle) { const q = ui.bagWalk ? ['walk', t * 13] : idlePose(A, ui, dir); A.draw(ctx, q[0], dir, q[1], cx, fy, 2.05); } else A.draw(ctx, 'walk', dir, ui.bagWalk ? t * 8 : 0, cx, fy + Math.sin(t * 2) * 1.5, 2.05); }
+    else portrait(ctx, o.cls, cx, fy - 120, 150, 'diamond_ink'); vk(true);
+    button(ctx, o.noVk ? 'Thần binh: ẩn' : 'Thần binh: hiện', mx + 84, my + 8, 124, 24, () => { o.noVk = o.noVk ? 0 : 1; save(st); }, { size: 11 });
+    button(ctx, o.noOutfit ? 'Trang phục: gốc' : 'Trang phục: theo đồ', mx + mw - 84 - 144, my + 8, 144, 24, () => { o.noOutfit = o.noOutfit ? 0 : 1; save(st); }, { size: 11 });
     button(ctx, '◀', cx - 70, fy + 14, 34, 24, () => { ui.bagDir = ((ui.bagDir ?? 0) + 1) % 8; }, { size: 12 });
     button(ctx, ui.bagWalk ? '■' : '▶', cx - 17, fy + 14, 34, 24, () => { ui.bagWalk = !ui.bagWalk; }, { size: 12 });
     button(ctx, '▶', cx + 36, fy + 14, 34, 24, () => { ui.bagDir = ((ui.bagDir ?? 0) + 7) % 8; }, { size: 12 }); }

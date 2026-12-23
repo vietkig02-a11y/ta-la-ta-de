@@ -1,15 +1,16 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { W, H, bus, input, assets } from './core.js?v=056690';
-import { atlases } from './entities.js?v=056690';
-import { idlePose, drawSeated, SIT } from './sprites.js?v=056690';
-import { addText, pfx } from './combat.js?v=056690';
-import { ui, button, toast, note, FONT } from './ui.js?v=056690';
-import { save } from './quest.js?v=056690';
-import { OL_SERVER } from './olcfg.js?v=056690';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=056690';
-import { SCENES } from './data.js?v=056690';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=059014';
+import { W, H, bus, input, assets } from './core.js?v=059014';
+import { atlases } from './entities.js?v=059014';
+import { idlePose, drawSeated, SIT } from './sprites.js?v=059014';
+import { addText, pfx } from './combat.js?v=059014';
+import { ui, button, toast, note, FONT } from './ui.js?v=059014';
+import { save } from './quest.js?v=059014';
+import { OL_SERVER } from './olcfg.js?v=059014';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=059014';
+import { SCENES } from './data.js?v=059014';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -85,11 +86,11 @@ export const sceneKey = game => { const k = (game.state.ol && game.state.ol.khu)
 export function askKhu(game) { send({ t: 'khu', s: game.scene.id }); }
 class Remote {
   constructor(n) { this.n = n; this.x = this.tx = 0; this.y = this.ty = 0; this.dir = 0; this.frame = 0; this.scale = 0.85; this.isRemote = true; this.first = true; }
-  set(m) { Object.assign(this, { s: m.s, tx: m.x, ty: m.y, dir: m.d, an: m.an, c: m.c, lv: m.lv, hp: m.hp, mh: m.mh, pk: m.pk, cl: m.cl, ti: m.ti, pet: m.pet, mt: m.mt, dead: m.dead }); if (this.first) { this.x = m.x; this.y = m.y; this.first = false; } this.seen = performance.now(); }
+  set(m) { Object.assign(this, { s: m.s, tx: m.x, ty: m.y, dir: m.d, an: m.an, c: m.c, lv: m.lv, hp: m.hp, mh: m.mh, pk: m.pk, cl: m.cl, ti: m.ti, pet: m.pet, mt: m.mt, br: m.br, vt: m.vt, of: m.of, dead: m.dead }); if (this.first) { this.x = m.x; this.y = m.y; this.first = false; } this.seen = performance.now(); }
   update(dt) { const dx = this.tx - this.x, dy = this.ty - this.y, d = Math.hypot(dx, dy); if (d > 600) { this.x = this.tx; this.y = this.ty; } else if (d > 1) { const k = Math.min(1, dt * 10); this.x += dx * k; this.y += dy * k; }
     this.moving = d > 4 || this.an === 'run'; this.frame += dt * (this.moving ? 16 : 5); }
   draw(ctx) {
-    const A = atlases[WALK[this.c]] || atlases.tadiem; if (!A) return;
+    const dr = this.of && !this.dead ? dressOf(this.c, this.of) : null, A = (dr && dr.walk) || atlases[WALK[this.c]] || atlases.tadiem; if (!A) return;
     // linh thú đi theo (vẽ trước, nằm sau lưng)
     if (this.pet && globalThis.__olDrawPet) { const P = this.pa = this.pa && this.pa.pet.id === this.pet ? this.pa : { isPet: true, pet: { id: this.pet, lv: 10 }, x: this.x - 60, y: this.y + 16, face: 1, hop: 0, t: 0, dir: 0 };
       const dx = this.x - 60 - P.x, dy = this.y + 16 - P.y, l = Math.hypot(dx, dy); P.t += 0.016; if (l > 6) { const k = Math.min(1, 0.08); P.x += dx * k; P.y += dy * k; P.hop += 0.16; P.movT = 0.1; P.dir = dirOf8(dx, dy); } else P.movT = 0; if (l > 600) { P.x = this.x - 60; P.y = this.y + 16; }
@@ -98,11 +99,16 @@ class Remote {
     let lift = 0; const MO = this.mt && !this.dead && globalThis.__mountAtlas ? globalThis.__mountAtlas('mo_' + this.mt) : null;
     if (MO) { MO.draw(ctx, 'walk', this.dir || 0, this.moving ? this.frame * 0.8 : 0, this.x, this.y, this.scale * 1.08); lift = (MOUNT_SEAT[this.mt] || 44) * 1.1; }
     const an = this.dead ? 'fall' : this.moving && !lift && A.m.anims.run ? 'run' : 'walk';
+    const V = this.vt == null || this.dead ? null : { cls: this.c, br: this.br, tier: this.vt }; if (V) drawVk(ctx, this, this.x, this.y - lift, this.dir || 0, this.scale, V);
     if (A.m.anims.idle && !this.dead && !(this.moving && !lift)) { const q = idlePose(A, this, this.dir || 0), sit = lift && SIT[this.mt]; if (sit) drawSeated(A, ctx, q, this.dir || 0, this.x, this.y - lift, this.scale, sit); else A.draw(ctx, q[0], this.dir || 0, q[1], this.x, this.y - lift, this.scale); }
     else A.draw(ctx, A.m.anims[an] ? an : 'walk', this.dir || 0, this.dead ? 7 : this.moving && !lift ? this.frame : 0, this.x, this.y - lift, this.scale, { alpha: this.dead ? 0.6 : 1 });
+    if (V) drawVk(ctx, this, this.x, this.y - lift, this.dir || 0, this.scale, { ...V, front: 1 });
     this.lift = lift;
   }
 }
+// dáng vẻ gửi cho người khác: nhánh tu, bậc hào quang thần binh, bộ trang phục (dựng lại mỗi giây)
+let LK = null, LKT = 0;
+function lookOf(st) { const n = performance.now(); if (!LK || n - LKT > 1000) { LKT = n; const v = vkInfo(st); LK = { br: v.br, vt: st.ol.noVk ? null : v.tier, of: outfitCode(st) }; } return LK; }
 export function netActors(game) { if (!netOn() || !game.scene) return []; const sid = sceneKey(game), now = performance.now(); return [...NET.remotes.values()].filter(r => r.s === sid && now - r.seen < 15000); }
 
 // ---------- gửi vị trí ----------
@@ -111,8 +117,8 @@ export function netTick(game, dt) {
   const p = game.player, st = game.state, o = st.ol; if (!p || !game.scene) return;
   for (const r of NET.remotes.values()) r.update(dt);
   NET.posT -= dt; NET.saveT += dt;
-  const msg = { t: 'pos', s: sceneKey(game), x: Math.round(p.x), y: Math.round(p.y), d: p.dir, an: p.anim === 'run' || p._mRun ? 'run' : 'walk', c: o.cls, lv: o.lv, hp: Math.round(p.hp), mh: p.maxHp, pk: !!o.pk, ti: globalThis.__olTitleName ? globalThis.__olTitleName(st) : '', pet: globalThis.__olPetId ? globalThis.__olPetId(st) : '', mt: o.mountOn ? o.mount || '' : '', dead: !!p.dead };
-  const key = `${msg.s}|${msg.x}|${msg.y}|${msg.d}|${msg.an}|${msg.hp}|${msg.pk}|${msg.ti}|${msg.lv}|${msg.dead}|${msg.pet}|${msg.mt}`;
+  const msg = { t: 'pos', s: sceneKey(game), x: Math.round(p.x), y: Math.round(p.y), d: p.dir, an: p.anim === 'run' || p._mRun ? 'run' : 'walk', c: o.cls, lv: o.lv, hp: Math.round(p.hp), mh: p.maxHp, pk: !!o.pk, ti: globalThis.__olTitleName ? globalThis.__olTitleName(st) : '', pet: globalThis.__olPetId ? globalThis.__olPetId(st) : '', mt: o.mountOn ? o.mount || '' : '', dead: !!p.dead, ...lookOf(st) };
+  const key = `${msg.s}|${msg.x}|${msg.y}|${msg.d}|${msg.an}|${msg.hp}|${msg.pk}|${msg.ti}|${msg.lv}|${msg.dead}|${msg.pet}|${msg.mt}|${msg.br}|${msg.vt}|${msg.of}`;
   if ((key !== NET.lastPos && NET.posT <= 0) || NET.posT < -3) { NET.lastPos = key; NET.posT = 0.16; send(msg); }
   if (NET.saveT > 25) netSave(st);
   // PK: đạn của mình trúng người chơi khác
