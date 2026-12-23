@@ -332,6 +332,15 @@ export const OL_MAPS = {
     elite: ['ol_ma_tuong', 'Ma Tướng Thống Soái', 50], boss: ['ol_ma_de', 'Thiên Ma Đế', 50] },
   ol_tienkhu: { name: 'Hỗn Độn Tiên Khư', lv: [51, 60], n: 13, mobs: [['ol_tinhda_xoa', 'Tinh Không Dạ Xoa', 51, 52], ['ol_hukhong_loi', 'Hư Không Lôi Thú', 53, 54], ['ol_thienha_cot', 'Thiên Hà Cốt Cơ', 55, 56], ['ol_tinhvan_tuong', 'Tinh Vẫn Cự Tướng', 57, 58], ['ol_honnguyen_thu', 'Hỗn Nguyên Thú', 59, 60]],
     elite: ['ol_tinhvan_tuong', 'Tinh Vẫn Thống Soái', 60], boss: ['ol_honma_de', 'Hỗn Độn Ma Đế', 60] },
+  // 4 vùng tiên giới sau Thượng Thành
+  ol_duocvien: { name: 'Tiên Linh Dược Viên', lv: [51, 53], n: 16, mobs: [['ol_duoc_phong', 'Linh Dược Phong', 51, 51], ['ol_sam_tinh', 'Thiên Niên Sâm Tinh', 52, 52], ['ol_dao_yeu', 'Đào Hoa Yêu Cơ', 53, 53]],
+    elite: ['ol_dao_yeu', 'Bách Hoa Tiên Cô', 53], boss: ['ol_duoc_vuong', 'Dược Viên Thụ Vương', 53] },
+  ol_vanhai: { name: 'Vân Hải Tiên Đảo', lv: [54, 55], n: 16, mobs: [['ol_van_hac', 'Vân Hạc Yêu', 54, 54], ['ol_cuong_phong', 'Cương Phong Lang', 55, 55]],
+    elite: ['ol_van_hac', 'Vân Hạc Tiên Tướng', 55], boss: ['ol_bang_vuong', 'Côn Bằng Yêu Vương', 55] },
+  ol_longuyen: { name: 'Long Uyên Cấm Địa', lv: [56, 57], n: 16, mobs: [['ol_uyen_giao', 'Uyên Giao Tướng', 56, 56], ['ol_long_cot', 'Long Cốt Chiến Tướng', 57, 57]],
+    elite: ['ol_long_cot', 'Long Cốt Thống Lĩnh', 57], boss: ['ol_nghiet_long', 'Uyên Nghiệt Long', 57] },
+  ol_loidai: { name: 'Cửu Tiêu Lôi Đài', lv: [58, 60], n: 18, mobs: [['ol_loi_binh', 'Lôi Đài Thiên Binh', 58, 58], ['ol_kim_ho', 'Kim Điện Thiên Hổ', 59, 59], ['ol_loi_tuong', 'Cửu Thiên Lôi Tướng', 60, 60]],
+    elite: ['ol_loi_tuong', 'Lôi Bộ Chính Thần', 60], boss: ['ol_loi_ton', 'Lôi Đài Chiến Thần', 60] },
 };
 // phòng boss '<mã>_boss' dùng chung quái của bản đồ '<mã>'
 export const olBase = sid => String(sid || '').replace(/_boss$/, '');

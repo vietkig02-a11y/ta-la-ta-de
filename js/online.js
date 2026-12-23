@@ -2,28 +2,28 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { openLoadImages } from './loadscr.js?v=027944';
-import { W, H, bus, input, assets, dir8, gfx } from './core.js?v=027944';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=027944';
-import { Enemy, Player } from './entities.js?v=027944';
-import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=027944';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=027944';
-import { save } from './quest.js?v=027944';
-import { ogRecalc, ogState } from './olgear.js?v=027944';
-import { oqState } from './olquest.js?v=027944';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=027944';
-import { dgTick, drawDgHud, giftTick } from './olextra.js?v=027944';
-import './mapedits.js?v=027944';
-import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=027944';
-import { lootTick, lootCfg } from './olloot.js?v=027944';
-import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=027944';
-import { drawBody, bodyNode, BODY_W, SK_NODES, PAS_NODES, SK_PATH, PAS_PATH } from './olbody.js?v=027944';
-import { colReset } from './olcol.js?v=027944';
-import { skCast, skBuff } from './olskfx.js?v=027944';
-import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, artAt } from './olfx.js?v=027944';
-import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=027944';
-import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=027944';
-import { OL_DP, OL_MAXLV, olCap, olBase, olRoom, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, olSkills, OL_BUFF_CAST, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=027944';
+import { openLoadImages } from './loadscr.js?v=032040';
+import { W, H, bus, input, assets, dir8, gfx } from './core.js?v=032040';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=032040';
+import { Enemy, Player } from './entities.js?v=032040';
+import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=032040';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=032040';
+import { save } from './quest.js?v=032040';
+import { ogRecalc, ogState } from './olgear.js?v=032040';
+import { oqState } from './olquest.js?v=032040';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=032040';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=032040';
+import './mapedits.js?v=032040';
+import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=032040';
+import { lootTick, lootCfg } from './olloot.js?v=032040';
+import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=032040';
+import { drawBody, bodyNode, BODY_W, SK_NODES, PAS_NODES, SK_PATH, PAS_PATH } from './olbody.js?v=032040';
+import { colReset } from './olcol.js?v=032040';
+import { skCast, skBuff } from './olskfx.js?v=032040';
+import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, artAt } from './olfx.js?v=032040';
+import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=032040';
+import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=032040';
+import { OL_DP, OL_MAXLV, olCap, olBase, olRoom, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, olSkills, OL_BUFF_CAST, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=032040';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -487,8 +487,8 @@ const MOB_PROJ = { ol_trucyeu: ['dart', [140, 230, 120]], bc_moc_yeu: ['fireball
   ol_hoaho: ['fireball', [255, 150, 60]], ol_hoalan: ['fireball', [255, 110, 40]], tcm_de: ['palm', [200, 180, 255]], monphai: ['sword', [220, 230, 255]], ol_docxa: ['fireball', [120, 230, 110]],
   ol_oanlinh: ['fireball', [255, 90, 110]], ol_uxa: ['fireball', [90, 230, 225]], ol_tinhthiem: ['fireball', [170, 130, 255]], ol_malan: ['fireball', [220, 90, 230]],
   ol_doc_phong: ['dart', [215, 235, 90]], ol_hoa_nha: ['fireball', [255, 140, 50]], ol_loi_ung: ['dart', [170, 150, 255]], ol_bach_cot: ['fireball', [150, 255, 200]], ol_huyet_tang: ['palm', [255, 80, 80]], ol_thienha_cot: ['fireball', [230, 130, 255]] };
-const MOB_BITE = new Set(['ol_thienlang', 'ol_tinhgiai', 'ol_haclang', 'ol_cugiai', 'ol_cugiai_v', 'ol_banglang', 'ol_lon_rung', 'ol_thach_quy', 'ol_tri_chu', 'ol_hon_don', 'ol_honnguyen_thu', 'ol_loi_thu', 'ol_loi_thu_v', 'ol_hukhong_loi']);
-const MOB_CLAW = new Set(['ol_nam_yeu', 'ol_da_xoa', 'ol_tinhda_xoa', 'ol_loiho', 'ol_huyetthi', 'ol_huyetma', 'ol_thietkhoi', 'ol_bachho', 'ol_thiethung', 'ol_thikhoi', 'ol_viemma', 'ol_nhamkhoi', 'bc_moc_tuong', 'ol_tuyetyeu', 'ol_tuyetyeu_v', 'ol_sahat', 'ol_sahat_v']);
+const MOB_BITE = new Set(['ol_thienlang', 'ol_tinhgiai', 'ol_haclang', 'ol_cugiai', 'ol_cugiai_v', 'ol_banglang', 'ol_lon_rung', 'ol_thach_quy', 'ol_tri_chu', 'ol_hon_don', 'ol_honnguyen_thu', 'ol_loi_thu', 'ol_loi_thu_v', 'ol_hukhong_loi', 'ol_cuong_phong', 'ol_uyen_giao', 'ol_nghiet_long']);
+const MOB_CLAW = new Set(['ol_nam_yeu', 'ol_da_xoa', 'ol_tinhda_xoa', 'ol_loiho', 'ol_huyetthi', 'ol_huyetma', 'ol_thietkhoi', 'ol_bachho', 'ol_thiethung', 'ol_thikhoi', 'ol_viemma', 'ol_nhamkhoi', 'bc_moc_tuong', 'ol_tuyetyeu', 'ol_tuyetyeu_v', 'ol_sahat', 'ol_sahat_v', 'ol_sam_tinh', 'ol_duoc_vuong', 'ol_kim_ho']);
 function olAtkOf(type, kind) { const pj = MOB_PROJ[type], cd = kind === 'boss' ? 1.6 : kind === 'elite' ? 1.8 : 2.0;
   if (pj) return { kind: 'proj', obj: pj[0], col: pj[1], range: 430, cd, wind: kind === 'boss' ? 0.55 : 0.45 };
   return { kind: MOB_BITE.has(type) ? 'bite' : MOB_CLAW.has(type) ? 'claw' : 'slash', range: kind === 'boss' ? 130 : 95, cd, wind: kind === 'boss' ? 0.5 : 0.4 }; }

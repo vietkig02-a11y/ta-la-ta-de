@@ -1,8 +1,8 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand, gfx } from './core.js?v=027944';
-import { SCENES } from './data.js?v=027944';
-import { groundFx } from './olgfx.js?v=027944';
-import { edgeBake, edgeMist, drawPathEdge, isRock, outlined } from './edgefx.js?v=027944';
+import { W, H, assets, clamp, rand, gfx } from './core.js?v=032040';
+import { SCENES } from './data.js?v=032040';
+import { groundFx } from './olgfx.js?v=032040';
+import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=032040';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -17,9 +17,11 @@ export class Scene {
     if (ME && this.def.tileMap && ME.tm !== this.def.tileMap) ME = null;   // chỉnh sửa cũ của bản vẽ tay
     if (ME && ME.np != null && ME.np !== this.def.props.length) ME = { ...ME, hide: [] };
     const src = ME ? [...this.def.props.filter((p, i) => !(ME.hide || []).includes(i)), ...(ME.props || []).filter(p => assets.img[p.img])] : this.def.props;
+    // viền: mặc định không tô — bật trong trình sửa bản đồ (đường, đá, mép đất, nét vẽ tay, từng mô hình)
+    const OL = this.olEdit = this.def.online && globalThis.__mapEditOl ? globalThis.__mapEditOl(id) : null;
     this.props = src.map(p => {
       let im = assets.img[p.img];
-      if (this.def.online && im && isRock(p.img)) { const t = Math.max(1, Math.round(3 / p.s)), k = p.img + '#v' + t; im = assets.img[k] || (assets.img[k] = outlined(im, t)); }   // đá: thêm viền đậm
+      if (this.def.online && im && OL && (p.ol || (OL.rock && isRock(p.img)) || (OL.objs && OL.objs.includes(this.def.props.indexOf(p))))) { const t = Math.max(1, Math.round(3 / p.s)), k = p.img + '#v' + t; im = assets.img[k] || (assets.img[k] = outlined(im, t)); }   // mô hình được chọn viền
       return { ...p, im, fr: p.frames ? p.frames.map(k => assets.img[k]).filter(Boolean) : null, pw: im.width * p.s, ph: im.height * p.s, sway: !this.def.pixel && /sakura|pine|oak|willow|cypress|bamboo|bush|maple|juniper|broadleaf|grass|fern|reed|iris|lily|azalea|hydrangea/.test(p.img) };
     });
     this.water = [];
@@ -47,7 +49,8 @@ export class Scene {
     g.save(); g.imageSmoothingEnabled = !d.pixel || !!d.paint; g.imageSmoothingQuality = 'high';
     if (d.groundFlip) { g.translate(w, 0); g.scale(-1, 1); }
     g.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih); g.restore();
-    if (d.pathEdge) drawPathEdge(g, d.pathEdge, w, h);   // viền hai bên dải đường đi
+    if (d.pathEdge && this.olEdit?.path) drawPathEdge(g, d.pathEdge, w, h);   // viền hai bên dải đường đi (bật trong trình sửa)
+    drawOutlines(g, this.olEdit?.lines);
     for (const [img, x, y, s] of d.decals) {
       const dm = assets.img[img];
       g.drawImage(dm, x - dm.width * s / 2, y - dm.height * s / 2, dm.width * s, dm.height * s);
@@ -75,7 +78,7 @@ export class Scene {
     }
     if (lay) { out.globalCompositeOperation = 'destination-in'; out.drawImage(land, 0, 0, w, h); g.drawImage(lay, 0, 0); }
     this._landImg = land || null;
-    if (d.online && !d.interior) edgeBake(c, land, !d.noEdgeLine);   // mép bản đồ: bóng, viền, rìa tối
+    if (d.online && !d.interior) edgeBake(c, land, !!this.olEdit?.land && !d.noEdgeLine);   // mép bản đồ: bóng, viền, rìa tối
     return c;
   }
 

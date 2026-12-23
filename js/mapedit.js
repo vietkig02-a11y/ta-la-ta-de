@@ -2,16 +2,17 @@
 //  · Vật cản: tô từng ô 4px — "Chặn" (đỏ đậm), "Mở đường" (xanh lá), "Tẩy" (bỏ chỉnh tay, trả về như gốc)
 //  · Mô hình: đặt cây cối, nhà cửa, đồ vật (20 mô hình pixel + mô hình có sẵn của bản đồ), kéo để dời, ẩn/xóa
 //  · Lưu ngay vào trình duyệt (localStorage) → mở game trên cùng trình duyệt là thấy; "Xuất file" để gửi đưa vào game cho mọi người
-import { assets } from './core.js?v=027944';
-import { SCENES } from './data.js?v=027944';
-import { colGrid, colReset, CS } from './olcol.js?v=027944';
-import { MAP_EDITS, ME_KEY, decodeEdit, encodeEdit } from './mapedits.js?v=027944';
-import { PXN } from './pxnprops.js?v=027944';
-import { LIBSZ } from './pxmap.js?v=027944';
-import './olpxmap.js?v=027944';
+import { assets } from './core.js?v=032040';
+import { SCENES } from './data.js?v=032040';
+import { colGrid, colReset, CS } from './olcol.js?v=032040';
+import { MAP_EDITS, ME_KEY, decodeEdit, encodeEdit } from './mapedits.js?v=032040';
+import { PXN } from './pxnprops.js?v=032040';
+import { LIBSZ } from './pxmap.js?v=032040';
+import './olpxmap.js?v=032040';
+import { drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=032040';
 
 const $ = (t, a = {}, ...ch) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (k === 'style') e.style.cssText = v; else if (k in e) e[k] = v; else e.setAttribute(k, v); } for (const c of ch) e.append(c); return e; };
-const NAMES = { ol_loitrach: 'Lôi Trạch (41–44)', ol_huyethai: 'Huyết Hải (45–47)', ol_thienkiep: 'Chiến Trường (48–50)', ol_tienkhu: 'Tiên Khư (51–60)', ol_thuongthanh: 'Thượng Thành (tiên giới)', ol_cho: 'Chợ giao dịch', ol_phudao: 'Phù Đảo (31–34)', ol_kiemtrung: 'Kiếm Trủng (33–36)', ol_diacung: 'Địa Cung (35–38)', ol_mavuc: 'Ma Vực (37–40)', ol_matinh: 'Ma Tình Tông', ol_vanson: 'Vân Sơn Thành', ol_hauson: 'Hậu Sơn', ol_quanhung: 'Quần Hùng', ol_haigiac: 'Hải Giác', ol_luanvo: 'Luận Võ Đài', ol_vanthu: 'Vạn Thú Lâm', ol_umminh: 'U Minh Trạch', ol_hoadiem: 'Hỏa Diệm', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng', ol_thienkiem: 'Thiên Kiếm Sơn Thành', ol_vanyeu: 'Vạn Yêu Cốc', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_truclam: 'Vạn Trúc Lâm', ol_bangphong: 'Băng Phong Cốc', ol_hoangmac: 'Hoang Mạc Cổ Thành' };
+const NAMES = { ol_loitrach: 'Lôi Trạch (41–44)', ol_huyethai: 'Huyết Hải (45–47)', ol_thienkiep: 'Chiến Trường (48–50)', ol_tienkhu: 'Tiên Khư (51–60)', ol_thuongthanh: 'Thượng Thành (tiên giới)', ol_duocvien: 'Dược Viên (51–53)', ol_vanhai: 'Vân Hải (54–55)', ol_longuyen: 'Long Uyên (56–57)', ol_loidai: 'Lôi Đài (58–60)', ol_cho: 'Chợ giao dịch', ol_phudao: 'Phù Đảo (31–34)', ol_kiemtrung: 'Kiếm Trủng (33–36)', ol_diacung: 'Địa Cung (35–38)', ol_mavuc: 'Ma Vực (37–40)', ol_matinh: 'Ma Tình Tông', ol_vanson: 'Vân Sơn Thành', ol_hauson: 'Hậu Sơn', ol_quanhung: 'Quần Hùng', ol_haigiac: 'Hải Giác', ol_luanvo: 'Luận Võ Đài', ol_vanthu: 'Vạn Thú Lâm', ol_umminh: 'U Minh Trạch', ol_hoadiem: 'Hỏa Diệm', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng', ol_thienkiem: 'Thiên Kiếm Sơn Thành', ol_vanyeu: 'Vạn Yêu Cốc', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_truclam: 'Vạn Trúc Lâm', ol_bangphong: 'Băng Phong Cốc', ol_hoangmac: 'Hoang Mạc Cổ Thành' };
 const IDS = Object.keys(SCENES).filter(k => SCENES[k].online);
 
 // ---------- tải ảnh theo manifest (chỉ gói cần dùng) ----------
@@ -34,7 +35,15 @@ async function need(keys) {
 
 // ---------- trạng thái ----------
 const st = { id: null, def: null, sc: null, cw: 0, ch: 0, E: null, add: [], hide: new Set(), z: 0.4, ox: 0, oy: 0, mode: 'col', tool: 1, size: 3, rect: false, hand: false,
-  showCol: true, showProps: true, fadeProps: false, pick: null, sel: null, undo: [], redo: [], dirty: false };
+  showCol: true, showProps: true, fadeProps: false, pick: null, sel: null, undo: [], redo: [], dirty: false,
+  ol: null, line: null, olTool: 'draw', olW: 4, olC: '#2c1c0e' };
+const newOl = o => ({ path: false, rock: false, land: false, lines: [], objs: [], ...(o ? JSON.parse(JSON.stringify(o)) : {}) });
+const hasOl = o => !!o && (o.path || o.rock || o.land || o.lines.length || o.objs.length);
+st.ol = newOl();
+// ảnh mô hình đã tô viền (cùng cách game vẽ)
+const olCache = new WeakMap();
+const outlinedOf = p => { const t = Math.max(1, Math.round(3 / p.s)); let m = olCache.get(p.im); if (!m) olCache.set(p.im, (m = {})); return m[t] || (m[t] = outlined(p.im, t)); };
+const isOutlined = p => p._a != null ? !!st.add[p._a]?.ol || (st.ol.rock && isRock(p.img)) : st.ol.objs.includes(p._i) || (st.ol.rock && isRock(p.img));
 const cv = $('canvas', { id: 'cv' }), g = cv.getContext('2d');
 const ov = document.createElement('canvas'), og = ov.getContext('2d');   // lớp ô chặn (1 điểm = 1 ô)
 
@@ -57,9 +66,9 @@ function rebuild() {
 globalThis.__mapEditGrid = (sc, cw, ch) => (st.sc && sc.id === st.id && cw === st.cw && ch === st.ch ? st.E : null);
 
 // ---------- lưu / xuất ----------
-function snapshot() { const has = st.E.some(v => v); return { v: 1, np: st.def.props.length, ...(st.def.tileMap ? { tm: st.def.tileMap } : {}), cw: st.cw, ch: st.ch, e: has ? encodeEdit(st.E, st.cw, st.ch) : null, props: st.add.map(p => ({ img: p.img, x: Math.round(p.x), y: Math.round(p.y), s: p.s, ...(p.col ? { col: p.col } : {}), ...(p.nofade ? { nofade: true } : {}) })), hide: [...st.hide].sort((a, b) => a - b) }; }
+function snapshot() { const has = st.E.some(v => v); return { ...(hasOl(st.ol) ? { ol: st.ol } : {}), v: 1, np: st.def.props.length, ...(st.def.tileMap ? { tm: st.def.tileMap } : {}), cw: st.cw, ch: st.ch, e: has ? encodeEdit(st.E, st.cw, st.ch) : null, props: st.add.map(p => ({ img: p.img, x: Math.round(p.x), y: Math.round(p.y), s: p.s, ...(p.col ? { col: p.col } : {}), ...(p.nofade ? { nofade: true } : {}) })), hide: [...st.hide].sort((a, b) => a - b) }; }
 let saveT = 0;
-function save() { st.dirty = true; clearTimeout(saveT); saveT = setTimeout(() => { const S = snapshot(); try { if (!S.e && !S.props.length && !S.hide.length) localStorage.removeItem(ME_KEY(st.id)); else localStorage.setItem(ME_KEY(st.id), JSON.stringify(S)); msg('Đã lưu vào trình duyệt · mở game trên trình duyệt này sẽ thấy ngay'); } catch (e) { msg('Không lưu được: ' + e.message, true); } st.dirty = false; }, 400); }
+function save() { st.dirty = true; clearTimeout(saveT); saveT = setTimeout(() => { const S = snapshot(); try { if (!S.e && !S.props.length && !S.hide.length && !S.ol) localStorage.removeItem(ME_KEY(st.id)); else localStorage.setItem(ME_KEY(st.id), JSON.stringify(S)); msg('Đã lưu vào trình duyệt · mở game trên trình duyệt này sẽ thấy ngay'); } catch (e) { msg('Không lưu được: ' + e.message, true); } st.dirty = false; }, 400); }
 function download(name, obj) { const a = $('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' })), download: name }); document.body.append(a); a.click(); a.remove(); }
 function exportOne() { download(`mapedit_${st.id}.json`, { maps: { [st.id]: snapshot() } }); }
 function exportAll() { const maps = {}; for (const id of IDS) { try { const s = localStorage.getItem(ME_KEY(id)); if (s) maps[id] = JSON.parse(s); } catch (e) {} } if (st.id) maps[st.id] = snapshot(); download('mapedit_tat_ca.json', { maps }); }
@@ -74,11 +83,11 @@ async function openMap(id) {
   st.id = id; const def = st.def = SCENES[id]; msg('Đang tải ' + (NAMES[id] || id) + '…');
   if ((def.tileMap || def.codeMap) && !def._cg && globalThis.__cgBuild) { await need(Object.keys(LIBSZ)); globalThis.__cgBuild(def, id); }   // bản đồ ghép ô: dựng nền + thả mô hình kho trước khi mở
   await need([def.groundArt, def.colMask, def.roadMask, ...def.props.map(p => p.img), ...PXN.map(p => p.k)]);
-  st.cw = Math.ceil(def.w / CS); st.ch = Math.ceil(def.h / CS); st.E = new Uint8Array(st.cw * st.ch); st.add = []; st.hide = new Set(); st.sel = null; st.undo = []; st.redo = [];
+  st.cw = Math.ceil(def.w / CS); st.ch = Math.ceil(def.h / CS); st.E = new Uint8Array(st.cw * st.ch); st.add = []; st.hide = new Set(); st.sel = null; st.undo = []; st.redo = []; st.ol = newOl(); st.line = null;
   let S = null; try { const s = localStorage.getItem(ME_KEY(id)); if (s) S = JSON.parse(s); } catch (e) {} if (!S) S = MAP_EDITS[id] || null;
   if (S && def.tileMap && S.tm !== def.tileMap) S = null;   // chỉnh sửa cũ của bản vẽ tay: không áp lên bản ghép ô
   if (S && S.np != null && S.np !== def.props.length) S.hide = [];   // bố cục đã đổi: chỉ số mô hình ẩn không còn đúng
-  if (S) { const D = await decodeEdit(S); if (D && D.cw === st.cw && D.ch === st.ch) st.E = D.a; st.add = (S.props || []).map(p => ({ ...p })); st.hide = new Set(S.hide || []); await need(st.add.map(p => p.img)); }
+  if (S) { const D = await decodeEdit(S); if (D && D.cw === st.cw && D.ch === st.ch) st.E = D.a; st.add = (S.props || []).map(p => ({ ...p })); st.hide = new Set(S.hide || []); st.ol = newOl(S.ol); await need(st.add.map(p => p.img)); }
   ov.width = st.cw; ov.height = st.ch; fit(); buildPalette(); rebuild(); msg((NAMES[id] || id) + ` · ${def.w}×${def.h}px · lưới ${st.cw}×${st.ch} ô (mỗi ô ${CS}px)`);
 }
 function fit() { const r = cv.getBoundingClientRect(); st.z = Math.min(r.width / st.def.w, r.height / st.def.h) * 0.98; st.ox = (st.def.w - r.width / st.z) / 2; st.oy = (st.def.h - r.height / st.z) / 2; }
@@ -89,13 +98,16 @@ function draw() {
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#14100c'; g.fillRect(0, 0, r.width, r.height); if (!st.def) return;
   g.save(); g.scale(st.z, st.z); g.translate(-st.ox, -st.oy); g.imageSmoothingEnabled = !!st.def.paint;
   const gr = assets.img[st.def.groundArt]; if (gr) g.drawImage(gr, 0, 0, st.def.w, st.def.h); g.imageSmoothingEnabled = false;
-  if (st.showProps) for (const p of [...st.all].sort((a, b) => a.y - b.y)) { g.globalAlpha = p._hid ? 0.22 : st.fadeProps ? 0.45 : 1; g.drawImage(p.im, p.x - p.pw / 2, p.y - p.ph, p.pw, p.ph);
+  if (st.ol.path && st.def.pathEdge) drawPathEdge(g, st.def.pathEdge, st.def.w, st.def.h);
+  drawOutlines(g, st.ol.lines);
+  if (st.showProps) for (const p of [...st.all].sort((a, b) => a.y - b.y)) { g.globalAlpha = p._hid ? 0.22 : st.fadeProps ? 0.45 : 1; const om = !p._hid && isOutlined(p) ? outlinedOf(p) : p.im; g.drawImage(om, p.x - om.width * p.s / 2, p.y - p.ph - (om.height * p.s - p.ph) / 2, om.width * p.s, om.height * p.s);
     if (p._hid) { g.globalAlpha = 0.8; g.strokeStyle = '#ff5050'; g.lineWidth = 2 / st.z; g.beginPath(); g.moveTo(p.x - 20, p.y - 20); g.lineTo(p.x + 20, p.y + 20); g.moveTo(p.x + 20, p.y - 20); g.lineTo(p.x - 20, p.y + 20); g.stroke(); } }
   g.globalAlpha = 1;
   if (st.showCol) g.drawImage(ov, 0, 0, st.cw * CS, st.ch * CS);
   // lưới ô khi phóng to
   if (st.z * CS >= 7) { const x0 = Math.max(0, Math.floor(st.ox / CS)), y0 = Math.max(0, Math.floor(st.oy / CS)), x1 = Math.min(st.cw, Math.ceil((st.ox + r.width / st.z) / CS)), y1 = Math.min(st.ch, Math.ceil((st.oy + r.height / st.z) / CS));
     g.strokeStyle = 'rgba(0,0,0,0.28)'; g.lineWidth = 1 / st.z; g.beginPath(); for (let i = x0; i <= x1; i++) { g.moveTo(i * CS, y0 * CS); g.lineTo(i * CS, y1 * CS); } for (let j = y0; j <= y1; j++) { g.moveTo(x0 * CS, j * CS); g.lineTo(x1 * CS, j * CS); } g.stroke(); }
+  if (st.line) { drawOutlines(g, [st.line]); g.fillStyle = '#ffe14a'; for (const [x, y] of st.line.p) g.fillRect(x - 3 / st.z, y - 3 / st.z, 6 / st.z, 6 / st.z); }
   // cổng, điểm xuất hiện, NPC
   const mark = (x, y, col, t) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, 9 / st.z, 0, 7); g.fill(); g.font = `${13 / st.z}px sans-serif`; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 3 / st.z; g.strokeText(t, x + 12 / st.z, y + 4 / st.z); g.fillText(t, x + 12 / st.z, y + 4 / st.z); };
   for (const p of st.def.portals || []) mark(p.x, p.y, '#b070ff', 'Cổng ' + (p.label || p.to || ''));
@@ -111,10 +123,11 @@ function draw() {
 
 // ---------- thao tác ----------
 const toWorld = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / st.z + st.ox, (e.clientY - r.top) / st.z + st.oy]; };
-function pushUndo() { st.undo.push({ E: st.E.slice(), add: JSON.stringify(st.add), hide: [...st.hide] }); if (st.undo.length > 40) st.undo.shift(); st.redo = []; }
-function restore(s) { st.E = s.E; st.add = JSON.parse(s.add); st.hide = new Set(s.hide); st.sel = null; rebuild(); save(); }
-function undo() { const s = st.undo.pop(); if (!s) return; st.redo.push({ E: st.E.slice(), add: JSON.stringify(st.add), hide: [...st.hide] }); restore(s); }
-function redoF() { const s = st.redo.pop(); if (!s) return; st.undo.push({ E: st.E.slice(), add: JSON.stringify(st.add), hide: [...st.hide] }); restore(s); }
+const snapU = () => ({ E: st.E.slice(), add: JSON.stringify(st.add), hide: [...st.hide], ol: JSON.stringify(st.ol) });
+function pushUndo() { st.undo.push(snapU()); if (st.undo.length > 40) st.undo.shift(); st.redo = []; }
+function restore(s) { st.E = s.E; st.add = JSON.parse(s.add); st.hide = new Set(s.hide); st.ol = newOl(JSON.parse(s.ol)); st.line = null; st.sel = null; rebuild(); save(); }
+function undo() { const s = st.undo.pop(); if (!s) return; st.redo.push(snapU()); restore(s); }
+function redoF() { const s = st.redo.pop(); if (!s) return; st.undo.push(snapU()); restore(s); }
 function paintAt(x, y) { const n = st.size, i0 = Math.floor(x / CS) - (n >> 1), j0 = Math.floor(y / CS) - (n >> 1);
   for (let j = j0; j < j0 + n; j++) for (let i = i0; i < i0 + n; i++) if (i >= 0 && j >= 0 && i < st.cw && j < st.ch) st.E[j * st.cw + i] = st.tool === 0 ? 0 : st.tool; }
 function paintLine(a, b) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / (CS * 0.7))); for (let t = 0; t <= n; t++) paintAt(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n); }
@@ -127,11 +140,25 @@ function hitProp(x, y) { const L = [...st.all].sort((a, b) => b.y - a.y);
     try { const c = hitProp.c || (hitProp.c = document.createElement('canvas')); c.width = 1; c.height = 1; const cg = c.getContext('2d', { willReadFrequently: true }); cg.clearRect(0, 0, 1, 1);
       cg.drawImage(p.im, Math.floor((x - (p.x - p.pw / 2)) / p.s), Math.floor((y - (p.y - p.ph)) / p.s), 1, 1, 0, 0, 1, 1); if (cg.getImageData(0, 0, 1, 1).data[3] > 40) return p; } catch (e) { return p; } }
   return null; }
+// ---------- vẽ viền bằng tay: kéo để tô theo ngón tay, hoặc chạm từng điểm rồi bấm "Xong nét" ----------
+function endLine() { const L = st.line; st.line = null; if (L && L.p.length > 1) { pushUndo(); st.ol.lines.push(L); save(); } if (st.mode === 'ol') buildPalette(); draw(); }
+function addPoint(x, y) {
+  x = Math.round(x); y = Math.round(y);
+  if (!st.line) { st.line = { p: [[x, y]], w: st.olW, c: st.olC }; return; }
+  const [fx0, fy0] = st.line.p[0];
+  if (st.line.p.length > 2 && Math.hypot(x - fx0, y - fy0) * st.z < 14) { st.line.closed = true; endLine(); return; }
+  st.line.p.push([x, y]);
+}
+function eraseLine(x, y) {
+  const near = L => L.p.some((q, i) => { if (!i && !L.closed) return false; const [ax, ay] = i ? L.p[i - 1] : L.p[L.p.length - 1], dx = q[0] - ax, dy = q[1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * t, y - ay - dy * t) * st.z < 14; });
+  const i = st.ol.lines.findIndex(near); if (i < 0) return; pushUndo(); st.ol.lines.splice(i, 1); save(); buildPalette(); draw();
+}
 let drag = null;
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId); const [x, y] = toWorld(e);
   if (e.button === 1 || e.button === 2 || st.hand || st.space) { drag = { k: 'pan', sx: e.clientX, sy: e.clientY, ox: st.ox, oy: st.oy }; return; }
+  if (st.mode === 'ol') { if (st.olTool === 'erase') { eraseLine(x, y); return; } const fresh = !st.line; addPoint(x, y); drag = { k: 'ol', fresh, moved: false, sx: e.clientX, sy: e.clientY }; draw(); return; }
   if (st.mode === 'col') { pushUndo();
     if (st.rect) { st.rectA = st.rectB = [Math.floor(x / CS), Math.floor(y / CS)]; drag = { k: 'rect' }; draw(); return; }
     paintAt(x, y); drag = { k: 'paint', last: [x, y] }; fastOverlay(); return; }
@@ -146,12 +173,14 @@ cv.addEventListener('pointermove', e => {
   if (drag.k === 'pan') { st.ox = drag.ox - (e.clientX - drag.sx) / st.z; st.oy = drag.oy - (e.clientY - drag.sy) / st.z; draw(); return; }
   if (drag.k === 'paint') { paintLine(drag.last, [x, y]); drag.last = [x, y]; fastOverlay(); return; }
   if (drag.k === 'rect') { st.rectB = [Math.floor(x / CS), Math.floor(y / CS)]; draw(); return; }
+  if (drag.k === 'ol') { if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 8) return; drag.moved = true; const L = st.line; if (L) { const q = L.p[L.p.length - 1]; if (Math.hypot(x - q[0], y - q[1]) * st.z >= 7) L.p.push([Math.round(x), Math.round(y)]); } draw(); return; }
   if (drag.k === 'move') { const p = drag.p; p.x = Math.round(x - drag.dx); p.y = Math.round(y - drag.dy); drag.moved = true;
     if (p._a != null) { st.add[p._a].x = p.x; st.add[p._a].y = p.y; } draw(); }
 });
 cv.addEventListener('pointerup', e => {
   if (!drag) return; const d = drag; drag = null;
   if (d.k === 'paint') { rebuild(); save(); }
+  if (d.k === 'ol') { if (d.moved) endLine(); else if (st.mode === 'ol') buildPalette(); return; }
   if (d.k === 'rect') { const [a, b] = [st.rectA, st.rectB]; for (let j = Math.min(a[1], b[1]); j <= Math.max(a[1], b[1]); j++) for (let i = Math.min(a[0], b[0]); i <= Math.max(a[0], b[0]); i++) if (i >= 0 && j >= 0 && i < st.cw && j < st.ch) st.E[j * st.cw + i] = st.tool; st.rectA = st.rectB = null; rebuild(); save(); }
   if (d.k === 'move') { if (!d.moved) { st.undo.pop(); return; }
     if (d.p._i != null) { // dời mô hình gốc: ẩn bản gốc, thêm bản mới ở chỗ mới
@@ -167,6 +196,9 @@ function delSel() { const p = st.sel; if (!p) return; pushUndo();
   st.sel = null; rebuild(); save(); info(); }
 function scaleSel(k) { const p = st.sel; if (!p || p._a == null) { msg('Chỉ đổi cỡ được mô hình thêm vào (mô hình gốc: kéo dời trước để thành mô hình thêm)', true); return; } pushUndo();
   const a = st.add[p._a]; a.s = Math.max(0.5, Math.round((a.s + k) * 4) / 4); rebuild(); st.sel = st.all.find(q => q._a === p._a); save(); info(); }
+function olSel() { const p = st.sel; if (!p) return; pushUndo();
+  if (p._a != null) { const a = st.add[p._a]; if (a.ol) delete a.ol; else a.ol = 1; } else if (p._i != null) { const k = st.ol.objs.indexOf(p._i); if (k >= 0) st.ol.objs.splice(k, 1); else st.ol.objs.push(p._i); }
+  rebuild(); st.sel = st.all.find(q => p._a != null ? q._a === p._a : q._i === p._i); save(); info(); }
 function colSel() { const p = st.sel; if (!p || p._a == null) return; pushUndo(); const a = st.add[p._a]; if (a.col) delete a.col; else { const iw = p.pw; a.col = { rx: Math.round(iw * 0.35), ry: Math.round(iw * 0.1) + 4, oy: 0 }; } rebuild(); st.sel = st.all.find(q => q._a === p._a); save(); info(); }
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; const k = e.key.toLowerCase();
@@ -175,7 +207,8 @@ addEventListener('keydown', e => {
   if (k === ' ') { st.space = true; e.preventDefault(); return; }
   if (k === 'b') setTool(1); else if (k === 'w' || k === 'n') setTool(2); else if (k === 'e') setTool(0);
   else if (k === '[') setSize(st.size - 1); else if (k === ']') setSize(st.size + 1);
-  else if (k === 'delete' || k === 'backspace') delSel(); else if (k === 'escape') { st.pick = null; st.sel = null; buildPalette(); info(); draw(); }
+  else if (k === 'enter') endLine();
+  else if (k === 'delete' || k === 'backspace') delSel(); else if (k === 'escape') { st.line = null; st.pick = null; st.sel = null; buildPalette(); info(); draw(); }
   else if (k === '+' || k === '=') zoomBy(1.25); else if (k === '-') zoomBy(0.8);
 });
 addEventListener('keyup', e => { if (e.key === ' ') st.space = false; });
@@ -194,19 +227,19 @@ button.on{background:#a6742c;color:#1a1108;border-color:#ffd27a;font-weight:600}
 document.head.append($('style', {}, css));
 const btn = (t, f, title = '') => $('button', { textContent: t, title, on: { click: f } });
 const sel = $('select', { on: { change: e => openMap(e.target.value) } }, ...IDS.map(id => $('option', { value: id, textContent: NAMES[id] || id })));
-const bMode = { col: btn('🧱 Vật cản', () => setMode('col')), props: btn('🌲 Mô hình', () => setMode('props')) };
+const bMode = { col: btn('🧱 Vật cản', () => setMode('col')), props: btn('🌲 Mô hình', () => setMode('props')), ol: btn('✏️ Viền', () => setMode('ol')) };
 const bTool = [btn('Tẩy (E)', () => setTool(0), 'Bỏ chỉnh tay, ô trở về như gốc'), btn('Chặn (B)', () => setTool(1), 'Tô ô không đi qua được'), btn('Mở đường (N)', () => setTool(2), 'Tô ô đi được (đè lên mọi vật cản)')];
 const sizeIn = $('input', { type: 'range', min: 1, max: 24, value: 3, style: 'width:90px', on: { input: e => setSize(+e.target.value) } }), sizeLb = $('span', { textContent: '3 ô' });
 const bRect = btn('▭ Tô hình chữ nhật', () => { st.rect = !st.rect; bRect.classList.toggle('on', st.rect); });
 const bHand = btn('✋ Kéo bản đồ', () => { st.hand = !st.hand; bHand.classList.toggle('on', st.hand); cv.style.cursor = st.hand ? 'grab' : 'crosshair'; });
 const tg = (t, key) => { const b = btn(t, () => { st[key] = !st[key]; b.classList.toggle('on', st[key]); draw(); }); b.classList.toggle('on', st[key]); return b; };
 const fileIn = $('input', { type: 'file', accept: '.json,application/json', style: 'display:none', on: { change: e => e.target.files[0] && importFile(e.target.files[0]) } });
-const top = $('div', { id: 'top' }, $('b', { textContent: 'Sửa bản đồ', style: 'color:#ffd27a' }), sel, $('span', { className: 'sep' }), bMode.col, bMode.props, $('span', { className: 'sep' }),
+const top = $('div', { id: 'top' }, $('b', { textContent: 'Sửa bản đồ', style: 'color:#ffd27a' }), sel, $('span', { className: 'sep' }), bMode.col, bMode.props, bMode.ol, $('span', { className: 'sep' }),
   ...bTool, $('span', {}, 'Cỡ bút '), sizeIn, sizeLb, bRect, $('span', { className: 'sep' }), bHand, btn('＋', () => zoomBy(1.25)), btn('－', () => zoomBy(0.8)), btn('Vừa khung', () => { fit(); draw(); }),
   tg('Hiện ô chặn', 'showCol'), tg('Hiện mô hình', 'showProps'), tg('Làm mờ mô hình', 'fadeProps'), $('span', { className: 'sep' }),
   btn('↶ Hoàn tác', undo, 'Ctrl+Z'), btn('↷ Làm lại', redoF, 'Ctrl+Y'), $('span', { className: 'sep' }),
   btn('⬇ Xuất file bản này', exportOne), btn('⬇ Xuất tất cả', exportAll), btn('⬆ Nhập file', () => fileIn.click()), fileIn,
-  btn('Xóa chỉnh sửa bản này', () => { if (!confirm('Xóa hết ô tô tay và mô hình thêm của bản đồ này?')) return; pushUndo(); st.E.fill(0); st.add = []; st.hide.clear(); st.sel = null; rebuild(); save(); }),
+  btn('Xóa chỉnh sửa bản này', () => { if (!confirm('Xóa hết ô tô tay, mô hình thêm và viền của bản đồ này?')) return; pushUndo(); st.E.fill(0); st.add = []; st.hide.clear(); st.ol = newOl(); st.line = null; st.sel = null; rebuild(); save(); }),
   $('a', { href: 'index.html', target: '_blank', textContent: '▶ Mở game', style: 'color:#ffd27a;margin-left:6px' }));
 const side = $('div', { id: 'side' });
 const msgEl = $('span', { id: 'msg' }), statEl = $('span', {});
@@ -214,7 +247,7 @@ document.body.append(top, side, cv, $('div', { id: 'bot' }, statEl, msgEl));
 function msg(t, err) { msgEl.textContent = t; msgEl.className = err ? 'err' : ''; }
 function stat(x, y) { if (!st.G) return; const i = Math.floor(x / CS), j = Math.floor(y / CS), k = j * st.cw + i; if (i < 0 || j < 0 || i >= st.cw || j >= st.ch) { statEl.textContent = ''; return; }
   statEl.textContent = `x ${Math.round(x)} · y ${Math.round(y)} · ô (${i}, ${j}) · ${st.E[k] === 1 ? 'chặn (tô tay)' : st.E[k] === 2 ? 'đi được (tô tay)' : st.G.S[k] ? 'chặn' : 'đi được'} · thu phóng ${(st.z * 100).toFixed(0)}%`; }
-function setMode(m) { st.mode = m; for (const [k, b] of Object.entries(bMode)) b.classList.toggle('on', k === m); for (const b of [...bTool, bRect, sizeIn]) b.style.display = m === 'col' ? '' : 'none'; sizeLb.style.display = m === 'col' ? '' : 'none'; st.sel = null; buildPalette(); info(); draw(); }
+function setMode(m) { if (m !== 'ol' && st.line) endLine(); st.mode = m; for (const [k, b] of Object.entries(bMode)) b.classList.toggle('on', k === m); for (const b of [...bTool, bRect, sizeIn]) b.style.display = m === 'col' ? '' : 'none'; sizeLb.style.display = m === 'col' ? '' : 'none'; st.sel = null; buildPalette(); info(); draw(); }
 function setTool(t) { st.tool = t; bTool.forEach((b, i) => b.classList.toggle('on', i === t)); if (st.mode !== 'col') setMode('col'); }
 function setSize(n) { st.size = Math.max(1, Math.min(24, n)); sizeIn.value = st.size; sizeLb.textContent = st.size + ' ô'; draw(); }
 const infoEl = $('div', {});
@@ -222,11 +255,25 @@ function info() {
   infoEl.innerHTML = ''; const p = st.sel; if (!p) return;
   infoEl.append($('h3', { textContent: 'Mô hình đang chọn' }), $('div', { className: 'hint', textContent: `${p.img.replace(/^px[no]?\//, '')} · (${Math.round(p.x)}, ${Math.round(p.y)}) · cỡ ×${p.s}${p._hid ? ' · đang ẩn' : ''}` }),
     $('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;margin-top:6px' }, btn(p._hid ? 'Hiện lại' : p._i != null ? 'Ẩn' : 'Xóa', delSel), btn('Nhỏ hơn', () => scaleSel(-0.25)), btn('To hơn', () => scaleSel(0.25)),
-      ...(p._a != null ? [btn(p.col ? 'Đang chặn chân ✓' : 'Không chặn chân', colSel)] : [])));
+      ...(p._a != null ? [btn(p.col ? 'Đang chặn chân ✓' : 'Không chặn chân', colSel)] : []), btn(isOutlined(p) ? 'Đang viền ✓' : 'Viền mô hình', olSel)));
 }
 function thumb(k) { const im = assets.img[k], c = $('canvas', { width: 64, height: 64 }); if (im) { const cg = c.getContext('2d'), s = Math.min(64 / im.width, 64 / im.height); cg.imageSmoothingEnabled = false; cg.drawImage(im, (64 - im.width * s) / 2, 64 - im.height * s, im.width * s, im.height * s); } return c; }
 function buildPalette() {
   side.innerHTML = '';
+  if (st.mode === 'ol') {
+    const chk = (key, label) => { const i = $('input', { type: 'checkbox', checked: !!st.ol[key], on: { change: e => { pushUndo(); st.ol[key] = e.target.checked; save(); draw(); } } }); return $('label', { style: 'display:flex;gap:6px;align-items:center;margin:4px 0;cursor:pointer' }, i, label); };
+    const pill = (on, t, f) => { const b = btn(t, f); b.classList.toggle('on', on); return b; };
+    const row = (...k) => $('div', { style: 'display:flex;flex-wrap:wrap;gap:4px;margin:4px 0' }, ...k);
+    side.append($('h3', { textContent: 'Viền tự động' }), chk('path', 'Viền hai bên đường đi' + (st.def && !st.def.pathEdge ? ' (bản này không có)' : '')), chk('rock', 'Viền các cục đá'), chk('land', 'Viền mép khối đất'),
+      $('div', { className: 'hint', textContent: 'Muốn viền riêng một mô hình: chế độ Mô hình → chọn mô hình → "Viền mô hình".' }),
+      $('h3', { textContent: 'Tô viền bằng tay' }),
+      row(pill(st.olTool === 'draw', 'Vẽ', () => { st.olTool = 'draw'; buildPalette(); }), pill(st.olTool === 'erase', 'Xoá nét', () => { if (st.line) endLine(); st.olTool = 'erase'; buildPalette(); })),
+      row(...[2, 4, 6, 9].map(w => pill(st.olW === w, 'Dày ' + w, () => { st.olW = w; if (st.line) st.line.w = w; buildPalette(); draw(); }))),
+      row(...[['#2c1c0e', 'Nâu'], ['#0e0b10', 'Đen'], ['#f7f0dc', 'Trắng'], ['#c99a3e', 'Vàng'], ['#3b6e54', 'Rêu']].map(([c, n]) => pill(st.olC === c, n, () => { st.olC = c; if (st.line) st.line.c = c; buildPalette(); draw(); }))),
+      row(btn('✔ Xong nét', endLine), btn('Bỏ nét cuối', () => { if (st.line) st.line = null; else if (st.ol.lines.length) { pushUndo(); st.ol.lines.pop(); save(); } buildPalette(); draw(); }), btn('Xoá hết nét', () => { if (!st.ol.lines.length || !confirm('Xoá hết nét viền vẽ tay của bản đồ này?')) return; pushUndo(); st.ol.lines = []; st.line = null; save(); buildPalette(); draw(); })),
+      $('div', { className: 'hint', innerHTML: `${st.ol.lines.length} nét. Kéo ngón tay/chuột để tô theo đường; hoặc chạm từng điểm rồi bấm "Xong nét" (chạm lại điểm đầu để khép vòng). Game áp dụng khi vào lại bản đồ.` }));
+    return;
+  }
   if (st.mode === 'col') {
     side.append($('h3', { textContent: 'Tô vật cản' }), $('div', { className: 'hint', innerHTML: `Mỗi ô = ${CS}px trong game. <b style="color:#ff6a6a">Đỏ nhạt</b>: đang chặn (tự tính từ ảnh nền, mặt nạ, chân mô hình). <b style="color:#ff3040">Đỏ đậm</b>: chặn do bạn tô. <b style="color:#4dff80">Xanh</b>: mở đường do bạn tô (đi qua được dù bên dưới có vật cản).<br><br>
       • Kéo chuột trái để tô · chuột phải / giữ Space / nút ✋ để kéo bản đồ · lăn chuột để phóng to (phóng đủ to sẽ hiện lưới từng ô).<br>• B = chặn, N = mở đường, E = tẩy, [ ] = đổi cỡ bút, Ctrl+Z = hoàn tác.<br>• Chấm tím: cổng · xanh dương: điểm xuất hiện · vàng: NPC — nên để trống quanh các điểm này.<br><br>

@@ -124,6 +124,20 @@ export function drawPathEdge(g, E, w, h) {
   x.putImageData(I, 0, 0); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, w, h); g.restore(); c.width = c.height = 1;
 }
 
+// ---------- viền vẽ tay trong trình sửa bản đồ: {p:[[x,y],…], w: bề dày, c: màu, closed} ----------
+export function drawOutlines(g, lines) {
+  if (!lines || !lines.length) return;
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const L of lines) {
+    if (!L.p || L.p.length < 2) continue;
+    const w = L.w || 4, path = dy => { g.beginPath(); L.p.forEach(([x, y], i) => i ? g.lineTo(x, y + dy) : g.moveTo(x, y + dy)); if (L.closed) g.closePath(); };
+    path(0); g.strokeStyle = L.c || '#2c1c0e'; g.globalAlpha = 0.3; g.lineWidth = w * 2.2; g.stroke();   // bóng mềm
+    path(0); g.globalAlpha = 0.92; g.lineWidth = w; g.stroke();
+    path(-w * 0.75); g.strokeStyle = '#ffeec4'; g.globalAlpha = 0.4; g.lineWidth = Math.max(1, w * 0.35); g.stroke();   // gờ sáng
+  }
+  g.restore();
+}
+
 // ---------- viền quanh các cục đá (mô hình) cho nổi khỏi nền cỏ ----------
 export const isRock = k => /(^|\/)(v_da|v_reu|v_satda|v_tuyetda|v_dungnham|tangda|thachnhu|dg_da|hd_2|hd_5|ly_(vs|mt)_da\d|ly_hs_da(cao|reu\d)|t_rocks_(big|small)_b\d|d_rocks_b\d|d_boulder_b\d)$/.test(k || '');
 export function outlined(im, t) {

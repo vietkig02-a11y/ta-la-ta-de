@@ -29,6 +29,7 @@ export const BIOME = {
   yeu: { c: ['#5d5b33', '#6c6a3d', '#4d4b29'], name: '', at: [0, 0] },
   co: { c: ['#8a7a64', '#99886f', '#766853'], name: 'THƯỢNG CỔ DI ĐỊA', at: [1052, 272] },
   loi: { c: ['#4a547c', '#57628c', '#3e476a'], name: 'LÔI TRẠCH · TIÊN KHƯ', at: [1150, 148] },
+  tien: { c: ['#86c3b4', '#a4d8c6', '#72ab9e'], name: 'TIÊN GIỚI', at: [130, 146] },
 };
 const NB = {
   ol_vanson: 'trung', ol_matinh: 'trung', ol_hauson: 'trung', ol_luanvo: 'trung', ol_cho: 'trung',
@@ -39,6 +40,7 @@ const NB = {
   ol_tm_sondao: 'ma', ol_tamma: 'ma', ol_tm_hauson: 'ma', ol_vanyeu: 'yeu',
   ol_phudao: 'co', ol_kiemtrung: 'co', ol_diacung: 'co', ol_mavuc: 'co',
   ol_loitrach: 'loi', ol_huyethai: 'loi', ol_thienkiep: 'loi', ol_tienkhu: 'loi',
+  ol_duocvien: 'tien', ol_vanhai: 'tien', ol_longuyen: 'tien', ol_loidai: 'tien',
 };
 const SECT_ROOF = { ol_matinh: ['#e2508a', '#a92e62'], ol_vandao: ['#4f8fe0', '#2f62a8'], ol_thaihuyen: ['#e8ecef', '#5a6470'], ol_quylinh: ['#f0b63c', '#b47a1c'], ol_honghoa: ['#e8473f', '#a02a26'], ol_tamma: ['#9a55d0', '#5c2c86'] };
 const CITY_ROOF = { ol_vanson: ['#f0bc44', '#b07c22'], ol_lacduong: ['#e2584a', '#98302a'], ol_kimlang: ['#4f9ad8', '#2c6498'], ol_thienkiem: ['#e8eef4', '#8a98ac'] };
@@ -186,8 +188,11 @@ function decorate(g, nodes, edges, L) {
     else if (b === 'yeu') f = q < 0.42 ? () => K.tree(x, y, '#38481c', '#222e10', '#5a6c2c') : q < 0.56 ? () => K.bone(x, y) : q < 0.68 ? () => K.deadtree(x, y) : null;
     else if (b === 'co') f = q < 0.22 ? () => K.ruin(x, y) : q < 0.38 ? () => K.sword(x, y) : q < 0.52 && big ? () => K.mount(x, y, r, ['#a89478', '#685844'], false) : q < 0.62 ? () => K.rock(x, y, '#a89c88', '#6c6252') : null;
     else if (b === 'loi') f = q < 0.14 ? () => K.bolt(x, y) : q < 0.34 && big ? () => K.mount(x, y, r, ['#6c78a8', '#363e64'], r > 0.6) : q < 0.46 ? () => K.crystal(x, y, '#8ab8ff', '#4060b0') : null;
+    else if (b === 'tien') f = q < 0.26 ? () => K.tree(x, y, '#e890b0', '#b8607e', '#ffc4d8') : q < 0.4 ? () => K.crystal(x, y, '#8ef0e0', '#2a8a96') : q < 0.56 ? () => K.pine(x, y, '#2f7a68', '#1f544a') : q < 0.68 ? () => K.cloud(x, y, 0.8) : null;
     if (f) items.push([y, f]);
   }
+  // tiên đảo: mây vờn quanh từng nơi
+  for (const [id, p] of Object.entries(nodes)) if (NB[id] === 'tien') { const x = Math.round(p[0] / 2), y = Math.round(p[1] / 2); items.push([y - 14, () => K.cloud(x - 24, y - 4, 0.7)], [y + 16, () => { K.cloud(x + 20, y + 14, 0.85); K.cloud(x - 18, y + 18, 0.6); }]); }
   return items;
 }
 

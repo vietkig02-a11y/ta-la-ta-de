@@ -1,12 +1,12 @@
 // ============================================================
 // BẢN ĐỒ THẾ GIỚI (bản Online): sơ đồ các tông môn, đại thành, bãi quái và đường đi giữa chúng
 // ============================================================
-import { W, H, gfx } from './core.js?v=027944';
-import { ui, button } from './ui.js?v=027944';
-import { OL_MAPS, OL_SECT, olHome, olBase } from './oldata.js?v=027944';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=027944';
-import { SIDE } from './pxside.js?v=027944';
-import { worldArt, BIOME } from './olworldart.js?v=027944';
+import { W, H, gfx } from './core.js?v=032040';
+import { ui, button } from './ui.js?v=032040';
+import { OL_MAPS, OL_SECT, olHome, olBase } from './oldata.js?v=032040';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=032040';
+import { SIDE } from './pxside.js?v=032040';
+import { worldArt, BIOME } from './olworldart.js?v=032040';
 
 // vị trí trên sơ đồ (tây → đông, bắc → nam)
 const AT = {
@@ -20,6 +20,7 @@ const AT = {
   ol_phudao: [968, 128], ol_kiemtrung: [1066, 170], ol_diacung: [1140, 232], ol_mavuc: [1176, 316],
   ol_loitrach: [1108, 98], ol_huyethai: [1020, 76], ol_thienkiep: [890, 60], ol_tienkhu: [752, 72], ol_cho: [700, 432],
   ol_thuongthanh: [650, 236],   // thành trên mây, chỉ tới bằng dịch chuyển
+  ol_duocvien: [80, 208], ol_vanhai: [72, 108], ol_longuyen: [184, 196], ol_loidai: [186, 92],   // tiên giới: vào từ Thượng Thành
 };
 const EDGES = [
   ['ol_matinh', 'ol_hauson'], ['ol_matinh', 'ol_luanvo'], ['ol_matinh', 'ol_vanson'], ['ol_vanson', 'ol_quanhung'], ['ol_vanson', 'ol_haigiac'], ['ol_vanson', 'ol_vanthu'],
@@ -29,7 +30,9 @@ const EDGES = [
   ['ol_bangphong', 'ol_vd_sondao'], ['ol_vd_sondao', 'ol_vandao'], ['ol_vandao', 'ol_vd_hauson'], ['ol_vd_sondao', 'ol_thienkiem'],
   ['ol_phudao', 'ol_kiemtrung'], ['ol_kiemtrung', 'ol_diacung'], ['ol_diacung', 'ol_mavuc'],
   ['ol_loitrach', 'ol_huyethai'], ['ol_huyethai', 'ol_thienkiep'], ['ol_thienkiep', 'ol_tienkhu'],
+  ['ol_duocvien', 'ol_vanhai'], ['ol_longuyen', 'ol_loidai'],
 ];
+const SKYMAPS = new Set(['ol_duocvien', 'ol_vanhai', 'ol_longuyen', 'ol_loidai']);
 const CITY = { ol_vanson: 'Vân Sơn', ol_lacduong: 'Lạc Dương', ol_kimlang: 'Kim Lăng', ol_thienkiem: 'Thiên Kiếm', ol_cho: 'Chợ', ol_thuongthanh: 'Thượng Thành' };
 const SHORT = { ol_luanvo: 'Luận Võ Đài', ol_vanyeu: 'Vạn Yêu Cốc' };
 const COL = { sect: '#ffcf6a', city: '#7fd4ff', hunt: '#8fe08a', boss: '#ff7a6a', other: '#b9b0a0' };
@@ -74,7 +77,7 @@ export function drawWorldPanel(ctx, game) {
   const near = EDGES.filter(e => e.includes(sel)).map(e => nameOf(e[0] === sel ? e[1] : e[0]));
   panel(ctx, 36, H - 72, W - 72, 52, { alpha: 0.95 });
   txt(ctx, `${nameOf(sel)}${sel === here ? ' · bạn đang ở đây' : ''}${lvOf(sel) ? ' · ' + lvOf(sel) : ''}${OL_MAPS[sel] ? ' · boss ' + OL_MAPS[sel].boss[1] : ''}`, 52, H - 50, 14, GOLD, { bold: true, max: W - 620 });
-  txt(ctx, `${near.length ? 'Đường bộ: ' + near.join(', ') : 'Chỉ tới được bằng cổng dịch chuyển'}${hasGate(sel) && near.length ? ' · có cổng dịch chuyển' : ''}`, 52, H - 30, 12, DIM, { max: W - 620 });
+  txt(ctx, `${near.length ? 'Đường bộ: ' + near.join(', ') : 'Chỉ tới được bằng cổng dịch chuyển'}${SKYMAPS.has(sel) ? ' · đi từ cổng hai cánh Thượng Thành' : ''}${hasGate(sel) && near.length ? ' · có cổng dịch chuyển' : ''}`, 52, H - 30, 12, DIM, { max: W - 620 });
   txt(ctx, '◆ có cổng dịch chuyển · ★ tông môn của bạn · cờ đỏ: bãi quái', W - 52, H - 41, 12, DIM, { align: 'right' });
   button(ctx, '✕', W - 58, 14, 40, 34, () => { ui.panel = null; ui.worldSel = null; }, { size: 15 });
 }

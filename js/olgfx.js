@@ -1,9 +1,9 @@
 // Hiệu ứng động trên mặt sàn bản đồ Online (dữ liệu: olgfxdata.js).
 //  floor(): sát nền, dưới nhân vật — bóng mây, sương, vết nứt/dung nham/nước tự sáng và chảy, trận pháp, linh quang, bọt khí, tia điện, vết sét.
 //  prop(): ánh đèn, lửa chậu, khói lư hương, tinh thể phát sáng.   air(): tàn lửa, hồn hỏa, đom đóm, bụi cát, sét.   screen(): chớp, tia nắng.
-import { W, H, gfx, assets } from './core.js?v=027944';
-import { solidAt } from './olcol.js?v=027944';
-import { GFX, BOSSFX, ROOMFX, PROPFX } from './olgfxdata.js?v=027944';
+import { W, H, gfx, assets } from './core.js?v=032040';
+import { solidAt } from './olcol.js?v=032040';
+import { GFX, BOSSFX, ROOMFX, PROPFX } from './olgfxdata.js?v=032040';
 
 const TAU = Math.PI * 2, R = Math.random, rr = (a, b) => a + R() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -27,6 +27,7 @@ const RULES = {
   vpurple: (r, g, b) => b - g > 30 && b > 70 && g < 82 && r < 115 ? 90 + (b - g - 30) * 5 : 0,
   swamp: (r, g, b) => g - r >= 14 && g - b >= 4 && g - b <= 32 && g > 60 && g < 150 && b > r - 8 ? 190 : 0,   // nước đầm lầy
   rune: (r, g, b) => b > 118 && b - r > 35 && g - r > 22 ? 60 + (b - r - 35) * 4 : 0,   // rãnh khắc phát quang
+  galaxy: (r, g, b) => b > 150 && b - r > 90 && g < 170 ? (b - 150) * 3 + 20 : 0,   // sông linh quang
 };
 
 // ---------- ảnh dùng chung ----------
