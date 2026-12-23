@@ -1,9 +1,9 @@
 // Hiệu ứng động trên mặt sàn bản đồ Online (dữ liệu: olgfxdata.js).
 //  floor(): sát nền, dưới nhân vật — bóng mây, sương, vết nứt/dung nham/nước tự sáng và chảy, trận pháp, linh quang, bọt khí, tia điện, vết sét.
 //  prop(): ánh đèn, lửa chậu, khói lư hương, tinh thể phát sáng.   air(): tàn lửa, hồn hỏa, đom đóm, bụi cát, sét.   screen(): chớp, tia nắng.
-import { W, H, gfx, assets } from './core.js?v=059014';
-import { solidAt } from './olcol.js?v=059014';
-import { GFX, BOSSFX, ROOMFX, PROPFX } from './olgfxdata.js?v=059014';
+import { W, H, gfx, assets } from './core.js?v=060755';
+import { solidAt } from './olcol.js?v=060755';
+import { GFX, BOSSFX, ROOMFX, PROPFX } from './olgfxdata.js?v=060755';
 
 const TAU = Math.PI * 2, R = Math.random, rr = (a, b) => a + R() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -28,6 +28,9 @@ const RULES = {
   swamp: (r, g, b) => g - r >= 14 && g - b >= 4 && g - b <= 32 && g > 60 && g < 150 && b > r - 8 ? 190 : 0,   // nước đầm lầy
   rune: (r, g, b) => b > 118 && b - r > 35 && g - r > 22 ? 60 + (b - r - 35) * 4 : 0,   // rãnh khắc phát quang
   galaxy: (r, g, b) => b > 150 && b - r > 90 && g < 170 ? (b - 150) * 3 + 20 : 0,   // sông linh quang
+  gold: (r, g, b) => r > 150 && g > 105 && r - b > 95 && r - g < 90 ? (r - 150) * 2 + 40 : 0,   // sông vàng, bánh răng nung
+  fire: (r, g, b) => r > 205 && g > 70 && g < 215 && r - b > 130 && r - g > 40 ? (r - 205) * 4 + 30 : 0,   // dung nham sáng
+  frost: (r, g, b) => b > 205 && g > 165 && r < 175 && b - r > 60 ? (b - 205) * 4 + 30 : 0,   // hồ băng
 };
 
 // ---------- ảnh dùng chung ----------

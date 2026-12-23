@@ -4,19 +4,19 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { W, H, bus, input, assets } from './core.js?v=059014';
-import { addText, addFx, pfx, PFX } from './combat.js?v=059014';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=059014';
-import { save } from './quest.js?v=059014';
-import { atlases } from './entities.js?v=059014';
-import { idlePose } from './sprites.js?v=059014';
-import { SCENES } from './data.js?v=059014';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=059014';
-import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, ogMake, ogTierOfLv } from './olgear.js?v=059014';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=059014';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=059014';
-import { skImg } from './olskfx.js?v=059014';
-import { OL_MATS, matsOf, giveMat } from './olbreak.js?v=059014';
+import { W, H, bus, input, assets } from './core.js?v=060755';
+import { addText, addFx, pfx, PFX } from './combat.js?v=060755';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=060755';
+import { save } from './quest.js?v=060755';
+import { atlases } from './entities.js?v=060755';
+import { idlePose } from './sprites.js?v=060755';
+import { SCENES } from './data.js?v=060755';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=060755';
+import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, ogMake, ogTierOfLv } from './olgear.js?v=060755';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=060755';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=060755';
+import { skImg } from './olskfx.js?v=060755';
+import { OL_MATS, OL_MATS2, matsOf, giveMat } from './olbreak.js?v=060755';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -169,8 +169,17 @@ export const TELE = [
   { id: 'ol_vanhai', name: 'Vân Hải Tiên Đảo · cấp 54–55', lv: 52, cost: 2800, at: 'start', hunt: true },
   { id: 'ol_longuyen', name: 'Long Uyên Cấm Địa · cấp 56–57', lv: 54, cost: 3000, at: 'start', hunt: true },
   { id: 'ol_loidai', name: 'Cửu Tiêu Lôi Đài · cấp 58–60', lv: 56, cost: 3200, at: 'start', hunt: true },
+  { id: 'ol_manhoang', name: 'Thái Cổ Man Hoang · cấp 61–65', lv: 59, cost: 3600, at: 'start', hunt: true },
+  { id: 'ol_hoangtuyen', name: 'Cửu U Hoàng Tuyền · cấp 66–70', lv: 64, cost: 4000, at: 'start', hunt: true },
+  { id: 'ol_bangviem', name: 'Băng Hỏa Lưỡng Nghi · cấp 71–75', lv: 69, cost: 4400, at: 'start', hunt: true },
+  { id: 'ol_thienco', name: 'Thiên Cơ Cổ Trận · cấp 76–80', lv: 74, cost: 4800, at: 'start', hunt: true },
+  { id: 'ol_tinhha', name: 'Tinh Hà Toái Vực · cấp 81–85', lv: 79, cost: 5200, at: 'start', hunt: true },
+  { id: 'ol_dangtien', name: 'Đăng Tiên Đài · cấp 86–90', lv: 84, cost: 5600, at: 'start', hunt: true },
+  { id: 'ol_bonglai', name: 'Bồng Lai Tiên Cảnh · cấp 91–95', lv: 90, cost: 6000, at: 'start', hunt: true, dp: 2 },
+  { id: 'ol_daotri', name: 'Dao Trì Thiên Cảnh · cấp 96–100', lv: 94, cost: 6500, at: 'start', hunt: true, dp: 2 },
   { id: 'ol_cho', name: 'Vạn Bảo Phường · chợ giao dịch', lv: 5, cost: 100, at: 'start', city: true },
   { id: 'ol_thuongthanh', name: 'Thượng Thành · tiên giới', lv: 50, cost: 1500, at: 'start', city: true },
+  { id: 'ol_tiencung', name: 'Cửu Trọng Tiên Cung · tiên cảnh', lv: 90, cost: 3000, at: 'start', city: true, dp: 2 },
 ];
 // tông môn nào cũng dịch chuyển qua lại được
 const SECT_TELE = Object.entries(OL_SECT).map(([id, [nm, sq]]) => ({ id, name: `${nm} · ${sq}`, lv: 1, cost: 150, at: 'start', sect: true }));
@@ -181,15 +190,16 @@ export function drawTelePanel(ctx, game) {
   ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.96 });
   txt(ctx, game.scene.def.teleName || 'Tháp Truyền Tống', x + w / 2, y + 34, 21, GOLD, { align: 'center', bold: true }); button(ctx, '✕', x + w - 44, y + 10, 32, 28, () => { ui.panel = null; }, { size: 13 });
   txt(ctx, `Bạc: ${fmt(o.gold)} · chọn nơi muốn tới`, x + w / 2, y + 58, 13, '#ffd76a', { align: 'center' });
-  TL.forEach((d, i) => { const cx = x + 20 + Math.floor(i / rows) * (cw + 8), yy = y + 72 + (i % rows) * RH, here = game.scene.id === d.id, ready = !!SC[d.id], ok = o.lv >= d.lv && ready;
+  TL.forEach((d, i) => { const cx = x + 20 + Math.floor(i / rows) * (cw + 8), yy = y + 72 + (i % rows) * RH, here = game.scene.id === d.id, ready = !!SC[d.id], asc = !d.dp || (+o.dp || 0) >= d.dp, ok = o.lv >= d.lv && ready && asc;
     ctx.fillStyle = here ? 'rgba(159,230,138,0.1)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, yy, cw, RH - 6, 8); ctx.fill();
-    txt(ctx, (d.boss ? '☠ ' : d.hunt ? '⚔ ' : d.city ? '🏯 ' : '⛩ ') + d.name, cx + 12, yy + 22, 14, ok ? INK : DIM, { bold: true, max: cw - 134 }); txt(ctx, !ready ? 'Đang xây dựng' : o.lv < d.lv ? `Cần cấp ${d.lv}` : d.cost ? `${d.cost} bạc` : 'Miễn phí', cx + 12, yy + 38, 11, !ready || o.lv < d.lv ? '#ff9a7a' : DIM);
+    txt(ctx, (d.boss ? '☠ ' : d.hunt ? '⚔ ' : d.city ? '🏯 ' : '⛩ ') + d.name, cx + 12, yy + 22, 14, ok ? INK : DIM, { bold: true, max: cw - 134 }); txt(ctx, !ready ? 'Đang xây dựng' : o.lv < d.lv ? `Cần cấp ${d.lv}` : !asc ? 'Cần vượt Đăng Tiên Kiếp' : d.cost ? `${d.cost} bạc` : 'Miễn phí', cx + 12, yy + 38, 11, !ready || o.lv < d.lv || !asc ? '#ff9a7a' : DIM);
     if (here) txt(ctx, '● Đang ở đây', cx + cw - 62, yy + 32, 13, '#9fe68a', { align: 'center', bold: true });
     else button(ctx, 'Truyền tống', cx + cw - 118, yy + 12, 108, 30, () => teleport(game, d), { size: 13, primary: ok && o.gold >= d.cost }); });
 }
+globalThis.__olTeleTo = (game, d) => teleport(game, d);
 export function teleport(game, d) {
   const o = game.state.ol, SC = SCENES; if (!SC[d.id]) return toast('Thành này đang xây dựng.', false);
-  if (o.lv < d.lv) return toast(`Cần cấp ${d.lv}.`, false); if (o.gold < d.cost) return toast('Không đủ bạc.', false);
+  if (o.lv < d.lv) return toast(`Cần cấp ${d.lv}.`, false); if (d.dp && (+o.dp || 0) < d.dp) return toast('Tiên cảnh chỉ mở cho người đã vượt Đăng Tiên Kiếp (cấp 90).', false); if (o.gold < d.cost) return toast('Không đủ bạc.', false);
   o.gold -= d.cost; ui.panel = null; const p = game.player; if (p) pfx('g_tim', p.x, p.y - 30, { s: 1.2, world: true }); bus.emit('sfx', 'soul');
   const sp = SC[d.id].spawn || {}; setTimeout(() => globalThis.__tldLoadScene(d.id, sp[d.at] ? d.at : Object.keys(sp)[0]), 350);
 }
@@ -198,7 +208,7 @@ export function teleport(game, d) {
 // mỗi NPC: lời chào + các nút chức năng (mở bảng tương ứng)
 const open = p => g => { ui.panel = p; };
 // thương hội Vạn Bảo: đổi nguyên liệu đột phá, bán nguyên liệu dư, mua đá rèn
-const matName = id => (OL_MATS.find(m => m.id === id) || { name: id }).name;
+const matName = id => ([...OL_MATS, ...OL_MATS2].find(m => m.id === id) || { name: id }).name;
 const trade = (from, n, to, k) => game => { const o = game.state.ol, M = matsOf(o); if ((M[from] || 0) < n) return toast(`Chưa đủ ${matName(from)} (đang có ${M[from] || 0}/${n}).`, false);
   M[from] -= n; giveMat(game, to, k); bus.emit('sfx', 'ding'); save(game.state); };
 export const NPC_FN = {
@@ -206,6 +216,8 @@ export const NPC_FN = {
     ['Đổi 10 Lôi Tinh → 1 Yêu Đan', trade('loitinh', 10, 'yeudan', 1)],
     ['Đổi 3 Yêu Đan → 1 Thiên Liên', trade('yeudan', 3, 'thienlien', 1)],
     ['Bán 5 Lôi Tinh · nhận 4.000 bạc', game => { const o = game.state.ol, M = matsOf(o); if ((M.loitinh || 0) < 5) return toast(`Chưa đủ Lôi Tinh (đang có ${M.loitinh || 0}/5).`, false); M.loitinh -= 5; o.gold += 4000; bus.emit('sfx', 'ding'); toast('+4.000 bạc'); save(game.state); }],
+    ['Đổi 12 Huyền Tinh → 2 Ngọc Tủy (đăng tiên)', trade('huyentinh', 12, 'ngoctuy', 2)],
+    ['Đổi 4 Ngọc Tủy → 1 Long Châu (đăng tiên)', trade('ngoctuy', 4, 'longchau', 1)],
     ['Mua 10 Đá cường hóa · 8.000 bạc', game => { const o = game.state.ol; if (o.gold < 8000) return toast('Không đủ bạc.', false); o.gold -= 8000; ogState(game.state).stone += 10; bus.emit('sfx', 'ding'); toast('+10 Đá cường hóa'); save(game.state); }],
     ['Xem bảng Đột phá', open('olbreak')]] },
   ol_thoren: { greet: 'Binh khí, giáp trụ cần rèn luyện mới bền. Ngươi muốn làm gì?', opts: [['⚒ Đập đồ · cường hóa +15', open('olforge')], ['Mua 1 Đá may mắn · 3.000 bạc', g => { const o = g.state.ol; if (o.gold < 3000) return toast('Không đủ bạc.', false); o.gold -= 3000; o.items.da_mm = (o.items.da_mm || 0) + 1; toast('Mua được 1 Đá may mắn.', true); }], ['Hành trang · phân giải', g => { ui.bagTab = 'bag'; ui.panel = 'olbag'; }], ['Khảm ngọc · hợp ngọc', open('olgem')], ['Kho đồ', open('olkho')]] },

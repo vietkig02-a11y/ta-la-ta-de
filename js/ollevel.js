@@ -1,12 +1,12 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { W, H, bus, input, assets, gfx } from './core.js?v=059014';
-import { addText, pfx } from './combat.js?v=059014';
-import { ui, button, toast, note, FONT } from './ui.js?v=059014';
-import { save } from './quest.js?v=059014';
-import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, olStage, OL_STAGE } from './oldata.js?v=059014';
-import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=059014';
-import { giveGem, GEMS } from './olextra.js?v=059014';
+import { W, H, bus, input, assets, gfx } from './core.js?v=060755';
+import { addText, pfx } from './combat.js?v=060755';
+import { ui, button, toast, note, FONT } from './ui.js?v=060755';
+import { save } from './quest.js?v=060755';
+import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, olStage, OL_STAGE } from './oldata.js?v=060755';
+import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=060755';
+import { giveGem, GEMS } from './olextra.js?v=060755';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -108,7 +108,7 @@ export function drawLevelPanel(ctx, game) {
   const need = olExpNeed(o.lv), k = o.lv >= OL_MAXLV ? 1 : Math.min(1, o.exp / need), cap = olCap(o);
   box(ctx, lx + 130, y + 106, 320, 14, 7, 'rgba(255,255,255,0.1)'); box(ctx, lx + 130, y + 106, 320 * k, 14, 7, '#e6c36a');
   text(ctx, o.lv >= OL_MAXLV ? `Đã đạt cấp tối đa ${OL_MAXLV}` : o.lv >= cap && k >= 1 ? 'Đầy kinh nghiệm — cần độ kiếp đột phá' : `${fmt(o.exp)} / ${fmt(need)} (${(k * 100).toFixed(1)}%)`, lx + 290, y + 140, 12, INK, { align: 'center' });
-  if (o.lv >= 40 && !o.dp) button(ctx, '⚡ Đột phá', lx + lw - 116, y + 66, 104, 28, () => { ui.panel = 'olbreak'; }, { size: 12, primary: o.lv >= cap && k >= 1 });
+  if ((o.lv >= 40 && !o.dp) || (o.lv >= 80 && +o.dp === 1)) button(ctx, '⚡ Đột phá', lx + lw - 116, y + 66, 104, 28, () => { ui.panel = 'olbreak'; }, { size: 12, primary: o.lv >= cap && k >= 1 });
   const rate = expRate(), eta = rate > 0 && o.lv < cap ? (need - o.exp) / rate * 60 : 0;
   text(ctx, `Tốc độ: ${rate ? fmt(rate) + ' kinh nghiệm/giờ' : 'chưa có (đánh quái để đo)'}`, lx + 130, y + 166, 12, DIM);
   text(ctx, eta ? `Lên cấp sau khoảng ${eta < 60 ? Math.ceil(eta) + ' phút' : (eta / 60).toFixed(1) + ' giờ'}` : '', lx + 130, y + 186, 12, DIM);

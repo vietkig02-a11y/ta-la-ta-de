@@ -1,12 +1,13 @@
 // ============================================================
 // BẢN ĐỒ THẾ GIỚI (bản Online): sơ đồ các tông môn, đại thành, bãi quái và đường đi giữa chúng
 // ============================================================
-import { W, H, gfx } from './core.js?v=059014';
-import { ui, button } from './ui.js?v=059014';
-import { OL_MAPS, OL_SECT, olHome, olBase } from './oldata.js?v=059014';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=059014';
-import { SIDE } from './pxside.js?v=059014';
-import { worldArt, BIOME } from './olworldart.js?v=059014';
+import { W, H, gfx, assets } from './core.js?v=060755';
+import { ui, button } from './ui.js?v=060755';
+import { OL_MAPS, OL_SECT, olHome, olBase, OL_SAFE, OL_ASC, olDp } from './oldata.js?v=060755';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=060755';
+import { SIDE } from './pxside.js?v=060755';
+import { skImg } from './olskfx.js?v=060755';
+import { worldArt, BIOME } from './olworldart.js?v=060755';
 
 // vị trí trên sơ đồ (tây → đông, bắc → nam)
 const AT = {
@@ -42,7 +43,40 @@ const hasGate = id => !!(OL_SECT[id] || CITY[id] || id === 'ol_vanyeu' || (SIDE[
 const lvOf = id => id === 'ol_thuongthanh' ? 'từ cấp 50' : OL_MAPS[id] ? `cấp ${OL_MAPS[id].lv[0]}–${OL_MAPS[id].lv[1]}` : id === 'ol_vanyeu' ? 'boss cấp 12–30' : '';
 
 for (const p of Object.values(AT)) p[1] = Math.round(86 + (p[1] - 98) * 0.952);   // chừa chỗ cho khung thông tin phía dưới
+// ---------- TRANG THƯỢNG GIỚI: vùng cấp 61–100 (ảnh thu nhỏ của chính bản đồ, ol_tg.webp: 5 × 2 ô 250 × 166) ----------
+const UP = { ol_manhoang: [190, 536, 0], ol_hoangtuyen: [420, 470, 1], ol_bangviem: [200, 350, 2], ol_thienco: [430, 250, 3], ol_tinhha: [240, 150, 4], ol_dangtien: [640, 400, 5], ol_tiencung: [800, 200, 6], ol_bonglai: [1060, 330, 7], ol_daotri: [1090, 140, 8], ol_tienlo: [860, 520, 9] };
+const UPE = [['ol_manhoang', 'ol_hoangtuyen'], ['ol_hoangtuyen', 'ol_bangviem'], ['ol_bangviem', 'ol_thienco'], ['ol_thienco', 'ol_tinhha'], ['ol_tinhha', 'ol_dangtien'], ['ol_dangtien', 'ol_tiencung'], ['ol_tiencung', 'ol_bonglai'], ['ol_tiencung', 'ol_daotri'], ['ol_bonglai', 'ol_daotri'], ['ol_tiencung', 'ol_tienlo']];
+const UPN = { ol_tiencung: ['Cửu Trọng Tiên Cung', 'tiên thành'], ol_tienlo: ['Đăng Tiên Lộ', 'trăm tầng thử luyện'] };
+const lazy = n => { if (!assets.real(n) && !lazy[n]) { lazy[n] = 1; assets.lazy(n).catch(() => { lazy[n] = 0; }); } return assets.real(n); };
+function drawUpper(ctx, game, o, here, t) {
+  const bg = skImg('dt_tien'), tg = lazy('ol_tg'), sel = UP[ui.upSel] ? ui.upSel : UP[here] ? here : 'ol_manhoang';
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a3f86'); g.addColorStop(0.5, '#7c86c8'); g.addColorStop(1, '#e8b9a8'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (bg) { ctx.globalAlpha = 0.85; ctx.drawImage(bg, 0, 0, W, H); ctx.globalAlpha = 1; } ctx.fillStyle = 'rgba(16,18,48,0.42)'; ctx.fillRect(0, 0, W, H);
+  if (gfx.anim !== false) clouds(ctx, t);
+  ctx.save(); ctx.lineCap = 'round';
+  for (const [a, b] of UPE) { const [x1, y1] = UP[a], [x2, y2] = UP[b], on = a === sel || b === sel, cx = (x1 + x2) / 2, cy = Math.min(y1, y2) + Math.abs(y1 - y2) * 0.5 + 26; ctx.setLineDash([]); ctx.strokeStyle = on ? 'rgba(255,226,138,0.5)' : 'rgba(255,240,200,0.22)'; ctx.lineWidth = on ? 10 : 7; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cx, cy, x2, y2); ctx.stroke();
+    ctx.setLineDash([10, 12]); ctx.lineDashOffset = -t * 26; ctx.strokeStyle = on ? '#fff3c4' : 'rgba(255,250,230,0.6)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cx, cy, x2, y2); ctx.stroke(); }
+  ctx.restore();
+  for (const [id, [x, y0, i]] of Object.entries(UP)) { const M = OL_MAPS[id], cur = id === here, y = y0 + Math.sin(t * 1.1 + i) * 4, w = 190, h = 126, need = OL_ASC.has(id) && olDp(o) < 2, low = M && o.lv < M.lv[0] - 2;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x, y, 20, x, y, 120); gl.addColorStop(0, id === sel ? 'rgba(255,225,140,0.5)' : 'rgba(170,190,255,0.24)'); gl.addColorStop(1, 'rgba(120,120,255,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.ellipse(x, y, 122, 86, 0, 0, 7); ctx.fill(); ctx.restore();
+    if (tg) { ctx.save(); if (need || low) ctx.globalAlpha = 0.62; ctx.drawImage(tg, i % 5 * 250, (i / 5 | 0) * 166, 250, 166, x - w / 2, y - h / 2, w, h); ctx.restore(); }
+    if (id === sel) { ctx.strokeStyle = `rgba(255,226,138,${0.65 + 0.35 * Math.sin(t * 4)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, w / 2 - 6, h / 2 - 6, 0, 0, 7); ctx.stroke(); }
+    const nm = UPN[id] ? UPN[id][0] : M.name; txt(ctx, nm, x, y + 70, 15, cur ? '#ff9a8a' : id === sel ? '#ffe28a' : '#fff6e2', { align: 'center', bold: true, stroke: 4 });
+    txt(ctx, need ? '🔒 sau Đăng Tiên Kiếp' : UPN[id] ? UPN[id][1] : `cấp ${M.lv[0]}–${M.lv[1]}`, x, y + 86, 12, need || low ? '#f0bfa0' : '#d2f5bc', { align: 'center', stroke: 3 });
+    if (cur) { const by = y - 62 + Math.sin(t * 5) * 3; ctx.fillStyle = '#ff4a3a'; ctx.strokeStyle = '#2a0804'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, by + 14); ctx.lineTo(x - 8, by); ctx.quadraticCurveTo(x, by - 8, x + 8, by); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ui.buttons.push({ x: x - 90, y: y - 58, w: 180, h: 140, onClick: () => { ui.upSel = id; } }); }
+  // khung thông tin
+  const M = OL_MAPS[sel], TL = (globalThis.__olTELE || []).find(q => q.id === sel); panel(ctx, 40, H - 92, W - 80, 78, { alpha: 0.92 });
+  txt(ctx, UPN[sel] ? UPN[sel][0] : M.name, 64, H - 62, 18, GOLD, { bold: true });
+  txt(ctx, sel === 'ol_tiencung' ? 'Tiên thành của người đã vượt Đăng Tiên Kiếp: thợ rèn, đan sư, kho, bang hội, Đăng Tiên Lộ.' : sel === 'ol_tienlo' ? 'Trăm tầng đi lên chín tầng trời, mỗi tầng một cửa ải, mở từ cấp 30 trong mục Hoạt động.' : `Quái cấp ${M.lv[0]}–${M.lv[1]}: ${M.mobs.map(q => q[1]).join(', ')} · boss ${M.boss[1]}`, 64, H - 36, 13, INK, { max: W - 420 });
+  if (TL && sel !== here) button(ctx, `Dịch chuyển · ${TL.cost.toLocaleString('vi-VN')} bạc`, W - 330, H - 74, 250, 42, () => { if (globalThis.__olTeleTo) globalThis.__olTeleTo(game, TL); }, { size: 14, primary: o.lv >= TL.lv && (!TL.dp || olDp(o) >= TL.dp) });
+  ctx.strokeStyle = '#c9a050'; ctx.lineWidth = 3; ctx.strokeRect(5, 5, W - 10, H - 10); ctx.strokeStyle = 'rgba(30,18,8,0.9)'; ctx.lineWidth = 2; ctx.strokeRect(9, 9, W - 18, H - 18);
+  panel(ctx, W / 2 - 104, 10, 208, 36, { alpha: 0.92 }); txt(ctx, 'Bản đồ Thượng giới', W / 2, 35, 20, GOLD, { align: 'center', bold: true, stroke: 3 });
+  button(ctx, '◀ Hạ giới', 24, 18, 130, 34, () => { ui.worldPage = 0; }, { size: 14, primary: true }); button(ctx, '✕', W - 62, 16, 42, 34, () => { ui.panel = null; }, { size: 15 });
+}
+
 export function drawWorldPanel(ctx, game) {
+  { const o = game.state.ol, h0 = olBase(game.scene && game.scene.id); if (ui.worldPage == null) ui.worldPage = UP[h0] ? 1 : 0; if (ui.worldPage) return drawUpper(ctx, game, o, h0, performance.now() / 1000); }
   const o = game.state.ol, here = olBase(game.scene && game.scene.id), home = olHome(o), sel = ui.worldSel && AT[ui.worldSel] ? ui.worldSel : here, t = performance.now() / 1000;
   ctx.fillStyle = '#0a1420'; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(worldArt(AT, EDGES, kindOf), 0, 0, W, H); ctx.restore();
@@ -73,6 +107,7 @@ export function drawWorldPanel(ctx, game) {
   ctx.strokeStyle = '#c9a050'; ctx.lineWidth = 3; ctx.strokeRect(5, 5, W - 10, H - 10); ctx.strokeStyle = 'rgba(30,18,8,0.9)'; ctx.lineWidth = 2; ctx.strokeRect(9, 9, W - 18, H - 18);
   panel(ctx, W / 2 - 104, 10, 208, 36, { alpha: 0.92 });
   txt(ctx, 'Bản đồ thế giới', W / 2, 35, 20, GOLD, { align: 'center', bold: true, stroke: 3 });
+  button(ctx, 'Thượng giới · cấp 61–100 ▶', 24, 18, 232, 34, () => { ui.worldPage = 1; }, { size: 14, primary: o.lv >= 55 });
   // khung thông tin nơi đang chọn
   const near = EDGES.filter(e => e.includes(sel)).map(e => nameOf(e[0] === sel ? e[1] : e[0]));
   panel(ctx, 36, H - 72, W - 72, 52, { alpha: 0.95 });

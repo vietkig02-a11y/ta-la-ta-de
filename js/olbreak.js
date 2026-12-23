@@ -1,17 +1,18 @@
 // ============================================================
-// ĐỘ KIẾP ĐỘT PHÁ (bản Online): cấp 50 → Tiên Thiên (tu tiếp tới 60)
+// ĐỘ KIẾP ĐỘT PHÁ (bản Online): lần 1 ở cấp 50 → Tiên Thiên (tu tới 90) · lần 2 ở cấp 90: ĐĂNG TIÊN KIẾP → Địa Tiên (tu tới 100, mở tiên cảnh)
 //  · 4 nguyên liệu: Lôi Tinh (đánh quái) · Yêu Đan (boss) · Thiên Liên (phó bản) · Ngộ Đạo Quả (nhiệm vụ đặc biệt)
 //  · Không còn quay tỉ lệ: chịu được 9 đạo thiên lôi mà còn sống là vượt kiếp. Ma đạo bị sét mạnh hơn 20% · mỗi lần thất bại sét yếu đi 5%
 //  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời, né sét trong vòng trận (olkiep.js)
 //  · Mã quà "admin1": kinh nghiệm lớn + nguyên liệu + 100 tiên thạch, nhập không giới hạn
 // ============================================================
-import { W, H, bus, input, assets } from './core.js?v=059014';
-import { addText } from './combat.js?v=059014';
-import { ui, button, toast, note, FONT } from './ui.js?v=059014';
-import { save } from './quest.js?v=059014';
-import { OL_CAP1, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP } from './oldata.js?v=059014';
-import { olGainExp, olStats, olTaken } from './online.js?v=059014';
-import { kiepNew, kiepRelease, drawKiepSky, KIEP_SUM } from './olkiep.js?v=059014';
+import { W, H, bus, input, assets } from './core.js?v=060755';
+import { addText } from './combat.js?v=060755';
+import { ui, button, toast, note, FONT } from './ui.js?v=060755';
+import { save } from './quest.js?v=060755';
+import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp } from './oldata.js?v=060755';
+import { olGainExp, olStats, olTaken } from './online.js?v=060755';
+import { kiepNew, kiepRelease, drawKiepSky, KIEP_SUM } from './olkiep.js?v=060755';
+import { KIEP_SUM2 } from './oltien.js?v=060755';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
@@ -19,22 +20,32 @@ export const OL_MATS = [
   { id: 'thienlien', name: 'Thiên Liên', need: 3, col: [170, 230, 255], from: 'Vượt Phó bản Ải Thử Luyện khi đạt cấp 35 (60%)' },
   { id: 'ngodao', name: 'Ngộ Đạo Quả', need: 1, col: [210, 240, 120], from: 'Nhiệm vụ Ngộ Đạo Thí Luyện ở dưới (60%, làm lại được)' },
 ];
+// nguyên liệu Đăng Tiên Kiếp (cấp 90)
+export const OL_MATS2 = [
+  { id: 'huyentinh', name: 'Cửu Thiên Huyền Tinh', need: 30, col: [150, 170, 255], from: 'Quái từ cấp 76, chênh không quá 5 cấp (10%, quái tinh anh 35%)' },
+  { id: 'ngoctuy', name: 'Tiên Linh Ngọc Tủy', need: 8, col: [255, 190, 215], from: 'Quái tinh anh từ cấp 70 (25%) · nhiệm vụ Ngộ Đạo Thí Luyện ở dưới (60%)' },
+  { id: 'longchau', name: 'Thái Sơ Long Châu', need: 5, col: [255, 210, 90], from: 'Hạ boss từ cấp 66 (50%)' },
+  { id: 'tienphu', name: 'Đăng Tiên Phù', need: 3, col: [255, 170, 80], from: 'Đăng Tiên Lộ: lần đầu qua mỗi 5 tầng từ tầng 30 · Phó bản tổ đội từ cấp 70' },
+];
+export const matSet = o => olDp(o) >= 1 ? OL_MATS2 : OL_MATS;   // bộ nguyên liệu của lần đột phá kế tiếp
+const ALLM = [...OL_MATS, ...OL_MATS2], stg2 = o => olDp(o) >= 1;
 export const NGQ = { kills: 40, boss: 1, p: 0.6 };
 export const matsOf = o => o.mats || (o.mats = {});
 // sức thiên lôi: ma đạo mạnh hơn 20%, mỗi lần thất bại yếu đi 5% (tối đa 40%)
 export const kiepPower = o => (olBranch(o) === 'm' ? 1.2 : 1) * Math.max(0.6, 1 - 0.05 * (o.dpFail || 0));
 // hệ số sát thương sét sau phòng thủ, giảm sát thương trên đồ
-function kiepTaken(game) { const p = game.player, S = olStats(game.state, p); return kiepPower(game.state.ol) * (0.35 + 0.65 * olTaken(S, 55)); }
-// % máu mất nếu trúng đủ cả 9 đạo
-const kiepTotal = game => Math.round(KIEP_SUM * kiepTaken(game) * 100);
-const matsFull = o => OL_MATS.every(m => (matsOf(o)[m.id] || 0) >= m.need);
-export const breakReady = o => !!o && !o.dp && o.lv >= OL_CAP1 && o.exp >= olExpNeed(o.lv) && matsFull(o);
+function kiepTaken(game) { const p = game.player, S = olStats(game.state, p); return kiepPower(game.state.ol) * (0.35 + 0.65 * olTaken(S, stg2(game.state.ol) ? 95 : 55)) * (stg2(game.state.ol) ? 0.86 : 1); }
+// % máu mất nếu trúng đủ cả 9 (12) đạo
+const kiepTotal = game => Math.round((stg2(game.state.ol) ? KIEP_SUM2 : KIEP_SUM) * kiepTaken(game) * 100);
+const matsFull = o => matSet(o).every(m => (matsOf(o)[m.id] || 0) >= m.need);
+const capNow = o => stg2(o) ? OL_CAP2 : OL_CAP1;
+export const breakReady = o => !!o && olDp(o) < 2 && o.lv >= capNow(o) && o.exp >= olExpNeed(o.lv) && matsFull(o);
 globalThis.__olBreakReady = breakReady;
 
 const G = () => globalThis.__tldGame;
 const olOn = g => !!(g && g.state && g.state.online && g.state.ol);
 export function giveMat(game, id, n, x, y) {
-  const o = game.state.ol, M = OL_MATS.find(m => m.id === id); matsOf(o)[id] = (matsOf(o)[id] || 0) + n;
+  const o = game.state.ol, M = ALLM.find(m => m.id === id); matsOf(o)[id] = (matsOf(o)[id] || 0) + n;
   if (x != null) addText(x, y - 185, `+${n} ${M.name}`, `rgb(${M.col.join(',')})`, 16);
   note(`Nhận được ${M.name} ×${n} (đang có ${matsOf(o)[id]}/${M.need})`, M.col);
 }
@@ -42,14 +53,17 @@ export function giveMat(game, id, n, x, y) {
 // ---------- rơi nguyên liệu ----------
 bus.on('enemy_dead', ({ e }) => {
   const game = G(); if (!olOn(game) || !e || e.olLv == null || e._mat) return; e._mat = true; const o = game.state.ol;
-  if (e.olKind === 'boss') { if (e.olLv >= 30 && Math.random() < 0.5) giveMat(game, 'yeudan', 1, e.x, e.y); }
+  if (stg2(o)) {   // sau lần đột phá đầu: rơi nguyên liệu Đăng Tiên
+    if (e.olKind === 'boss') { if (e.olLv >= 66 && Math.random() < 0.5) giveMat(game, 'longchau', 1, e.x, e.y); }
+    else { if (e.olLv >= 76 && Math.abs(e.olLv - o.lv) <= 5 && Math.random() < (e.olKind === 'elite' ? 0.35 : 0.1)) giveMat(game, 'huyentinh', 1, e.x, e.y); if (e.olKind === 'elite' && e.olLv >= 70 && Math.random() < 0.25) giveMat(game, 'ngoctuy', 1, e.x, e.y); }
+  } else if (e.olKind === 'boss') { if (e.olLv >= 30 && Math.random() < 0.5) giveMat(game, 'yeudan', 1, e.x, e.y); }
   else if (e.olLv >= 35 && Math.abs(e.olLv - o.lv) <= 5 && Math.random() < (e.olKind === 'elite' ? 0.3 : 0.1)) giveMat(game, 'loitinh', 1, e.x, e.y);
   const q = o.ngq; if (!q) return;
   if (e.olKind === 'boss') { if (e.olLv >= o.lv - 10) q.b = Math.min(NGQ.boss, (q.b || 0) + 1); }
   else if (Math.abs(e.olLv - o.lv) <= 5) q.k = Math.min(NGQ.kills, (q.k || 0) + 1);
 });
 bus.on('ol_dg_win', () => { const game = G(); if (olOn(game) && game.state.ol.lv >= 35 && Math.random() < 0.6) giveMat(game, 'thienlien', 1); });
-bus.on('ol_level', lv => { if (lv === OL_CAP1) note(`Đạt cấp ${OL_CAP1}: tu vi đã tới đỉnh. Mở bảng Đột phá (nút Chức năng) để độ kiếp.`, [255, 200, 255]); });
+bus.on('ol_level', lv => { if (lv === OL_CAP2) note(`Đạt cấp ${OL_CAP2}: đã chạm Thiên Môn. Mở bảng Đột phá để vượt Đăng Tiên Kiếp.`, [255, 226, 138]); if (lv === OL_CAP1) note(`Đạt cấp ${OL_CAP1}: tu vi đã tới đỉnh. Mở bảng Đột phá (nút Chức năng) để độ kiếp.`, [255, 200, 255]); });
 
 // ---------- BẢNG ĐỘT PHÁ ----------
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -58,6 +72,7 @@ function box(ctx, x, y, w, h, r = 10, fill = 'rgba(255,255,255,0.05)', stroke) {
 export function matIcon(ctx, id, x, y, s) {
   const i = ['loitinh', 'yeudan', 'thienlien', 'ngodao'].indexOf(id), j = ['luck', 'protect', 'stone', 'tienthach'].indexOf(id), im = assets.img.ol_mats;
   if (im && (i >= 0 || j >= 0)) ctx.drawImage(im, (i >= 0 ? i : j) * 128, i >= 0 ? 0 : 128, 128, 128, x, y, s, s);
+  const q = OL_MATS2.findIndex(m => m.id === id); if (q >= 0) { const L = assets.real('ol_lieu'); if (L) ctx.drawImage(L, q * 128, 0, 128, 128, x, y, s, s); else if (!matIcon.r) { matIcon.r = 1; assets.lazy('ol_lieu').catch(() => { matIcon.r = 0; }); } }
 }
 
 // hỏi lại lần nữa trước khi độ kiếp (mất nguyên liệu, không hoàn lại): che bảng, chỉ còn hai nút
@@ -66,13 +81,14 @@ function drawKiepAsk(ctx, game) {
   ui.buttons.length = 0;
   ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, 0, W, H);
   box(ctx, x, y, w, h, 14, 'rgba(34,20,46,0.99)', '#e0c070');
-  text(ctx, 'Xác nhận độ kiếp?', x + w / 2, y + 42, 24, '#ffe28a', { align: 'center', bold: true });
-  text(ctx, '9 đạo thiên lôi giáng ngay tại chỗ đang đứng, càng về sau càng mạnh.', x + w / 2, y + 76, 14, '#e8ccff', { align: 'center' });
+  const S2 = stg2(o), N = S2 ? 12 : 9;
+  text(ctx, S2 ? 'Xác nhận Đăng Tiên Kiếp?' : 'Xác nhận độ kiếp?', x + w / 2, y + 42, 24, '#ffe28a', { align: 'center', bold: true });
+  text(ctx, `${N} đạo thiên lôi giáng ngay tại chỗ đang đứng, càng về sau càng mạnh.`, x + w / 2, y + 76, 14, '#e8ccff', { align: 'center' });
   text(ctx, 'Chỉ đi được trong vòng trận: rời vòng sét để né, máu mất không hồi được.', x + w / 2, y + 100, 14, INK, { align: 'center' });
-  text(ctx, `Trúng đủ 9 đạo: mất khoảng ${kiepTotal(game)}% máu tối đa. Còn sống là thành công.`, x + w / 2, y + 126, 15, '#ffb0a0', { align: 'center', bold: true });
+  text(ctx, `Trúng đủ ${N} đạo: mất khoảng ${kiepTotal(game)}% máu tối đa. Còn sống là thành công.`, x + w / 2, y + 126, 15, '#ffb0a0', { align: 'center', bold: true });
   text(ctx, 'Dùng hết nguyên liệu yêu cầu. Thất bại: giữ cấp, lần sau sét yếu đi 5%.', x + w / 2, y + 152, 13, DIM, { align: 'center' });
   button(ctx, 'Huỷ', x + 40, y + 190, 210, 54, () => { ui.kiepAsk = false; }, { size: 18 });
-  button(ctx, '⚡  Độ kiếp', x + w - 250, y + 190, 210, 54, () => { ui.kiepAsk = false; if (breakReady(o)) startKiep(game); }, { size: 18, primary: true });
+  button(ctx, S2 ? '⚡  Đăng tiên' : '⚡  Độ kiếp', x + w - 250, y + 190, 210, 54, () => { ui.kiepAsk = false; if (breakReady(o)) startKiep(game); }, { size: 18, primary: true });
   if (input.hit('escape')) ui.kiepAsk = false;
 }
 export function drawBreakPanel(ctx, game) {
@@ -81,12 +97,13 @@ export function drawBreakPanel(ctx, game) {
   { const now = performance.now(); if (now - (ui.brkAt || 0) > 1000) ui.kiepAsk = false; ui.brkAt = now; }
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H);
   box(ctx, x, y, w, h, 14, 'rgba(22,14,30,0.97)', '#a583d8');
-  text(ctx, 'Độ Kiếp Đột Phá', x + w / 2, y + 36, 25, '#e8ccff', { align: 'center', bold: true });
+  const S2 = stg2(o), done2 = olDp(o) >= 2, cap = capNow(o);
+  text(ctx, S2 ? 'Đăng Tiên Kiếp' : 'Độ Kiếp Đột Phá', x + w / 2, y + 36, 25, '#e8ccff', { align: 'center', bold: true });
   text(ctx, `Cảnh giới: ${olTitle(o.lv)} · cấp ${o.lv}/${olCap(o)}`, x + w / 2, y + 60, 13, DIM, { align: 'center' });
   button(ctx, '✕', x + w - 46, y + 10, 34, 30, () => { ui.panel = null; }, { size: 14 });
   // nguyên liệu
-  text(ctx, 'Nguyên liệu đột phá', x + 28, y + 90, 16, GOLD, { bold: true });
-  OL_MATS.forEach((m, i) => { const yy = y + 102 + i * 70, have = matsOf(o)[m.id] || 0, ok = have >= m.need;
+  text(ctx, S2 ? 'Nguyên liệu đăng tiên' : 'Nguyên liệu đột phá', x + 28, y + 90, 16, GOLD, { bold: true });
+  matSet(o).forEach((m, i) => { const yy = y + 102 + i * 70, have = matsOf(o)[m.id] || 0, ok = have >= m.need;
     box(ctx, x + 24, yy, 500, 62, 10, ok ? 'rgba(120,220,120,0.09)' : 'rgba(255,255,255,0.04)');
     matIcon(ctx, m.id, x + 32, yy + 5, 52);
     text(ctx, m.name, x + 96, yy + 24, 16, `rgb(${m.col.join(',')})`, { bold: true });
@@ -95,25 +112,26 @@ export function drawBreakPanel(ctx, game) {
   // điều kiện + tỉ lệ
   const rx = x + 546, rw = w - 570, need = olExpNeed(o.lv), ep = Math.min(1, o.exp / need);
   box(ctx, rx, y + 76, rw, 302, 12, 'rgba(200,160,255,0.07)');
-  if (o.dp) {
-    text(ctx, 'ĐÃ ĐỘT PHÁ', rx + rw / 2, y + 180, 26, '#ffe28a', { align: 'center', bold: true });
-    text(ctx, 'Cảnh giới Tiên Thiên — tu tiếp tới cấp 60.', rx + rw / 2, y + 214, 13, INK, { align: 'center', max: rw - 20 });
+  if (done2) {
+    text(ctx, 'ĐÃ ĐĂNG TIÊN', rx + rw / 2, y + 180, 26, '#ffe28a', { align: 'center', bold: true });
+    text(ctx, 'Cảnh giới Địa Tiên — tu tiếp tới cấp 100 ở tiên cảnh.', rx + rw / 2, y + 214, 13, INK, { align: 'center', max: rw - 20 });
   } else {
-    const rows = [[`Đạt cấp ${OL_CAP1}`, o.lv >= OL_CAP1], [`Kinh nghiệm đầy (${Math.floor((o.lv >= OL_CAP1 ? ep : 0) * 100)}%)`, o.lv >= OL_CAP1 && ep >= 1], ['Đủ 4 nguyên liệu', matsFull(o)]];
+    const rows = [[`Đạt cấp ${cap}`, o.lv >= cap], [`Kinh nghiệm đầy (${Math.floor((o.lv >= cap ? ep : 0) * 100)}%)`, o.lv >= cap && ep >= 1], ['Đủ 4 nguyên liệu', matsFull(o)]];
     rows.forEach(([s, ok], i) => text(ctx, `${ok ? '✓' : '✕'}  ${s}`, rx + 22, y + 108 + i * 28, 15, ok ? '#9fe68a' : '#ff9a8a', { bold: true }));
     const tot = kiepTotal(game), br = olBranch(o);
     text(ctx, `${tot}%`, rx + rw / 2, y + 232, 44, tot <= 100 ? '#9fe68a' : '#ffd76a', { align: 'center', bold: true });
-    text(ctx, 'máu mất nếu trúng đủ 9 đạo thiên lôi', rx + rw / 2, y + 254, 12, DIM, { align: 'center', max: rw - 16 });
+    text(ctx, `máu mất nếu trúng đủ ${S2 ? 12 : 9} đạo thiên lôi`, rx + rw / 2, y + 254, 12, DIM, { align: 'center', max: rw - 16 });
     text(ctx, `${OL_BRANCH[br].name}${br === 'm' ? ' (sét mạnh hơn 20%)' : ''}${o.dpFail ? ` · đã bại ${o.dpFail} lần (−${Math.min(40, o.dpFail * 5)}%)` : ''}`, rx + rw / 2, y + 274, 12, '#e8ccff', { align: 'center', max: rw - 16 });
     const ready = breakReady(o);
-    button(ctx, '⚡  ĐỘ KIẾP', rx + rw / 2 - 110, y + 292, 220, 46, () => { if (!breakReady(o)) return toast('Chưa đủ điều kiện độ kiếp.', false); ui.kiepAsk = true; }, { size: 19, primary: ready });
+    button(ctx, S2 ? '⚡  ĐĂNG TIÊN' : '⚡  ĐỘ KIẾP', rx + rw / 2 - 110, y + 292, 220, 46, () => { if (!breakReady(o)) return toast('Chưa đủ điều kiện độ kiếp.', false); ui.kiepAsk = true; }, { size: 19, primary: ready });
     text(ctx, 'Sống sót là vượt kiếp · bại thì mất nguyên liệu.', rx + rw / 2, y + 362, 11, DIM, { align: 'center', max: rw - 16 });
   }
   // nhiệm vụ ngộ đạo
   const qy = y + 394; box(ctx, x + 24, qy, w - 48, 196, 12, 'rgba(210,240,120,0.06)', 'rgba(210,240,120,0.35)');
-  matIcon(ctx, 'ngodao', x + 40, qy + 16, 64);
+  const QM = S2 ? 'ngoctuy' : 'ngodao', QN = S2 ? 'Tiên Linh Ngọc Tủy' : 'Ngộ Đạo Quả', QF = S2 ? ['huyentinh', 'Huyền Tinh'] : ['loitinh', 'Lôi Tinh'];
+  matIcon(ctx, QM, x + 40, qy + 16, 64);
   text(ctx, 'Nhiệm vụ đặc biệt · Ngộ Đạo Thí Luyện', x + 122, qy + 34, 17, '#d8f07a', { bold: true });
-  text(ctx, `Hạ ${NGQ.kills} quái chênh không quá 5 cấp và ${NGQ.boss} boss (không thấp hơn quá 10 cấp). Trả nhiệm vụ: ${Math.round(NGQ.p * 100)}% nhận Ngộ Đạo Quả, trượt thì được 3 Lôi Tinh. Làm lại không giới hạn.`, x + 122, qy + 58, 12, INK, { max: w - 180 });
+  text(ctx, `Hạ ${NGQ.kills} quái chênh không quá 5 cấp và ${NGQ.boss} boss (không thấp hơn quá 10 cấp). Trả nhiệm vụ: ${Math.round(NGQ.p * 100)}% nhận ${S2 ? '2 ' : ''}${QN}, trượt thì được 3 ${QF[1]}. Làm lại không giới hạn.`, x + 122, qy + 58, 12, INK, { max: w - 180 });
   const q = o.ngq;
   if (!q) button(ctx, 'Nhận nhiệm vụ', x + 122, qy + 80, 180, 36, () => { o.ngq = { k: 0, b: 0 }; save(st); toast('Đã nhận Ngộ Đạo Thí Luyện.', true); }, { size: 14, primary: true });
   else {
@@ -121,7 +139,7 @@ export function drawBreakPanel(ctx, game) {
     bar(qy + 82, 'Quái', q.k || 0, NGQ.kills); bar(qy + 108, 'Boss', q.b || 0, NGQ.boss);
     const done = (q.k || 0) >= NGQ.kills && (q.b || 0) >= NGQ.boss;
     button(ctx, done ? 'Trả nhiệm vụ' : 'Đang làm…', x + 122, qy + 136, 180, 36, () => { if (!done) return; o.ngq = null;
-      if (Math.random() < NGQ.p) { giveMat(game, 'ngodao', 1); toast('Ngộ đạo thành công: nhận Ngộ Đạo Quả!', true); bus.emit('sfx', 'upgrade'); } else { giveMat(game, 'loitinh', 3); toast('Chưa ngộ được: nhận 3 Lôi Tinh, hãy thử lại.', false); }
+      if (Math.random() < NGQ.p) { giveMat(game, QM, S2 ? 2 : 1); toast(`Ngộ đạo thành công: nhận ${QN}!`, true); bus.emit('sfx', 'upgrade'); } else { giveMat(game, QF[0], 3); toast(`Chưa ngộ được: nhận 3 ${QF[1]}, hãy thử lại.`, false); }
       save(st); }, { size: 14, primary: done, disabled: !done });
   }
   if (ui.kiepAsk && breakReady(o)) drawKiepAsk(ctx, game);
@@ -134,19 +152,19 @@ export function startKiep(game) {
   const k = kiepTaken(game);
   ui.panel = null; ui.olMenu = false; ui.menu = null; game._olRoute = null;
   // ngay tại chỗ đang đứng (không đưa về tông môn)
-  const K = game._kiep = kiepNew(olTitle(OL_CAP1 + 1), { k });
+  const S2 = stg2(o), MS = matSet(o), K = game._kiep = kiepNew(olTitle(capNow(o) + 1), { k, tien: S2 });
   // nguyên liệu chỉ mất khi đạo thiên lôi đầu tiên giáng xuống: thoát game lúc đang tụ linh khí không mất gì
-  K.onStorm = () => { if (K.paid) return; K.paid = true; for (const m of OL_MATS) o.mats[m.id] -= m.need; save(st); };
-  K.onWin = () => { o.dp = 1; o.dpFail = 0; if (!o.dpPts) { o.dpPts = 1; o.pts += OL_DP.pts; } olGainExp(game, 0, true); save(st); };
+  K.onStorm = () => { if (K.paid) return; K.paid = true; for (const m of MS) o.mats[m.id] -= m.need; save(st); };
+  K.onWin = () => { o.dp = S2 ? 2 : 1; o.dpFail = 0; if ((o.dpPts || 0) < o.dp) { o.dpPts = o.dp; o.pts += (S2 ? OL_DP2 : OL_DP).pts; } olGainExp(game, 0, true); save(st); bus.emit('ol_break', o.dp); };
   K.onLose = () => { o.dpFail = (o.dpFail || 0) + 1; save(st); K.failMsg = `Đạo cơ chấn động · lần sau thiên lôi yếu đi ${Math.min(40, o.dpFail * 5)}%`; };
-  K.done = () => endKiep(game);
+  K.done = () => { const up = S2 && K.phase === 'win'; endKiep(game); if (up) { globalThis.__tldLoadScene('ol_tiencung', 'start'); toast('Bước vào Cửu Trọng Tiên Cung', true); } };
 }
 export function drawKiep(ctx, game) { drawKiepSky(ctx, game); }
 // hoạt ảnh lỗi giữa chừng: chưa phân thắng bại thì hoàn nguyên liệu, không để kẹt màn
 export function kiepAbort(game) {
   const K = game._kiep; if (!K) return; const phase = K.phase;
-  if (K.paid && phase !== 'win' && phase !== 'lose') { for (const m of OL_MATS) matsOf(game.state.ol)[m.id] += m.need; }
-  endKiep(game); toast(phase === 'win' ? 'ĐỘT PHÁ THÀNH CÔNG — bước vào Tiên Thiên!' : phase === 'lose' ? 'Độ kiếp thất bại.' : 'Cảnh độ kiếp bị lỗi — đã hoàn lại nguyên liệu.', phase === 'win');
+  if (K.paid && phase !== 'win' && phase !== 'lose') { for (const m of matSet(game.state.ol)) matsOf(game.state.ol)[m.id] += m.need; }
+  endKiep(game); toast(phase === 'win' ? `ĐỘT PHÁ THÀNH CÔNG — ${K.realm}!` : phase === 'lose' ? 'Độ kiếp thất bại.' : 'Cảnh độ kiếp bị lỗi — đã hoàn lại nguyên liệu.', phase === 'win');
 }
 export function endKiep(game) {
   const K = game._kiep; if (!K) return; kiepRelease(game); game._kiep = null; const p = game.player;
@@ -163,9 +181,9 @@ export function redeem(game, code) {
   let exp = 0; for (let L = o.lv; L < Math.min(o.lv + 10, olCap(o)); L++) exp += olExpNeed(L);
   exp = Math.max(exp - o.exp, olExpNeed(o.lv));
   const lv0 = o.lv; olGainExp(game, exp);
-  for (const m of OL_MATS) matsOf(o)[m.id] = (matsOf(o)[m.id] || 0) + m.need * 2;
+  const MS = matSet(o); for (const m of MS) matsOf(o)[m.id] = (matsOf(o)[m.id] || 0) + m.need * 2;
   o.tt = (o.tt || 0) + 100; save(st); bus.emit('sfx', 'upgrade');
-  return `Nhận ${Math.round(exp).toLocaleString('vi-VN')} kinh nghiệm${o.lv > lv0 ? ` (cấp ${lv0} → ${o.lv})` : ''}, ${OL_MATS.map(m => `${m.need * 2} ${m.name}`).join(', ')} và 100 tiên thạch.`;
+  return `Nhận ${Math.round(exp).toLocaleString('vi-VN')} kinh nghiệm${o.lv > lv0 ? ` (cấp ${lv0} → ${o.lv})` : ''}, ${MS.map(m => `${m.need * 2} ${m.name}`).join(', ')} và 100 tiên thạch.`;
 }
 export function openCodeBox(game) {
   if (boxEl) return; ui.olMenu = false;

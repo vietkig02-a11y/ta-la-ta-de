@@ -5,23 +5,30 @@
 //  · Mực: vòng mực vẽ dưới đất, dải mực cuốn quanh cột, mây mực bay quanh, mực bung, tranh núi thủy mặc
 //  Ảnh vẽ bằng Gemini: pfx/pfx_x16_kd_* · kf_* · tm_*
 // ============================================================
-import { W, H, gfx } from './core.js?v=059014';
-import { skImg } from './olskfx.js?v=059014';
+import { W, H, gfx } from './core.js?v=060755';
+import { skImg } from './olskfx.js?v=060755';
 
 export const INK_ART = ['kd_body', 'kd_side', 'kd_head', 'kf_tail', 'kf_turn', 'tm_ring', 'tm_stroke', 'tm_mist', 'tm_burst', 'tm_land'];
 const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k;
 const ease = k => k * k * (3 - 2 * k), outQ = k => 1 - (1 - k) ** 3, ramp = (t, a, d) => clamp01((t - a) / d);
 
 // ảnh tối dần (mặt khuất sau cột, chỗ thân quay đi): dựng sẵn vài mức
-const SH = new Map();
-function shade(k, m) {
-  const im = skImg(k); if (!im) return null; if (m >= 1) return im;
-  const key = k + m; let c = SH.get(key); if (c) return c;
+const SH = new Map(), DY = new Map();
+// nhuộm lại màu một tờ ảnh (giữ sáng tối, đổi sắc); dark: tối thêm cho phe ma đạo
+export function dyed(k, col, dark = 0) {
+  const im = skImg(k); if (!im || !col) return im; const key = k + col.join() + dark; let c = DY.get(key); if (c) return c;
+  c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); if (!g) return im; g.drawImage(im, 0, 0);
+  g.globalCompositeOperation = 'color'; g.fillStyle = `rgb(${col.join(',')})`; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.45; g.drawImage(c, 0, 0); g.globalAlpha = 1; if (dark) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(60,40,80,${dark})`; g.fillRect(0, 0, c.width, c.height); }
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); DY.set(key, c); return c;
+}
+function shade(k, m, col, dark) {
+  const im = dyed(k, col, dark); if (!im) return null; if (m >= 1) return im;
+  const key = k + m + (col ? col.join() + dark : ''); let c = SH.get(key); if (c) return c;
   c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); if (!g) return im;
   g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(38,16,30,${1 - m})`; g.fillRect(0, 0, c.width, c.height); SH.set(key, c); return c;
 }
-const LV = [0.56, 0.7, 0.85, 1], levels = k => LV.map(m => shade(k, m));
-export function inkRelease() { SH.clear(); }
+const LV = [0.56, 0.7, 0.85, 1], levels = (k, col, dark) => LV.map(m => shade(k, m, col, dark));
+export function inkRelease() { SH.clear(); DY.clear(); }
 
 // ---------- dải ảnh cuốn quanh trục đứng ----------
 // o: x (trục), y (cao độ đầu), th (góc của đầu), R, rise (px xuống mỗi radian), k (tỉ lệ dọc thân), kv (tỉ lệ bề dày),
@@ -59,20 +66,20 @@ function tube(ctx, lv, o, front) {
 // hướng nhìn của đầu: |ngang| lớn → đầu nhìn nghiêng nối liền thân; quay về phía người xem / quay đi → bảng 8 góc
 const D_CY = 79, D_R = 32;
 function dragonHead(ctx, o, a) {
-  const Lr = Math.hypot(o.R, o.rise), th = o.th, c = Math.cos(th), z = Math.sin(th), p = 1 + 0.1 * z, bul = D_R * o.k * (z >= 0 ? 0.8 : -0.8);
+  const Lr = Math.hypot(o.R, o.rise), th = o.th, c = Math.cos(th), z = Math.sin(th), p = 1 + 0.1 * z, hk = o.kv || o.k, bul = D_R * hk * (z >= 0 ? 0.8 : -0.8);
   const X = o.x + (o.R + bul) * c * p, Y = o.y + (o.R + bul) * z * o.tilt, tx = -z, tv = c, ax = Math.abs(tx), sg = tx < 0 ? -1 : 1, m = z >= 0 ? 1 : 0.85;
   const nod = Math.sin(o.t * 2.1) * 0.05, sideA = ramp(ax, 0.5, 0.16);
   ctx.save(); ctx.translate(X, Y); ctx.scale(p, p);
   if (sideA < 1) {
-    const T = shade('kd_head', m), deg = Math.atan2(tv, ax) * 57.3; if (T) {
-      const f = deg > 66 ? 4 : deg > 0 ? 3 : deg > -52 ? 5 : deg > -72 ? 6 : 7, an = f < 4 ? [78, 184] : f === 4 ? [112, 196] : f === 7 ? [111, 184] : [90, 184], k = o.k * 1.22, w = T.width / 4, h = T.height / 2;
-      ctx.save(); ctx.globalAlpha = a * (1 - sideA); ctx.scale(sg, 1); ctx.rotate(nod); ctx.drawImage(T, (f % 4) * w, (f >> 2) * h, w, h, -an[0] * k, D_R * o.k * 0.7 - an[1] * k, w * k, h * k); ctx.restore(); }
+    const T = shade('kd_head', m, o.dye, o.dark), deg = Math.atan2(tv, ax) * 57.3; if (T) {
+      const f = deg > 66 ? 4 : deg > 0 ? 3 : deg > -52 ? 5 : deg > -72 ? 6 : 7, an = f < 4 ? [78, 184] : f === 4 ? [112, 196] : f === 7 ? [111, 184] : [90, 184], k = hk * 1.22, w = T.width / 4, h = T.height / 2;
+      ctx.save(); ctx.globalAlpha = a * (1 - sideA); ctx.scale(sg, 1); ctx.rotate(nod); ctx.drawImage(T, (f % 4) * w, (f >> 2) * h, w, h, -an[0] * k, D_R * hk * 0.7 - an[1] * k, w * k, h * k); ctx.restore(); }
   }
-  if (sideA > 0) { const T = shade('kd_side', m); if (T) { const e = Math.max(0.6, ax), sl = -o.rise / Lr; ctx.globalAlpha = a * sideA; ctx.transform(sg * e, sl * 0.75, 0, 1, 0, 0); ctx.rotate(nod); ctx.drawImage(T, -62 * o.k, -145 * o.k, T.width * o.k, T.height * o.k); } }
+  if (sideA > 0) { const T = shade('kd_side', m, o.dye, o.dark); if (T) { const e = Math.max(0.6, ax), sl = -o.rise / Lr; ctx.globalAlpha = a * sideA; ctx.transform(sg * e, sl * 0.75, 0, 1, 0, 0); ctx.rotate(nod); ctx.drawImage(T, -62 * hk, -145 * hk, T.width * hk, T.height * hk); } }
   ctx.restore();
 }
 export function drawDragonCoil(ctx, o, front, a = 1) {
-  const lv = levels('kd_body'); if (!lv[3] || a <= 0.01) return;
+  const lv = levels('kd_body', o.dye, o.dark || 0); if (!lv[3] || a <= 0.01) return;
   const t = o.t, D = { ...o, r: D_R, cy: D_CY, ds: 16, tilt: o.tilt ?? 0.24, wob: s => Math.sin(t * 3.1 - s * 0.017) * 5 * Math.min(1, s / 160) };
   const hf = Math.sin(o.th) >= 0;
   ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'medium';

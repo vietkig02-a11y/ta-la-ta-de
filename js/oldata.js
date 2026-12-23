@@ -1,23 +1,28 @@
 // DỮ LIỆU BẢN ONLINE — game riêng, không dùng bất kỳ chỉ số / công pháp / cảnh giới sức mạnh nào của bản cốt truyện.
 // Thiết kế theo lối Hiệp Sĩ Online: chọn hệ khi tạo nhân vật, đánh quái lấy kinh nghiệm, lên cấp được điểm tiềm năng + điểm kỹ năng,
-// nhiệm vụ chính dẫn đường tới cấp 30, cấp 31–40 luyện ở vùng 4 bản đồ trên cao. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
+// nhiệm vụ chính dẫn đường tới cấp 30, cấp 31–100 luyện ở các vùng trên cao. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
 const NUM = ['nhất', 'nhị', 'tam', 'tứ', 'ngũ', 'lục', 'thất', 'bát', 'cửu'];
-export const OL_MAXLV = 60, OL_CAP1 = 50;   // cấp 50 phải độ kiếp đột phá mới tu tiếp được tới 60
+export const OL_MAXLV = 100, OL_CAP1 = 50, OL_CAP2 = 90;   // cấp 50 độ kiếp vào Tiên Thiên (tu tới 90) · cấp 90 Đăng Tiên Kiếp vào Địa Tiên (tu tới 100)
 export const OL_DP = { atk: 1.35, hp: 1.4, mp: 1.3, def: 1.35, crit: 4, pts: 30 };   // thưởng chỉ số cơ bản sau đột phá
-export const olCap = o => (o && o.dp ? OL_MAXLV : OL_CAP1);
+export const OL_DP2 = { atk: 1.4, hp: 1.45, mp: 1.3, def: 1.4, crit: 5, pts: 50 };   // thưởng sau Đăng Tiên Kiếp (nhân tiếp lên trên lần đầu)
+export const olDp = o => +(o && o.dp) || 0;   // 0 chưa đột phá · 1 Tiên Thiên · 2 Địa Tiên
+export const olCap = o => olDp(o) >= 2 ? OL_MAXLV : olDp(o) ? OL_CAP2 : OL_CAP1;
 export const OL_STAGE = s => s <= 0 ? 'Phàm thể' : s <= 9 ? `Hậu Thiên ${NUM[s - 1]} trọng` : `Tiên Thiên ${NUM[Math.min(8, s - 10)]} trọng`;
 export const olStage = lv => Math.floor(lv / 10);          // 1–9 Phàm thể · 10–19 Hậu Thiên nhất trọng · … · 50 ngũ trọng
-export const olTitle = lv => lv > OL_CAP1 ? `Tiên Thiên ${NUM[Math.min(8, Math.floor((lv - OL_CAP1 - 1) / 2))]} trọng` : OL_STAGE(olStage(lv));
+export const olTitle = lv => lv > OL_CAP2 ? `Địa Tiên ${NUM[Math.min(8, Math.floor((lv - 91) * 0.9))]} trọng` : lv > 68 ? `Tông Sư ${NUM[Math.min(8, Math.floor((lv - 69) * 9 / 22))]} trọng` : lv > OL_CAP1 ? `Tiên Thiên ${NUM[Math.min(8, Math.floor((lv - OL_CAP1 - 1) / 2))]} trọng` : OL_STAGE(olStage(lv));
 // kinh nghiệm cần để lên từ cấp L → L+1 (từ cấp 36 tăng mạnh), và kinh nghiệm quái cấp L
-export const olExpNeed = L => { const b = 60 * L ** 1.6 + 40; return Math.round(L <= 35 ? b : b * 2 * 1.12 ** (L - 36)); };
-export const olMobExp = L => Math.round(10 + 4 * L + 0.25 * L * L);
+const need60 = L => { const b = 60 * L ** 1.6 + 40; return L <= 35 ? b : b * 2 * 1.12 ** (L - 36); };
+export const olExpNeed = L => Math.round(L <= 60 ? need60(L) : need60(60) * 1.038 ** (L - 60) * (L / 60) ** 1.6);   // sau cấp 60 tăng đều, không dựng đứng
+export const olMobExp = L => Math.round((10 + 4 * L + 0.25 * L * L) * (L > 60 ? 1.035 ** (L - 60) : 1));
 export const olMobGold = L => Math.round(3 + 1.6 * L);
 // chỉ số quái theo cấp (thường; tinh anh / boss nhân thêm)
 // từ cấp 30 máu quái tăng mạnh (×1,5 → ×2,1 ở cấp 49), từ cấp 50 tăng mạnh tiếp (×3,4 → ×4,9 ở cấp 60)
-export const olMobHpMul = L => L >= 50 ? 3.4 + 0.15 * (L - 50) : L >= 30 ? 1.5 + 0.03 * (L - 30) : 1;
+// sau cấp 60 tăng chậm lại cho khớp công lực; tiên cảnh (91+) tăng theo mức nhân vật đã đăng tiên
+export const olMobHpMul = L => L > 90 ? 7.4 + 0.07 * (L - 91) : L > 60 ? 4.9 + 0.037 * (L - 60) : L >= 50 ? 3.4 + 0.15 * (L - 50) : L >= 30 ? 1.5 + 0.03 * (L - 30) : 1;
+const olMobAtkMul = L => L > 90 ? 2.8 + 0.05 * (L - 91) : L > 60 ? 1 + 0.025 * (L - 60) : 1;
 export const olMobStat = (L, kind) => {
   const k = kind === 'boss' ? { hp: 9, atk: 2.2, def: 1.4, exp: 18, gold: 20 } : kind === 'elite' ? { hp: 3.2, atk: 1.35, def: 1.2, exp: 4, gold: 4 } : { hp: 1, atk: 1, def: 1, exp: 1, gold: 1 };
-  return { hp: Math.round((110 + 56 * L + 3.4 * L * L) * k.hp * olMobHpMul(L)), atk: Math.round((30 + 10 * L + 0.1 * L * L) * k.atk), def: Math.round((1 + 1.6 * L) * k.def), exp: Math.round(olMobExp(L) * k.exp), gold: Math.round(olMobGold(L) * k.gold) };
+  return { hp: Math.round((110 + 56 * L + 3.4 * L * L) * k.hp * olMobHpMul(L)), atk: Math.round((30 + 10 * L + 0.1 * L * L) * k.atk * olMobAtkMul(L)), def: Math.round((1 + 1.6 * L) * k.def), exp: Math.round(olMobExp(L) * k.exp), gold: Math.round(olMobGold(L) * k.gold) };
 };
 export const OL_RULE = { ptsLv: 5, skLv: 2, deathExp: 0.05, potCd: 1.2 };
 
@@ -257,6 +262,9 @@ export const OL_REALMS = [
   { lv: 20, b: { atk: 0.08, hp: 0.08, red: 0.01 }, note: 'Công lực, khí huyết +8% · giảm sát thương +1%' },
   { lv: 30, b: { atk: 0.12, hp: 0.12, red: 0.02, crit: 2 }, note: 'Công lực, khí huyết +12% · giảm sát thương +2% · chí mạng +2%' },
   { lv: 40, b: { atk: 0.16, hp: 0.16, red: 0.03, crit: 3 }, note: 'Công lực, khí huyết +16% · giảm sát thương +3% · chí mạng +3%' },
+  { lv: 60, b: { atk: 0.2, hp: 0.2, red: 0.04, crit: 4 }, note: 'Công lực, khí huyết +20% · giảm sát thương +4% · chí mạng +4%' },
+  { lv: 75, b: { atk: 0.25, hp: 0.25, red: 0.05, crit: 5 }, note: 'Công lực, khí huyết +25% · giảm sát thương +5% · chí mạng +5%' },
+  { lv: 91, b: { atk: 0.32, hp: 0.32, red: 0.07, crit: 7 }, note: 'Công lực, khí huyết +32% · giảm sát thương +7% · chí mạng +7%' },
 ];
 // ---------- QUÀ THĂNG CẤP (mốc 5 cấp) ----------
 // gold · items {id: n} · gear [bậc, phẩm] · gems [cấp, số viên ngẫu nhiên] · sk/pts: điểm thưởng thêm
@@ -269,6 +277,12 @@ export const OL_LVGIFT = [
   { lv: 30, gold: 15000, items: { dbl: 3, tienlo: 5 }, gear: [4, 4], sk: 2 },
   { lv: 35, gold: 20000, items: { hp3: 15, mp3: 10, tienlo: 5 }, gems: [3, 3], pts: 5 },
   { lv: 40, gold: 30000, items: { dbl: 3, tienlo: 8 }, gear: [4, 5], sk: 2 },
+  { lv: 50, gold: 50000, items: { dbl: 3, tienlo: 10 }, gear: [6, 4], gems: [4, 2], pts: 8 },
+  { lv: 60, gold: 70000, items: { dbl: 4, tienlo: 10 }, gear: [7, 4], sk: 3 },
+  { lv: 70, gold: 100000, items: { dbl: 4, tienlo: 12 }, gear: [8, 4], gems: [5, 2], pts: 10 },
+  { lv: 80, gold: 140000, items: { dbl: 5, tienlo: 15 }, gear: [9, 4], sk: 3 },
+  { lv: 90, gold: 200000, items: { dbl: 5, tienlo: 15 }, gear: [10, 5], gems: [6, 2], pts: 12 },
+  { lv: 100, gold: 300000, items: { dbl: 8, tienlo: 20 }, gear: [11, 5], sk: 5 },
 ];
 
 // ---------- BÃI QUÁI cấp 1–30 ----------
@@ -341,12 +355,30 @@ export const OL_MAPS = {
     elite: ['ol_long_cot', 'Long Cốt Thống Lĩnh', 57], boss: ['ol_nghiet_long', 'Uyên Nghiệt Long', 57] },
   ol_loidai: { name: 'Cửu Tiêu Lôi Đài', lv: [58, 60], n: 18, mobs: [['ol_loi_binh', 'Lôi Đài Thiên Binh', 58, 58], ['ol_kim_ho', 'Kim Điện Thiên Hổ', 59, 59], ['ol_loi_tuong', 'Cửu Thiên Lôi Tướng', 60, 60]],
     elite: ['ol_loi_tuong', 'Lôi Bộ Chính Thần', 60], boss: ['ol_loi_ton', 'Lôi Đài Chiến Thần', 60] },
+  // cấp 61–90 nối tiếp Cửu Tiêu Lôi Đài · cấp 91–100 tiên cảnh sau khi đăng tiên
+  ol_manhoang: { name: 'Thái Cổ Man Hoang', lv: [61, 65], n: 17, mobs: [['ol_mh_te', 'Man Hoang Cự Tê', 61, 61], ['ol_mh_dang', 'Thực Nhân Yêu Đằng', 62, 62], ['ol_mh_nhan', 'Man Tộc Cự Nhân', 63, 63], ['ol_mh_tuong', 'Thái Cổ Cự Tượng', 64, 64], ['ol_mh_bang', 'Kim Dực Đại Bàng', 65, 65]],
+    elite: ['ol_mh_nhan', 'Man Tộc Tù Trưởng', 65], boss: ['ol_mh_vuong', 'Man Hoang Thú Hoàng', 65] },
+  ol_hoangtuyen: { name: 'Cửu U Hoàng Tuyền', lv: [66, 70], n: 17, mobs: [['ol_ht_bach', 'Bạch Vô Thường', 66, 66], ['ol_ht_hac', 'Hắc Vô Thường', 67, 67], ['ol_ht_nguu', 'Ngưu Đầu Quỷ Tướng', 68, 68], ['ol_ht_soai', 'Địa Phủ Quỷ Soái', 69, 69], ['ol_ht_khuyen', 'Tam Đầu Minh Khuyển', 70, 70]],
+    elite: ['ol_ht_soai', 'Địa Phủ Quỷ Vương', 70], boss: ['ol_ht_vuong', 'Diêm La Quỷ Vương', 70] },
+  ol_bangviem: { name: 'Băng Hỏa Lưỡng Nghi', lv: [71, 75], n: 17, mobs: [['ol_bv_loc', 'Băng Tinh Linh Lộc', 71, 71], ['ol_bv_tuong', 'Hàn Băng Cự Tượng', 72, 72], ['ol_bv_tuoc', 'Hỏa Vân Thần Tước', 73, 73], ['ol_bv_viem', 'Viêm Long Chiến Tướng', 74, 74], ['ol_bv_khoi', 'Lưỡng Nghi Khôi Lỗi', 75, 75]],
+    elite: ['ol_bv_viem', 'Viêm Long Thống Soái', 75], boss: ['ol_bv_vuong', 'Lưỡng Nghi Ma Quân', 75] },
+  ol_thienco: { name: 'Thiên Cơ Cổ Trận', lv: [76, 80], n: 17, mobs: [['ol_tc_khoi', 'Thanh Đồng Khôi Lỗi', 76, 76], ['ol_tc_su', 'Cơ Quan Thần Sư', 77, 77], ['ol_tc_ve', 'Thiên Cơ Huyền Vệ', 78, 78], ['ol_tc_tran', 'Trận Linh', 79, 79], ['ol_tc_cuu', 'Cửu Cung Trận Linh', 80, 80]],
+    elite: ['ol_tc_ve', 'Huyền Vệ Thống Lĩnh', 80], boss: ['ol_tc_vuong', 'Thiên Cơ Cự Khôi', 80] },
+  ol_tinhha: { name: 'Tinh Hà Toái Vực', lv: [81, 85], n: 17, mobs: [['ol_th_mau', 'Tinh Không Thủy Mẫu', 81, 81], ['ol_th_te', 'Vẫn Tinh Cự Tê', 82, 82], ['ol_th_hanh', 'Hư Không Hành Giả', 83, 83], ['ol_th_anh', 'Tinh Hồn Ảnh Khách', 84, 84], ['ol_th_kinh', 'Tinh Hà Kình', 85, 85]],
+    elite: ['ol_th_hanh', 'Hư Không Tôn Giả', 85], boss: ['ol_th_vuong', 'Thôn Thiên Ma Kình', 85] },
+  ol_dangtien: { name: 'Đăng Tiên Đài', lv: [86, 90], n: 17, mobs: [['ol_dt_khuyen', 'Thiên Môn Thần Khuyển', 86, 86], ['ol_dt_lucsi', 'Kim Giáp Thần Tướng', 87, 87], ['ol_dt_huyen', 'Huyền Giáp Thiên Tướng', 88, 88], ['ol_dt_co', 'Đọa Tiên Cơ', 89, 89], ['ol_dt_nu', 'Cửu Thiên Huyền Nữ', 90, 90]],
+    elite: ['ol_dt_lucsi', 'Kim Giáp Nguyên Soái', 90], boss: ['ol_dt_vuong', 'Thủ Môn Thần Vương', 90] },
+  ol_bonglai: { name: 'Bồng Lai Tiên Cảnh', lv: [91, 95], n: 17, mobs: [['ol_bl_loc', 'Bồng Lai Tiên Lộc', 91, 91], ['ol_bl_dang', 'Dao Thảo Thụ Yêu', 92, 92], ['ol_bl_loan', 'Bồng Lai Thanh Loan', 93, 93], ['ol_bl_long', 'Đông Hải Long Vệ', 94, 94], ['ol_bl_mau', 'Tiên Hải Linh Mẫu', 95, 95]],
+    elite: ['ol_bl_long', 'Đông Hải Long Tướng', 95], boss: ['ol_bl_vuong', 'Bồng Lai Thánh Kỳ Lân', 95] },
+  ol_daotri: { name: 'Dao Trì Thiên Cảnh', lv: [96, 100], n: 17, mobs: [['ol_dq_co', 'Dao Trì Tiên Cơ', 96, 96], ['ol_dq_tuong', 'Dao Trì Thiên Tướng', 97, 97], ['ol_dq_su', 'Ngọc Sư Trấn Cung', 98, 98], ['ol_dq_linh', 'Hỗn Nguyên Tiên Linh', 99, 99], ['ol_dq_de', 'Đọa Tiên Đế Ảnh', 100, 100]],
+    elite: ['ol_dq_tuong', 'Dao Trì Thiên Soái', 100], boss: ['ol_dq_vuong', 'Thái Cổ Đọa Tiên Đế', 100] },
 };
 // phòng boss '<mã>_boss' dùng chung quái của bản đồ '<mã>'
 export const olBase = sid => String(sid || '').replace(/_boss$/, '');
 export const olRoom = sid => /_boss$/.test(sid || '') && !!OL_MAPS[olBase(sid)];
 // bản đồ chưa mở
 export const OL_LOCKED = { ol_luanvo: 'Luận Võ Đài' };
+export const OL_ASC = new Set(['ol_tiencung', 'ol_bonglai', 'ol_daotri']);   // tiên cảnh: phải vượt Đăng Tiên Kiếp
 export const OL_BOSS_RESPAWN = 90;   // mỗi khu có boss riêng
 // BẢN ĐỒ BOSS: chỉ có boss, mỗi tế đàn một yêu vương, chết thì hồi sinh riêng sau OL_BOSSMAP.respawn giây
 export const OL_BOSSMAP = {
@@ -364,7 +396,7 @@ for (const [c, L] of Object.entries(OL_SKILLS)) L.forEach((s, i) => { s.gfx = s.
 export const OL_HOME = { tadiem: 'ol_matinh', nguykhisuong: 'ol_vandao', covandao: 'ol_thaihuyen', tadaouan: 'ol_quylinh', duchongnhan: 'ol_honghoa', tantamtu: 'ol_tamma' };
 export const OL_SECT = { ol_matinh: ['Ma Tình Tông', 'Vân Đài'], ol_vandao: ['Vấn Đạo Tông', 'Kiếm Đài'], ol_thaihuyen: ['Thái Huyền Môn', 'Thái Cực Đài'], ol_quylinh: ['Quy Linh Tự', 'Bồ Đề Đình'], ol_honghoa: ['Hồng Hoa Cung', 'Liên Hoa Đài'], ol_tamma: ['Tâm Ma Tông', 'Ma Tâm Đài'] };
 export const olHome = o => OL_HOME[(o && o.cls) || 'tadiem'] || 'ol_matinh';
-export const OL_SAFE = { ol_cho: 'Vạn Bảo Phường', ol_thuongthanh: 'Thượng Thành', ol_tamma: 'Tâm Ma Tông', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_matinh: 'Ma Tình Tông · Vân Đài', ol_vanson: 'Thành Vân Sơn', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng Thương Thành', ol_thienkiem: 'Thiên Kiếm Sơn Thành' };
+export const OL_SAFE = { ol_cho: 'Vạn Bảo Phường', ol_thuongthanh: 'Thượng Thành', ol_tiencung: 'Cửu Trọng Tiên Cung', ol_tamma: 'Tâm Ma Tông', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_matinh: 'Ma Tình Tông · Vân Đài', ol_vanson: 'Thành Vân Sơn', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng Thương Thành', ol_thienkiem: 'Thiên Kiếm Sơn Thành' };
 
 // ---------- VẬT PHẨM TIÊU HAO ----------
 // Đan dược (lối Hiệp Sĩ Online): Huyết Đan / Hồi Khí Đan hồi DẦN trong 3 giây, mỗi loại có hồi chiêu riêng; bậc cao cần cấp
