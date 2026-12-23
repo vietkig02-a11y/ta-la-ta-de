@@ -74,7 +74,9 @@ export const assets = {
   loadImage(name, src) {
     return new Promise((res, rej) => {
       const im = new Image();
-      im.onload = () => { this.img[name] = im; res(im); };
+      const done = () => { this.img[name] = im; res(im); };
+      // giải mã ngoài luồng vẽ (decode) rồi mới cho dùng; máy không hỗ trợ / lỗi giải mã thì dùng luôn
+      im.onload = () => { if (!im.decode) return done(); const t = setTimeout(done, 4000), end = () => { clearTimeout(t); done(); }; im.decode().then(end, end); };   // quá 4 giây (thẻ đang ẩn) thì dùng luôn
       im.onerror = () => rej(new Error('Không tải được ' + src));
       im.src = src;
     });

@@ -1,12 +1,12 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { W, H, bus, input, assets } from './core.js?v=038505';
-import { addText, pfx } from './combat.js?v=038505';
-import { ui, button, toast, note, FONT } from './ui.js?v=038505';
-import { save } from './quest.js?v=038505';
-import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, olStage, OL_STAGE } from './oldata.js?v=038505';
-import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=038505';
-import { giveGem, GEMS } from './olextra.js?v=038505';
+import { W, H, bus, input, assets } from './core.js?v=042219';
+import { addText, pfx } from './combat.js?v=042219';
+import { ui, button, toast, note, FONT } from './ui.js?v=042219';
+import { save } from './quest.js?v=042219';
+import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, olStage, OL_STAGE } from './oldata.js?v=042219';
+import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=042219';
+import { giveGem, GEMS } from './olextra.js?v=042219';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');

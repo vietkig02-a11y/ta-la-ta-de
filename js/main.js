@@ -1,56 +1,57 @@
 // Điều phối: tải tài nguyên, vòng lặp game, chuyển cảnh, nối các hệ thống qua trạng thái và sự kiện.
-import { drawKhuPanel, drawKytranPanel, drawNapPanel, drawKhoPanel, drawTelePanel, drawNpcPanel, drawInspPanel } from './olcity.js?v=038505';
-import { drawWorldPanel } from './olworld.js?v=038505';
-import './olstele.js?v=038505';
-import { askKhu } from './olcity.js?v=038505';
-import { drawLootPanel } from './olloot.js?v=038505';
+import { drawKhuPanel, drawKytranPanel, drawNapPanel, drawKhoPanel, drawTelePanel, drawNpcPanel, drawInspPanel } from './olcity.js?v=042219';
+import { drawWorldPanel } from './olworld.js?v=042219';
+import './olstele.js?v=042219';
+import { askKhu } from './olcity.js?v=042219';
+import { drawLootPanel } from './olloot.js?v=042219';
 const OLC = { olbranch: (c, g) => drawBranchPanel(c, g), olforge: (c, g) => drawForge(c, g), olkhu: drawKhuPanel, olkytran: drawKytranPanel, olnap: drawNapPanel, olkho: drawKhoPanel, oltele: drawTelePanel, olworld: drawWorldPanel, olloot: drawLootPanel, olnpc: drawNpcPanel, olinsp: drawInspPanel, olbreak: drawBreakPanel };
-import { initSect } from './sect.js?v=038505';
-import { W, H, assets, input, bus, dist, gfx } from './core.js?v=038505';
-import { Atlas } from './sprites.js?v=038505';
-import { Scene } from './world.js?v=038505';
-import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=038505';
+import { initSect } from './sect.js?v=042219';
+import { W, H, assets, input, bus, dist, gfx } from './core.js?v=042219';
+import { Atlas } from './sprites.js?v=042219';
+import { Scene } from './world.js?v=042219';
+import { Player, Enemy, NPC, Ally, setAtlases, atlases } from './entities.js?v=042219';
 pvpComboHook(Player);
-import { loadUserImages, beginLoad, loadActive, endLoad, drawMapLoad, drawBootLoad } from './loadscr.js?v=038505';
-import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather, SIG, STATUS, makeRedArts } from './combat.js?v=038505';
-import { HERO_CLS, DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=038505';
-import { toggleMute } from './sfx.js?v=038505';
-import { initTouch } from './touch.js?v=038505';
-import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=038505';
-import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot, loadOnline, newOnlineState, olUseChar, olListChars, olDeleteChar } from './quest.js?v=038505';
-import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=038505';
-import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=038505';
-import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=038505';
-import { updatePets, petActors, drawPetHud } from './pets.js?v=038505';
-import { initChieu, updateChieu, chieuActors } from './chieu.js?v=038505';
-import { daoLv } from './data.js?v=038505';
-import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=038505';
-import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan, drawToasts, drawNotes } from './ui.js?v=038505';
-import { updateGear, drawAdminHud } from './gear.js?v=038505';   // nạp sau dao.js: nối tiếp móc sát thương
-import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=038505';
-import { tickThanThong } from './thanthong.js?v=038505';
-import { applyHero, updateHero, heroActors, HEROES, HERO_IDS } from './hero.js?v=038505';
-import { updateWorldBoss, wbActors, drawWorldBossTag } from './worldboss.js?v=038505';
-import { updateBienThan, btActor, drawBtBtn } from './bienthan.js?v=038505';
-import { updateAuto, drawAutoBtns } from './auto.js?v=038505';
-import { showAcc, curAcc, useAcc, showAccMenu } from './olacc.js?v=038505';
-import { netTick, netActors, drawNetLabels, drawChat, drawPartyPanel, drawClanPanel, pvpComboHook, showLogin, serverUrl, resume, netOn, netSave } from './olnet.js?v=038505';
-import { drawVitalPanel } from './olvital.js?v=038505';
-import { drawBagPanel } from './olbag.js?v=038505';
-import { drawLevelPanel, drawLevelFx, levelTick } from './ollevel.js?v=038505';
-import { drawBreakPanel, drawKiep, closeCodeBox, kiepAbort } from './olbreak.js?v=038505';
-import { drawKiepGround, kiepRelease, kiepHides } from './olkiep.js?v=038505';
-import { olPetTick, petActors as olPetActors, drawPetPanel as drawOlPetPanel, drawTitlePanel, drawOwnTitle } from './olpet.js?v=038505';
-import { updateOnline, drawOnlineHud, olKeys, olAuto, drawOlChar, drawOlSkill, drawOlShop, drawOlCreate, drawOlChars, newOlState } from './online.js?v=038505';
-import { drawOmLog, drawOmMarks } from './olmain.js?v=038505';
-import { drawGemPanel, drawDgPanel, drawGiftPanel } from './olextra.js?v=038505';
-import { drawOgPanel } from './olgear.js?v=038505';
-import { drawPathGuide } from './guide.js?v=038505';
-import { drawForge } from './olforge.js?v=038505';
-import { drawBranchPanel, branchTick } from './olbranch.js?v=038505';
-import './olpxmap.js?v=038505';
-import './olreview.js?v=038505';
-import { drawOqPanel } from './olquest.js?v=038505';
+import { loadUserImages, beginLoad, loadActive, endLoad, drawMapLoad, drawBootLoad } from './loadscr.js?v=042219';
+import { fx, updateFx, drawFx, addFx, addText, pfx, clearLoops, DIFF, DIFF_NAME, setDiff, particle, drawWeather, setBaseWeather, SIG, STATUS, makeRedArts } from './combat.js?v=042219';
+import { OL_MAPS, olBase } from './oldata.js?v=042219';
+import { ENEMIES, CHARACTERS, HERO_CLS, DIALOGUE, SKILLS, SCENES, fmtPts, NPC_ATLASES, SIDE_MAX, sideCost, storyReserve, realmName, rankName, SIDE, ITEMS, QUIZ, MINIMAPS } from './data.js?v=042219';
+import { toggleMute } from './sfx.js?v=042219';
+import { initTouch } from './touch.js?v=042219';
+import { cine, initStory, updateStory, skipChapters, earlyChapter, chapterNow, stopStory, drawCine, drawOverlay, prologue, soulMeetsBody, fallAndSystem, setupRoom, goOut, meetSisters, tuDuong, tuDuongInside, chapter4, storyAct, hallCh5, hallCh7, chapter7Night, chapter7Forest, phanUyFinale, resumeStory, tongchuRoom, phongCh12, diepRoom, vandaiCh13, vandaiCh14, vandaiCh15, updateDuel, gateCh16, updateTraining, drawTraining } from './story.js?v=042219';
+import { newState, setFlag, save, load, clearSave, currentQuest, listSlots, saveSlot, loadOnline, newOnlineState, olUseChar, olListChars, olDeleteChar } from './quest.js?v=042219';
+import { startArena, updateArena, drawArenaHud, leaveArena, drawEqIcon } from './arena.js?v=042219';
+import { updateBC, drawBCHud, bcPortal, leaveBC } from './bicanh.js?v=042219';
+import { updateDao, drawDaoWorld, drawDaoHud, daoDrop } from './dao.js?v=042219';
+import { updatePets, petActors, drawPetHud } from './pets.js?v=042219';
+import { initChieu, updateChieu, chieuActors } from './chieu.js?v=042219';
+import { daoLv } from './data.js?v=042219';
+import { makeEquip, rollQuality, rollTier, eqName, EQ_Q } from './data.js?v=042219';
+import { ui, toggleQuestBar, openPanel, drawHUD, drawPrompt, drawLabel, startDialog, updateDialog, drawDialog, drawPanel, drawMap, drawTitle, handleClicks, toast, button, FONT, drawSaves, drawKeys, note, drawQuiz, drawMenu, drawDan, drawToasts, drawNotes } from './ui.js?v=042219';
+import { updateGear, drawAdminHud } from './gear.js?v=042219';   // nạp sau dao.js: nối tiếp móc sát thương
+import { updatePvp, drawPvpHud, leavePvp, fxRec } from './pvp.js?v=042219';
+import { tickThanThong } from './thanthong.js?v=042219';
+import { applyHero, updateHero, heroActors, HEROES, HERO_IDS } from './hero.js?v=042219';
+import { updateWorldBoss, wbActors, drawWorldBossTag } from './worldboss.js?v=042219';
+import { updateBienThan, btActor, drawBtBtn } from './bienthan.js?v=042219';
+import { updateAuto, drawAutoBtns } from './auto.js?v=042219';
+import { showAcc, curAcc, useAcc, showAccMenu } from './olacc.js?v=042219';
+import { netTick, netActors, drawNetLabels, drawChat, drawPartyPanel, drawClanPanel, pvpComboHook, showLogin, serverUrl, resume, netOn, netSave } from './olnet.js?v=042219';
+import { drawVitalPanel } from './olvital.js?v=042219';
+import { drawBagPanel } from './olbag.js?v=042219';
+import { drawLevelPanel, drawLevelFx, levelTick } from './ollevel.js?v=042219';
+import { drawBreakPanel, drawKiep, closeCodeBox, kiepAbort } from './olbreak.js?v=042219';
+import { drawKiepGround, kiepRelease, kiepHides } from './olkiep.js?v=042219';
+import { olPetTick, petActors as olPetActors, drawPetPanel as drawOlPetPanel, drawTitlePanel, drawOwnTitle } from './olpet.js?v=042219';
+import { updateOnline, drawOnlineHud, olKeys, olAuto, drawOlChar, drawOlSkill, drawOlShop, drawOlCreate, drawOlChars, newOlState } from './online.js?v=042219';
+import { drawOmLog, drawOmMarks } from './olmain.js?v=042219';
+import { drawGemPanel, drawDgPanel, drawGiftPanel } from './olextra.js?v=042219';
+import { drawOgPanel } from './olgear.js?v=042219';
+import { drawPathGuide } from './guide.js?v=042219';
+import { drawForge } from './olforge.js?v=042219';
+import { drawBranchPanel, branchTick } from './olbranch.js?v=042219';
+import './olpxmap.js?v=042219';
+import './olreview.js?v=042219';
+import { drawOqPanel } from './olquest.js?v=042219';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -77,6 +78,21 @@ game.refreshNpcs = () => {
 };
 
 // ---------- tải ----------
+const OL_ONLY = !!window.__OL_ONLY;
+// trang Online: ảnh to chỉ bản cốt truyện dùng (tải nếu lỡ cần tới)
+const OL_SKIP = /^(tdcombo2?|tdatk8|fx_fist(_b)?|city_sky|vs_dailo|vs_congthanh|tp_cong_\d+|(vd|hd|olt|qhl|tc|tk|cm_nguc|cm_rung)_bg|px_ol_(hd|hs|rt_vd|um|vs|vy)_ground|px_ol_vanyeu_pg|pfx\/pfx_(dexp|portal_open))$/;
+const OL_LAZY_ATL = ['tantamtu', 'duchongnhan', 'nguyetnhu', 'dongmon_m', 'nudetu_cam', 'nudetu_lam', 'latieuvan', 'phanuy_vs', 'tadiem_vs', 'tathanhchu'];
+// tải trước ảnh các nhân vật / quái sắp hiện ra, xong mới thay vào khung trống
+function needAtlases(names) {
+  const L = [...new Set(names)].filter(n => n && atlases[n] && atlases[n].lazyName);
+  return L.length ? Promise.all(L.map(n => assets.lazy(n).then(im => { if (atlases[n].lazyName) atlases[n].setImg(im); }).catch(() => {}))) : null;
+}
+function preloadScene(id, scene) {
+  const M = OL_MAPS[olBase(id)] || {}, types = [...(M.mobs || []).map(m => m[0]), M.elite && M.elite[0], M.boss && M.boss[0]].filter(Boolean);
+  const P = needAtlases([...types.map(t => ENEMIES[t] && CHARACTERS[ENEMIES[t].char] && CHARACTERS[ENEMIES[t].char].atlas), ...game.npcs.map(n => n.atlas && n.atlas.lazyName), ...game.enemies.map(e => e.atlas && e.atlas.lazyName)]);
+  if (!P) return;
+  scene.waitArt = true; const done = () => { scene.waitArt = false; }; P.then(done, done); setTimeout(done, 8000);
+}
 async function boot() {
   initChieu();
   globalThis.__curChapter = () => { try { const c = chapterNow(); if (c != null) return c; const e = earlyChapter(); return e ? e - 1 : 16; } catch (er) { return 0; } };
@@ -88,14 +104,16 @@ async function boot() {
     for (const d of Object.values(SCENES)) for (const k of [d.groundArt, d.art, d.groundArt0, d.art0]) if (k && !FB.has(k)) LZ.add(k);   // ảnh nền gốc (mm_…, …_ground) chỉ tải khi cần
     assets.lazyUrl = {}; assets.skUrl = {}; man.images = man.images.filter(n => { const k = n.replace(/\.(webp|jpg)$/, ''); if (k.startsWith('pfx/pfx_x16_')) { assets.skUrl[k] = 'assets/' + n + (man.hash && man.hash[n] ? '?h=' + man.hash[n] : ''); return false; } if (!LZ.has(k) && !k.startsWith('gfx_') && !k.startsWith('olg_') && !k.startsWith('load_bg')) return true; assets.lazyUrl[k] = 'assets/' + n + (man.hash && man.hash[n] ? '?h=' + man.hash[n] : ''); return false; });
     // model NPC (không phải nhân vật điều khiển): tạo trước khung trống, ảnh tải sau
-    const KEEP = new Set(['tadiem', 'tantamtu', 'duchongnhan', 'nguyetnhu', 'tdcombo', 'tdcombo2', 'tdatk8', 'tadiem_vs', 'tadiem_cm', 'tadiem_tl', 'm_tadiem_ct', 'tadiem_vl', 'tadiem_vl_a', 'tadiem_qh', 'tantamtu2', 'm_dhn1', 'nv_tadaouan', 'cb_tadaouan', 'nv_nguykhisuong', 'cb_nguykhisuong', 'covandao', 'm_cvd']);
-    assets.lazyAtl = new Set(NPC_ATLASES.filter(n => !KEEP.has(n)));
+    // trang Online riêng (index.html): ảnh nhân vật / NPC / quái chỉ tải khi cần; trang cốt truyện (offline.html) tải như cũ
+    const KEEP = new Set(OL_ONLY ? ['tadiem'] : ['tadiem', 'tantamtu', 'duchongnhan', 'nguyetnhu', 'tdcombo', 'tdcombo2', 'tdatk8', 'tadiem_vs', 'tadiem_cm', 'tadiem_tl', 'm_tadiem_ct', 'tadiem_vl', 'tadiem_vl_a', 'tadiem_qh', 'tantamtu2', 'm_dhn1', 'nv_tadaouan', 'cb_tadaouan', 'nv_nguykhisuong', 'cb_nguykhisuong', 'covandao', 'm_cvd']);
+    assets.lazyAtl = new Set([...NPC_ATLASES, ...(OL_ONLY ? OL_LAZY_ATL : [])].filter(n => !KEEP.has(n)));
     man.images = man.images.filter(n => { const k = n.replace(/\.(webp|jpg)$/, ''); if (!assets.lazyAtl.has(k)) return true; assets.lazyUrl[k] = 'assets/' + n + (man.hash && man.hash[n] ? '?h=' + man.hash[n] : ''); return false; });
     for (const k of assets.lazyAtl) if (!assets.lazyUrl[k]) assets.lazyAtl.delete(k);
     assets.lazyPacks = (man.packs || []).filter(pk => /x_wa8_|x_pxo/.test(pk.src)).sort((a, b) => /x_pxo/.test(b.src) - /x_pxo/.test(a.src)); man.packs = (man.packs || []).filter(pk => !/x_wa8_|x_pxo/.test(pk.src));
+    if (OL_ONLY) for (const pk of man.packs) if (/x_nks\./.test(pk.src)) pk.od = true;
     assets.onDemand(man.packs.filter(pk => pk.od), () => makeRedArts()); man.packs = man.packs.filter(pk => !pk.od);
     // hiệu ứng rời của bản cũ: tải khi dùng tới (giữ sẵn cổng, lửa trại, lên cấp, hào quang, đuôi chiêu)
-    const odf = []; man.images = man.images.filter(n => { const k = n.replace(/\.(webp|jpg)$/, ''); if (!/^pfx\/pfx_/.test(k) || /portal|campfire|dexp|tails|nks_|rock/.test(k)) return true; odf.push([k, 'assets/' + n + (man.hash && man.hash[n] ? '?h=' + man.hash[n] : '')]); return false; }); assets.onDemandFiles(odf); }
+    const odf = []; man.images = man.images.filter(n => { const k = n.replace(/\.(webp|jpg)$/, ''); if (!(OL_ONLY && OL_SKIP.test(k)) && (!/^pfx\/pfx_/.test(k) || (OL_ONLY ? /portal$|campfire|tails|nks_|rock/ : /portal|campfire|dexp|tails|nks_|rock/).test(k))) return true; odf.push([k, 'assets/' + n + (man.hash && man.hash[n] ? '?h=' + man.hash[n] : '')]); return false; }); assets.onDemandFiles(odf); }
   // thanh kiếm và một tranh tải trước để màn chờ có hình ngay
   { const K = Object.keys(assets.lazyUrl).filter(k => k.startsWith('load_bg')), h = man.hash || {};
     const first = K.length ? assets.lazy(K[Math.random() * K.length | 0]).catch(() => {}) : null;
@@ -113,8 +131,9 @@ async function boot() {
       delete assets.img['__pack' + i]; assets.slicePack(pk, im);
     }).catch(e => console.warn(e.message)).then(tick)),
     ...['tadiem', 'tantamtu', 'duchongnhan', 'nguyetnhu', 'tdcombo', 'tdcombo2', 'tdatk8', 'fx_fist', 'dongmon_m', 'nudetu_cam', 'nudetu_lam', 'latieuvan', 'phanuy_vs', 'tadiem_vs', 'tathanhchu', ...NPC_ATLASES].map(n => assets.json[n] ? tick() : assets.loadJSON(n, `assets/${n}.json`).catch(() => null).then(tick)),
-    assets.loadJSON('kichban', 'assets/story/kich_ban.json').catch(e => console.warn(e)).then(tick),
-    assets.loadJSON('cutscenes', 'assets/story/cutscenes.json').catch(e => console.warn(e)).then(tick),
+    ...(OL_ONLY ? [(assets.json.kichban = { scenes: [] }, tick()), tick()] : [
+      assets.loadJSON('kichban', 'assets/story/kich_ban.json').catch(e => console.warn(e)).then(tick),
+      assets.loadJSON('cutscenes', 'assets/story/cutscenes.json').catch(e => console.warn(e)).then(tick)]),
   ]);
   setAtlases({
     tadiem: new Atlas(assets.img.tadiem, assets.json.tadiem),
@@ -184,6 +203,7 @@ function loadScene(id, spawnKey) {
   if (id === 'phong') setupRoom();
   game.scene.snap(game.player);
   game.inPortal = portalAt(game.player);
+  if (st.online) preloadScene(id, game.scene);
   bus.emit('music', id);
   save(st);
 }
@@ -535,6 +555,8 @@ function startFrom(st) {
   // bản Online: ảnh pixel của bản đồ Online nằm trong gói riêng tải lười → tải xong mới vào
   if (st.online && !assets.packReady(/x_pxo/)) { if (ui.olLoading) return; ui.olLoading = true;
     assets.needPack(/x_pxo/).then(() => { ui.olLoading = false; startFrom(st); }, () => { ui.olLoading = false; toast('Tải bản đồ Online thất bại, thử lại.', false); }); return; }
+  if (st.online) { const H = HEROES[st.hero || 'tadiem'] || HEROES.tadiem, P = needAtlases([H.walk, H.fight]);
+    if (P) { if (ui.olLoading) return; ui.olLoading = true; P.then(() => { ui.olLoading = false; startFrom(st); }, () => { ui.olLoading = false; startFrom(st); }); return; } }
   game.state = st; ui.saves = null; ui.dialog = null; ui.panel = null; ui.map = false; ui.skipping = false;
   game.cutscene = false; game.camFocus = null; game.showEnd = false; game.hudT = 9;
   game.noAttack = false; game.basicOnly = false; game.duel = null; game.crowd = null;
@@ -905,21 +927,35 @@ function render() {
     if (ui.olChars) { drawOlChars(ctx, game, ui.olChars.list || (ui.olChars.list = olListChars()), { acc: curAcc(),
       onPlay: i => { const s = loadOnline(i); if (!s) return; olUseChar(i); ui.olChars = null; startFrom(s); }, onCreate: i => { ui.olCreate = { sel: 'tadiem', slot: i }; },
       onDelete: i => { olDeleteChar(i); ui.olChars.list = null; }, onBack: () => { ui.olChars = null; } }); return; }
-    drawTitle(ctx, !!sv, () => { ui.heroSel = { mode: 'new', sel: 'tadiem' }; },
-      () => startFrom(load()), () => { ui.heroSel = { mode: 'cont', sel: (sv && sv.hero) || 'tadiem' }; }, sv && HEROES[sv.hero || 'tadiem'] ? HEROES[sv.hero || 'tadiem'].name : 'Tạ Diệm');
     // BẢN ONLINE: bản đồ khởi đầu mới, tiến trình riêng
-    { const ol = loadOnline(), chars = () => { ui.olChars = {}; };
-      const local = () => chars();
-      const enter = m => { const sv = m && m.save; if (sv && sv.online && sv.ol && sv.ol.ver === 2) { save(sv); startFrom(sv); } else { ui.olCreate = { sel: 'tadiem' }; toast(`Chào ${m.name}! Tạo nhân vật cho tài khoản mới.`, true); } };
-      const acc = curAcc();
-      button(ctx, serverUrl() ? '⚔ Bản Online · đăng nhập máy chủ' : acc ? `⚔ Bản Online · ${acc}${ol ? ' · cấp ' + ol.ol.lv : ''}` : '⚔ Bản Online · đăng nhập / tài khoản', W - 340, 34, 310, 48, () => {
-        if (!serverUrl()) { if (acc) return chars(); return showAcc(chars, chars, () => {}); }
-        if (!resume(m => { if (m.ok) enter(m); else showLogin(enter, local, () => {}); })) showLogin(enter, local, () => {}); }, { primary: true, size: 16 });
-      if (ol) button(ctx, `Online · chơi tiếp ${ol.ol.lv ? 'cấp ' + ol.ol.lv : ''}`, W - 340, 88, 310, 32, () => startFrom(loadOnline()), { size: 13 });
-      if (!serverUrl()) button(ctx, acc ? 'Đổi tài khoản / mã chuyển máy' : 'Tài khoản & mã chuyển máy', W - 340, ol ? 126 : 88, 310, 30, () => showAcc(chars, () => { useAcc(''); chars(); }, () => {}), { size: 13 }); }
-    // chọn độ khó ngay ở màn hình đầu
-    DIFF_NAME.forEach((nm, i) => button(ctx, nm, W / 2 - 200 + i * 128, H - 64, 116, 34, () => setDiff(i), { primary: DIFF.i === i, size: 15 }));
-    ctx.save(); ctx.font = `14px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#f0d9a0'; ctx.fillText('Độ khó · Địa ngục: boss có thêm nhiều chiêu ngoài truyện', W / 2, H - 76); ctx.restore();
+    const ol = loadOnline(), chars = () => { ui.olChars = {}; };
+    const local = () => chars();
+    const enter = m => { const sv = m && m.save; if (sv && sv.online && sv.ol && sv.ol.ver === 2) { save(sv); startFrom(sv); } else { ui.olCreate = { sel: 'tadiem' }; toast(`Chào ${m.name}! Tạo nhân vật cho tài khoản mới.`, true); } };
+    const acc = curAcc();
+    const login = () => {
+      if (!serverUrl()) { if (acc) return chars(); return showAcc(chars, chars, () => {}); }
+      if (!resume(m => { if (m.ok) enter(m); else showLogin(enter, local, () => {}); })) showLogin(enter, local, () => {}); };
+    const accMenu = () => showAcc(chars, () => { useAcc(''); chars(); }, () => {});
+    if (OL_ONLY) {   // trang Online: chỉ có lối vào bản Online và nút sang bản cốt truyện
+      drawTitle(ctx, false, null, null, null, null, [
+        [serverUrl() ? 'Đăng nhập máy chủ' : acc ? `Vào game · ${acc}` : 'Đăng nhập / tạo tài khoản', login, true],
+        ...(ol ? [[`Chơi tiếp · cấp ${ol.ol.lv}`, () => startFrom(loadOnline())]] : []),
+        ...(serverUrl() ? [] : [[acc ? 'Đổi tài khoản / mã máy' : 'Tài khoản & mã máy', accMenu]]),
+        ['Cài phím', () => { ui.keys = {}; }],
+        ['Bản cốt truyện', () => { location.href = 'offline.html'; }]]);
+    } else {
+      drawTitle(ctx, !!sv, () => { ui.heroSel = { mode: 'new', sel: 'tadiem' }; },
+        () => startFrom(load()), () => { ui.heroSel = { mode: 'cont', sel: (sv && sv.hero) || 'tadiem' }; }, sv && HEROES[sv.hero || 'tadiem'] ? HEROES[sv.hero || 'tadiem'].name : 'Tạ Diệm');
+      if (window.__OFFLINE_PAGE) button(ctx, '⚔ Sang bản Online', W - 340, 34, 310, 48, () => { location.href = './'; }, { primary: true, size: 16 });
+      else {
+        button(ctx, serverUrl() ? '⚔ Bản Online · đăng nhập máy chủ' : acc ? `⚔ Bản Online · ${acc}${ol ? ' · cấp ' + ol.ol.lv : ''}` : '⚔ Bản Online · đăng nhập / tài khoản', W - 340, 34, 310, 48, login, { primary: true, size: 16 });
+        if (ol) button(ctx, `Online · chơi tiếp ${ol.ol.lv ? 'cấp ' + ol.ol.lv : ''}`, W - 340, 88, 310, 32, () => startFrom(loadOnline()), { size: 13 });
+        if (!serverUrl()) button(ctx, acc ? 'Đổi tài khoản / mã chuyển máy' : 'Tài khoản & mã chuyển máy', W - 340, ol ? 126 : 88, 310, 30, accMenu, { size: 13 });
+      }
+      // chọn độ khó ngay ở màn hình đầu
+      DIFF_NAME.forEach((nm, i) => button(ctx, nm, W / 2 - 200 + i * 128, H - 64, 116, 34, () => setDiff(i), { primary: DIFF.i === i, size: 15 }));
+      ctx.save(); ctx.font = `14px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#f0d9a0'; ctx.fillText('Độ khó · Địa ngục: boss có thêm nhiều chiêu ngoài truyện', W / 2, H - 76); ctx.restore();
+    }
     if (ui.saves) drawSaves(ctx, game);
     if (ui.keys) drawKeys(ctx, game);
     return;
@@ -1080,7 +1116,7 @@ function frame(now) {
   try { render(); }  // vẽ trước để nút bấm trong khung này nhận click
   catch (e) { console.error('render', e); unwind(); }
   if (loadActive()) {   // đang sang bản đồ: che màn, chưa cho bấm và chưa cho quái đánh
-    if (game.mode === 'play') { drawMapLoad(ctx, !!(game.scene && game.scene.loading)); if (loadActive()) { ui.buttons.length = 0; input.endFrame(); return; } } else endLoad();
+    if (game.mode === 'play') { drawMapLoad(ctx, !!(game.scene && (game.scene.loading || game.scene.waitArt))); if (loadActive()) { ui.buttons.length = 0; input.endFrame(); return; } } else endLoad();
   } else if (game.mode === 'play' && game.scene && game.scene.loading) { ctx.save(); ctx.fillStyle = 'rgba(8,6,4,0.72)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#ffe7a8'; ctx.font = `bold 22px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('Đang tải bản đồ…', W / 2, H / 2); ctx.restore(); }
   handleClicks();
   if (ui.ffwd) autoPilot(dt); else if (game.state && game.state.online) { try { olAuto(game, dt); } catch (e) { console.error('olauto', e); } } else { try { updateAuto(game, dt); } catch (e) { console.error('auto', e); } }

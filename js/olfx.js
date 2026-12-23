@@ -3,9 +3,9 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus, assets } from './core.js?v=038505';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=038505';
-import { skUpdate, skDraw, skDrawGround, skClear, skPreload, tail, tailRowOf } from './olskfx.js?v=038505';
+import { bus, assets, gfx } from './core.js?v=042219';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=042219';
+import { skUpdate, skDraw, skDrawGround, skClear, skPreload, tail, tailRowOf } from './olskfx.js?v=042219';
 
 const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], gb: [], ga: [], gs: [], sid: null };
 // CHUỖI HIỆU ỨNG GEMINI (assets/gfx_<hệ>_<chiêu>.webp: 4×4 khung có alpha, vẽ thường không cộng sáng): chiêu tấn công kiểu tranh vẽ, gọn ở tâm; vòng hộ thể (số 8) dạng pixel
@@ -247,7 +247,7 @@ function obj(g, kind, x, y, ang, col, sz, now, alpha = 1, stuck) {
   const glow = (r, a = 0.55) => { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, rgb(col, a)); gr.addColorStop(1, rgb(col, 0)); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, 6.29); g.fill(); g.restore(); };
   if (kind === 'sword' || kind === 'icesword') {
     const ice = kind === 'icesword';
-    g.save(); g.globalCompositeOperation = 'lighter'; g.shadowColor = rgb(col, 0.9); g.shadowBlur = 10; g.fillStyle = rgb(col, 0.35); g.beginPath(); g.moveTo(2, 0); g.lineTo(-40, -6); g.lineTo(-40, 6); g.closePath(); g.fill(); g.restore();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.shadowColor = rgb(col, 0.9); g.shadowBlur = gfx.low ? 0 : 10; g.fillStyle = rgb(col, 0.35); g.beginPath(); g.moveTo(2, 0); g.lineTo(-40, -6); g.lineTo(-40, 6); g.closePath(); g.fill(); g.restore();
     const bl = g.createLinearGradient(0, -4, 0, 4); bl.addColorStop(0, ice ? '#f4feff' : '#ffffff'); bl.addColorStop(0.5, ice ? '#9fe0ff' : '#c9ced8'); bl.addColorStop(1, ice ? '#5aa8e0' : '#6b707c');
     g.fillStyle = bl; g.beginPath(); g.moveTo(0, 0); g.lineTo(-8, -3.4); g.lineTo(-38, -3); g.lineTo(-38, 3); g.lineTo(-8, 3.4); g.closePath(); g.fill();
     g.strokeStyle = rgb(col, 0.95); g.lineWidth = 1; g.stroke();
@@ -255,13 +255,13 @@ function obj(g, kind, x, y, ang, col, sz, now, alpha = 1, stuck) {
     g.fillStyle = ice ? '#4a8ab8' : '#5a2a1a'; g.fillRect(-56, -2.4, 14, 4.8);                  // chuôi
     g.fillStyle = rgb(col, 1); g.beginPath(); g.arc(-58, 0, 3, 0, 6.29); g.fill();
   } else if (kind === 'arrow') {
-    g.save(); g.globalCompositeOperation = 'lighter'; g.shadowColor = rgb(col, 1); g.shadowBlur = 8; g.strokeStyle = rgb(col, 0.6); g.lineWidth = 4; g.beginPath(); g.moveTo(-6, 0); g.lineTo(-46, 0); g.stroke(); g.restore();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.shadowColor = rgb(col, 1); g.shadowBlur = gfx.low ? 0 : 8; g.strokeStyle = rgb(col, 0.6); g.lineWidth = 4; g.beginPath(); g.moveTo(-6, 0); g.lineTo(-46, 0); g.stroke(); g.restore();
     g.strokeStyle = '#8a6a44'; g.lineWidth = 2; g.beginPath(); g.moveTo(-6, 0); g.lineTo(-46, 0); g.stroke();
     g.fillStyle = '#eef2ff'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-10, -4); g.lineTo(-8, 0); g.lineTo(-10, 4); g.closePath(); g.fill();
     g.fillStyle = rgb(col, 0.95); g.beginPath(); g.moveTo(-40, 0); g.lineTo(-50, -6); g.lineTo(-47, 0); g.lineTo(-50, 6); g.closePath(); g.fill();
   } else if (kind === 'needle' || kind === 'dart') {
     const n = kind === 'needle';
-    g.save(); g.globalCompositeOperation = 'lighter'; g.shadowColor = rgb(col, 1); g.shadowBlur = 8; g.strokeStyle = rgb(col, 0.7); g.lineWidth = n ? 2.5 : 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(n ? -30 : -22, 0); g.stroke(); g.restore();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.shadowColor = rgb(col, 1); g.shadowBlur = gfx.low ? 0 : 8; g.strokeStyle = rgb(col, 0.7); g.lineWidth = n ? 2.5 : 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(n ? -30 : -22, 0); g.stroke(); g.restore();
     if (n) { g.strokeStyle = '#ffffff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, 0); g.lineTo(-30, 0); g.stroke(); g.fillStyle = rgb(col, 1); g.beginPath(); g.arc(-30, 0, 2.4, 0, 6.29); g.fill(); }
     else { g.fillStyle = '#cfd6dc'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-12, -4.5); g.lineTo(-16, 0); g.lineTo(-12, 4.5); g.closePath(); g.fill(); g.fillStyle = '#2a2a30'; g.fillRect(-26, -1.6, 10, 3.2);
       g.strokeStyle = rgb(col, 1); g.lineWidth = 1.5; g.beginPath(); g.arc(-28, 0, 2.6, 0, 6.29); g.stroke(); }

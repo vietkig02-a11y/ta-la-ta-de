@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=038505';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=038505';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=038505';
-import { ptOn } from './thanthong.js?v=038505';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=038505';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=042219';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=042219';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=042219';
+import { ptOn } from './thanthong.js?v=042219';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=042219';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -753,6 +753,9 @@ export function bossEvolve(e, stage, game) {
   { const F = (CHARACTERS[e.d.char] || {}).forms; if (F && !e.forms) { const k = F[Math.min(F.length - 1, stage)]; if (atlases[k] && atlases[k].m.anims.walk) { e.atlas = atlases[k]; e.tint = null; } } }
   if (got.length) { addText(e.x, e.y - 235 * (e.scale || 1), 'Lĩnh ngộ: ' + got.join(' · '), '#ffe6a0', 20); }
 }
+const HP_G = [null, null];   // dải màu thanh máu quái: tạo một lần dùng mãi
+function hpGrad(ctx, high) { let g = HP_G[+high]; if (!g) { g = HP_G[+high] = ctx.createLinearGradient(0, 0, 0, 7); g.addColorStop(0, high ? '#ff6a6a' : '#ffb347'); g.addColorStop(1, high ? '#a3122a' : '#b85a00'); } return g; }
+
 export class Enemy extends Actor {
   constructor(type, x, y, group) {
     const d = ENEMIES[type];
@@ -1164,8 +1167,7 @@ export class Enemy extends Actor {
       ctx.save();
       ctx.fillStyle = 'rgba(10,6,6,0.85)'; ctx.fillRect(x - 2, y - 2, w + 4, 11);
       ctx.fillStyle = 'rgba(255,235,190,0.85)'; ctx.fillRect(x, y, w * this.hpTrail, 7);
-      const g = ctx.createLinearGradient(0, y, 0, y + 7); g.addColorStop(0, k > 0.35 ? '#ff6a6a' : '#ffb347'); g.addColorStop(1, k > 0.35 ? '#a3122a' : '#b85a00');
-      ctx.fillStyle = g; ctx.fillRect(x, y, w * k, 7);
+      ctx.translate(0, y); ctx.fillStyle = hpGrad(ctx, k > 0.35); ctx.fillRect(x, 0, w * k, 7); ctx.translate(0, -y);
       ctx.fillStyle = 'rgba(0,0,0,0.45)'; for (let i = 1; i < 4; i++) ctx.fillRect(x + w * i / 4, y, 1, 7);
       ctx.strokeStyle = 'rgba(255,215,140,0.7)'; ctx.lineWidth = 1; ctx.strokeRect(x - 1.5, y - 1.5, w + 3, 10);
       ctx.restore();

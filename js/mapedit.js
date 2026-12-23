@@ -2,14 +2,14 @@
 //  · Vật cản: tô từng ô 4px — "Chặn" (đỏ đậm), "Mở đường" (xanh lá), "Tẩy" (bỏ chỉnh tay, trả về như gốc)
 //  · Mô hình: đặt cây cối, nhà cửa, đồ vật (20 mô hình pixel + mô hình có sẵn của bản đồ), kéo để dời, ẩn/xóa
 //  · Lưu ngay vào trình duyệt (localStorage) → mở game trên cùng trình duyệt là thấy; "Xuất file" để gửi đưa vào game cho mọi người
-import { assets } from './core.js?v=038505';
-import { SCENES } from './data.js?v=038505';
-import { colGrid, colReset, CS } from './olcol.js?v=038505';
-import { MAP_EDITS, ME_KEY, decodeEdit, encodeEdit } from './mapedits.js?v=038505';
-import { PXN } from './pxnprops.js?v=038505';
-import { LIBSZ } from './pxmap.js?v=038505';
-import './olpxmap.js?v=038505';
-import { drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=038505';
+import { assets } from './core.js?v=042219';
+import { SCENES } from './data.js?v=042219';
+import { colGrid, colReset, CS } from './olcol.js?v=042219';
+import { MAP_EDITS, ME_KEY, decodeEdit, encodeEdit } from './mapedits.js?v=042219';
+import { PXN } from './pxnprops.js?v=042219';
+import { LIBSZ } from './pxmap.js?v=042219';
+import './olpxmap.js?v=042219';
+import { drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=042219';
 
 const $ = (t, a = {}, ...ch) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (k === 'style') e.style.cssText = v; else if (k in e) e[k] = v; else e.setAttribute(k, v); } for (const c of ch) e.append(c); return e; };
 const NAMES = { ol_loitrach: 'Lôi Trạch (41–44)', ol_huyethai: 'Huyết Hải (45–47)', ol_thienkiep: 'Chiến Trường (48–50)', ol_tienkhu: 'Tiên Khư (51–60)', ol_thuongthanh: 'Thượng Thành (tiên giới)', ol_duocvien: 'Dược Viên (51–53)', ol_vanhai: 'Vân Hải (54–55)', ol_longuyen: 'Long Uyên (56–57)', ol_loidai: 'Lôi Đài (58–60)', ol_cho: 'Chợ giao dịch', ol_phudao: 'Phù Đảo (31–34)', ol_kiemtrung: 'Kiếm Trủng (33–36)', ol_diacung: 'Địa Cung (35–38)', ol_mavuc: 'Ma Vực (37–40)', ol_matinh: 'Ma Tình Tông', ol_vanson: 'Vân Sơn Thành', ol_hauson: 'Hậu Sơn', ol_quanhung: 'Quần Hùng', ol_haigiac: 'Hải Giác', ol_luanvo: 'Luận Võ Đài', ol_vanthu: 'Vạn Thú Lâm', ol_umminh: 'U Minh Trạch', ol_hoadiem: 'Hỏa Diệm', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng', ol_thienkiem: 'Thiên Kiếm Sơn Thành', ol_vanyeu: 'Vạn Yêu Cốc', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_truclam: 'Vạn Trúc Lâm', ol_bangphong: 'Băng Phong Cốc', ol_hoangmac: 'Hoang Mạc Cổ Thành' };

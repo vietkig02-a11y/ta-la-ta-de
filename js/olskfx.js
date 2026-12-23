@@ -1,10 +1,10 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus } from './core.js?v=038505';
-import { fx, particle, addFx, PFX } from './combat.js?v=038505';
-import { OL_SKILLS_MA } from './oldata.js?v=038505';
-import { crater } from './olfx.js?v=038505';
+import { assets, bus, gfx } from './core.js?v=042219';
+import { fx, particle, addFx, PFX } from './combat.js?v=042219';
+import { OL_SKILLS_MA } from './oldata.js?v=042219';
+import { crater } from './olfx.js?v=042219';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -29,9 +29,9 @@ const MA_ANCHOR = { bolt: [0.5, 0.5], stamp: [0.5, 0.5], rise: [0.5, 0.88], fall
 // khung mạnh nhất (nện / bùng nổ) của từng tờ
 const MA_PEAK = { ma_td2: 6, ma_td7: 9, ma_nks2: 6, ma_nks7: 6, ma_cvd4: 9, ma_cvd7: 10, ma_ttt7: 8, ma_dhn7: 10, ma_tdq7: 8, ma_td4: 5, ma_nks4: 3, ma_ttt4: 8, ma_ttt5: 7, ma_dhn4: 8, ma_tdq4: 10, ma_tdq5: 7 };
 for (const [k, m] of Object.entries(MA)) { A[k] = MA_ANCHOR[m.role]; IC[k] = MA_PEAK[k] ?? { bolt: 5, stamp: 8, rise: 7, fall: 6, buff: 6, rifts: 6, erupt: 9 }[m.role]; }
-Object.assign(A, { ma_td4: [0.5, 0.86], ma_td7: [0.5, 0.5], ma_nks4: [0.5, 0.825], ma_nks8: [0.5, 0.81], ma_cvd4: [0.5, 0.5], ma_cvd7: [0.5, 0.5], ma_cvd8: [0.5, 0.5], ma_tdq5: [0.5, 0.5], ma_tdq7: [0.5, 0.5], ma_ttt5: [0.7, 0.9], ma_dhn7: [0.5, 0.5],
+Object.assign(A, { ma_td4: [0.5, 0.86], ma_td7: [0.5, 0.5], ma_nks4: [0.5, 0.81], ma_nks8: [0.5, 0.9], ma_cvd4: [0.5, 0.5], ma_cvd7: [0.5, 0.5], ma_cvd8: [0.5, 0.5], ma_tdq5: [0.5, 0.5], ma_tdq7: [0.5, 0.5], ma_ttt5: [0.52, 0.85], ma_dhn7: [0.5, 0.5],
   ma_cvd4b: [0.5, 0.5], ma_cvd8b: [0.5, 0.86], tdq5c: [0.5, 0.85], tdq7c: [0.7, 0.88], cvd3c: [0.5, 0.86], cvd6e: [0.5, 0.85] });
-Object.assign(IC, { ma_td4: 6, ma_td7: 7, ma_nks4: 5, ma_nks8: 6, ma_cvd2: 5, ma_cvd4: 6, ma_cvd7: 4, ma_cvd8: 7, ma_tdq2: 4, ma_tdq5: 5, ma_tdq7: 6, ma_dhn7: 8, ma_ttt5: 6, ma_ttt7: 5, ma_cvd4b: 6, ma_cvd8b: 4, tdq5c: 7, tdq7c: 8, cvd3c: 6, cvd6e: 6 });
+Object.assign(IC, { ma_td4: 6, ma_td7: 7, ma_nks4: 6, ma_nks8: 8, ma_cvd2: 5, ma_cvd4: 6, ma_cvd7: 6, ma_cvd8: 7, ma_tdq2: 4, ma_tdq5: 5, ma_tdq7: 6, ma_dhn7: 8, ma_ttt5: 6, ma_ttt7: 5, ma_cvd4b: 6, ma_cvd8b: 4, tdq5c: 7, tdq7c: 8, cvd3c: 6, cvd6e: 6 });
 const maCls = k => k.slice(3).replace(/\d+$/, '');
 const MA_COL = { td: [255, 60, 80], nks: [255, 55, 85], ttt: [190, 120, 255], cvd: [235, 70, 150], dhn: [205, 110, 255], tdq: [150, 175, 255] };
 const MA_TAIL = { td: 1, nks: 1, ttt: 3, cvd: 1, dhn: 3, tdq: 5 };
@@ -39,15 +39,23 @@ for (const k of Object.keys(IC)) PFX['x16_' + k] = { fw: 384, fh: 384, cols: 4, 
 const SETS = { tadiem: ['tdj', 'tdk', 'td1', 'td2', 'td3', 'td4', 'td5', 'td6', 'td7'], nguykhisuong: ['nks2', 'nks2h', 'nks3', 'nks4d', 'nks5', 'nks6', 'nks7', 'nks7h', 'nks8a', 'nks8d'],
   covandao: ['cvd3c', 'cvdj', 'cvd6e', 'cvd7b', 'cvd8m'], duchongnhan: ['dhn2', 'dhn3', 'dhn5', 'dhn6', 'dhn7b', 'dhn8'], tantamtu: ['tttj', 'ttt1', 'ttt2c', 'ttt3', 'ttt4b', 'ttt5b', 'ttt6', 'ttt8', 'ttt9'], tadaouan: ['tdq1', 'tdqj', 'tdq3', 'tdq4b', 'tdq5c', 'tdq6', 'tdq7c', 'tdq8'] };
 const REQ = {};
+// khung của biểu tượng / ảnh minh hoạ tính theo cỡ thật của tờ ảnh
+function fitMeta(k, im) { const m = PFX['x16_' + k], w = im.width / 4; if (m && m.fw !== w && w > 0) { m.fw = m.fh = w; m.pivot = [w * A[k][0], w * A[k][1]]; } }
 export function skImg(k) {
   if (k === 'nks_ult') return assets.img.pfx_nks_ult || assets.img['pfx/pfx_nks_ult'] || null;
-  const key = 'pfx/pfx_x16_' + k, im = assets.img[key]; if (im) return im;
+  const key = 'pfx/pfx_x16_' + k, have = assets.img[key]; if (have) { fitMeta(k, have); return have; }
   const u = assets.skUrl && assets.skUrl[key];
-  if (u && !REQ[key]) { REQ[key] = 1; assets.loadImage(key, u).catch(() => { REQ[key] = 0; }); }
+  if (u && !REQ[key]) { REQ[key] = 1; const im = new Image(); im.src = u;
+    // điện thoại: thu tờ 1536 về 1024 ngay lúc tải (mỗi tờ đỡ hơn nửa bộ nhớ, đỡ giật khi tung chiêu)
+    const slim = () => { if (!gfx.touch || im.naturalWidth <= 1024 || im.naturalWidth !== im.naturalHeight) return im; const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); if (!g) return im; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, 1024, 1024); return c; };
+    const done = () => { const v = slim(); assets.img[key] = v; fitMeta(k, v); };
+    const plain = () => { if (im.complete && im.naturalWidth) done(); else { im.onload = done; im.onerror = () => { REQ[key] = 0; }; } };
+    if (im.decode) im.decode().then(done, plain); else plain(); }
   return null;
 }
 const SETS_MA = {}; for (const [k, m] of Object.entries(MA)) (SETS_MA[m.cls] || (SETS_MA[m.cls] = [])).push(k);
-SETS_MA.covandao.push('ma_cvd4b', 'ma_cvd8b');   // tờ phụ: chòm sao quanh thân, thiên thạch của trận sao
+SETS_MA.covandao.push('ma_cvd4b', 'ma_cvd8b', 'ma_riftc');   // tờ phụ: chòm sao quanh thân, thiên thạch, khe nứt không gian
+SETS_MA.nguykhisuong?.push('ma_nks8r'); SETS_MA.tadaouan?.push('ma_rifti');   // trận đồ dưới chân · khe nứt băng
 export function skPreload(cls, br) {
   const basic = (SETS[cls] || []).filter(k => /j$|^tdk/.test(k));   // đạn / đòn đánh thường dùng chung hai đạo
   for (const k of br === 'm' ? [...basic, ...(SETS_MA[cls] || [])] : SETS[cls] || []) skImg(k);
@@ -126,12 +134,14 @@ function fall(k, o) {
       else if (t < tH + tF) { const q = (t - tH) / tF; f = P.fall[Math.min(P.fall.length - 1, (q * P.fall.length) | 0)]; off = lerp(H0, H0 * 0.16, inQ(q)); sy = 1 + 0.16 * q; sx = 1 - 0.07 * q; }
       else if (t < tH + tF + tS) { const q = (t - tH - tF) / tS; f = P.slow; off = lerp(H0 * 0.16, 0, outQ(q)); sy = 1.16 - 0.16 * q; sx = 0.93 + 0.07 * q; }
       else { const s = at(P.hit, t - tH - tF - tS); if (!s) return; f = s.f; }
+      if (o.clip) { g.save(); g.beginPath(); g.rect(e.x - o.size, e.y - o.clip, o.size * 2, o.clip + o.size * 2); g.clip(); }   // chui ra từ khe nứt: phần trên khe bị che
       // vệt gió phía sau khi đang lao
       if (t >= tH && t < tH + tF && off > 40) { g.save(); g.globalCompositeOperation = 'lighter'; const c = o.col || [255, 220, 160];
         for (let i = -1; i <= 1; i++) { const x = e.x + i * o.size * 0.13, y1 = e.y - off - o.size * 0.55, gr = g.createLinearGradient(0, y1 - 120, 0, y1 + 40);
           gr.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},0)`); gr.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0.45)`); g.fillStyle = gr; g.fillRect(x - 2.5, y1 - 120, 5, 160); }
         g.restore(); }
       cell(g, k, f, e.x, e.y + (o.dy || 0) - off, o.size, { alpha: al, sx, sy });
+      if (o.clip) g.restore();
     },
     ground(g, e) { if (e.done) return; const q = clamp01(e.t / (tH + tF + tS)); g.save(); g.globalAlpha = 0.18 + 0.34 * q; g.fillStyle = '#000'; g.beginPath(); g.ellipse(e.x, e.y + 4, o.size * 0.22 * (0.45 + 0.55 * q), o.size * 0.09 * (0.45 + 0.55 * q), 0, 0, 6.29); g.fill(); g.restore(); } });
 }
@@ -140,7 +150,7 @@ function fall(k, o) {
 //  tờ: 0–3 khe mở, 4–7 kiếm ló ra (khe lệch trái dần → bù RIFT_DX cho khe đứng yên), 8–11 bay, 12–15 trúng đòn
 const RIFT_DX = [0.06, 0.07, 0.16, 0.26];
 function rift(k, o) {
-  const tg = o.tg, tO = o.tO ?? 0.2, tS = o.tS ?? 0.18, tF = o.tF ?? 0.16, H = [[12, 0.07], [13, 0.08], [14, 0.07], [15, 0.06]], T = tO + tS + tF + dur(H), s = o.size, DX = o.dx || RIFT_DX;
+  const tg = o.tg, tO = o.tO ?? 0.2, tS = o.tS ?? 0.18, tF = o.tF ?? 0.16, H = [[12, 0.07], [13, 0.08], [14, 0.07], [15, 0.06]], T = tO + tS + tF + dur(H), s = o.size, DX = o.dx || RIFT_DX, TR = o.tail ?? TAIL_ROW(k);
   return add({ tg, delay: o.delay, tx: tg.x, ty: tg.y - body(tg), hit0: o.onHit ? tO + tS + tF : null, upd(e) {
       if (!e.done && e.tg && !e.tg.dead) { e.tx = e.tg.x; e.ty = e.tg.y - body(e.tg); }
       if (!e.out && e.t >= tO + tS) { e.out = true; if (o.snd) bus.emit('sfx', 'dash'); }
@@ -148,15 +158,21 @@ function rift(k, o) {
       return e.t < T; },
     draw(g, e) {
       const t = e.t, a = Math.atan2(e.ty - o.y, e.tx - o.x), cx = Math.cos(a), cy = Math.sin(a), flip = cx < 0;
-      const put = (f, x, y, al = 1) => cell(g, k, f, x, y, s, { rot: a, flip, alpha: al });
+      const put = (f, x, y, al = 1) => cell(g, k, f, x, y, s, { rot: a, flip, alpha: al, glow: o.glow });
       if (t < tO) { put(Math.min(3, (t / tO * 4) | 0), o.x, o.y, Math.min(1, t * 14 + 0.2)); return; }
       if (t < tO + tS) { const i = Math.min(3, ((t - tO) / tS * 4) | 0); put(4 + i, o.x + cx * DX[i] * s, o.y + cy * DX[i] * s); return; }
       const tc = t - tO - tS; if (tc < 0.2) put(3 - Math.min(2, (tc / 0.2 * 3) | 0), o.x, o.y, 1 - tc / 0.2);   // khe khép lại
       if (tc < tF) { const q = Math.pow(tc / tF, 1.5), x = lerp(o.x + cx * 0.28 * s, e.tx - cx * 0.28 * s, q), y = lerp(o.y + cy * 0.28 * s, e.ty - cy * 0.28 * s, q);
-        tail(g, TAIL_ROW(k), x - cx * s * 0.2, y - cy * s * 0.2, a, Math.min(s * 1.5, Math.hypot(x - o.x, y - o.y)), s * 0.34, 1); put(8 + ((t * 24 | 0) % 4), x, y); return; }
+        tail(g, TR, x - cx * s * 0.2, y - cy * s * 0.2, a, Math.min(s * 1.5, Math.hypot(x - o.x, y - o.y)), s * 0.34, 1); put(8 + ((t * 24 | 0) % 4), x, y); return; }
       const h = at(H, tc - tF); if (!h) return; const back = h.f === 12 ? (o.back ?? 0.28) * s : 0; put(h.f, e.tx - cx * back, e.ty - cy * back);
     } });
 }
+
+// ---- KHE NỨT KHÔNG GIAN: xé toạc (0–5) → mở rộng (6–10 lặp) → khép (11–15) ----
+function portal(k, o) { const tO = o.tO ?? 0.2, tH = o.tH ?? 0.3, tC = o.tC ?? 0.22, T = tO + tH + tC;
+  return add({ delay: o.delay, x: o.x, y: o.y, upd: e => e.t < T,
+    draw(g, e) { const t = e.t, f = t < tO ? Math.min(5, (t / tO * 6) | 0) : t < tO + tH ? 6 + ((t * 14 | 0) % 5) : 11 + Math.min(4, ((t - tO - tH) / tC * 5) | 0);
+      cell(g, k, f, e.x, e.y, o.size, { rot: o.rot, alpha: Math.min(1, t * 10), glow: 0.35 }); } }); }
 
 // ---- TỪ DƯỚI TRỒI LÊN: nứt đất chậm → bùng cực nhanh → treo một nhịp → tan ----
 function rise(k, o) {
@@ -166,10 +182,12 @@ function rise(k, o) {
       if (o.preAt != null && !e.pre && e.t >= o.preAt) { e.pre = true; o.pre(e); }
       if (!e.done && e.t >= o.hitAt) { e.done = true; thud(o.shake || 7); crater(e.x, e.y + 5, o.cr || 36, o.col); debris(e.x, e.y, o.col || [255, 210, 140], o.deb || 12, 280); if (o.onHit) o.onHit(e); }
       return e.t < T; },
-    draw(g, e) { const s = at(L, e.t); if (!s) return;
+    draw(g, e) { paint(g, e, false); }, ground(g, e) { paint(g, e, true); } });
+  // o.under(khung) = đúng: khung đó vẽ ở lớp mặt đất (dưới chân quái, không đè lên người)
+  function paint(g, e, low) { const s = at(L, e.t); if (!s || !!(o.under && o.under(s.f)) !== low) return;
       let sy = 1, sx = 1; const q = e.t - o.hitAt; if (q >= 0 && q < 0.16) { const p = 1 - q / 0.16; sy = 1 + 0.18 * p; sx = 1 - 0.08 * p; }
       if (o.popAt != null) { const p = (e.t - o.popAt) / 0.16; if (p >= 0 && p < 1) { sy = p < 0.55 ? 0.55 + 0.7 * (p / 0.55) : 1.25 - 0.25 * ((p - 0.55) / 0.45); sx = p < 0.55 ? 1.12 - 0.17 * (p / 0.55) : 0.95 + 0.05 * ((p - 0.55) / 0.45); } }
-      cell(g, k, s.f, e.x, e.y + 6, o.size, { alpha: Math.min(1, e.t * 14 + 0.2), sx: o.flipX ? -sx : sx, sy }); } });
+      cell(g, k, s.f, e.x, e.y + 6, o.size, { alpha: Math.min(1, e.t * 14 + 0.2), sx: o.flipX ? -sx : sx, sy }); }
 }
 
 // ---- BAY THEO ĐƯỜNG CONG tới mục tiêu: form (hiện hình tại chỗ) → loop (bay, nhanh dần) → hit (nổ) ----
@@ -389,8 +407,9 @@ const CAST = {
     missile('ttt2c', { tg, delay: j * 0.07, x0, y0, cx: (x0 + tg.x) / 2 - Math.sin(c.a) * side * 90, cy: (y0 + tg.y - body(tg)) / 2 + Math.cos(c.a) * side * 50 - 30, size: c.size * 1.0, form: [0, 1, 2], loop: [3, 4, 5, 6, 7, 8, 9], tForm: 0.14, tFly: 0.3, ease: 1.5, hit: run(10, 15, 0.06), hitSize: c.size * 1.15, shake: 3, col: PINK, onHit: () => c.hit(tg, c.k) }); } },
   // Tần Tâm Từ 4 · lốc cánh đào sắc xoáy quanh mục tiêu
   ttt_whirl(c) { for (const [j, tg] of c.list.entries()) stamp('ttt4b', { tg, x: tg.x, y: tg.y, oy: -body(tg), delay: j * 0.07, size: c.size * 1.05, hitAt: 0.28, list: [...run(0, 4, 0.045), ...run(5, 9, 0.06), ...run(10, 15, 0.055)], onHit: () => { tap(); shake(4); c.hit(tg, c.k); debris(tg.x, tg.y - 10, PINK, 5, 190); } }); },
-  // Tần Tâm Từ 5 · hai đường chém chữ thập rồi nở hoa
-  ttt_cross(c) { for (const [j, tg] of c.list.entries()) stamp('ttt5b', { tg, x: tg.x, y: tg.y, oy: -body(tg), delay: j * 0.07, size: c.size * 1.1, hitAt: 0.3, list: [...run(0, 3, 0.05), ...run(4, 8, 0.05), ...run(9, 15, 0.05)], onHit: () => { thud(5); c.hit(tg, c.k); } }); },
+  // Tần Tâm Từ 5 · hai vết cắt xé toạc không gian hình chữ thập rồi khép sập
+  ttt_cross(c) { for (const [j, tg] of c.list.entries()) stamp('ttt5b', { tg, x: tg.x, y: tg.y, oy: -body(tg), delay: j * 0.07, size: c.size * 1.25, hitAt: 0.42,
+    list: [[0, 0.1], [1, 0.1], [2, 0.07], [3, 0.07], [4, 0.08], [5, 0.08], ...run(6, 9, 0.065), [10, 0.07], [11, 0.07], ...run(12, 15, 0.055)], onHit: () => { thud(6); c.hit(tg, c.k); debris(tg.x, tg.y - 20, PINK, 6, 200); } }); },
 
   // Tần Tâm Từ 7 · đại đào hoa nở dưới chân rồi hóa lưỡi dao bung lên
   ttt_bloom(c) { for (const [j, tg] of c.list.entries()) rise('ttt8', { tg, delay: j * 0.07, size: c.size * 1.12, col: PINK, cr: 34, shake: 8, deb: 8, hitAt: 0.58,
@@ -453,13 +472,14 @@ function bolt(g, x0, y0, x1, y1, seed, w, col) {
 const centroid = L => [L.reduce((a, t) => a + t.x, 0) / L.length, L.reduce((a, t) => a + t.y, 0) / L.length];
 
 // mảnh băng rơi chéo cắm vào người rồi vỡ
-function shard(o) { const tg = o.tg, tF = 0.3, tS = 0.12, H = run(12, 15, 0.05), T = tF + tS + dur(H), a = o.ang, cx = Math.cos(a), cy = Math.sin(a), flip = cx < 0;
+function shard(o) { const tg = o.tg, tF = 0.3, tS = 0.12, H = run(11, 15, 0.045), D0 = o.d0 || 330, T = tF + tS + dur(H), a = o.ang, cx = Math.cos(a), cy = Math.sin(a), flip = cx < 0;
   add({ tg, delay: o.delay, hit0: o.onHit ? tF : null, tx: tg.x + o.ox, ty: tg.y - body(tg) + o.oy,
     upd(e) { if (!e.done && tg && !tg.dead) { e.tx = tg.x + o.ox; e.ty = tg.y - body(tg) + o.oy; }
       if (!e.done && e.t >= tF) { e.done = true; if (o.snd) { tap(); shake(3); } debris(e.tx, e.ty + 16, ICE, 2, 130); if (o.onHit) o.onHit(); } return e.t < T; },
     draw(g, e) { const t = e.t;
-      if (t < tF) { const q = Math.pow(t / tF, 1.4), d = 330 * (1 - q) + o.size * 0.3; cell(g, 'ma_tdq5', 3 + ((t * 20 | 0) % 9), e.tx - cx * d, e.ty - cy * d, o.size, { rot: a, flip, alpha: Math.min(1, t * 12), glow: 0.3 }); return; }
-      if (t < tF + tS) { cell(g, 'ma_tdq5', 10, e.tx - cx * o.size * 0.26, e.ty - cy * o.size * 0.26, o.size * 0.92, { rot: a, flip, glow: 0.35 }); return; }
+      if (t < tF) { const q = Math.pow(t / tF, 1.4), d = D0 * (1 - q) + o.size * 0.3, grow = Math.min(1, 0.55 + t / 0.1 * 0.45);   // vừa chui ra khỏi khe: ngắn rồi dài dần
+        cell(g, 'ma_tdq5', 3 + ((t * 20 | 0) % 8), e.tx - cx * d, e.ty - cy * d, o.size * grow, { rot: a, flip, alpha: Math.min(1, t * 12), glow: 0.3 }); return; }
+      if (t < tF + tS) { cell(g, 'ma_tdq5', 4, e.tx - cx * o.size * 0.26, e.ty - cy * o.size * 0.26, o.size * 0.92, { rot: a, flip, glow: 0.35 }); return; }
       const h = at(H, t - tF - tS); if (h) cell(g, 'ma_tdq5', h.f, e.tx, e.ty, o.size * 0.95, { glow: 0.3 }); } });
 }
 
@@ -509,25 +529,29 @@ const CAST_ART = {
     preAt: 0.33, pre: e => { shake(4); debris(e.x, e.y, col, 9, 260); crater(e.x, e.y + 5, 30, col); },
     list: [...run(0, 2, 0.11), [3, 0.04], [4, 0.05], [5, 0.05], [6, 0.05], [7, 0.03], [8, 0.1], ...run(9, 12, 0.07), ...run(13, 15, 0.06)], onHit: () => c.hit(tg, c.k) }); },
   // Quyền sư ma 7 · Tu La Loạn Vũ: quyền từ hư không chui ra rồi phóng vào đánh
-  ma_td7(c) { const col = MA_COL.td, n = c.list.length, m = n === 1 ? 4 : n <= 2 ? 3 : 2, DIR = { 2: [-150, -30], 3: [-158, -90, -22], 4: [-168, -122, -58, -12] }[m];
+  ma_td7(c) { const col = [190, 80, 255], n = c.list.length, m = n === 1 ? 4 : n <= 2 ? 3 : 2, DIR = { 2: [-150, -30], 3: [-158, -90, -22], 4: [-168, -122, -58, -12] }[m];
     for (const [j, tg] of c.list.entries()) DIR.forEach((deg, i) => { const a = deg * Math.PI / 180, D = 132;
-      rift('ma_td7', { tg, delay: j * 0.05 + i * 0.07, x: tg.x + Math.cos(a) * D, y: tg.y - body(tg) + Math.sin(a) * D * 0.85, size: c.size * 0.95, col, snd: i === 0, dx: [0, 0.02, 0.05, 0.08], back: 0, tO: 0.25, tS: 0.25, tF: 0.2, onHit: () => c.hit(tg, c.k / m) }); }); },
-  // Kiếm sư ma 4 · Địa Ngục Kiếm Lâm: nứt đất âm ỉ → kiếm bật vọt lên dứt khoát
-  ma_nks4(c) { const col = MA_COL.nks; for (const [j, tg] of c.list.entries()) rise('ma_nks4', { tg, delay: j * 0.07, size: c.size * 1.25, col, cr: 40, shake: 11, deb: 16, hitAt: 0.55, popAt: 0.55,
-    list: [[0, 0.24], [1, 0.24], [2, 0.07], [3, 0.04], [4, 0.1], [5, 0.09], [6, 0.09], ...run(7, 10, 0.07), ...run(11, 15, 0.055)], onHit: () => c.hit(tg, c.k) }); },
-  // Kiếm sư ma 8 · Tru Tiên Ma Trận: trận đồ mở → sét giáng xuống CÙNG LÚC đại kiếm trồi lên
+      rift('ma_td7', { tg, delay: j * 0.05 + i * 0.07, x: tg.x + Math.cos(a) * D, y: tg.y - body(tg) + Math.sin(a) * D * 0.85, size: c.size * 1.08, col, snd: i === 0, dx: [0.015, 0.045, 0.06, 0.08], back: 0, tO: 0.25, tS: 0.25, tF: 0.2, glow: 0.45, tail: 3, onHit: () => c.hit(tg, c.k / m) }); }); },
+  // Kiếm sư ma 4 · Địa Ngục Kiếm: nứt đất → một thanh đại kiếm đâm vọt từ dưới lòng đất lên
+  ma_nks4(c) { const col = MA_COL.nks; for (const [j, tg] of c.list.entries()) rise('ma_nks4', { tg, delay: j * 0.07, size: c.size * 1.45, col, cr: 40, shake: 11, deb: 16, hitAt: 0.55, popAt: 0.48, under: f => f < 2,
+    list: [[0, 0.24], [1, 0.24], [2, 0.06], [3, 0.05], [4, 0.06], [5, 0.09], ...run(6, 11, 0.075), [12, 0.09], ...run(13, 15, 0.07)], onHit: () => c.hit(tg, c.k) }); },
+  // Kiếm sư ma 8 · Tru Tiên Ma Trận: trận đồ hiện DƯỚI CHÂN quái → sét giáng xuống cùng lúc đại kiếm trồi lên
   ma_nks8(c) { const col = MA_COL.nks; for (const [j, tg] of c.list.entries()) { const size = c.size * 1.45, d = j * 0.05;
-    rise('ma_nks8', { tg, delay: d, size, col, cr: 52, shake: 13, deb: 16, hitAt: 0.8,
+    add({ tg, delay: d, x: tg.x, y: tg.y, upd(e) { if (e.t < 0.8) track(e); return e.t < 1.75; }, ground(g, e) { const im = skImg('ma_nks8r'); if (!im) return; const t = e.t;
+        const al = Math.min(1, t * 4) * (t > 1.35 ? Math.max(0, 1 - (t - 1.35) / 0.4) : 1), w = size * (0.72 + 0.36 * outQ(Math.min(1, t / 0.4))), h = w / 2, q = 0.435;
+        g.save(); g.translate(e.x, e.y + 4); g.scale(1, q); g.rotate(t * 0.7); g.scale(1, 1 / q);   // xoay trong mặt phẳng đất
+        g.globalAlpha = al; g.drawImage(im, -w / 2, -h / 2, w, h); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.3; g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); } });
+    rise('ma_nks8', { tg, delay: d, size, col, cr: 52, shake: 13, deb: 16, hitAt: 0.8, under: f => f < 3,
       list: [[0, 0.24], [1, 0.26], [2, 0.3], [3, 0.05], [4, 0.06], [5, 0.07], ...run(6, 10, 0.07), [11, 0.09], [12, 0.09], ...run(13, 15, 0.07)], onHit: () => { c.hit(tg, c.k); if (!j) bus.emit('sfx', 'thunder'); } });
-    add({ tg, delay: d, x: tg.x, y: tg.y, upd(e) { if (e.t < 0.8) track(e); return e.t < 1.2; }, draw(g, e) { const t = e.t - 0.8; if (t < 0 || t > 0.38) return; const top = e.y - size * 0.76, al = 1 - t / 0.38, seed = (e.t * 22 | 0) * 13 + j;
+    add({ tg, delay: d, x: tg.x, y: tg.y, upd(e) { if (e.t < 0.8) track(e); return e.t < 1.2; }, draw(g, e) { const t = e.t - 0.8; if (t < 0 || t > 0.38) return; const top = e.y - size * 0.82, al = 1 - t / 0.38, seed = (e.t * 22 | 0) * 13 + j;
         g.save(); g.globalAlpha = al; bolt(g, e.x + rnd(seed) * 40, e.y - 620, e.x, top, seed, 5, '190,160,255'); bolt(g, e.x + rnd(seed + 5) * 90, e.y - 600, e.x + rnd(seed + 9) * 26, top + 46, seed + 31, 2.4, '190,160,255');
         if (!j && t < 0.14) { g.fillStyle = `rgba(215,205,255,${0.3 * (1 - t / 0.14)})`; g.fillRect(e.x - 1600, e.y - 1200, 3200, 2400); } g.restore(); } }); } },
   // Ảnh sát ma 2 · U Minh Điệp: điệp nhận bay lượn hai bên tới từng kẻ
   ma_ttt2(c) { const col = MA_COL.ttt; for (const [j, tg] of c.list.entries()) { const x0 = c.p.x + Math.cos(c.a) * 28, y0 = c.p.y - 54, sd = j % 2 ? -1 : 1;
     missile('ma_ttt2', { tg, delay: j * 0.07, x0, y0, cx: (x0 + tg.x) / 2 - Math.sin(c.a) * sd * 80, cy: (y0 + tg.y - body(tg)) / 2 + Math.cos(c.a) * sd * 50 - 40, size: c.size * 1.15, form: [0, 1, 2], loop: [3, 4, 5, 6, 7, 8], tForm: 0.15, tFly: 0.3, ease: 1.45, hit: run(9, 15, 0.055), hitSize: c.size * 1.2, shake: 4, col, onHit: () => c.hit(tg, c.k) }); } },
-  // Ảnh sát ma 5 · Vạn Độc Xà Ảnh: cự xà trồi lên từ vũng độc, bổ xuống cắn
-  ma_ttt5(c) { const col = [150, 90, 220]; for (const [j, tg] of c.list.entries()) rise('ma_ttt5', { tg, delay: j * 0.08, size: c.size * 1.45, col, cr: 36, shake: 9, deb: 10, hitAt: 0.6, flipX: tg.x < c.p.x,
-    list: [...run(0, 1, 0.1), ...run(2, 6, 0.05), [7, 0.07], [8, 0.08], [9, 0.09], [10, 0.08], [11, 0.08], ...run(12, 15, 0.065)], onHit: () => c.hit(tg, c.k) }); },
+  // Ảnh sát ma 5 · Vạn Độc Xà Ảnh: cự xà chui thẳng từ lòng đất, há miệng rộng rồi đớp chặt
+  ma_ttt5(c) { const col = [150, 90, 220]; for (const [j, tg] of c.list.entries()) rise('ma_ttt5', { tg, delay: j * 0.08, size: c.size * 1.5, col, cr: 36, shake: 9, deb: 12, hitAt: 0.565, flipX: tg.x < c.p.x, under: f => f < 2,
+    list: [[0, 0.1], [1, 0.1], ...run(2, 4, 0.055), [5, 0.08], [6, 0.12], [7, 0.07], [8, 0.08], [9, 0.09], [10, 0.09], ...run(11, 15, 0.06)], onHit: () => c.hit(tg, c.k) }); },
   // Hỏa sư ma 7 · Hỏa Ma Giáng Lâm: vuốt rồng lửa cào xuống, để lại vết cào rực cháy
   ma_dhn7(c) { const col = [255, 130, 50], one = c.list.length === 1;
     for (const [j, tg] of c.list.entries()) { claw({ tg, delay: j * 0.07, size: c.size * 1.45, flip: false, col, onHit: () => c.hit(tg, c.k) });
@@ -538,37 +562,36 @@ const CAST_ART = {
   // Ảnh sát ma 7 · Quỷ Ảnh Liên Trảm: đại lưỡi liềm cắt xuyên qua người
   ma_ttt7(c) { for (const [j, tg] of c.list.entries()) { const side = j % 2 ? 1 : -1;
     const a = Math.atan2(tg.y - body(tg) - (c.p.y - 56), tg.x - c.p.x) + (j ? side * 0.16 : 0);   // chém theo hướng từ người đánh tới mục tiêu
-    crescent({ tg, delay: j * 0.07, a, size: c.size * 1.9, onHit: () => c.hit(tg, c.k) }); } },
+    crescent({ tg, delay: j * 0.07, a, size: c.size * 1.35, reach: 130, onHit: () => c.hit(tg, c.k) }); } },
   // Tinh xạ ma 2 · Toái Tinh Đạn: thiên thạch xé hư không lao xuống
   ma_cvd2(c) { const col = MA_COL.cvd; for (const [j, tg] of c.list.entries()) { const sd = tg.x >= c.p.x ? 1 : -1;
     missile('ma_cvd2', { tg, delay: j * 0.08, x0: tg.x - sd * (190 + (j % 3) * 30), y0: tg.y - body(tg) - 210 - (j % 2) * 40, cx: tg.x - sd * 85, cy: tg.y - body(tg) - 135, size: c.size * 1.15, form: [0, 1, 2], loop: [3, 4, 5, 6, 7, 8], tForm: 0.18, tFly: 0.27, ease: 1.7, hit: run(9, 15, 0.06), hitSize: c.size * 1.3, shake: 8, col, onHit: () => { c.hit(tg, c.k); crater(tg.x, tg.y + 5, 34, col); bus.emit('sfx', 'crash'); } }); } },
-  // Tinh xạ ma 4 · Hắc Động Thôn Phệ: hố đen mở dưới chân, chòm sao khóa quanh thân
-  ma_cvd4(c) { const col = MA_COL.cvd; for (const [j, tg] of c.list.entries()) { const S = c.size * 1.25, L = [...run(0, 3, 0.07), ...run(4, 11, 0.06), ...run(12, 14, 0.09)], CAGE = [...run(0, 3, 0.05), ...run(4, 10, 0.035), [12, 0.06], [13, 0.09], [14, 0.08], [15, 0.07]];
-    add({ tg, x: tg.x, y: tg.y, delay: j * 0.06, hit0: 0.55, upd(e) { track(e); if (!e.done && e.t >= 0.55) { e.done = true; thud(7); debris(e.x, e.y - body(tg), col, 10, 260); c.hit(tg, c.k); } return e.t < Math.max(dur(L), 0.045 + dur(CAGE)); },
+  // Tinh xạ ma 4 · Hắc Động Thôn Phệ: hố đen mở dưới chân, chòm sao Bắc Đẩu (tông đỏ tím) bùng quanh thân
+  ma_cvd4(c) { const col = MA_COL.cvd; for (const [j, tg] of c.list.entries()) { const S = c.size * 1.25, L = [...run(0, 3, 0.07), ...run(4, 11, 0.06), ...run(12, 14, 0.09)], STARS = [...run(0, 7, 0.055), ...run(8, 10, 0.06), ...run(11, 15, 0.07)];
+    add({ tg, x: tg.x, y: tg.y, delay: j * 0.06, hit0: 0.55, upd(e) { track(e); if (!e.done && e.t >= 0.55) { e.done = true; thud(7); debris(e.x, e.y - body(tg), col, 10, 260); c.hit(tg, c.k); } return e.t < Math.max(dur(L), dur(STARS)); },
       ground(g, e) { const s = at(L, e.t); if (!s) return; const k = Math.min(1, e.t / 0.25) * (s.f >= 12 ? 1 - (s.f - 12) / 3 : 1);
         g.save(); g.translate(e.x, e.y + 3); g.scale(1, 0.48); const gr = g.createRadialGradient(0, 0, 0, 0, 0, S * 0.24); gr.addColorStop(0, `rgba(6,0,10,${0.95 * k})`); gr.addColorStop(0.7, `rgba(20,2,30,${0.82 * k})`); gr.addColorStop(1, 'rgba(20,2,30,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, S * 0.24, 0, 6.29); g.fill(); g.restore();
         cell(g, 'ma_cvd4', s.f, e.x, e.y + 3, S, { glow: 0.35 }); },
-      draw(g, e) { const s = at(CAGE, e.t - 0.045); if (s && e.t >= 0.045) cell(g, 'ma_cvd4b', s.f, e.x, e.y - body(tg), c.size * 1.05, { glow: 0.35 }); } }); } },
-  // Tinh xạ ma 7 · Thiên Lang Sát Tinh: vẽ tinh trận hình sao rồi ác long cắn nát
-  ma_cvd7(c) { const col = MA_COL.cvd; for (const [j, tg] of c.list.entries()) stamp('ma_cvd7', { tg, x: tg.x, y: tg.y, oy: -body(tg), delay: j * 0.07, size: c.size * 1.3, hitAt: 0.7,
-    list: [...run(0, 4, 0.08), ...run(5, 8, 0.055), [9, 0.08], [10, 0.07], ...run(11, 15, 0.06)], fo: f => f >= 5 ? [0.07, -0.1] : null,   // từ khung 5 ngôi sao vẽ lệch: bù cho đứng yên
+      draw(g, e) { const s = at(STARS, e.t); if (s) cell(g, 'ma_cvd4b', s.f, e.x, e.y - body(tg) - 4, c.size * 1.12, { glow: 0.4 }); } }); } },
+  // Tinh xạ ma 7 · Thiên Long Sát Tinh: điểm sao nối thành chòm rồng, hoá tinh long cắn nát
+  ma_cvd7(c) { const col = MA_COL.cvd; for (const [j, tg] of c.list.entries()) stamp('ma_cvd7', { tg, x: tg.x, y: tg.y, oy: -body(tg), delay: j * 0.07, size: c.size * 1.35, hitAt: 0.85,
+    list: [[0, 0.1], [1, 0.12], [2, 0.14], [3, 0.09], [4, 0.09], ...run(5, 8, 0.06), [9, 0.07], [10, 0.08], [11, 0.08], ...run(12, 15, 0.07)],
     onHit: () => { thud(9); c.hit(tg, c.k); debris(tg.x, tg.y - 30, col, 14, 300); } }); },
-  // Tinh xạ ma 8 · Cửu Tinh Diệt Thế: trận sao trên trời, một đại thiên thạch rơi xuống
-  ma_cvd8(c) { const col = MA_COL.cvd, L = c.list, [mx, my] = centroid(L), main = L.reduce((a, t) => Math.hypot(t.x - mx, t.y - my) < Math.hypot(a.x - mx, a.y - my) ? t : a, L[0]);
-    const H = 250, ARR = [...run(0, 3, 0.09), ...run(4, 11, 0.055), [12, 0.08], ...run(13, 15, 0.12)];
-    add({ x: main.x, y: main.y, upd(e) { return e.t < dur(ARR); }, draw(g, e) { const s = at(ARR, e.t); if (s) cell(g, 'ma_cvd8', s.f, e.x, e.y - H - 30, c.size * 1.9, { alpha: Math.min(1, e.t * 4), glow: 0.45 }); } });
-    fall('ma_cvd8b', { tg: main, delay: 0.3, h: H, size: c.size * 1.55, col, cr: 60, shake: 14, deb: 20, onHit: () => { for (const t of L) if (!t.dead) { if (t !== main) addFx('shock', t.x, t.y, { life: 0.4, R: 52, col: [255, 140, 120], world: true }); c.hit(t, c.k); } },
-      p: { hover: [0, 1], fall: [2, 3, 4], slow: 5, th: 0.2, tf: 0.22, ts: 0.08, hit: [[6, 0.07], ...run(7, 11, 0.07), ...run(12, 15, 0.07)] } }); },
+  // Tinh xạ ma 8 · Cửu Tinh Diệt Thế: trên đầu mỗi mục tiêu một khe nứt không gian, một thiên thạch lao ra giáng xuống
+  ma_cvd8(c) { const col = MA_COL.cvd, H = 230, S = c.size * 1.1;
+    for (const [j, tg] of c.list.entries()) { const d = j * 0.07;
+      portal('ma_riftc', { x: tg.x, y: tg.y - H - S * 0.21, delay: d, size: c.size * 1.05, tO: 0.18, tH: 0.34, tC: 0.22 });
+      fall('ma_cvd8b', { tg, delay: d + 0.12, h: H, size: S, col, cr: 44, shake: 9, deb: 12, clip: H + S * 0.21 + 4, onHit: () => c.hit(tg, c.k),
+        p: { hover: [0, 1], fall: [2, 3, 4], slow: 5, th: 0.2, tf: 0.22, ts: 0.08, hit: [[6, 0.07], ...run(7, 11, 0.07), ...run(12, 15, 0.07)] } }); } },
   // Băng tâm ma 2 · U Hồn Băng Linh: phượng hoàng băng sải cánh lao tới cắm vào người
   ma_tdq2(c) { for (const [j, tg] of c.list.entries()) { const x0 = c.p.x + Math.cos(c.a) * 30, y0 = c.p.y - 58;
     missile('ma_tdq2', { tg, delay: j * 0.08, x0, y0, cx: (x0 + tg.x) / 2, cy: Math.min(y0, tg.y - body(tg)) - 70 - (j % 2) * 30, size: c.size * 1.2, form: [0, 1, 2], loop: [3, 4, 5, 6, 7, 8], tForm: 0.17, tFly: 0.28, ease: 1.6, hit: run(9, 15, 0.06), hitSize: c.size * 1.2, shake: 6, col: ICE, onHit: () => c.hit(tg, c.k) }); } },
-  // Băng tâm ma 5 · Cửu U Băng Trận: mưa băng tuyết chéo cắm vào người
-  ma_tdq5(c) { const L = c.list, per = Math.max(5, Math.min(9, Math.round(30 / L.length)));
-    for (const [j, tg] of L.entries()) { const sd = tg.x >= c.p.x ? 1 : -1, ang = sd > 0 ? Math.PI * 0.32 : Math.PI * 0.68, every = Math.ceil(per / 3), hits = Math.ceil(per / every);
+  // Băng tâm ma 5 · Cửu U Băng Trận: không gian bị xé toạc trên cao, tia băng từ khe nứt phóng xuống cắm vào người
+  ma_tdq5(c) { const L = c.list, per = Math.max(5, Math.min(9, Math.round(30 / L.length))), D0 = 225;
+    for (const [j, tg] of L.entries()) { const sd = tg.x >= c.p.x ? 1 : -1, ang = sd > 0 ? Math.PI * 0.32 : Math.PI * 0.68, every = Math.ceil(per / 3), hits = Math.ceil(per / every), R = D0 + c.size * 0.22;
+      portal('ma_rifti', { x: tg.x - Math.cos(ang) * R, y: tg.y - body(tg) - Math.sin(ang) * R, rot: ang - Math.PI / 2, delay: j * 0.04, size: c.size * 1.25, tO: 0.26, tH: 0.78, tC: 0.24 });
       for (let i = 0; i < per; i++) { const hitter = i % every === 0;
-        shard({ tg, ang, delay: 0.3 + j * 0.04 + i * (0.55 / per) + (i ? Math.random() * 0.04 : 0), ox: (Math.random() - 0.5) * 56, oy: (Math.random() - 0.5) * 44, size: c.size * (0.62 + Math.random() * 0.2), snd: hitter, onHit: hitter ? () => c.hit(tg, c.k / hits) : null }); } }
-    const [cx0, cy0] = centroid(L), sd = cx0 >= c.p.x ? 1 : -1;
-    add({ upd(e) { if (e.t < 0.95) for (let i = 0; i < 3; i++) particle(cx0 + (Math.random() - 0.5) * 320 - sd * 130, cy0 - 270 + Math.random() * 90, { vx: sd * (130 + Math.random() * 80), vy: 240 + Math.random() * 110, g: 0, life: 0.75 + Math.random() * 0.35, size: 1.5 + Math.random() * 2.4, col: [225, 240, 255] }); return e.t < 1; } }); },
+        shard({ tg, ang, d0: D0, delay: 0.24 + j * 0.04 + i * (0.55 / per) + (i ? Math.random() * 0.04 : 0), ox: (Math.random() - 0.5) * 50, oy: (Math.random() - 0.5) * 36, size: c.size * (0.62 + Math.random() * 0.2), snd: hitter, onHit: hitter ? () => c.hit(tg, c.k / hits) : null }); } } },
   // Băng tâm ma 7 · Thiên Ma Tuyết Bạo: kiếm băng từ bốn phía hư không phóng chéo xuyên người
   ma_tdq7(c) { const L = c.list, m = L.length <= 3 ? 4 : 2;
     for (const [j, tg] of L.entries()) for (let i = 0; i < m; i++) { const deg = m === 4 ? [-135, -45, 45, 135][i] : [[-135, 45], [-45, 135]][j % 2][i];

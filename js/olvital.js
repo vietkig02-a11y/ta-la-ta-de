@@ -5,15 +5,15 @@
 // · Đan dược hồi dần trong 3 giây, mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ · Tiên Lộ Hoàn hồi ngay 30%
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
 // · Huyết đan hồi theo % khí huyết tối đa (có mức tối thiểu)
-import { W, H, bus, input, assets } from './core.js?v=038505';
-import { addText, addFx } from './combat.js?v=038505';
-import { ui, button, toast, FONT } from './ui.js?v=038505';
-import { save } from './quest.js?v=038505';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=038505';
+import { W, H, bus, input, assets } from './core.js?v=042219';
+import { addText, addFx } from './combat.js?v=042219';
+import { ui, button, toast, FONT } from './ui.js?v=042219';
+import { save } from './quest.js?v=042219';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=042219';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
+function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }
 const TIERS = { hp: ['hp1', 'hp2', 'hp3'], mp: ['mp1', 'mp2', 'mp3'] };
 const HP_AT = [0.3, 0.45, 0.6, 0.75], MP_AT = [0.15, 0.25, 0.4, 0.6];
 // lượng hồi của một viên: huyết đan lấy mức lớn hơn giữa số cố định và % khí huyết tối đa

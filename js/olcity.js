@@ -4,32 +4,42 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { W, H, bus, input, assets } from './core.js?v=038505';
-import { addText, addFx, pfx, PFX } from './combat.js?v=038505';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=038505';
-import { save } from './quest.js?v=038505';
-import { atlases } from './entities.js?v=038505';
-import { SCENES } from './data.js?v=038505';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=038505';
-import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, ogMake, ogTierOfLv } from './olgear.js?v=038505';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=038505';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=038505';
-import { skImg } from './olskfx.js?v=038505';
-import { OL_MATS, matsOf, giveMat } from './olbreak.js?v=038505';
+import { W, H, bus, input, assets } from './core.js?v=042219';
+import { addText, addFx, pfx, PFX } from './combat.js?v=042219';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=042219';
+import { save } from './quest.js?v=042219';
+import { atlases } from './entities.js?v=042219';
+import { SCENES } from './data.js?v=042219';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=042219';
+import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, ogMake, ogTierOfLv } from './olgear.js?v=042219';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=042219';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=042219';
+import { skImg } from './olskfx.js?v=042219';
+import { OL_MATS, matsOf, giveMat } from './olbreak.js?v=042219';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
 const IC_CL = ['tadiem', 'duchongnhan', 'tantamtu', 'tadaouan', 'nguykhisuong', 'covandao'];
 function icImg() { return assets.img.ol_skicons || null; }
 // art: chiêu dùng hiệu ứng bản gốc → biểu tượng là khung đẹp nhất của chính hiệu ứng đó
+const ICONS = new Map();   // biểu tượng tròn vẽ sẵn: khoá = chiêu + cỡ + bị khoá
+function bakeIcon(key, r, dim, paint) {
+  let c = ICONS.get(key); if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = Math.ceil(r * 2) + 4; const g = c.getContext('2d'); if (!g) return null;
+  g.imageSmoothingQuality = 'high'; if (dim) g.filter = 'grayscale(0.8)';
+  const m = c.width / 2; g.beginPath(); g.arc(m, m, r, 0, 7); g.clip(); paint(g, m);
+  ICONS.set(key, c); return c; }
+function putIcon(ctx, c, x, y, dim) { const a = ctx.globalAlpha; if (dim) ctx.globalAlpha = a * 0.42; ctx.drawImage(c, x - c.width / 2, y - c.width / 2); ctx.globalAlpha = a; return true; }
 export function skIcon(ctx, cls, i, x, y, r, dim, art) {
   if (art && art.startsWith('x16_')) skImg(art.slice(4));   // gọi tải tờ ảnh nếu chưa có
-  if (art) { const m = PFX[art], im2 = m && (assets.img['pfx/pfx_' + art + '_b'] || assets.img['pfx/pfx_' + art]); if (im2) { const f = m.ic ?? Math.min(m.n - 1, Math.floor(m.n * 0.42)), sx = (f % m.cols) * m.fw, sy = Math.floor(f / m.cols) * m.fh, k = (r * 2.3) / Math.max(m.fw, m.fh);
-      ctx.save(); if (dim) { ctx.globalAlpha = 0.42; ctx.filter = 'grayscale(0.8)'; } ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip(); ctx.fillStyle = '#0c0810'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-      ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im2, sx, sy, m.fw, m.fh, x - m.fw * k / 2, y - m.fh * k / 2, m.fw * k, m.fh * k); ctx.restore(); return true; } }
+  if (art) { const m = PFX[art], im2 = m && (assets.img['pfx/pfx_' + art + '_b'] || assets.img['pfx/pfx_' + art]);
+    if (im2) { const c = bakeIcon(`${art}|${r}|${dim ? 1 : 0}`, r, dim, (g, mid) => {
+        const f = m.ic ?? Math.min(m.n - 1, Math.floor(m.n * 0.42)), sx = (f % m.cols) * m.fw, sy = Math.floor(f / m.cols) * m.fh, k = (r * 2.3) / Math.max(m.fw, m.fh);
+        g.fillStyle = '#0c0810'; g.fillRect(mid - r, mid - r, r * 2, r * 2); g.globalCompositeOperation = 'lighter'; g.drawImage(im2, sx, sy, m.fw, m.fh, mid - m.fw * k / 2, mid - m.fh * k / 2, m.fw * k, m.fh * k); });
+      if (c) return putIcon(ctx, c, x, y, dim); } }
   const im = icImg(), row = IC_CL.indexOf(cls); if (!im || row < 0) return false;
-  ctx.save(); if (dim) { ctx.globalAlpha = 0.42; ctx.filter = 'grayscale(0.8)'; } ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
-  ctx.drawImage(im, i * 112 + 4, row * 112 + 4, 104, 104, x - r * 1.04, y - r * 1.04, r * 2.08, r * 2.08); ctx.restore(); return true; }
+  const c = bakeIcon(`${cls}${i}|${r}|${dim ? 1 : 0}`, r, dim, (g, mid) => g.drawImage(im, i * 112 + 4, row * 112 + 4, 104, 104, mid - r * 1.04, mid - r * 1.04, r * 2.08, r * 2.08));
+  return c ? putIcon(ctx, c, x, y, dim) : false; }
 // ảnh minh hoạ lớn: hiệu ứng chiêu chạy lặp trên nền tối
 export function skArt(ctx, art, x, y, w, h, col) {
   ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.clip();
