@@ -1,11 +1,11 @@
 // Trang bị: 6 ô × 12 cấp × 5 phẩm = 360 món. Cường hóa +10, hợp thành, thăng cấp, tẩy luyện, khóa, phân giải, đồ giám.
 // Giao diện vẽ trên bảng do Gemini thiết kế (assets/ui_equip.webp, 1280×720).
-import { W, H, assets, bus } from './core.js?v=042219';
-import { EQ_SLOTS, EQ_Q, EQ_BASE, EQ_TIERS, EQ_MAXT, EQ_STAT_NAME, EQ_MAXLV, eqChance, eqStoneCost, eqRerollCost, eqRarity, eqBand, EQ_TOTAL, eqName, eqReq, eqStats, eqSet, eqBonus, eqWorn, eqInit, eqRoll, eqSeen, eqTM, realmName, makeEquip, rollAffixes, afxText, LEGEND_BY, AURA_CLS, CLS_SET, gearMods, AFFIX_BY, auraCls, storyReserve, fmtPts, EX_BY, exOk, exOwnerName } from './data.js?v=042219';
-import { atlases } from './entities.js?v=042219';
-import { ui, button, toast, note, FONT } from './ui.js?v=042219';
-import { drawEqIcon, drawStoneIcon } from './arena.js?v=042219';
-import { save } from './quest.js?v=042219';
+import { W, H, assets, bus } from './core.js?v=042579';
+import { EQ_SLOTS, EQ_Q, EQ_BASE, EQ_TIERS, EQ_MAXT, EQ_STAT_NAME, EQ_MAXLV, eqChance, eqStoneCost, eqRerollCost, eqRarity, eqBand, EQ_TOTAL, eqName, eqReq, eqStats, eqSet, eqBonus, eqWorn, eqInit, eqRoll, eqSeen, eqTM, realmName, makeEquip, rollAffixes, afxText, LEGEND_BY, AURA_CLS, CLS_SET, gearMods, AFFIX_BY, auraCls, storyReserve, fmtPts, EX_BY, exOk, exOwnerName } from './data.js?v=042579';
+import { atlases } from './entities.js?v=042579';
+import { ui, button, toast, note, FONT } from './ui.js?v=042579';
+import { drawEqIcon, drawStoneIcon } from './arena.js?v=042579';
+import { save } from './quest.js?v=042579';
 
 const INK = '#3a2614', INK2 = '#6b4a2a', UP = '#1f7a2a', DOWN = '#b02a1a';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; if (o.shadow) { ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4; } ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }

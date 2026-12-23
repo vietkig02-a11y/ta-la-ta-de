@@ -1,13 +1,13 @@
 // BOSS THẾ GIỚI: mỗi bản đồ lớn (hub) có một boss khổng lồ ngự ở góc xa cổng.
 // Ngủ yên cho tới khi Tạ Diệm tới gần (không chặn đường đi nhiệm vụ); rời xa / bị cắt cảnh thì nó về hang và hồi đầy.
 // Hạ được: trang bị, đá cường hóa, linh tài, nguyên điểm. Hồi sinh sau 15 phút.
-import { bus } from './core.js?v=042219';
-import { ENEMIES, REALM_RULE, makeEquip, eqName, EQ_Q } from './data.js?v=042219';
-import { Enemy, HELL_SKILLS, BOSS_HP } from './entities.js?v=042219';
-import { DIFF, addText, addFx, fx, pfx } from './combat.js?v=042219';
-import { inWalk } from './world.js?v=042219';
-import { ui, toast, note, FONT } from './ui.js?v=042219';
-import { save } from './quest.js?v=042219';
+import { bus } from './core.js?v=042579';
+import { ENEMIES, REALM_RULE, makeEquip, eqName, EQ_Q } from './data.js?v=042579';
+import { Enemy, HELL_SKILLS, BOSS_HP } from './entities.js?v=042579';
+import { DIFF, addText, addFx, fx, pfx } from './combat.js?v=042579';
+import { inWalk } from './world.js?v=042579';
+import { ui, toast, note, FONT } from './ui.js?v=042579';
+import { save } from './quest.js?v=042579';
 
 // hub → boss (dùng model nhân vật sẵn có, phóng to) · hpK: hệ số máu so với boss thường · need: cờ mở khóa
 export const WORLD_BOSS = {

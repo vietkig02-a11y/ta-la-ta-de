@@ -7,12 +7,12 @@
 //  Vẽ hai lớp: nền đất (trận bát quái, vết nứt, bóng mây — trong thế giới) và lớp trời (trên màn hình).
 //  Ảnh: bảng nhân vật/đệ tử/hiệu ứng vẽ bằng Gemini, linh khí xoáy vẽ bằng GPT, pháp tướng lấy từ bản offline.
 // ============================================================
-import { W, H, bus, input, assets } from './core.js?v=042219';
-import { fx, PFX } from './combat.js?v=042219';
-import { button, FONT, ui } from './ui.js?v=042219';
-import { skImg } from './olskfx.js?v=042219';
-import { zigzag } from './olforge.js?v=042219';
-import { olBranch } from './oldata.js?v=042219';
+import { W, H, bus, input, assets } from './core.js?v=042579';
+import { fx, PFX } from './combat.js?v=042579';
+import { button, FONT, ui } from './ui.js?v=042579';
+import { skImg } from './olskfx.js?v=042579';
+import { zigzag } from './olforge.js?v=042579';
+import { olBranch } from './oldata.js?v=042579';
 
 // mốc thời gian (giây)
 const T_SIT = 1.4, T_PIL = 3.0, T_RISE = 4.3, T_VTX = 5.4, T_CLOUD = 7.8;
