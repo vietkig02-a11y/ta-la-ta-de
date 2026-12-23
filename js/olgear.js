@@ -1,11 +1,11 @@
 // Bản Online · TRANG BỊ: 10 ô × 19 bậc (mặc được từ cấp 1, 10, 20 … 180) × 6 phẩm = 1140 món khác nhau.
 // Mỗi món: chỉ số chính theo ô · bậc · phẩm, dòng phụ ngẫu nhiên theo phẩm, cường hóa +1…+12 bằng đá, phân giải ra đá.
 // Rơi từ quái bản Online (thường 7%, tinh anh 35%, boss rơi 6 món). Icon: assets/ol_eq_icons.webp (10 hàng ô × 19 cột bậc).
-import { W, H, bus, assets } from './core.js?v=019925';
-import { addText } from './combat.js?v=019925';
-import { ui, button, toast, note, FONT } from './ui.js?v=019925';
-import { save } from './quest.js?v=019925';
-import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=019925';
+import { W, H, bus, assets } from './core.js?v=023206';
+import { addText } from './combat.js?v=023206';
+import { ui, button, toast, note, FONT } from './ui.js?v=023206';
+import { save } from './quest.js?v=023206';
+import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=023206';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
@@ -143,7 +143,7 @@ bus.on('enemy_dead', ({ e }) => {
     const ox = n > 2 ? Math.cos(i / n * Math.PI * 2) * 80 : i * 30, oy = n > 2 ? Math.sin(i / n * Math.PI * 2) * 46 : -i * 22;
     if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'gear', q: it.q, label: ogName(it), x: e.x + ox, y: e.y + oy, give: (x, y) => ogGive(game, it, x, y), icon: (c, x, y, s) => ogIcon(c, it, x, y, s) });
     else ogGive(game, it, e.x + ox, e.y + oy); }
-  const g = ogState(game.state), ns = kind === 'boss' ? 6 : kind === 'elite' ? 2 : Math.random() < 0.15 ? 1 : 0; if (ns) { if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: [160, 220, 255], x: e.x, y: e.y, give: (x, y) => { g.stone += ns; addText(x, y - 100, `+${ns} đá cường hóa`, '#bfe3ff', 13); } }); else g.stone += ns; }
+  const g = ogState(game.state), ns = kind === 'boss' ? 6 : kind === 'elite' ? 2 : Math.random() < 0.15 ? 1 : 0; if (ns) { if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: [160, 220, 255], x: e.x, y: e.y, stone: true, give: (x, y) => { g.stone += ns; addText(x, y - 100, `+${ns} đá cường hóa`, '#bfe3ff', 13); } }); else g.stone += ns; }
 });
 
 // ---------- vẽ icon ----------

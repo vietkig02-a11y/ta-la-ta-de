@@ -3,13 +3,13 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { W, H, bus, assets, input } from './core.js?v=019925';
-import { addText, pfx } from './combat.js?v=019925';
-import { ui, button, toast, note, FONT } from './ui.js?v=019925';
-import { save } from './quest.js?v=019925';
-import { olExpNeed, OL_MAPS, OL_ITEMS } from './oldata.js?v=019925';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=019925';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=019925';
+import { W, H, bus, assets, input } from './core.js?v=023206';
+import { addText, pfx } from './combat.js?v=023206';
+import { ui, button, toast, note, FONT } from './ui.js?v=023206';
+import { save } from './quest.js?v=023206';
+import { olExpNeed, OL_MAPS, OL_ITEMS } from './oldata.js?v=023206';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=023206';
+import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=023206';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -76,6 +76,22 @@ bus.on('enemy_dead', ({ e }) => {
   const gem = (k, x) => { if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: GEM[gparse(k).id].col, x, y: e.y, give: (px, py) => giveGem(st, k, 1, px, py), icon: (c, ix, iy, s) => gemIcon(c, k, ix, iy, s) }); else giveGem(st, k, 1, x, e.y); };
   if (kind === 'boss') { for (let i = 0; i < 2; i++) gem(randGem(Math.random() < 0.4 ? hiL + 1 : hiL), e.x + i * 40); }
   else if (Math.random() < (kind === 'elite' ? 0.3 : 0.025)) gem(randGem(kind === 'elite' && Math.random() < 0.3 ? hiL + 1 : hiL), e.x);
+});
+
+// đồ lặt vặt rơi thêm: thuốc, đá cường hóa, thỉnh thoảng ngọc (đều được Tự nhặt gom)
+bus.on('enemy_dead', ({ e }) => {
+  const game = G(); if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._exDrop) return; e._exDrop = true;
+  const kind = e.olKind || 'mob', st = game.state, o = olState(st);
+  if (!globalThis.__olLoot || Math.random() > (kind === 'boss' ? 1 : kind === 'elite' ? 0.35 : 0.16)) return;
+  for (let i = 0, n = kind === 'boss' ? 3 : 1; i < n; i++) {
+    const r = Math.random(), x = e.x + (i - (n - 1) / 2) * 46, y = e.y;
+    if (r < 0.65) {
+      const id = (r < 0.4 ? 'hp' : 'mp') + (o.lv >= 20 ? 3 : o.lv >= 10 ? 2 : 1), I = OL_ITEMS[id];
+      globalThis.__olLoot({ cat: 'other', col: I.col, x, y, pot: I, give: (px, py) => { o.items[id] = (o.items[id] || 0) + 1; addText(px, py - 150, `+1 ${I.name}`, `rgb(${I.col.join(',')})`, 13); } });
+    } else if (r < 0.97) {
+      const g = ogState(st); globalThis.__olLoot({ cat: 'other', col: [160, 220, 255], x, y, stone: true, give: (px, py) => { g.stone += 1; addText(px, py - 100, '+1 đá cường hóa', '#bfe3ff', 13); } });
+    } else { const k = randGem(1); globalThis.__olLoot({ cat: 'other', col: GEM[gparse(k).id].col, x, y, give: (px, py) => giveGem(st, k, 1, px, py), icon: (c, ix, iy, s) => gemIcon(c, k, ix, iy, s) }); }
+  }
 });
 
 // =================== HỢP THÀNH TRANG BỊ ===================

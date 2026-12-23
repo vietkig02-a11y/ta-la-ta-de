@@ -149,3 +149,6 @@ gfx.apply = () => { gfx.low = gfx.mode === 'low' || (gfx.mode === 'auto' && (gfx
 gfx.set = m => { gfx.mode = m; try { localStorage.setItem('tld_gfx', m); } catch (e) {} gfx.apply(); };
 gfx.sample = ms => { gfx.ft = gfx.ft * 0.97 + ms * 0.03; if (++gfx.n % 60 === 0) gfx.apply(); };
 gfx.apply();
+// bật / tắt hiệu ứng động của bản đồ (mây mù, ánh sáng, sét, dung nham, hạt thời tiết…) — chiêu thức không bị ảnh hưởng
+gfx.anim = (() => { try { return localStorage.getItem('tld_fx_anim') !== '0'; } catch (e) { return true; } })();
+gfx.setAnim = on => { gfx.anim = !!on; try { localStorage.setItem('tld_fx_anim', on ? '1' : '0'); } catch (e) {} };

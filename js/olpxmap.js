@@ -6,8 +6,9 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=019925';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=019925';
+import { assets } from './core.js?v=023206';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=023206';
+import { pathEdge } from './edgefx.js?v=023206';
 
 export const PS = 4;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
@@ -388,6 +389,9 @@ function wideGate(im, extra) { const W = im.width, H = im.height, m = W >> 1, sw
 function buildTileMap(def, id) {
   const L = PXL[def.tileMap]; if (!L || def._cg) return; const t0 = performance.now(), R = compose(L), S = 2, gk = 'cg_' + id, ck = gk + '_col';
   assets.img[gk] = toCanvas(R.ground); assets.img[ck] = toCanvas(R.mask); const props = [];
+  def.noEdgeLine = ['ol_cho', 'ol_haigiac', 'tamma'].includes(def.tileMap);
+  const gw = R.ground.w, gh = R.ground.h, gates = Object.values(L.side ? L.exits || {} : {}).map(([s, t]) => s === 'N' ? [t - 100, 0, t + 100, 210] : s === 'S' ? [t - 100, gh - 210, t + 100, gh] : s === 'W' ? [0, t - 100, 210, t + 100] : [gw - 210, t - 100, gw, t + 100]);
+  def.pathEdge = pathEdge(R.mat, gw, gh, L.side ? [1, 9] : [1], L.side ? [7] : [8], gates);   // bản đồ phụ: 9 đất trống, 7 ván cầu
   // nền vẽ sẵn: bóng đổ chỉ in lên đất, không in lên trời mây
   { const c = document.createElement('canvas'); c.width = R.ground.w; c.height = R.ground.h; const g = c.getContext('2d'), I = g.createImageData(c.width, c.height); for (let k = 0; k < R.mat.length; k++) if (R.mat[k]) I.data[k * 4 + 3] = 255; g.putImageData(I, 0, 0); assets.img[gk + '_land'] = c; def.landMask = gk + '_land'; }
   for (const p of R.props) { if (L.paint && (p.rail || /^bd_(rim|edge)/.test(p.k))) continue;   // nền vẽ sẵn đã có lan can, mép vách

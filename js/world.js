@@ -1,8 +1,8 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=019925';
-import { SCENES } from './data.js?v=019925';
-import { groundFx } from './olgfx.js?v=019925';
-import { edgeBake, edgeMist } from './edgefx.js?v=019925';
+import { W, H, assets, clamp, rand, gfx } from './core.js?v=023206';
+import { SCENES } from './data.js?v=023206';
+import { groundFx } from './olgfx.js?v=023206';
+import { edgeBake, edgeMist, drawPathEdge, isRock, outlined } from './edgefx.js?v=023206';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -18,7 +18,8 @@ export class Scene {
     if (ME && ME.np != null && ME.np !== this.def.props.length) ME = { ...ME, hide: [] };
     const src = ME ? [...this.def.props.filter((p, i) => !(ME.hide || []).includes(i)), ...(ME.props || []).filter(p => assets.img[p.img])] : this.def.props;
     this.props = src.map(p => {
-      const im = assets.img[p.img];
+      let im = assets.img[p.img];
+      if (this.def.online && im && isRock(p.img)) { const t = Math.max(1, Math.round(3 / p.s)), k = p.img + '#v' + t; im = assets.img[k] || (assets.img[k] = outlined(im, t)); }   // đá: thêm viền đậm
       return { ...p, im, fr: p.frames ? p.frames.map(k => assets.img[k]).filter(Boolean) : null, pw: im.width * p.s, ph: im.height * p.s, sway: !this.def.pixel && /sakura|pine|oak|willow|cypress|bamboo|bush|maple|juniper|broadleaf|grass|fern|reed|iris|lily|azalea|hydrangea/.test(p.img) };
     });
     this.water = [];
@@ -46,6 +47,7 @@ export class Scene {
     g.save(); g.imageSmoothingEnabled = !d.pixel || !!d.paint; g.imageSmoothingQuality = 'high';
     if (d.groundFlip) { g.translate(w, 0); g.scale(-1, 1); }
     g.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih); g.restore();
+    if (d.pathEdge) drawPathEdge(g, d.pathEdge, w, h);   // viền hai bên dải đường đi
     for (const [img, x, y, s] of d.decals) {
       const dm = assets.img[img];
       g.drawImage(dm, x - dm.width * s / 2, y - dm.height * s / 2, dm.width * s, dm.height * s);
@@ -57,7 +59,7 @@ export class Scene {
     const land = d.landMask && assets.img[d.landMask], lay = land ? document.createElement('canvas') : null;
     if (lay) { lay.width = w; lay.height = h; }
     const out = lay ? lay.getContext('2d') : g;
-    const tg = sc || out; if (sc) { sc.scale(1 / PX, 1 / PX); sc.imageSmoothingEnabled = false; }
+    const tg = sc || out; if (sc) { sc.scale(1 / PX, 1 / PX); sc.imageSmoothingEnabled = !!d.paint; }
     for (const p of this.props) {
       if (p.noshadow) continue;   // vật tách từ ảnh nền đã có bóng vẽ sẵn
       sh.width = p.im.width; sh.height = p.im.height;
@@ -67,13 +69,13 @@ export class Scene {
       tg.transform(1, 0, -0.9, 0.42, 0, 0);
       tg.drawImage(sh, -p.pw / 2, -p.ph, p.pw, p.ph); tg.restore();
     }
-    if (sc) {   // bóng pixel: cứng mép, một tông, phóng to không làm mịn
-      const id = sc.getImageData(0, 0, sl.width, sl.height), a = id.data; for (let i = 3; i < a.length; i += 4) a[i] = a[i] > 90 ? 255 : 0; sc.putImageData(id, 0, 0);
-      out.save(); out.globalAlpha = 0.24; out.imageSmoothingEnabled = false; out.drawImage(sl, 0, 0, sl.width * PX, sl.height * PX); out.restore();
+    if (sc) {   // bản đồ pixel: bóng cứng mép, một tông; bản đồ vẽ: giữ mép mềm (mép cứng trông như vệt xám rách)
+      if (!d.paint) { const id = sc.getImageData(0, 0, sl.width, sl.height), a = id.data; for (let i = 3; i < a.length; i += 4) a[i] = a[i] > 90 ? 255 : 0; sc.putImageData(id, 0, 0); }
+      out.save(); out.globalAlpha = 0.24; out.imageSmoothingEnabled = !!d.paint; out.drawImage(sl, 0, 0, sl.width * PX, sl.height * PX); out.restore();
     }
     if (lay) { out.globalCompositeOperation = 'destination-in'; out.drawImage(land, 0, 0, w, h); g.drawImage(lay, 0, 0); }
     this._landImg = land || null;
-    if (d.online && !d.interior) edgeBake(c, land);   // mép bản đồ: bóng, viền, rìa tối
+    if (d.online && !d.interior) edgeBake(c, land, !d.noEdgeLine);   // mép bản đồ: bóng, viền, rìa tối
     return c;
   }
 
@@ -201,8 +203,8 @@ export class Scene {
     { const sx = Math.max(0, Math.floor(cx)), sy = Math.max(0, Math.floor(cy)), sw = Math.min(this.w, Math.ceil(cx + vw) + 1) - sx, sh = Math.min(this.h, Math.ceil(cy + vh) + 1) - sy;
       if (this.def.pixel && !this.def.paint) ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.ground, sx, sy, sw, sh, sx, sy, sw, sh); ctx.imageSmoothingEnabled = true; }
-    if (this.def.online && !this.def.interior) edgeMist(ctx, this, cx, cy, vw, vh, t);   // mây mù trôi ở mép
-    const FX = this.def.online ? groundFx(this) : null;   // bản Online: mặt sàn động (sáng, sét, dung nham, trận pháp…)
+    if (this.def.online && !this.def.interior && gfx.anim) edgeMist(ctx, this, cx, cy, vw, vh, t);   // mây mù trôi ở mép
+    const FX = this.def.online && gfx.anim ? groundFx(this) : null;   // bản Online: mặt sàn động (sáng, sét, dung nham, trận pháp…)
     if (FX) FX.floor(ctx, this, t, dt, player);
     under(ctx);
     const list = [];
@@ -215,13 +217,13 @@ export class Scene {
         if (player && player.y < p.y - 10 && player.y > p.y - p.ph * 0.85 && Math.abs(player.x - p.x) < p.pw * 0.42) a = 0.5;
         }
         ctx.globalAlpha = a; const px = this.def.pixel && !(p.img && p.img.startsWith('pxh/')); if (px) ctx.imageSmoothingEnabled = false;
-        if (p.sway) {
+        if (p.sway && (gfx.anim || !this.def.online)) {
           // cây đung đưa theo gió, gốc đứng yên
           const k = Math.sin(t * 1.3 + p.x * 0.013) * 0.018 + Math.sin(t * 2.9 + p.y * 0.02) * 0.006;
           ctx.save(); ctx.translate(p.x, p.y); ctx.transform(1, 0, -k, 1, 0, 0);
           ctx.drawImage(p.im, -p.pw / 2, -p.ph, p.pw, p.ph); ctx.restore();
         } else if (p.flip) { ctx.save(); ctx.translate(p.x, 0); ctx.scale(-1, 1); ctx.drawImage(p.im, -p.pw / 2, p.y - p.ph, p.pw, p.ph); ctx.restore(); }
-        else ctx.drawImage(p.fr ? p.fr[(t * 7 | 0) % p.fr.length] : p.im, p.x - p.pw / 2, p.y - p.ph, p.pw, p.ph);
+        else ctx.drawImage(p.fr ? p.fr[gfx.anim || !this.def.online ? (t * 7 | 0) % p.fr.length : 0] : p.im, p.x - p.pw / 2, p.y - p.ph, p.pw, p.ph);
         ctx.globalAlpha = 1; if (px) ctx.imageSmoothingEnabled = true;
         if (FX && p.gfx) FX.prop(ctx, p, t, a);
       } });

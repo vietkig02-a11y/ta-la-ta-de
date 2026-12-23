@@ -1,12 +1,12 @@
 // Đồ rơi trên đất (bản Online) + TỰ NHẶT theo phẩm chất.
 // Nơi rơi đồ gọi globalThis.__olLoot({ cat: 'gear'|'other', q, label, x, y, col, give(x, y), icon(ctx, x, y, s) }).
-import { W, H, bus } from './core.js?v=019925';
-import { ui, button, toast, FONT } from './ui.js?v=019925';
-import { save } from './quest.js?v=019925';
-import { OG_Q } from './olgear.js?v=019925';
-import { panel, txt } from './olui.js?v=019925';
+import { W, H, bus, assets } from './core.js?v=023206';
+import { ui, button, toast, FONT } from './ui.js?v=023206';
+import { save } from './quest.js?v=023206';
+import { OG_Q } from './olgear.js?v=023206';
+import { panel, txt } from './olui.js?v=023206';
 
-const LIFE = 45, MAGNET = 700;
+const LIFE = 45;
 let list = [], sid = null;
 
 export const lootCfg = st => { const o = st.ol; o.loot = o.loot || { on: true, q: 0 }; return o.loot; };
@@ -16,7 +16,7 @@ const G = () => globalThis.__tldGame;
 globalThis.__olLoot = d => {
   const a = Math.random() * Math.PI * 2, r = 18 + Math.random() * 34;
   list.push(Object.assign({ q: 0, col: [255, 220, 150] }, d, { x: d.x + Math.cos(a) * r, y: d.y + Math.sin(a) * r * 0.55, t: 0 }));
-  if (list.length > 80) list.shift();
+  if (list.length > 80) { const old = list.shift(), g = G(); if (!old.gone && g && g.player && g.state.ol) { const C = lootCfg(g.state); if (C.on && passes(C, old)) take(old, g.player); } }   // quá nhiều: gom luôn món cũ nhất
 };
 
 function take(d, p) { d.gone = true; d.give(p.x + (Math.random() - 0.5) * 60, p.y); bus.emit('sfx', d.q >= 3 ? 'ding' : 'step'); }
@@ -33,12 +33,16 @@ export function lootTick(game, dt) {
     if (d.t < 0.55 || p.dead) continue;
     const dx = p.x - d.x, dy = p.y - d.y, l = Math.hypot(dx, dy);
     const want = passes(C, d);
-    if (C.on && want && l < MAGNET) { d.fly = (d.fly || 260) + 1500 * dt; const s = Math.min(l, d.fly * dt); d.x += dx / (l || 1) * s; d.y += dy / (l || 1) * s; if (l - s < 34) take(d, p); }
+    if (C.on && want) {   /* hút từ bất cứ đâu trên bản đồ */ d.fly = (d.fly || 260) + 1500 * dt; const s = Math.min(l, d.fly * dt); d.x += dx / (l || 1) * s; d.y += dy / (l || 1) * s; if (l - s < 34) take(d, p); }
     else if (l < 56 && (!C.on || want)) take(d, p);
   }
   if (list.some(d => d.gone)) list = list.filter(d => !d.gone);
 }
 
+function stoneIcon(ctx, cx, cy, r) {   // viên đá cường hóa: tinh thể xanh
+  ctx.fillStyle = '#4aa8e8'; ctx.strokeStyle = '#0b2a44'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy - r * 1.25); ctx.lineTo(cx + r * 0.9, cy - r * 0.25); ctx.lineTo(cx + r * 0.55, cy + r); ctx.lineTo(cx - r * 0.55, cy + r); ctx.lineTo(cx - r * 0.9, cy - r * 0.25); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#d5f2ff'; ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r * 0.38, cy - r * 0.25); ctx.lineTo(cx, cy + r * 0.3); ctx.lineTo(cx - r * 0.3, cy - r * 0.25); ctx.closePath(); ctx.fill();
+}
 function drawOne(ctx, d) {
   const t = performance.now() / 1000, pop = Math.min(1, d.t / 0.45), hop = Math.sin(pop * Math.PI) * 46 + Math.sin(t * 3 + d.x) * 2;
   if (d.t > LIFE - 8 && (t * 6 | 0) % 2) return;
@@ -52,6 +56,8 @@ function drawOne(ctx, d) {
   }
   ctx.globalCompositeOperation = 'source-over';
   if (d.icon) d.icon(ctx, x - s / 2, y - s - 4 - hop, s);
+  else if (d.pot && assets.img.ui_dan) ctx.drawImage(assets.img.ui_dan, d.pot.ic * 128, 0, 128, 128, x - s / 2, y - s - 4 - hop, s, s);
+  else if (d.stone) stoneIcon(ctx, x, y - 4 - s / 2 - hop, s * 0.42);
   else { ctx.fillStyle = `rgb(${c.join(',')})`; ctx.strokeStyle = 'rgba(20,10,5,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y - 15 - hop, 9, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(x - 3, y - 18 - hop, 2.5, 0, 7); ctx.fill(); }
   if (d.cat === 'gear' && d.q >= 2 && d.label) { ctx.font = `bold 12px ${FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(d.label, x, y + 15); ctx.fillStyle = OG_Q[d.q].col; ctx.fillText(d.label, x, y + 15); }
   ctx.restore();
@@ -71,6 +77,6 @@ export function drawLootPanel(ctx, game) {
     button(ctx, (cur ? '✓ ' : '') + (i ? `${Q.name} trở lên` : 'Tất cả'), bx, by, 180, 40, () => { C.q = i; save(game.state); toast(i ? `Tự nhặt trang bị từ phẩm ${Q.name}` : 'Tự nhặt mọi trang bị', false); }, { size: 13, primary: cur });
     ctx.fillStyle = Q.col; ctx.fillRect(bx + 8, by + 33, 164, 3);
   });
-  txt(ctx, 'Đan dược, đá và ngọc luôn được nhặt. Đồ dưới phẩm đã chọn nằm lại trên đất rồi biến mất sau 45 giây.', x + w / 2, y + 268, 12, '#b9ab8e', { align: 'center', max: w - 40 });
+  txt(ctx, 'Thuốc, đá cường hóa, ngọc, nguyên liệu luôn được nhặt dù rơi xa. Đồ dưới phẩm đã chọn biến mất sau 45 giây.', x + w / 2, y + 268, 12, '#b9ab8e', { align: 'center', max: w - 40 });
   txt(ctx, 'Khi tắt: đi tới chỗ đồ rơi để nhặt.', x + w / 2, y + 288, 12, '#b9ab8e', { align: 'center' });
 }
