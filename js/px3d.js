@@ -5,7 +5,7 @@
 //  Trục: x sang phải · y lùi ra sau · z lên cao. Chiếu: màn x = x', màn y = −(y'·KY + z·KZ).
 //  Ánh sáng từ trên-trái-trước. Vật liệu = hàm (u, v, độ sáng, X, Y) → màu, tô theo từng mặt.
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, outline, mix, dim, tone } from './pxkit.js?v=037797';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, outline, mix, dim, tone } from './pxkit.js?v=038466';
 
 export const KY = 0.5, KZ = 0.866;
 const LG = [-0.55, -0.38, 0.74];
