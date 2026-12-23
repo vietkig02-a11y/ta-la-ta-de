@@ -1,20 +1,20 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, 10 ô trang bị quanh người, chỉ số. Phải: túi đồ gộp (trang bị, đan dược, ngọc, đá, đồ nhiệm vụ)
 // có lọc và trang, bấm một ô xem chi tiết + thao tác; tab Tiềm năng để cộng điểm.
-import { W, H, input, assets } from './core.js?v=063589';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=063589';
-import { save } from './quest.js?v=063589';
-import { atlases } from './entities.js?v=063589';
-import { idlePose } from './sprites.js?v=063589';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=063589';
+import { W, H, input, assets } from './core.js?v=064077';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=064077';
+import { save } from './quest.js?v=064077';
+import { atlases } from './entities.js?v=064077';
+import { idlePose } from './sprites.js?v=064077';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=064077';
 import { OG_SLOTS, OG_Q, OG_STAT, OG_BAG, OG_MAXLV, ogState, ogIcon, ogName, ogStats, ogReq, ogCost, ogChance, ogSalvage, ogRecalc,
-  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=063589';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=063589';
-import { usePot } from './olvital.js?v=063589';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=063589';
-import { DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=063589';
-import { addAttr } from './online.js?v=063589';
-import { drawVk, vkInfo } from './olvk.js?v=063589';
+  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=064077';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=064077';
+import { usePot } from './olvital.js?v=064077';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=064077';
+import { DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=064077';
+import { addAttr } from './online.js?v=064077';
+import { drawVk, vkInfo } from './olvk.js?v=064077';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;

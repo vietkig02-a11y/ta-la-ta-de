@@ -5,8 +5,8 @@
 //  · Mực: vòng mực vẽ dưới đất, dải mực cuốn quanh cột, mây mực bay quanh, mực bung, tranh núi thủy mặc
 //  Ảnh vẽ bằng Gemini: pfx/pfx_x16_kd_* · kf_* · tm_*
 // ============================================================
-import { W, H, gfx } from './core.js?v=063589';
-import { skImg } from './olskfx.js?v=063589';
+import { W, H, gfx } from './core.js?v=064077';
+import { skImg } from './olskfx.js?v=064077';
 
 export const INK_ART = ['kd_body', 'kd_side', 'kd_head', 'kf_tail', 'kf_turn', 'tm_ring', 'tm_stroke', 'tm_mist', 'tm_burst', 'tm_land'];
 const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k;

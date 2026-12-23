@@ -1,16 +1,16 @@
 // NHIỆM VỤ CHÍNH bản Online (lối Hiệp Sĩ Online): NPC có dấu ! (giao) và ? (trả), dẫn người chơi từ cấp 1 tới cấp 30.
 // Loại mục tiêu: talk (gặp NPC), kill (hạ N quái), item (nhặt vật phẩm nhiệm vụ rơi từ quái), elite / boss.
 // "Chỉ đường": vẽ lối đi tới mục tiêu (qua các cổng tới đúng bản đồ, tới NPC, tới bãi quái) — người chơi tự đi, không tự di chuyển.
-import { panel } from './olui.js?v=063589';
-import { navSteer, navClear } from './olnav.js?v=063589';
-import { W, H, bus, input } from './core.js?v=063589';
-import { SCENES, CHARACTERS } from './data.js?v=063589';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=063589';
-import { addText, pfx } from './combat.js?v=063589';
-import { save } from './quest.js?v=063589';
-import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS, OL_SECT, OL_REGION, olHome } from './oldata.js?v=063589';
-import { olGainExp, olState } from './online.js?v=063589';
-import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=063589';
+import { panel } from './olui.js?v=064077';
+import { navSteer, navClear } from './olnav.js?v=064077';
+import { W, H, bus, input } from './core.js?v=064077';
+import { SCENES, CHARACTERS } from './data.js?v=064077';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=064077';
+import { addText, pfx } from './combat.js?v=064077';
+import { save } from './quest.js?v=064077';
+import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS, OL_SECT, OL_REGION, olHome } from './oldata.js?v=064077';
+import { olGainExp, olState } from './online.js?v=064077';
+import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=064077';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }

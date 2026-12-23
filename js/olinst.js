@@ -4,25 +4,25 @@
 //  · Đăng Tiên Lộ: 100 tầng, leo dần lên 5 đài     · Bang chiến: 3 linh kỳ, hai phe giao tranh
 //  Đồng đội và đối thủ là người luyện võ do máy điều khiển (olbot.js).
 // ============================================================
-import { W, H, bus, input, assets, gfx } from './core.js?v=063589';
-import { SCENES } from './data.js?v=063589';
-import { addText, addFx, pfx, fx } from './combat.js?v=063589';
-import { ui, button, toast, note, portrait } from './ui.js?v=063589';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=063589';
-import { save } from './quest.js?v=063589';
-import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpNeed, olDp, olTitle } from './oldata.js?v=063589';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=063589';
-import { spawnMob, olGainExp, olStats } from './online.js?v=063589';
-import { vitalRevive } from './olvital.js?v=063589';
-import { giveGem, randGem, gemName, DG_ITEMS } from './olextra.js?v=063589';
-import { giveMat, matIcon, OL_MATS, OL_MATS2 } from './olbreak.js?v=063589';
-import { OF_MATS } from './olforge.js?v=063589';
-import { spreadPoints, walkable } from './olnav.js?v=063589';
-import { skCast, skPreload, skTrim, skImg } from './olskfx.js?v=063589';
-import { olFxClear } from './olfx.js?v=063589';
-import { lootAll } from './olloot.js?v=063589';
-import { Hero, heroOf, botAt, botLv, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=063589';
-import { drawPlaque, TB } from './oldanh.js?v=063589';
+import { W, H, bus, input, assets, gfx } from './core.js?v=064077';
+import { SCENES } from './data.js?v=064077';
+import { addText, addFx, pfx, fx } from './combat.js?v=064077';
+import { ui, button, toast, note, portrait } from './ui.js?v=064077';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=064077';
+import { save } from './quest.js?v=064077';
+import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpNeed, olDp, olTitle } from './oldata.js?v=064077';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=064077';
+import { spawnMob, olGainExp, olStats } from './online.js?v=064077';
+import { vitalRevive } from './olvital.js?v=064077';
+import { giveGem, randGem, gemName, DG_ITEMS } from './olextra.js?v=064077';
+import { giveMat, matIcon, OL_MATS, OL_MATS2 } from './olbreak.js?v=064077';
+import { OF_MATS } from './olforge.js?v=064077';
+import { spreadPoints, walkable } from './olnav.js?v=064077';
+import { skCast, skPreload, skTrim, skImg } from './olskfx.js?v=064077';
+import { olFxClear } from './olfx.js?v=064077';
+import { lootAll } from './olloot.js?v=064077';
+import { Hero, heroOf, botAt, botLv, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=064077';
+import { drawPlaque, TB } from './oldanh.js?v=064077';
 
 const G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 const lazy = n => { const im = assets.real(n); if (!im && !lazy[n]) { lazy[n] = 1; assets.lazy(n).catch(() => { lazy[n] = 0; }); } return im; };

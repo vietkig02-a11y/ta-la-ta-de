@@ -5,11 +5,11 @@
 //  2) TRANG PHỤC THEO ĐỒ: Y phục nhuộm áo, Hạ y nhuộm váy / quần, Đai lưng nhuộm đai và viền; phẩm Huyền trở lên có hoa văn thêu
 //     (trọng số vùng vải: assets/hc_<hm|hf>_<mã>.webp, dựng một lần khi đổi đồ, chia nhỏ để không khựng)
 // ============================================================
-import { assets, gfx } from './core.js?v=063589';
-import { atlases } from './entities.js?v=063589';
-import { Atlas } from './sprites.js?v=063589';
-import { olBranch } from './oldata.js?v=063589';
-import { ogState, ofTier, OF_TCOL, OG_MAT } from './olgear.js?v=063589';
+import { assets, gfx } from './core.js?v=064077';
+import { atlases } from './entities.js?v=064077';
+import { Atlas } from './sprites.js?v=064077';
+import { olBranch } from './oldata.js?v=064077';
+import { ogState, ofTier, OF_TCOL, OG_MAT } from './olgear.js?v=064077';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
