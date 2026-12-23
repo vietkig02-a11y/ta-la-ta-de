@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=988217';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=988217';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=988217';
-import { ptOn } from './thanthong.js?v=988217';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=988217';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=991012';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=991012';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=991012';
+import { ptOn } from './thanthong.js?v=991012';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=991012';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -147,7 +147,7 @@ export class Player extends Actor {
     const online = !!(this.state && this.state.online);   // Online: tốc đánh khóa (olPlayerUpdate đã nhân hệ số chung)
     if (!online) { if (QS && !own) dt *= QS.spd || 1; dt *= heroCls(this.state).atkSpd || 1; }   // tốc độ đánh theo hệ tu
     c.t += dt;
-    const k = c.t / s.dur;
+    const k = c.t / (online ? 0.55 : s.dur);   // Online: mọi đòn đánh thường đều 0,55 giây như đánh xa
     // lướt tới trong nửa đầu đòn
     if (c.tg && !c.tg.dead) c.ang = Math.atan2(c.tg.y - this.y, c.tg.x - this.x);
     const near = c.tg && !c.tg.dead ? Math.hypot(c.tg.x - this.x, (c.tg.y - this.y) * 1.25) : 1e9, lk = near < 46 ? 0 : near < 200 ? Math.min(2.2, near / 70) : 1;
@@ -187,12 +187,12 @@ export class Player extends Actor {
         tgs = tgs.filter(e => !e.friendly && !e.yielded).concat((globalThis.__olPvpList ? globalThis.__olPvpList() : []).filter(inHit));
         const d = e => e === c.tg ? -1 : Math.hypot(e.x - this.x, e.y - this.y);
         if (tgs.length > 1) tgs = [tgs.reduce((a, b) => d(a) <= d(b) ? a : b)];
-        if (tgs[0] && tgs[0]._net) { globalThis.__olPvpHit(tgs[0], (s.dmg || 14) / 14); tgs = []; any = true; }
+        if (tgs[0] && tgs[0]._net) { globalThis.__olPvpHit(tgs[0], 1); tgs = []; any = true; }
       }
       for (const e of tgs) {
         // cung: tầm xa nhưng kém chính xác · càng xa càng dễ trượt (12% → 32%)
         if (Q && Q.wp === 'cung' && s.line) { const d = Math.hypot(e.x - this.x, e.y - this.y); if (Math.random() < 0.12 + 0.2 * Math.min(1, d / (s.line * RK))) { addText(e.x, e.y - 130 * (e.scale || 1), 'Trượt', '#cfd6e0', 16); continue; } }
-        any = true; const ok = damage(e, s.dmg * (own ? 1 : (Q && Q.dmg) || 1), this, { stagger: s.knock ? 0.6 : 0.3 }); if (ok && this.hero) heroOnHit(this, e);
+        any = true; const ok = damage(e, online ? 14 : s.dmg * (own ? 1 : (Q && Q.dmg) || 1), this, { stagger: s.knock ? 0.6 : 0.3 }); if (ok && this.hero) heroOnHit(this, e);
         if (s.knock || (Q && Q.knock)) { const kk = s.knock ? 1 : 0.5, ka = s.around ? Math.atan2(e.y - this.y, e.x - this.x) : c.ang; e.kx = Math.cos(ka) * 520 * kk; e.ky = Math.sin(ka) * 360 * kk; }
         if (ok && Q) { if (Q.st && Math.random() < Q.p) applyStatus(e, Q.st, Q.dur); if (s.st && Math.random() < (s.p ?? 1)) applyStatus(e, s.st, s.dur2 || 2);
           if (s.freeze) { applyStatus(e, 'bang', s.freeze, { quiet: true }); e.frozenT = Math.max(e.frozenT || 0, s.freeze); }

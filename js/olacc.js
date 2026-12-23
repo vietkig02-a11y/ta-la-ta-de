@@ -3,10 +3,10 @@
 //  · "Mã chuyển máy": bản lưu được mã hóa bằng mật khẩu (PBKDF2 + AES-GCM), dán sang máy khác để đăng nhập tiếp
 //  · Mật khẩu không lưu thẳng: chỉ lưu muối + băm PBKDF2-SHA256
 // Khi máy chủ được bật (olcfg.js), màn đăng nhập máy chủ (olnet.showLogin) thay thế phần này.
-import { input } from './core.js?v=988217';
-import { FONT } from './ui.js?v=988217';
+import { input } from './core.js?v=991012';
+import { FONT } from './ui.js?v=991012';
 
-const ACCS = 'tld_olaccs', CUR = 'tld_olcur', LEGACY = 'talatade_online_v2';
+const ACCS = 'tld_olaccs', CUR = 'tld_olcur', LEGACY = 'talatade_online_v2', SUF = ['', '#1', '#2', '#cur'];   // tối đa 3 nhân vật mỗi tài khoản
 const keyOf = n => 'tld_olacc_' + n.toLowerCase();
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -28,7 +28,7 @@ export async function register(name, pass, takeLegacy) {
   if (pass.length < 4) throw new Error('Mật khẩu ít nhất 4 ký tự.');
   if (A[k]) throw new Error('Tên này đã có trên máy, hãy đăng nhập.');
   const salt = crypto.getRandomValues(new Uint8Array(16)); A[k] = { name, salt: b64(salt), hash: b64(await pbk(pass, salt)), created: Date.now() }; putAccs(A);
-  if (takeLegacy) { try { const s = localStorage.getItem(LEGACY); if (s) localStorage.setItem(keyOf(name), s); } catch (e) {} }
+  if (takeLegacy) { try { for (const sf of SUF) { const s = localStorage.getItem(LEGACY + sf); if (s) localStorage.setItem(keyOf(name) + sf, s); } } catch (e) {} }
   useAcc(name); return name;
 }
 export async function loginLocal(name, pass) {
@@ -40,7 +40,8 @@ export async function changePass(name, oldP, newP) { await loginLocal(name, oldP
   const A = accs(), salt = crypto.getRandomValues(new Uint8Array(16)); A[name.toLowerCase()] = { ...A[name.toLowerCase()], salt: b64(salt), hash: b64(await pbk(newP, salt)) }; putAccs(A); }
 // mã chuyển máy: TLD1.<tên base64>.<muối>.<iv>.<bản lưu mã hóa>
 export async function exportCode(name, pass) {
-  await loginLocal(name, pass); const raw = localStorage.getItem(keyOf(name)); if (!raw) throw new Error('Tài khoản chưa có nhân vật.');
+  await loginLocal(name, pass); const all = SUF.map(sf => localStorage.getItem(keyOf(name) + sf)); if (!all[0] && !all[1] && !all[2]) throw new Error('Tài khoản chưa có nhân vật.');
+  const raw = JSON.stringify({ chars: all });
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(pass, salt), enc.encode(raw)));
   return ['TLD1', b64(enc.encode(name)), b64(salt), b64(iv), b64(ct)].join('.');
@@ -49,12 +50,12 @@ export async function importCode(code, pass) {
   const p = code.trim().replace(/\s+/g, '').split('.'); if (p[0] !== 'TLD1' || p.length !== 5) throw new Error('Mã không đúng định dạng.');
   const name = dec.decode(unb64(p[1])); let raw;
   try { raw = dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(p[3]) }, await aesKey(pass, unb64(p[2])), unb64(p[4]))); } catch (e) { throw new Error('Sai mật khẩu của mã này.'); }
-  JSON.parse(raw); const A = accs(), k = name.toLowerCase(), salt = crypto.getRandomValues(new Uint8Array(16));
+  const data = JSON.parse(raw), chars = data.chars || [raw]; const A = accs(), k = name.toLowerCase(), salt = crypto.getRandomValues(new Uint8Array(16));
   A[k] = { name, salt: b64(salt), hash: b64(await pbk(pass, salt)), created: (A[k] && A[k].created) || Date.now() }; putAccs(A);
-  localStorage.setItem(keyOf(name), raw); useAcc(name); return name;
+  SUF.forEach((sf, i) => { if (chars[i]) localStorage.setItem(keyOf(name) + sf, chars[i]); else localStorage.removeItem(keyOf(name) + sf); }); useAcc(name); return name;
 }
-export function accList() { return Object.values(accs()).map(a => { let lv = 0, cls = ''; try { const s = JSON.parse(localStorage.getItem(keyOf(a.name))); lv = s.ol.lv; cls = s.ol.cls; } catch (e) {} return { name: a.name, lv, cls }; }); }
-export function deleteAcc(name) { const A = accs(); delete A[name.toLowerCase()]; putAccs(A); try { localStorage.removeItem(keyOf(name)); } catch (e) {} if (curAcc().toLowerCase() === name.toLowerCase()) useAcc(''); }
+export function accList() { return Object.values(accs()).map(a => { let lv = 0, cls = '', n = 0; for (const sf of SUF.slice(0, 3)) { try { const s = JSON.parse(localStorage.getItem(keyOf(a.name) + sf)); if (!s || !s.ol) continue; n++; if (s.ol.lv > lv) { lv = s.ol.lv; cls = s.ol.cls; } } catch (e) {} } return { name: a.name, lv, cls, n }; }); }
+export function deleteAcc(name) { const A = accs(); delete A[name.toLowerCase()]; putAccs(A); try { for (const sf of SUF) localStorage.removeItem(keyOf(name) + sf); } catch (e) {} if (curAcc().toLowerCase() === name.toLowerCase()) useAcc(''); }
 
 // ---------- khung HTML ----------
 let el = null;
@@ -73,8 +74,8 @@ const BT = 'flex:1;padding:10px;margin:4px;font:bold 15px inherit;border-radius:
 export function showAcc(onIn, onGuest, onBack) {
   const L = accList(), legacy = (() => { try { return !!localStorage.getItem(LEGACY); } catch (e) { return false; } })();
   const $ = box(`<div style="text-align:center;font:bold 24px ${FONT};color:#d9b56a">Tài khoản Bản Online</div>
-    <div style="text-align:center;font-size:12px;color:#b9ab8e;margin:4px 0 10px">Mỗi tài khoản một nhân vật. Đổi máy: dùng "Mã chuyển máy".</div>
-    ${L.length ? `<div style="font-size:13px;color:#d9b56a;margin-bottom:4px">Tài khoản trên máy này</div><div id="aL" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${L.map(a => `<button data-n="${a.name}" style="padding:6px 10px;border-radius:8px;border:1px solid #8a6a3a;background:#1e1610;color:#f3e9d2;font:14px inherit;cursor:pointer">${a.name}${a.lv ? ` · ${CLS_NAME[a.cls] || ''} cấp ${a.lv}` : ' · chưa có nhân vật'}</button>`).join('')}</div>` : ''}
+    <div style="text-align:center;font-size:12px;color:#b9ab8e;margin:4px 0 10px">Mỗi tài khoản tối đa 3 nhân vật. Đổi máy: dùng "Mã chuyển máy".</div>
+    ${L.length ? `<div style="font-size:13px;color:#d9b56a;margin-bottom:4px">Tài khoản trên máy này</div><div id="aL" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${L.map(a => `<button data-n="${a.name}" style="padding:6px 10px;border-radius:8px;border:1px solid #8a6a3a;background:#1e1610;color:#f3e9d2;font:14px inherit;cursor:pointer">${a.name}${a.lv ? ` · ${a.n} nhân vật · ${CLS_NAME[a.cls] || ''} cấp ${a.lv}` : ' · chưa có nhân vật'}</button>`).join('')}</div>` : ''}
     <label>Tên tài khoản</label><input id="aN" maxlength="16" style="${INP}" autocomplete="username">
     <label>Mật khẩu</label><input id="aP" type="password" maxlength="64" style="${INP}" autocomplete="current-password">
     ${legacy && !L.length ? `<label style="font-size:13px;color:#ffe9b0"><input id="aG" type="checkbox" checked> Gắn nhân vật đang chơi (chưa có tài khoản) vào tài khoản mới</label>` : ''}

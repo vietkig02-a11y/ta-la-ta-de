@@ -1,21 +1,21 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { drawSectPanel } from './sect.js?v=988217';
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=988217';
-import { audio, toggleMute } from './sfx.js?v=988217';
-import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=988217';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=988217';
-import { atlases } from './entities.js?v=988217';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=988217';
-import { drawEquip } from './equip.js?v=988217';
-import { drawArenaPanel } from './arena.js?v=988217';
-import { drawPvpPanel } from './pvp.js?v=988217';
-import { drawBCPanel } from './bicanh.js?v=988217';
-import { drawCDPanel } from './chedo.js?v=988217';
-import { drawTDCPanel } from './dienkich.js?v=988217';
-import { drawDQPanel } from './doiquyet.js?v=988217';
-import { drawVGPanel } from './vangioi.js?v=988217';
-import { drawDaoPanel, drawSheetUI } from './dao.js?v=988217';
-import { drawPetPanel } from './pets.js?v=988217';
+import { drawSectPanel } from './sect.js?v=991012';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=991012';
+import { audio, toggleMute } from './sfx.js?v=991012';
+import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=991012';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=991012';
+import { atlases } from './entities.js?v=991012';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=991012';
+import { drawEquip } from './equip.js?v=991012';
+import { drawArenaPanel } from './arena.js?v=991012';
+import { drawPvpPanel } from './pvp.js?v=991012';
+import { drawBCPanel } from './bicanh.js?v=991012';
+import { drawCDPanel } from './chedo.js?v=991012';
+import { drawTDCPanel } from './dienkich.js?v=991012';
+import { drawDQPanel } from './doiquyet.js?v=991012';
+import { drawVGPanel } from './vangioi.js?v=991012';
+import { drawDaoPanel, drawSheetUI } from './dao.js?v=991012';
+import { drawPetPanel } from './pets.js?v=991012';
 
 export const FONT = '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -479,9 +479,10 @@ export function updateDialog(dt) {
   const d = ui.dialog; if (!d) return;
   d.t += dt;
   const L = d.lines[d.i], line = L.text;
-  const m = input.mouse, sr = SKIP_RECT;
+  const m = input.mouse, sr = SKIP_RECT, onl = isOnline();
+  // Bản Online không có nút Bỏ qua: chạm để đọc tiếp
   // Bỏ qua (Esc / nút): kết thúc ngay đoạn hội thoại đang mở như mọi game, không tua nhanh cả cảnh phim
-  if (input.hit('escape') || (m.clicked && m.x > sr.x && m.x < sr.x + sr.w && m.y > sr.y && m.y < sr.y + sr.h)) { m.clicked = false; bus.emit('sfx', 'click');
+  if (!onl && (input.hit('escape') || (m.clicked && m.x > sr.x && m.x < sr.x + sr.w && m.y > sr.y && m.y < sr.y + sr.h))) { m.clicked = false; bus.emit('sfx', 'click');
     if (!ui.ffwd) { ui.ffwd = { t0: performance.now() }; bus.emit('ffwd_start'); return; }
     ui.skipScene = true; ui.dialog = null; d.done && d.done(); return; }
   // đang tua nhanh: hiện trọn câu rồi tự sang câu sau
@@ -501,6 +502,7 @@ function speakerName(L) {
   return n;
 }
 const SKIP_RECT = { x: W - 300, y: H - 236, w: 156, h: 36 };
+const isOnline = () => !!(globalThis.__tldGame && globalThis.__tldGame.state && globalThis.__tldGame.state.online);
 function drawSkip(ctx) {
   const r = SKIP_RECT;
   img(ctx, 'ui_a_5', r.x, r.y, r.w, r.h);
@@ -509,7 +511,7 @@ function drawSkip(ctx) {
 }
 export function drawDialog(ctx) {
   const d = ui.dialog; if (!d) return;
-  drawSkip(ctx);
+  if (!isOnline()) drawSkip(ctx);
   const L = d.lines[d.i], line = L.text, who = L.who;
   const shown = line.slice(0, Math.floor(d.t * 60));
   if (L.type === 'sfx') {

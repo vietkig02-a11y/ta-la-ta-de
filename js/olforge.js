@@ -5,10 +5,10 @@
 //  · Chỉ số: chính +8%/cấp, dòng phụ +3%/cấp. Hào quang toàn thân: đủ 10 món, món thấp nhất từ +5 trở lên được cộng thêm.
 //  · Chuyển cường hóa: chuyển cấp từ món cũ sang món mới cùng ô (mất 1 cấp).
 //  · Hào quang theo cấp vũ khí đổi màu và làm chiêu thức sáng hơn (olfx.js): +4 lục · +7 lam · +10 tử · +13 kim · +15 xích diệm.
-import { W, H, bus } from './core.js?v=988217';
-import { ui, button, toast, note, FONT } from './ui.js?v=988217';
-import { save } from './quest.js?v=988217';
-import { OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogStats, ogRecalc, ogPct, OG_MAIN, ogCost, ogGoldCost } from './olgear.js?v=988217';
+import { W, H, bus } from './core.js?v=991012';
+import { ui, button, toast, note, FONT } from './ui.js?v=991012';
+import { save } from './quest.js?v=991012';
+import { OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogStats, ogRecalc, ogPct, OG_MAIN, ogCost, ogGoldCost } from './olgear.js?v=991012';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;

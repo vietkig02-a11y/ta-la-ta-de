@@ -1,11 +1,11 @@
 // Bản Online · TRANG BỊ: 10 ô × 19 bậc (mặc được từ cấp 1, 10, 20 … 180) × 6 phẩm = 1140 món khác nhau.
 // Mỗi món: chỉ số chính theo ô · bậc · phẩm, dòng phụ ngẫu nhiên theo phẩm, cường hóa +1…+12 bằng đá, phân giải ra đá.
-// Rơi từ quái bản Online (thường 7%, tinh anh 35%, boss chắc chắn 2 món). Icon: assets/ol_eq_icons.webp (10 hàng ô × 19 cột bậc).
-import { W, H, bus, assets } from './core.js?v=988217';
-import { addText } from './combat.js?v=988217';
-import { ui, button, toast, note, FONT } from './ui.js?v=988217';
-import { save } from './quest.js?v=988217';
-import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=988217';
+// Rơi từ quái bản Online (thường 7%, tinh anh 35%, boss rơi 6 món). Icon: assets/ol_eq_icons.webp (10 hàng ô × 19 cột bậc).
+import { W, H, bus, assets } from './core.js?v=991012';
+import { addText } from './combat.js?v=991012';
+import { ui, button, toast, note, FONT } from './ui.js?v=991012';
+import { save } from './quest.js?v=991012';
+import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=991012';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
@@ -112,14 +112,15 @@ export function ogGive(game, it, x, y) {
   if (it.q >= 3) note(`Nhặt được ${ogName(it)} · ${OG_Q[it.q].name} phẩm`, OG_Q[it.q].rgb);
 }
 // phẩm rơi theo loại quái
-const QW = { mob: [55, 27, 12, 4.5, 0.08, 0.005], elite: [30, 36, 21, 11, 0.35, 0.02], boss: [0, 24, 40, 32, 2.5, 0.15] };   // 2 bậc cuối (Địa, Thiên) cực hiếm
+const QW = { mob: [55, 27, 12, 4.5, 0.08, 0.005], elite: [30, 36, 21, 11, 0.35, 0.02], boss: [46, 30, 16, 8, 0.14, 0.009] };   // 2 bậc cuối (Địa, Thiên) cực hiếm · boss: 6 món, tỉ lệ đồ hiếm chỉ nhỉnh hơn quái thường một chút
 export function ogRollQ(kind, rare = 1) { const w = (QW[kind] || QW.mob).map((v, i) => i >= 3 ? v * rare : v), s = w.reduce((a, b) => a + b, 0); let r = Math.random() * s; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return 0; }
 bus.on('enemy_dead', ({ e }) => {
   const game = globalThis.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._ogDrop) return; e._ogDrop = true;
-  const kind = e.olKind || 'mob', rare = globalThis.__olKhuRare ? globalThis.__olKhuRare(game.state) : 1, n = kind === 'boss' ? 2 : Math.random() < (kind === 'elite' ? 0.35 : 0.07) * (rare > 1 ? 1.5 : 1) ? 1 : 0;
+  const kind = e.olKind || 'mob', rare = globalThis.__olKhuRare ? globalThis.__olKhuRare(game.state) : 1, n = kind === 'boss' ? 6 : Math.random() < (kind === 'elite' ? 0.35 : 0.07) * (rare > 1 ? 1.5 : 1) ? 1 : 0;
   for (let i = 0; i < n; i++) { const t = ogTierOfLv(e.olLv) - (Math.random() < 0.2 ? 1 : 0), it = ogMake(game.state, null, t, ogRollQ(kind, rare), { drop: true });
-    if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'gear', q: it.q, label: ogName(it), x: e.x + i * 30, y: e.y - i * 22, give: (x, y) => ogGive(game, it, x, y), icon: (c, x, y, s) => ogIcon(c, it, x, y, s) });
-    else ogGive(game, it, e.x + i * 30, e.y - i * 22); }
+    const ox = n > 2 ? Math.cos(i / n * Math.PI * 2) * 80 : i * 30, oy = n > 2 ? Math.sin(i / n * Math.PI * 2) * 46 : -i * 22;
+    if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'gear', q: it.q, label: ogName(it), x: e.x + ox, y: e.y + oy, give: (x, y) => ogGive(game, it, x, y), icon: (c, x, y, s) => ogIcon(c, it, x, y, s) });
+    else ogGive(game, it, e.x + ox, e.y + oy); }
   const g = ogState(game.state), ns = kind === 'boss' ? 6 : kind === 'elite' ? 2 : Math.random() < 0.15 ? 1 : 0; if (ns) { if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: [160, 220, 255], x: e.x, y: e.y, give: (x, y) => { g.stone += ns; addText(x, y - 100, `+${ns} đá cường hóa`, '#bfe3ff', 13); } }); else g.stone += ns; }
 });
 
