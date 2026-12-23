@@ -3,14 +3,14 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { W, H, bus, assets, input } from './core.js?v=064077';
-import { addText, pfx } from './combat.js?v=064077';
-import { ui, button, toast, note, FONT } from './ui.js?v=064077';
-import { save } from './quest.js?v=064077';
-import { olExpNeed, olCap, OL_MAPS, OL_ITEMS } from './oldata.js?v=064077';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=064077';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=064077';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=064077';
+import { W, H, bus, assets, input } from './core.js?v=070353';
+import { addText, pfx } from './combat.js?v=070353';
+import { ui, button, toast, note, FONT } from './ui.js?v=070353';
+import { save } from './quest.js?v=070353';
+import { olExpNeed, olCap, OL_MAPS, OL_ITEMS } from './oldata.js?v=070353';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=070353';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=070353';
+import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=070353';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -27,6 +27,7 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
+import { olBossOf } from './olquai.js?v=070353';
 // =================== NGỌC ===================
 export const GEMS = [
   { id: 'ruby', name: 'Hồng Ngọc', stat: 'Công lực', col: [255, 80, 80], k: 'atk', v: 0.015, pct: true },
@@ -38,13 +39,13 @@ export const GEMS = [
 ];
 const GEM = Object.fromEntries(GEMS.map((g, i) => [g.id, { ...g, i }]));
 export const GEM_MAX = 5;
-const gk = (id, L) => `${id}${L}`;
-const gparse = k => ({ id: k.slice(0, -1), L: +k.slice(-1) });
+export const gk = (id, L) => `${id}${L}`;
+export const gparse = k => ({ id: k.slice(0, -1), L: +k.slice(-1) });
 export const gemName = k => { const { id, L } = gparse(k); return `${GEM[id].name} cấp ${L}`; };
 const gemVal = k => { const { id, L } = gparse(k), g = GEM[id], v = g.v * L * (1 + 0.15 * (L - 1)); return v; };
 export const gemDesc = k => { const { id } = gparse(k), g = GEM[id], v = gemVal(k); return `${g.stat} +${g.pct ? (v * 100).toFixed(1) + '%' : g.flat ? v.toFixed(1) + g.flat : Math.round(v)}`; };
 export const sockets = it => [0, 1, 1, 2, 2, 3][it.q] || 0;
-function gemInv(st) { const o = olState(st); o.gems = o.gems || {}; return o.gems; }
+export function gemInv(st) { const o = olState(st); o.gems = o.gems || {}; return o.gems; }
 export function giveGem(st, k, n = 1, x, y) { const inv = gemInv(st); inv[k] = (inv[k] || 0) + n; if (x != null) addText(x, y - 135, `+${n} ${gemName(k)}`, `rgb(${GEM[gparse(k).id].col.join(',')})`, 15); }
 export const randGem = L => gk(GEMS[Math.floor(Math.random() * GEMS.length)].id, L);
 // cộng ngọc vào chỉ số trang bị (olgear.ogRecalc gọi)
@@ -55,16 +56,7 @@ export function gemIcon(ctx, k, x, y, s) {
   ctx.fillStyle = `rgb(${g.col.join(',')})`; ctx.beginPath(); ctx.moveTo(x + s / 2, y + s * 0.1); ctx.lineTo(x + s * 0.9, y + s * 0.45); ctx.lineTo(x + s / 2, y + s * 0.9); ctx.lineTo(x + s * 0.1, y + s * 0.45); ctx.closePath(); ctx.fill();
   text(ctx, String(L), x + s / 2, y + s * 0.6, s * 0.35, '#222', { align: 'center', bold: true });
 }
-function wornItems(st) { const g = ogState(st); return OG_SLOTS.map(([sl]) => g.bag.find(x => x.uid === g.on[sl])).map(it => it || null); }
-function inlay(game, it, k) {
-  const st = game.state, inv = gemInv(st); if (!it || !(inv[k] > 0)) return;
-  it.gems = it.gems || []; const n = sockets(it);
-  const free = [...Array(n).keys()].find(i => !it.gems[i]); if (free == null) { toast(n ? 'Món này đã khảm đầy.' : 'Món phẩm Phàm không có lỗ khảm.', false); return; }
-  if (it.gems.some(x => x && gparse(x).id === gparse(k).id)) { toast('Mỗi món chỉ khảm một viên mỗi loại ngọc.', false); return; }
-  it.gems[free] = k; inv[k]--; bus.emit('sfx', 'upgrade'); olRefresh(game); save(st);
-}
-function unInlay(game, it, i) { const st = game.state; const k = it.gems && it.gems[i]; if (!k) return; giveGem(st, k); it.gems[i] = null; bus.emit('sfx', 'ding'); olRefresh(game); save(st); }
-function fuseGem(game, k, all) {
+export function fuseGem(game, k, all) {
   const st = game.state, inv = gemInv(st), o = olState(st), { id, L } = gparse(k); if (L >= GEM_MAX) return;
   let made = 0; const cost = 30 * L;
   while ((inv[k] || 0) >= 3 && o.gold >= cost) { inv[k] -= 3; o.gold -= cost; giveGem(st, gk(id, L + 1)); made++; if (!all) break; }
@@ -97,8 +89,8 @@ bus.on('enemy_dead', ({ e }) => {
 });
 
 // =================== HỢP THÀNH TRANG BỊ ===================
-function fuseGear(game) {
-  const st = game.state, g = ogState(st), onSet = new Set(Object.values(g.on));
+export function fuseGear(game) {
+  const st = game.state, g = ogState(st), onSet = new Set([...Object.values(g.on), ...Object.values(g.on2 || {})]);
   const free = g.bag.filter(it => !onSet.has(it.uid) && !it.lock && it.q < 5);
   const groups = {}; for (const it of free) (groups[`${it.t}_${it.q}`] = groups[`${it.t}_${it.q}`] || []).push(it);
   let made = 0;
@@ -106,49 +98,9 @@ function fuseGear(game) {
     const use = list.splice(0, 3), o = olState(st), cost = 40 * (use[0].q + 1) * use[0].t; if (o.gold < cost) break;
     o.gold -= cost; g.bag = g.bag.filter(x => !use.includes(x));
     for (const x of use) for (const k of x.gems || []) if (k) giveGem(st, k);   // ngọc đã khảm trả về túi
-    const pk = use[Math.floor(Math.random() * 3)], it = ogMake(st, pk.slot, use[0].t, use[0].q + 1, { cls: pk.cls, v: pk.v || '' }); it.lv = Math.max(...use.map(x => x.lv || 0)) >> 1; g.bag.push(it); made++;
+    const pk = use[Math.floor(Math.random() * 3)], it = ogMake(st, pk.slot, use[0].t, use[0].q + 1, { cls: pk.cls, v: pk.v || '', bd: use.every(x => x.bd === 0) ? 0 : 1 }); it.lv = Math.max(...use.map(x => x.lv || 0)) >> 1; g.bag.push(it); made++;
   }
   if (made) { toast(`Hợp thành ${made} món phẩm cao hơn`, true); bus.emit('sfx', 'upgrade'); save(st); } else toast('Cần 3 món cùng bậc, cùng phẩm (không mặc, không khóa) và đủ bạc.', false);
-}
-
-export function drawGemPanel(ctx, game) {
-  const st = game.state, o = olState(st), inv = gemInv(st), worn = wornItems(st);
-  const [x, y, w] = frame(ctx, 'Khảm Ngọc · Hợp Thành');
-  text(ctx, `Bạc ${o.gold}`, x + 30, y + 36, 15, '#ffd76a', { bold: true });
-  // cột trái: 10 món đang mặc + lỗ khảm
-  text(ctx, 'Trang bị đang mặc · bấm chọn món để khảm', x + 26, y + 64, 13, DIM);
-  if (ui.olGemSel == null || !worn[ui.olGemSel]) ui.olGemSel = worn.findIndex(Boolean);
-  OG_SLOTS.forEach(([sl, nm], i) => {
-    const it = worn[i], cx = x + 24 + (i % 2) * 222, cy = y + 76 + Math.floor(i / 2) * 82, sel = ui.olGemSel === i;
-    ctx.fillStyle = sel ? 'rgba(255,220,140,0.14)' : 'rgba(255,255,255,0.04)'; ctx.beginPath(); ctx.roundRect(cx, cy, 214, 74, 8); ctx.fill(); if (sel) { ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5; ctx.stroke(); }
-    if (!it) { text(ctx, `${nm}: chưa mặc`, cx + 10, cy + 40, 12, DIM); return; }
-    ogIcon(ctx, it, cx + 6, cy + 6, 62);
-    text(ctx, ogName(it), cx + 74, cy + 22, 12, OG_Q[it.q].col, { bold: true, max: 136 });
-    const n = sockets(it); it.gems = it.gems || [];
-    if (!n) text(ctx, 'Không có lỗ khảm', cx + 74, cy + 46, 11, DIM);
-    for (let s = 0; s < n; s++) { const sx = cx + 74 + s * 44, sy = cy + 32; ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.arc(sx + 18, sy + 18, 18, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(217,181,106,0.7)'; ctx.lineWidth = 1.2; ctx.stroke();
-      if (it.gems[s]) { gemIcon(ctx, it.gems[s], sx, sy, 36); ui.buttons.push({ x: sx, y: sy, w: 36, h: 36, onClick: () => unInlay(game, it, s) }); } }
-    ui.buttons.push({ x: cx, y: cy, w: 70, h: 74, onClick: () => { ui.olGemSel = i; } });
-  });
-  // cột phải: túi ngọc 6 × 5
-  const rx = x + 486; text(ctx, 'Túi ngọc · bấm viên để khảm vào món đang chọn · bấm Ghép để 3 → 1', rx, y + 64, 12, DIM, { max: 430 });
-  GEMS.forEach((g, c) => { text(ctx, g.name, rx + 10 + c * 72 + 30, y + 88, 11, `rgb(${g.col.join(',')})`, { align: 'center', bold: true });
-    for (let L = 1; L <= GEM_MAX; L++) { const k = gk(g.id, L), n = inv[k] || 0, gx = rx + 10 + c * 72, gy = y + 96 + (L - 1) * 70;
-      ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(gx, gy, 62, 64, 6); ctx.fill();
-      ctx.globalAlpha = n ? 1 : 0.28; gemIcon(ctx, k, gx + 7, gy + 2, 48); ctx.globalAlpha = 1;
-      text(ctx, String(n), gx + 58, gy + 16, 12, n ? '#fff' : DIM, { align: 'right', bold: true });
-      if (n) { ui.buttons.push({ x: gx, y: gy, w: 62, h: 48, onClick: () => inlay(game, worn[ui.olGemSel], k) }); ui.olGemHover = ui.olGemHover || null;
-        if (input.mouse.x > gx && input.mouse.x < gx + 62 && input.mouse.y > gy && input.mouse.y < gy + 64) ui.olGemHover = k; }
-      if (L < GEM_MAX && n >= 3) button(ctx, 'Ghép', gx + 4, gy + 46, 54, 17, () => fuseGem(game, k, false), { size: 10, primary: true });
-    } });
-  const hk = ui.olGemHover; if (hk) text(ctx, `${gemName(hk)}: ${gemDesc(hk)} · ghép lên cấp sau tốn ${30 * gparse(hk).L} bạc`, rx, y + 464, 13, '#ffe9b0', { max: 430 });
-  ui.olGemHover = null;
-  // hợp thành
-  const by = y + 490; ctx.fillStyle = 'rgba(255,220,140,0.06)'; ctx.beginPath(); ctx.roundRect(x + 24, by, w - 48, 72, 10); ctx.fill();
-  text(ctx, 'Hợp Thành Trang Bị', x + 40, by + 26, 16, GOLD, { bold: true });
-  text(ctx, '3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn. Phí 40 bạc × phẩm × bậc. Ngọc đã khảm được trả lại.', x + 40, by + 50, 12, DIM, { max: 600 });
-  button(ctx, 'Hợp thành tất cả', x + w - 230, by + 18, 190, 38, () => fuseGear(game), { primary: true, size: 14 });
-  text(ctx, 'Lỗ khảm: Lương, Tinh 1 lỗ · Huyền, Địa 2 lỗ · Thiên 3 lỗ. Bấm viên ngọc trên trang bị để tháo (miễn phí).', rx, y + 482, 11, DIM, { max: 430 });
 }
 
 // =================== PHÓ BẢN ===================
@@ -211,8 +163,8 @@ function dgSpot(game, p) {
 }
 // sinh một quái của tầng f: mạnh dần theo tầng
 function dgSpawn(game, D, t, nm, L, kind) {
-  const p = game.player, sp = dgSpot(game, p), e = spawnMob(game, t, nm, L, sp[0], sp[1], kind); if (!e) return null;
-  const S = DG_SCALE(D.wave); e.maxHp = e.hp = Math.round(e.maxHp * S.hp * (kind === 'boss' ? 0.55 : 1)); e.olAtk = Math.round(e.olAtk * S.atk); e.olDef = Math.round(e.olDef * S.def);
+  const p = game.player, sp = dgSpot(game, p), e = spawnMob(game, t, nm, L, sp[0], sp[1], kind === 'boss' ? 'lord' : kind); if (!e) return null;
+  const S = DG_SCALE(D.wave); e.maxHp = e.hp = Math.round(e.maxHp * S.hp * (kind === 'boss' ? 0.55 : 1)); e.olAtk = Math.round(e.olAtk * S.atk * (kind === 'boss' ? 0.8 : 0.6)); e.olArm = Math.min(0.55, e.olArm * S.def);
   e.olExp = 0; e._dgMob = true; e.st = 'chase'; e.olName = `【Tầng ${D.wave}】${nm} · Cấp ${L}`; return e;
 }
 function dgEnd(game, win) {
@@ -245,10 +197,10 @@ export function dgTick(game, dt) {
   D.gap -= dt; if (D.gap > 0) return; D.gap = 2; D.cleared = false;
   D.wave++; const m = D.m, L = D.lv, f = D.wave, pick = () => m.mobs[Math.floor(Math.random() * m.mobs.length)];
   const n = f === DG.floors ? 4 : f === 5 ? 5 : f < 5 ? 6 : 7;
-  toast(f === DG.floors ? `Tầng ${f} · ${m.boss[1]} trấn ải!` : `Tầng ${f}/${DG.floors}`, true);
+  toast(f === DG.floors ? `Tầng ${f} · ${(m.boss || olBossOf(L))[1]} trấn ải!` : `Tầng ${f}/${DG.floors}`, true);
   for (let i = 0; i < n; i++) { const [t, nm] = pick(); dgSpawn(game, D, t, nm, L, 'mob'); }
   if (f === 3 || f === 5 || f === 7 || f === 9) dgSpawn(game, D, m.elite[0], m.elite[1], L, 'elite');
-  if (f === DG.floors) { const b = dgSpawn(game, D, m.boss[0], m.boss[1], L + 1, 'boss'); if (b) pfx('g_rong', b.x, b.y - 40, { s: 1.2, world: true }); }
+  if (f === DG.floors) { const B = m.boss || olBossOf(L), b = dgSpawn(game, D, B[0], B[1], L + 1, 'boss'); if (b) pfx('g_rong', b.x, b.y - 40, { s: 1.2, world: true }); }
 }
 export function drawDgHud(ctx, game) {
   const D = game._dg; if (!D || D.state === 'end' || !game.scene || game.scene.id !== DG.scene) return;

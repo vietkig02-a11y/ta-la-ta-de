@@ -115,3 +115,6 @@ export const tileAt = (set, x, y, k = 0) => { const t0 = set[0], cx = Math.floor
 export function inPoly(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [x1, y1] = P[i], [x2, y2] = P[j]; if ((y1 > y) !== (y2 > y) && x < x1 + (y - y1) * (x2 - x1) / (y2 - y1)) c = !c; } return c; }
 export function curve(P, step = 5) { const O = [], n = P.length; for (let i = 0; i < n - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n - 1, i + 2)], L = Math.hypot(c[0] - b[0], c[1] - b[1]), m = Math.max(1, Math.round(L / step));
     for (let k = 0; k < m; k++) { const t = k / m, t2 = t * t, t3 = t2 * t; O.push([0, 1].map(q => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t3))); } } O.push(P[n - 1]); return O; }
+
+// model bỏ khỏi mọi bản đồ cho thoáng: bia đá các loại và chậu cây cảnh
+export const BOVAT = new Set(['pxh/tm_7', 'pxh/tm_9', 'pxh/ct_5', 'pxh/st_3', 'pxh/kt_bia', 'pxh/dc_bia', 'pxh/hd_8', 'pxh/hm_5', 'pxn/biayeu']);

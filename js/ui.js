@@ -1,21 +1,21 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { drawSectPanel } from './sect.js?v=064077';
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=064077';
-import { audio, toggleMute } from './sfx.js?v=064077';
-import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=064077';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=064077';
-import { atlases } from './entities.js?v=064077';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=064077';
-import { drawEquip } from './equip.js?v=064077';
-import { drawArenaPanel } from './arena.js?v=064077';
-import { drawPvpPanel } from './pvp.js?v=064077';
-import { drawBCPanel } from './bicanh.js?v=064077';
-import { drawCDPanel } from './chedo.js?v=064077';
-import { drawTDCPanel } from './dienkich.js?v=064077';
-import { drawDQPanel } from './doiquyet.js?v=064077';
-import { drawVGPanel } from './vangioi.js?v=064077';
-import { drawDaoPanel, drawSheetUI } from './dao.js?v=064077';
-import { drawPetPanel } from './pets.js?v=064077';
+import { drawSectPanel } from './sect.js?v=070353';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=070353';
+import { audio, toggleMute } from './sfx.js?v=070353';
+import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=070353';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=070353';
+import { atlases } from './entities.js?v=070353';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=070353';
+import { drawEquip } from './equip.js?v=070353';
+import { drawArenaPanel } from './arena.js?v=070353';
+import { drawPvpPanel } from './pvp.js?v=070353';
+import { drawBCPanel } from './bicanh.js?v=070353';
+import { drawCDPanel } from './chedo.js?v=070353';
+import { drawTDCPanel } from './dienkich.js?v=070353';
+import { drawDQPanel } from './doiquyet.js?v=070353';
+import { drawVGPanel } from './vangioi.js?v=070353';
+import { drawDaoPanel, drawSheetUI } from './dao.js?v=070353';
+import { drawPetPanel } from './pets.js?v=070353';
 
 export const FONT = '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -89,7 +89,11 @@ export function slice9(ctx, im, x, y, w, h, cx, cy, k = 1) {
 export function button(ctx, label, x, y, w, h, onClick, opts = {}) {
   const hov = input.mouse.x > x && input.mouse.x < x + w && input.mouse.y > y && input.mouse.y < y + h;
   const skin = opts.tab ? UK(opts.primary ? 'tab_on' : 'tab') : UK(opts.primary ? 'btn_on' : 'btn');
-  if (skin && h >= 16) {
+  // chữ dài hơn phần lòng nút: dùng khung trơn để hoa văn hai đầu không đè lên chữ
+  let flat = false; if (skin && window.__OL_ONLY && !opts.tab && h >= 16) { ctx.font = `bold ${opts.size || 17}px ${FONT}`; flat = ctx.measureText(label).width > w - h * 1.2; }
+  if (flat) {
+    ctx.save(); if (opts.disabled) ctx.globalAlpha = 0.55; const g = ctx.createLinearGradient(0, y, 0, y + h), P = opts.primary; g.addColorStop(0, P ? (hov ? '#c8392a' : '#ab2a1e') : hov ? '#6b4526' : '#4f321b'); g.addColorStop(1, P ? '#5c0f0a' : '#23150b'); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 2, Math.min(9, h * 0.3)); ctx.fill(); ctx.strokeStyle = opts.danger ? '#e65a50' : '#c99a45'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.strokeStyle = 'rgba(255,232,170,0.22)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x + 3.5, y + 3.5, w - 7, h - 7, Math.min(7, h * 0.24)); ctx.stroke(); ctx.restore();
+  } else if (skin && h >= 16) {
     const ck = opts.tab ? 0.4 : 0.6; ctx.save(); if (opts.disabled) ctx.globalAlpha = 0.55; slice3(ctx, skin, x, y, w, h, ck);
     if (hov && !opts.disabled) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.18; slice3(ctx, skin, x, y, w, h, ck); }
     if (opts.danger) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(230,90,80,0.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x + 2, y + 2, w - 4, h - 4, 6); ctx.stroke(); }
@@ -436,15 +440,15 @@ function drawBranch2(ctx, game, cw, chh, gap, x0, y0) {
     });
   }
 }
-export function drawToasts(ctx, y0 = 96, step = 40) {
+export function drawToasts(ctx, y0 = 96, step = 40, only = 0) {   // only: đang mở bảng, chỉ hiện dòng mới nhất ở mép trên trong chốc lát
   // thông báo Hệ thống
-  ui.toasts = ui.toasts.filter(t => t.t < 4.5);
-  ui.toasts.forEach((t, i) => {
-    const a = Math.min(1, t.t * 4, (4.5 - t.t) * 2);
+  ui.toasts = ui.toasts.filter(t => t.t < 4.5); const end = only ? 2.4 : 4.5;
+  (only ? ui.toasts.slice(-only).filter(t => t.t < end) : ui.toasts).forEach((t, i) => {
+    const a = Math.min(1, t.t * 4, (end - t.t) * 2);
     ctx.globalAlpha = a;
     const y = y0 + i * step;
     ctx.font = font(16); const w = ctx.measureText(t.msg).width + 60;
-    panelBox(ctx, W / 2 - w / 2, y, w, 32, 0.8);
+    panelBox(ctx, W / 2 - w / 2, y, w, 32, only ? 0.97 : 0.8);
     text(ctx, (t.sys ? '◈ ' : '') + t.msg, W / 2, y + 22, 16, t.sys ? '#ffe7a8' : INK, { align: 'center' });
     ctx.globalAlpha = 1;
   });
@@ -466,14 +470,17 @@ export function drawLabel(ctx, game, x, y, label, col = INK) {
 // ---------------- hội thoại ----------------
 // Dòng thoại có thể là mảng [người nói, lời, kiểu] hoặc đối tượng lấy từ file kịch bản JSON.
 export function normLine(l) {
-  if (Array.isArray(l)) return { who: l[0], text: l[1], type: l[2] || (l[0] === null ? 'system' : 'dialogue') };
+  if (Array.isArray(l)) return { who: l[0], text: l[1], type: l[2] || (l[0] === null ? 'system' : l[0] === 'narrator' ? 'narration' : 'dialogue'), nm: l[3] };
   const who = l.speaker in SPEAKERS ? SPEAKERS[l.speaker] : l.speaker;
   let type = l.type || 'dialogue';
   if (who === 'narrator') type = 'narration';
   if (who === null && type === 'dialogue') type = 'system';
   return { who, text: l.text || '', type, form: l.form, id: l.id };
 }
-export function startDialog(lines, done) { ui.dialog = { lines: lines.map(normLine), i: 0, t: 0, done }; }
+export function startDialog(lines, done, ask) { ui.dialog = { lines: lines.map(normLine), i: 0, t: 0, done, ask }; }
+// lựa chọn ở câu cuối (nhiệm vụ Online): ask = [{ tx, fn }]
+const askRects = d => d.ask.map((_, i) => ({ x: W / 2 - 330, y: H - 206 - (d.ask.length - i) * 58, w: 660, h: 50 }));
+const asking = d => d.ask && d.i === d.lines.length - 1 && d.t * 60 >= d.lines[d.i].text.length;
 function advance(d) { d.i++; d.t = 0; bus.emit('sfx', 'blip'); if (d.i >= d.lines.length) { ui.dialog = null; d.done && d.done(); } }
 export function updateDialog(dt) {
   const d = ui.dialog; if (!d) return;
@@ -487,6 +494,8 @@ export function updateDialog(dt) {
     ui.skipScene = true; ui.dialog = null; d.done && d.done(); return; }
   // đang tua nhanh: hiện trọn câu rồi tự sang câu sau
   if (ui.ffwd) { if (L.type === 'sfx' ? d.t > 0.3 : d.t > 0.45) advance(d); return; }
+  if (asking(d)) { const R = askRects(d); let k = -1; if (m.clicked) k = R.findIndex(r => m.x > r.x && m.x < r.x + r.w && m.y > r.y && m.y < r.y + r.h); d.ask.forEach((o, i) => { if (input.hit(String(i + 1))) k = i; });
+    if (k >= 0) { m.clicked = false; const o = d.ask[k]; ui.dialog = null; bus.emit('sfx', 'ding'); if (o.fn) o.fn(); } return; }
   const adv = input.hit('e') || input.hit(' ') || input.hit('enter') || input.mouse.clicked;
   if (L.type === 'sfx') { if (d.t > (line ? 1.0 : 0.55) || (adv && d.t > 0.25)) advance(d); return; }
   if (adv) {
@@ -495,6 +504,7 @@ export function updateDialog(dt) {
   }
 }
 function speakerName(L) {
+  if (L.nm) return L.nm;
   if (L.who === null) return 'Hệ thống';
   const ch = CHARACTERS[L.who];
   let n = ch ? ch.name : (L.who || '');
@@ -550,7 +560,10 @@ export function drawDialog(ctx) {
     if (thought) { ctx.font = `italic 17px ${FONT}`; ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillText(l, tx + 1, y + 82 + i * 24); ctx.fillStyle = col; ctx.fillText(l, tx, y + 80 + i * 24); }
     else text(ctx, l, tx, y + 80 + i * 24, 17, col);
   });
-  if (d.t * 60 >= line.length) { const bob = Math.sin(performance.now() / 180) * 4; img(ctx, 'ui_a_8', x + w - 96, y + h - 54 + bob, 30, 23); text(ctx, 'E / Space', x + w - 104, y + h - 36, 12, DIM, { align: 'right' }); }
+  if (asking(d)) askRects(d).forEach((r, i) => { const hot = input.mouse.x > r.x && input.mouse.x < r.x + r.w && input.mouse.y > r.y && input.mouse.y < r.y + r.h;
+    ctx.fillStyle = hot ? 'rgba(92,58,22,0.97)' : 'rgba(34,22,13,0.96)'; ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 10); ctx.fill(); ctx.strokeStyle = GOLD; ctx.lineWidth = hot ? 2.5 : 1.5; ctx.stroke();
+    text(ctx, `${i + 1}`, r.x + 28, r.y + 32, 18, GOLD, { align: 'center', bold: true }); text(ctx, d.ask[i].tx, r.x + 54, r.y + 32, 17, INK, { bold: true }); });
+  else if (d.t * 60 >= line.length) { const bob = Math.sin(performance.now() / 180) * 4; img(ctx, 'ui_a_8', x + w - 96, y + h - 54 + bob, 30, 23); text(ctx, 'E / Space', x + w - 104, y + h - 36, 12, DIM, { align: 'right' }); }
 }
 
 // ---------------- bảng Hệ thống ----------------

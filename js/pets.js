@@ -1,12 +1,12 @@
 // THÚ CƯỠI (có Ngự Kiếm) và LINH THÚ (nở ngẫu nhiên từ trứng, thăng cấp, theo chủ đánh địch).
 // Ảnh do Gemini vẽ theo nét truyện (gửi kèm ảnh mẫu): assets/mounts.webp (4×2 ô, nhìn ngang quay phải) · assets/pets.webp (4×4: 12 linh thú + 4 trứng).
 // Linh thú lấy từ các linh vật trong truyện: năm Diễm quỷ, Thanh Nhi hóa cú, Thanh Nga, Ma Xà, Thiên Kình, Thanh Giao, Hỏa Long Lân, Phượng Hoàng, Nguyên Linh.
-import { W, H, assets, bus, input } from './core.js?v=064077';
-import { realmAtk } from './data.js?v=064077';
-import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=064077';
-import { ui, button, toast, note, FONT } from './ui.js?v=064077';
-import { save } from './quest.js?v=064077';
-import { Atlas, SIT } from './sprites.js?v=064077';
+import { W, H, assets, bus, input } from './core.js?v=070353';
+import { realmAtk } from './data.js?v=070353';
+import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=070353';
+import { ui, button, toast, note, FONT } from './ui.js?v=070353';
+import { save } from './quest.js?v=070353';
+import { Atlas, SIT } from './sprites.js?v=070353';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -31,7 +31,7 @@ const MB = Object.fromEntries(MOUNTS.map((m, i) => [m.id, { ...m, i }]));
 // độ cao chỗ ngồi/đứng khi vừa cưỡi vừa ra đòn (model thú không người cưỡi + Tạ Diệm ra chiêu phía trên)
 const SEAT = { ngukiem: 16, tuanma: 50, xetrau: 46, xengua: 50, thuyenrong: 34, hongquang: 30, thaitang: 36, moto: 30 };
 // model tọa kỵ 8 hướng: mr_* = có người cưỡi · mo_* = thú không người cưỡi (assets/mounts, tải khi cần)
-const LZV = '3';   // đổi khi cập nhật ảnh trong assets/mounts, assets/pets
+const LZV = '4';   // đổi khi cập nhật ảnh trong assets/mounts, assets/pets
 const LZ = { mounts: { at: {}, meta: null, p: null }, pets: { at: {}, meta: null, p: null } };
 function lazyAtlas(dir, n) {
   const L = LZ[dir]; if (L.at[n]) return L.at[n] === 1 ? null : L.at[n];
@@ -192,7 +192,7 @@ function drawPet(ctx, a) {
   else if (c) { ctx.translate(a.x + lg, a.y - bob); if (a.face < 0) ctx.scale(-1, 1); ctx.drawImage(c[0], c[1], c[2], c[3], c[3], -s / 2, -s * 0.92, s, s); }
   else { ctx.fillStyle = rgb(PET_Q[P.q].col); ctx.beginPath(); ctx.arc(a.x, a.y - 20 - bob, 16, 0, 7); ctx.fill(); }
   ctx.restore();
-  text(ctx, `${P.name} Lv${a.pet.lv}`, a.x, a.y - s - 2, 11, rgb(PET_Q[P.q].col), { align: 'center', bold: true });
+  if (!a.noName) text(ctx, `${P.name} Lv${a.pet.lv}`, a.x, a.y - s - 2, 11, rgb(PET_Q[P.q].col), { align: 'center', bold: true });
 }
 // vẽ tọa kỵ dưới chân, trả về độ nâng người (Player.draw gọi)
 globalThis.__mountDraw = (ctx, p) => {

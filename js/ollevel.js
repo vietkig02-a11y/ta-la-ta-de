@@ -1,12 +1,13 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { W, H, bus, input, assets, gfx } from './core.js?v=064077';
-import { addText, pfx } from './combat.js?v=064077';
-import { ui, button, toast, note, FONT } from './ui.js?v=064077';
-import { save } from './quest.js?v=064077';
-import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, olStage, OL_STAGE } from './oldata.js?v=064077';
-import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=064077';
-import { giveGem, GEMS } from './olextra.js?v=064077';
+import { W, H, bus, input, assets, gfx } from './core.js?v=070353';
+import { addText, pfx } from './combat.js?v=070353';
+import { ui, button, toast, note, FONT } from './ui.js?v=070353';
+import { save } from './quest.js?v=070353';
+import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, olStage, OL_STAGE } from './oldata.js?v=070353';
+import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=070353';
+import { giveGem, GEMS } from './olextra.js?v=070353';
+import { play } from './olart.js?v=070353';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -44,32 +45,35 @@ bus.on('ol_level', lv => {
   olSkills(o).forEach(s => { if (s.lv === lv) lines.push(`Mở chiêu mới: ${s.name}`); });
   olPas(o).forEach(s => { if (s.lv === lv) lines.push(`Mở tâm pháp: ${s.name}`); });
   if (lv === OL_BRLV && !o.br) { lines.push('Mở chọn CHÍNH ĐẠO · MA ĐẠO'); o.brAsk = 1; }
-  if (OL_LVGIFT.some(g => g.lv === lv)) lines.push(`Có Quà thăng cấp ${lv} (phím L)`);
+  if (OL_LVGIFT.some(g => g.lv === lv)) lines.push('Có Quà thăng cấp (phím L)');
   const R = OL_REALMS.find(r => r.lv === lv && r.lv > 1);
   // lên nhiều cấp một lúc: gộp vào màn chưa hiện để không phải xem lần lượt
   const last = FX[FX.length - 1];
   if (last && last.t === 0) { last.lv = lv; last.n = (last.n || 1) + 1; last.lines = [`+${OL_RULE.ptsLv * last.n} điểm tiềm năng`, `+${OL_RULE.skLv * last.n} điểm kỹ năng`, ...new Set([...last.lines.slice(2), ...lines.slice(2)])].slice(0, 7);
     if (R) { last.realm = olTitle(lv); last.rnote = R.note; last.dur = 4.2; } }
-  else FX.push({ lv, t: 0, dur: R ? 4.2 : 3.2, lines, realm: R ? olTitle(lv) : null, rnote: R ? R.note : '' });
-  if (R) { const p = game.player; if (p) { pfx('g_rong', p.x, p.y - 40, { s: 1.6, world: true }); pfx('g_tim', p.x, p.y - 30, { s: 1.4, world: true }); } bus.emit('sfx', 'boss'); }
+  else FX.push({ lv, t: 0, dur: R ? 4.4 : 3.4, lines, realm: R ? olTitle(lv) : null, rnote: R ? R.note : '' });
+  if (R) { const p = game.player; if (p) pfx('g_tim', p.x, p.y - 30, { s: 1.4, world: true }); bus.emit('sfx', 'boss'); }
 });
 globalThis.__olLvFxBusy = () => FX.length > 0;
+// liên hoa nở dưới chân → cột kim quang, kim long cuộn → hoa sen lớn tỏa sáng → cánh hoa rơi (olu_fxlv, tranh AI vẽ). Lớp sau vẽ dưới chân người, lớp trước phủ nhẹ lên người.
+const LK = t => Math.min(1, t / 2.7), petals = (ctx, x, y, t, col) => { for (let i = 0; i < 26; i++) { const u = (t * 0.55 + i * 0.137) % 1, a = i * 2.39 + t * 1.6, r = 26 + 74 * Math.sin(u * 3.14), px = x + Math.cos(a) * r, py = y - 8 - u * 250 + Math.sin(a) * r * 0.32; ctx.save(); ctx.translate(px, py); ctx.rotate(a * 1.7); ctx.globalAlpha = Math.sin(u * Math.PI) * Math.min(1, t * 2, Math.max(0, 3 - t)); ctx.fillStyle = `rgb(${col.join(',')})`; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(0, -4.5, 7, 0); ctx.quadraticCurveTo(0, 3.5, -6, 0); ctx.fill(); ctx.restore(); } };
+globalThis.__olLvBack = (ctx, p) => {   // olvk.js gọi ngay trước khi vẽ người chơi
+  const F = FX[0]; if (!F || p.hidden || F.t <= 0) return; const t = F.t, k = LK(t); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 3; i++) { const u = (t - 0.15 - i * 0.28) / 0.9; if (u > 0 && u < 1) { ctx.strokeStyle = F.realm ? `rgba(230,170,255,${(1 - u) * 0.8})` : `rgba(255,220,120,${(1 - u) * 0.8})`; ctx.lineWidth = 9 * (1 - u) + 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, 40 + u * 230, (40 + u * 230) * 0.42, 0, 0, 7); ctx.stroke(); } }
+  if (k < 1) { ctx.globalCompositeOperation = 'source-over'; play(ctx, 'olu_fxlv', 4, 2, k, p.x, p.y + 10, 250 * (F.realm ? 1.25 : 1), { py: 0.925 }); ctx.globalCompositeOperation = 'lighter'; } petals(ctx, p.x, p.y, t, F.realm ? [240, 190, 255] : [255, 226, 140]); ctx.restore();
+};
 export function drawLevelFx(ctx, game, dt) {
   const F = FX[0]; if (!F) return; F.t += dt || 1 / 60; if (F.t > F.dur) { FX.shift(); return; }
-  const a = Math.min(1, F.t * 4, (F.dur - F.t) * 2), cx = W / 2, cy = H * 0.3, s = 1 + Math.max(0, 0.25 - F.t) * 2;
-  ctx.save(); ctx.globalAlpha = a;
-  // cột sáng + vầng hào quang
-  const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 300); g.addColorStop(0, F.realm ? 'rgba(255,200,255,0.35)' : 'rgba(255,220,120,0.35)'); g.addColorStop(1, 'rgba(255,200,80,0)');
-  ctx.fillStyle = g; ctx.fillRect(cx - 320, cy - 200, 640, 400);
-  for (let i = 0; i < 10; i++) { const an = F.t * 0.8 + i * Math.PI / 5; ctx.strokeStyle = `rgba(255,230,150,${0.18 * a})`; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(an) * 340, cy + Math.sin(an) * 200); ctx.stroke(); }
-  ctx.translate(cx, cy); ctx.scale(s, s);
-  text(ctx, F.realm ? 'ĐỘT PHÁ CẢNH GIỚI' : 'THĂNG CẤP', 0, -40, 22, F.realm ? '#ffc8ff' : '#ffe9a8', { align: 'center', bold: true });
-  ctx.font = `bold 64px ${FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 7; ctx.strokeStyle = '#5a3008'; ctx.strokeText(F.realm || `Cấp ${F.lv}`, 0, 26);
-  const gr = ctx.createLinearGradient(0, -24, 0, 26); gr.addColorStop(0, '#fff6c8'); gr.addColorStop(1, '#e0a030'); ctx.fillStyle = gr; ctx.fillText(F.realm || `Cấp ${F.lv}`, 0, 26);
-  ctx.setTransform(gfx.ss, 0, 0, gfx.ss, 0, 0); ctx.globalAlpha = a;
-  const L = F.realm ? [F.rnote, ...F.lines] : F.lines;
-  L.forEach((l, i) => { const yy = cy + 64 + i * 24, k = Math.min(1, Math.max(0, (F.t - 0.25 - i * 0.12) * 4)); ctx.globalAlpha = a * k; text(ctx, l, cx, yy, 16, i === 0 && F.realm ? '#ffc8ff' : '#fff2c8', { align: 'center', bold: true }); });
-  ctx.restore();
+  const a = Math.min(1, F.t * 4, (F.dur - F.t) * 2), cx = W / 2, cy = H * 0.2, z = Math.min(1, F.t * 3.2), s = 0.6 + 0.4 * z + 0.18 * Math.sin(Math.min(1, F.t * 3.2) * Math.PI), p = game.player, sc = game.scene;
+  if (p && sc && sc.toScreen && !p.hidden) { const [px, py] = sc.toScreen(p.x, p.y), k = LK(F.t); if (k < 1) { ctx.save(); play(ctx, 'olu_fxlv', 4, 2, k, px, py + 10, 250 * (F.realm ? 1.25 : 1), { add: 1, py: 0.925, a: 0.16 }); ctx.restore(); } }
+  ctx.save(); ctx.globalAlpha = a; const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 330); g.addColorStop(0, F.realm ? 'rgba(120,60,150,0.5)' : 'rgba(110,64,10,0.5)'); g.addColorStop(1, 'rgba(30,16,4,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, cy + 20, 340, 130, 0, 0, 7); ctx.fill();
+  // hai dải vàng vút sang hai bên tên cấp
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const q of [-1, 1]) { const w = 330 * Math.min(1, F.t * 2.2), gr = ctx.createLinearGradient(cx, 0, cx + q * w, 0); gr.addColorStop(0, 'rgba(255,225,140,0)'); gr.addColorStop(0.35, F.realm ? 'rgba(235,170,255,0.9)' : 'rgba(255,215,120,0.9)'); gr.addColorStop(1, 'rgba(255,215,120,0)'); ctx.fillStyle = gr; ctx.fillRect(Math.min(cx, cx + q * w), cy - 34, w, 2.5); ctx.fillRect(Math.min(cx, cx + q * w), cy + 42, w, 2.5); } ctx.restore();
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); text(ctx, F.realm ? 'ĐỘT PHÁ CẢNH GIỚI' : 'THĂNG CẤP', 0, -46, 23, F.realm ? '#ffc8ff' : '#ffe9a8', { align: 'center', bold: true });
+  ctx.font = `bold 66px ${FONT}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 8; ctx.strokeStyle = '#4a2606'; const T = F.realm || `Cấp ${F.lv}`; ctx.strokeText(T, 0, 26); const gr = ctx.createLinearGradient(0, -28, 0, 28); gr.addColorStop(0, '#fffbe0'); gr.addColorStop(0.55, '#ffd76a'); gr.addColorStop(1, '#d98a20'); ctx.fillStyle = gr; ctx.fillText(T, 0, 26);
+  const q = (F.t * 0.8) % 1.4; if (q < 1) { const w = ctx.measureText(T).width; ctx.save(); ctx.globalCompositeOperation = 'source-atop'; ctx.restore(); ctx.save(); ctx.beginPath(); ctx.rect(-w / 2 + w * q - 26, -30, 40, 60); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText(T, 0, 26); ctx.restore(); } ctx.restore();
+  const L = F.realm ? [F.rnote, ...F.lines] : F.lines; { const lh = L.length * 25 + 14, bw = 500, g2 = ctx.createLinearGradient(cx - bw / 2, 0, cx + bw / 2, 0); g2.addColorStop(0, 'rgba(24,12,4,0)'); g2.addColorStop(0.2, 'rgba(24,12,4,0.62)'); g2.addColorStop(0.8, 'rgba(24,12,4,0.62)'); g2.addColorStop(1, 'rgba(24,12,4,0)'); ctx.globalAlpha = a * Math.min(1, F.t * 3); ctx.fillStyle = g2; ctx.fillRect(cx - bw / 2, cy + 50, bw, lh); }
+  L.forEach((l, i) => { const yy = cy + 72 + i * 25, k = Math.min(1, Math.max(0, (F.t - 0.3 - i * 0.12) * 4)); ctx.globalAlpha = a * k; text(ctx, l, cx, yy + (1 - k) * 8, 17, i === 0 && F.realm ? '#ffc8ff' : '#fff2c8', { align: 'center', bold: true }); }); ctx.restore();
 }
 
 // ---------- quà thăng cấp ----------

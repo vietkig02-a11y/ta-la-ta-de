@@ -1,7 +1,8 @@
 // Bản Online · DANH HIỆU CÓ HIỆU ỨNG: danh sách danh hiệu, tấm biển tên (assets/ol_dhk.webp, 8 kiểu) và hiệu ứng chuyển động riêng từng kiểu
 // (ánh quét, sao, long quang, lửa, sét, tuyết, ma khí, lông vũ). Dùng chung cho mình, người chơi khác và đạo hữu do máy điều khiển.
-import { assets, gfx } from './core.js?v=064077';
-import { FONT } from './ui.js?v=064077';
+import { assets, gfx } from './core.js?v=070353';
+import { FONT } from './ui.js?v=070353';
+import { art } from './olart.js?v=070353';
 
 const A = (o, k) => (o.ach && o.ach[k]) || 0;
 // pl: kiểu biển (0 đồng · 1 ngân nguyệt · 2 kim long · 3 hỏa phượng · 4 tử lôi · 5 băng liên · 6 ma giác · 7 tiên dực) · b: chỉ số khi đeo · bot: đạo hữu máy đạt được khi nào
@@ -54,12 +55,21 @@ export function drawPlaque(ctx, t, x, y, sc = 0.55, seed = 0, still) {
   ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); const fx = !still && gfx.anim && !(gfx.low && sc < 0.5);
   if (fx) {   // quầng sáng thở phía sau
     const p = 0.5 + 0.5 * Math.sin(now * 2), gr = ctx.createRadialGradient(0, 0, 10, 0, 0, 190); gr.addColorStop(0, `rgba(${rgb},${0.14 + p * 0.12})`); gr.addColorStop(1, `rgba(${rgb},0)`); ctx.save(); ctx.scale(1, 0.42); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 190, 0, 7); ctx.fill(); ctx.restore(); }
-  const bob = fx && k >= 2 ? Math.sin(now * 1.6) * 2.5 : 0; ctx.drawImage(c, -CW / 2, -CH / 2 + bob, CW, CH);
+  const bob = fx && k >= 2 ? Math.sin(now * 1.6) * 2.5 : 0, L = fx ? art('olu_ti' + k) : null;
+  // kim long bay vòng quanh biển: nửa trên khuất sau, nửa dưới lượn ra trước · các kiểu khác: cả lớp tranh ở sau, thêm hai lớp mờ lệch nhịp phủ phía trước
+  if (L) layer(ctx, L, now, 0, 1.16, 1, k === 2 ? -1 : 0);
+  ctx.drawImage(c, -CW / 2, -CH / 2 + bob, CW, CH);
+  if (L) { if (k === 2) layer(ctx, L, now, 0, 1.16, 1, 1); else layer(ctx, L, now, 0, 1.16, 0.26, 0); if (sc >= 0.5) layer(ctx, L, now * 0.71, 4.3, 0.96, 0.2, 0); }
   if (fx) { ctx.translate(0, bob);
     // ánh quét ngang qua mặt chữ
     const q = (now * 0.42) % 1.6; if (q < 1) { const [bx, by, bw, bh] = [IN[0] - CW / 2, IN[1] - CH / 2, IN[2], IN[3]], cx = bx + bw * (q * 1.3 - 0.15); ctx.save(); ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; const g2 = ctx.createLinearGradient(cx - 26, 0, cx + 26, 0); g2.addColorStop(0, `rgba(${rgb},0)`); g2.addColorStop(0.5, `rgba(${rgb},0.55)`); g2.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g2; ctx.transform(1, 0, -0.35, 1, 0, 0); ctx.fillRect(cx - 40, by, 80, bh); ctx.restore(); }
     FX[k](ctx, now, seed, rgb); }
   ctx.restore();
+}
+// một lớp tranh động (olu_ti<kiểu>: 2 × 4 khung 384 × 192, tranh AI vẽ): giữ nét trong khung, chỉ hòa ở cuối nhịp · half: -1 nửa trên, 1 nửa dưới, 0 cả tờ
+function layer(g, L, t, off, z, a, half) {
+  const f = t * 8 + off, i = Math.floor(f), m = Math.max(0, (f - i - 0.6) / 0.4), w = 384 * z, h = 192 * z, one = (n, al) => { if (al <= 0.02) return; const q = ((n % 8) + 8) % 8, sx = (q % 2) * 384, sy = (q >> 1) * 192; g.globalAlpha = al * a; if (half) g.drawImage(L, sx, sy + (half > 0 ? 96 : 0), 384, 96, -w / 2, half > 0 ? 0 : -h / 2, w, h / 2); else g.drawImage(L, sx, sy, 384, 192, -w / 2, -h / 2, w, h); };
+  g.save(); g.globalCompositeOperation = 'lighter'; one(i, 1 - m); one(i + 1, m); g.restore();
 }
 const run = (n, f) => { for (let i = 0; i < n; i++) f(i); };
 const FX = [

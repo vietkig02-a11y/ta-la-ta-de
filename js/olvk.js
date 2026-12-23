@@ -5,17 +5,17 @@
 //  2) TRANG PHỤC THEO ĐỒ: Y phục nhuộm áo, Hạ y nhuộm váy / quần, Đai lưng nhuộm đai và viền; phẩm Huyền trở lên có hoa văn thêu
 //     (trọng số vùng vải: assets/hc_<hm|hf>_<mã>.webp, dựng một lần khi đổi đồ, chia nhỏ để không khựng)
 // ============================================================
-import { assets, gfx } from './core.js?v=064077';
-import { atlases } from './entities.js?v=064077';
-import { Atlas } from './sprites.js?v=064077';
-import { olBranch } from './oldata.js?v=064077';
-import { ogState, ofTier, OF_TCOL, OG_MAT } from './olgear.js?v=064077';
+import { assets, gfx } from './core.js?v=070353';
+import { atlases } from './entities.js?v=070353';
+import { Atlas } from './sprites.js?v=070353';
+import { olBranch } from './oldata.js?v=070353';
+import { ogState, ofTier, OF_TCOL, OG_MAT } from './olgear.js?v=070353';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
 // kiểu: st = dựng nghiêng sau vai · pair = hai chiếc hai bên · halo = vầng sau đầu · float = lơ lửng cạnh vai; h = cao trên màn hình
 export const VK = {
-  tadiem: { p: { n: 'Long Đầu Quyền Sáo', k: 'pair', h: 70, col: [255, 205, 90] }, m: { n: 'Thiên Ma Trảo', k: 'pair', h: 78, col: [170, 90, 255] } },
+  tadiem: { p: { n: 'Kim Long Hoàn', k: 'halo', h: 128, y: -66, v: 0.45, col: [255, 205, 90] }, m: { n: 'Ma Long Cốt Hoàn', k: 'halo', h: 128, y: -66, v: -0.45, col: [170, 90, 255] } },
   nguykhisuong: { p: { n: 'Vấn Đạo Tiên Kiếm', k: 'st', h: 126, col: [120, 205, 255] }, m: { n: 'Huyết Ma Cự Kiếm', k: 'st', h: 122, col: [255, 60, 60] } },
   tantamtu: { p: { n: 'Đào Hoa Song Nhận', k: 'float', h: 78, col: [255, 160, 200] }, m: { n: 'Bỉ Ngạn Liêm', k: 'st', h: 124, col: [235, 40, 70] } },
   covandao: { p: { n: 'Tinh Hà Cung', k: 'st', h: 112, col: [130, 170, 255] }, m: { n: 'Hắc Tinh Luân', k: 'halo', h: 84, col: [160, 80, 255] } },
@@ -48,7 +48,7 @@ export function drawVk(ctx, a, x, y, dir, sc, o) {
   const sway = Math.sin(t * 1.3) * 0.05, al = 1;
   if (V.k === 'st') one(P[0], -66, P[1] * (1 - up) + sway - up * 0.02, 0, 1, al);
   else if (V.k === 'pair') { const sp = [40, 38, 22, 38, 40, 38, 22, 38][dir & 7]; one(-sp, -64 - Math.sin(t * 2.6) * 2, -0.12 + sway, 0, 0.5); one(sp, -64 + Math.sin(t * 2.6) * 2, 0.12 - sway, 0.5, 1); }
-  else if (V.k === 'halo') { ctx.save(); one(P[0] * 0.5, -88, t * 0.7, 0, 1); ctx.restore(); }
+  else if (V.k === 'halo') { ctx.save(); one(P[0] * 0.5, V.y ?? -88, t * (V.v ?? 0.7), 0, 1); ctx.restore(); }
   else { const s = dir >= 1 && dir <= 3 ? 1 : dir >= 5 ? -1 : 1; one((dir === 0 || dir === 4 ? 40 : 34) * s, -84, sway * 2, 0, 1); }
   // tinh điểm bay quanh (tính theo thời gian, không cấp phát)
   if (!gfx.low) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgb(${col.join(',')})`; const n = 3 + tier;
@@ -58,8 +58,10 @@ const wornOf = st => { const g = ogState(st), r = {}; for (const [s, u] of Objec
 export function vkInfo(st) { const w = wornOf(st).vukhi; return { cls: st.ol.cls, br: olBranch(st.ol), tier: w ? ofTier(w.lv || 0) : 0 }; }
 // lớp sau / trước nhân vật của người chơi
 export function vkPlayer(ctx, p, front) {
+  if (!front && globalThis.__olLvBack && p.state && p.state.online) globalThis.__olLvBack(ctx, p);
+  { const s = p.state; if (s && s.online && s.ol && !p.hidden && !p.dead && p.form !== 'soul' && globalThis.__olOrbit) globalThis.__olOrbit(ctx, s.ol.cls, olBranch(s.ol), p.x, p.y - (p._lift || 0) - (p._thuUp || 0), p.scale || 0.85, front, s.ol); }
   const st = p.state; if (!st || !st.online || !st.ol || st.ol.noVk || p.hidden || p.dead || p.form === 'soul') return; const I = p._vkI && performance.now() - p._vkIt < 1000 ? p._vkI : (p._vkIt = performance.now(), p._vkI = vkInfo(st)), hp = p.heroPose;
-  drawVk(ctx, p, p.x, p.y - (p._lift || 0) + (p._onMount ? (p._sit || 0) : 0), p.dir, p.scale || 0.85, { ...I, front, cast: hp ? hp.t / hp.dur : 0 });
+  drawVk(ctx, p, p.x, p.y - (p._lift || 0) - (p._thuUp || 0) + (p._onMount ? (p._sit || 0) : 0), p.dir, p.scale || 0.85, { ...I, front, cast: hp ? hp.t / hp.dur : 0 });
 }
 globalThis.__olVk = vkPlayer;
 

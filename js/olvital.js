@@ -5,11 +5,11 @@
 // · Đan dược hồi dần trong 3 giây, mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ · Tiên Lộ Hoàn hồi ngay 30%
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
 // · Huyết đan hồi theo % khí huyết tối đa (có mức tối thiểu)
-import { W, H, bus, input, assets } from './core.js?v=064077';
-import { addText, addFx } from './combat.js?v=064077';
-import { ui, button, toast, FONT } from './ui.js?v=064077';
-import { save } from './quest.js?v=064077';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=064077';
+import { W, H, bus, input, assets } from './core.js?v=070353';
+import { addText, addFx } from './combat.js?v=070353';
+import { ui, button, toast, FONT } from './ui.js?v=070353';
+import { save } from './quest.js?v=070353';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=070353';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -134,7 +134,7 @@ export function drawVitalPanel(ctx, game) {
   const L = [`Hồi khí huyết: ${Math.round(S.hpReg)} mỗi 5 giây · Hồi chân khí: ${Math.round(S.mpReg)} mỗi 5 giây`,
     `Thoát chiến (5 giây không giao chiến): mỗi nhịp hồi thêm 3% khí huyết, 4% chân khí`,
     `Đả tọa (X): đứng yên ngoài giao chiến, hồi 3% mỗi giây · Trong thành: hồi 4% mỗi giây`,
-    `Đánh thường trúng địch hồi ${Math.round(V.basicMp * 1000) / 10}% chân khí${S.lost ? ` · mỗi nhịp hồi thêm ${(S.lost * 100).toFixed(1)}% khí huyết đã mất` : ''}${S.ms ? ` · Hút chân khí ${(S.ms * 100).toFixed(1)}%` : ''}`,
+    `Đánh thường trúng địch hồi ${Math.round(V.basicMp * 1000) / 10}% chân khí${S.lost ? ` · mỗi nhịp hồi thêm ${(S.lost * 100).toFixed(1)}% khí huyết đã mất` : ''}`,
     `Đan dược hồi dần trong 3 giây, mỗi loại chờ 3 giây; bậc cao cần đủ cấp. Tử vong hồi sinh với 50%.`];
   L.forEach((s, i) => text(ctx, s, x + 30, y + 74 + i * 22, 13, i ? DIM : INK, { max: w - 60 }));
   // tự dùng thuốc

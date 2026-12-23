@@ -1,10 +1,11 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=064077';
-import { SIDE as PXSIDE, applySide } from './pxside.js?v=064077';
-import { applyCity } from './pxcity.js?v=064077';
-import { TREE_SWAP } from './pxnprops.js?v=064077';
+import { OL_LOAI } from './olquai.js?v=070353';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=070353';
+import { SIDE as PXSIDE, applySide } from './pxside.js?v=070353';
+import { applyCity } from './pxcity.js?v=070353';
+import { TREE_SWAP } from './pxnprops.js?v=070353';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -1837,6 +1838,12 @@ NPC_ATLASES.push(...Object.keys(M90));
     ENEMIES[k] = { ...OLD(k, nm, 1500, 26, 165, 104, 0.5, scale, col, 'heavy'), boss: true, sight: 1500, skills: [{ type: 'multi', art, n: 5, spreadR: 200, r: 112, dmg: 26, cd: 8, tele: 1.0, maxR: 700, name: nm + ' · Loạn Kích' }, { type: 'nova', art, r: 230, dmg: 28, cd: 10, tele: 1.0, maxR: 250, name: nm + ' · Chấn Địa' }, { type: 'dash', art: 'g_slash', cd: 7, maxR: 440, minR: 140, tele: 0.5 }] }; }
 }
 // <</OLMOB4>>
+// <<OLMOB5>> quái và boss mỗi cấp một loài (olquai.js)
+for (const Q of Object.values(OL_LOAI)) { const { id, name, atk, spd, body, boss, col } = Q; if (!CHARACTERS[id]) { CHARACTERS[id] = { name, atlas: id }; NPC_ATLASES.push(id); }
+  const pj = Array.isArray(atk), c = pj ? atk[1] : boss && col ? col.split(',').map(Number) : { bite: [255, 190, 130], claw: [255, 150, 120], slash: [235, 235, 245] }[atk] || [255, 220, 180];
+  const sk = boss ? [] : body === 'q' ? [{ type: 'dash', art: 'g_slash', cd: 8, maxR: 360, minR: 130, tele: 0.45, first: 3 }] : body === 'f' ? [{ type: 'aoe', art: 'g_slash', cd: 9, dmg: 18, r: 120, tele: 0.8, maxR: 300, name: 'Lao Kích', first: 3 }] : [{ type: 'nova', art: 'g_heavy', r: 160, dmg: 19, cd: 10, tele: 0.9, maxR: 180, name: 'Chấn Địa', first: 4 }];
+  ENEMIES[id] = { ...OLD(id, name, boss ? 1500 : 200, boss ? 26 : 21, spd, 90, 0.5, 1, c, pj ? 'palm' : 'heavy', sk), ...(boss ? { boss: true, sight: 1500 } : {}) }; }
+// <</OLMOB5>>
 // <</OLMOB>>
 // <<OL5>> sinh tự động bởi tools/olgen.py — 5 bản đồ Online (nền GPT → pixel)
 SCENES.ol_vanson = {
@@ -1885,12 +1892,11 @@ SCENES.ol_haigiac = {
 };
 SCENES.ol_luanvo = {
   name: 'Luận Võ Đài', chapter: 'Bản Online', w: 3072, h: 2048, ground: '#b8b2c4', online: true,
-  groundArt: 'ol_lv_ground', groundFb: 'gr_dongco', paths: [], decals: [], chests: [], enemies: [], minY: 1,
-  haze: { y0: 0, y1: 360, col: '214,220,240', a: 0.22 },
+  paths: [], decals: [], chests: [], enemies: [], minY: 1, weather: 'petals', weatherK: 0.2,
   walk: [[[300, 500], [460, 320], [960, 280], [1000, 180], [2090, 180], [2120, 280], [2600, 300], [2800, 460], [2880, 800], [2860, 1200], [2700, 1400], [2400, 1520], [2120, 1540], [1840, 1520], [1840, 2040], [1200, 2040], [1200, 1520], [940, 1540], [640, 1480], [360, 1360], [220, 1120], [200, 800]]],
   blocks: [],
   props: [P('mt_nghisu', 1544, 436, 1.2493, C(364, 91)), P('qa_3', 600, 472, 0.9761, C(114, 29)), P('mt_chuong', 2464, 472, 0.8787, C(119, 30))],
-  npcs: [{ id: 'truonglao_a', x: 1280, y: 600, dir: 0, label: 'Trưởng lão chủ trì', talk: 'ol_lv_truonglao' }, { id: 'detu_b', x: 2000, y: 1280, dir: 2, label: 'Đệ tử trực đài', talk: 'ol_lv_detu' }],
+  npcs: [{ id: 'truonglao_a', x: 1280, y: 600, dir: 0, label: 'Trưởng lão chủ trì', talk: 'ol_lv_truonglao', fn: 'ol_dai' }, { id: 'detu_b', x: 2000, y: 1280, dir: 2, label: 'Đệ tử trực đài', talk: 'ol_lv_detu', fn: 'ol_dai' }],
   portals: [{ id: 'down', x: 1520, y: 2024, r: 120, to: 'ol_matinh', at: 'east', label: 'Về Vân Đài' }],
   spawn: { start: [1520, 1760], down: [1520, 1760] },
 };
@@ -3092,10 +3098,10 @@ for (const [id, name, weather, weatherK, portals] of [
 for (const [id, L] of Object.entries(PXSIDE)) if (L.room && SCENES[L.room]) SCENES[id] = { name: SCENES[L.room].name + ' · Phòng Boss', chapter: 'Bản Online', w: 2, h: 2, ground: '#222', online: true, tileMap: id, paths: [], decals: [], props: [], chests: [], enemies: [], npcs: [],
   weather: SCENES[L.room].weather, weatherK: SCENES[L.room].weatherK, minY: 1, blocks: [], spawn: {}, portals: [{ id: 'out', to: L.room, at: 'boss', label: 'Rời phòng' }] };
 // Bản đồ phụ dựng lại (pxside.js): to hơn, mỗi nơi một bố cục, quái tụ thành bãi, cổng ra đúng cạnh
-applySide(SCENES);
+applySide(SCENES, new Set(['ol_vanthu', 'ol_bangphong', 'ol_hoangmac', 'ol_phudao', 'ol_diacung', 'ol_huyethai', 'ol_tienkhu', 'ol_duocvien', 'ol_longuyen']));   // bản đồ không có boss: không mở cổng phòng boss
 applyCity(SCENES);
 // Nối bản đồ theo đúng hướng: đi ra cạnh nào thì bản kế vào từ cạnh đối diện (các bản đồ vẽ tay dời cổng)
-for (const [sid, pid, x, y, ix, iy] of [['ol_luanvo', 'down', 260, 1000, 430, 1000]]) {
+for (const [sid, pid, x, y, ix, iy] of []) {
   const S = SCENES[sid], g = S && (S.portals || []).find(p => p.id === pid); if (!g) continue; g.x = x; g.y = y; S.spawn[pid] = [ix, iy];
 }
 

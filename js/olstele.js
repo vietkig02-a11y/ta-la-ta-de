@@ -1,9 +1,9 @@
 // ============================================================
 // BIA ĐÁ PHÂN KHU (bản Online): tấm bia chấm pixel đặt gần lối vào mỗi bản đồ — chạm vào để đổi khu
 // ============================================================
-import { buf, px, rect, hex, hsh, PAL, outline, rngOf } from './pxkit.js?v=064077';
-import { nearestFree } from './olcol.js?v=064077';
-import { assets } from './core.js?v=064077';
+import { buf, px, rect, hex, hsh, PAL, outline, rngOf } from './pxkit.js?v=070353';
+import { nearestFree } from './olcol.js?v=070353';
+import { assets } from './core.js?v=070353';
 
 let ART = null;
 function art() {
@@ -32,8 +32,8 @@ export function steleTick(game) {
   if (game._inst || game._dg) { if (def.spots2) def.spots2 = def.spots2.filter(q => q.kind !== 'khu'); return null; }   // phòng riêng: không có bia đổi khu
   if (sc._stele) return sc._stele;
   const s = def.spawn.start || Object.values(def.spawn)[0] || [sc.w / 2, sc.h / 2], far = (x, y) => (def.portals || []).every(g => Math.hypot(x - g.x, y - g.y) > (g.r || 90) + 90);
-  let at = null;
-  for (const [dx, dy] of [[190, -60], [-190, -60], [190, 110], [-190, 110], [0, -220], [0, 220], [300, 0], [-300, 0]]) { const [x, y] = nearestFree(sc, s[0] + dx, s[1] + dy, 36); if (far(x, y) && x > 60 && y > 120 && x < sc.w - 60 && y < sc.h - 30) { at = [x, y]; break; } }
+  let at = def.steleAt || null;
+  if (!at) for (const [dx, dy] of [[190, -60], [-190, -60], [190, 110], [-190, 110], [0, -220], [0, 220], [300, 0], [-300, 0]]) { const [x, y] = nearestFree(sc, s[0] + dx, s[1] + dy, 36); if (far(x, y) && x > 60 && y > 120 && x < sc.w - 60 && y < sc.h - 30) { at = [x, y]; break; } }
   if (!at) at = nearestFree(sc, s[0], s[1], 36);
   sc._stele = { x: at[0], y: at[1] };
   def.spots2 = (def.spots2 || []).filter(q => q.kind !== 'khu').concat([{ id: 'bia_khu', kind: 'khu', x: at[0], y: at[1], r: 105, label: 'Bia Đá Phân Khu · đổi khu' }]);

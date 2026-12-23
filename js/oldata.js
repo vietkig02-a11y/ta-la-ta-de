@@ -1,6 +1,7 @@
 // DỮ LIỆU BẢN ONLINE — game riêng, không dùng bất kỳ chỉ số / công pháp / cảnh giới sức mạnh nào của bản cốt truyện.
 // Thiết kế theo lối Hiệp Sĩ Online: chọn hệ khi tạo nhân vật, đánh quái lấy kinh nghiệm, lên cấp được điểm tiềm năng + điểm kỹ năng,
 // nhiệm vụ chính dẫn đường tới cấp 30, cấp 31–100 luyện ở các vùng trên cao. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
+import { OL_QUAI, OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=070353';
 const NUM = ['nhất', 'nhị', 'tam', 'tứ', 'ngũ', 'lục', 'thất', 'bát', 'cửu'];
 export const OL_MAXLV = 100, OL_CAP1 = 50, OL_CAP2 = 90;   // cấp 50 độ kiếp vào Tiên Thiên (tu tới 90) · cấp 90 Đăng Tiên Kiếp vào Địa Tiên (tu tới 100)
 export const OL_DP = { atk: 1.35, hp: 1.4, mp: 1.3, def: 1.35, crit: 4, pts: 30 };   // thưởng chỉ số cơ bản sau đột phá
@@ -15,40 +16,32 @@ const need60 = L => { const b = 60 * L ** 1.6 + 40; return L <= 35 ? b : b * 2 *
 export const olExpNeed = L => Math.round(L <= 60 ? need60(L) : need60(60) * 1.038 ** (L - 60) * (L / 60) ** 1.6);   // sau cấp 60 tăng đều, không dựng đứng
 export const olMobExp = L => Math.round((10 + 4 * L + 0.25 * L * L) * (L > 60 ? 1.035 ** (L - 60) : 1));
 export const olMobGold = L => Math.round(3 + 1.6 * L);
-// chỉ số quái theo cấp (thường; tinh anh / boss nhân thêm)
-// từ cấp 30 máu quái tăng mạnh (×1,5 → ×2,1 ở cấp 49), từ cấp 50 tăng mạnh tiếp (×3,4 → ×4,9 ở cấp 60)
-// sau cấp 60 tăng chậm lại cho khớp công lực; tiên cảnh (91+) tăng theo mức nhân vật đã đăng tiên
-export const olMobHpMul = L => L > 90 ? 7.4 + 0.07 * (L - 91) : L > 60 ? 4.9 + 0.037 * (L - 60) : L >= 50 ? 3.4 + 0.15 * (L - 50) : L >= 30 ? 1.5 + 0.03 * (L - 30) : 1;
-const olMobAtkMul = L => L > 90 ? 2.8 + 0.05 * (L - 91) : L > 60 ? 1 + 0.025 * (L - 60) : 1;
-export const olMobStat = (L, kind) => {
-  const k = kind === 'boss' ? { hp: 9, atk: 2.2, def: 1.4, exp: 18, gold: 20 } : kind === 'elite' ? { hp: 3.2, atk: 1.35, def: 1.2, exp: 4, gold: 4 } : { hp: 1, atk: 1, def: 1, exp: 1, gold: 1 };
-  return { hp: Math.round((110 + 56 * L + 3.4 * L * L) * k.hp * olMobHpMul(L)), atk: Math.round((30 + 10 * L + 0.1 * L * L) * k.atk * olMobAtkMul(L)), def: Math.round((1 + 1.6 * L) * k.def), exp: Math.round(olMobExp(L) * k.exp), gold: Math.round(olMobGold(L) * k.gold) };
-};
+// chỉ số quái, boss: olluat.js
 export const OL_RULE = { ptsLv: 5, skLv: 2, deathExp: 0.05, potCd: 1.2 };
 
 // 4 thuộc tính tiềm năng
 export const OL_ATTR = [
-  { id: 'str', name: 'Sức mạnh', col: '#ff9a7a', desc: 'Công lực hệ cận chiến (+2.2), khí huyết +8, phòng thủ +0.5' },
-  { id: 'agi', name: 'Thân pháp', col: '#9fd8ff', desc: 'Công lực hệ nhanh (+2.2), chí mạng +0.15%, né +0.1%, xuyên giáp +0.08%' },
-  { id: 'vit', name: 'Thể chất', col: '#9fe68a', desc: 'Khí huyết +45, phòng thủ +3, hồi khí huyết +4 mỗi 5 giây' },
-  { id: 'int', name: 'Tinh thần', col: '#d9b0ff', desc: 'Công lực hệ pháp (+2.4), chân khí +8, hồi chân khí +0.8 mỗi 5 giây' },
+  { id: 'str', name: 'Sức mạnh', col: '#ff9a7a', desc: 'Công lực Quyền Sư, Huyết Kiếm +3,2 · khí huyết +32 · thủ +4' },
+  { id: 'agi', name: 'Thân pháp', col: '#9fd8ff', desc: 'Công lực Ảnh Sát, Tinh Xạ +3,2 · thủ +5 · khí huyết +18 · né, chí mạng tăng nhẹ' },
+  { id: 'vit', name: 'Thể chất', col: '#9fe68a', desc: 'Khí huyết +130 · thủ +10 · hồi khí huyết +6 mỗi 5 giây' },
+  { id: 'int', name: 'Tinh thần', col: '#d9b0ff', desc: 'Công lực Hỏa Pháp, Băng Tâm +3,2 · chân khí +26 · thủ +4 · khí huyết +18' },
 ];
 
 // ---------- 6 HỆ (model của 6 nhân vật khởi đầu bản cốt truyện) ----------
 // main: thuộc tính tăng công lực chính · ranged: đánh thường tầm xa · base: điểm khởi đầu
 export const OL_CLASSES = {
-  tadiem: { name: 'Quyền Sư', who: 'Tạ Diệm', role: 'Cận chiến · thủ chắc', col: [255, 200, 120], main: 'str', hpG: 28, atkG: 3.0, defG: 1.5, mpG: 7, spd: 1, crit: 4,
-    base: { str: 6, agi: 2, vit: 6, int: 1 }, desc: 'Tay không quyền cước. Máu và phòng thủ cao nhất, chiêu đánh lan quanh thân, có Kim Chung Tráo hộ thể.' },
-  nguykhisuong: { name: 'Huyết Kiếm', who: 'Ngụy Khi Sương', role: 'Cận chiến · kết liễu', col: [235, 60, 70], main: 'str', hpG: 23, atkG: 3.4, defG: 1.15, mpG: 7, spd: 1, crit: 6,
-    base: { str: 7, agi: 3, vit: 4, int: 1 }, desc: 'Trường kiếm huyết sắc. Sát thương cận chiến lớn, nhiều chiêu kết liễu: đánh đau hơn hẳn vào kẻ đã trọng thương.' },
-  tantamtu: { name: 'Ảnh Sát', who: 'Tần Tâm Từ', role: 'Sát thủ · chí mạng', col: [240, 130, 210], main: 'agi', hpG: 19, atkG: 3.6, defG: 0.95, mpG: 7, spd: 1.1, crit: 12,
-    base: { str: 2, agi: 8, vit: 4, int: 1 }, desc: 'Nhanh nhất, chí mạng cao, lướt ảnh và gieo độc. Máu mỏng, sống nhờ né tránh.' },
-  covandao: { name: 'Tinh Xạ', who: 'Cơ Vân Đạo', role: 'Tầm xa · sát thương vật lý', col: [180, 150, 255], main: 'agi', hpG: 18, atkG: 3.5, defG: 0.9, mpG: 8, spd: 1.03, crit: 9, ranged: true,
-    jArt: 'cvdj', base: { str: 2, agi: 7, vit: 4, int: 2 }, desc: 'Phóng kiếm khí từ xa, chiêu sao rơi phủ diện rộng. Đánh thường tầm xa.' },
-  duchongnhan: { name: 'Hỏa Pháp', who: 'Dục Hồng Nhan', role: 'Pháp sư · sát thương diện rộng', col: [255, 130, 80], main: 'int', hpG: 17, atkG: 3.8, defG: 0.85, mpG: 12, spd: 1, crit: 5, ranged: true,
-    base: { str: 1, agi: 2, vit: 4, int: 8 }, desc: 'Ma diễm hệ hỏa, thiêu đốt cả bãi quái. Công cao nhất nhưng tốn chân khí.' },
-  tadaouan: { name: 'Băng Tâm', who: 'Tạ Đạo Uẩn', role: 'Pháp sư · khống chế', col: [170, 220, 255], main: 'int', hpG: 20, atkG: 3.3, defG: 1.05, mpG: 11, spd: 1, crit: 5, ranged: true,
-    bArt: 'nguyetnha', bHit: 'g_ice', jArt: 'tdqj', base: { str: 1, agi: 3, vit: 5, int: 6 }, desc: 'Hàn khí làm chậm và choáng, hộ thể phản đòn né đòn. Dễ chơi, treo máy bền.' },
+  tadiem: { name: 'Quyền Sư', who: 'Tạ Diệm', role: 'Cận chiến · phản chấn', col: [255, 200, 120], main: 'str', hpG: 28, atkG: 3.0, defG: 1.5, mpG: 7, spd: 1, crit: 4,
+    base: { str: 6, agi: 2, vit: 6, int: 1 }, desc: 'Phản chấn cận chiến: khí huyết cao nhất, càng bị đánh càng dội ngược. Sát thương và phòng thủ thấp.' },
+  nguykhisuong: { name: 'Huyết Kiếm', who: 'Ngụy Khi Sương', role: 'Cận chiến · cuồng công', col: [235, 60, 70], main: 'str', hpG: 23, atkG: 3.4, defG: 1.15, mpG: 7, spd: 1, crit: 6,
+    base: { str: 7, agi: 3, vit: 4, int: 1 }, desc: 'Cuồng công cận chiến: sát thương và chí mạng cao nhất, nhiều chiêu kết liễu. Khí huyết, phòng thủ thấp.' },
+  tantamtu: { name: 'Ảnh Sát', who: 'Tần Tâm Từ', role: 'Cận chiến · linh động', col: [240, 130, 210], main: 'agi', hpG: 19, atkG: 3.6, defG: 0.95, mpG: 7, spd: 1.1, crit: 12,
+    base: { str: 2, agi: 8, vit: 4, int: 1 }, desc: 'Linh động cận chiến: phòng thủ dày, né đòn giỏi nhất, thân pháp nhanh. Sát thương vừa phải.' },
+  covandao: { name: 'Tinh Xạ', who: 'Cơ Vân Đạo', role: 'Tầm xa · linh động', col: [180, 150, 255], main: 'agi', hpG: 18, atkG: 3.5, defG: 0.9, mpG: 8, spd: 1.03, crit: 9, ranged: true,
+    jArt: 'cvdj', base: { str: 2, agi: 7, vit: 4, int: 2 }, desc: 'Linh động tầm xa: phòng thủ dày, né đòn giỏi, đánh từ xa bằng tinh quang.' },
+  duchongnhan: { name: 'Hỏa Pháp', who: 'Dục Hồng Nhan', role: 'Tầm xa · cuồng công', col: [255, 130, 80], main: 'int', hpG: 17, atkG: 3.8, defG: 0.85, mpG: 12, spd: 1, crit: 5, ranged: true,
+    base: { str: 1, agi: 2, vit: 4, int: 8 }, desc: 'Cuồng công tầm xa: sát thương, chí mạng rất cao, thiêu cả bãi quái. Khí huyết, phòng thủ thấp.' },
+  tadaouan: { name: 'Băng Tâm', who: 'Tạ Đạo Uẩn', role: 'Tầm xa · phản chấn', col: [170, 220, 255], main: 'int', hpG: 20, atkG: 3.3, defG: 1.05, mpG: 11, spd: 1, crit: 5, ranged: true,
+    bArt: 'nguyetnha', bHit: 'g_ice', jArt: 'tdqj', base: { str: 1, agi: 3, vit: 5, int: 6 }, desc: 'Phản chấn tầm xa: khí huyết dày, băng giáp dội ngược sát thương, làm chậm và choáng.' },
 };
 export const OL_CLASS_IDS = Object.keys(OL_CLASSES);
 
@@ -74,12 +67,12 @@ export const OL_SKILLS = {
     O('Thanh Giao Xung Thiên Quyền', 14, 'hit', { anim: 'td_dragon', m: 3, k: 2.3, mp: 20, cd: 7, art: 'x16_td5', shake: 9, desc: 'Long quyền từ trên giáng xuống từng mục tiêu, nứt đất.' }),
     O('Trường Sinh Chiến Ý', 18, 'buff', { anim: 'td6', mp: 24, cd: 24, dur: 10, crit: 12, pen: 10, art: 'x16_td6', desc: 'Chiến ý bùng phát: chí mạng +12%, xuyên giáp +10% trong 10 giây.' }),
     O('Thiên Kình Bá Quyền', 25, 'hit', { anim: 'td_uppercut', m: 5, k: 3.4, mp: 40, cd: 15, art: 'x16_td7', knock: true, desc: 'Nứt đất, một nắm đấm khổng lồ trồi từ dưới lên, hất văng.' }),
-    O('Song Giao Xuất Hải', 28, 'hit', { anim: 'td_claw', art: 'g_rong', knock: true, shake: 9, desc: 'Giao long xuất hải như bản gốc: móng rồng vàng lao xuống cào nát mặt đất, hất lùi.' }),
+    O('Song Giao Xuất Hải', 28, 'hit', { zk: 0.72, anim: 'td_claw', art: 'g_rong', knock: true, shake: 9, desc: 'Giao long xuất hải như bản gốc: móng rồng vàng lao xuống cào nát mặt đất, hất lùi.' }),
   ],
   // Ngụy Khi Sương: Tịch Tử Kiếm Quyết + bộ chiêu bản Offline (nks_*) + 2 chiêu mới (ol_*)
   nguykhisuong: [
-    O('Tịch Tử Kiếm Quyết', 1, 'hit', { anim: 'nks_fall', m: 5, k: 2.1, mp: 16, cd: 5, art: 'nks_ult', exec: 0.3, shake: 8, desc: 'Huyết kiếm rơi từ rất cao, khựng lại sát đất rồi cắm xuống làm lõm đất. Kết liễu: +30% sát thương lên kẻ còn dưới 35% máu.' }),
-    O('Vấn Đạo Phi Kiếm', 5, 'bolt', { anim: 'nks_fly', m: 2, k: 1.9, mp: 14, cd: 4, art: 'x16_nks2', desc: 'Phi kiếm huyết sắc bay tới từng mục tiêu.' }),
+    O('Vấn Đạo Phi Kiếm', 1, 'bolt', { anim: 'nks_fly', m: 2, k: 1.9, mp: 14, cd: 4, art: 'x16_nks2', desc: 'Một thanh phi kiếm huyết sắc xé gió lao thẳng vào mục tiêu.' }),
+    O('Tịch Tử Kiếm Quyết', 5, 'hit', { anim: 'nks_fall', m: 5, k: 2.1, mp: 16, cd: 5, art: 'nks_ult', exec: 0.3, shake: 8, desc: 'Huyết kiếm rơi từ rất cao, khựng lại sát đất rồi cắm xuống làm lõm đất. Kết liễu: +30% sát thương lên kẻ còn dưới 35% máu.' }),
     O('Huyết Ảnh Kiếm Tâm', 8, 'buff', { anim: 'nks3', mp: 16, cd: 20, dur: 10, crit: 10, pen: 8, art: 'x16_nks3', desc: 'Kiếm vòng quanh thân: chí mạng +10%, xuyên giáp +8% trong 10 giây.' }),
     O('Huyết Liên Kiếm Trận', 10, 'hit', { anim: 'nks_lotus', art: 'x16_nks4d', exec: 0.35, shake: 7, desc: 'Sen kiếm huyết sắc nở dưới chân từng mục tiêu, muôn lưỡi kiếm đâm ngược lên. Kết liễu: +35% sát thương lên kẻ dưới 35% máu.' }),
     O('Tử Lôi Cự Kiếm', 14, 'hit', { anim: 'nks_great', m: 3, k: 2.8, mp: 24, cd: 10, art: 'x16_nks5', st: 'choang', stDur: 1, shake: 10, desc: 'Cự kiếm treo trên đầu quái rồi giáng xuống cùng sấm tím, choáng.' }),
@@ -128,7 +121,7 @@ export const OL_SKILLS = {
     O('Thanh Giao Phiên Hải', 10, 'hit', { k: 2.2, mp: 16, cd: 7, art: 'u_dct', st: 'cham', stDur: 3, desc: 'Thanh giao cuộn sóng lật biển trên từng mục tiêu, làm chậm.' }),
     O('Trấn Hồn Băng Liên', 14, 'hit', { anim: 'tdq_cage', k: 2.7, mp: 24, cd: 10, art: 'x16_tdq5c', st: 'choang', stDur: 1, desc: 'Ấn băng mở dưới chân từng mục tiêu, sen băng nở ra khép kín giam rồi vỡ tung, gây choáng.' }),
     O('Kim Cương Hàn Khí', 18, 'buff', { anim: 'tdq6', mp: 24, cd: 24, dur: 10, counter: 20, dodge: 10, art: 'x16_tdq6', desc: 'Giáp băng hộ thể: phản đòn 20%, né đòn +10% trong 10 giây.' }),
-    O('Băng Long Xuất Uyên', 25, 'hit', { anim: 'tdq_bolt', art: 'x16_tdq7c', st: 'choang', stDur: 0.8, shake: 8, desc: 'Băng long chui từ dưới đất lên, bổ xuống cắn từng mục tiêu rồi vỡ thành băng tinh, gây choáng.' }),
+    O('Băng Long Xuất Uyên', 25, 'hit', { zk: 0.7, anim: 'tdq_bolt', art: 'x16_tdq7c', st: 'choang', stDur: 0.8, shake: 8, desc: 'Băng long chui từ dưới đất lên, bổ xuống cắn từng mục tiêu rồi vỡ thành băng tinh, gây choáng.' }),
     O('Thiên Băng Nhất Kiếm', 28, 'hit', { anim: 'tdq_sword', k: 4.2, mp: 46, cd: 18, art: 'x16_tdq8', st: 'cham', stDur: 3, shake: 9, desc: 'Một thanh băng kiếm từ trên đầu giáng thẳng xuống từng mục tiêu.' }),
   ],
 };
@@ -203,10 +196,14 @@ const BAL = [{ k: 1.8, mp: 8, cd: 2, hitT: 0.35 }, { k: 2.0, mp: 14, cd: 5, hitT
   { k: 2.6, mp: 22, cd: 9, hitT: 0.6 }, { mp: 24, cd: 24, dur: 10, v: 12 }, { k: 3.5, mp: 38, cd: 15, hitT: 0.7 }, { k: 4.2, mp: 48, cd: 18, hitT: 0.8 }];
 export const OL_BUFF_CAST = 0.8;   // mọi chiêu hộ thể thi triển 0,8 giây
 const ALLSK = [...Object.values(OL_SKILLS), ...Object.values(OL_SKILLS_MA)];
+// hộ thể đi theo lối đánh của hệ: cuồng công → chí mạng, xuyên giáp · phản chấn → phản đòn · linh động → né đòn
+const BUFFR = { cuong: { p: [['crit', 'pen'], ['crit', 'dodge']], m: [['crit', 'pen'], ['pen', 'counter']] }, phan: { p: [['counter', 'pen'], ['counter', 'crit']], m: [['counter', 'crit'], ['counter', 'dodge']] }, linh: { p: [['dodge', 'crit'], ['dodge', 'pen']], m: [['crit', 'pen'], ['dodge', 'counter']] } };
+const ROLEC = { nguykhisuong: 'cuong', duchongnhan: 'cuong', tadiem: 'phan', tadaouan: 'phan', tantamtu: 'linh', covandao: 'linh' }, BNAME = { crit: 'chí mạng', pen: 'xuyên giáp', counter: 'phản đòn', dodge: 'né đòn' };
+for (const [SET, br] of [[OL_SKILLS, 'p'], [OL_SKILLS_MA, 'm']]) for (const [c, L] of Object.entries(SET)) [2, 5].forEach((i, j) => { const s = L[i], f = BUFFR[ROLEC[c]][br][j]; for (const k of ['crit', 'pen', 'counter', 'dodge']) delete s[k]; for (const k of f) s[k] = 1; s.bf = f; });
 for (const L of ALLSK) L.forEach((s, i) => { const { v, ...B } = BAL[i]; Object.assign(s, B); if (v) for (const f of ['crit', 'pen', 'counter', 'dodge']) if (s[f]) s[f] = v;
-  if (v) s.desc = s.desc.replace(/\+?\d+%/g, m => (m[0] === '+' ? '+' : '') + v + '%').replace(/trong \d+ giây/, `trong ${s.dur} giây`); });
-for (const L of ALLSK) L.forEach((s, i) => { if (OL_SKM[i]) s.m = OL_SKM[i]; s.fxs = OL_FXS * (i === L.length - 1 ? OL_FXLAST : 1); });
-export const OL_SKMAX = 10;
+  if (v) s.desc = `${s.desc.split(':')[0]}: ${s.bf.map(k => `${BNAME[k]} +${v}%`).join(', ')} trong ${s.dur} giây.`; });
+for (const L of ALLSK) L.forEach((s, i) => { if (OL_SKM[i]) s.m = OL_SKM[i]; s.fxs = OL_FXS * (i === L.length - 1 ? OL_FXLAST : 1) * (s.zk || 1); });
+export const OL_SKMAX = 10, OL_SKTOP = 15;   // cộng điểm tối đa cấp 10; trang bị đưa chiêu tấn công lên tới cấp 15
 // tầm chiêu: 3 hệ cận chiến đánh gần, 3 hệ tầm xa đánh xa (chiêu đơn mục tiêu cần có quái trong tầm)
 export const OL_RANGE = { near: 320, far: 560, drop: 440 };
 // kỹ năng thứ 6, 7 mở ở cấp 14 và 28 (phím 6, 7). Nâng kỹ năng lên cấp n cần nhân vật đạt (cấp mở + n − 1) và tốn bạc
@@ -220,7 +217,7 @@ export const OL_PASSIVES = {
   tadiem: [P('Thiết Bố Sam', 3, { hp: 0.03, red: 0.004 }, 'Luyện da thịt như sắt: khí huyết, giảm sát thương.')],
   nguykhisuong: [P('Huyết Kiếm Tâm Pháp', 3, { atk: 0.025 }, 'Kiếm pháp nhuốm máu: công lực.')],
   tantamtu: [P('Ảnh Độn', 3, { dodge: 0.004 }, 'Thân như bóng: né tránh.')],
-  covandao: [P('Ưng Nhãn', 3, { crit: 0.7 }, 'Mắt chim ưng: chí mạng.')],
+  covandao: [P('Ưng Nhãn', 3, { dodge: 0.003, pen: 0.003 }, 'Mắt chim ưng: né tránh, xuyên giáp.')],
   duchongnhan: [P('Ma Diễm Tâm Kinh', 3, { atk: 0.03 }, 'Ma diễm thiêu tâm: công lực.')],
   tadaouan: [P('Băng Tâm Quyết', 3, { atk: 0.025 }, 'Tâm lạnh như băng: công lực.')],
 };
@@ -228,7 +225,7 @@ export const olPasNeed = (s, n) => s.lv + 2 * (n - 1);
 // ---------- CHÍNH ĐẠO · MA ĐẠO (chọn ở cấp 10): p = chính đạo (bộ chiêu gốc) · m = ma đạo (bộ chiêu riêng) ----------
 // đạo quyết định bộ chiêu, 2 tâm pháp cấp 12 · 22 và đồ nào được tính công lực (Công chính đạo / Công ma đạo)
 export const OL_BRLV = 10;
-export const OL_BRANCH = { p: { name: 'Chính đạo', short: 'CĐ', col: [255, 215, 140], desc: 'Đường tu chính thống. Chí mạng, xuyên giáp cao hơn và đột phá cảnh giới dễ hơn.' },
+export const OL_BRANCH = { p: { name: 'Chính đạo', short: 'CĐ', col: [255, 215, 140], desc: 'Đường tu chính thống. Chí mạng +3%, xuyên giáp +4% và đột phá cảnh giới dễ hơn.' },
   m: { name: 'Ma đạo', short: 'MĐ', col: [190, 120, 255], desc: 'Đi đường ma tu: kinh nghiệm +10%, sát thương +5%, nhưng tỉ lệ đột phá thấp hơn chính đạo 20%.' } };
 export const OL_BRDEF = { tadiem: 'p', nguykhisuong: 'p', tantamtu: 'p', covandao: 'p', duchongnhan: 'p', tadaouan: 'p' };
 export const olBranch = o => (o && (o.br || OL_BRDEF[o.cls])) || 'p';
@@ -236,18 +233,18 @@ export const olBrMain = (o, C) => C.main;   // thuộc tính tăng công lực: 
 export const OL_BRNAME = { tadiem: { p: 'Cương Quyền', m: 'Thiên Ma Quyền' }, nguykhisuong: { p: 'Vấn Đạo Kiếm', m: 'Huyết Ma Kiếm' }, tantamtu: { p: 'Đào Hoa Kiếm', m: 'Bỉ Ngạn Sát' },
   covandao: { p: 'Tinh Hà Xạ', m: 'Hắc Tinh Xạ' }, duchongnhan: { p: 'Phượng Hỏa', m: 'Nghiệp Hỏa' }, tadaouan: { p: 'Băng Tâm', m: 'Hắc Băng' } };
 export const OL_BRPAS = {
-  tadiem: { p: [P('Cương Quyền Tâm Pháp', 12, { atk: 0.025 }, 'Quyền lực cương mãnh: công lực.'), P('Bất Động Minh Vương', 22, { red: 0.008, hpReg: 25 }, 'Đứng vững như núi: giảm sát thương, hồi khí huyết.')],
-    m: [P('Thiên Ma Công', 12, { atk: 0.022, critd: 0.02 }, 'Ma khí nhập thể: công lực, bạo kích.'), P('Bất Diệt Ma Thể', 22, { hp: 0.025, hpReg: 25 }, 'Thân ma khó diệt: khí huyết, hồi phục.')] },
-  nguykhisuong: { p: [P('Chiến Ý Sôi Trào', 12, { critd: 0.025 }, 'Càng đánh càng hăng: bạo kích mạnh hơn.'), P('Kiếm Ý Sát Phạt', 22, { crit: 0.7, atk: 0.01 }, 'Kiếm ý ngưng tụ: chí mạng, công lực.')],
-    m: [P('Huyết Ma Công', 12, { atk: 0.022, ms: 0.002 }, 'Luyện máu thành khí: công lực, hút chân khí.'), P('Huyết Hải Vô Biên', 22, { hp: 0.012, qi: 8 }, 'Biển máu dưỡng thân: khí huyết, chân khí.')] },
-  tantamtu: { p: [P('Sát Ý', 12, { crit: 0.8 }, 'Nhắm chỗ hiểm: chí mạng.'), P('Độc Tâm Bí Lục', 22, { atk: 0.02, spd: 0.01 }, 'Tâm pháp độc môn: công lực, tốc chạy.')],
-    m: [P('U Minh Tâm Kinh', 12, { atk: 0.022, dodge: 0.002 }, 'Hồn ảnh mê ly: công lực, né tránh.'), P('Bỉ Ngạn Ấn', 22, { critd: 0.025, mpReg: 4 }, 'Hoa bỉ ngạn gọi hồn: bạo kích, hồi chân khí.')] },
+  tadiem: { p: [P('Cương Quyền Tâm Pháp', 12, { atk: 0.025 }, 'Quyền lực cương mãnh: công lực.'), P('Bất Động Minh Vương', 22, { counter: 0.008, hpReg: 40 }, 'Đứng vững như núi: phản đòn, hồi khí huyết.')],
+    m: [P('Thiên Ma Công', 12, { atk: 0.022, counter: 0.004 }, 'Ma khí nhập thể: công lực, phản đòn.'), P('Bất Diệt Ma Thể', 22, { hp: 0.025, hpReg: 25 }, 'Thân ma khó diệt: khí huyết, hồi phục.')] },
+  nguykhisuong: { p: [P('Chiến Ý Sôi Trào', 12, { crit: 0.5, pen: 0.003 }, 'Càng đánh càng hăng: chí mạng, xuyên giáp.'), P('Kiếm Ý Sát Phạt', 22, { crit: 0.7, atk: 0.01 }, 'Kiếm ý ngưng tụ: chí mạng, công lực.')],
+    m: [P('Huyết Ma Công', 12, { atk: 0.022, mpReg: 4 }, 'Luyện máu thành khí: công lực, hồi chân khí.'), P('Huyết Hải Vô Biên', 22, { hp: 0.012, qi: 8 }, 'Biển máu dưỡng thân: khí huyết, chân khí.')] },
+  tantamtu: { p: [P('Sát Ý', 12, { crit: 0.4, dodge: 0.003 }, 'Nhắm chỗ hiểm, tránh chỗ mạnh: chí mạng, né tránh.'), P('Độc Tâm Bí Lục', 22, { atk: 0.02, spd: 0.01 }, 'Tâm pháp độc môn: công lực, tốc chạy.')],
+    m: [P('U Minh Tâm Kinh', 12, { atk: 0.022, dodge: 0.002 }, 'Hồn ảnh mê ly: công lực, né tránh.'), P('Bỉ Ngạn Ấn', 22, { dodge: 0.003, mpReg: 4 }, 'Hoa bỉ ngạn gọi hồn: né tránh, hồi chân khí.')] },
   covandao: { p: [P('Tinh Thần Lực', 12, { atk: 0.025 }, 'Mượn sức tinh tú: công lực.'), P('Khinh Công Đạp Nguyệt', 22, { spd: 0.012, dodge: 0.003 }, 'Thân nhẹ như yến: tốc chạy, né tránh.')],
     m: [P('Hắc Tinh Đồ', 12, { atk: 0.022, crit: 0.4 }, 'Vẽ sao đen đoạt mệnh: công lực, chí mạng.'), P('Huyết Nguyệt Nhãn Thuật', 22, { pen: 0.006, mpReg: 4 }, 'Mắt trăng máu nhìn thấu: xuyên giáp, hồi chân khí.')] },
   duchongnhan: { p: [P('Linh Hỏa Hộ Thể', 12, { hp: 0.025, red: 0.004 }, 'Lửa linh bao thân: khí huyết, giảm sát thương.'), P('Tụ Khí Quy Nguyên', 22, { qi: 12, mpReg: 4 }, 'Thu chân khí về đan điền: chân khí, hồi chân khí.')],
-    m: [P('Nghiệp Hỏa Tâm Kinh', 12, { atk: 0.025, critd: 0.015 }, 'Lửa nghiệp thiêu hồn: công lực, bạo kích.'), P('Cửu U Hộ Thể', 22, { hp: 0.025, red: 0.004 }, 'Lửa u minh bao thân: khí huyết, giảm sát thương.')] },
-  tadaouan: { p: [P('Kim Cương Bất Hoại', 12, { hp: 0.03, red: 0.005 }, 'Thân kim cương: khí huyết, giảm sát thương.'), P('Thanh Tâm Chú', 22, { qi: 10, mpReg: 5, hpReg: 15 }, 'Lòng thanh tịnh: chân khí, hồi phục.')],
-    m: [P('Hắc Băng Ma Công', 12, { atk: 0.022, qi: 6 }, 'Băng đen ngấm cốt: công lực, chân khí.'), P('Huyền Minh Hộ Thể', 22, { hp: 0.025, red: 0.004, mpReg: 3 }, 'Giáp huyền minh: khí huyết, giảm sát thương, hồi chân khí.')] },
+    m: [P('Nghiệp Hỏa Tâm Kinh', 12, { atk: 0.022, crit: 0.4 }, 'Lửa nghiệp thiêu hồn: công lực, chí mạng.'), P('Cửu U Hộ Thể', 22, { hp: 0.025, red: 0.004 }, 'Lửa u minh bao thân: khí huyết, giảm sát thương.')] },
+  tadaouan: { p: [P('Kim Cương Bất Hoại', 12, { hp: 0.03, counter: 0.006 }, 'Thân kim cương: khí huyết, phản đòn.'), P('Thanh Tâm Chú', 22, { qi: 10, mpReg: 5, hpReg: 15 }, 'Lòng thanh tịnh: chân khí, hồi phục.')],
+    m: [P('Hắc Băng Ma Công', 12, { atk: 0.022, qi: 6 }, 'Băng đen ngấm cốt: công lực, chân khí.'), P('Huyền Minh Hộ Thể', 22, { hp: 0.025, counter: 0.005, mpReg: 3 }, 'Giáp huyền minh: khí huyết, phản đòn, hồi chân khí.')] },
 };
 // danh sách 3 tâm pháp của nhân vật: tâm pháp cấp 3 dùng chung, 2 cái sau theo đạo
 export const olPas = o => { const L = OL_PASSIVES[o.cls] || []; const B = OL_BRPAS[o.cls]; return B ? [L[0], ...B[olBranch(o)]] : L; };
@@ -285,107 +282,32 @@ export const OL_LVGIFT = [
   { lv: 100, gold: 300000, items: { dbl: 8, tienlo: 20 }, gear: [11, 5], sk: 5 },
 ];
 
-// ---------- BÃI QUÁI cấp 1–30 ----------
-// mỗi loại quái có cấp cố định (kiểu Hiệp Sĩ Online); quái gần cấp người chơi ra nhiều hơn
+// ---------- BÃI QUÁI: mỗi cấp một loài riêng (olquai.js); mỗi bản đồ liệt kê các CẤP quái của mình, boss chỉ có ở cấp 5 · 10 · 15 … 100 ----------
+const Q = (name, n, lvs, boss, alt = {}) => { const mobs = lvs.map(L => { const q = quaiOf(L, alt[L] || 0); return [q[0], q[1], L, L]; }), e = mobs[mobs.length - 1], b = boss && OL_BOSS[boss];
+  return { name, n, lv: [lvs[0], Math.max(lvs[lvs.length - 1], boss || 0)], mobs, elite: [e[0], e[1], e[2]], boss: b ? [b[0], b[1], boss] : null }; };
+const TAN = [1, 2, 3, 4, 5, 6], DAO = [7, 8, 9, 10, 11, 12];
 export const OL_MAPS = {
-  ol_hauson: { name: 'Hậu Sơn', lv: [1, 10], n: 11, mobs: [['ol_nam_yeu', 'Nấm Yêu', 1, 2], ['bc_moc_yeu', 'Hoa Yêu', 2, 3], ['ol_lon_rung', 'Lợn Rừng Nanh Sắt', 4, 4], ['thophi', 'Sơn Tặc', 5, 6], ['sontac_e', 'Sơn Tặc Đao Thủ', 7, 8]],
-    elite: ['bc_moc_tuong', 'Mộc Tướng', 8], boss: ['thophi_dau', 'Thổ Phỉ Đầu Lĩnh', 10] },
-  ol_vanthu: { name: 'Vạn Thú Lâm', lv: [9, 19], n: 12, mobs: [['ol_haclang', 'Hắc Phong Lang', 9, 11], ['ol_thach_quy', 'Thạch Quy', 11, 13], ['ol_thiethung', 'Thiết Giáp Hùng', 13, 17]],
-    elite: ['ol_thiethung', 'Thiết Giáp Hùng Vương', 17], boss: ['ol_bachho', 'Bạch Hổ Vương', 19] },
-  ol_quanhung: { name: 'Quần Hùng cốc', lv: [18, 30], n: 13, mobs: [['monphai', 'Cao Thủ Chính Phái', 18, 22], ['vo_gia', 'Hộ Viện Khúc Phong', 21, 25], ['tcm_de', 'Đệ Tử Thiên Cương', 24, 29]],
-    elite: ['ho_ve', 'Hộ Vệ Quần Hùng', 28], boss: ['vuonghungthien_b', 'Vương Hùng Thiên', 30] },
-  ol_truclam: { name: 'Vạn Trúc Lâm', lv: [5, 14], n: 13, mobs: [['ol_trucyeu', 'Trúc Yêu', 5, 7], ['ol_doc_phong', 'Độc Phong', 7, 9], ['ol_hauyeu', 'Hầu Yêu', 9, 13]],
-    elite: ['ol_hauyeu', 'Hầu Yêu Thống Lĩnh', 13], boss: ['ol_hauyeu_v', 'Hầu Vương', 14] },
-  ol_bangphong: { name: 'Băng Phong Cốc', lv: [16, 26], n: 13, mobs: [['ol_banglang', 'Băng Lang', 16, 21], ['ol_tuyetyeu', 'Tuyết Yêu', 21, 25]],
-    elite: ['ol_banglang', 'Băng Lang Vương', 24], boss: ['ol_tuyetyeu_v', 'Tuyết Yêu Vương', 26] },
-  ol_hoangmac: { name: 'Hoang Mạc Cổ Thành', lv: [22, 30], n: 13, mobs: [['ol_sahat', 'Sa Hạt', 22, 26], ['ol_khulau', 'Khô Lâu Cổ Thành', 26, 30]],
-    elite: ['ol_khulau', 'Cổ Thành Tướng Quân', 29], boss: ['ol_sahat_v', 'Sa Hạt Vương', 30] },
-  ol_haigiac: { name: 'Bến cảng Hải Giác', lv: [12, 22], n: 13, mobs: [['ol_cugiai', 'Thiết Giáp Cự Giải', 12, 16], ['ol_haitac', 'Hải Tặc Loan Đao', 16, 21]],
-    elite: ['ol_haitac', 'Thuyền Trưởng Hải Tặc', 21], boss: ['ol_cugiai_v', 'Cự Giải Vương', 22] },
-  ol_umminh: { name: 'U Minh Trạch', lv: [20, 28], n: 13, mobs: [['ol_docxa', 'Độc Xà Yêu', 20, 23], ['ol_quyhon', 'U Minh Quỷ Hồn', 22, 25], ['ol_thikhoi', 'Thi Khôi', 25, 27]],
-    elite: ['ol_thikhoi', 'Thi Khôi Thống Lĩnh', 27], boss: ['ol_huyetthiem', 'Huyết Thiềm Vương', 28] },
-  ol_hoadiem: { name: 'Hỏa Diệm Sơn', lv: [24, 30], n: 13, mobs: [['ol_hoaho', 'Hỏa Linh Hồ', 24, 25], ['ol_hoa_nha', 'Hỏa Nha', 25, 26], ['ol_viemma', 'Viêm Ma', 26, 28], ['ol_nhamkhoi', 'Nham Thạch Khôi', 28, 30]],
-    elite: ['ol_nhamkhoi', 'Nham Thạch Cự Khôi', 29], boss: ['ol_hoalan', 'Hỏa Kỳ Lân', 30] },
-  // vùng riêng của từng tông môn: hậu sơn (cấp 1–10, cùng loại quái với Hậu Sơn Ma Tình Tông cho nhiệm vụ nhập môn) + sơn đạo xuống thành
-  ol_vd_hauson: { name: 'Lôi Kiếm Phong', lv: [1, 10], n: 11, mobs: [['bc_moc_yeu', 'Lôi Hoa Yêu', 1, 3], ['thophi', 'Sơn Tặc', 3, 6], ['sontac_e', 'Sơn Tặc Đao Thủ', 5, 8]],
-    elite: ['bc_moc_tuong', 'Mộc Tướng', 8], boss: ['thophi_dau', 'Thổ Phỉ Đầu Lĩnh', 10] },
-  ol_th_hauson: { name: 'Thiên Trì', lv: [1, 10], n: 11, mobs: [['bc_moc_yeu', 'Thủy Hoa Yêu', 1, 3], ['thophi', 'Sơn Tặc', 3, 6], ['sontac_e', 'Sơn Tặc Đao Thủ', 5, 8]],
-    elite: ['bc_moc_tuong', 'Mộc Tướng', 8], boss: ['thophi_dau', 'Thổ Phỉ Đầu Lĩnh', 10] },
-  ol_ql_hauson: { name: 'Bồ Đề Lâm', lv: [1, 10], n: 11, mobs: [['bc_moc_yeu', 'Hoa Yêu', 1, 3], ['thophi', 'Sơn Tặc', 3, 6], ['sontac_e', 'Sơn Tặc Đao Thủ', 5, 8]],
-    elite: ['bc_moc_tuong', 'Mộc Tướng Bồ Đề', 8], boss: ['thophi_dau', 'Thổ Phỉ Đầu Lĩnh', 10] },
-  ol_hh_hauson: { name: 'Đào Hoa Đảo', lv: [1, 10], n: 11, mobs: [['bc_moc_yeu', 'Đào Hoa Yêu', 1, 3], ['thophi', 'Hải Tặc Lên Đảo', 3, 6], ['sontac_e', 'Hải Tặc Đao Thủ', 5, 8]],
-    elite: ['bc_moc_tuong', 'Mộc Tướng', 8], boss: ['thophi_dau', 'Thủ Lĩnh Hải Tặc', 10] },
-  ol_vd_sondao: { name: 'Vấn Kiếm Sơn Đạo', lv: [7, 14], n: 12, mobs: [['ol_banglang', 'Tuyết Lang', 7, 10], ['ol_tuyetyeu', 'Tuyết Yêu Kiếm Trủng', 10, 13]],
-    elite: ['monphai', 'Kiếm Si Lạc Đạo', 13], boss: ['ol_tuyetyeu_v', 'Kiếm Trủng Tuyết Yêu Vương', 14] },
-  ol_th_sondao: { name: 'Thanh Vân Lĩnh', lv: [6, 13], n: 12, mobs: [['ol_hauyeu', 'Vân Hầu', 6, 9], ['ol_quyhon', 'Cô Hồn Lạc Lĩnh', 9, 12]],
-    elite: ['ol_hauyeu', 'Vân Hầu Thống Lĩnh', 12], boss: ['ol_hauyeu_v', 'Thanh Vân Hầu Vương', 13] },
-  ol_ql_sondao: { name: 'Thiền Lâm Cổ Đạo', lv: [6, 13], n: 12, mobs: [['ol_trucyeu', 'Mộc Yêu Tháp Lâm', 6, 9], ['thophi', 'Thổ Phỉ Cướp Đường', 9, 12]],
-    elite: ['sontac_e', 'Đao Thủ Cướp Đường', 12], boss: ['bc_moc_tuong', 'Mộc Khôi Tháp Lâm', 13] },
-  ol_hh_sondao: { name: 'Liên Hồ Thủy Đạo', lv: [6, 13], n: 12, mobs: [['ol_cugiai', 'Thủy Giải', 6, 9], ['bc_moc_yeu', 'Liên Hoa Yêu', 9, 12]],
-    elite: ['ol_docxa', 'Thủy Xà Yêu', 12], boss: ['ol_cugiai_v', 'Liên Hồ Cự Giải', 13] },
-  // Tâm Ma Tông (tông môn thứ sáu, xa nhất phía đông: Kim Lăng → U Hồn Sơn Đạo)
-  ol_tm_hauson: { name: 'Ma Ảnh Lâm', lv: [1, 10], n: 11, mobs: [['bc_moc_yeu', 'Ma Ảnh Hoa Yêu', 1, 3], ['thophi', 'Tà Tu Lạc Đạo', 3, 6], ['sontac_e', 'Tà Tu Đao Thủ', 5, 8]],
-    elite: ['bc_moc_tuong', 'Huyết Mộc Tướng', 8], boss: ['thophi_dau', 'Tà Tu Đầu Lĩnh', 10] },
-  ol_tm_sondao: { name: 'U Hồn Sơn Đạo', lv: [6, 13], n: 12, mobs: [['ol_docxa', 'U Hồn Độc Xà', 6, 9], ['ol_quyhon', 'Huyết Vụ Cô Hồn', 9, 12]],
-    elite: ['ol_quyhon', 'Cô Hồn Thống Lĩnh', 12], boss: ['ol_huyetthiem', 'Huyết Vụ Thiềm Tinh', 13] },
-  // vùng cấp 31–40 (đi nối tiếp: Phù Đảo → Kiếm Trủng → Địa Cung → Ma Vực)
-  ol_phudao: { name: 'Cửu Thiên Phù Đảo', lv: [31, 34], n: 13, mobs: [['ol_thienlang', 'Thiên Lang', 31, 32], ['ol_bachvien', 'Bạch Viên', 33, 34]],
-    elite: ['ol_bachvien', 'Bạch Viên Vương', 34], boss: ['ol_loiho', 'Lôi Hổ Vương', 34] },
-  ol_kiemtrung: { name: 'Vạn Kiếm Trủng', lv: [33, 36], n: 13, mobs: [['ol_kiemhon', 'Kiếm Hồn Khô Lâu', 33, 34], ['ol_oanlinh', 'Tàn Kiếm Oán Linh', 35, 36]],
-    elite: ['ol_kiemhon', 'Kiếm Trủng Tướng', 36], boss: ['ol_thietkhoi', 'Thiết Kiếm Cự Khôi', 36] },
-  ol_diacung: { name: 'U Tinh Địa Cung', lv: [35, 38], n: 13, mobs: [['ol_tinhgiai', 'Tử Tinh Giải', 35, 36], ['ol_uxa', 'U Lam Xà', 37, 38]],
-    elite: ['ol_uxa', 'U Lam Xà Cơ', 38], boss: ['ol_tinhthiem', 'Tử Tinh Thiềm Vương', 38] },
-  ol_mavuc: { name: 'Huyết Nguyệt Ma Vực', lv: [37, 40], n: 13, mobs: [['ol_huyetthi', 'Huyết Thi', 37, 38], ['ol_huyetma', 'Huyết Ma', 39, 40]],
-    elite: ['ol_huyetma', 'Huyết Ma Tướng', 40], boss: ['ol_malan', 'Huyết Nguyệt Ma Lân', 40] },
-  // vùng cấp 41–60 (mỗi cấp một loại quái)
-  ol_loitrach: { name: 'Lôi Trạch Thiên Uyên', lv: [41, 44], n: 13, mobs: [['ol_loi_thu', 'Lôi Thú', 41, 41], ['ol_loi_ung', 'Lôi Ưng Yêu', 42, 42], ['ol_tri_chu', 'Tử Điện Tri Chu', 43, 43], ['ol_loi_co', 'Lôi Cổ Tướng', 44, 44]],
-    elite: ['ol_loi_co', 'Lôi Cổ Thống Lĩnh', 44], boss: ['ol_loi_thu_v', 'Lôi Thú Vương', 44] },
-  ol_huyethai: { name: 'U Minh Huyết Hải', lv: [45, 47], n: 13, mobs: [['ol_da_xoa', 'Dạ Xoa', 45, 45], ['ol_bach_cot', 'Bạch Cốt Yêu Cơ', 46, 46], ['ol_huyet_tang', 'Huyết Ma Tăng', 47, 47]],
-    elite: ['ol_huyet_tang', 'Huyết Ma Pháp Vương', 47], boss: ['ol_uminh_de', 'U Minh Quỷ Đế', 47] },
-  ol_thienkiep: { name: 'Thiên Kiếp Cổ Chiến Trường', lv: [48, 50], n: 13, mobs: [['ol_thien_binh', 'Thiên Binh Tàn Hồn', 48, 48], ['ol_ma_tuong', 'Cổ Ma Tướng', 49, 49], ['ol_hon_don', 'Hỗn Độn Thú', 50, 50]],
-    elite: ['ol_ma_tuong', 'Ma Tướng Thống Soái', 50], boss: ['ol_ma_de', 'Thiên Ma Đế', 50] },
-  ol_tienkhu: { name: 'Hỗn Độn Tiên Khư', lv: [51, 60], n: 13, mobs: [['ol_tinhda_xoa', 'Tinh Không Dạ Xoa', 51, 52], ['ol_hukhong_loi', 'Hư Không Lôi Thú', 53, 54], ['ol_thienha_cot', 'Thiên Hà Cốt Cơ', 55, 56], ['ol_tinhvan_tuong', 'Tinh Vẫn Cự Tướng', 57, 58], ['ol_honnguyen_thu', 'Hỗn Nguyên Thú', 59, 60]],
-    elite: ['ol_tinhvan_tuong', 'Tinh Vẫn Thống Soái', 60], boss: ['ol_honma_de', 'Hỗn Độn Ma Đế', 60] },
-  // 4 vùng tiên giới sau Thượng Thành
-  ol_duocvien: { name: 'Tiên Linh Dược Viên', lv: [51, 53], n: 16, mobs: [['ol_duoc_phong', 'Linh Dược Phong', 51, 51], ['ol_sam_tinh', 'Thiên Niên Sâm Tinh', 52, 52], ['ol_dao_yeu', 'Đào Hoa Yêu Cơ', 53, 53]],
-    elite: ['ol_dao_yeu', 'Bách Hoa Tiên Cô', 53], boss: ['ol_duoc_vuong', 'Dược Viên Thụ Vương', 53] },
-  ol_vanhai: { name: 'Vân Hải Tiên Đảo', lv: [54, 55], n: 16, mobs: [['ol_van_hac', 'Vân Hạc Yêu', 54, 54], ['ol_cuong_phong', 'Cương Phong Lang', 55, 55]],
-    elite: ['ol_van_hac', 'Vân Hạc Tiên Tướng', 55], boss: ['ol_bang_vuong', 'Côn Bằng Yêu Vương', 55] },
-  ol_longuyen: { name: 'Long Uyên Cấm Địa', lv: [56, 57], n: 16, mobs: [['ol_uyen_giao', 'Uyên Giao Tướng', 56, 56], ['ol_long_cot', 'Long Cốt Chiến Tướng', 57, 57]],
-    elite: ['ol_long_cot', 'Long Cốt Thống Lĩnh', 57], boss: ['ol_nghiet_long', 'Uyên Nghiệt Long', 57] },
-  ol_loidai: { name: 'Cửu Tiêu Lôi Đài', lv: [58, 60], n: 18, mobs: [['ol_loi_binh', 'Lôi Đài Thiên Binh', 58, 58], ['ol_kim_ho', 'Kim Điện Thiên Hổ', 59, 59], ['ol_loi_tuong', 'Cửu Thiên Lôi Tướng', 60, 60]],
-    elite: ['ol_loi_tuong', 'Lôi Bộ Chính Thần', 60], boss: ['ol_loi_ton', 'Lôi Đài Chiến Thần', 60] },
-  // cấp 61–90 nối tiếp Cửu Tiêu Lôi Đài · cấp 91–100 tiên cảnh sau khi đăng tiên
-  ol_manhoang: { name: 'Thái Cổ Man Hoang', lv: [61, 65], n: 17, mobs: [['ol_mh_te', 'Man Hoang Cự Tê', 61, 61], ['ol_mh_dang', 'Thực Nhân Yêu Đằng', 62, 62], ['ol_mh_nhan', 'Man Tộc Cự Nhân', 63, 63], ['ol_mh_tuong', 'Thái Cổ Cự Tượng', 64, 64], ['ol_mh_bang', 'Kim Dực Đại Bàng', 65, 65]],
-    elite: ['ol_mh_nhan', 'Man Tộc Tù Trưởng', 65], boss: ['ol_mh_vuong', 'Man Hoang Thú Hoàng', 65] },
-  ol_hoangtuyen: { name: 'Cửu U Hoàng Tuyền', lv: [66, 70], n: 17, mobs: [['ol_ht_bach', 'Bạch Vô Thường', 66, 66], ['ol_ht_hac', 'Hắc Vô Thường', 67, 67], ['ol_ht_nguu', 'Ngưu Đầu Quỷ Tướng', 68, 68], ['ol_ht_soai', 'Địa Phủ Quỷ Soái', 69, 69], ['ol_ht_khuyen', 'Tam Đầu Minh Khuyển', 70, 70]],
-    elite: ['ol_ht_soai', 'Địa Phủ Quỷ Vương', 70], boss: ['ol_ht_vuong', 'Diêm La Quỷ Vương', 70] },
-  ol_bangviem: { name: 'Băng Hỏa Lưỡng Nghi', lv: [71, 75], n: 17, mobs: [['ol_bv_loc', 'Băng Tinh Linh Lộc', 71, 71], ['ol_bv_tuong', 'Hàn Băng Cự Tượng', 72, 72], ['ol_bv_tuoc', 'Hỏa Vân Thần Tước', 73, 73], ['ol_bv_viem', 'Viêm Long Chiến Tướng', 74, 74], ['ol_bv_khoi', 'Lưỡng Nghi Khôi Lỗi', 75, 75]],
-    elite: ['ol_bv_viem', 'Viêm Long Thống Soái', 75], boss: ['ol_bv_vuong', 'Lưỡng Nghi Ma Quân', 75] },
-  ol_thienco: { name: 'Thiên Cơ Cổ Trận', lv: [76, 80], n: 17, mobs: [['ol_tc_khoi', 'Thanh Đồng Khôi Lỗi', 76, 76], ['ol_tc_su', 'Cơ Quan Thần Sư', 77, 77], ['ol_tc_ve', 'Thiên Cơ Huyền Vệ', 78, 78], ['ol_tc_tran', 'Trận Linh', 79, 79], ['ol_tc_cuu', 'Cửu Cung Trận Linh', 80, 80]],
-    elite: ['ol_tc_ve', 'Huyền Vệ Thống Lĩnh', 80], boss: ['ol_tc_vuong', 'Thiên Cơ Cự Khôi', 80] },
-  ol_tinhha: { name: 'Tinh Hà Toái Vực', lv: [81, 85], n: 17, mobs: [['ol_th_mau', 'Tinh Không Thủy Mẫu', 81, 81], ['ol_th_te', 'Vẫn Tinh Cự Tê', 82, 82], ['ol_th_hanh', 'Hư Không Hành Giả', 83, 83], ['ol_th_anh', 'Tinh Hồn Ảnh Khách', 84, 84], ['ol_th_kinh', 'Tinh Hà Kình', 85, 85]],
-    elite: ['ol_th_hanh', 'Hư Không Tôn Giả', 85], boss: ['ol_th_vuong', 'Thôn Thiên Ma Kình', 85] },
-  ol_dangtien: { name: 'Đăng Tiên Đài', lv: [86, 90], n: 17, mobs: [['ol_dt_khuyen', 'Thiên Môn Thần Khuyển', 86, 86], ['ol_dt_lucsi', 'Kim Giáp Thần Tướng', 87, 87], ['ol_dt_huyen', 'Huyền Giáp Thiên Tướng', 88, 88], ['ol_dt_co', 'Đọa Tiên Cơ', 89, 89], ['ol_dt_nu', 'Cửu Thiên Huyền Nữ', 90, 90]],
-    elite: ['ol_dt_lucsi', 'Kim Giáp Nguyên Soái', 90], boss: ['ol_dt_vuong', 'Thủ Môn Thần Vương', 90] },
-  ol_bonglai: { name: 'Bồng Lai Tiên Cảnh', lv: [91, 95], n: 17, mobs: [['ol_bl_loc', 'Bồng Lai Tiên Lộc', 91, 91], ['ol_bl_dang', 'Dao Thảo Thụ Yêu', 92, 92], ['ol_bl_loan', 'Bồng Lai Thanh Loan', 93, 93], ['ol_bl_long', 'Đông Hải Long Vệ', 94, 94], ['ol_bl_mau', 'Tiên Hải Linh Mẫu', 95, 95]],
-    elite: ['ol_bl_long', 'Đông Hải Long Tướng', 95], boss: ['ol_bl_vuong', 'Bồng Lai Thánh Kỳ Lân', 95] },
-  ol_daotri: { name: 'Dao Trì Thiên Cảnh', lv: [96, 100], n: 17, mobs: [['ol_dq_co', 'Dao Trì Tiên Cơ', 96, 96], ['ol_dq_tuong', 'Dao Trì Thiên Tướng', 97, 97], ['ol_dq_su', 'Ngọc Sư Trấn Cung', 98, 98], ['ol_dq_linh', 'Hỗn Nguyên Tiên Linh', 99, 99], ['ol_dq_de', 'Đọa Tiên Đế Ảnh', 100, 100]],
-    elite: ['ol_dq_tuong', 'Dao Trì Thiên Soái', 100], boss: ['ol_dq_vuong', 'Thái Cổ Đọa Tiên Đế', 100] },
+  ol_hauson: Q('Hậu Sơn', 11, TAN, 5), ol_vd_hauson: Q('Lôi Kiếm Phong', 11, TAN, 5), ol_th_hauson: Q('Thiên Trì', 11, TAN, 5), ol_ql_hauson: Q('Bồ Đề Lâm', 11, TAN, 5), ol_hh_hauson: Q('Đào Hoa Đảo', 11, TAN, 5), ol_tm_hauson: Q('Ma Ảnh Lâm', 11, TAN, 5),
+  ol_truclam: Q('Vạn Trúc Lâm', 13, [6, 7, 8, 10, 12], 10), ol_vd_sondao: Q('Vấn Kiếm Sơn Đạo', 12, DAO, 10), ol_th_sondao: Q('Thanh Vân Lĩnh', 12, DAO, 10), ol_ql_sondao: Q('Thiền Lâm Cổ Đạo', 12, DAO, 10), ol_hh_sondao: Q('Liên Hồ Thủy Đạo', 12, DAO, 10), ol_tm_sondao: Q('U Hồn Sơn Đạo', 12, DAO, 10),
+  ol_vanthu: Q('Vạn Thú Lâm', 12, [9, 10, 11, 12, 14]), ol_haigiac: Q('Bến cảng Hải Giác', 13, [13, 15, 16], 15),
+  ol_bangphong: Q('Băng Phong Cốc', 13, [17, 18, 19, 21]), ol_quanhung: Q('Quần Hùng cốc', 13, [20, 22, 23], 20), ol_umminh: Q('U Minh Trạch', 13, [24, 25, 26], 25),
+  ol_hoangmac: Q('Hoang Mạc Cổ Thành', 13, [26, 27, 29], 0, { 26: 1, 27: 1 }), ol_hoadiem: Q('Hỏa Diệm Sơn', 13, [27, 28, 30], 30),
+  ol_phudao: Q('Cửu Thiên Phù Đảo', 13, [31, 32, 33]), ol_kiemtrung: Q('Vạn Kiếm Trủng', 13, [34, 35, 36], 35), ol_diacung: Q('U Tinh Địa Cung', 13, [36, 37, 38], 0, { 36: 1 }), ol_mavuc: Q('Huyết Nguyệt Ma Vực', 13, [38, 39, 40], 40, { 38: 1 }),
+  ol_loitrach: Q('Lôi Trạch Thiên Uyên', 13, [41, 42, 43, 44], 45), ol_huyethai: Q('U Minh Huyết Hải', 13, [45, 46, 47, 48]), ol_thienkiep: Q('Thiên Kiếp Cổ Chiến Trường', 13, [48, 49, 50], 50, { 48: 1 }),
+  ol_tienkhu: Q('Hỗn Độn Tiên Khư', 13, [51, 52]), ol_duocvien: Q('Tiên Linh Dược Viên', 16, [53, 54]), ol_vanhai: Q('Vân Hải Tiên Đảo', 16, [55, 56], 55), ol_longuyen: Q('Long Uyên Cấm Địa', 16, [57, 58]), ol_loidai: Q('Cửu Tiêu Lôi Đài', 18, [59, 60], 60),
+  ol_manhoang: Q('Thái Cổ Man Hoang', 17, [61, 62, 63, 64, 65], 65), ol_hoangtuyen: Q('Cửu U Hoàng Tuyền', 17, [66, 67, 68, 69, 70], 70), ol_bangviem: Q('Băng Hỏa Lưỡng Nghi', 17, [71, 72, 73, 74, 75], 75), ol_thienco: Q('Thiên Cơ Cổ Trận', 17, [76, 77, 78, 79, 80], 80),
+  ol_tinhha: Q('Tinh Hà Toái Vực', 17, [81, 82, 83, 84, 85], 85), ol_dangtien: Q('Đăng Tiên Đài', 17, [86, 87, 88, 89, 90], 90), ol_bonglai: Q('Bồng Lai Tiên Cảnh', 17, [91, 92, 93, 94, 95], 95), ol_daotri: Q('Dao Trì Thiên Cảnh', 17, [96, 97, 98, 99, 100], 100),
 };
 // phòng boss '<mã>_boss' dùng chung quái của bản đồ '<mã>'
 export const olBase = sid => String(sid || '').replace(/_boss$/, '');
 export const olRoom = sid => /_boss$/.test(sid || '') && !!OL_MAPS[olBase(sid)];
 // bản đồ chưa mở
-export const OL_LOCKED = { ol_luanvo: 'Luận Võ Đài' };
+export const OL_LOCKED = {};
 export const OL_ASC = new Set(['ol_tiencung', 'ol_bonglai', 'ol_daotri']);   // tiên cảnh: phải vượt Đăng Tiên Kiếp
-export const OL_BOSS_RESPAWN = 90;   // mỗi khu có boss riêng
-// BẢN ĐỒ BOSS: chỉ có boss, mỗi tế đàn một yêu vương, chết thì hồi sinh riêng sau OL_BOSSMAP.respawn giây
-export const OL_BOSSMAP = {
-  ol_vanyeu: { name: 'Vạn Yêu Cốc', respawn: 90, list: [
-    ['thophi_dau', 'Thổ Phỉ Đầu Lĩnh', 12, 923, 492], ['ol_bachho', 'Bạch Hổ Vương', 18, 2142, 492], ['ol_cugiai_v', 'Cự Giải Vương', 22, 505, 1009],
-    ['ol_huyetthiem', 'Huyết Thiềm Vương', 26, 2560, 1009], ['vuonghungthien_b', 'Vương Hùng Thiên', 28, 849, 1551], ['ol_hoalan', 'Hỏa Kỳ Lân', 30, 2191, 1551]] },
-};
+export const OL_BOSS_RESPAWN = 12 * 3600;   // giây: boss bị hạ 12 giờ sau mới hiện lại (mỗi khu một boss riêng)
+// BẢN ĐỒ BOSS THẾ GIỚI: năm Yêu Đế, mỗi tế đàn một con
+const WAT = { 14: [505, 1009], 34: [923, 492], 54: [2142, 492], 74: [2560, 1009], 94: [1520, 1551] };
+export const OL_BOSSMAP = { ol_vanyeu: { name: 'Vạn Yêu Cốc', respawn: OL_BOSS_RESPAWN, list: Object.entries(OL_WBOSS).map(([L, q]) => [q[0], q[1], +L, ...WAT[L]]) } };
 // MÔN PHÁI KHỞI ĐẦU: mỗi hệ có tông môn riêng (nhiệm vụ nhập môn, cổng Hậu Sơn / Vân Sơn dẫn về tông môn của mình)
 // hậu sơn và đường xuống núi của từng tông môn: [hậu sơn, tên hậu sơn, sơn đạo, thành gần nhất]
 export const OL_REGION = { ol_matinh: ['ol_hauson', 'Hậu Sơn', null, 'ol_vanson'], ol_vandao: ['ol_vd_hauson', 'Lôi Kiếm Phong', 'ol_vd_sondao', 'ol_thienkiem'],

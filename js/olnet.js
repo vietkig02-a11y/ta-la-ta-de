@@ -1,17 +1,18 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=064077';
-import { W, H, bus, input, assets } from './core.js?v=064077';
-import { atlases } from './entities.js?v=064077';
-import { idlePose, drawSeated, SIT } from './sprites.js?v=064077';
-import { titleByName, drawPlaque } from './oldanh.js?v=064077';
-import { addText, pfx } from './combat.js?v=064077';
-import { ui, button, toast, note, FONT } from './ui.js?v=064077';
-import { save } from './quest.js?v=064077';
-import { OL_SERVER } from './olcfg.js?v=064077';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=064077';
-import { SCENES } from './data.js?v=064077';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=070353';
+import { W, H, bus, input, assets, gfx } from './core.js?v=070353';
+import { drawMounted, thuOf, UP } from './olthu.js?v=070353';
+import { atlases } from './entities.js?v=070353';
+import { idlePose, drawSeated, SIT } from './sprites.js?v=070353';
+import { titleByName, drawPlaque } from './oldanh.js?v=070353';
+import { addText, pfx } from './combat.js?v=070353';
+import { ui, button, toast, note, FONT } from './ui.js?v=070353';
+import { save } from './quest.js?v=070353';
+import { OL_SERVER } from './olcfg.js?v=070353';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=070353';
+import { SCENES } from './data.js?v=070353';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -97,13 +98,14 @@ class Remote {
       const dx = this.x - 60 - P.x, dy = this.y + 16 - P.y, l = Math.hypot(dx, dy); P.t += 0.016; if (l > 6) { const k = Math.min(1, 0.08); P.x += dx * k; P.y += dy * k; P.hop += 0.16; P.movT = 0.1; P.dir = dirOf8(dx, dy); } else P.movT = 0; if (l > 600) { P.x = this.x - 60; P.y = this.y + 16; }
       globalThis.__olDrawPet(ctx, P); }
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(this.x, this.y, 24, 8, 0, 0, 7); ctx.fill(); ctx.restore();
-    let lift = 0; const MO = this.mt && !this.dead && globalThis.__mountAtlas ? globalThis.__mountAtlas('mo_' + this.mt) : null;
-    if (MO) { MO.draw(ctx, 'walk', this.dir || 0, this.moving ? this.frame * 0.8 : 0, this.x, this.y, this.scale * 1.08); lift = (MOUNT_SEAT[this.mt] || 44) * 1.1; }
+    let lift = 0, rode = false; const MO = this.mt && !this.dead ? thuOf(this.mt) : null;
+    if (MO) { rode = drawMounted(ctx, MO, this.c, this.x, this.y, this.dir || 0, this.scale, { moving: this.moving }) < 0; lift = UP.v; }
     const an = this.dead ? 'fall' : this.moving && !lift && A.m.anims.run ? 'run' : 'walk';
-    const V = this.vt == null || this.dead ? null : { cls: this.c, br: this.br, tier: this.vt }; if (V) drawVk(ctx, this, this.x, this.y - lift, this.dir || 0, this.scale, V);
-    if (A.m.anims.idle && !this.dead && !(this.moving && !lift)) { const q = idlePose(A, this, this.dir || 0), sit = lift && SIT[this.mt]; if (sit) drawSeated(A, ctx, q, this.dir || 0, this.x, this.y - lift, this.scale, sit); else A.draw(ctx, q[0], this.dir || 0, q[1], this.x, this.y - lift, this.scale); }
+    const V = this.vt == null || this.dead ? null : { cls: this.c, br: this.br, tier: this.vt }; if (V) { if (!gfx.low && globalThis.__olOrbit) globalThis.__olOrbit(ctx, this.c, this.br, this.x, this.y - lift, this.scale, false); drawVk(ctx, this, this.x, this.y - lift, this.dir || 0, this.scale, V); }
+    if (rode) { /* người ngồi đã vẽ cùng thú */ }
+    else if (A.m.anims.idle && !this.dead && !(this.moving && !lift)) { const q = idlePose(A, this, this.dir || 0); A.draw(ctx, q[0], this.dir || 0, q[1], this.x, this.y - lift, this.scale); }
     else A.draw(ctx, A.m.anims[an] ? an : 'walk', this.dir || 0, this.dead ? 7 : this.moving && !lift ? this.frame : 0, this.x, this.y - lift, this.scale, { alpha: this.dead ? 0.6 : 1 });
-    if (V) drawVk(ctx, this, this.x, this.y - lift, this.dir || 0, this.scale, { ...V, front: 1 });
+    if (V) { drawVk(ctx, this, this.x, this.y - lift, this.dir || 0, this.scale, { ...V, front: 1 }); if (!gfx.low && globalThis.__olOrbit) globalThis.__olOrbit(ctx, this.c, this.br, this.x, this.y - lift, this.scale, true); }
     this.lift = lift;
   }
 }
@@ -134,9 +136,9 @@ bus.on('enemy_dead', ({ e }) => { if (!netOn() || !e || e.olLv == null) return; 
 // ---------- PK ----------
 const pvpOk = r => !(NET.party.lead && NET.party.mem.some(m => low(m.n) === low(r.n))) && !(NET.clan.name && r.cl === NET.clan.name);
 function pvpHit(game, r, k) {
-  const S = globalThis.__olStats(game.state, game.player); let d = S.atk * k; const crit = Math.random() * 100 < S.crit; if (crit) d *= 1.6;
-  d = Math.round(d * (0.92 + Math.random() * 0.16)); send({ t: 'hit', to: r.n, dmg: d, crit, lv: game.state.ol.lv });
-  addText(r.x, r.y - 140, (crit ? 'Chí mạng! ' : '') + d, '#ffb0e0', crit ? 20 : 17);
+  const S = globalThis.__olStats(game.state, game.player); let d = S.atk * k; const crit = Math.random() * 100 < S.crit, pen = Math.random() * 100 < S.pen; if (crit) d *= 2;
+  d = Math.round(d * (0.92 + Math.random() * 0.16)); send({ t: 'hit', to: r.n, dmg: d, crit, pen, lv: game.state.ol.lv });
+  addText(r.x, r.y - 140, (crit ? 'Chí mạng! ' : pen ? 'Xuyên giáp! ' : '') + d, '#ffb0e0', crit ? 20 : 17);
 }
 globalThis.__olPvp = (cx, cy, R, k) => { const game = G(); if (!netOn() || !game || !game.state.ol.pk || OL_SAFE[game.scene.id]) return;
   for (const r of netActors(game)) if (!r.dead && pvpOk(r) && Math.hypot(r.x - cx, (r.y - cy) * 1.3) < R + 30) pvpHit(game, r, k); };
@@ -147,7 +149,9 @@ function pvpTaken(game, m) {
   const p = game.player, S = globalThis.__olStats(game.state, p); if (p.invuln > 0) return;
   // PK: cùng công thức giảm sát thương theo tỉ lệ như đánh quái, hệ số giữ trận đấu kéo dài
   const aLv = m.lv || (NET.remotes.get(m.from) || {}).lv || game.state.ol.lv;
-  const n = Math.max(1, Math.round(m.dmg * 0.9 * globalThis.__olTaken(S, aLv)));
+  if (Math.random() * 100 < S.dodge) { addText(p.x, p.y - 140, 'Né đòn!', '#9fd8ff', 20); return; }   // né: không mất máu
+  const n = Math.max(1, Math.round(m.dmg * 0.9 * (m.pen ? 1 : globalThis.__olTaken(S, aLv))));
+  if (!m.back && Math.random() * 100 < S.counter) { const b = Math.max(1, Math.round(n * 0.5)); send({ t: 'hit', to: m.from, dmg: b, pen: true, back: true, lv: game.state.ol.lv }); addText(p.x, p.y - 165, 'Phản đòn!', '#ffcf6a', 18); }
   if (!p.dead) p._pvpDead = false;
   p.hurt(n, { x: m.x, y: m.y, isPlayer: false }, { stagger: 0.2 });
   if ((p.dead || p.hp <= 0) && !p._pvpDead) { p._pvpDead = true; send({ t: 'died', by: m.from }); game._olPvpDeath = m.from; }
