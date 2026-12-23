@@ -6,7 +6,8 @@
 //  obj    : mô hình đặt tay [ảnh, x, y chân, tỉ lệ] · groves: cụm cây [x, y, bán kính, số cây]
 // Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới)
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=985320';
+import { LANDS } from './pxland.js?v=985969';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=985969';
 
 const R = (...a) => a.map(hex);
 const W0 = 1920, H0 = 1408;
@@ -84,7 +85,7 @@ export const SIDE = {
     groves: [[180, 180, 180, 16], [720, 300, 150, 10], [1230, 220, 140, 10], [1760, 300, 190, 16], [190, 1220, 190, 16], [1250, 990, 90, 6], [1800, 960, 130, 10]], npc: { giangho: [1080, 200] } },
   ol_quanhung: { bio: 'autumn', seed: 121, exits: { north: ['N', 520], east: ['E', 520], south: ['S', 1320] }, // Quần Hùng cốc: hẻm núi hai tầng vách, võ đài giữa
     paths: [{ w: 50, brick: true, p: [[520, 0], [540, 250], [760, 460], [960, 700]] }, { w: 50, brick: true, p: [[1920, 520], [1640, 530], [1340, 660], [960, 700]] }, { w: 50, brick: true, p: [[960, 700], [1100, 960], [1320, 1140], [1320, 1408]] }, { w: 34, p: [[960, 700], [640, 860], [430, 820]] }],
-    cliffs: [{ h: 40, p: [[0, 0], [380, 0], [430, 200], [330, 420], [0, 470]] }, { h: 40, p: [[800, 0], [1920, 0], [1920, 300], [1540, 340], [1180, 260], [860, 280]] }, { h: 34, p: [[0, 1060], [520, 1000], [820, 1130], [880, 1408], [0, 1408]] }, { h: 34, p: [[1600, 860], [1920, 800], [1920, 1408], [1500, 1408], [1480, 1100]] }],
+    cliffs: [{ h: 150, p: [[0, 0], [380, 0], [430, 180], [390, 310], [250, 420], [60, 490], [0, 500]] }, { h: 40, p: [[800, 0], [1920, 0], [1920, 300], [1540, 340], [1180, 260], [860, 280]] }, { h: 34, p: [[0, 1060], [520, 1000], [820, 1130], [880, 1408], [0, 1408]] }, { h: 34, p: [[1600, 860], [1920, 800], [1920, 1408], [1500, 1408], [1480, 1100]] }],
     pads: [{ e: [960, 700, 210, 150] }],
     camps: [[1560, 720, 130], [400, 700, 175], [1000, 1180, 140], [1350, 440, 145]], boss: [960, 690],
     obj: [['pxn/lauthap', 1180, 490, 2], ['pxa/mt_dinh', 700, 320, 2], ['px/ly_vs_den', 800, 620, 0.55], ['px/ly_vs_den', 1120, 620, 0.55], ['px/ly_vs_den', 800, 850, 0.55], ['px/ly_vs_den', 1120, 850, 0.55]],
@@ -301,7 +302,7 @@ function autoRim(L) {
   return [fit(m(([, y, r]) => y - r), 90, 180), fit(m(([x, , r]) => L.w - x - r), 70, 95), fit(m(([, y, r]) => L.h - y - r), 70, 120), fit(m(([x, , r]) => x - r), 70, 95)];
 }
 // bản đồ đã vẽ lại nền kiểu mới (Gemini vẽ theo đúng đường đi): dùng cây đá, kiến trúc vẽ mịn
-const FRESH = ['ol_hauson', 'ol_tm_hauson', 'ol_hoangmac', 'ol_vanthu', 'ol_vd_sondao', 'ol_th_sondao', 'ol_bangphong', 'ol_quanhung', 'ol_ql_sondao', 'ol_haigiac', 'ol_umminh', 'ol_hh_sondao', 'ol_tm_sondao'];
+const FRESH = ['ol_hauson', 'ol_tm_hauson', 'ol_hoangmac', 'ol_vanthu', 'ol_vd_sondao', 'ol_th_sondao', 'ol_bangphong', 'ol_quanhung', 'ol_ql_sondao', 'ol_haigiac', 'ol_umminh', 'ol_hh_sondao', 'ol_tm_sondao', 'ol_hoadiem', 'ol_vd_hauson', 'ol_truclam', 'ol_th_hauson', 'ol_ql_hauson'];
 for (const [id, L] of Object.entries(SIDE)) { if (FRESH.includes(id)) L.smooth = 1; L.rim = L.rim || autoRim(L); if (PAINTED.includes(id)) L.paint = 'olg_' + id; if (/lava|swamp|dark|sky|tomb|demon/.test(L.bio)) L.noWaterFx = 1; }
 // màu cảnh ngoài rìa cho ảnh mẫu: [trời trên, chân trời, núi gần, núi xa, mây/sương, biển dưới (nếu có)]
 const SKY = {
@@ -369,6 +370,12 @@ export function composeSide(L, LIBSZ) {
   // 4b) viền ngoại cảnh (không đi được): chỉ khi có nền vẽ sẵn hoặc đang dựng ảnh mẫu
   const rim = !L.norim && (L.paint || L._ref) && L.rim;
   if (rim) { const [rT, rR, rB, rL] = rim; for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const w = (n3(x / 150 + 3, y / 150) - 0.5) * 70, X = jx(x, y, 24), Y = jy(x, y, 24); if (Y < rT + w || Y > PH - rB + w * 0.5 || X < rL + w * 0.5 || X > PW - rR + w * 0.5) mat[y * PW + x] = V; } }
+  // ngoài viền đảo trong tranh (trời, biển, dung nham) không đi được; đường và cầu ở bước 5 vẫn đè lên
+  const land = L.paint && LANDS[L.paint];
+  if (land) for (let y = 0; y < PH; y++) { const xs = [], o = y * PW;
+    for (let i = 0, j = land.length - 1; i < land.length; j = i++) { const [ax, ay] = land[i], [bx, by] = land[j]; if ((ay > y) !== (by > y)) xs.push(ax + (y - ay) / (by - ay) * (bx - ax)); }
+    xs.sort((a, b) => a - b);
+    for (let i = 0, x = 0; i <= xs.length; i += 2) { const end = i < xs.length ? Math.max(0, Math.min(PW, Math.ceil(xs[i]))) : PW; if (end > x) mat.fill(V, o + x, o + end); x = i + 1 < xs.length ? Math.max(0, Math.min(PW, Math.floor(xs[i + 1]))) : PW; } }
   // 5) đường: đè lên đất thành đường, lên vách thành bậc thang, lên nước thành cầu ván
   const onPath = new Uint8Array(N), pq = new Float32Array(N), ps = new Float32Array(N);
   const road = p => stroke(p.p, p.w, (x, y, k, q, s) => { if (q < pq[k]) return; pq[k] = q; ps[k] = s; onPath[k] = p.brick ? 2 : p.plank ? 3 : 1; }, p.brick || p.plank ? 0 : 10);
