@@ -5,12 +5,12 @@
 //  · Máu mất không hồi được: còn sống qua đạo thứ 9 là vượt kiếp, hết máu là thất bại
 //  Ảnh trời mây, mây rời, sét, Lôi Long, nổ sét, rồng, phượng vẽ bằng Gemini (pfx/pfx_x16_kp_*).
 // ============================================================
-import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=044567';
-import { fx, PFX } from './combat.js?v=044567';
-import { button, FONT, ui } from './ui.js?v=044567';
-import { skImg } from './olskfx.js?v=044567';
-import { zigzag } from './olforge.js?v=044567';
-import { olBranch } from './oldata.js?v=044567';
+import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=044905';
+import { fx, PFX } from './combat.js?v=044905';
+import { button, FONT, ui } from './ui.js?v=044905';
+import { skImg } from './olskfx.js?v=044905';
+import { zigzag } from './olforge.js?v=044905';
+import { olBranch } from './oldata.js?v=044905';
 
 const ARX = 250, ARY = 150, SQ = 0.55;        // vòng trận (đơn vị bản đồ) · độ dẹt góc nhìn 2.5D
 const T_STORM = 4.4;                          // hết đoạn tụ linh khí, thiên lôi bắt đầu
@@ -86,10 +86,13 @@ function need(K) {
 
 // ---------- bắt đầu: lập trận ngay chỗ đang đứng ----------
 function begin(game, K) {
-  const p = game.player, sc = game.scene, top = (sc.def.minY || 260) + ARY * 0.8;
+  const p = game.player, sc = game.scene;
+  // tâm trận cách mép trên đủ xa để trời kiếp không che mất nhân vật
+  const lo = Math.max((sc.def.minY || 0) + ARY * 0.5, 440), hi = sc.h - ARY - 50;
   K.cx = sc.w > (ARX + 60) * 2 ? clamp(p.x, ARX + 60, sc.w - ARX - 60) : sc.w / 2;
-  K.cy = sc.h - ARY - 50 > top ? clamp(p.y, top, sc.h - ARY - 50) : sc.h / 2;
+  K.cy = clamp(p.y, Math.min(lo, hi), Math.max(lo, hi));
   [p.x, p.y] = inArena(K, p.x, p.y, 30);
+  if (sc.collide) sc.collide(p);
   const P = makePlan(); K.plan = P.plan; K.endAt = P.end;
   K.ready = true; K.t = 0; K.last = performance.now(); K.z0 = sc.zoom;
   p.combo = null; p.dashT = 0; p.atkT = 0; p.stagger = 0; p.invuln = 0; p.kx = p.ky = 0; p.pose = null; p.heroPose = null; p.locked = false;
