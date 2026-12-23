@@ -1,5 +1,5 @@
 // Atlas nhân vật: 5 hướng gốc (S, SW, W, NW, N), 3 hướng còn lại lật gương.
-import { assets } from './core.js?v=055400';
+import { assets } from './core.js?v=055882';
 const ROWDIR = [0, 1, 2, 3, 4, 3, 2, 1];
 const LV = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]];
 const FLIP = [false, false, false, false, false, true, true, true];
@@ -21,6 +21,13 @@ export function idlePose(A, a, dir = 0) {
   const L = 8 / IDLE_FPS, t = now - a._stT, G = A.m.anims.gest;
   if (G && dir === 0) { const R = L * 4, c = t % (R + GEST_T); if (c >= R) { let g = c - R; for (const [f, d] of GEST) { if (g < d) return ['gest', f]; g -= d; } return ['idle', 0]; } return ['idle', c * IDLE_FPS % 8]; }
   return ['idle', t * IDLE_FPS % 8];
+}
+
+// NGỒI TRÊN LƯNG THÚ: hạ người xuống cho hông ngang yên, phần chân khuất sau lưng thú (cắt theo vạt áo cong)
+export const SIT = { tuanma: 27, xetrau: 30, xengua: 30, thuyenrong: 22, moto: 27 };
+export function drawSeated(A, ctx, q, dir, x, y, scale, sit, opts) {
+  ctx.save(); ctx.beginPath(); ctx.moveTo(x - 90, y - 320); for (let d = -90; d <= 90; d += 6) ctx.lineTo(x + d, y + 6 - Math.min(26, (d / 24) * (d / 24) * 7)); ctx.lineTo(x + 90, y - 320); ctx.closePath(); ctx.clip();
+  A.draw(ctx, q[0], dir, q[1], x, y + sit, scale, opts); ctx.restore();
 }
 
 export class Atlas {

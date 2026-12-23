@@ -1,10 +1,10 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { idlePose } from './sprites.js?v=055400';
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=055400';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=055400';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=055400';
-import { ptOn } from './thanthong.js?v=055400';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=055400';
+import { idlePose, drawSeated } from './sprites.js?v=055882';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=055882';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=055882';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=055882';
+import { ptOn } from './thanthong.js?v=055882';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=055882';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -116,7 +116,7 @@ class Actor {
     // NPC đứng trên bản đồ Online: chạy hoạt ảnh nghỉ (thở, tóc áo lay, thỉnh thoảng làm một động tác riêng)
     if (still && this instanceof NPC && !this.down && this.dir === 0 && A.m.idle && window.__OL_ONLY && A.drawIdle(ctx, this.x, this.y - (this._lift || 0), this.scale, idleFrame(this, A.m.idle.n), opts)) return;
     // model nhân vật chính bản mới: có hàng đứng thở riêng (đứng là chạy vòng thở, tóc áo lay theo gió)
-    if (A.m.anims.idle && !this.dead && !this.down && (anim === 'walk' || anim === 'idle' || (this._onMount && anim === 'run')) && (this.isPlayer || still)) { const q = idlePose(A, this, this.dir); opts.wave = null; if (opts.breath == null) opts.breath = performance.now() / 420; A.draw(ctx, q[0], this.dir, q[1], this.x, this.y - (this._lift || 0), this.scale, opts); return; }
+    if (A.m.anims.idle && !this.dead && !this.down && (anim === 'walk' || anim === 'idle' || (this._onMount && anim === 'run')) && (this.isPlayer || still)) { const q = idlePose(A, this, this.dir); opts.wave = null; if (opts.breath == null) opts.breath = performance.now() / 420; if (this._onMount && this._sit) drawSeated(A, ctx, q, this.dir, this.x, this.y - (this._lift || 0), this.scale, this._sit, opts); else A.draw(ctx, q[0], this.dir, q[1], this.x, this.y - (this._lift || 0), this.scale, opts); return; }
     A.draw(ctx, has ? anim : 'walk', this.dir, fr, this.x, this.y - (this._lift || 0), this.scale * (own && A.m.res ? 1 : 1), opts);
   }
 }

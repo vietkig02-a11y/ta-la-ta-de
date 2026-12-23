@@ -1,12 +1,12 @@
 // THÚ CƯỠI (có Ngự Kiếm) và LINH THÚ (nở ngẫu nhiên từ trứng, thăng cấp, theo chủ đánh địch).
 // Ảnh do Gemini vẽ theo nét truyện (gửi kèm ảnh mẫu): assets/mounts.webp (4×2 ô, nhìn ngang quay phải) · assets/pets.webp (4×4: 12 linh thú + 4 trứng).
 // Linh thú lấy từ các linh vật trong truyện: năm Diễm quỷ, Thanh Nhi hóa cú, Thanh Nga, Ma Xà, Thiên Kình, Thanh Giao, Hỏa Long Lân, Phượng Hoàng, Nguyên Linh.
-import { W, H, assets, bus, input } from './core.js?v=055400';
-import { realmAtk } from './data.js?v=055400';
-import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=055400';
-import { ui, button, toast, note, FONT } from './ui.js?v=055400';
-import { save } from './quest.js?v=055400';
-import { Atlas } from './sprites.js?v=055400';
+import { W, H, assets, bus, input } from './core.js?v=055882';
+import { realmAtk } from './data.js?v=055882';
+import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=055882';
+import { ui, button, toast, note, FONT } from './ui.js?v=055882';
+import { save } from './quest.js?v=055882';
+import { Atlas, SIT } from './sprites.js?v=055882';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -196,7 +196,7 @@ function drawPet(ctx, a) {
 }
 // vẽ tọa kỵ dưới chân, trả về độ nâng người (Player.draw gọi)
 globalThis.__mountDraw = (ctx, p) => {
-  const M = p.isPlayer && p.mount; p._rider = null; if (!M || p.hidden) return 0;
+  const M = p.isPlayer && p.mount; p._rider = null; p._sit = 0; if (!M || p.hidden) return 0;
   const t = performance.now() / 1000, f = PETS_RT.mf || 1, moving = !!p._mRun;
   const atk = !!(p.combo || p.atkT > 0 || p.anim === 'attack' || p.castT > 0 || p.shieldT > 0 || (p._ptHoldT && performance.now() - p._ptHoldT < 450));
   const fr = moving ? t * (M.fly ? 9 : 11) : M.fly ? t * 4 : 0, bob = M.fly ? Math.sin(t * 3) * 4 : 0;
@@ -207,7 +207,7 @@ globalThis.__mountDraw = (ctx, p) => {
   // không ra đòn: một model "người cưỡi thú" 8 hướng thay cả người lẫn thú
   if (R) { p._rider = { A: R, f: fr, bob }; return 0; }
   // đang ra đòn (hoặc model chưa tải xong): thú không người cưỡi bên dưới, Tạ Diệm ra chiêu ngay trên lưng
-  if (O) { O.draw(ctx, 'walk', p.dir, fr, p.x, p.y - bob, p.scale * 1.08); return (SEAT[M.id] || M.lift) * 1.18 + bob; }
+  if (O) { O.draw(ctx, 'walk', p.dir, fr, p.x, p.y - bob, p.scale * 1.08); p._sit = atk ? 0 : SIT[M.id] || 0; return (SEAT[M.id] || M.lift) * 1.18 + bob; }
   const im = assets.img.mounts, b2 = M.fly ? Math.sin(t * 3) * 5 : (moving ? Math.abs(Math.sin(t * 12)) * 5 : 0);
   if (im) { const cw = im.width / 4, ch = im.height / 2, sx = (M.i % 4) * cw, sy = Math.floor(M.i / 4) * ch, w = M.w, h = w * ch / cw;
     ctx.save(); ctx.translate(p.x, p.y - (M.fly ? 10 : 0) - b2); if (f < 0) ctx.scale(-1, 1);

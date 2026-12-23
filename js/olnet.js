@@ -1,15 +1,15 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { W, H, bus, input, assets } from './core.js?v=055400';
-import { atlases } from './entities.js?v=055400';
-import { idlePose } from './sprites.js?v=055400';
-import { addText, pfx } from './combat.js?v=055400';
-import { ui, button, toast, note, FONT } from './ui.js?v=055400';
-import { save } from './quest.js?v=055400';
-import { OL_SERVER } from './olcfg.js?v=055400';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=055400';
-import { SCENES } from './data.js?v=055400';
+import { W, H, bus, input, assets } from './core.js?v=055882';
+import { atlases } from './entities.js?v=055882';
+import { idlePose, drawSeated, SIT } from './sprites.js?v=055882';
+import { addText, pfx } from './combat.js?v=055882';
+import { ui, button, toast, note, FONT } from './ui.js?v=055882';
+import { save } from './quest.js?v=055882';
+import { OL_SERVER } from './olcfg.js?v=055882';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=055882';
+import { SCENES } from './data.js?v=055882';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -98,7 +98,7 @@ class Remote {
     let lift = 0; const MO = this.mt && !this.dead && globalThis.__mountAtlas ? globalThis.__mountAtlas('mo_' + this.mt) : null;
     if (MO) { MO.draw(ctx, 'walk', this.dir || 0, this.moving ? this.frame * 0.8 : 0, this.x, this.y, this.scale * 1.08); lift = (MOUNT_SEAT[this.mt] || 44) * 1.1; }
     const an = this.dead ? 'fall' : this.moving && !lift && A.m.anims.run ? 'run' : 'walk';
-    if (A.m.anims.idle && !this.dead && !(this.moving && !lift)) { const q = idlePose(A, this, this.dir || 0); A.draw(ctx, q[0], this.dir || 0, q[1], this.x, this.y - lift, this.scale); }
+    if (A.m.anims.idle && !this.dead && !(this.moving && !lift)) { const q = idlePose(A, this, this.dir || 0), sit = lift && SIT[this.mt]; if (sit) drawSeated(A, ctx, q, this.dir || 0, this.x, this.y - lift, this.scale, sit); else A.draw(ctx, q[0], this.dir || 0, q[1], this.x, this.y - lift, this.scale); }
     else A.draw(ctx, A.m.anims[an] ? an : 'walk', this.dir || 0, this.dead ? 7 : this.moving && !lift ? this.frame : 0, this.x, this.y - lift, this.scale, { alpha: this.dead ? 0.6 : 1 });
     this.lift = lift;
   }
