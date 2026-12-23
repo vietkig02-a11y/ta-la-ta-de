@@ -1,8 +1,17 @@
 // Atlas nhân vật: 5 hướng gốc (S, SW, W, NW, N), 3 hướng còn lại lật gương.
-import { assets } from './core.js?v=044905';
+import { assets } from './core.js?v=048398';
 const ROWDIR = [0, 1, 2, 3, 4, 3, 2, 1];
 const LV = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]];
 const FLIP = [false, false, false, false, false, true, true, true];
+
+// đứng yên: tóc, tay áo, vạt áo đung đưa theo gió — cắt khung hình thành dải ngang, uốn liền mạch, chân đứng yên
+function waveBlit(ctx, src, sx, sy, cw, chh, ax, ay, scale, t) {
+  const N = 12, H = ay * scale, off = y => { const h = Math.max(0, Math.min(1.15, -y / H)); return scale * (2.2 * h * h * Math.sin(t * 0.55) + 2.4 * Math.sin(t * 1.9 - h * 7) * Math.min(1, h * 4) * Math.max(0, 1 - h * 0.6)); };
+  for (let k = 0; k < N; k++) {
+    const s0 = k * chh / N, s1 = Math.min(chh, (k + 1) * chh / N + 0.75), y0 = (s0 - ay) * scale, y1 = (s1 - ay) * scale, o0 = off(y0), o1 = off(y1), m = (o0 - o1) / (y0 - y1);
+    ctx.save(); ctx.transform(1, 0, m, 1, o1 - m * y1, 0); ctx.drawImage(src, sx, sy + s0, cw, s1 - s0, -ax * scale, y0, cw * scale, y1 - y0); ctx.restore();
+  }
+}
 
 export class Atlas {
   constructor(img, meta) { this.img = img; this.m = meta; this.tints = new Map(); }
@@ -12,19 +21,39 @@ export class Atlas {
   frames(anim) { return this.m.anims[anim]['0'].n; }
   source(tint) {
     if (this.lazyName) this.need();
-    if (!tint) return this.img;
-    if (!this.tints.has(tint)) {
+    return tint ? this.tinted(this.img, tint, tint) : this.img;
+  }
+  tinted(img, tint, key) {
+    if (!this.tints.has(key)) {
       const c = document.createElement('canvas');
-      c.width = this.img.width; c.height = this.img.height;
+      c.width = img.width; c.height = img.height;
       const g = c.getContext('2d');
-      g.drawImage(this.img, 0, 0);
+      g.drawImage(img, 0, 0);
       // nhuộm màu giữ nguyên độ sáng tối (không biến nhân vật thành bóng đen), rồi cắt theo hình gốc
       g.globalCompositeOperation = 'color';
       g.fillStyle = tint; g.fillRect(0, 0, c.width, c.height);
-      g.globalCompositeOperation = 'destination-in'; g.drawImage(this.img, 0, 0);
-      this.tints.set(tint, c);
+      g.globalCompositeOperation = 'destination-in'; g.drawImage(img, 0, 0);
+      this.tints.set(key, c);
     }
-    return this.tints.get(tint);
+    return this.tints.get(key);
+  }
+  // HOẠT ẢNH NGHỈ (NPC đứng yên): tờ khung riêng idle/<tên>.webp (khung 0 = tư thế nghỉ), tải khi cần.
+  // Trả false khi chưa có ảnh để vẽ dáng đứng thường.
+  drawIdle(ctx, x, y, scale, frame, opts = {}) {
+    const I = this.m.idle; if (!I) return false;
+    const im = assets.real(I.src);
+    if (!im) { if (!this._idleReq) { this._idleReq = true; assets.lazy(I.src).catch(() => setTimeout(() => { this._idleReq = false; }, 5000)); } return false; }
+    scale *= I.res || this.m.res || 1;
+    const src = opts.tint ? this.tinted(im, opts.tint, 'idle|' + opts.tint) : im;
+    const sx = (frame % I.n) * I.w;
+    ctx.save(); ctx.translate(x, y);
+    if (opts.alpha != null) ctx.globalAlpha = opts.alpha;
+    if (opts.breath != null) { const s = Math.sin(opts.breath); ctx.scale(1 - 0.008 * s, 1 + 0.017 * s); }
+    const blit = () => opts.wave != null ? waveBlit(ctx, src, sx, 0, I.w, I.h, I.ax, I.ay, scale, opts.wave) : ctx.drawImage(src, sx, 0, I.w, I.h, -I.ax * scale, -I.ay * scale, I.w * scale, I.h * scale);
+    blit();
+    if (opts.flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (opts.alpha ?? 1) * 0.75; blit(); }
+    ctx.restore();
+    return true;
   }
   draw(ctx, anim, dir, frame, x, y, scale = 0.85, opts = {}) {
     // atlas chỉ có đi/đứng (bộ 65 ảnh): đòn đánh dùng khung sải bước + lao người tới trước cho ra động tác ra đòn
@@ -56,14 +85,8 @@ export class Atlas {
     if (opts.breath != null && !lie && !lunge) { const s = Math.sin(opts.breath); ctx.scale(1 - 0.009 * s, 1 + 0.02 * s); }
     if (this.m.fly && !lie) ctx.translate(0, Math.sin(performance.now() / 170 + x * 0.05) * 4);
     const fx0 = (f + (info.col || 0)) * cw;
-    if (opts.wave != null && !lie && !lunge) {
-      // đứng yên: tóc, tay áo, vạt áo đung đưa theo gió — cắt khung hình thành dải ngang, uốn liền mạch, chân đứng yên
-      const N = 12, H = ay * scale, t = opts.wave, off = y => { const h = Math.max(0, Math.min(1.15, -y / H)); return scale * (2.2 * h * h * Math.sin(t * 0.55) + 2.4 * Math.sin(t * 1.9 - h * 7) * Math.min(1, h * 4) * Math.max(0, 1 - h * 0.6)); };
-      for (let k = 0; k < N; k++) {
-        const s0 = k * chh / N, s1 = Math.min(chh, (k + 1) * chh / N + 0.75), y0 = (s0 - ay) * scale, y1 = (s1 - ay) * scale, o0 = off(y0), o1 = off(y1), m = (o0 - o1) / (y0 - y1);
-        ctx.save(); ctx.transform(1, 0, m, 1, o1 - m * y1, 0); ctx.drawImage(src, fx0, info.row * chh + s0, cw, s1 - s0, -ax * scale, y0, cw * scale, y1 - y0); ctx.restore();
-      }
-    } else ctx.drawImage(src, fx0, info.row * chh, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale);
+    if (opts.wave != null && !lie && !lunge) waveBlit(ctx, src, fx0, info.row * chh, cw, chh, ax, ay, scale, opts.wave);
+    else ctx.drawImage(src, fx0, info.row * chh, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale);
     // chớp trắng khi trúng đòn: vẽ chồng cộng sáng (filter brightness rất nặng trên điện thoại)
     if (opts.flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (opts.alpha ?? 1) * 0.75; ctx.drawImage(src, fx0, info.row * chh, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale); }
     ctx.restore();

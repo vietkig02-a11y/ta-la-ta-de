@@ -5,12 +5,12 @@
 //  · Máu mất không hồi được: còn sống qua đạo thứ 9 là vượt kiếp, hết máu là thất bại
 //  Ảnh trời mây, mây rời, sét, Lôi Long, nổ sét, rồng, phượng vẽ bằng Gemini (pfx/pfx_x16_kp_*).
 // ============================================================
-import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=044905';
-import { fx, PFX } from './combat.js?v=044905';
-import { button, FONT, ui } from './ui.js?v=044905';
-import { skImg } from './olskfx.js?v=044905';
-import { zigzag } from './olforge.js?v=044905';
-import { olBranch } from './oldata.js?v=044905';
+import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=048398';
+import { fx, PFX } from './combat.js?v=048398';
+import { button, FONT, ui } from './ui.js?v=048398';
+import { skImg } from './olskfx.js?v=048398';
+import { zigzag } from './olforge.js?v=048398';
+import { olBranch } from './oldata.js?v=048398';
 
 const ARX = 250, ARY = 150, SQ = 0.55;        // vòng trận (đơn vị bản đồ) · độ dẹt góc nhìn 2.5D
 const T_STORM = 4.4;                          // hết đoạn tụ linh khí, thiên lôi bắt đầu
