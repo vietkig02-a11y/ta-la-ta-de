@@ -1,12 +1,12 @@
 // THÚ CƯỠI (có Ngự Kiếm) và LINH THÚ (nở ngẫu nhiên từ trứng, thăng cấp, theo chủ đánh địch).
 // Ảnh do Gemini vẽ theo nét truyện (gửi kèm ảnh mẫu): assets/mounts.webp (4×2 ô, nhìn ngang quay phải) · assets/pets.webp (4×4: 12 linh thú + 4 trứng).
 // Linh thú lấy từ các linh vật trong truyện: năm Diễm quỷ, Thanh Nhi hóa cú, Thanh Nga, Ma Xà, Thiên Kình, Thanh Giao, Hỏa Long Lân, Phượng Hoàng, Nguyên Linh.
-import { W, H, assets, bus, input } from './core.js?v=982500';
-import { realmAtk } from './data.js?v=982500';
-import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=982500';
-import { ui, button, toast, note, FONT } from './ui.js?v=982500';
-import { save } from './quest.js?v=982500';
-import { Atlas } from './sprites.js?v=982500';
+import { W, H, assets, bus, input } from './core.js?v=985320';
+import { realmAtk } from './data.js?v=985320';
+import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=985320';
+import { ui, button, toast, note, FONT } from './ui.js?v=985320';
+import { save } from './quest.js?v=985320';
+import { Atlas } from './sprites.js?v=985320';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;

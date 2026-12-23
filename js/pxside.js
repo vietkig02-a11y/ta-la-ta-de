@@ -6,7 +6,7 @@
 //  obj    : mô hình đặt tay [ảnh, x, y chân, tỉ lệ] · groves: cụm cây [x, y, bán kính, số cây]
 // Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới)
 // ============================================================
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=982500';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=985320';
 
 const R = (...a) => a.map(hex);
 const W0 = 1920, H0 = 1408;
@@ -46,7 +46,23 @@ const SMOOTH = {
   tomb: { trees: ['pxh/kt_kho'], rocks: ['pxh/den_da', 'pxh/kt_cum'], flora: ['pxh/co_vang', 'pxh/den_da'], n: 40 },
   cave: { gap: 2.7, trees: ['pxh/dc_nam', 'pxh/den_da', 'pxh/den_da'], rocks: ['pxh/den_da', 'pxh/dc_cum'], flora: ['pxh/dc_nam', 'pxh/den_da'], n: 36 },
   demon: { trees: ['pxh/mv_gai', 'pxh/kt_kho'], rocks: ['pxh/den_da', 'pxh/mv_tinh'], flora: ['pxh/den_da', 'pxh/co_vang'], n: 40 },
+  bamboo: { gap: 1.15, trees: ['pxh/v_truc1', 'pxh/v_truc2', 'pxh/v_truc1', 'pxh/v_truc2', 'pxh/v_tung'], rocks: ['pxh/v_reu', 'pxh/v_da'], flora: ['pxh/v_duongxi', 'pxh/v_co', 'pxh/v_buihoa'], n: 44 },
+  jungle: { trees: ['pxh/v_codai', 'pxh/v_lieu', 'pxh/v_tung'], rocks: ['pxh/v_reu'], flora: ['pxh/v_duongxi', 'pxh/v_duongxi', 'pxh/v_nam', 'pxh/v_co'], n: 50 },
+  autumn: { trees: ['pxh/v_phong', 'pxh/v_ngandanh', 'pxh/v_phong'], rocks: ['pxh/v_da', 'pxh/v_reu'], flora: ['pxh/v_co', 'pxh/co_vang', 'pxh/v_buihoa'], n: 44 },
+  snow: { trees: ['pxh/v_tuyettung', 'pxh/v_tuyettung', 'pxh/v_tuyetkho'], rocks: ['pxh/v_tuyetda', 'pxh/v_bang'], flora: ['pxh/v_tuyetda', 'pxh/v_bang'], n: 30 },
+  desert: { trees: ['pxh/v_samkho', 'pxh/v_satda', 'pxh/v_satda'], rocks: ['pxh/v_satda', 'pxh/v_cotvo'], flora: ['pxh/v_gai'], n: 26, gap: 3 },
+  coast: { trees: ['pxh/v_dua', 'pxh/v_dua', 'pxh/v_tung'], rocks: ['pxh/v_sanho', 'pxh/v_da'], flora: ['pxh/v_co', 'pxh/v_buihoa'], n: 36 },
+  swamp: { trees: ['pxh/v_damcay', 'pxh/v_damcay', 'pxh/v_lieu'], rocks: ['pxh/v_reu'], flora: ['pxh/v_lau', 'pxh/v_nam', 'pxh/v_lau'], n: 44 },
+  lava: { trees: ['pxh/v_chay'], rocks: ['pxh/v_dungnham', 'pxh/v_da'], flora: ['pxh/v_xuong'], n: 26 },
+  green: { trees: ['pxh/v_lieu', 'pxh/v_tung', 'pxh/dg_thong'], rocks: ['pxh/v_reu', 'pxh/v_da'], flora: ['pxh/v_buihoa', 'pxh/v_co'], n: 44 },
+  peach: { trees: ['pxh/v_dao1', 'pxh/v_dao2', 'pxh/v_lieu'], rocks: ['pxh/v_reu'], flora: ['pxh/v_buihoa', 'pxh/v_co'], n: 46 },
+  dark: { trees: ['pxh/v_matho', 'pxh/v_matho', 'pxh/kt_kho'], rocks: ['pxh/v_xuong', 'pxh/v_da'], flora: ['pxh/v_xuong', 'pxh/v_nam'], n: 36 },
 };
+// đổi mô hình pixel đặt tay sang mô hình vẽ mịn trên các bản đồ nền vẽ: [tên mới, hệ số tỉ lệ]
+const HD = { 'pxn/dinh': ['pxh/a_dinh', 0.5], 'pxa/mt_dinh': ['pxh/a_dinh', 0.5], 'pxn/lauthap': ['pxh/a_lauthap', 0.5], 'pxa/mt_chuong': ['pxh/a_chuong', 0.5], 'pxa/mt_congchinh': ['pxh/a_cong', 0.6],
+  'pxa/ol_thaptt': ['pxh/a_thap', 0.7], 'px/ol_thaptt_b3': ['pxh/a_thap', 0.75], 'pxn/denda': ['pxh/a_den', 0.5], 'pxn/luhuong': ['pxh/a_lu', 0.45], 'pxn/gieng': ['pxh/a_gieng', 0.5], 'px/ol_kiemlon_b3': ['pxh/a_kiem', 1],
+  'pxn/xego': ['pxh/a_xe', 0.5], 'pxn/chumvai': ['pxh/a_chum', 0.5], 'px/ol_bangnv_b6': ['pxh/a_bang', 0.5], 'pxn/lausen': ['pxh/a_sen', 0.5], 'pxa/mt_nghisu': ['pxh/a_dien', 0.45], 'pxa/mt_vandai': ['pxh/a_mon', 0.45],
+  'pxn/daithu': ['pxh/v_codai', 0.7], 'pxn/tangda': ['pxh/v_da', 0.5], 'pxn/caykho': ['pxh/kt_kho', 0.45] };
 const ROCKS = [['px/ly_vs_da1', 0.55], ['px/ly_vs_da2', 0.55], ['px/ly_vs_da3', 0.55], ['px/ly_vs_da4', 0.55], ['px/ly_mt_da1', 0.55], ['px/ly_mt_da2', 0.55]];
 
 // ---------------- bố cục từng bản đồ ----------------
@@ -105,15 +121,15 @@ export const SIDE = {
   ol_hoangmac: { bio: 'desert', seed: 171, w: 1920, h: 1280, exits: { south: ['E', 640] }, // Cổ Thành: phố đổ nát lát gạch, ốc đảo, sân đền phía tây
     paths: [{ w: 62, brick: true, p: [[1920, 640], [1400, 640], [960, 640], [520, 640], [300, 640]] }, { w: 40, brick: true, p: [[960, 640], [960, 240], [1360, 200]] }, { w: 40, brick: true, p: [[960, 640], [980, 1050], [560, 1090]] }],
     water: [{ e: [1450, 970, 180, 110] }],
-    cliffs: [{ h: 30, p: [[0, 0], [700, 0], [620, 180], [280, 220], [0, 330]] }, { h: 30, p: [[0, 1000], [240, 1050], [360, 1280], [0, 1280]] }],
+    cliffs: [{ h: 30, p: [[0, 0], [730, 0], [660, 230], [300, 290], [0, 410]] }, { h: 30, p: [[0, 1000], [240, 1050], [360, 1280], [0, 1280]] }],
     pads: [{ x: [130, 480, 520, 800] }, { x: [800, 500, 1120, 780] }, { e: [1360, 220, 180, 100] }],
     camps: [[1540, 380, 185], [1200, 970, 130], [560, 1080, 170], [520, 340, 140]], boss: [320, 640],
     obj: [['pxa/mt_congchinh', 1620, 600, 2], ['pxa/ol_thaptt', 960, 560, 1.5], ['pxa/mt_vandai', 250, 530, 2], ['pxa/mt_chuong', 250, 860, 2], ['pxn/luhuong', 440, 560, 3], ['pxn/luhuong', 440, 760, 3], ['pxn/gieng', 1160, 760, 2], ['pxn/xego', 760, 560, 2]],
     groves: [[1800, 150, 100, 4], [1780, 1150, 120, 5], [860, 1220, 90, 3], [1220, 450, 80, 2]], rocks: 30 },
   ol_bangphong: { bio: 'snow', seed: 181, w: 1600, h: 1600, exits: { north: ['E', 420], south: ['S', 800] }, // Băng Phong Cốc: hồ băng giữa, đường vòng quanh hồ
     paths: [{ w: 46, p: [[1600, 420], [1260, 430], [1100, 300], [700, 270], [360, 480], [300, 860], [470, 1180], [800, 1280], [800, 1600]] }, { w: 34, p: [[800, 1280], [1180, 1190], [1300, 880], [1260, 430]] }],
-    water: [{ e: [800, 750, 300, 260] }], isles: [[800, 750, 130, 100]],
-    bridges: [{ w: 34, p: [[800, 1270], [800, 740]] }],
+    water: [{ e: [800, 752, 345, 298] }], isles: [[795, 712, 162, 112]],
+    bridges: [{ w: 62, p: [[800, 1270], [800, 730]] }],
     cliffs: [{ h: 48, p: [[0, 0], [520, 0], [400, 170], [180, 320], [0, 360]] }, { h: 48, p: [[950, 0], [1600, 0], [1600, 230], [1240, 180]] }, { h: 40, p: [[1430, 720], [1600, 660], [1600, 1600], [1180, 1600], [1220, 1400], [1450, 1200]] }],
     camps: [[1260, 620, 130], [560, 300, 140], [240, 1050, 165], [1100, 1260, 140]], boss: [800, 740],
     obj: [['px/ol_kiemlon_b3', 800, 690, 1.3]],
@@ -150,7 +166,7 @@ export const SIDE = {
     groves: [[1050, 420, 130, 10], [640, 640, 70, 4], [250, 680, 100, 8], [460, 1240, 110, 9], [1200, 1100, 100, 7], [520, 340, 80, 5], [900, 850, 60, 3]] },
   ol_tm_hauson: { bio: 'dark', seed: 241, w: 1600, h: 1600, exits: { down: ['E', 620] }, // Ma Ảnh Lâm: rừng chết, khe vực chéo, tế đàn
     paths: [{ w: 44, p: [[1600, 620], [1300, 640], [1100, 420], [760, 300], [420, 420], [520, 760], [860, 900], [900, 1200], [600, 1330], [300, 1200]] }],
-    water: [{ r: [[0, 640], [380, 640], [700, 560], [1000, 720], [1240, 1010], [1600, 1180]], w: 56 }],
+    water: [{ r: [[0, 652], [250, 662], [450, 610], [680, 568], [830, 612], [915, 705], [1080, 768], [1132, 885], [1190, 992], [1310, 1062], [1600, 1100]], w: 58 }], bridges: [{ w: 58, p: [[412, 540], [478, 705]] }],
     pads: [{ e: [300, 1180, 190, 140] }],
     camps: [[1340, 320, 180], [260, 300, 170], [1180, 1330, 170], [640, 1120, 130]], boss: [300, 1190],
     obj: [['px/ol_kiemlon_b3', 300, 1100, 1.2], ['pxn/luhuong', 180, 1200, 3], ['pxn/luhuong', 420, 1200, 3]],
@@ -165,6 +181,7 @@ export const SIDE = {
   ol_th_sondao: { bio: 'green', seed: 311, w: 1600, h: 1920, exits: { top: ['N', 800], bottom: ['W', 1600] }, // Thanh Vân Lĩnh: suối ngang hai lần, ruộng bậc đá
     paths: [{ w: 50, p: [[800, 0], [790, 300], [420, 520], [460, 820], [900, 940], [1180, 1140], [1100, 1420], [700, 1560], [300, 1600], [0, 1600]] }, { w: 30, p: [[790, 300], [1220, 420], [1300, 700], [900, 940]] }],
     water: [{ r: [[0, 660], [420, 690], [780, 620], [1100, 700], [1600, 640]], w: 70 }, { r: [[1600, 1240], [1240, 1290], [940, 1270], [600, 1380], [430, 1920]], w: 60 }],
+    bridges: [{ w: 50, p: [[381, 612], [418, 766]] }, { w: 50, p: [[1318, 612], [1264, 760]] }, { w: 50, p: [[1200, 1190], [1154, 1348]] }, { w: 48, p: [[412, 1598], [600, 1585]] }],
     cliffs: [{ h: 34, p: [[0, 0], [520, 0], [480, 180], [180, 330], [0, 350]] }, { h: 34, p: [[1260, 0], [1600, 0], [1600, 300], [1340, 260]] }, { h: 30, p: [[1340, 1500], [1600, 1440], [1600, 1920], [1200, 1920], [1220, 1680]] }],
     camps: [[1180, 260, 130], [220, 920, 165], [1360, 940, 170], [760, 1750, 150]], boss: [700, 1170],
     obj: [['pxn/dinh', 1020, 870, 2], ['pxn/denda', 720, 340, 2], ['pxn/denda', 870, 340, 2], ['pxn/gieng', 360, 1480, 2]],
@@ -283,7 +300,9 @@ function autoRim(L) {
   const m = f => Math.min(...P.map(f)), fit = (v, lo, hi) => Math.max(lo, Math.min(hi, v | 0));
   return [fit(m(([, y, r]) => y - r), 90, 180), fit(m(([x, , r]) => L.w - x - r), 70, 95), fit(m(([, y, r]) => L.h - y - r), 70, 120), fit(m(([x, , r]) => x - r), 70, 95)];
 }
-for (const [id, L] of Object.entries(SIDE)) { L.rim = L.rim || autoRim(L); if (PAINTED.includes(id)) L.paint = 'olg_' + id; if (/lava|swamp|dark|sky|tomb|demon/.test(L.bio)) L.noWaterFx = 1; }
+// bản đồ đã vẽ lại nền kiểu mới (Gemini vẽ theo đúng đường đi): dùng cây đá, kiến trúc vẽ mịn
+const FRESH = ['ol_hauson', 'ol_tm_hauson', 'ol_hoangmac', 'ol_vanthu', 'ol_vd_sondao', 'ol_th_sondao', 'ol_bangphong', 'ol_quanhung', 'ol_ql_sondao', 'ol_haigiac', 'ol_umminh', 'ol_hh_sondao', 'ol_tm_sondao'];
+for (const [id, L] of Object.entries(SIDE)) { if (FRESH.includes(id)) L.smooth = 1; L.rim = L.rim || autoRim(L); if (PAINTED.includes(id)) L.paint = 'olg_' + id; if (/lava|swamp|dark|sky|tomb|demon/.test(L.bio)) L.noWaterFx = 1; }
 // màu cảnh ngoài rìa cho ảnh mẫu: [trời trên, chân trời, núi gần, núi xa, mây/sương, biển dưới (nếu có)]
 const SKY = {
   bamboo: ['#9fd0e8', '#e8f6e4', '#4e7e5a', '#8cb496', '#eef6ee'], jungle: ['#8cc0d8', '#def0d6', '#2a5436', '#628e72', '#d8e6da'],
@@ -376,7 +395,7 @@ export function composeSide(L, LIBSZ) {
   const inCamp = (x, y, k = 0.9) => L.camps.some(([cx, cy, rad]) => Math.hypot(x - cx, (y - cy) * 1.2) < rad * k) || Math.hypot(x - L.boss[0], y - L.boss[1]) < 130;
   const free = (x, y, d) => { for (const [a, c] of [[0, 0], [-d, 0], [d, 0], [0, -d], [0, d]]) { const X = x + a | 0, Y = y + c | 0; if (X < 0 || Y < 0 || X >= PW || Y >= PH) continue; const m = mat[Y * PW + X]; if ((m !== LAND && m !== TOP && m !== DIRT) || onPath[Y * PW + X] || block[Y * PW + X]) return false; } return true; };
   // đặt tay: chân vật chặn đường đi theo bề rộng
-  for (const [k, x, y, s] of L.obj || []) { const e = put(k, x, y, s, { big: true }); if (!e) continue; const tree = /daithu|cothu|caykho|phong/.test(k); if (k === 'pxn/congdo' || /^pxh\/.._cong$/.test(k)) { const big = k[2] === 'h'; for (const d of big ? [-0.33, 0.33] : [-0.4, 0.4]) foot(e.x + e.w * d, e.y - 7, big ? e.w * 0.13 : 8, 6); continue; }   // cổng đổ: chỉ hai chân trụ cản, đi lọt giữa
+  for (const [k, x, y, s] of L.obj || []) { const hd = L.smooth && HD[k], e = put(hd ? hd[0] : k, x, y, hd ? s * hd[1] : s, { big: true }); if (!e) continue; const tree = /daithu|cothu|caykho|phong/.test(k); if (k === 'pxn/congdo' || /^pxh\/.._cong$/.test(k)) { const big = k[2] === 'h'; for (const d of big ? [-0.33, 0.33] : [-0.4, 0.4]) foot(e.x + e.w * d, e.y - 7, big ? e.w * 0.13 : 8, 6); continue; }   // cổng đổ: chỉ hai chân trụ cản, đi lọt giữa
     foot(e.x, e.y - 7, Math.max(8, tree ? e.w * 0.14 : e.w * 0.4), Math.max(5, tree ? 9 : Math.min(26, e.h * 0.14))); shade(e.x, e.y - 3, Math.min(150, e.w * 0.46), Math.max(5, Math.min(22, e.w * 0.09))); }
   const SM = L.smooth ? SMOOTH[L.bio] : null, TS = SM ? SM.gap || 1.8 : 1;
   // bản đồ nền vẽ: không để cây, đá to che trận truyền tống
