@@ -1,18 +1,19 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, 10 ô trang bị quanh người, chỉ số. Phải: túi đồ gộp (trang bị, đan dược, ngọc, đá, đồ nhiệm vụ)
 // có lọc và trang, bấm một ô xem chi tiết + thao tác; tab Tiềm năng để cộng điểm.
-import { W, H, input, assets } from './core.js?v=048610';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=048610';
-import { save } from './quest.js?v=048610';
-import { atlases } from './entities.js?v=048610';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=048610';
+import { W, H, input, assets } from './core.js?v=055400';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=055400';
+import { save } from './quest.js?v=055400';
+import { atlases } from './entities.js?v=055400';
+import { idlePose } from './sprites.js?v=055400';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=055400';
 import { OG_SLOTS, OG_Q, OG_STAT, OG_BAG, OG_MAXLV, ogState, ogIcon, ogName, ogStats, ogReq, ogCost, ogChance, ogSalvage, ogRecalc,
-  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=048610';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=048610';
-import { usePot } from './olvital.js?v=048610';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=048610';
-import { DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=048610';
-import { addAttr } from './online.js?v=048610';
+  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=055400';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=055400';
+import { usePot } from './olvital.js?v=055400';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=055400';
+import { DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=055400';
+import { addAttr } from './online.js?v=055400';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -69,7 +70,7 @@ export function drawBagPanel(ctx, game) {
   { const cx = mx + mw / 2, fy = my + mh - 46, gr = ctx.createRadialGradient(cx, fy - 120, 10, cx, fy - 120, 190); gr.addColorStop(0, rgb(C.col, 0.22)); gr.addColorStop(1, rgb(C.col, 0)); ctx.fillStyle = gr; ctx.fillRect(mx, my, mw, mh);
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(cx, fy, 70, 18, 0, 0, 7); ctx.fill(); ctx.strokeStyle = rgb(C.col, 0.5); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, fy, 82, 22, 0, 0, 7); ctx.stroke();
     const A = atlases[WALK[o.cls]] || atlases.tadiem, dir = ui.bagDir ?? 0;
-    if (A) { const t = performance.now() / 1000; A.draw(ctx, 'walk', dir, ui.bagWalk ? t * 8 : 0, cx, fy + Math.sin(t * 2) * 1.5, 2.05); }
+    if (A) { const t = performance.now() / 1000; if (A.m.anims.idle) { const q = ui.bagWalk ? ['walk', t * 13] : idlePose(A, ui, dir); A.draw(ctx, q[0], dir, q[1], cx, fy, 2.05); } else A.draw(ctx, 'walk', dir, ui.bagWalk ? t * 8 : 0, cx, fy + Math.sin(t * 2) * 1.5, 2.05); }
     else portrait(ctx, o.cls, cx, fy - 120, 150, 'diamond_ink');
     button(ctx, '◀', cx - 70, fy + 14, 34, 24, () => { ui.bagDir = ((ui.bagDir ?? 0) + 1) % 8; }, { size: 12 });
     button(ctx, ui.bagWalk ? '■' : '▶', cx - 17, fy + 14, 34, 24, () => { ui.bagWalk = !ui.bagWalk; }, { size: 12 });

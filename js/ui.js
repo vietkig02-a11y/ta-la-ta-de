@@ -1,21 +1,21 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { drawSectPanel } from './sect.js?v=048610';
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=048610';
-import { audio, toggleMute } from './sfx.js?v=048610';
-import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=048610';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=048610';
-import { atlases } from './entities.js?v=048610';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=048610';
-import { drawEquip } from './equip.js?v=048610';
-import { drawArenaPanel } from './arena.js?v=048610';
-import { drawPvpPanel } from './pvp.js?v=048610';
-import { drawBCPanel } from './bicanh.js?v=048610';
-import { drawCDPanel } from './chedo.js?v=048610';
-import { drawTDCPanel } from './dienkich.js?v=048610';
-import { drawDQPanel } from './doiquyet.js?v=048610';
-import { drawVGPanel } from './vangioi.js?v=048610';
-import { drawDaoPanel, drawSheetUI } from './dao.js?v=048610';
-import { drawPetPanel } from './pets.js?v=048610';
+import { drawSectPanel } from './sect.js?v=055400';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=055400';
+import { audio, toggleMute } from './sfx.js?v=055400';
+import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=055400';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=055400';
+import { atlases } from './entities.js?v=055400';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=055400';
+import { drawEquip } from './equip.js?v=055400';
+import { drawArenaPanel } from './arena.js?v=055400';
+import { drawPvpPanel } from './pvp.js?v=055400';
+import { drawBCPanel } from './bicanh.js?v=055400';
+import { drawCDPanel } from './chedo.js?v=055400';
+import { drawTDCPanel } from './dienkich.js?v=055400';
+import { drawDQPanel } from './doiquyet.js?v=055400';
+import { drawVGPanel } from './vangioi.js?v=055400';
+import { drawDaoPanel, drawSheetUI } from './dao.js?v=055400';
+import { drawPetPanel } from './pets.js?v=055400';
 
 export const FONT = '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -994,7 +994,7 @@ function drawSettings(ctx, game, x0, y0) {
   let y = y0 + 40;
   row('Âm thanh', y); button(ctx, audio.muted ? 'Đang tắt · bật lên' : 'Đang bật · tắt đi', x0 + 220, y, 220, 32, () => toggleMute(), { size: 13 }); y += 44;
   row('Độ khó', y); button(ctx, 'Độ khó: ' + DIFF_NAME[DIFF.i], x0 + 220, y, 220, 32, () => setDiff(DIFF.i + 1), { size: 13 }); y += 44;
-  row('Đồ họa', y); { const M = { auto: 'Tự động', high: 'Cao', low: 'Thấp (mượt)' }, nx = { auto: 'high', high: 'low', low: 'auto' }; button(ctx, `Đồ họa: ${M[gfx.mode]}${gfx.mode === 'auto' ? (gfx.low ? ' · đang thấp' : ' · đang cao') : ''}`, x0 + 220, y, 220, 32, () => gfx.set(nx[gfx.mode]), { size: 13 }); text(ctx, 'Thấp: bớt hào quang quái thường, bớt hạt thời tiết/hiệu ứng. Tự động hạ khi máy giật hoặc dùng điện thoại.', x0 + 450, y + 21, 11, DIM, { max: 420 }); } y += 44;
+  row('Đồ họa', y); { const M = { auto: 'Tự động', high: 'Cao', low: 'Thấp (mượt)' }, nx = { auto: 'high', high: 'low', low: 'auto' }; button(ctx, `Đồ họa: ${M[gfx.mode]}${gfx.mode === 'auto' ? (gfx.low ? ' · đang thấp' : ' · đang cao') : ''}${gfx.ss > 1 ? ' · nét ' + gfx.ss + '×' : ''}`, x0 + 220, y, 220, 32, () => gfx.set(nx[gfx.mode]), { size: 13 }); text(ctx, 'Thấp: bớt hào quang quái thường, bớt hạt thời tiết/hiệu ứng. Tự động hạ khi máy giật hoặc dùng điện thoại.', x0 + 450, y + 21, 11, DIM, { max: 420 }); } y += 44;
   row('Nhân vật điều khiển', y); { const H0 = globalThis.__heroName ? globalThis.__heroName(st.hero) : (st.hero || 'Tạ Diệm'); button(ctx, 'Nhân vật: ' + H0 + ' · đổi', x0 + 220, y, 260, 32, () => { ui.panel = null; ui.heroSel = { mode: 'game', sel: st.hero || 'tadiem' }; }, { size: 13 });
     text(ctx, 'Đổi ngay, không cần chơi lại. Cốt truyện vẫn của Tạ Diệm.', x0 + 500, y + 21, 12, DIM, { max: 360 }); } y += 44;
   row('Phím điều khiển', y); button(ctx, 'Cài phím', x0 + 220, y, 220, 32, () => { ui.panel = null; ui.keys = {}; }, { size: 13 }); y += 44;

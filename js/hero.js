@@ -1,9 +1,9 @@
 // CHỌN NHÂN VẬT: đổi người điều khiển (cốt truyện vẫn của Tạ Diệm; Tạ Diệm đi cùng và vẫn có mặt trong các cảnh).
 // Mỗi nàng dùng model đi lại + model chiến đấu riêng, bộ chiêu riêng (tên, hiệu ứng, trạng thái) trên khung phím của Tạ Diệm.
-import { atlases, NPC } from './entities.js?v=048610';
-import { CHARACTERS, heroCls } from './data.js?v=048610';
-import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather, SIG, Projectile } from './combat.js?v=048610';
-import { bus, dir8 } from './core.js?v=048610';
+import { atlases, NPC } from './entities.js?v=055400';
+import { CHARACTERS, heroCls } from './data.js?v=055400';
+import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather, SIG, Projectile } from './combat.js?v=055400';
+import { bus, dir8 } from './core.js?v=055400';
 
 export const HEROES = {
   tadiem: { name: 'Tạ Diệm', sub: 'Ký chủ Hệ thống · đệ tử Ma Tình Tông', walk: 'tadiem', col: [255, 150, 200],
@@ -51,13 +51,15 @@ export const heroOf = st => (st && st.hero && st.hero !== 'tadiem' && HEROES[st.
 const rgb = c => `rgb(${c.join(',')})`;
 
 // gắn nhân vật đã chọn vào người chơi vừa tạo ở loadScene (thân Tạ Diệm của thế giới đó chuyển sang người đi cùng)
+if (globalThis.__OL_ONLY) HEROES.tadiem.fight = 'hf_tadiem';   // trang Online: Tạ Diệm có bộ đánh thường / thi triển riêng
 export function applyHero(game) {
   const p = game.player, id = heroOf(game.state);
   game.heroBody = p.atlas;
-  if (!id || p.form === 'soul' || p.soul) { p.hero = null; return; }
+  const pre = () => { const F = p.fightAtlas; if (F && F.need) F.need(); };   // xin tải trước bộ khung đánh, tới lúc ra đòn là có ngay
+  if (!id || p.form === 'soul' || p.soul) { p.hero = null; if (HEROES.tadiem.fight && atlases[HEROES.tadiem.fight]) p.fightAtlas = atlases[HEROES.tadiem.fight]; pre(); return; }
   const H = HEROES[id], A = atlases[H.walk];
   if (!A) { p.hero = null; return; }
-  p.hero = H; p.heroId = id; p.atlas = A; p.fightAtlas = atlases[H.fight] || A;
+  p.hero = H; p.heroId = id; p.atlas = A; p.fightAtlas = atlases[H.fight] || A; pre();
 }
 
 // Tạ Diệm đi cùng: model đúng thân thể của hắn ở thế giới hiện tại

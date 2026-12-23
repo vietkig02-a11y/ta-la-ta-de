@@ -8,12 +8,12 @@
 //  · Danh vọng đầy → Hí đài mở: Đại Diễn trước đám đông, bấm theo nhịp để thu cảm xúc cả quảng trường.
 //  · Phản ứng: kẻ kiêu ngạo nổi giận rút đao khiêu chiến (đánh thật), kẻ nhút nhát bỏ chạy, kẻ si tình đi theo (tăng điểm), kẻ tham lam đồn thổi (nghi ngờ), kẻ mộ đạo quỳ lạy.
 //  · Mỗi màn có 3 "kịch bản" (mục tiêu phụ). Thưởng: nguyên điểm, Diện phổ (nâng cấp thiên diện), đá cường hóa.
-import { W, H, assets, bus, input } from './core.js?v=048610';
-import { ENEMIES, SCENES, CHARACTERS } from './data.js?v=048610';
-import { Enemy, NPC } from './entities.js?v=048610';
-import { addText, addFx, fx } from './combat.js?v=048610';
-import { ui, button, toast, note, FONT } from './ui.js?v=048610';
-import { save } from './quest.js?v=048610';
+import { W, H, assets, bus, input } from './core.js?v=055400';
+import { ENEMIES, SCENES, CHARACTERS } from './data.js?v=055400';
+import { Enemy, NPC } from './entities.js?v=055400';
+import { addText, addFx, fx } from './combat.js?v=055400';
+import { ui, button, toast, note, FONT } from './ui.js?v=055400';
+import { save } from './quest.js?v=055400';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', OK = '#8ff09a', BAD = '#ff8f80';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) {

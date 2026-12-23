@@ -1,18 +1,21 @@
 // ============================================================
 // ĐỘ KIẾP ĐỘT PHÁ (bản Online) — lôi kiếp thật, diễn ra ngay tại chỗ đang đứng:
-//  · Linh khí cả bản đồ đổ về; mây kiếp xoáy phủ kín trời; rồng vàng và phượng lửa bay lượn
+//  · Linh khí cả bản đồ đổ về; mây kiếp xoáy phủ kín trời; rồng vàng và phượng lửa cuốn quanh cột sáng (olink.js)
+//  · Vượt kiếp: mực bung, cảnh vật hóa tranh thủy mặc, chỉ còn cột sáng, rồng, phượng và nhân vật là có màu
 //  · Chỉ đi được trong vòng trận quanh chỗ đứng; 9 đạo thiên lôi càng lúc càng lớn, có vòng báo trước
 //  · Máu mất không hồi được: còn sống qua đạo thứ 9 là vượt kiếp, hết máu là thất bại
 //  Ảnh trời mây, mây rời, sét, Lôi Long, nổ sét, rồng, phượng vẽ bằng Gemini (pfx/pfx_x16_kp_*).
 // ============================================================
-import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=048610';
-import { fx, PFX } from './combat.js?v=048610';
-import { button, FONT, ui } from './ui.js?v=048610';
-import { skImg } from './olskfx.js?v=048610';
-import { zigzag } from './olforge.js?v=048610';
-import { olBranch } from './oldata.js?v=048610';
+import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=055400';
+import { fx, PFX } from './combat.js?v=055400';
+import { button, FONT, ui } from './ui.js?v=055400';
+import { skImg } from './olskfx.js?v=055400';
+import { zigzag } from './olforge.js?v=055400';
+import { olBranch } from './oldata.js?v=055400';
+import { INK_ART, inkRelease, drawDragonCoil, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=055400';
 
 const ARX = 250, ARY = 150, SQ = 0.55;        // vòng trận (đơn vị bản đồ) · độ dẹt góc nhìn 2.5D
+const T_BURST = 1.7, T_PT = 7;                   // vượt kiếp: lúc cột sáng bùng nổ · lúc pháp tướng hiện trong cột
 const T_STORM = 4.4;                          // hết đoạn tụ linh khí, thiên lôi bắt đầu
 // mỗi đạo: giây báo trước · bán kính lõi · % máu nếu trúng lõi · số tia phụ · độ to · cấp
 const RAW = [
@@ -28,7 +31,7 @@ const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = k => k * k * (3 - 2 * k), outQ = k => 1 - (1 - k) ** 3;
 const ramp = (t, a, d) => clamp01((t - a) / d);                       // 0→1 bắt đầu ở a, kéo dài d
-const win = (t, a, b, d = 0.5) => Math.min(ramp(t, a, d), 1 - ramp(t, b - d, d));
+const win0 = (t, a, b, d = 0.5) => Math.min(ramp(t, a, d), 1 - ramp(t, b - d, d));
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.random() * a.length | 0];
 const seeded = s => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
@@ -47,7 +50,7 @@ const HERO = {
   tadaouan: { im: 'bt_tdq', h: 226, pt: { p: 'ptc02' } },
 };
 const PT_HEAD = { pt_td: 0.13, ptc32: 0.17, pt_nks: 0.27, pt_ttt: 0.16, pt_cvd2: 0.22, pt_cvd3: 0.2, pt_dhn: 0.2, ptc02: 0.17 };
-const ART = ['kp_sky', 'kp_eye', 'kp_clouds', 'kp_bolts', 'kp_bolts_g', 'kp_impact', 'kp_impact_g', 'kp_loilong', 'kp_dragon', 'kp_phoenix', 'gq_inflow'];
+const ART = ['kp_sky', 'kp_eye', 'kp_clouds', 'kp_bolts', 'kp_bolts_g', 'kp_impact', 'kp_impact_g', 'kp_loilong', 'gq_inflow', ...INK_ART];
 // mây rời trôi vào che trời: [ô trong tờ, x, y, cỡ, lật, trễ]
 const PUFFS = [
   [0, 40, 92, 430, 0, 0.3], [1, 1236, 108, 450, 0, 0.45], [2, 318, 18, 390, 1, 0.7], [3, 968, 6, 410, 1, 0.8],
@@ -55,10 +58,14 @@ const PUFFS = [
   [3, 150, 190, 250, 0, 1.7], [2, 1136, 196, 260, 1, 1.85],
 ];
 
+// mây mực: [ô, lệch x, lệch y, bán kính quay, tốc độ, pha, cỡ, độ đậm]
+const MIST_WIN = [[0, 0, 34, 400, 0.3, 0.2, 0.66, 1], [2, 0, 20, 470, 0.3, 2.5, 0.74, 1], [1, 0, -170, 470, -0.24, 4.2, 0.66, 0.9], [3, 0, 46, 520, 0.27, 4.6, 0.8, 0.9], [0, 0, -300, 420, -0.26, 1.2, 0.52, 0.85]];
+const MIST_STORM = [[2, 0, 0, 470, 0.22, 3.6, 0.8, 1], [0, 0, -30, 430, 0.22, 5.4, 0.72, 1], [1, 0, 16, 510, -0.2, 4.6, 0.86, 1]];
+
 export function kiepNew(realm, o = {}) {
   return { realm, t: 0, last: performance.now(), ready: false, load: 0, phase: 'intro', walk: true, k: o.k || 1,
     n: 0, cur: 0, tEnd: 0, lift: 0, hp: 0, max: 0, ghost: 0, dashCd: 0, dashT: 0, dashReq: false, dashV: [0, 1],
-    plan: [], bolts: [], booms: [], cracks: [], rings: [], streams: [], parts: [], nums: [], flash: 0, sg: 0, pg: 0,
+    plan: [], bolts: [], booms: [], cracks: [], rings: [], streams: [], parts: [], nums: [], flash: 0, sg: 0, pg: 0, coil: null,
     move: kiepMove };
 }
 
@@ -107,6 +114,7 @@ export function kiepRelease(game) {
   const K = game._kiep; if (!K) return; const p = game.player;
   if (K.ready && game.scene && K.z0) game.scene.zoom = K.z0;
   if (game.scene) game.scene.kz = null;
+  inkRelease();
   if (K.ready && game.scene) bus.emit('music', game.scene.id);
   game.camFocus = null;
   if (p) { p.locked = false; p._solid = false; p._lift = 0; p.pose = null; p.invuln = 1.2; p.dashT = 0; }
@@ -191,13 +199,13 @@ function step(game, K, dt) {
     if (t >= K.endAt && K.plan.every(s => s.done)) return finish(game, K, true);
   } else if (K.phase === 'win') {
     const w = t - K.tEnd;
-    if (!K.burst && w >= 1.7) { K.burst = true; K.flash = 1; shake(24); sfx('victory'); sfx('boss');
+    if (!K.burst && w >= T_BURST) { K.burst = true; K.flash = 1; shake(24); sfx('victory'); sfx('boss');
       for (const [d, r, c, wd] of [[0, 620, [255, 226, 140], 26], [0.18, 430, [120, 255, 215], 16], [0.36, 300, [255, 255, 255], 8]]) K.rings.push({ born: t + d, life: 1.2, x: p.x, y: p.y, r, col: c, w: wd });
       for (let i = 0; i < 90; i++) { const a = rand(0, 6.28), v = rand(160, 700); K.parts.push({ wx: p.x, wy: p.y - 60, x: 0, y: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 120, born: t, life: rand(0.6, 1.5), col: pick([[255, 230, 150], [150, 255, 215], [255, 255, 255]]), s: rand(2, 5) }); } }
   }
   // linh khí khắp bản đồ đổ về chỗ độ kiếp
   const w = K.phase === 'win' ? t - K.tEnd : 0;
-  const rate = K.phase === 'intro' ? 46 : K.phase === 'storm' ? 16 : K.phase === 'win' ? (w < 2.2 ? 90 : 10) : 0;
+  const rate = K.phase === 'intro' ? 46 : K.phase === 'storm' ? 16 : K.phase === 'win' ? (w < T_BURST ? 90 : 0) : 0;
   K.sg += dt * rate * (gfx.low ? 0.6 : 1);
   while (K.sg >= 1) { K.sg -= 1; const a = rand(0, 6.28), r = rand(430, 1150);
     K.streams.push({ born: t, life: w ? rand(0.7, 1.1) : rand(1.1, 1.9), x: clamp(K.cx + Math.cos(a) * r, 30, sc.w - 30), y: clamp(K.cy + Math.sin(a) * r * 0.66, 40, sc.h - 20),
@@ -210,11 +218,12 @@ export function drawKiepGround(g, game) {
   const over = K.phase === 'win' || K.phase === 'lose', w = over ? t - K.tEnd : 0;
   g.save();
   // đất trời tối sầm lại quanh trận
-  const dk = ramp(t, 0, 2.2) * (K.phase === 'win' ? 1 - 0.42 * ramp(w, 1.3, 1) : 1);
+  const dk = ramp(t, 0, 2.2) * (K.phase === 'win' ? 1 - ramp(w, 1.7, 0.7) : 1);
   if (dk > 0) { const gr = g.createRadialGradient(K.cx, K.cy, 130, K.cx, K.cy, 700);
     gr.addColorStop(0, `rgba(10,5,30,${0.3 * dk})`); gr.addColorStop(1, `rgba(6,3,20,${0.72 * dk})`); g.fillStyle = gr; g.fillRect(sc.cam.x - 40, sc.cam.y - 40, W / z + 80, H / z + 80); }
   // vòng trận độ kiếp: ranh giới được đi
   const a = ramp(t, 0.1, 0.9) * (over ? 1 - ramp(w, 1.2, 1) : 1);
+  drawInkRing(g, K.cx, K.cy, ARX + 26, t, ramp(t, 0.15, 1.3), 0.95 * (over ? 1 - ramp(w, 0.9, 0.8) : 1), K.phase === 'win' ? 0.5 : 0.1, ARY / ARX);   // vòng mực quét quanh trận
   const col = K.phase === 'lose' ? [225, 60, 70] : K.phase === 'win' ? [255, 214, 120] : COLS[K.cur];
   if (a > 0) {
     g.save(); g.translate(K.cx, K.cy); g.scale(1, ARY / ARX); g.globalCompositeOperation = 'lighter';
@@ -272,13 +281,6 @@ function glowSprite(col) {
     gr.addColorStop(0, rgb(col, 1)); gr.addColorStop(0.4, rgb(col, 0.42)); gr.addColorStop(1, rgb(col, 0)); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); GLOWS.set(key, c); }
   return c;
 }
-let AZURE = null;
-function azureDragon(im) {
-  if (AZURE && AZURE.src === im) return AZURE.c;
-  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-  g.globalCompositeOperation = 'color'; g.fillStyle = '#1fbcff'; g.fillRect(0, 0, c.width, c.height);
-  g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); AZURE = { src: im, c }; return c;
-}
 const aura = (ctx, col, x, y, w, h, a) => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.drawImage(glowSprite(col), x - w / 2, y - h / 2, w, h); ctx.restore(); };
 const TINT = new Map();
 function tinted(key, im) {
@@ -333,65 +335,41 @@ function drawSky(ctx, K, t, a, part) {
   ctx.restore();
 }
 
-// ---------- rồng vàng, phượng lửa ----------
-// thân rồng uốn lượn: cắt dọc thành nhiều lát, lát càng xa đầu lắc càng mạnh
-function drawDragon(ctx, x, y, wd, sx, t, a, azure) {
-  const im0 = skImg('kp_dragon'); if (!im0 || a <= 0.01) return;
-  const im = azure ? azureDragon(im0) : im0, N = 56, sw = im.width / N, k = wd / im.width, h = im.height * k;
-  aura(ctx, azure ? [60, 180, 255] : [255, 180, 60], x, y, wd * 1.25, h * 1.7, 0.36 * a);
-  ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'high';
-  for (let i = 0; i < N; i++) { const u = 1 - (i + 0.5) / N, dy = Math.sin(t * 5.2 - u * 9.5) * (3 + 24 * u) * (wd / 560);
-    ctx.drawImage(im, i * sw, 0, Math.min(sw + 1.5, im.width - i * sw), im.height, -wd / 2 + i * sw * k, -h / 2 + dy, sw * k + 1, h); }
-  ctx.restore();
+// ---------- rồng vàng, phượng lửa cuốn quanh cột sáng ----------
+// tụ linh khí: xoắn ốc từ trời xuống quanh cột trên người; thiên lôi: cuộn quanh cột sáng treo từ mắt kiếp vân; vượt kiếp: lao xuống rồi cuốn ngược cột sáng lên trời
+function coilStep(K, dt, sx, sy) {
+  const t = K.t, w = K.phase === 'win' ? t - K.tEnd : 0, top = Math.max(150, sy - 300); let T;
+  if (K.phase === 'intro') T = { x: sx, y: lerp(-420, top, ease(ramp(t, 0.9, 1.9))), R: 142, rise: 33, k: 0.8, w: 1.9, rt: 6 };
+  else if (K.phase === 'win') T = w < 1.7 ? { x: sx, y: sy - 190, R: 120, rise: 27, k: 0.76, w: 3.4, rt: 3.4 } : { x: sx, y: lerp(sy - 190, Math.max(232, sy - 316), ease(ramp(w, 1.7, 2.6))), R: lerp(150, 172, ramp(w, 1.7, 2)), rise: 33, k: 0.9, w: 1.25, rt: 4 };
+  else if (K.phase === 'lose') T = { ...K.coil, y: -760, w: 2.4, rt: 1.4 };
+  else T = { x: 644, y: 118, R: 206, rise: 19, k: 0.84, w: 0.82, rt: 1.8 };
+  if (K.phase === 'win' && w > T_PT) { const q = ease(ramp(w, T_PT, 1.8)); T.R = lerp(172, 268, q); T.rise = lerp(30, 24, q); T.y += 40 * q; T.w = 0.95; }   // pháp tướng hiện: rồng phượng dãn vòng ra bao quanh
+  const C = K.coil || (K.coil = { ...T, th: 1.1, t: 0 }), q = 1 - Math.exp(-dt * T.rt);
+  for (const f of ['x', 'y', 'R', 'rise', 'k', 'w']) C[f] += (T[f] - C[f]) * q;
+  C.th += C.w * dt; C.t = t; return C;
 }
-function drawPhoenix(ctx, x, y, s, sx, t, a) {
-  const im = skImg('kp_phoenix'); if (!im || a <= 0.01) return;
-  const f = Math.floor(t * 8.5) % 4, yy = y + Math.sin(t * 8.5 * Math.PI / 2) * 7;
-  aura(ctx, [255, 100, 30], x, yy, s * 1.3, s * 1.1, 0.34 * a);
-  ctx.save(); ctx.translate(x, yy); ctx.scale(sx, 1); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(im, (f % 2) * 512, (f >> 1) * 512, 512, 512, -s / 2, -s / 2, s, s);
-  ctx.restore();
-}
-// quỹ đạo quanh trời kiếp: Kim Long, Hỏa Phượng; từ đạo thứ bảy thêm Thanh Long
-const FLOCK = [
-  { dragon: true, ph: 2.3, sp: 0.5, rx: 560, y: 204, ry: 70, size: 560, at: 1.5 },
-  { dragon: false, ph: 0.5, sp: -0.62, rx: 470, y: 252, ry: 56, size: 310, at: 1.7 },
-  { dragon: true, azure: true, ph: 2.3 + Math.PI, sp: 0.5, rx: 520, y: 232, ry: 84, size: 500, at: -1 },
-  { dragon: false, ph: 0.5 + Math.PI, sp: -0.62, rx: 500, y: 270, ry: 56, size: 270, at: -2 },   // phượng thứ hai: hiện khi vượt kiếp
-];
-function creatures(ctx, K, t, front, cx, cy, dt) {
-  const w = K.phase === 'win' ? t - K.tEnd : 0, away = K.phase === 'lose' ? ease(ramp(t - K.tEnd, 0.2, 1.8)) : 0;
-  const sp = K.phase === 'win' ? ease(ramp(w, 0.8, 1.6)) : 0;   // thắng: cuộn quanh pháp tướng
-  const turn = v => { const s = clamp(v * 7, -1, 1); return Math.abs(s) < 0.24 ? (s < 0 ? -0.24 : 0.24) : s; };
-  FLOCK.forEach((F, i) => {
-    const at = F.at >= 0 ? F.at : F.at === -1 ? K.tAz : K.phase === 'win' ? K.tEnd + 1.2 : null; if (at == null) return;
-    const enter = outQ(ramp(t, at, 2.2)); if (enter <= 0) return;
-    const th = t * F.sp + F.ph + w * (F.sp > 0 ? 0.55 : -0.7) * sp, s = Math.sin(th), c = Math.cos(th);
-    if ((s > 0) !== front) return;
-    let x = 640 + c * F.rx, y = F.y + s * F.ry, dir = F.sp > 0 ? -s : s;
-    if (sp) { x = lerp(x, cx + c * F.rx * 0.74, sp); y = lerp(y, cy + s * 90 + [-100, 140, 180, 120][i] + Math.sin(t * 1.4 + i * 2.6) * 40, sp); }
-    x += (1 - enter) * (i === 0 ? -1100 : 1100); y -= away * 560;
-    const depth = 0.86 + 0.14 * s, a = 1 - away, flip = enter < 0.9 ? (i === 0 ? 1 : -1) : turn(dir);
-    if (F.dragon) drawDragon(ctx, x, y, F.size * depth, flip, t + i, a, F.azure);
-    else drawPhoenix(ctx, x, y, F.size * depth, flip, t, a);
-    // vệt kim sa / tàn lửa phía sau
-    if (dt && a > 0.3 && Math.random() < (gfx.low ? 0.4 : 0.9)) for (let n = 0; n < 2; n++) K.parts.push({ x: x - flip * rand(110, 250) * depth, y: y + rand(-30, 40), vx: -flip * rand(10, 70), vy: rand(-10, 60), g: 40, born: t, life: rand(0.4, 1.1),
-      col: F.azure ? pick([[120, 220, 255], [215, 250, 255]]) : F.dragon ? pick([[255, 220, 110], [255, 250, 200]]) : pick([[255, 130, 50], [255, 200, 80]]), s: rand(2, 4.5) });
-  });
+function creatures(ctx, K, front, dt) {
+  const C = K.coil; if (!C || K.t < 0.9) return; const a = ramp(K.t, 0.9, 0.4), P = { ...C, th: C.th + Math.PI * 0.92, R: C.R * 1.36, y: C.y + C.rise * 1.5 };
+  if (front) { drawPhoenixCoil(ctx, P, true, a); drawDragonCoil(ctx, C, true, a); } else { drawDragonCoil(ctx, C, false, a); drawPhoenixCoil(ctx, P, false, a); }
+  // tàn lửa, kim sa rơi theo
+  if (front && dt && Math.random() < (gfx.low ? 0.35 : 0.8)) { const th = C.th - Math.random() * 6, z = Math.sin(th), fire = Math.random() < 0.45;
+    K.parts.push({ x: C.x + Math.cos(th) * C.R, y: C.y + C.rise * (C.th - th) + z * C.R * 0.24, vx: rand(-30, 30), vy: rand(-20, 60), g: 60, born: K.t, life: rand(0.5, 1.2), col: fire ? pick([[255, 120, 40], [255, 190, 70]]) : pick([[255, 215, 100], [255, 246, 190]]), s: rand(2, 4.5) }); }
 }
 
 // linh khí khắp bản đồ: vệt sáng cong đổ vào ngực
 function drawStreams(ctx, K, sc, tx, ty) {
   const t = K.t;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  const inkOn = K.world >= 0.6;
+  ctx.save(); ctx.globalCompositeOperation = inkOn ? 'source-over' : 'lighter'; ctx.lineCap = 'round';
   for (const m of K.streams) {
     const k = (t - m.born) / m.life; if (k < 0 || k >= 1) continue;
     const [ox, oy] = sc.toScreen(m.x, m.y), dx = tx - ox, dy = ty - oy, L = Math.hypot(dx, dy) || 1, mx = (ox + tx) / 2 - dy / L * m.bend, my = (oy + ty) / 2 + dx / L * m.bend - 90;
     const at = u => [(1 - u) * (1 - u) * ox + 2 * (1 - u) * u * mx + u * u * tx, (1 - u) * (1 - u) * oy + 2 * (1 - u) * u * my + u * u * ty];
     const u1 = Math.pow(k, 1.5), u0 = Math.max(0, u1 - 0.36), al = Math.min(1, k * 4) * (1 - ramp(k, 0.92, 0.08));
     let prev = at(u0);
-    for (let i = 1; i <= 5; i++) { const cur = at(u0 + (u1 - u0) * i / 5); ctx.strokeStyle = rgb(m.col, al * i / 5 * 0.85); ctx.lineWidth = m.w * (0.3 + 0.7 * i / 5);
+    for (let i = 1; i <= 5; i++) { const cur = at(u0 + (u1 - u0) * i / 5); ctx.strokeStyle = inkOn ? `rgba(22,18,26,${al * i / 5 * 0.8})` : rgb(m.col, al * i / 5 * 0.85); ctx.lineWidth = m.w * (0.3 + 0.7 * i / 5);
       ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(cur[0], cur[1]); ctx.stroke(); prev = cur; }
+    if (inkOn) continue;
     const R = m.w * 4.2; ctx.globalAlpha = al * 0.85; ctx.drawImage(glowSprite(m.col), prev[0] - R, prev[1] - R, R * 2, R * 2); ctx.globalAlpha = 1;
     ctx.fillStyle = `rgba(255,255,255,${al})`; ctx.beginPath(); ctx.arc(prev[0], prev[1], m.w * 0.55, 0, 7); ctx.fill();
   }
@@ -416,7 +394,7 @@ function pillar(ctx, x, y, wd, a, t, col) {
 const LL = 1.25;
 function loiLongDark(ctx, K) {
   const s = K.plan.find(q => q.main && q.k === 8); if (!s || !s.on) return;
-  const a = win(K.t, s.hitAt - LL - 0.25, s.hitAt + 0.35, 0.3); if (a > 0) { ctx.fillStyle = `rgba(14,3,38,${0.5 * a})`; ctx.fillRect(0, 0, W, H); }
+  const a = win0(K.t, s.hitAt - LL - 0.25, s.hitAt + 0.35, 0.3); if (a > 0) { ctx.fillStyle = `rgba(14,3,38,${0.5 * a})`; ctx.fillRect(0, 0, W, H); }
 }
 function loiLong(ctx, K, sc) {
   const D = skImg('kp_loilong'), s = K.plan.find(q => q.main && q.k === 8); if (!D || !s || !s.on) return;
@@ -472,7 +450,7 @@ function drawStrikes(ctx, K, sc) {
 
 function drawParts(ctx, K, sc) {
   const t = K.t;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.save(); ctx.globalCompositeOperation = K.world >= 0.6 ? 'source-over' : 'lighter';
   for (const q of K.parts) {
     const a = t - q.born; if (a < 0 || a >= q.life) continue;
     if (q.wx != null) { [q.x, q.y] = sc.toScreen(q.wx, q.wy); q.wx = null; }
@@ -494,7 +472,7 @@ function big(ctx, s, x, y, sz, c1, c2, a, scl = 1) {
 function hud(ctx, game, K, t) {
   const TX = W / 2;
   if (K.phase === 'intro') {
-    const a = win(t, 0.4, T_STORM + 0.2);
+    const a = win0(t, 0.4, T_STORM + 0.2);
     big(ctx, 'ĐỘ KIẾP ĐỘT PHÁ', TX, 64, 40, '#ffffff', '#b9a4ff', a, 1 + Math.max(0, 0.3 - (t - 0.4)) * 0.9);
     big(ctx, 'Linh khí khắp bản đồ đang đổ về — chuẩn bị đón chín đạo thiên lôi!', TX, 100, 18, '#ffffff', '#cdf6ff', a);
   }
@@ -538,64 +516,81 @@ export function drawKiepSky(ctx, game) {
   step(game, K, dt);
   if (sc.kz) sc.kz.a = lerp(1, 0.2, ramp(t, 0.2, 1.2));
   const z = sc.zoom, [sx, sy] = sc.toScreen(p.x, p.y), over = K.phase === 'win' || K.phase === 'lose', w = over ? t - K.tEnd : 0;
+  if (K.phase === 'win' && game.camFocus) { const e = 1 - Math.exp(-dt * 2.2); game.camFocus.x += (p.x - game.camFocus.x) * e; game.camFocus.y += (p.y - 178 / z - game.camFocus.y) * e; }   // máy quay ngước lên: thấy trọn cột sáng
   // độ cao bay lên lúc vượt kiếp
-  K.lift = K.phase === 'win' ? (w < 6 ? 78 * ease(ramp(w, 0.2, 1.4)) + Math.sin(t * 2.3) * 4 * ramp(w, 1, 1) : 78 * (1 - ease(ramp(w, 6, 1.1)))) : 0;
+  K.lift = K.phase === 'win' ? 84 * ease(ramp(w, 0.2, 1.4)) + Math.sin(t * 2.3) * 4 * ramp(w, 1, 1) : 0;
   p._lift = K.lift;
-  const chest = sy - (56 + K.lift) * z, storm = K.phase === 'win' ? 1 - 0.42 * ease(ramp(w, 0.8, 1.6)) : K.phase === 'lose' ? 1 - 0.6 * ramp(w, 1.5, 2) : 1;
+  const win = K.phase === 'win', chest = sy - (56 + K.lift) * z, storm = win ? 1 : K.phase === 'lose' ? 1 - 0.6 * ramp(w, 1.5, 2) : 1;
+  const q = K.world = win ? ramp(w, T_BURST + 0.06, 0.95) : 0, paper = q >= 1;   // thế giới thủy mặc mở ra tới đâu
+  coilStep(K, dt, sx, sy);
+  const C = K.coil, gone = win ? 0 : K.phase === 'lose' ? ramp(w, 0.2, 1.2) : 0;
   ctx.save();
-  // ám màu trời
-  ctx.fillStyle = K.phase === 'lose' ? `rgba(46,0,10,${0.34 * ramp(w, 0, 0.7)})` : `rgba(14,6,40,${0.2 * ramp(t, 0, 2) * storm})`; ctx.fillRect(0, 0, W, H);
-  drawSky(ctx, K, t, storm, 0);
-  const ptX = lerp(sx, W / 2, ease(ramp(w, 1.6, 1.6))), ptY = 360;
-  // thắng: nắng vàng rọi xuống, pháp tướng hiện sau lưng
-  if (K.phase === 'win') {
-    const a = ease(ramp(w, 1.7, 0.9)) * (1 - 0.0 * w);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    if (a > 0) { ctx.translate(ptX, 190); for (let i = 0; i < 18; i++) { const an = i * Math.PI / 9 + t * 0.14, len = 640 + Math.sin(t * 2 + i) * 40, g = ctx.createLinearGradient(0, 0, Math.cos(an) * len, Math.sin(an) * len);
-      g.addColorStop(0, `rgba(255,236,165,${0.22 * a})`); g.addColorStop(1, 'rgba(255,205,105,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(an - 0.055) * len, Math.sin(an - 0.055) * len); ctx.lineTo(Math.cos(an + 0.055) * len, Math.sin(an + 0.055) * len); ctx.fill(); }
-      glow(ctx, 0, 0, 300, [255, 214, 110], 0.36 * a); }
-    ctx.restore();
-    drawPT(ctx, K, ptX, 196, 540 * (0.84 + 0.16 * outQ(ramp(w, 1.7, 1.6))), a, t);
+  // ám màu trời, trời kiếp
+  if (!paper) {
+    ctx.fillStyle = K.phase === 'lose' ? `rgba(46,0,10,${0.34 * ramp(w, 0, 0.7)})` : `rgba(14,6,40,${0.2 * ramp(t, 0, 2) * storm})`; ctx.fillRect(0, 0, W, H);
+    drawSky(ctx, K, t, storm, 0);
   }
-  creatures(ctx, K, t, false, ptX, ptY, dt);
-  drawSky(ctx, K, t, storm, 1);
+  if (q > 0) {   // cảnh vật hóa tranh thủy mặc, nắng vàng loang quanh cột sáng
+    if (K.still) drawInkLand(ctx, t); else drawInkWorld(ctx, sx, chest, q, t, paper && w > T_BURST + 2 && fx.shake <= 0.3 ? c => { K.still = c; } : null);   // tranh mở xong: bản đồ phía sau dùng ảnh chụp sẵn (main.js dán K.still), nhẹ máy
+    ctx.save(); ctx.globalAlpha = q; const g = ctx.createRadialGradient(sx, sy - 210, 30, sx, sy - 210, 470); g.addColorStop(0, 'rgba(255,206,104,0.62)'); g.addColorStop(0.45, 'rgba(255,214,130,0.26)'); g.addColorStop(1, 'rgba(255,220,150,0)'); ctx.fillStyle = g; ctx.fillRect(sx - 480, -10, 960, H + 10); ctx.restore();
+    drawInkRing(ctx, sx, sy, 178 * z * (0.9 + 0.1 * ramp(w, 1.8, 1)), t, ramp(w, 1.85, 0.8), 0.95, 0.42, 0.5);
+  }
+  // mây mực và dải mực: nửa phía sau cột
+  const mistA = win ? 0.55 * (1 - q) + 0.95 * q : ramp(t, 0.7, 1.2) * (1 - gone) * (K.phase === 'storm' ? 0.62 : 0.85), ML = win ? MIST_WIN : MIST_STORM, mx = win ? sx : 644, my = win ? sy - 70 : K.phase === 'storm' ? 268 : 300;
+  const mist = front => drawInkMist(ctx, ML.map(m => [m[0], mx + m[1], my + m[2], ...m.slice(3)]), t, front, mistA, win && front ? 200 : 0);
+  const ribA = K.phase === 'intro' ? win0(t, 1.0, T_STORM + 0.2, 0.6) : win ? ramp(w, 0.3, 0.7) : 0, ptq = win ? ease(ramp(w, T_PT - 0.6, 1.2)) : 0, ribO = { x: sx, y: sy - (win ? lerp(390, 150, ptq) : 300), h: win ? lerp(400, 190, ptq) : 300, R: win ? 176 : C.R, k: win ? 1 : 0.8, t, t0: win ? K.tEnd + 0.3 : 1 };
+  mist(false); if (ribA > 0) drawInkRibbons(ctx, ribO, false, ribA);
+  if (K.phase !== 'storm') creatures(ctx, K, false, dt);
+  if (!paper) drawSky(ctx, K, t, storm * (win ? 1 - q : 1), 1);
+  if (K.phase === 'storm') creatures(ctx, K, false, dt);   // giữa kiếp vân: cả vòng rồng phượng nổi trên mây, quấn quanh cột lôi
   // mưa gió
-  const rain = ramp(t, 1.8, 2) * (K.phase === 'win' ? 1 - ramp(w, 0, 0.8) : 1);
+  const rain = ramp(t, 1.8, 2) * (win ? 1 - ramp(w, 0, 0.8) : 1);
   if (rain > 0) { ctx.strokeStyle = `rgba(195,208,255,${0.26 * rain})`; ctx.lineWidth = 1.2; ctx.beginPath();
     for (let i = 0; i < (gfx.low ? 70 : 130); i++) { const x = (((i * 197.3 - t * 430) % (W + 160)) + W + 160) % (W + 160) - 80, y = (i * 83.7 + t * (900 + (i % 5) * 95)) % (H + 40) - 20; ctx.moveTo(x, y); ctx.lineTo(x - 10, y + 23); } ctx.stroke(); }
+  // cột sáng: lúc tụ linh khí ở chỗ người đứng; lúc thiên lôi treo mờ từ mắt kiếp vân xuống giữa trận; vượt kiếp thì bùng lên trời
+  if (K.phase === 'intro') pillar(ctx, sx, sy, 74 * z, win0(t, 1.1, T_STORM + 0.3, 0.6), t, [90, 240, 210]);
+  if (K.phase === 'storm') { const [ax, ay] = sc.toScreen(K.cx, K.cy); pillar(ctx, lerp(sx, 644, ramp(t, T_STORM, 1.4)), lerp(sy, ay, ramp(t, T_STORM, 1.4)), 58, 0.34 + 0.08 * Math.sin(t * 5), t, COLS[K.cur]); }
+  const again = () => { if (p.hidden) return; ctx.save(); ctx.scale(z, z); ctx.translate(-sc.cam.x, -sc.cam.y); p.draw(ctx); ctx.restore(); };   // vẽ lại nhân vật lên trên cột sáng cho luôn thấy rõ
+  if (K.phase === 'storm') again();
   drawStreams(ctx, K, sc, sx, chest);
-  // linh khí xoáy quanh thân + trụ linh khí
-  const inflow = K.phase === 'intro' ? win(t, 0.8, T_STORM + 0.8, 0.7) : K.phase === 'win' ? win(w, 0, 2.6, 0.5) : 0;
+  if (win) { const grow = w < T_BURST ? 46 + 40 * ease(ramp(w, 0.1, 1.4)) : 86 + 74 * outQ(ramp(w, T_BURST, 0.5)); drawBeam(ctx, sx, sy, grow * (1 + 0.5 * ease(ramp(w, T_PT, 1.6))), ramp(w, 0.1, 0.5) * (1 - 0.3 * ramp(w, T_PT, 1.6)), t); }
+  // linh khí xoáy quanh thân
+  const inflow = K.phase === 'intro' ? win0(t, 0.8, T_STORM + 0.8, 0.7) : win ? win0(w, 0, T_BURST + 0.2, 0.4) : 0;
   if (inflow > 0) { const im = skImg('gq_inflow'); if (im) { const f = Math.floor(t * 14) % 16, fw = im.width / 4, s = 300 * z; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = inflow; ctx.translate(sx, chest); ctx.rotate(t * 0.8); ctx.drawImage(im, (f % 4) * fw, (f >> 2) * fw, fw, fw, -s / 2, -s / 2, s, s); ctx.restore(); } }
-  if (K.phase === 'intro') pillar(ctx, sx, sy, 74 * z, win(t, 1.1, T_STORM + 0.3, 0.6), t, [90, 240, 210]);
-  if (K.phase === 'win') pillar(ctx, sx, sy, lerp(70, 210, outQ(ramp(w, 1.6, 0.6))) * z, win(w, 0.2, 4.2, 0.6), t, [255, 205, 100]);
+  // pháp tướng hiện trong lòng cột sáng
+  if (win && w > T_PT) { const a = ease(ramp(w, T_PT, 1.1)), y0 = Math.max(178, sy - 372), g = ctx.createRadialGradient(sx, y0 + 130, 20, sx, y0 + 130, 270); g.addColorStop(0, `rgba(120,58,18,${0.62 * a})`); g.addColorStop(0.6, `rgba(170,92,28,${0.34 * a})`); g.addColorStop(1, 'rgba(210,130,40,0)');
+    ctx.fillStyle = g; ctx.fillRect(sx - 280, y0 - 150, 560, 560); drawPT(ctx, K, sx, y0, 500 * (0.88 + 0.12 * outQ(ramp(w, T_PT, 1.4))), a, t); }
   // hào quang hộ thể
   if (!over) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, sx, chest, 74 * z, COLS[K.cur], 0.3 + 0.08 * Math.sin(t * 7));
     ctx.lineWidth = 2; for (let i = 0; i < 2; i++) { ctx.strokeStyle = rgb(i ? [150, 230, 255] : [190, 160, 255], 0.75); ctx.beginPath(); ctx.ellipse(sx, sy - (20 + i * 46) * z, (38 - i * 6) * z, (13 - i * 2) * z, 0, t * (3.4 - i), t * (3.4 - i) + 4.4); ctx.stroke(); }
     ctx.restore(); }
-  // nhân vật ở đoạn kết
-  if (over && kiepHides(game)) {
-    const foot = sy - K.lift * z, hs = 132 * z;
-    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(sx, sy - 2, 34 * z, 12 * z, 0, 0, 7); ctx.fill();
-    if (K.phase === 'lose') { drawHero(ctx, K, 0, sx, sy, hs, 0.14 * ramp(w, 0, 0.5)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, sx, sy - 56 * z, 80 * z, [255, 70, 70], 0.55 * (1 - ramp(w, 0.3, 1.4))); ctx.restore(); }
-    else { const f = w < 1.7 ? 4 + (Math.floor(t * 6) % 4) : w < 6 ? 8 + (Math.floor(t * 6) % 4) : w < 6.8 ? 12 : w < 7.3 ? 13 : 14; drawHero(ctx, K, f, sx, foot, hs); }
-  }
   loiLongDark(ctx, K);
   if (!over) aim(ctx, K, sc);
   drawStrikes(ctx, K, sc);
-  creatures(ctx, K, t, true, ptX, ptY, dt);
+  creatures(ctx, K, true, dt);
+  if (ribA > 0) drawInkRibbons(ctx, ribO, true, ribA);
+  // nhân vật ở đoạn kết
+  if (over && kiepHides(game)) {
+    const foot = sy - K.lift * z, hs = (win ? lerp(132, 158, ease(ramp(w, 0.4, 1.6))) : 132) * z;
+    if (!win) { ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(sx, sy - 2, 34 * z, 12 * z, 0, 0, 7); ctx.fill(); }
+    if (K.phase === 'lose') { drawHero(ctx, K, 0, sx, sy, hs, 0.14 * ramp(w, 0, 0.5)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, sx, sy - 56 * z, 80 * z, [255, 70, 70], 0.55 * (1 - ramp(w, 0.3, 1.4))); ctx.restore(); }
+    else { const f = w < T_BURST ? 4 + (Math.floor(t * 6) % 4) : 8 + (Math.floor(t * 6) % 4); drawHero(ctx, K, f, sx, foot, hs); }
+  }
+  if (K.phase === 'intro') again();
+  if (K.phase !== 'storm') mist(true);
   loiLong(ctx, K, sc);
   // tia điện quanh người khi vừa trúng sét
   if (!over && p.flash > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(225,232,255,0.95)'; ctx.lineWidth = 2;
     for (let i = 0; i < 5; i++) { const a = rand(0, 6.28); zigzag(ctx, sx + Math.cos(a) * 36 * z, chest + Math.sin(a) * 56 * z, sx + Math.cos(a + 2) * 36 * z, chest + Math.sin(a + 2) * 56 * z, 24, Math.random); }
     glow(ctx, sx, chest, 90 * z, [190, 210, 255], 0.6); ctx.restore(); }
   drawParts(ctx, K, sc);
-  // bạo sáng đột phá
-  if (K.phase === 'win' && w >= 1.7 && w < 3) { const im = skImg('kp_impact_g'), q = (w - 1.7) / 1.3; if (im) { const f = q < 0.3 ? 1 : 2, s = lerp(500, 1700, outQ(q));
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - q; ctx.drawImage(im, (f % 2) * 512, (f >> 1) * 512, 512, 512, sx - s / 2, sy - s * 0.67, s, s); ctx.restore(); } }
-  // cánh hoa vàng
-  if (K.phase === 'win') for (let i = 0; i < 60; i++) { const d = w - 2 - (i % 19) * 0.12; if (d < 0) continue; const x = ((i * 211.7) % W) + Math.sin(t * 2 + i) * 22, y = -20 + d * (80 + (i % 5) * 26); if (y > H) continue;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(t * 2 + i); ctx.fillStyle = i % 3 ? 'rgba(255,222,130,0.9)' : 'rgba(150,255,215,0.8)'; ctx.beginPath(); ctx.ellipse(0, 0, 6, 2.6, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  if (win) {
+    // mực bung ra xé màn trời: vành mực chạy đúng mép tranh đang mở
+    const bk = (w - T_BURST + 0.04) / 1.05; if (bk >= 0 && bk < 1) drawInkBurst(ctx, sx, chest, Math.max(620, (40 + 960 * ease(q)) / 0.33), bk, 1, 0.9, 0.5);
+    // cánh hoa đỏ và chấm mực bay trên tranh
+    for (let i = 0; i < 46; i++) { const d = w - 2.3 - (i % 19) * 0.16; if (d < 0) continue; const x = (((i * 211.7 + d * (24 + i % 4 * 9)) % (W + 60)) + Math.sin(t * 1.7 + i) * 24) - 20, y = -20 + (d * (58 + (i % 5) * 21)) % (H + 60);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(t * 1.4 + i); ctx.fillStyle = i % 4 === 0 ? 'rgba(28,22,26,0.7)' : i % 4 === 1 ? 'rgba(232,166,60,0.95)' : 'rgba(196,38,52,0.92)'; ctx.beginPath(); ctx.ellipse(0, 0, i % 4 === 0 ? 3 : 7, i % 4 === 0 ? 3 : 3.4, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  }
   // số sát thương
   for (const n of K.nums) { const a = t - n.born; if (a >= 1.2) continue; const [nx, ny] = sc.toScreen(n.x, n.y); big(ctx, n.s, nx, ny - outQ(Math.min(1, a / 0.8)) * 46, n.sz, '#ffffff', n.c, 1 - ramp(a, 0.8, 0.4), 1 + Math.max(0, 0.15 - a) * 3); }
   K.nums = K.nums.filter(n => t - n.born < 1.2);

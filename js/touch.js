@@ -1,7 +1,7 @@
 // Điều khiển cảm ứng cho điện thoại / máy tính bảng: cần điều hướng ảo bên trái, nút kỹ năng bên phải.
 // Phát ra đúng các phím game đang đọc (w a s d, j k l, space, e, f, g, z x c v, q, tab, i, m, y, escape),
 // nên PC vẫn chơi bằng bàn phím/chuột như cũ. Tự bật khi máy có cảm ứng; nút "🎮" góc trên để bật/tắt.
-import { input } from './core.js?v=048610';
+import { input, W, H } from './core.js?v=055400';
 
 // phím một ký tự còn phát thêm sự kiện keydown để các đoạn QTE (bấm nhanh, bấm liên tục) nhận được trên điện thoại
 const press = k => { if (!input.keys.has(k)) { input.pressed.add(k); if (k.length === 1) window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k === ' ' ? 'Space' : 'Key' + k.toUpperCase() })); } input.keys.add(k); };
@@ -109,7 +109,7 @@ export function initTouch(canvas) {
   const zMove = e => { if (!zt) return; const t = e.changedTouches ? [...e.changedTouches].find(q => q.identifier === zt.id) : e; if (!t) return; e.preventDefault();
     if (Math.hypot(t.clientX - zt.x, t.clientY - zt.y) > 10) zt.moved = true; if (zt.moved) joyMove(t); };
   const zEnd = e => { if (!zt) return; const t = e.changedTouches ? [...e.changedTouches].find(q => q.identifier === zt.id) : e; if (!t) return;
-    if (!zt.moved && performance.now() - zt.t0 < 320) { const r = canvas.getBoundingClientRect(); input.mouse.x = (t.clientX - r.left) * canvas.width / r.width; input.mouse.y = (t.clientY - r.top) * canvas.height / r.height; input.mouse.clicked = true; input.mouse.down = false; }
+    if (!zt.moved && performance.now() - zt.t0 < 320) { const r = canvas.getBoundingClientRect(); input.mouse.x = (t.clientX - r.left) * W / r.width; input.mouse.y = (t.clientY - r.top) * H / r.height; input.mouse.clicked = true; input.mouse.down = false; }
     zt = null; knob.style.transform = ''; setDir(0, 0); globalThis.__joy = null; root.classList.remove('joyon'); joy.style.left = ''; joy.style.top = ''; joy.style.bottom = ''; };
   jz.addEventListener('touchstart', zStart, { passive: false }); jz.addEventListener('touchmove', zMove, { passive: false }); jz.addEventListener('touchend', zEnd); jz.addEventListener('touchcancel', zEnd);
   jz.addEventListener('mousedown', zStart); addEventListener('mousemove', e => { if (zt && zt.id === undefined) zMove(e); }); addEventListener('mouseup', e => { if (zt && zt.id === undefined) zEnd(e); });
@@ -184,7 +184,7 @@ export function initTouch(canvas) {
     // chỉ xét bảng đang mở (olNpc / olShop / olInsp vẫn còn giá trị sau khi đóng bảng — xét chúng thì mất nút ảo sau khi nói chuyện NPC rồi dịch chuyển)
     const hide = !!(U.panel || U.map || U.dialog || U.olCreate || (g && g._kiep && !g._kiep.walk)); if (hide && !root.classList.contains('pnl') && (zt || jid !== null)) zReset(); root.classList.toggle('pnl', hide); if (ol !== root.classList.contains('ol')) { root.classList.toggle('ol', ol); if (ol && saved.joy) { joy.style.left = ''; joy.style.top = ''; joy.style.bottom = ''; } } }, 400);
   // chạm vào màn chơi: chọn nút giao diện/hội thoại như cú nhấp chuột, không phóng to trang
-  const pos = t => { const r = canvas.getBoundingClientRect(); input.mouse.x = (t.clientX - r.left) * canvas.width / r.width; input.mouse.y = (t.clientY - r.top) * canvas.height / r.height; };
+  const pos = t => { const r = canvas.getBoundingClientRect(); input.mouse.x = (t.clientX - r.left) * W / r.width; input.mouse.y = (t.clientY - r.top) * H / r.height; };
   canvas.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; pos(t); input.mouse.down = true; input.mouse.clicked = true; }, { passive: false });
   canvas.addEventListener('touchmove', e => { e.preventDefault(); pos(e.changedTouches[0]); }, { passive: false });
   canvas.addEventListener('touchend', e => { e.preventDefault(); input.mouse.down = false; }, { passive: false });

@@ -1,12 +1,12 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { W, H, bus, input, assets } from './core.js?v=048610';
-import { addText, pfx } from './combat.js?v=048610';
-import { ui, button, toast, note, FONT } from './ui.js?v=048610';
-import { save } from './quest.js?v=048610';
-import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, olStage, OL_STAGE } from './oldata.js?v=048610';
-import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=048610';
-import { giveGem, GEMS } from './olextra.js?v=048610';
+import { W, H, bus, input, assets, gfx } from './core.js?v=055400';
+import { addText, pfx } from './combat.js?v=055400';
+import { ui, button, toast, note, FONT } from './ui.js?v=055400';
+import { save } from './quest.js?v=055400';
+import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, olStage, OL_STAGE } from './oldata.js?v=055400';
+import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=055400';
+import { giveGem, GEMS } from './olextra.js?v=055400';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -66,7 +66,7 @@ export function drawLevelFx(ctx, game, dt) {
   text(ctx, F.realm ? 'ĐỘT PHÁ CẢNH GIỚI' : 'THĂNG CẤP', 0, -40, 22, F.realm ? '#ffc8ff' : '#ffe9a8', { align: 'center', bold: true });
   ctx.font = `bold 64px ${FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 7; ctx.strokeStyle = '#5a3008'; ctx.strokeText(F.realm || `Cấp ${F.lv}`, 0, 26);
   const gr = ctx.createLinearGradient(0, -24, 0, 26); gr.addColorStop(0, '#fff6c8'); gr.addColorStop(1, '#e0a030'); ctx.fillStyle = gr; ctx.fillText(F.realm || `Cấp ${F.lv}`, 0, 26);
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
+  ctx.setTransform(gfx.ss, 0, 0, gfx.ss, 0, 0); ctx.globalAlpha = a;
   const L = F.realm ? [F.rnote, ...F.lines] : F.lines;
   L.forEach((l, i) => { const yy = cy + 64 + i * 24, k = Math.min(1, Math.max(0, (F.t - 0.25 - i * 0.12) * 4)); ctx.globalAlpha = a * k; text(ctx, l, cx, yy, 16, i === 0 && F.realm ? '#ffc8ff' : '#fff2c8', { align: 'center', bold: true }); });
   ctx.restore();

@@ -1,14 +1,15 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { W, H, bus, input, assets } from './core.js?v=048610';
-import { atlases } from './entities.js?v=048610';
-import { addText, pfx } from './combat.js?v=048610';
-import { ui, button, toast, note, FONT } from './ui.js?v=048610';
-import { save } from './quest.js?v=048610';
-import { OL_SERVER } from './olcfg.js?v=048610';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=048610';
-import { SCENES } from './data.js?v=048610';
+import { W, H, bus, input, assets } from './core.js?v=055400';
+import { atlases } from './entities.js?v=055400';
+import { idlePose } from './sprites.js?v=055400';
+import { addText, pfx } from './combat.js?v=055400';
+import { ui, button, toast, note, FONT } from './ui.js?v=055400';
+import { save } from './quest.js?v=055400';
+import { OL_SERVER } from './olcfg.js?v=055400';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=055400';
+import { SCENES } from './data.js?v=055400';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -86,7 +87,7 @@ class Remote {
   constructor(n) { this.n = n; this.x = this.tx = 0; this.y = this.ty = 0; this.dir = 0; this.frame = 0; this.scale = 0.85; this.isRemote = true; this.first = true; }
   set(m) { Object.assign(this, { s: m.s, tx: m.x, ty: m.y, dir: m.d, an: m.an, c: m.c, lv: m.lv, hp: m.hp, mh: m.mh, pk: m.pk, cl: m.cl, ti: m.ti, pet: m.pet, mt: m.mt, dead: m.dead }); if (this.first) { this.x = m.x; this.y = m.y; this.first = false; } this.seen = performance.now(); }
   update(dt) { const dx = this.tx - this.x, dy = this.ty - this.y, d = Math.hypot(dx, dy); if (d > 600) { this.x = this.tx; this.y = this.ty; } else if (d > 1) { const k = Math.min(1, dt * 10); this.x += dx * k; this.y += dy * k; }
-    this.moving = d > 4 || this.an === 'run'; this.frame += dt * (this.moving ? 14 : 5); }
+    this.moving = d > 4 || this.an === 'run'; this.frame += dt * (this.moving ? 16 : 5); }
   draw(ctx) {
     const A = atlases[WALK[this.c]] || atlases.tadiem; if (!A) return;
     // linh thú đi theo (vẽ trước, nằm sau lưng)
@@ -97,7 +98,8 @@ class Remote {
     let lift = 0; const MO = this.mt && !this.dead && globalThis.__mountAtlas ? globalThis.__mountAtlas('mo_' + this.mt) : null;
     if (MO) { MO.draw(ctx, 'walk', this.dir || 0, this.moving ? this.frame * 0.8 : 0, this.x, this.y, this.scale * 1.08); lift = (MOUNT_SEAT[this.mt] || 44) * 1.1; }
     const an = this.dead ? 'fall' : this.moving && !lift && A.m.anims.run ? 'run' : 'walk';
-    A.draw(ctx, A.m.anims[an] ? an : 'walk', this.dir || 0, this.dead ? 7 : this.moving && !lift ? this.frame : 0, this.x, this.y - lift, this.scale, { alpha: this.dead ? 0.6 : 1 });
+    if (A.m.anims.idle && !this.dead && !(this.moving && !lift)) { const q = idlePose(A, this, this.dir || 0); A.draw(ctx, q[0], this.dir || 0, q[1], this.x, this.y - lift, this.scale); }
+    else A.draw(ctx, A.m.anims[an] ? an : 'walk', this.dir || 0, this.dead ? 7 : this.moving && !lift ? this.frame : 0, this.x, this.y - lift, this.scale, { alpha: this.dead ? 0.6 : 1 });
     this.lift = lift;
   }
 }
@@ -150,7 +152,7 @@ export function pvpComboHook() {}
 export function drawNetLabels(ctx, game) {
   if (!netOn()) return; const sc = game.scene;
   for (const r of netActors(game)) {
-    const [sx, sy] = sc.toScreen(r.x, r.y - 128 * sc.scaleAt(r.y) - (r.lift || 0)), C = OL_CLASSES[r.c];
+    const A = atlases[WALK[r.c]], th = A && A.topH ? A.topH() : null, [sx, sy] = sc.toScreen(r.x, r.y - (th ? th * r.scale + 8 : 128) * sc.scaleAt(r.y) - (r.lift || 0)), C = OL_CLASSES[r.c];
     if (r.ti) text(ctx, `「${r.ti}」`, sx, sy - 34, 12, '#ffcf6a', { align: 'center', bold: true });
     text(ctx, `${r.cl ? `[${r.cl}] ` : ''}${r.n} · Cấp ${r.lv}`, sx, sy - 18, 13, r.pk ? '#ff8a7a' : NET.party.mem.some(m => m.n === r.n) ? '#9fe68a' : '#bfe3ff', { align: 'center', bold: true });
     if (r.mh) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(sx - 30, sy - 12, 60, 5); ctx.fillStyle = '#ff6a5a'; ctx.fillRect(sx - 30, sy - 12, 60 * Math.max(0, Math.min(1, r.hp / r.mh)), 5); }

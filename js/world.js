@@ -1,8 +1,8 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand, gfx } from './core.js?v=048610';
-import { SCENES } from './data.js?v=048610';
-import { groundFx } from './olgfx.js?v=048610';
-import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=048610';
+import { W, H, assets, clamp, rand, gfx } from './core.js?v=055400';
+import { SCENES } from './data.js?v=055400';
+import { groundFx } from './olgfx.js?v=055400';
+import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=055400';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -202,9 +202,9 @@ export class Scene {
     const now = performance.now(), t = now / 1000, dt = Math.min(0.05, (now - this.lastT) / 1000); this.lastT = now;
     ctx.fillStyle = '#120c08'; ctx.fillRect(0, 0, W, H);
     // bản đồ pixel: khóa máy quay vào đúng điểm ảnh màn hình để nền không lăn tăn khi đi
-    ctx.save(); ctx.scale(z, z); if (this.def.pixel) ctx.translate(-Math.round(cx * z) / z, -Math.round(cy * z) / z); else ctx.translate(-cx, -cy);
+    ctx.save(); ctx.scale(z, z); if (this.def.pixel) ctx.translate(-Math.round(cx * z * gfx.ss) / (z * gfx.ss), -Math.round(cy * z * gfx.ss) / (z * gfx.ss)); else ctx.translate(-cx, -cy);
     { const sx = Math.max(0, Math.floor(cx)), sy = Math.max(0, Math.floor(cy)), sw = Math.min(this.w, Math.ceil(cx + vw) + 1) - sx, sh = Math.min(this.h, Math.ceil(cy + vh) + 1) - sy;
-      if (this.def.pixel && !this.def.paint) ctx.imageSmoothingEnabled = false;
+      if (this.def.pixel && !this.def.paint && gfx.ss === 1) ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.ground, sx, sy, sw, sh, sx, sy, sw, sh); ctx.imageSmoothingEnabled = true; }
     if (this.def.online && !this.def.interior && gfx.anim) edgeMist(ctx, this, cx, cy, vw, vh, t);   // mây mù trôi ở mép
     const FX = this.def.online && gfx.anim ? groundFx(this) : null;   // bản Online: mặt sàn động (sáng, sét, dung nham, trận pháp…)

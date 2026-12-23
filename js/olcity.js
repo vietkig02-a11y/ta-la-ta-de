@@ -4,18 +4,19 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { W, H, bus, input, assets } from './core.js?v=048610';
-import { addText, addFx, pfx, PFX } from './combat.js?v=048610';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=048610';
-import { save } from './quest.js?v=048610';
-import { atlases } from './entities.js?v=048610';
-import { SCENES } from './data.js?v=048610';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=048610';
-import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, ogMake, ogTierOfLv } from './olgear.js?v=048610';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=048610';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=048610';
-import { skImg } from './olskfx.js?v=048610';
-import { OL_MATS, matsOf, giveMat } from './olbreak.js?v=048610';
+import { W, H, bus, input, assets } from './core.js?v=055400';
+import { addText, addFx, pfx, PFX } from './combat.js?v=055400';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=055400';
+import { save } from './quest.js?v=055400';
+import { atlases } from './entities.js?v=055400';
+import { idlePose } from './sprites.js?v=055400';
+import { SCENES } from './data.js?v=055400';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle } from './oldata.js?v=055400';
+import { OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, ogMake, ogTierOfLv } from './olgear.js?v=055400';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=055400';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=055400';
+import { skImg } from './olskfx.js?v=055400';
+import { OL_MATS, matsOf, giveMat } from './olbreak.js?v=055400';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -240,7 +241,7 @@ export function drawInspPanel(ctx, game) {
   txt(ctx, `${I.clan ? 'Bang ' + I.clan : 'Chưa vào bang'}${I.ti ? ' · 「' + I.ti + '」' : ''} · ${I.online ? '● đang online' : '○ offline'}`, x + 24, y + 78, 12, I.online ? '#9fe68a' : DIM);
   // model + ô trang bị
   const mx = x + 24, my = y + 92, mw = 420, mh = 380; ctx.fillStyle = 'rgba(255,255,255,0.035)'; ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 12); ctx.fill();
-  const A = atlases[WALK[d.cls]] || atlases.tadiem; if (A) A.draw(ctx, 'walk', 0, 0, mx + mw / 2, my + mh - 40, 2.0);
+  const A = atlases[WALK[d.cls]] || atlases.tadiem; if (A) { const q = A.m.anims.idle ? idlePose(A, ui, 0) : ['walk', 0]; A.draw(ctx, q[0], 0, q[1], mx + mw / 2, my + mh - 40, 2.0); }
   const on = (d.gear && d.gear.on) || {}, bag = (d.gear && d.gear.bag) || [], SS = 58; let hover = null;
   OG_SLOTS.forEach(([sl, nm], i) => { const sx = i < 5 ? mx + 10 : mx + mw - 10 - SS, sy = my + 12 + (i % 5) * 72, it = bag.find(b => b.uid === on[sl]);
     if (it) { ogIcon(ctx, it, sx, sy, SS); if (input.mouse.x > sx && input.mouse.x < sx + SS && input.mouse.y > sy && input.mouse.y < sy + SS) hover = { it, sx, sy }; }

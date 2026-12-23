@@ -1,9 +1,10 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=048610';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=048610';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=048610';
-import { ptOn } from './thanthong.js?v=048610';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=048610';
+import { idlePose } from './sprites.js?v=055400';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=055400';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=055400';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=055400';
+import { ptOn } from './thanthong.js?v=055400';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=055400';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -114,6 +115,8 @@ class Actor {
     const opts = { breath: still ? performance.now() / 420 + ((this.x * 0.013 + this.y * 0.007) % 6.28) : null, wave: still && !this.down && (this instanceof Player || this instanceof NPC) ? performance.now() / 300 + ((this.x * 0.013 + this.y * 0.007) % 6.28) : null, tint: own ? (this.tint || null) : this.tint || this.ch.tint || (this.d && this.d.tint) || (this.ch.fbTint && this.atlas !== atlases[this.ch.atlas] ? this.ch.fbTint : null), flash: this.flash > 0, alpha: this.dead ? Math.max(0, 1 - Math.max(0, this.deadT - 1.2)) : (this.invuln > 0 && this.isPlayer && !this._solid ? 0.55 : 1) };
     // NPC đứng trên bản đồ Online: chạy hoạt ảnh nghỉ (thở, tóc áo lay, thỉnh thoảng làm một động tác riêng)
     if (still && this instanceof NPC && !this.down && this.dir === 0 && A.m.idle && window.__OL_ONLY && A.drawIdle(ctx, this.x, this.y - (this._lift || 0), this.scale, idleFrame(this, A.m.idle.n), opts)) return;
+    // model nhân vật chính bản mới: có hàng đứng thở riêng (đứng là chạy vòng thở, tóc áo lay theo gió)
+    if (A.m.anims.idle && !this.dead && !this.down && (anim === 'walk' || anim === 'idle' || (this._onMount && anim === 'run')) && (this.isPlayer || still)) { const q = idlePose(A, this, this.dir); opts.wave = null; if (opts.breath == null) opts.breath = performance.now() / 420; A.draw(ctx, q[0], this.dir, q[1], this.x, this.y - (this._lift || 0), this.scale, opts); return; }
     A.draw(ctx, has ? anim : 'walk', this.dir, fr, this.x, this.y - (this._lift || 0), this.scale * (own && A.m.res ? 1 : 1), opts);
   }
 }
@@ -475,8 +478,10 @@ export class Player extends Actor {
   }
 }
 
-Player.prototype.draw = function (ctx) { const lift = globalThis.__mountDraw ? globalThis.__mountDraw(ctx, this) : 0; if (lift) { ctx.save(); ctx.translate(0, -lift); } this.drawMain(ctx); if (lift) ctx.restore(); };
+Player.prototype.draw = function (ctx) { const lift = globalThis.__mountDraw ? globalThis.__mountDraw(ctx, this) : 0; this._onMount = lift > 0; if (lift) { ctx.save(); ctx.translate(0, -lift); } this.drawMain(ctx); if (lift) ctx.restore(); };
 Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && this.form !== 'soul' && !(this.state && this.state.auraOff) ? Math.max(this.auraA, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) { const b = this.bf || {}; { const au = this.state && this.state.aura, cl = au && AURA_CLS.find(c => c.id === au.cls); drawAura(ctx, this, cl ? cl.col : [255, 190, 220], aa, b.kimchung > 0 ? 'thanh' : b.cuuduong > 0 ? 'long' : (au && au.kind) || 'hoa'); } } const sa = hasSwordAura(this) && this.form !== 'soul'; if (sa) drawSwordAura(ctx, this, 'back', aa > 0 ? 1 : 0.55); this.drawBody(ctx); if (sa) drawSwordAura(ctx, this, 'front', aa > 0 ? 1 : 0.55); if (!this.hidden && this.form !== 'soul') drawShield(ctx, this); };
+// bộ khung đánh tải sau: chưa về kịp thì dùng tạm model đi lại, không để nhân vật biến mất
+function fightAtl(a) { const F = a.fightAtlas; if (F && F.lazyName) { F.need(); return a.atlas; } return F || a.atlas; }
 Player.prototype.drawBody = function (ctx) {
   if (this.hidden || !isFinite(this.x) || !isFinite(this.y)) return;
   if (this.form === 'soul') {
@@ -496,7 +501,7 @@ Player.prototype.drawBody = function (ctx) {
     const c = this.combo, k = Math.min(0.999, c.t / c.step.dur);
     this.shadow(ctx); atlases.tadiem_vl_a.draw(ctx, 'walk', this.dir, Math.floor(k * 8), this.x, this.y, this.scale, { alpha: this.invuln > 0 ? 0.6 : 1 }); return;
   }
-  if (this.heroPose && !this.combo) { const hp = this.heroPose, FA = this.fightAtlas || this.atlas; if (FA.m.anims[hp.anim] || FA.m.anims.cast) { this.shadow(ctx); FA.draw(ctx, FA.m.anims[hp.anim] ? hp.anim : 'cast', this.dir, Math.min(7.99, hp.t / hp.dur * 8), this.x, this.y, this.scale, { alpha: this.invuln > 0 ? 0.6 : 1 }); return; } }
+  if (this.heroPose && !this.combo) { const hp = this.heroPose, FA = fightAtl(this); if (FA.m.anims[hp.anim] || FA.m.anims.cast) { this.shadow(ctx); FA.draw(ctx, FA.m.anims[hp.anim] ? hp.anim : 'cast', this.dir, Math.min(7.99, hp.t / hp.dur * 8), this.x, this.y, this.scale, { alpha: this.invuln > 0 ? 0.6 : 1 }); return; } }
   // binh khí có hoạt ảnh tấn công riêng cho nhân vật (Gemini vẽ theo model): wa/wa_<nhân vật>_<binh khí>, 1 hàng 8 khung, quay phải
   if (this.combo && this.world !== 'quanhung') { const W0 = waSheet(this), im = W0 && W0.im, M = W0 && W0.M;
     if (M && M.g8) { const c = this.combo, k = Math.min(0.999, c.t / (c.step.dur || 0.3)), f = Math.floor(k * 8), row = this.dir & 7, sc = this.scale * g8H(this) / (0.8 * M.fw);
@@ -506,7 +511,7 @@ Player.prototype.drawBody = function (ctx) {
       this.shadow(ctx); ctx.save(); ctx.translate(this.x, this.y); if (flip) ctx.scale(-1, 1); if (this.invuln > 0) ctx.globalAlpha = 0.6;
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, f * M.fw, 0, M.fw, M.fh, -M.ax * sc, -M.ay * sc, M.fw * sc, M.fh * sc); ctx.restore(); return; } }
   // bản Online (kể cả Tạ Diệm): đánh thường dùng đúng model của nhân vật, phát đủ khung và lao người nhẹ theo hướng đòn
-  if (this.combo && (this.atlas !== atlases.tadiem || (this.state && this.state.online))) { const c = this.combo, k = Math.min(0.999, c.t / (c.step.dur || 0.3)), FA = this.fightAtlas || this.atlas, an = FA.m.anims.attack ? 'attack' : 'strike';
+  if (this.combo && (this.atlas !== atlases.tadiem || (this.state && this.state.online))) { const c = this.combo, k = Math.min(0.999, c.t / (c.step.dur || 0.3)), FA = fightAtl(this), an = FA.m.anims.attack ? 'attack' : 'strike';
     const push = Math.sin(Math.min(1, k * 1.4) * Math.PI) * (c.step.knock ? 18 : c.i % 2 ? 11 : 7);
     const d = FA === atlases.tadiem && this.dir === 0 ? (c.i % 2 ? 7 : 1) : this.dir;   // model Tạ Diệm nhìn thẳng gần như đứng yên: ra chưởng chếch trái/phải luân phiên
     this.shadow(ctx); FA.draw(ctx, an, d, k * (FA.m.anims[an] ? FA.frames(an) : 6), this.x + Math.cos(c.ang) * push, this.y + Math.sin(c.ang) * push * 0.6, this.scale, { flash: this.flash > 0, alpha: this.invuln > 0 ? 0.6 : 1 }); drawWeapon(ctx, this, c); return; }

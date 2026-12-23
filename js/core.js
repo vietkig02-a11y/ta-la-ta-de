@@ -152,5 +152,25 @@ gfx.set = m => { gfx.mode = m; try { localStorage.setItem('tld_gfx', m); } catch
 gfx.sample = ms => { gfx.ft = gfx.ft * 0.97 + ms * 0.03; if (++gfx.n % 60 === 0) gfx.apply(); };
 gfx.apply();
 // bật / tắt hiệu ứng động của bản đồ (mây mù, ánh sáng, sét, dung nham, hạt thời tiết…) — chiêu thức không bị ảnh hưởng
+// ĐỘ NÉT KHUNG VẼ (gfx.ss): 1 = 1280×720 như cũ; lớn hơn thì vẽ ở độ phân giải cao hơn cho nhân vật, chữ, bản đồ sắc nét trên màn hình to.
+// Đồ họa "Cao" = nét tối đa, "Thấp" = 1; "Tự động" thử nâng từng nấc khi máy chạy mượt, tụt khung hình thì hạ lại và nhớ cho lần sau.
+const SS_STEP = [1, 1.25, 1.5];
+gfx.ss = 1; gfx.ssCap = (() => { try { const v = +localStorage.getItem('tld_ss_cap'); return SS_STEP.includes(v) ? v : 1.5; } catch (e) { return 1.5; } })();
+gfx.ssFit = canvas => { const r = canvas.getBoundingClientRect(), k = r.width * (globalThis.devicePixelRatio || 1) / W; return SS_STEP.filter(v => v <= 1 || v <= k + 0.06).pop(); };   // màn hình nhỏ thì vẽ to hơn cũng vô ích
+gfx.ssApply = (canvas, ctx, v) => { gfx.ss = v; canvas.width = Math.round(W * v); canvas.height = Math.round(H * v); ctx.setTransform(v, 0, 0, v, 0, 0); };
+let ssT = 0, ssBad = 0, ssN = 0;
+gfx.ssBoot = (canvas, ctx) => { let v = 1; try { v = +localStorage.getItem('tld_ss') || 1; } catch (e) {} const fit = gfx.ssFit(canvas); v = gfx.mode === 'low' ? 1 : gfx.mode === 'high' ? fit : Math.min(fit, gfx.ssCap, SS_STEP.includes(v) ? v : 1); if (v !== 1) gfx.ssApply(canvas, ctx, v); };
+gfx.ssTick = (canvas, ctx, ms) => {   // gọi đầu mỗi khung khi đang chơi; ms = thời gian khung vừa rồi
+  const fit = gfx.ssFit(canvas), want = gfx.mode === 'low' ? 1 : gfx.mode === 'high' ? fit : Math.min(fit, gfx.ssCap);
+  if (gfx.mode !== 'auto') { if (gfx.ss !== want) gfx.ssApply(canvas, ctx, want); return; }
+  if (gfx.ss > want) { gfx.ssApply(canvas, ctx, want); ssT = ssBad = ssN = 0; return; }
+  ssT += ms; ssN++; if (ms > 26) ssBad++;
+  if (ssT < 4000) return;
+  const avg = ssT / ssN, bad = ssBad / ssN; ssT = ssBad = ssN = 0;
+  const at = SS_STEP.indexOf(gfx.ss);
+  if (gfx.ss > 1 && (avg > 21 || bad > 0.14)) { gfx.ssCap = SS_STEP[at - 1]; try { localStorage.setItem('tld_ss_cap', gfx.ssCap); } catch (e) {} gfx.ssApply(canvas, ctx, gfx.ssCap); }
+  else if (gfx.ss < want && avg < 17.6 && bad < 0.03) gfx.ssApply(canvas, ctx, SS_STEP[at + 1]);
+  else if (gfx.ss > 1) { try { localStorage.setItem('tld_ss', gfx.ss); } catch (e) {} }   // nấc này chạy ổn: lần sau vào game dùng luôn
+};
 gfx.anim = (() => { try { return localStorage.getItem('tld_fx_anim') !== '0'; } catch (e) { return true; } })();
 gfx.setAnim = on => { gfx.anim = !!on; try { localStorage.setItem('tld_fx_anim', on ? '1' : '0'); } catch (e) {} };

@@ -1,5 +1,5 @@
 // Atlas nhân vật: 5 hướng gốc (S, SW, W, NW, N), 3 hướng còn lại lật gương.
-import { assets } from './core.js?v=048610';
+import { assets } from './core.js?v=055400';
 const ROWDIR = [0, 1, 2, 3, 4, 3, 2, 1];
 const LV = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]];
 const FLIP = [false, false, false, false, false, true, true, true];
@@ -11,6 +11,16 @@ function waveBlit(ctx, src, sx, sy, cw, chh, ax, ay, scale, t) {
     const s0 = k * chh / N, s1 = Math.min(chh, (k + 1) * chh / N + 0.75), y0 = (s0 - ay) * scale, y1 = (s1 - ay) * scale, o0 = off(y0), o1 = off(y1), m = (o0 - o1) / (y0 - y1);
     ctx.save(); ctx.transform(1, 0, m, 1, o1 - m * y1, 0); ctx.drawImage(src, sx, sy + s0, cw, s1 - s0, -ax * scale, y0, cw * scale, y1 - y0); ctx.restore();
   }
+}
+
+// ĐỨNG NGHỈ của model nhân vật chính (atlas có hàng `idle`, `gest`): vòng thở và gió lay 8 khung chạy liên tục;
+// nhìn thẳng thì sau vài vòng làm một động tác riêng. a = đối tượng giữ mốc thời gian, trả [hoạt ảnh, khung]
+const GEST = [[1, 0.13], [2, 0.13], [3, 0.15], [4, 0.62], [5, 0.15], [6, 0.14], [7, 0.12]], GEST_T = GEST.reduce((q, g) => q + g[1], 0), IDLE_FPS = 6;
+export function idlePose(A, a, dir = 0) {
+  const now = performance.now() / 1000; if (!a._stT || now - (a._stL || 0) > 0.3) a._stT = now; a._stL = now;   // vừa dừng bước thì bắt đầu từ khung đầu
+  const L = 8 / IDLE_FPS, t = now - a._stT, G = A.m.anims.gest;
+  if (G && dir === 0) { const R = L * 4, c = t % (R + GEST_T); if (c >= R) { let g = c - R; for (const [f, d] of GEST) { if (g < d) return ['gest', f]; g -= d; } return ['idle', 0]; } return ['idle', c * IDLE_FPS % 8]; }
+  return ['idle', t * IDLE_FPS % 8];
 }
 
 export class Atlas {
@@ -59,17 +69,18 @@ export class Atlas {
     // atlas chỉ có đi/đứng (bộ 65 ảnh): đòn đánh dùng khung sải bước + lao người tới trước cho ra động tác ra đòn
     let lunge = 0, lie = 0;
     // không có dáng ngã: nằm nghiêng bằng khung đứng
-    if (anim === 'fall' && !this.m.anims.fall && this.m.anims.walk) { lie = Math.min(1, Math.max(0, (frame - 2) / 4)); anim = 'walk'; frame = 0; }
+    if (anim === 'fall' && !this.m.anims.fall && this.m.anims.walk) { lie = Math.min(1, Math.max(0, (frame - 2) / 4)); anim = this.m.anims.idle ? 'idle' : 'walk'; frame = 0; }
     if (!this.m.anims[anim] && anim !== 'walk' && anim !== 'run' && anim !== 'idle' && this.m.anims.walk) { const k = (frame % 6) / 6; lunge = Math.sin(Math.min(1, k * 1.6) * Math.PI); frame = 2; }
     // model quái mới: đòn đánh dùng khung ra đòn + lao người tới
     if (this.m.lunge && (anim === 'cast' || anim === 'ult' || anim === 'cast2') && this.m.anims.attack) anim = 'attack';
     if (this.m.lunge && anim === 'attack') { const k = Math.min(1, frame / 6); lunge = Math.sin(Math.min(1, k * 1.6) * Math.PI); }
     const a = this.m.anims[anim] || this.m.anims.walk;
     const full = this.m.full8; // atlas đủ 8 hướng thì không lật gương
-    const info = a[String(full ? dir : ROWDIR[dir])];
+    const info = a[String(full ? dir : ROWDIR[dir])] || a['0'];
     scale *= this.m.res || 1;
     const f = Math.floor(frame) % info.n;
-    const { cellW: cw, cellH: chh, ax, ay } = this.m;
+    // hàng có ô riêng (atlas nhân vật chính bản mới xếp ôm sát hình) thì dùng ô của hàng, còn lại dùng ô chung
+    const cw = info.w || this.m.cellW, chh = info.h || this.m.cellH, ax = info.ax ?? this.m.ax, ay = info.ay ?? this.m.ay, sy0 = info.y ?? info.row * chh;
     const src = this.source(opts.tint);
     ctx.save();
     ctx.translate(x, y);
@@ -84,11 +95,11 @@ export class Atlas {
     // đứng yên vẫn "thở": giãn nhẹ theo chiều cao, neo ở chân; quái biết bay thì dập dềnh
     if (opts.breath != null && !lie && !lunge) { const s = Math.sin(opts.breath); ctx.scale(1 - 0.009 * s, 1 + 0.02 * s); }
     if (this.m.fly && !lie) ctx.translate(0, Math.sin(performance.now() / 170 + x * 0.05) * 4);
-    const fx0 = (f + (info.col || 0)) * cw;
-    if (opts.wave != null && !lie && !lunge) waveBlit(ctx, src, fx0, info.row * chh, cw, chh, ax, ay, scale, opts.wave);
-    else ctx.drawImage(src, fx0, info.row * chh, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale);
+    const fx0 = info.w ? info.x + f * cw : (f + (info.col || 0)) * cw;
+    if (opts.wave != null && !lie && !lunge) waveBlit(ctx, src, fx0, sy0, cw, chh, ax, ay, scale, opts.wave);
+    else ctx.drawImage(src, fx0, sy0, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale);
     // chớp trắng khi trúng đòn: vẽ chồng cộng sáng (filter brightness rất nặng trên điện thoại)
-    if (opts.flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (opts.alpha ?? 1) * 0.75; ctx.drawImage(src, fx0, info.row * chh, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale); }
+    if (opts.flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (opts.alpha ?? 1) * 0.75; ctx.drawImage(src, fx0, sy0, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale); }
     ctx.restore();
   }
   // chiều cao phần nhìn thấy trên điểm chân (đơn vị ảnh × res), đo một lần ở khung đứng hướng nam: để đặt tên / thanh máu sát đầu
