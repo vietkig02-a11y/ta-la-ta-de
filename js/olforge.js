@@ -1,14 +1,15 @@
 // LÒ RÈN · ĐẬP ĐỒ (lối Hiệp Sĩ Online): cường hóa trang bị +1 … +15 ở Thợ rèn.
 //  · Mỗi lần đập tốn Đá cường hóa + bạc. Tỉ lệ thành công giảm dần theo cấp (OF_RATE trong olgear.js).
 //  · Thất bại: dưới +5 giữ cấp · +5…+8 tụt 1 cấp · từ +9 tụt 2 cấp. Bùa bảo hộ giữ nguyên cấp khi thất bại.
+//  · Mốc bảo hiểm +6 và +11: đã đạt mốc nào thì không bao giờ tụt xuống dưới mốc đó.
 //  · Đá may mắn: +10% mỗi viên (tối đa 3 viên một lần). Tích lũy may mắn: mỗi lần thất bại +3% cho lần sau của chính món đó (tối đa +30%).
 //  · Chỉ số: chính +8%/cấp, dòng phụ +3%/cấp. Hào quang toàn thân: đủ 10 món, món thấp nhất từ +5 trở lên được cộng thêm.
 //  · Chuyển cường hóa: chuyển cấp từ món cũ sang món mới cùng ô (mất 1 cấp).
 //  · Hào quang theo cấp vũ khí đổi màu và làm chiêu thức sáng hơn (olfx.js): +4 lục · +7 lam · +10 tử · +13 kim · +15 xích diệm.
-import { W, H, bus } from './core.js?v=991012';
-import { ui, button, toast, note, FONT } from './ui.js?v=991012';
-import { save } from './quest.js?v=991012';
-import { OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogStats, ogRecalc, ogPct, OG_MAIN, ogCost, ogGoldCost } from './olgear.js?v=991012';
+import { W, H, bus } from './core.js?v=011121';
+import { ui, button, toast, note, FONT } from './ui.js?v=011121';
+import { save } from './quest.js?v=011121';
+import { OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogStats, ogRecalc, ogPct, ogMain, ogCost, ogGoldCost } from './olgear.js?v=011121';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -19,6 +20,9 @@ function box(ctx, x, y, w, h, r = 10, fill = 'rgba(255,255,255,0.05)', stroke) {
 export const OF_MAX = OG_MAXLV;
 export const OF_LUCK = 0.1, OF_LUCK_MAX = 3, OF_PITY = 0.03, OF_PITY_MAX = 0.3;
 export const ofDrop = lv => lv < 5 ? 0 : lv < 9 ? 1 : 2;
+export const OF_SAFE = [6, 11];
+export const ofFloor = lv => OF_SAFE.reduce((f, s) => lv >= s ? s : f, 0);
+export const ofRisk = lv => Math.min(ofDrop(lv), lv - ofFloor(lv));   // số cấp thật sự có thể tụt
 export const ofChance = (it, luck = 0) => { const b = OF_RATE[it.lv] ?? 0; return b >= 1 ? 1 : Math.min(0.95, b + luck * OF_LUCK + Math.min(OF_PITY_MAX, it.luck || 0)); };
 // vật liệu đập đồ (lưu ở o.items)
 export const OF_MATS = {
@@ -77,25 +81,69 @@ function canForge(game, it, quiet) {
   if (g.stone < ogCost(it)) { if (!quiet) toast(`Thiếu đá cường hóa (cần ${ogCost(it)}).`, false); return false; }
   if (o.gold < ogGoldCost(it)) { if (!quiet) toast(`Thiếu bạc (cần ${fmt(ogGoldCost(it))}).`, false); return false; }
   if (f.luck > (o.items.da_mm || 0)) { if (!quiet) toast('Không đủ Đá may mắn đã chọn.', false); return false; }
-  if (f.prot && ofDrop(it.lv) > 0 && !(o.items.bua_bh > 0)) { if (!quiet) toast('Hết Bùa bảo hộ.', false); return false; }
+  if (f.prot && ofRisk(it.lv) > 0 && !(o.items.bua_bh > 0)) { if (!quiet) toast('Hết Bùa bảo hộ.', false); return false; }
   return true;
 }
 function resolve(game, it) {
   const st = game.state, o = st.ol, g = ogState(st), f = F();
-  const luck = f.luck, prot = f.prot && it.lv >= 5 && ofDrop(it.lv) > 0;   // bùa chỉ tiêu khi có nguy cơ tụt cấp
+  const luck = f.luck, prot = f.prot && ofRisk(it.lv) > 0;   // bùa chỉ tiêu khi có nguy cơ tụt cấp
   g.stone -= ogCost(it); o.gold -= ogGoldCost(it); if (luck) o.items.da_mm -= luck; if (prot) o.items.bua_bh--;
   const ch = ofChance(it, luck), ok = Math.random() < ch, from = it.lv;
-  if (ok) { it.lv++; it.luck = 0; } else { it.luck = Math.min(OF_PITY_MAX, (it.luck || 0) + OF_PITY); it.lv = Math.max(0, it.lv - (prot ? 0 : ofDrop(from))); }
+  if (ok) { it.lv++; it.luck = 0; } else { it.luck = Math.min(OF_PITY_MAX, (it.luck || 0) + OF_PITY); it.lv = Math.max(ofFloor(from), it.lv - (prot ? 0 : ofDrop(from))); }
   f.log.unshift({ name: ogName({ ...it, lv: 0 }).trim(), from, to: it.lv, ok, prot, ch }); f.log.length = Math.min(f.log.length, 7);
   if (ok && it.lv >= 10) note(`Đập thành công ${ogName(it)}!`, OF_TCOL[ofTier(it.lv)]);
   refresh(game); return { ok, from, to: it.lv, prot };
 }
-function start(game, it) { const f = F(); if (f.anim || !canForge(game, it)) return; f.anim = { uid: it.uid, t: 0, dur: f.auto ? 0.6 : 0.95, hits: 0, res: null, rt: 0 }; }
+function start(game, it) { const f = F(); if (f.anim || !canForge(game, it)) return; f.anim = { uid: it.uid, t: 0, dur: f.auto ? 0.7 : 1.35, hits: 0, res: null, rt: 0, lv: it.lv }; f.fx = []; }
 function transfer(game, src, dst) {
   const st = game.state, o = st.ol, g = ogState(st), stone = src.lv * 4, gold = 500 * src.lv;
   if (g.stone < stone || o.gold < gold) return toast(`Chuyển cường hóa cần ${stone} đá và ${fmt(gold)} bạc.`, false);
   g.stone -= stone; o.gold -= gold; const nl = Math.max(dst.lv || 0, src.lv - 1); dst.lv = nl; src.lv = 0; src.luck = 0;
   toast(`Đã chuyển: ${ogName(dst)}`, true); bus.emit('sfx', 'upgrade'); burst(F(), 0, 0, OF_TCOL[ofTier(nl)] || [255, 220, 150], 26, true); refresh(game);
+}
+
+// ---------- tia sét / vết nứt gấp khúc ----------
+export function zigzag(ctx, x1, y1, x2, y2, disp, rnd = Math.random) {
+  const pts = [[x1, y1], [x2, y2]];
+  for (let d = disp; d > 3; d *= 0.55) for (let i = pts.length - 2; i >= 0; i--) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], nx = -(by - ay), ny = bx - ax, L = Math.hypot(nx, ny) || 1, o = (rnd() - 0.5) * d * 2;
+    pts.splice(i + 1, 0, [(ax + bx) / 2 + nx / L * o, (ay + by) / 2 + ny / L * o]); }
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke(); return pts;
+}
+const seeded = s => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
+const addFx2 = (f, type, life, o) => (f.fx || (f.fx = [])).push({ type, t: 0, life, ...o });
+function sparks(f, x, y, n) { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 3.4, v = 280 + Math.random() * 420; f.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.3 + Math.random() * 0.35, col: Math.random() < 0.5 ? [255, 220, 130] : [255, 160, 60], s: 2, streak: true }); } }
+function shards(f, x, y, n) { for (let i = 0; i < n; i++) f.parts.push({ x: x + (Math.random() - 0.5) * 70, y: y + (Math.random() - 0.5) * 70, vx: (Math.random() - 0.5) * 320, vy: -80 - Math.random() * 220, t: 0, life: 0.7 + Math.random() * 0.5, col: Math.random() < 0.5 ? [150, 150, 165] : [190, 70, 60], s: 3 + Math.random() * 5, shard: true }); }
+// các lớp hiệu ứng lớn: cột sáng, tia tỏa, vòng sóng, phù văn, vết nứt
+function drawForgeFx(ctx, f, mx, my, mw, mh, cx, cy) {
+  const A = f.anim;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 12); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
+  if (A && !A.res) { const k = Math.min(1, A.t / A.dur), tr = ofTier(A.lv || 0), col = OF_TCOL[tr] || [255, 190, 90];
+    const g = ctx.createRadialGradient(cx, cy - 10, 5, cx, cy - 10, 60 + 90 * k); g.addColorStop(0, rgb([255, 220, 150], 0.35 * k)); g.addColorStop(0.5, rgb(col, 0.25 * k)); g.addColorStop(1, rgb(col, 0)); ctx.fillStyle = g; ctx.fillRect(cx - 160, cy - 170, 320, 320);
+    // hơi nóng hội tụ
+    for (let i = 0; i < 12; i++) { const a = i * 0.52 + A.t * 3, r = 150 * (1 - ((A.t * 1.8 + i * 0.083) % 1)); ctx.fillStyle = rgb(col, 0.5 * k); ctx.fillRect(cx + Math.cos(a) * r - 2, cy - 10 + Math.sin(a) * r * 0.7 - 2, 4, 4); }
+    if (A.lv >= 7 && k > 0.3) for (let i = 0; i < 2 + tr; i++) { const a = Math.random() * 6.28, b = a + 1.2 + Math.random(); ctx.strokeStyle = rgb(col, 0.9); ctx.lineWidth = 3; ctx.shadowColor = rgb(col, 1); ctx.shadowBlur = 12;
+      zigzag(ctx, cx + Math.cos(a) * 66, cy - 10 + Math.sin(a) * 62, cx + Math.cos(b) * 66, cy - 10 + Math.sin(b) * 62, 22); ctx.shadowBlur = 0; } }
+  for (const e of f.fx || []) { const k = e.t / e.life, q = 1 - k;
+    if (e.type === 'ring') { const r = e.r * (1 - q * q * q); ctx.strokeStyle = rgb(e.col, q * 0.9); ctx.lineWidth = 2 + 8 * q; ctx.beginPath(); ctx.ellipse(e.x, e.y, r, r * (e.flat || 0.75), 0, 0, 7); ctx.stroke(); }
+    else if (e.type === 'flare') { const g = ctx.createRadialGradient(e.x, e.y, 2, e.x, e.y, 130); g.addColorStop(0, `rgba(255,255,230,${q})`); g.addColorStop(1, 'rgba(255,200,90,0)'); ctx.fillStyle = g; ctx.fillRect(e.x - 130, e.y - 130, 260, 260);
+      ctx.fillStyle = `rgba(255,240,200,${q * 0.8})`; ctx.fillRect(e.x - 220 * q, e.y - 2, 440 * q, 4); }
+    else if (e.type === 'pillar') { const w = 130 * Math.min(1, k * 6) * (k > 0.6 ? (1 - k) / 0.4 : 1), g = ctx.createLinearGradient(e.x - w / 2, 0, e.x + w / 2, 0); g.addColorStop(0, rgb(e.col, 0)); g.addColorStop(0.5, `rgba(255,250,220,${0.75 * Math.min(1, q * 2)})`); g.addColorStop(1, rgb(e.col, 0));
+      ctx.fillStyle = g; ctx.fillRect(e.x - w / 2, my, w, e.y - my); ctx.fillStyle = rgb(e.col, 0.45 * q); ctx.beginPath(); ctx.ellipse(e.x, e.y, w * 0.9, w * 0.2, 0, 0, 7); ctx.fill();
+      for (let i = 0; i < 18; i++) { const u = (e.t * (0.9 + (i % 5) * 0.14) + i * 0.137) % 1; ctx.fillStyle = `rgba(255,240,180,${q * (1 - u)})`; ctx.fillRect(e.x + Math.sin(i * 7.3) * w * 0.42, e.y - u * 300, 3, 8); } }
+    else if (e.type === 'rays') { ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.t * 0.7); const R = 120 + 190 * (1 - q * q);
+      for (let i = 0; i < 16; i++) { ctx.rotate(Math.PI / 8); const g = ctx.createLinearGradient(0, 0, R, 0); g.addColorStop(0, rgb(e.col, 0.5 * q)); g.addColorStop(1, rgb(e.col, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(R, i % 2 ? -5 : -13); ctx.lineTo(R, i % 2 ? 5 : 13); ctx.closePath(); ctx.fill(); }
+      ctx.restore(); }
+    else if (e.type === 'runes') { const G = ['乾', '兌', '離', '震', '巽', '坎', '艮', '坤'], R = 70 + 90 * Math.min(1, k * 2.5); ctx.font = `bold 22px serif`; ctx.textAlign = 'center';
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + e.t * 1.6; ctx.fillStyle = rgb(e.col, Math.min(1, q * 1.6)); ctx.shadowColor = rgb(e.col, 1); ctx.shadowBlur = 10; ctx.fillText(G[i], e.x + Math.cos(a) * R, e.y + Math.sin(a) * R * 0.62 + 8); } ctx.shadowBlur = 0; }
+    else if (e.type === 'crack') { const rnd = seeded(Math.floor(e.seed) + 7), grow = Math.min(1, e.t * 5); ctx.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < 9; i++) { const a = i * 0.7 + rnd() * 0.4, L = (60 + rnd() * 110) * grow; ctx.strokeStyle = `rgba(20,4,4,${Math.min(1, q * 2)})`; ctx.lineWidth = 5; const s = Math.floor(rnd() * 1e6) + 1; zigzag(ctx, e.x, e.y, e.x + Math.cos(a) * L, e.y + Math.sin(a) * L, 26, seeded(s));
+        ctx.strokeStyle = `rgba(255,80,50,${Math.min(1, q * 1.5)})`; ctx.lineWidth = 2; zigzag(ctx, e.x, e.y, e.x + Math.cos(a) * L, e.y + Math.sin(a) * L, 26, seeded(s)); }
+      ctx.globalCompositeOperation = 'lighter'; }
+    else if (e.type === 'dim') { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = `rgba(60,0,0,${0.32 * Math.sin(Math.PI * Math.min(1, k))})`; ctx.fillRect(mx, my, mw, mh); ctx.globalCompositeOperation = 'lighter'; }
+    else if (e.type === 'banner') { const a = Math.min(1, k * 8, q * 3), sc = 1 + Math.max(0, 0.18 - k) * 3; ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.translate(cx, my + 74); ctx.scale(sc, sc);
+      const g = ctx.createLinearGradient(-220, 0, 220, 0); g.addColorStop(0, rgb(e.col, 0)); g.addColorStop(0.5, `rgba(20,10,4,${0.85 * a})`); g.addColorStop(1, rgb(e.col, 0)); ctx.fillStyle = g; ctx.fillRect(-220, -18, 440, 36);
+      ctx.fillStyle = rgb(e.col, a); ctx.fillRect(-190, -19, 380, 2); ctx.fillRect(-190, 17, 380, 2); text(ctx, e.txt, 0, 7, 20, `rgba(255,245,215,${a})`, { align: 'center', bold: true }); ctx.restore(); } }
+  ctx.restore();
 }
 
 // ---------- hạt hiệu ứng trong bảng ----------
@@ -105,12 +153,17 @@ function smoke(f, x, y) { for (let i = 0; i < 14; i++) f.parts.push({ x: x + (Ma
 function tick(game, f, dt) {
   for (const p of f.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (!p.smoke) p.vy += 620 * dt; else { p.vx *= 0.98; p.s += 14 * dt; } }
   f.parts = f.parts.filter(p => p.t < p.life);
+  f.fx = (f.fx || []).filter(e => (e.t += dt) < e.life);
   const A = f.anim; if (!A) return; const g = ogState(game.state), it = g.bag.find(b => b.uid === A.uid); if (!it) { f.anim = null; return; }
   A.t += dt; const strikes = [0.28, 0.58, 0.86].map(k => k * A.dur);
-  while (A.hits < 3 && A.t >= strikes[A.hits]) { A.hits++; burst(f, 0, 0, [255, 190, 90], 10 + A.hits * 4, true); bus.emit('sfx', A.hits < 3 ? 'crash' : 'qihit'); f.shake = 4 + A.hits * 2; }
+  while (A.hits < 3 && A.t >= strikes[A.hits]) { A.hits++; burst(f, 0, 0, [255, 190, 90], 10 + A.hits * 4, true); bus.emit('sfx', A.hits < 3 ? 'crash' : 'qihit'); f.shake = 4 + A.hits * 2;
+    addFx2(f, 'ring', 0.4, { x: f.ax, y: f.ay + 52, r: 70 + A.hits * 26, flat: 0.3, col: [255, 180, 80] }); sparks(f, f.ax, f.ay + 20, 14 + A.hits * 8); if (A.hits === 3) addFx2(f, 'flare', 0.35, { x: f.ax, y: f.ay }); }
   if (!A.res && A.t >= A.dur) { A.res = resolve(game, it); A.rt = 0;
-    if (A.res.ok) { const c = OF_TCOL[ofTier(A.res.to)] || [255, 220, 140]; burst(f, 0, 0, c, 46, true); burst(f, 0, 0, [255, 245, 200], 20); bus.emit('sfx', 'upgrade'); f.flash = 1; }
-    else { smoke(f, f.ax, f.ay + 10); bus.emit('sfx', 'hurt'); f.shake = 10; } }
+    if (A.res.ok) { const c = OF_TCOL[ofTier(A.res.to)] || [255, 220, 140]; burst(f, 0, 0, c, 70, true); burst(f, 0, 0, [255, 245, 200], 34); sparks(f, f.ax, f.ay, 40); bus.emit('sfx', 'upgrade'); f.flash = 1; f.shake = 8;
+      addFx2(f, 'pillar', 1.5, { x: f.ax, y: f.ay + 60, col: c }); addFx2(f, 'rays', 1.6, { x: f.ax, y: f.ay, col: c }); addFx2(f, 'ring', 0.7, { x: f.ax, y: f.ay, r: 190, col: c }); addFx2(f, 'ring', 0.9, { x: f.ax, y: f.ay, r: 260, col: [255, 240, 190] });
+      addFx2(f, 'runes', 1.5, { x: f.ax, y: f.ay, col: c });
+      if (ofTier(A.res.to) > ofTier(A.res.from) || OF_SAFE.includes(A.res.to)) { addFx2(f, 'banner', 1.6, { txt: OF_SAFE.includes(A.res.to) ? `ĐẠT MỐC BẢO HIỂM +${A.res.to}` : `HÀO QUANG ${(OF_TNAME[ofTier(A.res.to)] || '').toUpperCase()}`, col: c }); bus.emit('sfx', 'boss'); } }
+    else { smoke(f, f.ax, f.ay + 10); shards(f, f.ax, f.ay, 26); bus.emit('sfx', 'hurt'); f.shake = 14; addFx2(f, 'crack', 1.2, { x: f.ax, y: f.ay, seed: Math.random() * 1000 }); addFx2(f, 'dim', 1.1, {}); } }
   if (A.res) { A.rt += dt; const hold = f.auto ? 0.55 : 1.6;
     if (A.rt > hold) { const r = A.res; f.anim = null;
       if (f.auto) { if (it.lv >= f.autoTo || it.lv >= OF_MAX) { f.auto = 0; toast(`Đã đập tới +${it.lv}.`, true); } else if (!canForge(game, it, true)) { f.auto = 0; toast('Dừng tự đập: hết vật liệu hoặc bạc.', false); } else start(game, it); } } }
@@ -175,9 +228,12 @@ export function drawForge(ctx, game) {
   // hạt
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const p of f.parts) { const a = 1 - p.t / p.life; if (p.smoke) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = rgb(p.col, 0.35 * a); ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; }
+    else if (p.streak) { ctx.strokeStyle = rgb(p.col, a); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035); ctx.stroke(); }
+    else if (p.shard) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = rgb(p.col, a); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.t * 9 + p.s); ctx.beginPath(); ctx.moveTo(-p.s, 0); ctx.lineTo(0, -p.s * 0.6); ctx.lineTo(p.s, p.s * 0.3); ctx.closePath(); ctx.fill(); ctx.restore(); ctx.globalCompositeOperation = 'lighter'; }
     else { ctx.fillStyle = rgb(p.col, a); ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); } }
   if (f.flash) { const gl = ctx.createRadialGradient(cx, cy, 10, cx, cy, 300); gl.addColorStop(0, `rgba(255,240,200,${0.6 * f.flash})`); gl.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = gl; ctx.fillRect(mx, y + 56, mw, h - 72); }
   ctx.restore();
+  drawForgeFx(ctx, f, mx, y + 56, mw, h - 72, cx, cy);
   const Q = OG_Q[it.q], tr = ofTier(it.lv || 0);
   text(ctx, ogName(it), cx, y + 82, 18, Q.col, { align: 'center', bold: true, max: mw - 20 });
   text(ctx, `${Q.name} phẩm · ${OG_SLOTS.find(a => a[0] === it.slot)[1]}${tr ? ' · ' + OF_TNAME[tr] : ''}`, cx, y + 102, 12, tr ? rgb(OF_TCOL[tr]) : DIM, { align: 'center' });
@@ -191,12 +247,14 @@ export function drawForge(ctx, game) {
   const iy = y + 352;
   if (it.lv >= OF_MAX) text(ctx, 'Đã đạt +15 tối đa', cx, iy + 30, 18, '#ffcf5a', { align: 'center', bold: true });
   else {
-    const ch = ofChance(it, f.luck), base = OF_RATE[it.lv], d = ofDrop(it.lv);
+    const ch = ofChance(it, f.luck), base = OF_RATE[it.lv], d = ofRisk(it.lv);
     text(ctx, `+${it.lv}  →  +${it.lv + 1}`, cx, iy + 8, 22, '#ffe7a8', { align: 'center', bold: true });
     text(ctx, `Tỉ lệ thành công ${Math.round(ch * 100)}%`, cx, iy + 34, 17, ch >= 0.6 ? '#9fe68a' : ch >= 0.3 ? '#ffd76a' : '#ff9a7a', { align: 'center', bold: true });
     text(ctx, `gốc ${Math.round(base * 100)}%${f.luck ? ` · đá may mắn +${f.luck * 10}%` : ''}${it.luck ? ` · tích lũy +${Math.round(Math.min(OF_PITY_MAX, it.luck) * 100)}%` : ''}`, cx, iy + 54, 12, DIM, { align: 'center' });
     text(ctx, `Tốn ${ogCost(it)} đá cường hóa · ${fmt(ogGoldCost(it))} bạc`, cx, iy + 76, 13, g.stone >= ogCost(it) && o.gold >= ogGoldCost(it) ? INK : '#ff8a7a', { align: 'center' });
-    text(ctx, d ? (f.prot ? 'Thất bại: Bùa bảo hộ giữ nguyên cấp' : `Thất bại: tụt ${d} cấp`) : 'Thất bại: giữ nguyên cấp', cx, iy + 96, 12, d && !f.prot ? '#ff9a7a' : '#9fe68a', { align: 'center' });
+    text(ctx, d ? (f.prot ? 'Thất bại: Bùa bảo hộ giữ nguyên cấp' : `Thất bại: tụt ${d} cấp`) : ofDrop(it.lv) ? `Thất bại: giữ cấp · đang ở mốc bảo hiểm +${ofFloor(it.lv)}` : 'Thất bại: giữ nguyên cấp', cx, iy + 96, 12, d && !f.prot ? '#ff9a7a' : '#9fe68a', { align: 'center' });
+    // thanh mốc bảo hiểm
+    for (let i = 0; i < OF_MAX; i++) { const bx = cx - 150 + i * 20, on = i < it.lv, safe = OF_SAFE.includes(i + 1); ctx.fillStyle = on ? rgb(OF_TCOL[ofTier(i + 1)] || [220, 200, 150]) : 'rgba(255,255,255,0.12)'; ctx.fillRect(bx, iy - 18, 17, safe ? 9 : 6); if (safe) text(ctx, '◆', bx + 8, iy - 21, 11, i < it.lv ? '#9fe68a' : '#ffd76a', { align: 'center' }); }
     // đá may mắn
     const by = iy + 108; text(ctx, `Đá may mắn (có ${o.items.da_mm || 0})`, mx + 30, by + 19, 13, '#9fffc0');
     for (let n = 0; n <= OF_LUCK_MAX; n++) button(ctx, n ? `+${n}` : '0', mx + 210 + n * 44, by, 40, 28, () => { if (!f.anim) f.luck = n; }, { size: 12, primary: f.luck === n });
@@ -220,7 +278,7 @@ export function drawForge(ctx, game) {
   box(ctx, rx - 6, y + 56, rw + 12, h - 72, 12, 'rgba(255,255,255,0.03)');
   text(ctx, 'Chỉ số khi lên cấp', rx, ry + 12, 15, GOLD, { bold: true }); ry += 34;
   const s0 = ogStats(it), s1 = it.lv < OF_MAX ? ogStats({ ...it, lv: it.lv + 1 }) : s0;
-  for (const k in OG_MAIN[it.slot]) { text(ctx, OG_STAT[k], rx, ry, 12, DIM); text(ctx, `${ogPct(k, s0[k] - 0)}  →  ${ogPct(k, s1[k])}`, rx + rw, ry, 12, '#9fe68a', { align: 'right', bold: true }); ry += 19; }
+  for (const k of [...Object.keys(ogMain(it)), ...(s1.skUp ? ['skUp'] : [])]) { text(ctx, OG_STAT[k], rx, ry, 12, DIM); text(ctx, `${ogPct(k, s0[k] - 0)}  →  ${ogPct(k, s1[k])}`, rx + rw, ry, 12, '#9fe68a', { align: 'right', bold: true }); ry += 19; }
   text(ctx, `Dòng phụ ×${(1 + 0.03 * it.lv).toFixed(2)} → ×${(1 + 0.03 * Math.min(OF_MAX, it.lv + 1)).toFixed(2)}`, rx, ry, 12, '#9fd0ff'); ry += 26;
   // hào quang toàn thân
   const bl = ofBodyLv(st), worn = wornOf(st).length;

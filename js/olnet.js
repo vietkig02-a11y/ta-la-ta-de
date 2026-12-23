@@ -1,14 +1,14 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { W, H, bus, input, assets } from './core.js?v=991012';
-import { atlases } from './entities.js?v=991012';
-import { addText, pfx } from './combat.js?v=991012';
-import { ui, button, toast, note, FONT } from './ui.js?v=991012';
-import { save } from './quest.js?v=991012';
-import { OL_SERVER } from './olcfg.js?v=991012';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=991012';
-import { SCENES } from './data.js?v=991012';
+import { W, H, bus, input, assets } from './core.js?v=011121';
+import { atlases } from './entities.js?v=011121';
+import { addText, pfx } from './combat.js?v=011121';
+import { ui, button, toast, note, FONT } from './ui.js?v=011121';
+import { save } from './quest.js?v=011121';
+import { OL_SERVER } from './olcfg.js?v=011121';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=011121';
+import { SCENES } from './data.js?v=011121';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -126,7 +126,7 @@ bus.on('enemy_dead', ({ e }) => { if (!netOn() || !e || e.olLv == null) return; 
 const pvpOk = r => !(NET.party.lead && NET.party.mem.some(m => low(m.n) === low(r.n))) && !(NET.clan.name && r.cl === NET.clan.name);
 function pvpHit(game, r, k) {
   const S = globalThis.__olStats(game.state, game.player); let d = S.atk * k; const crit = Math.random() * 100 < S.crit; if (crit) d *= 1.6;
-  d = Math.round(d * (0.92 + Math.random() * 0.16)); send({ t: 'hit', to: r.n, dmg: d, crit });
+  d = Math.round(d * (0.92 + Math.random() * 0.16)); send({ t: 'hit', to: r.n, dmg: d, crit, lv: game.state.ol.lv });
   addText(r.x, r.y - 140, (crit ? 'Chí mạng! ' : '') + d, '#ffb0e0', crit ? 20 : 17);
 }
 globalThis.__olPvp = (cx, cy, R, k) => { const game = G(); if (!netOn() || !game || !game.state.ol.pk || OL_SAFE[game.scene.id]) return;
@@ -136,8 +136,9 @@ globalThis.__olPvpList = () => { const game = G(); if (!netOn() || !game || !gam
 globalThis.__olPvpHit = (r, k) => { const game = G(); if (game && !r.dead) pvpHit(game, r, k); };
 function pvpTaken(game, m) {
   const p = game.player, S = globalThis.__olStats(game.state, p); if (p.invuln > 0) return;
-  // PK: sát thương giữa người chơi chỉ còn 35% để trận đấu kéo dài
-  const n = Math.max(1, Math.round(Math.max(m.dmg * 0.18, m.dmg - S.def * 0.9) * 0.35));
+  // PK: cùng công thức giảm sát thương theo tỉ lệ như đánh quái, hệ số giữ trận đấu kéo dài
+  const aLv = m.lv || (NET.remotes.get(m.from) || {}).lv || game.state.ol.lv;
+  const n = Math.max(1, Math.round(m.dmg * 0.9 * globalThis.__olTaken(S, aLv)));
   if (!p.dead) p._pvpDead = false;
   p.hurt(n, { x: m.x, y: m.y, isPlayer: false }, { stagger: 0.2 });
   if ((p.dead || p.hp <= 0) && !p._pvpDead) { p._pvpDead = true; send({ t: 'died', by: m.from }); game._olPvpDeath = m.from; }

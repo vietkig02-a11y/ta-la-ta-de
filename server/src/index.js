@@ -3,7 +3,7 @@
 // Trong bộ nhớ (gắn vào từng WebSocket): vị trí, bản đồ, tổ đội, chế độ PK.
 // Giao thức: JSON qua WebSocket /ws. Xem js/olnet.js phía game.
 
-const SAFE = new Set(['ol_matinh', 'ol_vanson', 'ol_lacduong', 'ol_kimlang', 'ol_thienkiem', 'ol_vandao', 'ol_thaihuyen', 'ol_quylinh', 'ol_honghoa']);          // vùng an toàn: không PK
+const SAFE = new Set(['ol_matinh', 'ol_vanson', 'ol_lacduong', 'ol_kimlang', 'ol_thienkiem', 'ol_vandao', 'ol_thaihuyen', 'ol_quylinh', 'ol_honghoa', 'ol_tamma', 'ol_cho']);          // vùng an toàn: không PK
 const NAME_RE = /^[\p{L}\p{N}_ ]{2,16}$/u;
 const MAX_SAVE = 250000, PARTY_MAX = 5, CLAN_MAX = 30;
 

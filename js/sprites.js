@@ -1,5 +1,5 @@
 // Atlas nhân vật: 5 hướng gốc (S, SW, W, NW, N), 3 hướng còn lại lật gương.
-import { assets } from './core.js?v=991012';
+import { assets } from './core.js?v=011121';
 const ROWDIR = [0, 1, 2, 3, 4, 3, 2, 1];
 const LV = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]];
 const FLIP = [false, false, false, false, false, true, true, true];
@@ -32,6 +32,9 @@ export class Atlas {
     // không có dáng ngã: nằm nghiêng bằng khung đứng
     if (anim === 'fall' && !this.m.anims.fall && this.m.anims.walk) { lie = Math.min(1, Math.max(0, (frame - 2) / 4)); anim = 'walk'; frame = 0; }
     if (!this.m.anims[anim] && anim !== 'walk' && anim !== 'run' && anim !== 'idle' && this.m.anims.walk) { const k = (frame % 6) / 6; lunge = Math.sin(Math.min(1, k * 1.6) * Math.PI); frame = 2; }
+    // model quái mới: đòn đánh dùng khung ra đòn + lao người tới
+    if (this.m.lunge && (anim === 'cast' || anim === 'ult' || anim === 'cast2') && this.m.anims.attack) anim = 'attack';
+    if (this.m.lunge && anim === 'attack') { const k = Math.min(1, frame / 6); lunge = Math.sin(Math.min(1, k * 1.6) * Math.PI); }
     const a = this.m.anims[anim] || this.m.anims.walk;
     const full = this.m.full8; // atlas đủ 8 hướng thì không lật gương
     const info = a[String(full ? dir : ROWDIR[dir])];
@@ -49,9 +52,20 @@ export class Atlas {
     if (!full && (this.m.mirrored ? dir >= 1 && dir <= 3 : FLIP[dir])) ctx.scale(-1, 1);
     if (info.fl) ctx.scale(-1, 1);   // hàng hướng phải không lưu riêng: lật hàng hướng trái
     if (opts.alpha != null) ctx.globalAlpha = opts.alpha;
-    ctx.drawImage(src, f * cw, info.row * chh, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale);
+    // đứng yên vẫn "thở": giãn nhẹ theo chiều cao, neo ở chân; quái biết bay thì dập dềnh
+    if (opts.breath != null && !lie && !lunge) { const s = Math.sin(opts.breath); ctx.scale(1 - 0.009 * s, 1 + 0.02 * s); }
+    if (this.m.fly && !lie) ctx.translate(0, Math.sin(performance.now() / 170 + x * 0.05) * 4);
+    const fx0 = (f + (info.col || 0)) * cw;
+    if (opts.wave != null && !lie && !lunge) {
+      // đứng yên: tóc, tay áo, vạt áo đung đưa theo gió — cắt khung hình thành dải ngang, uốn liền mạch, chân đứng yên
+      const N = 12, H = ay * scale, t = opts.wave, off = y => { const h = Math.max(0, Math.min(1.15, -y / H)); return scale * (2.2 * h * h * Math.sin(t * 0.55) + 2.4 * Math.sin(t * 1.9 - h * 7) * Math.min(1, h * 4) * Math.max(0, 1 - h * 0.6)); };
+      for (let k = 0; k < N; k++) {
+        const s0 = k * chh / N, s1 = Math.min(chh, (k + 1) * chh / N + 0.75), y0 = (s0 - ay) * scale, y1 = (s1 - ay) * scale, o0 = off(y0), o1 = off(y1), m = (o0 - o1) / (y0 - y1);
+        ctx.save(); ctx.transform(1, 0, m, 1, o1 - m * y1, 0); ctx.drawImage(src, fx0, info.row * chh + s0, cw, s1 - s0, -ax * scale, y0, cw * scale, y1 - y0); ctx.restore();
+      }
+    } else ctx.drawImage(src, fx0, info.row * chh, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale);
     // chớp trắng khi trúng đòn: vẽ chồng cộng sáng (filter brightness rất nặng trên điện thoại)
-    if (opts.flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (opts.alpha ?? 1) * 0.75; ctx.drawImage(src, f * cw, info.row * chh, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale); }
+    if (opts.flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (opts.alpha ?? 1) * 0.75; ctx.drawImage(src, fx0, info.row * chh, cw, chh, -ax * scale, -ay * scale, cw * scale, chh * scale); }
     ctx.restore();
   }
   // chiều cao phần nhìn thấy trên điểm chân (đơn vị ảnh × res), đo một lần ở khung đứng hướng nam: để đặt tên / thanh máu sát đầu

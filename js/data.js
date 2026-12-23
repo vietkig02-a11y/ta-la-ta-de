@@ -1,9 +1,9 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=991012';
-import { SIDE as PXSIDE, applySide } from './pxside.js?v=991012';
-import { TREE_SWAP } from './pxnprops.js?v=991012';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=011121';
+import { SIDE as PXSIDE, applySide } from './pxside.js?v=011121';
+import { TREE_SWAP } from './pxnprops.js?v=011121';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -1757,6 +1757,41 @@ for (const [k, scale, col, art] of [['ol_loiho', 1.45, [190, 140, 255], 'g_tim']
   ENEMIES[k] = { ...OLD(k, nm, 1300, 22, 150, 96, 0.5, scale, col, 'heavy'), boss: true, sight: 1500, skills: [{ type: 'multi', art, n: 4, spreadR: 170, r: 100, dmg: 22, cd: 9, tele: 1.0, maxR: 700, name: nm + ' · Loạn Kích' }, { type: 'nova', art, r: 210, dmg: 24, cd: 10, tele: 1.0, maxR: 230, name: nm + ' · Chấn Địa' }, { type: 'dash', art: 'g_slash', cd: 7, maxR: 420, minR: 140, tele: 0.5 }] };
 }
 // <</OLMOB2>>
+// <<OLMOB3>> quái Gemini 8 hướng: cấp thấp + cấp 41–60 (một số con đổi màu cho Tiên Khư)
+const M50 = { ol_nam_yeu: 'Nấm Yêu', ol_lon_rung: 'Lợn Rừng Nanh Sắt', ol_doc_phong: 'Độc Phong', ol_hoa_nha: 'Hỏa Nha', ol_thach_quy: 'Thạch Quy',
+  ol_loi_thu: 'Lôi Thú', ol_loi_ung: 'Lôi Ưng Yêu', ol_tri_chu: 'Tử Điện Tri Chu', ol_loi_co: 'Lôi Cổ Tướng', ol_da_xoa: 'Dạ Xoa', ol_bach_cot: 'Bạch Cốt Yêu Cơ', ol_huyet_tang: 'Huyết Ma Tăng',
+  ol_thien_binh: 'Thiên Binh Tàn Hồn', ol_ma_tuong: 'Cổ Ma Tướng', ol_hon_don: 'Hỗn Độn Thú', ol_ma_de: 'Thiên Ma Đế',
+  ol_tinhda_xoa: 'Tinh Không Dạ Xoa', ol_hukhong_loi: 'Hư Không Lôi Thú', ol_thienha_cot: 'Thiên Hà Cốt Cơ', ol_tinhvan_tuong: 'Tinh Vẫn Cự Tướng', ol_honnguyen_thu: 'Hỗn Nguyên Thú', ol_uminh_de: 'U Minh Quỷ Đế', ol_honma_de: 'Hỗn Độn Ma Đế' };
+for (const [k, name] of Object.entries(M50)) CHARACTERS[k] = { name, atlas: k };
+NPC_ATLASES.push(...Object.keys(M50));
+{ const E = (k, hp, dmg, speed, reach, windup, scale, col, kind, skills) => ENEMIES[k] = OLD(k, M50[k], hp, dmg, speed, reach, windup, scale, col, kind, skills);
+  const dash = (art, cd = 7) => ({ type: 'dash', art, cd, maxR: 360, minR: 120, tele: 0.45, first: 2 });
+  const aoe = (art, name, r = 120, dmg = 17, cd = 8) => ({ type: 'aoe', art, cd, dmg, r, tele: 0.75, maxR: 300, name });
+  const nova = (art, name, r = 170, dmg = 18) => ({ type: 'nova', art, r, dmg, cd: 9, tele: 0.9, maxR: 190, name });
+  E('ol_nam_yeu', 80, 10, 110, 70, 0.55, 1, [170, 230, 110], 'heavy', [aoe('g_doc', 'Độc Bào Tử', 110, 12, 9)]);
+  E('ol_lon_rung', 120, 12, 170, 76, 0.5, 1, [200, 150, 100], 'heavy', [dash('g_heavy', 6)]);
+  E('ol_doc_phong', 90, 12, 200, 70, 0.4, 1, [210, 230, 90], 'slash', [dash('g_doc', 7)]);
+  E('ol_hoa_nha', 100, 13, 200, 72, 0.45, 1, [255, 140, 50], 'slash', [aoe('g_fire', 'Hỏa Vũ', 110, 15, 9)]);
+  E('ol_thach_quy', 170, 12, 80, 80, 0.75, 1, [190, 170, 130], 'heavy', [nova('g_heavy', 'Địa Chấn', 160, 16)]);
+  E('ol_loi_thu', 150, 17, 200, 80, 0.45, 1, [130, 200, 255], 'slash', [dash('g_tim', 6)]);
+  E('ol_loi_ung', 140, 17, 190, 80, 0.5, 1, [160, 140, 255], 'slash', [aoe('g_tim', 'Lôi Dực')]);
+  E('ol_tri_chu', 160, 16, 170, 80, 0.45, 1, [170, 110, 255], 'slash', [aoe('g_doc', 'Tử Điện Võng', 130, 17)]);
+  E('ol_loi_co', 190, 18, 130, 86, 0.65, 1, [120, 190, 255], 'heavy', [nova('g_tim', 'Lôi Cổ Chấn', 180, 19)]);
+  E('ol_da_xoa', 170, 19, 180, 84, 0.45, 1, [90, 220, 200], 'slash', [dash('g_slash')]);
+  E('ol_bach_cot', 150, 19, 170, 80, 0.5, 1, [170, 255, 210], 'palm', [aoe('g_huyet', 'Bạch Cốt Tiên')]);
+  E('ol_huyet_tang', 190, 20, 140, 86, 0.6, 1, [255, 80, 80], 'heavy', [aoe('g_huyet', 'Huyết Chú', 140, 19)]);
+  E('ol_thien_binh', 180, 20, 170, 86, 0.5, 1, [255, 220, 130], 'slash', [dash('g_slash')]);
+  E('ol_ma_tuong', 220, 22, 120, 92, 0.7, 1, [190, 90, 80], 'heavy', [nova('g_heavy', 'Ma Phủ Liệt Địa', 180, 21)]);
+  E('ol_hon_don', 210, 21, 150, 90, 0.55, 1, [190, 120, 255], 'heavy', [aoe('g_tim', 'Hỗn Độn Hấp', 150, 20)]);
+  E('ol_ma_de', 240, 22, 150, 96, 0.5, 1, [255, 90, 70], 'slash', [dash('g_slash')]);
+  for (const [k, src] of [['ol_tinhda_xoa', 'ol_da_xoa'], ['ol_hukhong_loi', 'ol_loi_thu'], ['ol_thienha_cot', 'ol_bach_cot'], ['ol_tinhvan_tuong', 'ol_loi_co'], ['ol_honnguyen_thu', 'ol_hon_don'], ['ol_uminh_de', 'ol_ma_tuong'], ['ol_honma_de', 'ol_ma_de']])
+    ENEMIES[k] = { ...ENEMIES[src], char: k, name: M50[k] };
+  // yêu vương vùng 41–60
+  for (const [k, c, nm, scale, col, art] of [['ol_loi_thu_v', 'ol_loi_thu', 'Lôi Thú Vương', 1.6, [130, 200, 255], 'g_tim'], ['ol_uminh_de', 'ol_uminh_de', 'U Minh Quỷ Đế', 1.45, [120, 255, 170], 'g_huyet'],
+    ['ol_ma_de', 'ol_ma_de', 'Thiên Ma Đế', 1.35, [255, 90, 60], 'g_fire'], ['ol_honma_de', 'ol_honma_de', 'Hỗn Độn Ma Đế', 1.45, [110, 170, 255], 'g_ice']])
+    ENEMIES[k] = { ...OLD(c, nm, 1500, 24, 160, 100, 0.5, scale, col, 'heavy'), boss: true, sight: 1500, skills: [{ type: 'multi', art, n: 4, spreadR: 180, r: 110, dmg: 24, cd: 8, tele: 1.0, maxR: 700, name: nm + ' · Loạn Kích' }, { type: 'nova', art, r: 220, dmg: 26, cd: 10, tele: 1.0, maxR: 240, name: nm + ' · Chấn Địa' }, { type: 'dash', art: 'g_slash', cd: 7, maxR: 420, minR: 140, tele: 0.5 }] };
+}
+// <</OLMOB3>>
 // <</OLMOB>>
 // <<OL5>> sinh tự động bởi tools/olgen.py — 5 bản đồ Online (nền GPT → pixel)
 SCENES.ol_vanson = {
@@ -2947,9 +2982,25 @@ for (const [id, name, weather, weatherK, portals] of [
   ['ol_phudao', 'Cửu Thiên Phù Đảo', 'sparkle', 0.5, [['n', 'ol_kiemtrung', 's', 'Vạn Kiếm Trủng']]],
   ['ol_kiemtrung', 'Vạn Kiếm Trủng', 'fog', 0.35, [['s', 'ol_phudao', 'n', 'Cửu Thiên Phù Đảo'], ['n', 'ol_diacung', 's', 'U Tinh Địa Cung']]],
   ['ol_diacung', 'U Tinh Địa Cung', 'sparkle', 0.35, [['s', 'ol_kiemtrung', 'n', 'Vạn Kiếm Trủng'], ['n', 'ol_mavuc', 's', 'Huyết Nguyệt Ma Vực']]],
-  ['ol_mavuc', 'Huyết Nguyệt Ma Vực', 'embers', 0.45, [['s', 'ol_diacung', 'n', 'U Tinh Địa Cung']]]])
+  ['ol_mavuc', 'Huyết Nguyệt Ma Vực', 'embers', 0.45, [['s', 'ol_diacung', 'n', 'U Tinh Địa Cung']]],
+  // vùng 41–60
+  ['ol_loitrach', 'Lôi Trạch Thiên Uyên', 'rain', 0.45, [['n', 'ol_huyethai', 's', 'U Minh Huyết Hải']]],
+  ['ol_huyethai', 'U Minh Huyết Hải', 'embers', 0.4, [['s', 'ol_loitrach', 'n', 'Lôi Trạch Thiên Uyên'], ['n', 'ol_thienkiep', 's', 'Thiên Kiếp Chiến Trường']]],
+  ['ol_thienkiep', 'Thiên Kiếp Cổ Chiến Trường', 'embers', 0.3, [['s', 'ol_huyethai', 'n', 'U Minh Huyết Hải'], ['n', 'ol_tienkhu', 's', 'Hỗn Độn Tiên Khư']]],
+  ['ol_tienkhu', 'Hỗn Độn Tiên Khư', 'sparkle', 0.5, [['s', 'ol_thienkiep', 'n', 'Thiên Kiếp Chiến Trường']]],
+  ['ol_cho', 'Vạn Bảo Phường · Chợ Giao Dịch', 'petals', 0.3, []]])
   SCENES[id] = { name, chapter: 'Bản Online', w: 2, h: 2, ground: '#222', online: true, tileMap: id, paths: [], decals: [], props: [], chests: [], enemies: [], npcs: [], weather, weatherK, minY: 1, blocks: [], spawn: {},
     portals: portals.map(([pid, to, at, label]) => ({ id: pid, to, at, label })) };
+// khu giao dịch: thương nhân, thợ rèn, dược sư, thủ kho, Kỳ Trân Các, thương hội đổi nguyên liệu
+{ const N = (id, x, y, label, fn, greet) => ({ id, x, y, dir: 0, label, talk: 'olc_cho_' + id, fn, greet });
+  const L = [N('ol_suGia', 1280, 1724, 'Sứ giả truyền tống', 'ol_suGia', 'Vạn Bảo Phường chỉ tới được bằng truyền tống. Muốn đi đâu cứ nói.'),
+    N('ol_thuongnhan', 600, 1090, 'Thương nhân · tạp hóa', 'ol_thuongnhan', 'Đan dược, trang bị cũ, ta thu mua tất.'),
+    N('ol_thoren', 1960, 1090, 'Thợ rèn phường', 'ol_thoren', 'Đồ mua về mà chưa rèn thì phí của lắm.'),
+    N('ol_duocsu', 600, 1600, 'Dược sư phường', 'ol_duocsu', 'Thuốc hồi khí hồi huyết, giá phải chăng.'),
+    N('ol_thuKho', 1960, 1600, 'Thủ kho', 'ol_thuKho', 'Kho chung mọi thành, gửi ở đâu rút ở đâu cũng được.'),
+    N('ol_kyTran', 1280, 880, 'Chủ Kỳ Trân Các', 'ol_kyTran', 'Bảo vật hiếm chỉ đổi bằng Tiên Thạch.'),
+    N('banggiachu', 900, 1180, 'Phường chủ · đổi nguyên liệu', 'ol_trao', 'Nguyên liệu đột phá dư thì đổi lấy thứ còn thiếu, công bằng vô tư.')];
+  SCENES.ol_cho.npcs = L; for (const n of L) DIALOGUE[n.talk] = [[n.id, n.greet]]; }
 // <</OL40>>
 
 // phòng boss: mỗi bản đồ quái một phòng riêng, chỉ vào được từ cổng ở ngõ cụt (pxside.js: BOSSGATE)

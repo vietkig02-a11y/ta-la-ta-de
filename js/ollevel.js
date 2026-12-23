@@ -1,12 +1,12 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { W, H, bus, input, assets } from './core.js?v=991012';
-import { addText, pfx } from './combat.js?v=991012';
-import { ui, button, toast, note, FONT } from './ui.js?v=991012';
-import { save } from './quest.js?v=991012';
-import { OL_MAXLV, OL_RULE, OL_SKILLS, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, olStage, OL_STAGE } from './oldata.js?v=991012';
-import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=991012';
-import { giveGem, GEMS } from './olextra.js?v=991012';
+import { W, H, bus, input, assets } from './core.js?v=011121';
+import { addText, pfx } from './combat.js?v=011121';
+import { ui, button, toast, note, FONT } from './ui.js?v=011121';
+import { save } from './quest.js?v=011121';
+import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, olStage, OL_STAGE } from './oldata.js?v=011121';
+import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=011121';
+import { giveGem, GEMS } from './olextra.js?v=011121';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -41,9 +41,9 @@ const FX = []; let fxLv = 0;
 bus.on('ol_level', lv => {
   const game = G(), o = game && game.state && game.state.ol; if (!o) return;
   const lines = [`+${OL_RULE.ptsLv} điểm tiềm năng`, `+${OL_RULE.skLv} điểm kỹ năng`, 'Hồi đầy khí huyết, chân khí'];
-  OL_SKILLS[o.cls].forEach(s => { if (s.lv === lv) lines.push(`Mở chiêu mới: ${s.name}`); });
+  olSkills(o).forEach(s => { if (s.lv === lv) lines.push(`Mở chiêu mới: ${s.name}`); });
   olPas(o).forEach(s => { if (s.lv === lv) lines.push(`Mở tâm pháp: ${s.name}`); });
-  if (lv === OL_BRLV && !o.br) { lines.push('Mở chọn NHÁNH TU LUYỆN (vật lý / đạo pháp)'); o.brAsk = 1; }
+  if (lv === OL_BRLV && !o.br) { lines.push('Mở chọn CHÍNH ĐẠO · MA ĐẠO'); o.brAsk = 1; }
   if (OL_LVGIFT.some(g => g.lv === lv)) lines.push(`Có Quà thăng cấp ${lv} (phím L)`);
   const R = OL_REALMS.find(r => r.lv === lv && r.lv > 1);
   // lên nhiều cấp một lúc: gộp vào màn chưa hiện để không phải xem lần lượt
@@ -105,10 +105,11 @@ export function drawLevelPanel(ctx, game) {
   ctx.fillStyle = '#e0a030'; ctx.beginPath(); ctx.arc(lx + 66, y + 130, 48, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff2c0'; ctx.lineWidth = 3; ctx.stroke();
   text(ctx, String(o.lv), lx + 66, y + 146, 40, '#2a170a', { align: 'center', bold: true }); text(ctx, 'CẤP', lx + 66, y + 104, 11, '#2a170a', { align: 'center', bold: true });
   text(ctx, olTitle(o.lv), lx + 130, y + 92, 20, '#ffcf6a', { bold: true });
-  const need = olExpNeed(o.lv), k = o.lv >= OL_MAXLV ? 1 : Math.min(1, o.exp / need);
+  const need = olExpNeed(o.lv), k = o.lv >= OL_MAXLV ? 1 : Math.min(1, o.exp / need), cap = olCap(o);
   box(ctx, lx + 130, y + 106, 320, 14, 7, 'rgba(255,255,255,0.1)'); box(ctx, lx + 130, y + 106, 320 * k, 14, 7, '#e6c36a');
-  text(ctx, o.lv >= OL_MAXLV ? `Đã đạt cấp tối đa ${OL_MAXLV}` : `${fmt(o.exp)} / ${fmt(need)} (${(k * 100).toFixed(1)}%)`, lx + 290, y + 140, 12, INK, { align: 'center' });
-  const rate = expRate(), eta = rate > 0 && o.lv < OL_MAXLV ? (need - o.exp) / rate * 60 : 0;
+  text(ctx, o.lv >= OL_MAXLV ? `Đã đạt cấp tối đa ${OL_MAXLV}` : o.lv >= cap && k >= 1 ? 'Đầy kinh nghiệm — cần độ kiếp đột phá' : `${fmt(o.exp)} / ${fmt(need)} (${(k * 100).toFixed(1)}%)`, lx + 290, y + 140, 12, INK, { align: 'center' });
+  if (o.lv >= 40 && !o.dp) button(ctx, '⚡ Đột phá', lx + lw - 116, y + 66, 104, 28, () => { ui.panel = 'olbreak'; }, { size: 12, primary: o.lv >= cap && k >= 1 });
+  const rate = expRate(), eta = rate > 0 && o.lv < cap ? (need - o.exp) / rate * 60 : 0;
   text(ctx, `Tốc độ: ${rate ? fmt(rate) + ' kinh nghiệm/giờ' : 'chưa có (đánh quái để đo)'}`, lx + 130, y + 166, 12, DIM);
   text(ctx, eta ? `Lên cấp sau khoảng ${eta < 60 ? Math.ceil(eta) + ' phút' : (eta / 60).toFixed(1) + ' giờ'}` : '', lx + 130, y + 186, 12, DIM);
   // song bội

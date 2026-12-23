@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=991012';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=991012';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=991012';
+import { assets, bus, dist, rand } from './core.js?v=011121';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=011121';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=011121';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -134,7 +134,7 @@ export class Projectile {
       if (t.dead || this.hitSet.has(t)) continue;
       if (Math.hypot(t.x - this.x, t.y - 40 - this.y) < t.r + 18) {
         this.hitSet.add(t);
-        damage(t, this.dmg, this.owner, { projectile: true, stagger: 0.25, olDrain: this.olDrain, olK: this.olK });
+        damage(t, this.dmg, this.owner, { projectile: true, stagger: 0.25, olExec: this.olExec, olK: this.olK });
         if (this.olKnock && !t.dead) { t.kx = Math.cos(this.ang) * 360; t.ky = Math.sin(this.ang) * 260; }
         if (this.bloom && !t.dead) t.hgEmbed = { t: 0.7, dmg: this.dmg * 0.9, owner: this.owner };   // Kiếm Khí Nhập Thể: cắm vào thân, chốc lát nở thành Bách Hoa Điêu Linh
         if (this.heroArt) { if (!(this.skk && globalThis.__olSk && globalThis.__olSk.burst(this.skk, this.x, this.y, this.ang, this.sksize))) pfx(this.heroHit, this.x, this.y - 10, { s: fitS(this.heroHit, 150), speed: 1.4, world: true }); if (this.heroSt) applyStatus(t, this.heroSt, 3); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: `rgb(${this.heroCol.join(',')})` }); bus.emit('sfx', 'qihit'); } else {
@@ -936,6 +936,7 @@ STATUS.doansinh = { name: 'Đoạn Sinh · không thể hồi máu', col: [190, 
 // Đang Đoạn Sinh → 0. Đánh đối thủ 1 vs 1 → pvp.js quy đổi về khí huyết đấu và giảm (globalThis.__pvpSteal).
 export function lifesteal(src, target, h, base) {
   if (!src || src.dead || !(h > 0) || hasStatus(src, 'doansinh')) return 0;
+  if (src.isPlayer && globalThis.__game?.state?.online) return 0;   // bản Online đã bỏ hút máu
   if (target && target.remote && globalThis.__pvpSteal) h = globalThis.__pvpSteal(src, h, base);
   const a = Math.min(src.maxHp - src.hp, h); if (a > 0) src.hp += a; return Math.max(0, a);
 }

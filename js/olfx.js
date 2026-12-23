@@ -3,9 +3,9 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus, assets } from './core.js?v=991012';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=991012';
-import { skUpdate, skDraw, skDrawGround, skClear, skPreload, tail, tailRowOf } from './olskfx.js?v=991012';
+import { bus, assets } from './core.js?v=011121';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=011121';
+import { skUpdate, skDraw, skDrawGround, skClear, skPreload, tail, tailRowOf } from './olskfx.js?v=011121';
 
 const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], gb: [], ga: [], gs: [], sid: null };
 // CHUỖI HIỆU ỨNG GEMINI (assets/gfx_<hệ>_<chiêu>.webp: 4×4 khung có alpha, vẽ thường không cộng sáng): chiêu tấn công kiểu tranh vẽ, gọn ở tâm; vòng hộ thể (số 8) dạng pixel
@@ -78,7 +78,7 @@ export function olFxUpdate(dt, game) {
   L.gs = L.gs.filter(q => q.t * GFPS < 14);
   for (const a of L.ga) a.t += dt; L.ga = L.ga.filter(a => a.t < a.dur && a.who && !a.who.dead);
   // tải trước chuỗi hiệu ứng của hệ đang chơi
-  const o = game.state && game.state.online && game.state.ol; if (o && L.pre !== o.cls) { L.pre = o.cls; gfxImg('gfx_' + o.cls + '_8'); skPreload(o.cls); }
+  const o = game.state && game.state.online && game.state.ol, key = o && o.cls + (o.br || 'p'); if (o && L.pre !== key) { L.pre = key; gfxImg('gfx_' + o.cls + '_8'); skPreload(o.cls, o.br || 'p'); }
   for (const b of L.bites) b.t += dt; L.bites = L.bites.filter(b => b.t < b.life);
   for (const s of L.shots) {
     s.t += dt; if (s.t < 0) continue;

@@ -1,6 +1,6 @@
 // Âm thanh: toàn bộ hiệu ứng và nhạc nền tổng hợp bằng Web Audio, không cần file âm thanh.
 // Hệ thống khác chỉ phát sự kiện bus.emit('sfx', tên) và bus.emit('music', cảnh).
-import { bus } from './core.js?v=991012';
+import { bus } from './core.js?v=011121';
 
 let ac = null, master, sfxBus, musBus, verb, noiseBuf;
 export const audio = { muted: false, started: false };
@@ -118,6 +118,7 @@ const SFX = {
   soul(t) { noise(t, 1.4, 0.35, sfxBus, { f0: 300, f1: 2600, q: 4, wet: 0.8, a: 0.5 }); [0, 3, 7, 10].forEach((s, i) => tone(220 * 2 ** (s / 12), 'sine', t + i * 0.15, 1.2, 0.08, sfxBus, { wet: 0.9 })); },
   memory(t) { [0, 5, 7, 12, 17].forEach((s, i) => tone(392 * 2 ** (s / 12), 'sine', t + i * 0.09, 1.4, 0.07, sfxBus, { wet: 0.9 })); noise(t, 0.6, 0.3, sfxBus, { f0: 5000, q: 0.6, wet: 0.7, a: 0.2 }); },
   boot(t) { noise(t, 0.8, 0.3, sfxBus, { f0: 200, f1: 6000, q: 2, wet: 0.5, a: 0.3 }); [0, 4, 7, 12, 16, 19].forEach((s, i) => tone(392 * 2 ** (s / 12), 'square', t + 0.3 + i * 0.07, 0.35, 0.05, sfxBus, { wet: 0.6 })); tone(1568, 'sine', t + 0.8, 1.2, 0.15, sfxBus, { wet: 0.7 }); },
+  thunder(t) { noise(t, 0.09, 0.9, sfxBus, { f0: 6000, q: 0.5, wet: 0.2 }); noise(t + 0.03, 1.7, 0.95, sfxBus, { type: 'lowpass', f0: 1100, f1: 70, wet: 0.5 }); tone(58, 'sine', t, 1.2, 0.85, sfxBus, { glide: 26, wet: 0.2 }); [0.07, 0.15, 0.26].forEach(d => noise(t + d, 0.05, 0.5, sfxBus, { f0: 2500 + Math.random() * 3500, q: 2, wet: 0.2 })); },
   thud(t) { tone(80, 'sine', t, 0.3, 0.8, sfxBus, { glide: 40, wet: 0.1 }); noise(t, 0.2, 0.5, sfxBus, { type: 'lowpass', f0: 500, wet: 0.05 }); },
   pop(t) { tone(660, 'triangle', t, 0.12, 0.12, sfxBus, { glide: 990, wet: 0.2 }); },
   enemyswing(t) { noise(t, 0.14, 0.32, sfxBus, { f0: 400, f1: 1800, q: 1 }); },

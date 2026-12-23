@@ -1,16 +1,16 @@
 // NHIỆM VỤ CHÍNH bản Online (lối Hiệp Sĩ Online): NPC có dấu ! (giao) và ? (trả), dẫn người chơi từ cấp 1 tới cấp 30.
 // Loại mục tiêu: talk (gặp NPC), kill (hạ N quái), item (nhặt vật phẩm nhiệm vụ rơi từ quái), elite / boss.
 // "Chỉ đường": vẽ lối đi tới mục tiêu (qua các cổng tới đúng bản đồ, tới NPC, tới bãi quái) — người chơi tự đi, không tự di chuyển.
-import { panel } from './olui.js?v=991012';
-import { navSteer, navClear } from './olnav.js?v=991012';
-import { W, H, bus, input } from './core.js?v=991012';
-import { SCENES, CHARACTERS } from './data.js?v=991012';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=991012';
-import { addText, pfx } from './combat.js?v=991012';
-import { save } from './quest.js?v=991012';
-import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS, OL_SECT, OL_REGION, olHome } from './oldata.js?v=991012';
-import { olGainExp, olState } from './online.js?v=991012';
-import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=991012';
+import { panel } from './olui.js?v=011121';
+import { navSteer, navClear } from './olnav.js?v=011121';
+import { W, H, bus, input } from './core.js?v=011121';
+import { SCENES, CHARACTERS } from './data.js?v=011121';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=011121';
+import { addText, pfx } from './combat.js?v=011121';
+import { save } from './quest.js?v=011121';
+import { olExpNeed, OL_MAPS, OL_LOCKED, OL_QITEMS, OL_ITEMS, OL_SECT, OL_REGION, olHome } from './oldata.js?v=011121';
+import { olGainExp, olState } from './online.js?v=011121';
+import { ogMake, ogGive, ogState, ogName, OG_Q } from './olgear.js?v=011121';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -139,7 +139,7 @@ export function omGoalText(st) {
   const what = g.t === 'item' ? OL_QITEMS[g.item] : (OL_MAPS[g.map] && (g.t === 'boss' ? OL_MAPS[g.map].boss[1] : g.t === 'elite' ? OL_MAPS[g.map].elite[1] : (OL_MAPS[g.map].mobs.find(x => x[0] === g.type) || [])[1])) || g.type;
   return `${g.t === 'item' ? 'Thu thập' : 'Hạ'} ${what} ${have}/${g.n} · ${sceneName(g.map)}`;
 }
-const HIGH = lv => lv < 33 ? 'ol_phudao' : lv < 35 ? 'ol_kiemtrung' : lv < 37 ? 'ol_diacung' : 'ol_mavuc';   // vùng cấp 31–40
+const HIGH = lv => lv < 33 ? 'ol_phudao' : lv < 35 ? 'ol_kiemtrung' : lv < 37 ? 'ol_diacung' : lv < 41 ? 'ol_mavuc' : lv < 45 ? 'ol_loitrach' : lv < 48 ? 'ol_huyethai' : lv < 51 ? 'ol_thienkiep' : 'ol_tienkhu';   // vùng cấp 31–60
 function suggestMap(lv, st) { return lv < 9 ? (st ? (OL_REGION[olHome(st.ol)] || OL_REGION[VD])[1] : 'Hậu Sơn') : lv < 18 ? 'Vạn Thú Lâm' : lv < 31 ? 'Quần Hùng cốc' : `${OL_MAPS[HIGH(lv)].name} (đi bằng Tháp Truyền Tống)`; }
 const suggestSid = (lv, st) => lv < 9 ? (st ? homeHS(st) : HS) : lv < 18 ? VT : lv < 31 ? QH : HIGH(lv);
 

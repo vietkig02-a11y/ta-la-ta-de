@@ -3,18 +3,21 @@
 // · Thoát chiến (5 giây không đánh và không bị đánh): mỗi nhịp hồi thêm 3% khí huyết, 4% chân khí
 // · Trong thành: hồi mỗi giây 4% · Đả tọa (X, đứng yên ngoài giao chiến): hồi mỗi giây 3%
 // · Đan dược hồi dần trong 3 giây, mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ · Tiên Lộ Hoàn hồi ngay 30%
-// · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút máu / Hút chân khí từ trang bị
-import { W, H, bus, input, assets } from './core.js?v=991012';
-import { addText, addFx } from './combat.js?v=991012';
-import { ui, button, toast, FONT } from './ui.js?v=991012';
-import { save } from './quest.js?v=991012';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=991012';
+// · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
+// · Huyết đan hồi theo % khí huyết tối đa (có mức tối thiểu)
+import { W, H, bus, input, assets } from './core.js?v=011121';
+import { addText, addFx } from './combat.js?v=011121';
+import { ui, button, toast, FONT } from './ui.js?v=011121';
+import { save } from './quest.js?v=011121';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=011121';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
 const TIERS = { hp: ['hp1', 'hp2', 'hp3'], mp: ['mp1', 'mp2', 'mp3'] };
 const HP_AT = [0.3, 0.45, 0.6, 0.75], MP_AT = [0.15, 0.25, 0.4, 0.6];
+// lượng hồi của một viên: huyết đan lấy mức lớn hơn giữa số cố định và % khí huyết tối đa
+const potAmt = (p, I, kd) => kd === 'hp' ? Math.max(I.hp, Math.round(p.maxHp * (I.pct || 0))) : I.mp;
 
 const vs = p => p._v = p._v || { ct: 99, tick: 0, sit: false, hot: {}, last: p.hp };
 export const inCombat = p => !!p && vs(p).ct < V.outT;
@@ -35,7 +38,7 @@ export function vitalUpdate(game, p, dt, S) {
   const fast = safe || v.sit, iv = fast ? 1 : V.tick;
   v.tick += dt;
   if (v.tick >= iv) { v.tick -= iv;
-    const k = iv / V.tick; let hp = S.hpReg * k, mp = S.mpReg * k;
+    const k = iv / V.tick; let hp = (S.hpReg + Math.max(0, p.maxHp - p.hp) * (S.lost || 0)) * k, mp = S.mpReg * k;
     if (safe) { hp += p.maxHp * V.townP; mp += p.maxQi * V.townP; }
     else if (v.sit) { hp += p.maxHp * V.sitP; mp += p.maxQi * V.sitP; }
     else if (out) { hp += p.maxHp * V.outHp; mp += p.maxQi * V.outMp; }
@@ -68,9 +71,9 @@ export function usePot(game, kd, auto) {
   const cur = kd === 'hp' ? p.hp : p.qi, mx = kd === 'hp' ? p.maxHp : p.maxQi, need = mx - cur; if (need < 1) return false;
   const ids = TIERS[kd].filter(id => has(o, id)); if (!ids.length) { if (!auto) addText(p.x, p.y - 130, kd === 'hp' ? 'Hết Huyết Đan' : 'Hết Hồi Khí Đan', '#c9b8d8', 15); p.cd['pot_' + kd] = 2; return false; }
   // bậc nhỏ nhất đủ bù ~80% lượng thiếu, không thì bậc lớn nhất đang có
-  const id = ids.find(i => OL_ITEMS[i][kd] >= need * 0.8) || ids[ids.length - 1], I = OL_ITEMS[id];
+  const id = ids.find(i => potAmt(p, OL_ITEMS[i], kd) >= need * 0.8) || ids[ids.length - 1], I = OL_ITEMS[id];
   o.items[id]--; const n = Math.round(V.potT / 0.5);
-  vs(p).hot[kd] = { id, per: I[kd] / n, n, t: 0 }; p.cd['pot_' + kd] = V.potCd;
+  vs(p).hot[kd] = { id, per: potAmt(p, I, kd) / n, n, t: 0 }; p.cd['pot_' + kd] = V.potCd;
   addText(p.x, p.y - 150, I.name, rgb(I.col), 15); bus.emit('sfx', 'ding'); return true;
 }
 // tự dùng thuốc (online.js gọi khi bật o.auto.pot)
@@ -131,7 +134,7 @@ export function drawVitalPanel(ctx, game) {
   const L = [`Hồi khí huyết: ${Math.round(S.hpReg)} mỗi 5 giây · Hồi chân khí: ${Math.round(S.mpReg)} mỗi 5 giây`,
     `Thoát chiến (5 giây không giao chiến): mỗi nhịp hồi thêm 3% khí huyết, 4% chân khí`,
     `Đả tọa (X): đứng yên ngoài giao chiến, hồi 3% mỗi giây · Trong thành: hồi 4% mỗi giây`,
-    `Đánh thường trúng địch hồi ${Math.round(V.basicMp * 1000) / 10}% chân khí${S.ls ? ` · Hút máu ${(S.ls * 100).toFixed(1)}%` : ''}${S.ms ? ` · Hút chân khí ${(S.ms * 100).toFixed(1)}%` : ''}`,
+    `Đánh thường trúng địch hồi ${Math.round(V.basicMp * 1000) / 10}% chân khí${S.lost ? ` · mỗi nhịp hồi thêm ${(S.lost * 100).toFixed(1)}% khí huyết đã mất` : ''}${S.ms ? ` · Hút chân khí ${(S.ms * 100).toFixed(1)}%` : ''}`,
     `Đan dược hồi dần trong 3 giây, mỗi loại chờ 3 giây; bậc cao cần đủ cấp. Tử vong hồi sinh với 50%.`];
   L.forEach((s, i) => text(ctx, s, x + 30, y + 74 + i * 22, 13, i ? DIM : INK, { max: w - 60 }));
   // tự dùng thuốc

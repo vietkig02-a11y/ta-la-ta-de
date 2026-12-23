@@ -1,11 +1,11 @@
 // ============================================================
 // BẢN ĐỒ THẾ GIỚI (bản Online): sơ đồ các tông môn, đại thành, bãi quái và đường đi giữa chúng
 // ============================================================
-import { W, H, input, assets } from './core.js?v=991012';
-import { ui, button } from './ui.js?v=991012';
-import { OL_MAPS, OL_SECT, olHome, olBase } from './oldata.js?v=991012';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=991012';
-import { SIDE } from './pxside.js?v=991012';
+import { W, H, input, assets } from './core.js?v=011121';
+import { ui, button } from './ui.js?v=011121';
+import { OL_MAPS, OL_SECT, olHome, olBase } from './oldata.js?v=011121';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=011121';
+import { SIDE } from './pxside.js?v=011121';
 
 // vị trí trên sơ đồ (tây → đông, bắc → nam)
 const AT = {
@@ -17,6 +17,7 @@ const AT = {
   ol_tm_sondao: [1010, 572], ol_tamma: [1122, 514], ol_tm_hauson: [1170, 428],
   ol_vanyeu: [992, 318],
   ol_phudao: [968, 128], ol_kiemtrung: [1066, 170], ol_diacung: [1140, 232], ol_mavuc: [1176, 316],
+  ol_loitrach: [1100, 96], ol_huyethai: [996, 74], ol_thienkiep: [888, 62], ol_tienkhu: [772, 70], ol_cho: [700, 432],
 };
 const EDGES = [
   ['ol_matinh', 'ol_hauson'], ['ol_matinh', 'ol_luanvo'], ['ol_matinh', 'ol_vanson'], ['ol_vanson', 'ol_quanhung'], ['ol_vanson', 'ol_haigiac'], ['ol_vanson', 'ol_vanthu'],
@@ -25,8 +26,9 @@ const EDGES = [
   ['ol_kimlang', 'ol_hh_sondao'], ['ol_hh_sondao', 'ol_honghoa'], ['ol_honghoa', 'ol_hh_hauson'], ['ol_kimlang', 'ol_tm_sondao'], ['ol_tm_sondao', 'ol_tamma'], ['ol_tamma', 'ol_tm_hauson'],
   ['ol_bangphong', 'ol_vd_sondao'], ['ol_vd_sondao', 'ol_vandao'], ['ol_vandao', 'ol_vd_hauson'], ['ol_vd_sondao', 'ol_thienkiem'],
   ['ol_phudao', 'ol_kiemtrung'], ['ol_kiemtrung', 'ol_diacung'], ['ol_diacung', 'ol_mavuc'],
+  ['ol_loitrach', 'ol_huyethai'], ['ol_huyethai', 'ol_thienkiep'], ['ol_thienkiep', 'ol_tienkhu'],
 ];
-const CITY = { ol_vanson: 'Vân Sơn', ol_lacduong: 'Lạc Dương', ol_kimlang: 'Kim Lăng', ol_thienkiem: 'Thiên Kiếm' };
+const CITY = { ol_vanson: 'Vân Sơn', ol_lacduong: 'Lạc Dương', ol_kimlang: 'Kim Lăng', ol_thienkiem: 'Thiên Kiếm', ol_cho: 'Chợ' };
 const SHORT = { ol_luanvo: 'Luận Võ Đài', ol_vanyeu: 'Vạn Yêu Cốc' };
 const COL = { sect: '#ffcf6a', city: '#7fd4ff', hunt: '#8fe08a', boss: '#ff7a6a', other: '#b9b0a0' };
 const kindOf = id => OL_SECT[id] ? 'sect' : CITY[id] ? 'city' : OL_MAPS[id] ? 'hunt' : id === 'ol_vanyeu' ? 'boss' : 'other';
