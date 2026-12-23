@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=023206';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=023206';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=023206';
-import { ptOn } from './thanthong.js?v=023206';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=023206';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=027944';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=027944';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=027944';
+import { ptOn } from './thanthong.js?v=027944';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=027944';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -96,7 +96,7 @@ class Actor {
     if (this.ptT > 0 && !this.d && !this.dead) drawPhapTuong(ctx, this);
     else if (!this.d && !this.dead && this.isPlayer) ghostPT(ctx, this);   // pháp tướng của Tạ Diệm / đồng đội (boss tự vẽ trong Enemy.draw)
     // đang cưỡi tọa kỵ (không ra đòn): vẽ cả người lẫn thú bằng model "có người cưỡi" 8 hướng
-    if (this._rider && !this.dead) { const R = this._rider; R.A.draw(ctx, 'walk', this.dir, R.f, this.x, this.y - R.bob, this.scale * 1.08, { flash: this.flash > 0, alpha: this.invuln > 0 && this.isPlayer ? 0.6 : 1 }); return; }
+    if (this._rider && !this.dead) { const R = this._rider; R.A.draw(ctx, 'walk', this.dir, R.f, this.x, this.y - R.bob - (this._lift || 0), this.scale * 1.08, { flash: this.flash > 0, alpha: this.invuln > 0 && this.isPlayer ? 0.6 : 1 }); return; }
     this.shadow(ctx);
     let anim = this.anim, fr = this.frame;
     if (this.dead) { anim = 'fall'; fr = Math.min(7, 3 + this.deadT * 8); }
@@ -111,8 +111,8 @@ class Actor {
     if (fight && !A.m.anims[anim] && !A.m.anims.walk) { A = late || this.atlas; own = A !== this.atlas; }
     const has = A.m.anims[anim];
     const still = !this.dead && (anim === 'walk' || anim === 'idle') && Math.floor(fr) === 0 && Math.abs(this.vx || 0) + Math.abs(this.vy || 0) < 12;
-    A.draw(ctx, has ? anim : 'walk', this.dir, fr, this.x, this.y, this.scale * (own && A.m.res ? 1 : 1),
-      { breath: still ? performance.now() / 420 + ((this.x * 0.013 + this.y * 0.007) % 6.28) : null, wave: still && !this.down && (this instanceof Player || this instanceof NPC) ? performance.now() / 300 + ((this.x * 0.013 + this.y * 0.007) % 6.28) : null, tint: own ? (this.tint || null) : this.tint || this.ch.tint || (this.d && this.d.tint) || (this.ch.fbTint && this.atlas !== atlases[this.ch.atlas] ? this.ch.fbTint : null), flash: this.flash > 0, alpha: this.dead ? Math.max(0, 1 - Math.max(0, this.deadT - 1.2)) : (this.invuln > 0 && this.isPlayer ? 0.55 : 1) });
+    A.draw(ctx, has ? anim : 'walk', this.dir, fr, this.x, this.y - (this._lift || 0), this.scale * (own && A.m.res ? 1 : 1),
+      { breath: still ? performance.now() / 420 + ((this.x * 0.013 + this.y * 0.007) % 6.28) : null, wave: still && !this.down && (this instanceof Player || this instanceof NPC) ? performance.now() / 300 + ((this.x * 0.013 + this.y * 0.007) % 6.28) : null, tint: own ? (this.tint || null) : this.tint || this.ch.tint || (this.d && this.d.tint) || (this.ch.fbTint && this.atlas !== atlases[this.ch.atlas] ? this.ch.fbTint : null), flash: this.flash > 0, alpha: this.dead ? Math.max(0, 1 - Math.max(0, this.deadT - 1.2)) : (this.invuln > 0 && this.isPlayer && !this._solid ? 0.55 : 1) });
   }
 }
 

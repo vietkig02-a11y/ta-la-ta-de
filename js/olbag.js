@@ -1,17 +1,18 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, 10 ô trang bị quanh người, chỉ số. Phải: túi đồ gộp (trang bị, đan dược, ngọc, đá, đồ nhiệm vụ)
 // có lọc và trang, bấm một ô xem chi tiết + thao tác; tab Tiềm năng để cộng điểm.
-import { W, H, input, assets } from './core.js?v=023206';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=023206';
-import { save } from './quest.js?v=023206';
-import { atlases } from './entities.js?v=023206';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=023206';
+import { W, H, input, assets } from './core.js?v=027944';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=027944';
+import { save } from './quest.js?v=027944';
+import { atlases } from './entities.js?v=027944';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=027944';
 import { OG_SLOTS, OG_Q, OG_STAT, OG_BAG, OG_MAXLV, ogState, ogIcon, ogName, ogStats, ogReq, ogCost, ogChance, ogSalvage, ogRecalc,
-  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=023206';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=023206';
-import { usePot } from './olvital.js?v=023206';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=023206';
-import { addAttr } from './online.js?v=023206';
+  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=027944';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=027944';
+import { usePot } from './olvital.js?v=027944';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=027944';
+import { DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=027944';
+import { addAttr } from './online.js?v=027944';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -31,6 +32,7 @@ function bagEntries(st) {
   for (const [k, n] of Object.entries(o.gems || {}).sort()) if (n > 0) out.push({ k: 'm:' + k, f: 'gem', gem: k, n });
   if (g.stone > 0) out.push({ k: 's', f: 'etc', stone: true, n: g.stone });
   for (const id of Object.keys(OF_MATS)) if ((o.items[id] || 0) > 0) out.push({ k: 'x:' + id, f: 'etc', mat: id, n: o.items[id] });
+  for (const id of Object.keys(DG_ITEMS)) if ((o.items[id] || 0) > 0) out.push({ k: 'd:' + id, f: 'etc', dgi: id, n: o.items[id] });
   for (const [id, n] of Object.entries(o.qitems || {})) if (n > 0) out.push({ k: 'q:' + id, f: 'etc', q: id, n });
   return out;
 }
@@ -42,6 +44,7 @@ function drawEntry(ctx, e, x, y, s) {
   if (e.f === 'gear') { ogIcon(ctx, e.it, x, y, s); return; }
   if (e.f === 'pot') { cellBg(ctx, x, y, s, e.I.col); potIcon(ctx, e.I, x, y, s); }
   else if (e.mat) { ofMatIcon(ctx, e.mat, x, y, s); }
+  else if (e.dgi) { dgItemIcon(ctx, e.dgi, x, y, s); }
   else if (e.f === 'gem') { cellBg(ctx, x, y, s, [150, 200, 255]); gemIcon(ctx, e.gem, x + 4, y + 4, s - 8); }
   else if (e.stone) { cellBg(ctx, x, y, s, [140, 200, 230]); text(ctx, '◆', x + s / 2, y + s * 0.66, s * 0.5, '#9fe6ff', { align: 'center', bold: true }); }
   else { cellBg(ctx, x, y, s, [220, 190, 120]); text(ctx, '📜', x + s / 2, y + s * 0.66, s * 0.42, INK, { align: 'center' }); }
@@ -152,6 +155,10 @@ function drawDetail(ctx, game, e, x, y, w, h) {
     text(ctx, gemName(e.gem), x + 90, y + 22, 17, '#9fd0ff', { bold: true }); text(ctx, `Số lượng ${e.n} · ${gemDesc(e.gem)}`, x + 90, y + 44, 12, INK);
     text(ctx, 'Khảm vào trang bị đang mặc có lỗ khảm (phẩm Lam trở lên). 3 viên cùng loại cùng cấp hợp thành 1 viên cấp cao hơn.', x, y + 104, 12, DIM, { max: ax - x - 12 });
     button(ctx, 'Khảm · hợp thành', ax, y, 170, 34, () => { ui.panel = 'olgem'; }, { size: 12, primary: true }); return; }
+  if (e.dgi) { const M = DG_ITEMS[e.dgi]; dgItemIcon(ctx, e.dgi, x, y, 76); text(ctx, M.name, x + 90, y + 22, 17, rgb(M.col), { bold: true }); text(ctx, `Số lượng ${e.n}`, x + 90, y + 44, 12, INK);
+    text(ctx, M.desc, x, y + 104, 12, DIM, { max: ax - x - 12 });
+    if (e.dgi === 'tllenh') button(ctx, 'Đổi thưởng', ax, y, 170, 34, () => { ui.panel = 'oldg'; }, { size: 12, primary: true });
+    else button(ctx, 'Dùng', ax, y, 170, 34, () => useDgItem(game, e.dgi), { size: 13, primary: true }); return; }
   if (e.mat) { const M = OF_MATS[e.mat]; ofMatIcon(ctx, e.mat, x, y, 76); text(ctx, M.name, x + 90, y + 22, 17, rgb(M.col), { bold: true }); text(ctx, `Số lượng ${e.n}`, x + 90, y + 44, 12, INK);
     text(ctx, M.desc, x, y + 104, 12, DIM, { max: ax - x - 12 }); button(ctx, '⚒ Mở Lò Rèn', ax, y, 170, 34, () => { ui.panel = 'olforge'; }, { size: 12, primary: true }); return; }
   if (e.stone) { cellBg(ctx, x, y, 76, [140, 200, 230]); text(ctx, '◆', x + 38, y + 52, 40, '#9fe6ff', { align: 'center', bold: true });

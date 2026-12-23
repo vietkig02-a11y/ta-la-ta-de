@@ -3,6 +3,7 @@
 // nhiệm vụ chính dẫn đường tới cấp 30, cấp 31–40 luyện ở vùng 4 bản đồ trên cao. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
 const NUM = ['nhất', 'nhị', 'tam', 'tứ', 'ngũ', 'lục', 'thất', 'bát', 'cửu'];
 export const OL_MAXLV = 60, OL_CAP1 = 50;   // cấp 50 phải độ kiếp đột phá mới tu tiếp được tới 60
+export const OL_DP = { atk: 1.35, hp: 1.4, mp: 1.3, def: 1.35, crit: 4, pts: 30 };   // thưởng chỉ số cơ bản sau đột phá
 export const olCap = o => (o && o.dp ? OL_MAXLV : OL_CAP1);
 export const OL_STAGE = s => s <= 0 ? 'Phàm thể' : s <= 9 ? `Hậu Thiên ${NUM[s - 1]} trọng` : `Tiên Thiên ${NUM[Math.min(8, s - 10)]} trọng`;
 export const olStage = lv => Math.floor(lv / 10);          // 1–9 Phàm thể · 10–19 Hậu Thiên nhất trọng · … · 50 ngũ trọng
@@ -12,9 +13,11 @@ export const olExpNeed = L => { const b = 60 * L ** 1.6 + 40; return Math.round(
 export const olMobExp = L => Math.round(10 + 4 * L + 0.25 * L * L);
 export const olMobGold = L => Math.round(3 + 1.6 * L);
 // chỉ số quái theo cấp (thường; tinh anh / boss nhân thêm)
+// từ cấp 30 máu quái tăng mạnh (×1,5 → ×2,1 ở cấp 49), từ cấp 50 tăng mạnh tiếp (×3,4 → ×4,9 ở cấp 60)
+export const olMobHpMul = L => L >= 50 ? 3.4 + 0.15 * (L - 50) : L >= 30 ? 1.5 + 0.03 * (L - 30) : 1;
 export const olMobStat = (L, kind) => {
   const k = kind === 'boss' ? { hp: 9, atk: 2.2, def: 1.4, exp: 18, gold: 20 } : kind === 'elite' ? { hp: 3.2, atk: 1.35, def: 1.2, exp: 4, gold: 4 } : { hp: 1, atk: 1, def: 1, exp: 1, gold: 1 };
-  return { hp: Math.round((110 + 56 * L + 3.4 * L * L) * k.hp), atk: Math.round((30 + 10 * L + 0.1 * L * L) * k.atk), def: Math.round((1 + 1.6 * L) * k.def), exp: Math.round(olMobExp(L) * k.exp), gold: Math.round(olMobGold(L) * k.gold) };
+  return { hp: Math.round((110 + 56 * L + 3.4 * L * L) * k.hp * olMobHpMul(L)), atk: Math.round((30 + 10 * L + 0.1 * L * L) * k.atk), def: Math.round((1 + 1.6 * L) * k.def), exp: Math.round(olMobExp(L) * k.exp), gold: Math.round(olMobGold(L) * k.gold) };
 };
 export const OL_RULE = { ptsLv: 5, skLv: 2, deathExp: 0.05, potCd: 1.2 };
 
@@ -94,10 +97,10 @@ export const OL_SKILLS = {
   covandao: [
     O('Phá Quân Kiếm', 1, 'bolt', { m: 1, k: 1.7, mp: 7, cd: 1.5, art: 'sk_cvd_pq', hit: 'sk_cvd_tt', desc: 'Kiếm khí Phá Quân bắn xa vào một mục tiêu.' }),
     O('Phá Quân Thất Sát', 5, 'bolt', { m: 3, k: 1.7, mp: 12, cd: 4, art: 'sk_cvd_pq', hit: 'sk_cvd_tt', desc: 'Kiếm khí Thất Sát bắn vào từng mục tiêu.' }),
-    O('Tinh Hà Quán Thể', 8, 'buff', { mp: 18, cd: 20, dur: 10, crit: 12, pen: 8, art: 'x16_cvd3b', anim: 'cvd3b', desc: 'Tinh hà quán đỉnh: chí mạng +12%, xuyên giáp +8% trong 10 giây.' }),
+    O('Tinh Hà Quán Thể', 8, 'buff', { mp: 18, cd: 20, dur: 10, crit: 12, pen: 8, art: 'x16_cvd3c', anim: 'cvd3c', desc: 'Tinh hà xoắn quanh thân: chí mạng +12%, xuyên giáp +8% trong 10 giây.' }),
     O('Bắc Đẩu Thất Tinh', 10, 'hit', { m: 7, k: 1.6, mp: 24, cd: 9, art: 'sk_cvd_tt', st: 'cham', stDur: 2, desc: 'Bảy ngôi sao Bắc Đẩu giáng xuống bốn mục tiêu, làm chậm.' }),
     O('Ngũ Diệu Kiếm Mang', 14, 'hit', { m: 5, k: 2.0, mp: 20, cd: 7, art: 'bacdau', desc: 'Năm cột kiếm mang tinh tú, mỗi cột giáng một mục tiêu.' }),
-    O('Tinh Thần Hộ Thể', 18, 'buff', { anim: 'cvd6d', mp: 26, cd: 24, dur: 10, dodge: 12, counter: 15, art: 'x16_cvd6d', desc: 'Sao trời kết trận quanh thân: né đòn +12%, phản đòn 15% trong 10 giây.' }),
+    O('Tinh Thần Hộ Thể', 18, 'buff', { anim: 'cvd6e', mp: 26, cd: 24, dur: 10, dodge: 12, counter: 15, art: 'x16_cvd6e', desc: 'Quần tinh xoay quanh thân: né đòn +12%, phản đòn 15% trong 10 giây.' }),
     O('Vô Cực Hóa Kình', 25, 'hit', { anim: 'cvd_bolt', art: 'x16_cvd7b', st: 'choang', stDur: 0.8, shake: 8, desc: 'Cự thủ tinh quang quấn sấm sét vỗ xuống từng mục tiêu, gây choáng.' }),
     O('Uyên Thông Thiên Đế · Nhất Kiếm', 28, 'hit', { anim: 'cvd_sword', k: 4.3, mp: 50, cd: 19, art: 'x16_cvd8m', shake: 10, desc: 'Đại tinh kiếm của Uyên Thông Thiên Đế từ trời cắm xuống từng mục tiêu, nổ trận sao.' }),
   ],
@@ -118,9 +121,9 @@ export const OL_SKILLS = {
     O('Nhất Kiếm Phân Tú Niệm', 5, 'bolt', { anim: 'tdq_beam', k: 2.3, mp: 20, cd: 8, art: 'x16_tdq4b', st: 'cham', stDur: 2, desc: 'Tia băng bay ra, chạm địch thì vỡ thành vô số băng kiếm.' }),
     O('Băng Tâm Hộ Thể', 8, 'buff', { anim: 'tdq3', mp: 18, cd: 20, dur: 10, crit: 10, pen: 10, art: 'x16_tdq3', desc: 'Tuyết trận quanh thân: chí mạng +10%, xuyên giáp +10% trong 10 giây.' }),
     O('Thanh Giao Phiên Hải', 10, 'hit', { k: 2.2, mp: 16, cd: 7, art: 'u_dct', st: 'cham', stDur: 3, desc: 'Thanh giao cuộn sóng lật biển trên từng mục tiêu, làm chậm.' }),
-    O('Trấn Hồn Băng Long', 14, 'hit', { anim: 'tdq_cage', k: 2.7, mp: 24, cd: 10, art: 'x16_tdq5b', st: 'choang', stDur: 1, desc: 'Băng long cuộn quanh từng mục tiêu rồi bổ xuống, vỡ thành băng tinh, gây choáng.' }),
+    O('Trấn Hồn Băng Liên', 14, 'hit', { anim: 'tdq_cage', k: 2.7, mp: 24, cd: 10, art: 'x16_tdq5c', st: 'choang', stDur: 1, desc: 'Ấn băng mở dưới chân từng mục tiêu, sen băng nở ra khép kín giam rồi vỡ tung, gây choáng.' }),
     O('Kim Cương Hàn Khí', 18, 'buff', { anim: 'tdq6', mp: 24, cd: 24, dur: 10, counter: 20, dodge: 10, art: 'x16_tdq6', desc: 'Giáp băng hộ thể: phản đòn 20%, né đòn +10% trong 10 giây.' }),
-    O('Băng Long Xuất Uyên', 25, 'hit', { anim: 'tdq_bolt', art: 'x16_tdq7b', st: 'choang', stDur: 0.8, shake: 8, desc: 'Bắn ra băng long lao tới từng mục tiêu, vỡ thành hoa băng, gây choáng.' }),
+    O('Băng Long Xuất Uyên', 25, 'hit', { anim: 'tdq_bolt', art: 'x16_tdq7c', st: 'choang', stDur: 0.8, shake: 8, desc: 'Băng long chui từ dưới đất lên, bổ xuống cắn từng mục tiêu rồi vỡ thành băng tinh, gây choáng.' }),
     O('Thiên Băng Nhất Kiếm', 28, 'hit', { anim: 'tdq_sword', k: 4.2, mp: 46, cd: 18, art: 'x16_tdq8', st: 'cham', stDur: 3, shake: 9, desc: 'Một thanh băng kiếm từ trên đầu giáng thẳng xuống từng mục tiêu.' }),
   ],
 };
@@ -352,7 +355,7 @@ for (const [c, L] of Object.entries(OL_SKILLS)) L.forEach((s, i) => { s.gfx = s.
 export const OL_HOME = { tadiem: 'ol_matinh', nguykhisuong: 'ol_vandao', covandao: 'ol_thaihuyen', tadaouan: 'ol_quylinh', duchongnhan: 'ol_honghoa', tantamtu: 'ol_tamma' };
 export const OL_SECT = { ol_matinh: ['Ma Tình Tông', 'Vân Đài'], ol_vandao: ['Vấn Đạo Tông', 'Kiếm Đài'], ol_thaihuyen: ['Thái Huyền Môn', 'Thái Cực Đài'], ol_quylinh: ['Quy Linh Tự', 'Bồ Đề Đình'], ol_honghoa: ['Hồng Hoa Cung', 'Liên Hoa Đài'], ol_tamma: ['Tâm Ma Tông', 'Ma Tâm Đài'] };
 export const olHome = o => OL_HOME[(o && o.cls) || 'tadiem'] || 'ol_matinh';
-export const OL_SAFE = { ol_cho: 'Vạn Bảo Phường', ol_tamma: 'Tâm Ma Tông', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_matinh: 'Ma Tình Tông · Vân Đài', ol_vanson: 'Thành Vân Sơn', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng Thương Thành', ol_thienkiem: 'Thiên Kiếm Sơn Thành' };
+export const OL_SAFE = { ol_cho: 'Vạn Bảo Phường', ol_thuongthanh: 'Thượng Thành', ol_tamma: 'Tâm Ma Tông', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_matinh: 'Ma Tình Tông · Vân Đài', ol_vanson: 'Thành Vân Sơn', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng Thương Thành', ol_thienkiem: 'Thiên Kiếm Sơn Thành' };
 
 // ---------- VẬT PHẨM TIÊU HAO ----------
 // Đan dược (lối Hiệp Sĩ Online): Huyết Đan / Hồi Khí Đan hồi DẦN trong 3 giây, mỗi loại có hồi chiêu riêng; bậc cao cần cấp

@@ -1,10 +1,10 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=023206';
-import { SIDE as PXSIDE, applySide } from './pxside.js?v=023206';
-import { applyCity } from './pxcity.js?v=023206';
-import { TREE_SWAP } from './pxnprops.js?v=023206';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=027944';
+import { SIDE as PXSIDE, applySide } from './pxside.js?v=027944';
+import { applyCity } from './pxcity.js?v=027944';
+import { TREE_SWAP } from './pxnprops.js?v=027944';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -3002,6 +3002,18 @@ for (const [id, name, weather, weatherK, portals] of [
     N('ol_kyTran', 1280, 880, 'Chủ Kỳ Trân Các', 'ol_kyTran', 'Bảo vật hiếm chỉ đổi bằng Tiên Thạch.'),
     N('banggiachu', 900, 1180, 'Phường chủ · đổi nguyên liệu', 'ol_trao', 'Nguyên liệu đột phá dư thì đổi lấy thứ còn thiếu, công bằng vô tư.')];
   SCENES.ol_cho.npcs = L; for (const n of L) DIALOGUE[n.talk] = [[n.id, n.greet]]; }
+// Thượng Thành: tiên thành trên biển mây, chỉ truyền tống tới được, từ cấp 50 (bố cục pxcity.js)
+{ const N = (id, label, fn, greet) => ({ id, x: 0, y: 0, dir: 0, label, talk: 'olc_tt_' + id, fn, greet });
+  const L = [N('ol_suGia', 'Tiên sứ truyền tống', 'ol_suGia', 'Thượng Thành lơ lửng trên chín tầng mây, chỉ truyền tống mới tới được. Ngươi muốn đi đâu?'),
+    N('ol_thuongnhan', 'Tiên thương · tạp hóa', 'ol_thuongnhan', 'Hàng từ hạ giới đưa lên, tiên khí đã thấm, giá tất nhiên khác.'),
+    N('ol_duocsu', 'Đan sư Tiên Đình', 'ol_duocsu', 'Đan dược luyện bằng tiên hỏa, khí huyết hồi nhanh lắm.'),
+    N('ol_thoren', 'Thiên công lô chủ', 'ol_thoren', 'Lò rèn tiên hỏa đây, binh khí của ngươi muốn lên mấy bậc?'),
+    N('ol_thuKho', 'Thủ kho Tiên Khố', 'ol_thuKho', 'Tiên Khố nối liền kho các thành, gửi đâu rút đó đều được.'),
+    N('ol_kyTran', 'Chủ Thiên Trân Các', 'ol_kyTran', 'Bảo vật thượng giới chỉ đổi bằng Tiên Thạch.'),
+    N('ol_phoBan', 'Tiên tôn thử luyện', 'ol_phoBan', 'Đã lên được Thượng Thành, hẳn không ngại Ải Thử Luyện.'),
+    N('banggiachu', 'Trân bảo sứ · đổi nguyên liệu', 'ol_trao', 'Nguyên liệu đột phá dư thì đổi lấy thứ còn thiếu, công bằng vô tư.')];
+  SCENES.ol_thuongthanh = { name: 'Thượng Thành', chapter: 'Bản Online', w: 2, h: 2, ground: '#9cc8ee', online: true, tileMap: 'ol_thuongthanh', paths: [], decals: [], props: [], chests: [], enemies: [], npcs: L, weather: 'sparkle', weatherK: 0.35, minY: 1, blocks: [], spawn: {}, portals: [] };
+  for (const n of L) DIALOGUE[n.talk] = [[n.id, n.greet]]; }
 // <</OL40>>
 
 // phòng boss: mỗi bản đồ quái một phòng riêng, chỉ vào được từ cổng ở ngõ cụt (pxside.js: BOSSGATE)
