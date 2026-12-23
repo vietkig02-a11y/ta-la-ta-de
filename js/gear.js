@@ -1,9 +1,9 @@
 // Hiệu ứng trang bị khi giao chiến: từ tố, bộ Phái Ấn, Truyền Thừa, tu vi lưu phái và công cụ admin thử nghiệm.
-import { gearMods, skillBonus, realmAtk, realmHp, quyenOf, LEGEND_BY, LEGEND, AURA_CLS, clsMastery, SKILLS, SIDE, SIDE_MAX, DAO, DAO_MAX, DAO_TAL, daoInit, makeEquip, EQ_SLOTS, ENEMIES } from './data.js?v=035317';
-import { damage, applyStatus, hasStatus, addText, addFx, pfx, sparks, fx, lifesteal } from './combat.js?v=035317';
-import { Enemy } from './entities.js?v=035317';
-import { bus, W } from './core.js?v=035317';
-import { updateAdmin, learnAll } from './admin.js?v=035317';
+import { gearMods, skillBonus, realmAtk, realmHp, quyenOf, LEGEND_BY, LEGEND, AURA_CLS, clsMastery, SKILLS, SIDE, SIDE_MAX, DAO, DAO_MAX, DAO_TAL, daoInit, makeEquip, EQ_SLOTS, ENEMIES } from './data.js?v=036012';
+import { damage, applyStatus, hasStatus, addText, addFx, pfx, sparks, fx, lifesteal } from './combat.js?v=036012';
+import { Enemy } from './entities.js?v=036012';
+import { bus, W } from './core.js?v=036012';
+import { updateAdmin, learnAll } from './admin.js?v=036012';
 
 const G = () => globalThis.__tldGame;
 const S = { t: 0, gm: null, basicN: 0, hitN: 0, tm: [], kimT: 0, kthanT: 0, nietT: 0 };

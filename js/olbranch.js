@@ -4,11 +4,11 @@
 // Đạo quyết định bộ chiêu và 2 tâm pháp cấp 12 · 22. Lần đầu chọn miễn phí; đổi đạo tốn bạc, cấp chiêu giữ theo ô,
 // điểm 2 tâm pháp của đạo cũ được hoàn lại.
 // ============================================================
-import { W, H, bus } from './core.js?v=035317';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=035317';
-import { save } from './quest.js?v=035317';
-import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, olBranch, olBrMain, olBrCost } from './oldata.js?v=035317';
-import { skIcon } from './olcity.js?v=035317';
+import { W, H, bus } from './core.js?v=036012';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=036012';
+import { save } from './quest.js?v=036012';
+import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, olBranch, olBrMain, olBrCost } from './oldata.js?v=036012';
+import { skIcon } from './olcity.js?v=036012';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e', GOLD = '#e6c27a';
 const rgb = c => `rgb(${c.join(',')})`;
