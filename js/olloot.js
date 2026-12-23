@@ -1,10 +1,10 @@
 // Đồ rơi trên đất (bản Online) + TỰ NHẶT theo phẩm chất.
 // Nơi rơi đồ gọi globalThis.__olLoot({ cat: 'gear'|'other', q, label, x, y, col, give(x, y), icon(ctx, x, y, s) }).
-import { W, H, bus, assets } from './core.js?v=060755';
-import { ui, button, toast, FONT } from './ui.js?v=060755';
-import { save } from './quest.js?v=060755';
-import { OG_Q } from './olgear.js?v=060755';
-import { panel, txt } from './olui.js?v=060755';
+import { W, H, bus, assets } from './core.js?v=063180';
+import { ui, button, toast, FONT } from './ui.js?v=063180';
+import { save } from './quest.js?v=063180';
+import { OG_Q } from './olgear.js?v=063180';
+import { panel, txt } from './olui.js?v=063180';
 
 const LIFE = 45;
 let list = [], sid = null;
@@ -20,6 +20,9 @@ globalThis.__olLoot = d => {
 };
 
 function take(d, p) { d.gone = true; d.give(p.x + (Math.random() - 0.5) * 60, p.y); bus.emit('sfx', d.q >= 3 ? 'ding' : 'step'); }
+
+// rời phòng riêng: gom hết đồ còn trên đất (tắt Tự nhặt cũng không mất)
+export function lootAll(game) { const p = game.player, C = lootCfg(game.state); if (!p) return; for (const d of list) if (!d.gone && (!C.on || passes(C, d))) { d.gone = true; d.give(p.x + (Math.random() - 0.5) * 60, p.y); } list = []; }
 
 export function lootTick(game, dt) {
   const p = game.player, id = game.scene && game.scene.id; if (!p || !id) return;

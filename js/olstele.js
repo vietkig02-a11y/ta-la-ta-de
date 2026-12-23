@@ -1,9 +1,9 @@
 // ============================================================
 // BIA ĐÁ PHÂN KHU (bản Online): tấm bia chấm pixel đặt gần lối vào mỗi bản đồ — chạm vào để đổi khu
 // ============================================================
-import { buf, px, rect, hex, hsh, PAL, outline, rngOf } from './pxkit.js?v=060755';
-import { nearestFree } from './olcol.js?v=060755';
-import { assets } from './core.js?v=060755';
+import { buf, px, rect, hex, hsh, PAL, outline, rngOf } from './pxkit.js?v=063180';
+import { nearestFree } from './olcol.js?v=063180';
+import { assets } from './core.js?v=063180';
 
 let ART = null;
 function art() {
@@ -29,6 +29,7 @@ function art() {
 // chỗ đặt bia: cạnh lối vào, chỗ trống, không đè cổng
 export function steleTick(game) {
   const sc = game.scene, def = sc && sc.def; if (!def || !def.online) return null;
+  if (game._inst || game._dg) { if (def.spots2) def.spots2 = def.spots2.filter(q => q.kind !== 'khu'); return null; }   // phòng riêng: không có bia đổi khu
   if (sc._stele) return sc._stele;
   const s = def.spawn.start || Object.values(def.spawn)[0] || [sc.w / 2, sc.h / 2], far = (x, y) => (def.portals || []).every(g => Math.hypot(x - g.x, y - g.y) > (g.r || 90) + 90);
   let at = null;

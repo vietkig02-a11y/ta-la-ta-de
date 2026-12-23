@@ -1,13 +1,13 @@
 // ============================================================
 // BẢN ĐỒ THẾ GIỚI (bản Online): sơ đồ các tông môn, đại thành, bãi quái và đường đi giữa chúng
 // ============================================================
-import { W, H, gfx, assets } from './core.js?v=060755';
-import { ui, button } from './ui.js?v=060755';
-import { OL_MAPS, OL_SECT, olHome, olBase, OL_SAFE, OL_ASC, olDp } from './oldata.js?v=060755';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=060755';
-import { SIDE } from './pxside.js?v=060755';
-import { skImg } from './olskfx.js?v=060755';
-import { worldArt, BIOME } from './olworldart.js?v=060755';
+import { W, H, gfx, assets } from './core.js?v=063180';
+import { ui, button } from './ui.js?v=063180';
+import { OL_MAPS, OL_SECT, olHome, olBase, OL_SAFE, OL_ASC, olDp } from './oldata.js?v=063180';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=063180';
+import { SIDE } from './pxside.js?v=063180';
+import { skImg } from './olskfx.js?v=063180';
+import { worldArt, BIOME } from './olworldart.js?v=063180';
 
 // vị trí trên sơ đồ (tây → đông, bắc → nam)
 const AT = {
@@ -69,6 +69,7 @@ function drawUpper(ctx, game, o, here, t) {
   const M = OL_MAPS[sel], TL = (globalThis.__olTELE || []).find(q => q.id === sel); panel(ctx, 40, H - 92, W - 80, 78, { alpha: 0.92 });
   txt(ctx, UPN[sel] ? UPN[sel][0] : M.name, 64, H - 62, 18, GOLD, { bold: true });
   txt(ctx, sel === 'ol_tiencung' ? 'Tiên thành của người đã vượt Đăng Tiên Kiếp: thợ rèn, đan sư, kho, bang hội, Đăng Tiên Lộ.' : sel === 'ol_tienlo' ? 'Trăm tầng đi lên chín tầng trời, mỗi tầng một cửa ải, mở từ cấp 30 trong mục Hoạt động.' : `Quái cấp ${M.lv[0]}–${M.lv[1]}: ${M.mobs.map(q => q[1]).join(', ')} · boss ${M.boss[1]}`, 64, H - 36, 13, INK, { max: W - 420 });
+  if (sel === 'ol_tienlo') button(ctx, 'Vào Đăng Tiên Lộ', W - 330, H - 74, 250, 42, () => { ui.actTab = 'tienlo'; ui.panel = 'olact'; }, { size: 15, primary: o.lv >= 30 });
   if (TL && sel !== here) button(ctx, `Dịch chuyển · ${TL.cost.toLocaleString('vi-VN')} bạc`, W - 330, H - 74, 250, 42, () => { if (globalThis.__olTeleTo) globalThis.__olTeleTo(game, TL); }, { size: 14, primary: o.lv >= TL.lv && (!TL.dp || olDp(o) >= TL.dp) });
   ctx.strokeStyle = '#c9a050'; ctx.lineWidth = 3; ctx.strokeRect(5, 5, W - 10, H - 10); ctx.strokeStyle = 'rgba(30,18,8,0.9)'; ctx.lineWidth = 2; ctx.strokeRect(9, 9, W - 18, H - 18);
   panel(ctx, W / 2 - 104, 10, 208, 36, { alpha: 0.92 }); txt(ctx, 'Bản đồ Thượng giới', W / 2, 35, 20, GOLD, { align: 'center', bold: true, stroke: 3 });

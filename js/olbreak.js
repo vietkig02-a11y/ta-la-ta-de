@@ -5,14 +5,14 @@
 //  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời, né sét trong vòng trận (olkiep.js)
 //  · Mã quà "admin1": kinh nghiệm lớn + nguyên liệu + 100 tiên thạch, nhập không giới hạn
 // ============================================================
-import { W, H, bus, input, assets } from './core.js?v=060755';
-import { addText } from './combat.js?v=060755';
-import { ui, button, toast, note, FONT } from './ui.js?v=060755';
-import { save } from './quest.js?v=060755';
-import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp } from './oldata.js?v=060755';
-import { olGainExp, olStats, olTaken } from './online.js?v=060755';
-import { kiepNew, kiepRelease, drawKiepSky, KIEP_SUM } from './olkiep.js?v=060755';
-import { KIEP_SUM2 } from './oltien.js?v=060755';
+import { W, H, bus, input, assets } from './core.js?v=063180';
+import { addText } from './combat.js?v=063180';
+import { ui, button, toast, note, FONT } from './ui.js?v=063180';
+import { save } from './quest.js?v=063180';
+import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp } from './oldata.js?v=063180';
+import { olGainExp, olStats, olTaken } from './online.js?v=063180';
+import { kiepNew, kiepRelease, drawKiepSky, KIEP_SUM } from './olkiep.js?v=063180';
+import { KIEP_SUM2 } from './oltien.js?v=063180';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
@@ -148,7 +148,7 @@ export function drawBreakPanel(ctx, game) {
 // ---------- ĐỘ KIẾP (cảnh diễn ra ngay trên bản đồ: olkiep.js) ----------
 export function startKiep(game) {
   const st = game.state, o = st.ol, p = game.player; if (!p || !breakReady(o) || game._kiep) return;
-  if (game.arena || game.pocket || game.pvp || game._dg) return toast('Không thể độ kiếp trong phó bản hay đấu trường.', false);
+  if (game.arena || game.pocket || game.pvp || game._dg || game._inst) return toast('Không thể độ kiếp trong phó bản hay đấu trường.', false);
   const k = kiepTaken(game);
   ui.panel = null; ui.olMenu = false; ui.menu = null; game._olRoute = null;
   // ngay tại chỗ đang đứng (không đưa về tông môn)

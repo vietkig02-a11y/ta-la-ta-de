@@ -1,6 +1,6 @@
 // Âm thanh: toàn bộ hiệu ứng và nhạc nền tổng hợp bằng Web Audio, không cần file âm thanh.
 // Hệ thống khác chỉ phát sự kiện bus.emit('sfx', tên) và bus.emit('music', cảnh).
-import { bus } from './core.js?v=060755';
+import { bus } from './core.js?v=063180';
 
 let ac = null, master, sfxBus, musBus, verb, noiseBuf;
 export const audio = { muted: false, started: false };
@@ -160,7 +160,7 @@ export function battleAmbience(on) {
   else if (!on && amb) { const a = amb; amb = null; a.g.gain.setTargetAtTime(0, ac.currentTime, 0.6); setTimeout(() => { try { a.s.stop(); } catch (e) {} }, 2500); }
 }
 bus.on('ambience', on => battleAmbience(on));
-bus.on('sfx', name => { if (globalThis.__silent) return;
+bus.on('sfx', name => { if (globalThis.__silent || (globalThis.__sfxQuiet && Math.random() < 0.72)) return;
   if (!ac || audio.muted || ac.state !== 'running') return;
   loadFiles(); if (playBuf(name)) return;
   const f = SFX[name]; if (f) f(ac.currentTime + 0.005);

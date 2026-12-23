@@ -1,10 +1,10 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx } from './core.js?v=060755';
-import { fx, particle, addFx, PFX } from './combat.js?v=060755';
-import { OL_SKILLS_MA } from './oldata.js?v=060755';
-import { crater } from './olfx.js?v=060755';
+import { assets, bus, gfx } from './core.js?v=063180';
+import { fx, particle, addFx, PFX } from './combat.js?v=063180';
+import { OL_SKILLS_MA } from './oldata.js?v=063180';
+import { crater } from './olfx.js?v=063180';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -604,9 +604,14 @@ export function skCast(id, c) { const f = CAST_ART[c.art] || CAST[id]; if (!f) r
     // đòn đầu tiên gây sát thương đúng c.T giây sau khi thi triển, hệ nào cũng vậy (co giãn cả loạt hoạt ảnh theo cùng một nhịp)
     const nat = Math.min(...NEW.filter(e => e.hit0 != null).map(e => (e.delay || 0) + e.hit0));
     if (c.T && isFinite(nat) && nat > 0) { const sp = Math.max(0.45, Math.min(2.4, nat / c.T)); for (const e of NEW) { e.sp = sp; e.t = -(e.delay || 0) / sp; } }
+    if (c.p && !c.p.isPlayer) for (const e of NEW) e.far = true;   // chiêu của người máy: rung nhẹ, tiếng nhỏ hơn
     NEW = null; } return true; }
 
-export function skUpdate(dt) { if (!E.length) return; for (const e of E) { e.t += e.t < 0 ? dt : dt * (e.sp || 1); if (e.t >= 0 && e.upd(e) === false) e.gone = true; } E = E.filter(e => !e.gone); }
+export function skUpdate(dt) { if (!E.length) return; for (const e of E) { e.t += e.t < 0 ? dt : dt * (e.sp || 1); if (e.t < 0) continue; const s0 = fx.shake; if (e.far) globalThis.__sfxQuiet = true;
+    if (e.upd(e) === false) e.gone = true; if (e.far) { globalThis.__sfxQuiet = false; if (fx.shake > s0) fx.shake = Math.max(s0, Math.min(fx.shake * 0.3, 3)); } } E = E.filter(e => !e.gone); }
+// rời phòng có nhiều hệ khác: bỏ các tờ chiêu không thuộc hệ đang chơi cho nhẹ bộ nhớ
+export function skTrim(cls, br) { const keep = new Set([...(SETS[cls] || []).filter(k => br !== 'm' || /j$|^tdk/.test(k)), ...(br === 'm' ? SETS_MA[cls] || [] : [])].map(k => 'pfx/pfx_x16_' + k));
+  for (const key of Object.keys(REQ)) if (key.startsWith('pfx/pfx_x16_') && !keep.has(key)) { REQ[key] = 0; try { delete assets.img[key]; } catch (e) {} } }
 export function skDrawGround(g) { for (const e of E) if (e.t >= 0 && e.ground) e.ground(g, e); }
 export function skDraw(g) { for (const e of E) if (e.t >= 0 && e.draw) e.draw(g, e); }
 globalThis.__olSk = { list: () => E, img: skImg, cast: skCast, basic: skBasic, hasBasic, fly: skFly, burst: skBurst, colTail };

@@ -3,14 +3,14 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { W, H, bus, assets, input } from './core.js?v=060755';
-import { addText, pfx } from './combat.js?v=060755';
-import { ui, button, toast, note, FONT } from './ui.js?v=060755';
-import { save } from './quest.js?v=060755';
-import { olExpNeed, olCap, OL_MAPS, OL_ITEMS } from './oldata.js?v=060755';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=060755';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=060755';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=060755';
+import { W, H, bus, assets, input } from './core.js?v=063180';
+import { addText, pfx } from './combat.js?v=063180';
+import { ui, button, toast, note, FONT } from './ui.js?v=063180';
+import { save } from './quest.js?v=063180';
+import { olExpNeed, olCap, OL_MAPS, OL_ITEMS } from './oldata.js?v=063180';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=063180';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=063180';
+import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=063180';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -46,7 +46,7 @@ export const gemDesc = k => { const { id } = gparse(k), g = GEM[id], v = gemVal(
 export const sockets = it => [0, 1, 1, 2, 2, 3][it.q] || 0;
 function gemInv(st) { const o = olState(st); o.gems = o.gems || {}; return o.gems; }
 export function giveGem(st, k, n = 1, x, y) { const inv = gemInv(st); inv[k] = (inv[k] || 0) + n; if (x != null) addText(x, y - 135, `+${n} ${gemName(k)}`, `rgb(${GEM[gparse(k).id].col.join(',')})`, 15); }
-const randGem = L => gk(GEMS[Math.floor(Math.random() * GEMS.length)].id, L);
+export const randGem = L => gk(GEMS[Math.floor(Math.random() * GEMS.length)].id, L);
 // cộng ngọc vào chỉ số trang bị (olgear.ogRecalc gọi)
 globalThis.__olGemBonus = (st, worn, b) => { for (const it of worn) for (const k of it.gems || []) { if (!k) continue; const g = GEM[gparse(k).id]; if (g) b[g.k] = (b[g.k] || 0) + gemVal(k); } };
 export function gemIcon(ctx, k, x, y, s) {
@@ -195,6 +195,7 @@ bus.on('enemy_dead', ({ e }) => {
 function dgState(st) { const o = olState(st); if (!o.dg || o.dg.day !== today()) o.dg = { day: today(), left: DG.perDay, best: (o.dg && o.dg.best) || 0, top: (o.dg && o.dg.top) || 0 }; return o.dg; }
 function mapForLv(lv) { const ms = Object.values(OL_MAPS); return ms.find(m => lv >= m.lv[0] && lv <= m.lv[1]) || (lv > 18 ? ms[ms.length - 1] : ms[0]); }
 export function dgEnter(game) {
+  if (game._inst) return toast('Đang trong hoạt động khác.', false);
   const st = game.state, o = olState(st), d = dgState(st);
   if (o.lv < DG.minLv) { toast(`Cần cấp ${DG.minLv}.`, false); return; } if (d.left <= 0) { toast('Hôm nay đã hết lượt. Mai quay lại!', false); return; }
   d.left--; save(st); ui.panel = null; game._olRoute = null;

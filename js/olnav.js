@@ -111,3 +111,9 @@ export function spreadPoints(scene, gap, avoid = [], minAvoid = 320, from) {
   }
   return out;
 }
+// n chỗ đứng cho đạo hữu máy trong thành: rải trên vùng đi tới được, tránh NPC và cổng, ưu tiên quanh điểm vào thành
+export function addSpots(scene, n, from, avoid = []) {
+  const def = scene.def, sp = (def.spawn && (def.spawn.start || Object.values(def.spawn)[0])) || [from.x, from.y];
+  const L = spreadPoints(scene, 210, [...avoid, ...(def.portals || []).map(q => [q.x, q.y]), [from.x, from.y]], 130, [from.x, from.y]).map(q => [q, Math.hypot(q[0] - sp[0], q[1] - sp[1]) * (0.7 + Math.random() * 0.9)]).sort((a, b) => a[1] - b[1]), out = [];
+  for (const [q] of L) { if (out.some(u => Math.hypot(u[0] - q[0], u[1] - q[1]) < 260)) continue; out.push(q); if (out.length >= n) break; } return out;
+}

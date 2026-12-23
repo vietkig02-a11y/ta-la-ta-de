@@ -2,12 +2,14 @@
 // · Linh thú: nở từ trứng (boss, tinh anh rơi; mua ở bảng Linh thú), đi theo đánh quái, lên cấp theo số quái hạ, cộng chỉ số cho chủ
 // · Tọa kỵ: mua bằng bạc theo cấp, phím ` (hoặc nút) để cưỡi/xuống, tăng tốc chạy
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu (người chơi khác cũng thấy)
-import { W, H, bus, input } from './core.js?v=060755';
-import { addText, addFx, pfx, fitS, PFX, applyStatus } from './combat.js?v=060755';
-import { ui, button, toast, note, FONT } from './ui.js?v=060755';
-import { save } from './quest.js?v=060755';
-import { PETS, PET_Q, EGGS, MOUNTS, drawPet, mountAtlas } from './pets.js?v=060755';
-import { olState } from './online.js?v=060755';
+import { W, H, bus, input } from './core.js?v=063180';
+import { addText, addFx, pfx, fitS, PFX, applyStatus } from './combat.js?v=063180';
+import { ui, button, toast, note, FONT } from './ui.js?v=063180';
+import { save } from './quest.js?v=063180';
+import { PETS, PET_Q, EGGS, MOUNTS, drawPet, mountAtlas } from './pets.js?v=063180';
+import { olState } from './online.js?v=063180';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=063180';
+import { panel, txt } from './olui.js?v=063180';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -23,22 +25,8 @@ export const OL_MOUNTS = [
   { id: 'moto', lv: 20, price: 15000, spd: 1.5 }, { id: 'thuyenrong', lv: 25, price: 25000, spd: 1.55 }, { id: 'ngukiem', lv: 30, price: 40000, spd: 1.6 },
 ];
 const MB = Object.fromEntries(MOUNTS.map((m, i) => [m.id, { ...m, i }]));
-// danh hiệu: điều kiện · chỉ số khi đeo
-export const TITLES = [
-  { id: 'tanthu', name: 'Tân Thủ Giang Hồ', req: 'Đạt cấp 5', ok: o => o.lv >= 5, b: { hp: 0.02 } },
-  { id: 'bachquai', name: 'Bách Quái Sát', req: 'Hạ 500 quái', ok: o => o.kills >= 500, b: { atk: 0.02 } },
-  { id: 'thienquai', name: 'Thiên Quái Đồ', req: 'Hạ 3000 quái', ok: o => o.kills >= 3000, b: { atk: 0.04, crit: 1 } },
-  { id: 'dolong', name: 'Đồ Long Hiệp', req: 'Hạ 10 boss', ok: o => (o.ach.boss || 0) >= 10, b: { atk: 0.03, crit: 2 } },
-  { id: 'thuluyen', name: 'Thử Luyện Giả', req: 'Vượt Ải Thử Luyện 5 lần', ok: o => (o.ach.dg || 0) >= 5, b: { red: 0.03, hp: 0.02 } },
-  { id: 'hauthien', name: 'Hậu Thiên Cao Thủ', req: 'Đạt cấp 20', ok: o => o.lv >= 20, b: { hp: 0.04, atk: 0.02 } },
-  { id: 'tamtrong', name: 'Hậu Thiên Tam Trọng', req: 'Đạt cấp 30', ok: o => o.lv >= 30, b: { atk: 0.05, hp: 0.05 } },
-  { id: 'tydau', name: 'Tỷ Đấu Vương', req: 'Thắng 10 trận PK', ok: o => (o.ach.pk || 0) >= 10, b: { atk: 0.04, dodge: 0.02 } },
-  { id: 'phuho', name: 'Phú Hộ Vân Sơn', req: 'Có 50.000 bạc', ok: o => o.gold >= 50000, b: { qi: 30 } },
-  { id: 'thuvuong', name: 'Ngự Thú Sư', req: 'Linh thú đạt cấp 20', ok: o => (o.pets.list || []).some(p => p.lv >= 20), b: { atk: 0.02, hp: 0.02 } },
-];
-const TB = Object.fromEntries(TITLES.map(t => [t.id, t]));
 const tOk = (o, t) => !!(o.titlesU[t.id] || (t.ok(o) && (o.titlesU[t.id] = 1)));
-const statTxt = b => Object.entries(b).map(([k, v]) => ({ atk: 'Công', hp: 'Máu', red: 'Thủ', crit: 'Chí mạng', dodge: 'Né', qi: 'Chân khí', spd: 'Tốc chạy', def: 'Thủ' }[k] + ' +' + (k === 'qi' ? v : k === 'crit' ? v + '%' : Math.round(v * 1000) / 10 + '%'))).join(', ');
+const statTxt = titleStat;
 
 function pstate(st) { const o = olState(st); o.pets = o.pets || { list: [], active: null, eggs: [0, 0, 0, 0], seq: 1 }; o.mounts = o.mounts || {}; o.ach = o.ach || {}; o.titlesU = o.titlesU || {}; return o; }
 // chỉ số cộng (online.js olStats đọc)
@@ -152,13 +140,16 @@ export function drawPetPanel(ctx, game) {
 }
 // ---------- BẢNG DANH HIỆU (Y) ----------
 export function drawTitlePanel(ctx, game) {
-  const st = game.state, o = pstate(st);
-  const [x, y, w] = frame(ctx, 'Danh Hiệu', 820, 520);
-  text(ctx, 'Đạt điều kiện để mở danh hiệu. Chỉ đeo được một danh hiệu: nhận chỉ số và hiện trên đầu.', x + 30, y + 70, 13, DIM);
-  TITLES.forEach((t, i) => { const cx = x + 24 + (i % 2) * 390, cy = y + 86 + Math.floor(i / 2) * 80, ok = tOk(o, t), on = o.title === t.id;
-    ctx.fillStyle = on ? 'rgba(255,220,140,0.14)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, cy, 380, 72, 8); ctx.fill(); if (on) { ctx.strokeStyle = GOLD; ctx.stroke(); }
-    text(ctx, `「${t.name}」`, cx + 12, cy + 26, 16, ok ? '#ffcf6a' : DIM, { bold: true }); text(ctx, `${t.req} · ${statTxt(t.b)}`, cx + 12, cy + 52, 12, ok ? INK : DIM, { max: 260 });
-    if (ok) button(ctx, on ? 'Tháo' : 'Đeo', cx + 290, cy + 20, 76, 32, () => { o.title = on ? '' : t.id; refresh(game); save(st); }, { size: 13, primary: !on }); else text(ctx, 'Chưa đạt', cx + 328, cy + 42, 12, DIM, { align: 'center' }); });
+  const st = game.state, o = pstate(st), w = 1010, h = 640, x = W / 2 - w / 2, y = H / 2 - h / 2, N = 8, P = Math.ceil(TITLES.length / N), pg = Math.min(P - 1, ui.tiPg || 0), got = TITLES.filter(t => tOk(o, t)).length;
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.97 }); txt(ctx, 'Danh Hiệu', x + w / 2, y + 38, 24, GOLD, { align: 'center', bold: true });
+  button(ctx, '✕', x + w - 46, y + 12, 34, 30, () => { ui.panel = null; }, { size: 14 });
+  txt(ctx, `Đã mở ${got}/${TITLES.length} · đeo một danh hiệu để nhận chỉ số và hiện biển tên có hiệu ứng trên đầu`, x + w / 2, y + 62, 13, DIM, { align: 'center' });
+  TITLES.slice(pg * N, pg * N + N).forEach((t, i) => { const cx = x + 20 + (i % 2) * 488, cy = y + 78 + (i >> 1) * 124, ok = tOk(o, t), on = o.title === t.id;
+    ctx.fillStyle = on ? 'rgba(255,220,140,0.14)' : 'rgba(255,255,255,0.045)'; ctx.beginPath(); ctx.roundRect(cx, cy, 482, 116, 10); ctx.fill(); if (on) { ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5; ctx.stroke(); }
+    ctx.save(); if (!ok) ctx.globalAlpha = 0.42; drawPlaque(ctx, t, cx + 128, cy + 58, 0.62, i * 7, !ok); ctx.restore();
+    txt(ctx, t.req, cx + 256, cy + 32, 13, ok ? INK : DIM, { max: 218 }); txt(ctx, statTxt(t.b), cx + 256, cy + 54, 12.5, ok ? '#9fe68a' : DIM, { max: 218 });
+    if (ok) button(ctx, on ? 'Tháo xuống' : 'Đeo', cx + 256, cy + 70, 118, 34, () => { o.title = on ? '' : t.id; bus.emit('sfx', 'ding'); refresh(game); save(st); }, { size: 14, primary: !on }); else txt(ctx, 'Chưa đạt', cx + 256, cy + 90, 13, '#ff9a7a'); });
+  for (let k = 0; k < P; k++) button(ctx, String(k + 1), x + w / 2 - P * 24 + k * 48, y + h - 48, 42, 34, () => { ui.tiPg = k; }, { size: 14, primary: k === pg });
 }
 export const titleName = st => { const o = pstate(st); return TB[o.title] && tOk(o, TB[o.title]) ? TB[o.title].name : ''; };
 globalThis.__olMountSpd = mountSpd;
@@ -167,8 +158,7 @@ globalThis.__olPetId = st => { const o = pstate(st), a = o.pets.list.find(x => x
 globalThis.__olDrawPet = (ctx, a) => drawPet(ctx, a);
 // danh hiệu trên đầu chính mình
 export function drawOwnTitle(ctx, game) {
-  const p = game.player, sc = game.scene; if (!p || !sc || p.hidden) return; const t = titleName(game.state); if (!t) return;
-  const lift = p.mount ? 60 : 0, [sx, sy] = sc.toScreen(p.x, p.y - 150 * sc.scaleAt(p.y) - lift);
-  text(ctx, `「${t}」`, sx, sy, 13, '#ffcf6a', { align: 'center', bold: true });
+  const p = game.player, sc = game.scene; if (!p || !sc || p.hidden || p.dead) return; const o = pstate(game.state), t = TB[o.title]; if (!t || !tOk(o, t)) return;
+  const lift = p.mount ? 60 : p._lift || 0, [sx, sy] = sc.toScreen(p.x, p.y - 150 * sc.scaleAt(p.y) - lift); drawPlaque(ctx, t, sx, sy - 16, 0.52, 3);
 }
 globalThis.__olToggleMount = toggleMount;

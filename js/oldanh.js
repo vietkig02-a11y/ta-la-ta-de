@@ -1,0 +1,75 @@
+// Bản Online · DANH HIỆU CÓ HIỆU ỨNG: danh sách danh hiệu, tấm biển tên (assets/ol_dhk.webp, 8 kiểu) và hiệu ứng chuyển động riêng từng kiểu
+// (ánh quét, sao, long quang, lửa, sét, tuyết, ma khí, lông vũ). Dùng chung cho mình, người chơi khác và đạo hữu do máy điều khiển.
+import { assets, gfx } from './core.js?v=063180';
+import { FONT } from './ui.js?v=063180';
+
+const A = (o, k) => (o.ach && o.ach[k]) || 0;
+// pl: kiểu biển (0 đồng · 1 ngân nguyệt · 2 kim long · 3 hỏa phượng · 4 tử lôi · 5 băng liên · 6 ma giác · 7 tiên dực) · b: chỉ số khi đeo · bot: đạo hữu máy đạt được khi nào
+export const TITLES = [
+  { id: 'tanthu', name: 'Tân Thủ Giang Hồ', pl: 0, req: 'Đạt cấp 5', ok: o => o.lv >= 5, b: { hp: 0.02 }, bot: o => o.lv < 20 },
+  { id: 'bachquai', name: 'Bách Quái Sát', pl: 0, req: 'Hạ 500 quái', ok: o => o.kills >= 500, b: { atk: 0.02 }, bot: o => o.lv >= 12 && o.lv < 40 },
+  { id: 'thienquai', name: 'Thiên Quái Đồ', pl: 1, req: 'Hạ 3000 quái', ok: o => o.kills >= 3000, b: { atk: 0.04, crit: 1 }, bot: o => o.kills >= 3000 },
+  { id: 'dolong', name: 'Đồ Long Hiệp', pl: 2, req: 'Hạ 10 boss', ok: o => A(o, 'boss') >= 10, b: { atk: 0.03, crit: 2 }, bot: o => A(o, 'boss') >= 10 },
+  { id: 'thuluyen', name: 'Thử Luyện Giả', pl: 1, req: 'Vượt Ải Thử Luyện 5 lần', ok: o => A(o, 'dg') >= 5, b: { red: 0.03, hp: 0.02 }, bot: o => A(o, 'dg') >= 5 },
+  { id: 'hauthien', name: 'Hậu Thiên Cao Thủ', pl: 0, req: 'Đạt cấp 20', ok: o => o.lv >= 20, b: { hp: 0.04, atk: 0.02 }, bot: o => o.lv >= 20 && o.lv < 40 },
+  { id: 'tamtrong', name: 'Hậu Thiên Tam Trọng', pl: 1, req: 'Đạt cấp 30', ok: o => o.lv >= 30, b: { atk: 0.05, hp: 0.05 }, bot: o => o.lv >= 30 && o.lv < 55 },
+  { id: 'tydau', name: 'Tỷ Đấu Vương', pl: 3, req: 'Thắng 10 trận PK', ok: o => A(o, 'pk') >= 10, b: { atk: 0.04, dodge: 0.02 }, bot: o => A(o, 'pk') >= 10 },
+  { id: 'phuho', name: 'Phú Hộ Vân Sơn', pl: 2, req: 'Có 50.000 bạc', ok: o => o.gold >= 50000, b: { qi: 30 } },
+  { id: 'thuvuong', name: 'Ngự Thú Sư', pl: 1, req: 'Linh thú đạt cấp 20', ok: o => ((o.pets && o.pets.list) || []).some(p => p.lv >= 20), b: { atk: 0.02, hp: 0.02 } },
+  { id: 'phakiep', name: 'Phá Kiếp Giả', pl: 4, req: 'Vượt lôi kiếp cấp 50', ok: o => (o.dp || 0) >= 1, b: { atk: 0.05, hp: 0.05 }, bot: o => o.lv > 50 },
+  { id: 'chinhdao', name: 'Chính Đạo Tông Sư', pl: 1, req: 'Tu chính đạo, đạt cấp 60', ok: o => o.lv >= 60 && o.br !== 'm', b: { atk: 0.05, red: 0.03 }, bot: o => o.lv >= 60 && o.br !== 'm' },
+  { id: 'madao', name: 'Cửu U Ma Tôn', pl: 6, req: 'Tu ma đạo, đạt cấp 60', ok: o => o.lv >= 60 && o.br === 'm', b: { atk: 0.07, crit: 1 }, bot: o => o.lv >= 60 && o.br === 'm' },
+  { id: 'dangtien', name: 'Đăng Tiên Giả', pl: 7, req: 'Vượt Đăng Tiên Kiếp cấp 90', ok: o => (o.dp || 0) >= 2, b: { atk: 0.08, hp: 0.08 }, bot: o => o.lv > 90 },
+  { id: 'cuuthien', name: 'Cửu Thiên Địa Tiên', pl: 7, req: 'Đạt cấp 100', ok: o => o.lv >= 100, b: { atk: 0.1, hp: 0.1, crit: 2 }, bot: o => o.lv >= 100 },
+  { id: 'tienlo20', name: 'Tiên Lộ Hành Giả', pl: 5, req: 'Đăng Tiên Lộ: vượt tầng 20', ok: o => ((o.tl && o.tl.best) || 0) >= 20, b: { hp: 0.05, red: 0.02 }, bot: o => o.lv >= 45 && o.lv < 75 },
+  { id: 'tienlo50', name: 'Vấn Đỉnh Cửu Tiêu', pl: 4, req: 'Đăng Tiên Lộ: vượt tầng 50', ok: o => ((o.tl && o.tl.best) || 0) >= 50, b: { atk: 0.06, hp: 0.06 }, bot: o => o.lv >= 70 },
+  { id: 'tienlo100', name: 'Tiên Lộ Tận Đầu', pl: 7, req: 'Đăng Tiên Lộ: vượt đủ 100 tầng', ok: o => ((o.tl && o.tl.best) || 0) >= 100, b: { atk: 0.1, hp: 0.1, dodge: 0.02 } },
+  { id: 'luanvo', name: 'Võ Đài Bá Chủ', pl: 3, req: 'Thắng 20 trận thách đấu', ok: o => A(o, 'duel') >= 20, b: { atk: 0.05, crit: 2 }, bot: o => A(o, 'pk') >= 7 && o.lv >= 30 },
+  { id: 'chienthan', name: 'Bang Chiến Chiến Thần', pl: 3, req: 'Thắng 10 trận bang chiến', ok: o => A(o, 'war') >= 10, b: { atk: 0.06, red: 0.03 } },
+  { id: 'bangchu', name: 'Nhất Bang Chi Chủ', pl: 2, req: 'Làm bang chủ, bang đạt cấp 3', ok: o => !!(o.bang && o.bang.lead && o.bang.lv >= 3), b: { atk: 0.04, hp: 0.06 } },
+  { id: 'dongsinh', name: 'Đồng Sinh Cộng Tử', pl: 5, req: 'Hoàn thành 10 phó bản tổ đội', ok: o => A(o, 'team') >= 10, b: { hp: 0.06, red: 0.02 }, bot: o => A(o, 'dg') >= 8 },
+];
+export const TB = Object.fromEntries(TITLES.map(t => [t.id, t])); const TN = Object.fromEntries(TITLES.map(t => [t.name, t]));
+export const titleByName = n => TN[n] || null;
+export const TITLE_ST = { atk: 'Công', hp: 'Máu', red: 'Giảm thương', crit: 'Chí mạng', dodge: 'Né', qi: 'Chân khí', spd: 'Tốc chạy', def: 'Thủ' };
+export const titleStat = b => Object.entries(b).map(([k, v]) => TITLE_ST[k] + ' +' + (k === 'qi' ? v : k === 'crit' ? v + '%' : Math.round(v * 1000) / 10 + '%')).join(' · ');
+
+// ---------- TẤM BIỂN ----------
+const CW = 384, CH = 160, IN = [82, 50, 220, 58];   // khung chữ trong ô
+const COL = [['#fff0cf', '#e9b56c', '255,214,150'], ['#ffffff', '#b9cff2', '215,230,255'], ['#fffbe0', '#ffd45a', '255,220,110'], ['#fff2c8', '#ff9a4a', '255,150,60'], ['#ffffff', '#cf9bff', '205,150,255'], ['#ffffff', '#93e6ff', '170,235,255'], ['#ffe0d8', '#ff6a5a', '255,70,60'], ['#ffffff', '#ffe9a8', '255,244,205']];
+const PC = new Map();
+function plate(t) {   // biển + chữ vẽ sẵn một lần
+  const im = assets.real ? assets.real('ol_dhk') : assets.img.ol_dhk; if (!im || !im.width) { if (assets.lazy) try { const q = assets.lazy('ol_dhk'); if (q && q.catch) q.catch(() => {}); } catch (e) {} return null; }
+  let c = PC.get(t.id); if (c) return c; const s = 1.0, k = t.pl || 0; c = document.createElement('canvas'); c.width = CW * s; c.height = CH * s; const g = c.getContext('2d'); g.scale(s, s); g.imageSmoothingQuality = 'high';
+  g.drawImage(im, (k % 2) * CW, (k >> 1) * CH, CW, CH, 0, 0, CW, CH); let z = 30; g.font = `bold ${z}px ${FONT}`; while (z > 15 && g.measureText(t.name).width > IN[2] - 6) { z--; g.font = `bold ${z}px ${FONT}`; }
+  const cy = IN[1] + IN[3] / 2 + z * 0.35, gr = g.createLinearGradient(0, cy - z, 0, cy + 4); gr.addColorStop(0, COL[k][0]); gr.addColorStop(1, COL[k][1]); g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(8,5,10,0.92)'; g.strokeText(t.name, CW / 2, cy); g.fillStyle = gr; g.fillText(t.name, CW / 2, cy);
+  PC.set(t.id, c); return c;
+}
+const H = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+function star(g, x, y, r, a, rgb) { if (a <= 0) return; g.fillStyle = `rgba(${rgb},${a})`; g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill(); }
+// vẽ biển tại (x, y) = tâm biển trên màn hình; sc: cỡ (1 = 384px); seed: lệch pha hiệu ứng
+export function drawPlaque(ctx, t, x, y, sc = 0.55, seed = 0, still) {
+  if (!t) return; const c = plate(t), k = t.pl || 0, now = performance.now() / 1000 + (seed % 97) * 0.37, rgb = COL[k][2];
+  if (!c) { ctx.font = `bold ${Math.round(24 * sc)}px ${FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(`「${t.name}」`, x, y + 5); ctx.fillStyle = '#ffcf6a'; ctx.fillText(`「${t.name}」`, x, y + 5); return; }
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); const fx = !still && gfx.anim && !(gfx.low && sc < 0.5);
+  if (fx) {   // quầng sáng thở phía sau
+    const p = 0.5 + 0.5 * Math.sin(now * 2), gr = ctx.createRadialGradient(0, 0, 10, 0, 0, 190); gr.addColorStop(0, `rgba(${rgb},${0.14 + p * 0.12})`); gr.addColorStop(1, `rgba(${rgb},0)`); ctx.save(); ctx.scale(1, 0.42); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 190, 0, 7); ctx.fill(); ctx.restore(); }
+  const bob = fx && k >= 2 ? Math.sin(now * 1.6) * 2.5 : 0; ctx.drawImage(c, -CW / 2, -CH / 2 + bob, CW, CH);
+  if (fx) { ctx.translate(0, bob);
+    // ánh quét ngang qua mặt chữ
+    const q = (now * 0.42) % 1.6; if (q < 1) { const [bx, by, bw, bh] = [IN[0] - CW / 2, IN[1] - CH / 2, IN[2], IN[3]], cx = bx + bw * (q * 1.3 - 0.15); ctx.save(); ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; const g2 = ctx.createLinearGradient(cx - 26, 0, cx + 26, 0); g2.addColorStop(0, `rgba(${rgb},0)`); g2.addColorStop(0.5, `rgba(${rgb},0.55)`); g2.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g2; ctx.transform(1, 0, -0.35, 1, 0, 0); ctx.fillRect(cx - 40, by, 80, bh); ctx.restore(); }
+    FX[k](ctx, now, seed, rgb); }
+  ctx.restore();
+}
+const run = (n, f) => { for (let i = 0; i < n; i++) f(i); };
+const FX = [
+  (g, t, s, c) => run(4, i => { const u = (t * 0.35 + H(i, s)) % 1; star(g, -170 + H(i, s + 3) * 340, -50 + H(i, s + 5) * 100, 9, Math.sin(u * Math.PI) * 0.9, c); }),
+  (g, t, s, c) => run(8, i => { const u = (t * 0.4 + H(i, s)) % 1; star(g, -180 + H(i + ((t * 0.4 + H(i, s)) | 0), s + 3) * 360, -66 + H(i, s + 5) * 130, 7 + H(i, 2) * 7, Math.sin(u * Math.PI), c); }),
+  (g, t, s, c) => { run(9, i => { const u = (t * 0.45 + H(i, s)) % 1, x = -170 + H(i, s + 7) * 340; g.fillStyle = `rgba(${c},${Math.sin(u * Math.PI) * 0.9})`; g.beginPath(); g.arc(x + Math.sin(u * 9 + i) * 8, 60 - u * 125, 1.6 + H(i, 4) * 2, 0, 7); g.fill(); }); const e = (t * 0.7) % 2; for (const sd of [-1, 1]) star(g, sd * 86, -34, 14, e < 0.5 ? Math.sin(e * 2 * Math.PI) : 0, '255,255,230'); },   // mắt rồng lóe sáng
+  (g, t, s) => { g.globalCompositeOperation = 'lighter'; run(16, i => { const u = (t * (0.55 + H(i, 9) * 0.4) + H(i, s)) % 1, x = -185 + H(i, s + 1) * 370; g.fillStyle = `rgba(255,${(190 - u * 130) | 0},${(90 - u * 80) | 0},${(1 - u) * 0.85})`; g.beginPath(); g.arc(x + Math.sin(u * 7 + i * 2) * 10, 46 - u * 135, (1 - u) * 4.2 + 0.6, 0, 7); g.fill(); }); g.globalCompositeOperation = 'source-over'; },
+  (g, t, s) => { const n = (t * 9) | 0; for (const sd of [-1, 1]) { const f = H(n, s + sd); if (f < 0.5) continue; g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; g.beginPath(); let x = sd * 172, y = -20 + H(n, 2) * 40; g.moveTo(x, y); run(7, i => { x -= sd * (18 + H(n + i, 5) * 14); y += (H(n + i * 3, 7 + sd) - 0.5) * 46; y = Math.max(-62, Math.min(62, y)); g.lineTo(x, y); }); g.strokeStyle = 'rgba(170,110,255,0.55)'; g.lineWidth = 6; g.stroke(); g.strokeStyle = 'rgba(245,235,255,0.95)'; g.lineWidth = 1.8; g.stroke(); g.globalCompositeOperation = 'source-over'; } run(5, i => { const u = (t * 1.3 + H(i, s)) % 1; star(g, -170 + H(i, s + 2) * 340, -55 + H(i, 6) * 110, 6, Math.sin(u * Math.PI), '225,195,255'); }); },
+  (g, t, s, c) => run(14, i => { const u = (t * (0.16 + H(i, 3) * 0.14) + H(i, s)) % 1, x = -185 + H(i, s + 4) * 370 + Math.sin(t + i) * 10, y = -78 + u * 156, r = 2 + H(i, 8) * 3; g.save(); g.translate(x, y); g.rotate(t * 0.8 + i); g.strokeStyle = `rgba(${c},${Math.sin(u * Math.PI) * 0.95})`; g.lineWidth = 1.3; g.beginPath(); run(3, q => { const a = q * Math.PI / 3; g.moveTo(-Math.cos(a) * r, -Math.sin(a) * r); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }); g.stroke(); g.restore(); }),
+  (g, t, s) => { run(10, i => { const u = (t * 0.28 + H(i, s)) % 1, x = -180 + H(i, s + 6) * 360; g.fillStyle = `rgba(30,4,10,${Math.sin(u * Math.PI) * 0.5})`; g.beginPath(); g.ellipse(x + Math.sin(u * 5 + i) * 14, 52 - u * 120, 13 * (0.5 + u), 8 * (0.5 + u), 0, 0, 7); g.fill(); }); g.globalCompositeOperation = 'lighter'; run(8, i => { const u = (t * 0.6 + H(i, s + 11)) % 1; g.fillStyle = `rgba(255,50,40,${(1 - u) * 0.9})`; g.beginPath(); g.arc(-175 + H(i, 12) * 350, 50 - u * 110, 2.4 * (1 - u) + 0.6, 0, 7); g.fill(); }); g.globalCompositeOperation = 'source-over'; },
+  (g, t, s) => { g.globalCompositeOperation = 'lighter'; g.save(); g.translate(0, -46); g.scale(1, 0.34); for (let i = 0; i < 3; i++) { const a = t * 1.1 + i * 2.09; g.strokeStyle = 'rgba(255,240,180,0.8)'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 44, a, a + 1.1); g.stroke(); } g.restore(); run(6, i => { const a = t * 0.5 + i * 1.047, x = Math.cos(a) * 196, y = Math.sin(a) * 52; star(g, x, y, 11, 0.55 + 0.45 * Math.sin(t * 3 + i), '255,250,220'); }); g.globalCompositeOperation = 'source-over';
+    run(7, i => { const u = (t * 0.17 + H(i, s)) % 1, x = -180 + H(i, s + 9) * 360 + Math.sin(u * 8 + i) * 16, y = -70 + u * 145; g.save(); g.translate(x, y); g.rotate(Math.sin(u * 7 + i) * 0.9); g.globalAlpha = Math.sin(u * Math.PI) * 0.95; g.fillStyle = '#fffdf2'; g.beginPath(); g.moveTo(-8, 0); g.quadraticCurveTo(0, -5, 9, 0); g.quadraticCurveTo(0, 3.5, -8, 0); g.fill(); g.strokeStyle = 'rgba(214,190,130,0.9)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-10, 0.6); g.lineTo(8, 0); g.stroke(); g.restore(); }); },
+];

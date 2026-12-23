@@ -1,16 +1,17 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=060755';
-import { W, H, bus, input, assets } from './core.js?v=060755';
-import { atlases } from './entities.js?v=060755';
-import { idlePose, drawSeated, SIT } from './sprites.js?v=060755';
-import { addText, pfx } from './combat.js?v=060755';
-import { ui, button, toast, note, FONT } from './ui.js?v=060755';
-import { save } from './quest.js?v=060755';
-import { OL_SERVER } from './olcfg.js?v=060755';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=060755';
-import { SCENES } from './data.js?v=060755';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=063180';
+import { W, H, bus, input, assets } from './core.js?v=063180';
+import { atlases } from './entities.js?v=063180';
+import { idlePose, drawSeated, SIT } from './sprites.js?v=063180';
+import { titleByName, drawPlaque } from './oldanh.js?v=063180';
+import { addText, pfx } from './combat.js?v=063180';
+import { ui, button, toast, note, FONT } from './ui.js?v=063180';
+import { save } from './quest.js?v=063180';
+import { OL_SERVER } from './olcfg.js?v=063180';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=063180';
+import { SCENES } from './data.js?v=063180';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -159,7 +160,7 @@ export function drawNetLabels(ctx, game) {
   if (!netOn()) return; const sc = game.scene;
   for (const r of netActors(game)) {
     const A = atlases[WALK[r.c]], th = A && A.topH ? A.topH() : null, [sx, sy] = sc.toScreen(r.x, r.y - (th ? th * r.scale + 8 : 128) * sc.scaleAt(r.y) - (r.lift || 0)), C = OL_CLASSES[r.c];
-    if (r.ti) text(ctx, `「${r.ti}」`, sx, sy - 34, 12, '#ffcf6a', { align: 'center', bold: true });
+    const T = r.ti && titleByName(r.ti); if (T) drawPlaque(ctx, T, sx, sy - 50, 0.5, r.n.length * 7); else if (r.ti) text(ctx, `「${r.ti}」`, sx, sy - 34, 12, '#ffcf6a', { align: 'center', bold: true });
     text(ctx, `${r.cl ? `[${r.cl}] ` : ''}${r.n} · Cấp ${r.lv}`, sx, sy - 18, 13, r.pk ? '#ff8a7a' : NET.party.mem.some(m => m.n === r.n) ? '#9fe68a' : '#bfe3ff', { align: 'center', bold: true });
     if (r.mh) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(sx - 30, sy - 12, 60, 5); ctx.fillStyle = '#ff6a5a'; ctx.fillRect(sx - 30, sy - 12, 60 * Math.max(0, Math.min(1, r.hp / r.mh)), 5); }
     const [bx, by] = sc.toScreen(r.x, r.y); ui.buttons.push({ x: bx - 34, y: sy - 30, w: 68, h: by - sy + 30, onClick: () => { ui.olCtx = { n: r.n, x: bx, y: by - 60 }; } });
