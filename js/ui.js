@@ -1,21 +1,21 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { drawSectPanel } from './sect.js?v=985969';
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=985969';
-import { audio, toggleMute } from './sfx.js?v=985969';
-import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=985969';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=985969';
-import { atlases } from './entities.js?v=985969';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=985969';
-import { drawEquip } from './equip.js?v=985969';
-import { drawArenaPanel } from './arena.js?v=985969';
-import { drawPvpPanel } from './pvp.js?v=985969';
-import { drawBCPanel } from './bicanh.js?v=985969';
-import { drawCDPanel } from './chedo.js?v=985969';
-import { drawTDCPanel } from './dienkich.js?v=985969';
-import { drawDQPanel } from './doiquyet.js?v=985969';
-import { drawVGPanel } from './vangioi.js?v=985969';
-import { drawDaoPanel, drawSheetUI } from './dao.js?v=985969';
-import { drawPetPanel } from './pets.js?v=985969';
+import { drawSectPanel } from './sect.js?v=988217';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=988217';
+import { audio, toggleMute } from './sfx.js?v=988217';
+import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=988217';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=988217';
+import { atlases } from './entities.js?v=988217';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=988217';
+import { drawEquip } from './equip.js?v=988217';
+import { drawArenaPanel } from './arena.js?v=988217';
+import { drawPvpPanel } from './pvp.js?v=988217';
+import { drawBCPanel } from './bicanh.js?v=988217';
+import { drawCDPanel } from './chedo.js?v=988217';
+import { drawTDCPanel } from './dienkich.js?v=988217';
+import { drawDQPanel } from './doiquyet.js?v=988217';
+import { drawVGPanel } from './vangioi.js?v=988217';
+import { drawDaoPanel, drawSheetUI } from './dao.js?v=988217';
+import { drawPetPanel } from './pets.js?v=988217';
 
 export const FONT = '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';

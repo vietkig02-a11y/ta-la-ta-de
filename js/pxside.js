@@ -6,8 +6,8 @@
 //  obj    : mô hình đặt tay [ảnh, x, y chân, tỉ lệ] · groves: cụm cây [x, y, bán kính, số cây]
 // Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới)
 // ============================================================
-import { LANDS } from './pxland.js?v=985969';
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=985969';
+import { LANDS } from './pxland.js?v=988217';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=988217';
 
 const R = (...a) => a.map(hex);
 const W0 = 1920, H0 = 1408;
@@ -302,7 +302,7 @@ function autoRim(L) {
   return [fit(m(([, y, r]) => y - r), 90, 180), fit(m(([x, , r]) => L.w - x - r), 70, 95), fit(m(([, y, r]) => L.h - y - r), 70, 120), fit(m(([x, , r]) => x - r), 70, 95)];
 }
 // bản đồ đã vẽ lại nền kiểu mới (Gemini vẽ theo đúng đường đi): dùng cây đá, kiến trúc vẽ mịn
-const FRESH = ['ol_hauson', 'ol_tm_hauson', 'ol_hoangmac', 'ol_vanthu', 'ol_vd_sondao', 'ol_th_sondao', 'ol_bangphong', 'ol_quanhung', 'ol_ql_sondao', 'ol_haigiac', 'ol_umminh', 'ol_hh_sondao', 'ol_tm_sondao', 'ol_hoadiem', 'ol_vd_hauson', 'ol_truclam', 'ol_th_hauson', 'ol_ql_hauson'];
+const FRESH = ['ol_hauson', 'ol_tm_hauson', 'ol_hoangmac', 'ol_vanthu', 'ol_vd_sondao', 'ol_th_sondao', 'ol_bangphong', 'ol_quanhung', 'ol_ql_sondao', 'ol_haigiac', 'ol_umminh', 'ol_hh_sondao', 'ol_tm_sondao', 'ol_hoadiem', 'ol_vd_hauson', 'ol_truclam', 'ol_th_hauson', 'ol_ql_hauson', 'ol_hh_hauson'];
 for (const [id, L] of Object.entries(SIDE)) { if (FRESH.includes(id)) L.smooth = 1; L.rim = L.rim || autoRim(L); if (PAINTED.includes(id)) L.paint = 'olg_' + id; if (/lava|swamp|dark|sky|tomb|demon/.test(L.bio)) L.noWaterFx = 1; }
 // màu cảnh ngoài rìa cho ảnh mẫu: [trời trên, chân trời, núi gần, núi xa, mây/sương, biển dưới (nếu có)]
 const SKY = {
