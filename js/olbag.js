@@ -1,18 +1,18 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, 10 ô trang bị quanh người, chỉ số. Phải: túi đồ gộp (trang bị, đan dược, ngọc, đá, đồ nhiệm vụ)
 // có lọc và trang, bấm một ô xem chi tiết + thao tác; tab Tiềm năng để cộng điểm.
-import { W, H, input, assets } from './core.js?v=034609';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=034609';
-import { save } from './quest.js?v=034609';
-import { atlases } from './entities.js?v=034609';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=034609';
+import { W, H, input, assets } from './core.js?v=035317';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=035317';
+import { save } from './quest.js?v=035317';
+import { atlases } from './entities.js?v=035317';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=035317';
 import { OG_SLOTS, OG_Q, OG_STAT, OG_BAG, OG_MAXLV, ogState, ogIcon, ogName, ogStats, ogReq, ogCost, ogChance, ogSalvage, ogRecalc,
-  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=034609';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=034609';
-import { usePot } from './olvital.js?v=034609';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=034609';
-import { DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=034609';
-import { addAttr } from './online.js?v=034609';
+  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=035317';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=035317';
+import { usePot } from './olvital.js?v=035317';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=035317';
+import { DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=035317';
+import { addAttr } from './online.js?v=035317';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
