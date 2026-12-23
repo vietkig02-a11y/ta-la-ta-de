@@ -2,14 +2,14 @@
 // Lời thoại lấy nguyên từ file; code chỉ gắn hiệu ứng, di chuyển, âm thanh, lối chơi vào từng dòng theo mã dòng.
 // Sửa chữ trong file JSON là game đổi theo; dòng mới thêm vào cũng tự hiện đúng thứ tự.
 // Nguyên tắc: chỉ Tạ Diệm nhìn thấy Hệ thống, không nhân vật nào khác biết.
-import { W, H, assets, bus, dir8 } from './core.js?v=048398';
-import { ui, startDialog, toast, FONT } from './ui.js?v=048398';
-import { atlases, NPC, Enemy, Ally } from './entities.js?v=048398';
-import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=048398';
-import { setFlag, save } from './quest.js?v=048398';
-import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=048398';
-import { Scene, inWalk } from './world.js?v=048398';
-import { runCutscene, drawCutsceneOverlay, stillShow, stillOff } from './cutscene.js?v=048398';
+import { W, H, assets, bus, dir8 } from './core.js?v=048610';
+import { ui, startDialog, toast, FONT } from './ui.js?v=048610';
+import { atlases, NPC, Enemy, Ally } from './entities.js?v=048610';
+import { fx, addFx, particle, pfx, pfxDir, fitS, damage, addText, setWeather, weather, petalBurst } from './combat.js?v=048610';
+import { setFlag, save } from './quest.js?v=048610';
+import { DIALOGUE, SCENES, ENEMIES, fmtPts, realmName, SPEAKERS, CHARACTERS, QUESTS } from './data.js?v=048610';
+import { Scene, inWalk } from './world.js?v=048610';
+import { runCutscene, drawCutsceneOverlay, stillShow, stillOff } from './cutscene.js?v=048610';
 
 export const cine = { mode: null, t: 0, fade: 0, fadeTo: 0, fadeSp: 2, flash: 0, flashCol: '255,255,255', caption: null, capT: 0, realm: false, hearts: false, phone: false, actors: [], memScene: null };
 let G = null, API = null, timers = [];

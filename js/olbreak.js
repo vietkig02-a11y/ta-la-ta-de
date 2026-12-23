@@ -5,13 +5,13 @@
 //  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời, né sét trong vòng trận (olkiep.js)
 //  · Mã quà "admin1": kinh nghiệm lớn + nguyên liệu + 100 tiên thạch, nhập không giới hạn
 // ============================================================
-import { W, H, bus, input, assets } from './core.js?v=048398';
-import { addText } from './combat.js?v=048398';
-import { ui, button, toast, note, FONT } from './ui.js?v=048398';
-import { save } from './quest.js?v=048398';
-import { OL_CAP1, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP } from './oldata.js?v=048398';
-import { olGainExp, olStats, olTaken } from './online.js?v=048398';
-import { kiepNew, kiepRelease, drawKiepSky, KIEP_SUM } from './olkiep.js?v=048398';
+import { W, H, bus, input, assets } from './core.js?v=048610';
+import { addText } from './combat.js?v=048610';
+import { ui, button, toast, note, FONT } from './ui.js?v=048610';
+import { save } from './quest.js?v=048610';
+import { OL_CAP1, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP } from './oldata.js?v=048610';
+import { olGainExp, olStats, olTaken } from './online.js?v=048610';
+import { kiepNew, kiepRelease, drawKiepSky, KIEP_SUM } from './olkiep.js?v=048610';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
