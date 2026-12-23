@@ -6,8 +6,8 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=014894';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=014894';
+import { assets } from './core.js?v=019925';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=019925';
 
 export const PS = 4;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
@@ -389,7 +389,7 @@ function buildTileMap(def, id) {
   const L = PXL[def.tileMap]; if (!L || def._cg) return; const t0 = performance.now(), R = compose(L), S = 2, gk = 'cg_' + id, ck = gk + '_col';
   assets.img[gk] = toCanvas(R.ground); assets.img[ck] = toCanvas(R.mask); const props = [];
   // nền vẽ sẵn: bóng đổ chỉ in lên đất, không in lên trời mây
-  if (L.paint) { const c = document.createElement('canvas'); c.width = R.ground.w; c.height = R.ground.h; const g = c.getContext('2d'), I = g.createImageData(c.width, c.height); for (let k = 0; k < R.mat.length; k++) if (R.mat[k]) I.data[k * 4 + 3] = 255; g.putImageData(I, 0, 0); assets.img[gk + '_land'] = c; def.landMask = gk + '_land'; }
+  { const c = document.createElement('canvas'); c.width = R.ground.w; c.height = R.ground.h; const g = c.getContext('2d'), I = g.createImageData(c.width, c.height); for (let k = 0; k < R.mat.length; k++) if (R.mat[k]) I.data[k * 4 + 3] = 255; g.putImageData(I, 0, 0); assets.img[gk + '_land'] = c; def.landMask = gk + '_land'; }
   for (const p of R.props) { if (L.paint && (p.rail || /^bd_(rim|edge)/.test(p.k))) continue;   // nền vẽ sẵn đã có lan can, mép vách
     const key = 'cg/' + def.tileMap + '/' + p.k; if (!assets.img[key]) assets.img[key] = toCanvas(p.b); const big = /^(hall|house|fort|inn|gaz|bell|gate|pagoda|board|cherry|bamboo|lan)/.test(p.k);
 let frames = null; if (p.frames) { frames = [key]; p.frames.forEach((b, i) => { const fk = key + '~' + (i + 1); if (!assets.img[fk]) assets.img[fk] = toCanvas(b); frames.push(fk); }); }

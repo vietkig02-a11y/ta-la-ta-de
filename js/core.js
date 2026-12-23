@@ -88,10 +88,18 @@ export const assets = {
     const u = this.lazyUrl && this.lazyUrl[name]; if (!u) return Promise.reject(new Error('không có ' + name));
     return (this._lz[name] = this.loadImage(name, u).catch(e => { delete this._lz[name]; throw e; }));
   },
+  // cắt một ô từ ảnh trang; trả undefined nếu trình duyệt hết bộ nhớ canvas (không được làm hỏng khung vẽ)
+  cut(im, [x, y, w, h]) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    if (!g) { c.width = c.height = 0; return undefined; }
+    g.drawImage(im, x, y, w, h, 0, 0, w, h); return c;
+  },
+  // ảnh trang đã tải: chỉ đăng ký ô, tới lần dùng đầu mới cắt ra canvas — điện thoại chỉ cho vài trăm MB canvas,
+  // cắt sẵn tất cả lúc mở game làm hành trang / đột phá đen màn hình
+  slicePack(pk, im) { for (const [k, r] of Object.entries(pk.items)) { delete this.img[k]; this._od[k] = this._od[k] || (() => {}); this.stub(k, () => this.cut(im, r)); } },
   sliceLazyPack(pk) {
     const tmp = '__lz' + pk.src; return this.loadImage(tmp, pk.src.startsWith('assets/') ? pk.src : 'assets/' + pk.src + (pk.h ? '?h=' + pk.h : '')).then(im => {
-      for (const [k, [x, y, w, h]] of Object.entries(pk.items)) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h); this.img[k] = c; }
-      delete this.img[tmp];
+      delete this.img[tmp]; this.slicePack(pk, im);
     });
   },
   // ẢNH THEO YÊU CẦU: trang hiệu ứng chỉ tải khi một ảnh trong trang được dùng; từng ảnh chỉ cắt ra ở lần dùng đầu
@@ -102,7 +110,7 @@ export const assets = {
       const load = () => S.req || (S.req = this.loadImage(tmp, url).then(im => { S.im = im; delete this.img[tmp]; after && after(); }).catch(() => { S.req = null; }));
       for (const [k, [x, y, w, h]] of Object.entries(pk.items)) {
         this._od[k] = load;
-        this.stub(k, () => { if (!S.im) { load(); return undefined; } const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(S.im, x, y, w, h, 0, 0, w, h); return c; });
+        this.stub(k, () => { if (!S.im) { load(); return undefined; } return this.cut(S.im, [x, y, w, h]); });
       }
     }
   },

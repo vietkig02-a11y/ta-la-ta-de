@@ -6,8 +6,8 @@
 //  obj    : mô hình đặt tay [ảnh, x, y chân, tỉ lệ] · groves: cụm cây [x, y, bán kính, số cây]
 // Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới)
 // ============================================================
-import { LANDS } from './pxland.js?v=014894';
-import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=014894';
+import { LANDS } from './pxland.js?v=019925';
+import { PAL, INK, hex, rngOf, hsh, noiseOf, buf, px, mix, dim, tone, makeTiles, tileAt, inPoly, curve } from './pxkit.js?v=019925';
 
 const R = (...a) => a.map(hex);
 const W0 = 1920, H0 = 1408;
@@ -440,10 +440,10 @@ export function composeSide(L, LIBSZ) {
   const out = buf(PW, PH), mat = new Uint8Array(N).fill(LAND), lv = new Float32Array(N), wallK = new Uint8Array(N), block = new Uint8Array(N), lit = new Uint8Array(N);
   const each = (x0, y0, x1, y1, f) => { for (let y = Math.max(0, y0 | 0); y < Math.min(PH, y1); y++) for (let x = Math.max(0, x0 | 0); x < Math.min(PW, x1); x++) f(x, y, y * PW + x); };
   const bb = P => [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])) + 1, Math.max(...P.map(p => p[1])) + 1];
-  const jx = (x, y, a = 16) => x + (n1(x / 23, y / 23) - 0.5) * a * 2, jy = (x, y, a = 16) => y + (n2(x / 23, y / 23) - 0.5) * a * 2;
+  const jx = (x, y, a = 16) => L.crisp ? x : x + (n1(x / 23, y / 23) - 0.5) * a * 2, jy = (x, y, a = 16) => L.crisp ? y : y + (n2(x / 23, y / 23) - 0.5) * a * 2;
   const ell = (cx, cy, rx, ry, f, a = 12) => each(cx - rx - a * 2, cy - ry - a * 2, cx + rx + a * 2, cy + ry + a * 2, (x, y, k) => { if (((jx(x, y, a) - cx) / rx) ** 2 + ((jy(x, y, a) - cy) / ry) ** 2 < 1) f(x, y, k); });
   const stroke = (pts, w, f, wob = 8) => { const C = curve(pts, 6); let s = 0; const best = new Map(); for (let i = 1; i < C.length; i++) { const [ax, ay] = C[i - 1], [bx, by] = C[i], dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1, hw = w / 2;
-      each(Math.min(ax, bx) - hw - wob - 2, Math.min(ay, by) - hw - wob - 2, Math.max(ax, bx) + hw + wob + 2, Math.max(ay, by) + hw + wob + 2, (x, y, k) => { let t = ((x - ax) * dx + (y - ay) * dy) / (l * l); t = Math.max(0, Math.min(1, t)); const d = Math.hypot(x - ax - dx * t, y - ay - dy * t), q = hw - d + (n3(x / 19, y / 19) - 0.5) * wob; if (q > 0) { const o = best.get(k); if (o === undefined || q > o) best.set(k, q); f(x, y, k, q, s + t * l); } }); s += l; } };
+      each(Math.min(ax, bx) - hw - wob - 2, Math.min(ay, by) - hw - wob - 2, Math.max(ax, bx) + hw + wob + 2, Math.max(ay, by) + hw + wob + 2, (x, y, k) => { let t = ((x - ax) * dx + (y - ay) * dy) / (l * l); t = Math.max(0, Math.min(1, t)); const d = Math.hypot(x - ax - dx * t, y - ay - dy * t), q = hw - d + (L.crisp ? 0 : (n3(x / 19, y / 19) - 0.5) * wob); if (q > 0) { const o = best.get(k); if (o === undefined || q > o) best.set(k, q); f(x, y, k, q, s + t * l); } }); s += l; } };
 
   // 1) đất: bãi trại (đất nện), sân đá
   for (const [x, y, rad] of L.camps) if (L.campPad) ell(x, y, rad * 0.8, rad * 0.62, (X, Y, k) => { mat[k] = PAD; }, 2); else ell(x, y, rad * 0.78, rad * 0.6, (X, Y, k) => { if (L._ref || n3(X / 17, Y / 17) > 0.3) mat[k] = DIRT; }, L._ref ? 10 : 18);
@@ -460,7 +460,7 @@ export function composeSide(L, LIBSZ) {
   const rim = !L.norim && (L.paint || L._ref) && L.rim;
   if (rim) { const [rT, rR, rB, rL] = rim; for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const w = (n3(x / 150 + 3, y / 150) - 0.5) * 70, X = jx(x, y, 24), Y = jy(x, y, 24); if (Y < rT + w || Y > PH - rB + w * 0.5 || X < rL + w * 0.5 || X > PW - rR + w * 0.5) mat[y * PW + x] = V; } }
   // ngoài viền đảo trong tranh (trời, biển, dung nham) không đi được; đường và cầu ở bước 5 vẫn đè lên
-  const land = L.paint && LANDS[L.paint];
+  const land = L.land || (L.paint && LANDS[L.paint]);
   if (land) for (let y = 0; y < PH; y++) { const xs = [], o = y * PW;
     for (let i = 0, j = land.length - 1; i < land.length; j = i++) { const [ax, ay] = land[i], [bx, by] = land[j]; if ((ay > y) !== (by > y)) xs.push(ax + (y - ay) / (by - ay) * (bx - ax)); }
     xs.sort((a, b) => a - b);
@@ -491,7 +491,8 @@ export function composeSide(L, LIBSZ) {
   const inCamp = (x, y, k = 0.9) => L.camps.some(([cx, cy, rad]) => Math.hypot(x - cx, (y - cy) * 1.2) < rad * k) || Math.hypot(x - L.boss[0], y - L.boss[1]) < 130;
   const free = (x, y, d) => { for (const [a, c] of [[0, 0], [-d, 0], [d, 0], [0, -d], [0, d]]) { const X = x + a | 0, Y = y + c | 0; if (X < 0 || Y < 0 || X >= PW || Y >= PH) continue; const m = mat[Y * PW + X]; if ((m !== LAND && m !== TOP && m !== DIRT) || onPath[Y * PW + X] || block[Y * PW + X]) return false; } return true; };
   // đặt tay: chân vật chặn đường đi theo bề rộng
-  for (const [k, x, y, s] of L.obj || []) { const hd = L.smooth && HD[k], e = put(hd ? hd[0] : k, x, y, hd ? s * hd[1] : s, { big: true }); if (!e) continue; const tree = /daithu|cothu|caykho|phong/.test(k); if (k === 'pxn/congdo' || /^pxh\/.._cong$/.test(k)) { const big = k[2] === 'h'; for (const d of big ? [-0.33, 0.33] : [-0.4, 0.4]) foot(e.x + e.w * d, e.y - 7, big ? e.w * 0.13 : 8, 6); continue; }   // cổng đổ: chỉ hai chân trụ cản, đi lọt giữa
+  for (const [k, x, y, s, f] of L.obj || []) { const hd = L.smooth && HD[k], e = put(hd ? hd[0] : k, x, y, hd ? s * hd[1] : s, f === 'small' || f === 'deco' ? { small: true } : { big: true }); if (!e || f === 'small' || f === 'deco') { if (e && f === 'small') foot(e.x, e.y - 4, 7, 4); continue; }
+    if (f === 'gate') { for (const d of [-0.4, 0.4]) foot(e.x + e.w * d, e.y - 7, e.w * 0.1, 7); continue; } if (f === 'tower') { foot(e.x, e.y - 22, e.w * 0.44, 30); shade(e.x, e.y - 6, e.w * 0.55, 20); continue; } const tree = /daithu|cothu|caykho|phong/.test(k); if (k === 'pxn/congdo' || /^pxh\/.._cong$/.test(k)) { const big = k[2] === 'h'; for (const d of big ? [-0.33, 0.33] : [-0.4, 0.4]) foot(e.x + e.w * d, e.y - 7, big ? e.w * 0.13 : 8, 6); continue; }   // cổng đổ: chỉ hai chân trụ cản, đi lọt giữa
     foot(e.x, e.y - 7, Math.max(8, tree ? e.w * 0.14 : e.w * 0.4), Math.max(5, tree ? 9 : Math.min(26, e.h * 0.14))); shade(e.x, e.y - 3, Math.min(150, e.w * 0.46), Math.max(5, Math.min(22, e.w * 0.09))); }
   const SM = L.smooth ? SMOOTH[L.bio] : null, TS = SM ? SM.gap || 1.8 : 1;
   // khoảng cách tới đường đi / cầu (lưới 4 chấm): tán cây, đá to không được phủ lên đường
@@ -505,11 +506,11 @@ export function composeSide(L, LIBSZ) {
   const nearTele = (x, y) => !!SM && [].concat(L.tele || []).some(t => Math.abs(x - t.x) < t.r + 55 && y > t.y - 45 && y < t.y + 150);
   const tree = (x, y) => { if (nearTele(x, y)) return; const [k, s0] = SM ? [SM.trees[r() * SM.trees.length | 0], 1] : B.trees[r() * B.trees.length | 0], s = s0 * (SM ? 0.92 + r() * 0.16 : 0.88 + r() * 0.24); if (!clearOf(k, x, y, s, 0.36)) return; const e = put(k, x, y, s, { tree: true, tint: SM ? null : tint }); if (!e) return; foot(x, y - 5, 12, 7); shade(x, y - 2, Math.min(52, e.w * 0.34), 9); };
   // cụm cây
-  for (const [gx, gy, gr, n] of L.groves || []) { const at = []; for (let i = 0; i < n * 14 && at.length < n; i++) { const a = r() * 6.283, q = Math.sqrt(r()), x = gx + Math.cos(a) * q * gr | 0, y = gy + Math.sin(a) * q * gr * 0.8 | 0; if (x < 20 || y < 30 || x > PW - 20 || y > PH - 4 || isExit(x, y, 220) || inCamp(x, y, 0.72) || !free(x, y, 24) || at.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.5) < 44 * TS)) continue; at.push([x, y]); tree(x, y); } }
+  for (const [gx, gy, gr, n0] of L.groves || []) { const at = [], n = Math.round(n0 * 0.28); for (let i = 0; i < n * 14 && at.length < n; i++) { const a = r() * 6.283, q = Math.sqrt(r()), x = gx + Math.cos(a) * q * gr | 0, y = gy + Math.sin(a) * q * gr * 0.8 | 0; if (x < 20 || y < 30 || x > PW - 20 || y > PH - 4 || isExit(x, y, 220) || inCamp(x, y, 0.72) || !free(x, y, 24) || at.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.5) < 44 * TS)) continue; at.push([x, y]); tree(x, y); } }
   // viền rừng quanh bản đồ: chừa đúng chỗ cổng
-  { const at = []; const ring = (x, y) => { if (isExit(x, y, 200) || x < 14 || x > PW - 14 || y < 24 || y > PH - 2) return; const m = mat[y * PW + x]; if (m !== LAND && m !== TOP && m !== DIRT) return; if (onPath[y * PW + x] || inCamp(x, y, 0.85) || at.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.4) < 56 * TS)) return; at.push([x, y]); tree(x, y); };
+  if (!L.bare) { const at = []; const ring = (x, y) => { if (isExit(x, y, 200) || x < 14 || x > PW - 14 || y < 24 || y > PH - 2) return; const m = mat[y * PW + x]; if (m !== LAND && m !== TOP && m !== DIRT) return; if (onPath[y * PW + x] || inCamp(x, y, 0.85) || at.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.4) < 150 * TS)) return; at.push([x, y]); tree(x, y); };
     const [oT, oR, oB, oL] = rim || [0, 0, 0, 0];
-    for (let i = 0; i < 1100; i++) { const side = r() * 4 | 0, d = 18 + r() * r() * 90; ring(side === 2 ? oL + d | 0 : side === 3 ? PW - oR - d | 0 : r() * PW | 0, side === 0 ? oT + d + 20 | 0 : side === 1 ? PH - oB - d * 0.6 | 0 : r() * PH | 0); } }
+    for (let i = 0; i < 420; i++) { const side = r() * 4 | 0, d = 18 + r() * r() * 90; ring(side === 2 ? oL + d | 0 : side === 3 ? PW - oR - d | 0 : r() * PW | 0, side === 0 ? oT + d + 20 | 0 : side === 1 ? PH - oB - d * 0.6 | 0 : r() * PH | 0); } }
   // đá
   const rock = (x, y, big) => { if (nearTele(x, y)) return; const [k, s0] = SM ? [SM.rocks[r() * SM.rocks.length | 0], 1] : ROCKS[r() * ROCKS.length | 0], s = s0 * (SM ? (big ? 1 + r() * 0.15 : 0.6 + r() * 0.25) : big ? 0.9 + r() * 0.6 : 0.4 + r() * 0.35); if (!clearOf(k, x, y, s, 0.55)) return; const e = put(k, x, y, s, { tint: SM ? null : B.ftint || null }); if (!e) return; foot(x, y - 8, e.w * 0.36, Math.max(5, e.h * 0.18)); shade(x, y - 3, e.w * 0.45, 8); };
   for (let i = 0, n = 0, want = L.rocks ?? 18; i < 4000 && n < want; i++) { const x = 30 + r() * (PW - 60) | 0, y = 40 + r() * (PH - 60) | 0; if (!free(x, y, 34) || inCamp(x, y, 1) || isExit(x, y, 240) || lib.some(e => Math.hypot(e.x - x, e.y - y) < 80)) continue; rock(x, y, r() < 0.3); n++; }
@@ -517,9 +518,10 @@ export function composeSide(L, LIBSZ) {
   for (const [cx, cy, rad] of L.camps) for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + r() * 0.3, x = cx + Math.cos(a) * rad * 0.95 | 0, y = cy + Math.sin(a) * rad * 0.72 | 0; if (!SM && r() < 0.45 && free(x, y, 20)) put('pxn/tangda', x, y, r() < 0.5 ? 1 : 2, { small: true, tint: B.ftint || null }); }
   // hoa cỏ
   const lava = L.bio === 'lava';
-  if (SM) { const at = []; for (let i = 0; i < 9000 && at.length < SM.n * 2; i++) { const x = r() * PW | 0, y = r() * PH | 0; if (!free(x, y, 22) || inCamp(x, y, 0.95) || isExit(x, y, 180) || nearTele(x, y) || pathD(x, y) < 22 || at.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.4) < 70)) continue; at.push([x, y]); put(SM.flora[r() * SM.flora.length | 0], x, y, 0.55 + r() * 0.3, { small: true }); } }
-  else for (let i = 0, n = 0; i < 9000 && n < 320; i++) { const x = r() * PW | 0, y = r() * PH | 0; if (!free(x, y, 12) || (inCamp(x, y, 0.7) && r() < 0.85)) continue; const k = B.flora[r() * B.flora.length | 0]; if (lava && r() < 0.7) { n++; continue; } if (put(k, x, y, k === 'pxn/tangda' || r() < 0.7 ? 1 : 2, { small: true, tint: B.ftint || null })) n++; }
+  if (SM && !L.bare) { const at = []; for (let i = 0; i < 9000 && at.length < SM.n; i++) { const x = r() * PW | 0, y = r() * PH | 0; if (!free(x, y, 22) || inCamp(x, y, 0.95) || isExit(x, y, 180) || nearTele(x, y) || pathD(x, y) < 22 || at.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.4) < 70)) continue; at.push([x, y]); put(SM.flora[r() * SM.flora.length | 0], x, y, 0.55 + r() * 0.3, { small: true }); } }
+  else for (let i = 0, n = 0; i < 9000 && n < 170 && !L.bare; i++) { const x = r() * PW | 0, y = r() * PH | 0; if (!free(x, y, 12) || (inCamp(x, y, 0.7) && r() < 0.85)) continue; const k = B.flora[r() * B.flora.length | 0]; if (lava && r() < 0.7) { n++; continue; } if (put(k, x, y, k === 'pxn/tangda' || r() < 0.7 ? 1 : 2, { small: true, tint: B.ftint || null })) n++; }
 
+  for (const [x0, y0, x1, y1] of L.solid || []) each(x0, y0, x1, y1, (x, y, k) => { block[k] = 1; });
   if (L.mirror) {   // mô hình: giữ nửa trái (và vật trên trục), soi gương sang phải
     const C = PW / 2, keep = [];
     for (const e of lib) { const dx = e.x - C; if (Math.abs(dx) <= 2) { if (e.big) keep.push(e); continue; } if (dx > 0 || (!e.big && -dx < Math.max(24, e.w / 2))) continue; keep.push(e, { ...e, x: PW - e.x, flip: !e.flip }); }

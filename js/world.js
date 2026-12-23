@@ -1,7 +1,8 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=014894';
-import { SCENES } from './data.js?v=014894';
-import { groundFx } from './olgfx.js?v=014894';
+import { W, H, assets, clamp, rand } from './core.js?v=019925';
+import { SCENES } from './data.js?v=019925';
+import { groundFx } from './olgfx.js?v=019925';
+import { edgeBake, edgeMist } from './edgefx.js?v=019925';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -71,6 +72,8 @@ export class Scene {
       out.save(); out.globalAlpha = 0.24; out.imageSmoothingEnabled = false; out.drawImage(sl, 0, 0, sl.width * PX, sl.height * PX); out.restore();
     }
     if (lay) { out.globalCompositeOperation = 'destination-in'; out.drawImage(land, 0, 0, w, h); g.drawImage(lay, 0, 0); }
+    this._landImg = land || null;
+    if (d.online && !d.interior) edgeBake(c, land);   // mép bản đồ: bóng, viền, rìa tối
     return c;
   }
 
@@ -198,6 +201,7 @@ export class Scene {
     { const sx = Math.max(0, Math.floor(cx)), sy = Math.max(0, Math.floor(cy)), sw = Math.min(this.w, Math.ceil(cx + vw) + 1) - sx, sh = Math.min(this.h, Math.ceil(cy + vh) + 1) - sy;
       if (this.def.pixel && !this.def.paint) ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.ground, sx, sy, sw, sh, sx, sy, sw, sh); ctx.imageSmoothingEnabled = true; }
+    if (this.def.online && !this.def.interior) edgeMist(ctx, this, cx, cy, vw, vh, t);   // mây mù trôi ở mép
     const FX = this.def.online ? groundFx(this) : null;   // bản Online: mặt sàn động (sáng, sét, dung nham, trận pháp…)
     if (FX) FX.floor(ctx, this, t, dt, player);
     under(ctx);

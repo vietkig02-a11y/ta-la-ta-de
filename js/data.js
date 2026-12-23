@@ -1,9 +1,10 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=014894';
-import { SIDE as PXSIDE, applySide } from './pxside.js?v=014894';
-import { TREE_SWAP } from './pxnprops.js?v=014894';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=019925';
+import { SIDE as PXSIDE, applySide } from './pxside.js?v=019925';
+import { applyCity } from './pxcity.js?v=019925';
+import { TREE_SWAP } from './pxnprops.js?v=019925';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -3008,7 +3009,8 @@ for (const [id, L] of Object.entries(PXSIDE)) if (L.room && SCENES[L.room]) SCEN
   weather: SCENES[L.room].weather, weatherK: SCENES[L.room].weatherK, minY: 1, blocks: [], spawn: {}, portals: [{ id: 'out', to: L.room, at: 'boss', label: 'Rời phòng' }] };
 // Bản đồ phụ dựng lại (pxside.js): to hơn, mỗi nơi một bố cục, quái tụ thành bãi, cổng ra đúng cạnh
 applySide(SCENES);
+applyCity(SCENES);
 // Nối bản đồ theo đúng hướng: đi ra cạnh nào thì bản kế vào từ cạnh đối diện (các bản đồ vẽ tay dời cổng)
-for (const [sid, pid, x, y, ix, iy] of [['ol_luanvo', 'down', 260, 1000, 430, 1000], ['ol_thienkiem', 'r_vd', 1536, 400, 1536, 530], ['ol_kimlang', 'west', 508, 342, 606, 420]]) {
+for (const [sid, pid, x, y, ix, iy] of [['ol_luanvo', 'down', 260, 1000, 430, 1000]]) {
   const S = SCENES[sid], g = S && (S.portals || []).find(p => p.id === pid); if (!g) continue; g.x = x; g.y = y; S.spawn[pid] = [ix, iy];
 }

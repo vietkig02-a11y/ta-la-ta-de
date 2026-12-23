@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=014894';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=014894';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=014894';
+import { assets, bus, dist, rand } from './core.js?v=019925';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=019925';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=019925';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -448,9 +448,11 @@ export const hasSwordAura = a => !!a && ((a.isPlayer && a.heroId === 'nguykhisuo
 export const RED_ARTS = ['kiemvu', 'w_kiem_h', 'w_kiem_f', 'c_vankiemam', 'g_dash', 'c_kiemlinh', 'nguyetnha', 'g_kiem_fly', 'g_kiem_hit'];
 for (const n of RED_ARTS) if (PFX[n]) PFX[n + '_r'] = { ...PFX[n] };
 export function makeRedArts() {
-  if (assets.real('pfx/pfx_nks_kiemtran')) assets.img['pfx/pfx_nks_slash'] = assets.real('pfx/pfx_nks_kiemtran');
+  // bí danh dùng chung một ảnh: nếu ảnh gốc chưa cắt thì chỉ tạo khi được gọi tới (không ép cắt sớm)
+  const alias = (to, from) => { const v = assets.real(from); if (v) assets.img[to] = v; else if (Object.getOwnPropertyDescriptor(assets.img, from)) { delete assets.img[to]; assets.stub(to, () => assets.img[from]); } };
+  alias('pfx/pfx_nks_slash', 'pfx/pfx_nks_kiemtran');
   // hiệu ứng của Ngụy Khi Sương đã có kênh trong suốt: lớp thường (rõ nét) + lớp cộng sáng (phát quang) dùng chung một ảnh
-  for (const n of ['nks_ult', 'nks_vankiem', 'nks_kiemlac', 'nks_kiemtran', 'nks_slash', 'nks_kiemkhi']) if (assets.real('pfx/pfx_' + n)) assets.img['pfx/pfx_' + n + '_b'] = assets.real('pfx/pfx_' + n);
+  for (const n of ['nks_ult', 'nks_vankiem', 'nks_kiemlac', 'nks_kiemtran', 'nks_slash', 'nks_kiemkhi']) alias('pfx/pfx_' + n + '_b', 'pfx/pfx_' + n);
   for (const n of RED_ARTS) for (const suf of ['', '_b']) {
     const key = 'pfx/pfx_' + n + '_r' + suf, src = assets.real('pfx/pfx_' + n + suf);
     if (!src) { const load = assets._od['pfx/pfx_' + n + suf]; if (load) assets.stub(key, () => { if (!assets.img['pfx/pfx_' + n + suf]) return undefined; makeRedArts(); return assets.real(key) || undefined; }); continue; }

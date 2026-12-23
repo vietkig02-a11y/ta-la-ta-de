@@ -1,17 +1,17 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, 10 ô trang bị quanh người, chỉ số. Phải: túi đồ gộp (trang bị, đan dược, ngọc, đá, đồ nhiệm vụ)
 // có lọc và trang, bấm một ô xem chi tiết + thao tác; tab Tiềm năng để cộng điểm.
-import { W, H, input, assets } from './core.js?v=014894';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=014894';
-import { save } from './quest.js?v=014894';
-import { atlases } from './entities.js?v=014894';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=014894';
+import { W, H, input, assets } from './core.js?v=019925';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=019925';
+import { save } from './quest.js?v=019925';
+import { atlases } from './entities.js?v=019925';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_QITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=019925';
 import { OG_SLOTS, OG_Q, OG_STAT, OG_BAG, OG_MAXLV, ogState, ogIcon, ogName, ogStats, ogReq, ogCost, ogChance, ogSalvage, ogRecalc,
-  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=014894';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=014894';
-import { usePot } from './olvital.js?v=014894';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=014894';
-import { addAttr } from './online.js?v=014894';
+  ogEquip, ogUnequip, ogEnhance, ogSalvageIt, ogSalvageBelow, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=019925';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=019925';
+import { usePot } from './olvital.js?v=019925';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=019925';
+import { addAttr } from './online.js?v=019925';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -92,6 +92,8 @@ export function drawBagPanel(ctx, game) {
   const rx = x0 + 490, rw = w - 506;
   button(ctx, 'Hành trang (I)', rx, y0 + 50, 150, 32, () => { ui.bagTab = 'bag'; }, { tab: true, primary: tab === 'bag', size: 13 });
   button(ctx, `Tiềm năng (C)${o.pts ? ' · ' + o.pts : ''}`, rx + 156, y0 + 50, 170, 32, () => { ui.bagTab = 'attr'; }, { tab: true, primary: tab === 'attr', size: 13 });
+  // tiền tệ xem ở đây (màn chơi không hiện nữa): bấm Tiên thạch mở Kỳ Trân Các
+  button(ctx, `Tiên thạch ${fmt(o.tt || 0)} ✦`, rx + 336, y0 + 50, 176, 32, () => { ui.panel = 'olkytran'; }, { size: 13 });
   text(ctx, `Bạc ${fmt(o.gold)}`, rx + rw, y0 + 72, 15, '#ffd76a', { align: 'right', bold: true });
   if (tab === 'attr') return drawAttr(ctx, game, rx, y0 + 96, rw);
 
@@ -130,7 +132,7 @@ function drawDetail(ctx, game, e, x, y, w, h) {
     let yy = y + 96; const cw = (ax - x - 20) / 2;
     const line = (s0, col, i) => text(ctx, s0, x + (i % 2) * cw, yy + Math.floor(i / 2) * 18, 12, col, { max: cw - 8 });
     let i = 0;
-    for (const k of [...Object.keys(ogMain(it)), ...(s.skUp ? ['skUp'] : [])]) { const v = s[k] - (it.sub[k0] || 0); let d = ''; if (cs) { const dv = s[k] - (cs[k] || 0); d = dv > 0.0001 ? ' ▲' : dv < -0.0001 ? ' ▼' : ''; } line(`${OG_STAT[k]} ${ogPct(k, v)}${d}`, d === ' ▲' ? '#9fe68a' : d === ' ▼' ? '#ff9a7a' : INK, i++); }
+    for (const k of [...Object.keys(ogMain(it)), ...(s.skUp ? ['skUp'] : [])]) { const v = s[k] - (it.sub[k] || 0) * (1 + 0.03 * (it.lv || 0)); let d = ''; if (cs) { const dv = s[k] - (cs[k] || 0); d = dv > 0.0001 ? ' ▲' : dv < -0.0001 ? ' ▼' : ''; } line(`${OG_STAT[k]} ${ogPct(k, v)}${d}`, d === ' ▲' ? '#9fe68a' : d === ' ▼' ? '#ff9a7a' : INK, i++); }
     for (const k in it.sub) { const g2 = it.gr && it.gr[k]; line(`◆ ${OG_STAT[k]} ${ogPct(k, it.sub[k])}${ogStars(g2)}`, g2 != null ? OG_STAR_COL[g2] : Q.col, i++); }
     const ns = sockets(it); if (ns) { const gs = it.gems || []; yy += Math.ceil(i / 2) * 18 + 6; text(ctx, `Lỗ khảm ${gs.filter(Boolean).length}/${ns}: ${gs.filter(Boolean).map(gemName).join(', ') || 'trống'}`, x, yy, 12, '#9fd0ff', { max: ax - x - 12 }); }
     if (cur) text(ctx, `▲▼ so với đang mặc: ${ogName(cur)}`, x, y + h - 4, 11, DIM, { max: ax - x - 12 });

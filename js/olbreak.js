@@ -5,15 +5,15 @@
 //  · Hoạt ảnh vượt 9 đạo thiên lôi (vẽ bằng code, chèn thêm ảnh Gemini nếu đã tải)
 //  · Mã quà "admin1": kinh nghiệm lớn + nguyên liệu + 100 tiên thạch, nhập không giới hạn
 // ============================================================
-import { W, H, bus, input, assets } from './core.js?v=014894';
-import { addText } from './combat.js?v=014894';
-import { ui, button, toast, note, FONT } from './ui.js?v=014894';
-import { save } from './quest.js?v=014894';
-import { atlases } from './entities.js?v=014894';
-import { OL_CAP1, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH } from './oldata.js?v=014894';
-import { olGainExp } from './online.js?v=014894';
-import { skImg } from './olskfx.js?v=014894';
-import { zigzag } from './olforge.js?v=014894';
+import { W, H, bus, input, assets } from './core.js?v=019925';
+import { addText } from './combat.js?v=019925';
+import { ui, button, toast, note, FONT } from './ui.js?v=019925';
+import { save } from './quest.js?v=019925';
+import { atlases } from './entities.js?v=019925';
+import { OL_CAP1, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH } from './oldata.js?v=019925';
+import { olGainExp } from './online.js?v=019925';
+import { skImg } from './olskfx.js?v=019925';
+import { zigzag } from './olforge.js?v=019925';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
@@ -57,8 +57,24 @@ export function matIcon(ctx, id, x, y, s) {
   if (im && (i >= 0 || j >= 0)) ctx.drawImage(im, (i >= 0 ? i : j) * 128, i >= 0 ? 0 : 128, 128, 128, x, y, s, s);
 }
 
+// hỏi lại lần nữa trước khi độ kiếp (mất nguyên liệu, không hoàn lại): che bảng, chỉ còn hai nút
+function drawKiepAsk(ctx, game) {
+  const o = game.state.ol, w = 500, h = 250, x = W / 2 - w / 2, y = H / 2 - h / 2;
+  ui.buttons.length = 0;
+  ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, 0, W, H);
+  box(ctx, x, y, w, h, 14, 'rgba(34,20,46,0.99)', '#e0c070');
+  text(ctx, 'Xác nhận độ kiếp?', x + w / 2, y + 44, 24, '#ffe28a', { align: 'center', bold: true });
+  text(ctx, `Tỉ lệ thành công ${Math.round(breakChance(o) * 100)}%`, x + w / 2, y + 82, 18, '#e8ccff', { align: 'center', bold: true });
+  text(ctx, 'Dùng hết số nguyên liệu yêu cầu, không hoàn lại.', x + w / 2, y + 112, 14, INK, { align: 'center' });
+  text(ctx, 'Thất bại: giữ nguyên cấp và kinh nghiệm, lần sau +5%.', x + w / 2, y + 134, 14, DIM, { align: 'center' });
+  button(ctx, 'Huỷ', x + 36, y + 170, 200, 50, () => { ui.kiepAsk = false; }, { size: 18 });
+  button(ctx, '⚡  Độ kiếp', x + w - 236, y + 170, 200, 50, () => { ui.kiepAsk = false; if (breakReady(o)) startKiep(game); }, { size: 18, primary: true });
+  if (input.hit('escape')) ui.kiepAsk = false;
+}
 export function drawBreakPanel(ctx, game) {
   const st = game.state, o = st.ol, w = 920, h = 610, x = W / 2 - w / 2, y = H / 2 - h / 2;
+  // mở lại bảng thì không còn giữ hộp hỏi của lần trước
+  { const now = performance.now(); if (now - (ui.brkAt || 0) > 1000) ui.kiepAsk = false; ui.brkAt = now; }
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H);
   box(ctx, x, y, w, h, 14, 'rgba(22,14,30,0.97)', '#a583d8');
   text(ctx, 'Độ Kiếp Đột Phá', x + w / 2, y + 36, 25, '#e8ccff', { align: 'center', bold: true });
@@ -86,7 +102,7 @@ export function drawBreakPanel(ctx, game) {
     text(ctx, `Tỉ lệ thành công · ${OL_BRANCH[br].name}${br === 'm' ? ' (thấp hơn chính đạo 20%)' : ''}`, rx + rw / 2, y + 256, 12, DIM, { align: 'center', max: rw - 16 });
     if (o.dpFail) text(ctx, `Đã thất bại ${o.dpFail} lần: +${o.dpFail * 5}%`, rx + rw / 2, y + 276, 12, '#e8ccff', { align: 'center' });
     const ready = breakReady(o);
-    button(ctx, '⚡  ĐỘ KIẾP', rx + rw / 2 - 110, y + 292, 220, 46, () => { if (!breakReady(o)) return toast('Chưa đủ điều kiện độ kiếp.', false); startKiep(game); }, { size: 19, primary: ready });
+    button(ctx, '⚡  ĐỘ KIẾP', rx + rw / 2 - 110, y + 292, 220, 46, () => { if (!breakReady(o)) return toast('Chưa đủ điều kiện độ kiếp.', false); ui.kiepAsk = true; }, { size: 19, primary: ready });
     text(ctx, 'Thất bại: mất nguyên liệu, giữ nguyên kinh nghiệm.', rx + rw / 2, y + 362, 11, DIM, { align: 'center', max: rw - 16 });
   }
   // nhiệm vụ ngộ đạo
@@ -104,6 +120,7 @@ export function drawBreakPanel(ctx, game) {
       if (Math.random() < NGQ.p) { giveMat(game, 'ngodao', 1); toast('Ngộ đạo thành công: nhận Ngộ Đạo Quả!', true); bus.emit('sfx', 'upgrade'); } else { giveMat(game, 'loitinh', 3); toast('Chưa ngộ được: nhận 3 Lôi Tinh, hãy thử lại.', false); }
       save(st); }, { size: 14, primary: done, disabled: !done });
   }
+  if (ui.kiepAsk && breakReady(o)) drawKiepAsk(ctx, game);
 }
 
 // ---------- HOẠT ẢNH ĐỘ KIẾP ----------
@@ -280,6 +297,12 @@ export function drawKiep(ctx, game, dt = 1 / 60) {
   const canClose = t > T_RES + 2;
   if (canClose) { button(ctx, 'Tiếp tục', cx - 90, 634, 180, 40, () => endKiep(game), { size: 17, primary: true }); }
   if (t > T_END || (canClose && (input.hit('enter') || input.hit('escape')))) endKiep(game);
+}
+// hoạt ảnh lỗi giữa chừng: vẫn áp kết quả đã quay và báo cho người chơi, không để kẹt màn
+export function kiepAbort(game) {
+  const K = game._kiep; if (!K) return; const ok = K.ok;
+  if (ok && !K.lvl) { K.lvl = true; olGainExp(game, 0, true); }
+  endKiep(game); toast(ok ? 'ĐỘT PHÁ THÀNH CÔNG — bước vào Tiên Thiên!' : `Đột phá thất bại · lần sau tỉ lệ ${Math.round(breakChance(game.state.ol) * 100)}%`, ok);
 }
 export function endKiep(game) {
   const K = game._kiep; if (!K) return; game._kiep = null; const p = game.player;

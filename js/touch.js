@@ -1,7 +1,7 @@
 // Điều khiển cảm ứng cho điện thoại / máy tính bảng: cần điều hướng ảo bên trái, nút kỹ năng bên phải.
 // Phát ra đúng các phím game đang đọc (w a s d, j k l, space, e, f, g, z x c v, q, tab, i, m, y, escape),
 // nên PC vẫn chơi bằng bàn phím/chuột như cũ. Tự bật khi máy có cảm ứng; nút "🎮" góc trên để bật/tắt.
-import { input } from './core.js?v=014894';
+import { input } from './core.js?v=019925';
 
 // phím một ký tự còn phát thêm sự kiện keydown để các đoạn QTE (bấm nhanh, bấm liên tục) nhận được trên điện thoại
 const press = k => { if (!input.keys.has(k)) { input.pressed.add(k); if (k.length === 1) window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k === ' ' ? 'Space' : 'Key' + k.toUpperCase() })); } input.keys.add(k); };
@@ -37,13 +37,19 @@ export function initTouch(canvas) {
   #tc-top{top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);display:flex;gap:6px}
   .tct{pointer-events:auto;padding:4px 7px;border-radius:8px;background:rgba(20,12,8,.7);color:#ffe7a8;border:1px solid rgba(255,215,140,.6);font-size:12px;white-space:nowrap}
   #tc.ol #tc-btns,#tc.ol #tc-top{display:none}
-  #tc.ol #tc-joy{bottom:calc(env(safe-area-inset-bottom) + 5vh);left:calc(env(safe-area-inset-left) + 4vw);width:min(36vmin,200px);height:min(36vmin,200px);
-    background:radial-gradient(circle,rgba(255,220,150,.16),rgba(20,12,8,.55));border:2px solid rgba(255,215,140,.7);pointer-events:none;transition:opacity .15s}
-  #tc.ol #tc-joy::after{content:'';position:absolute;inset:16%;border-radius:50%;border:1px dashed rgba(255,215,140,.35)}
+  #tc.ol #tc-joy{bottom:calc(env(safe-area-inset-bottom) + 4vh);left:calc(env(safe-area-inset-left) + 3vw);width:min(41vmin,224px);height:min(41vmin,224px);
+    background:radial-gradient(circle,rgba(20,12,8,.5),rgba(20,12,8,.28));border:2px solid rgba(255,215,140,.55);pointer-events:auto;transition:opacity .15s}
   .tca{position:absolute;color:rgba(255,231,168,.85);font-size:min(4.4vmin,22px);line-height:1;text-shadow:0 0 6px rgba(0,0,0,.8);pointer-events:none}
+  .tca.u{left:50%;top:5%;transform:translateX(-50%)} .tca.d{left:50%;bottom:5%;transform:translateX(-50%)} .tca.l{left:6%;top:50%;transform:translateY(-50%)} .tca.r{right:6%;top:50%;transform:translateY(-50%)}
+  /* bản Online: bốn NÚT di chuyển thật (bấm là đi, giữ rồi trượt để đổi hướng, bấm giữa hai nút để đi chéo) */
+  #tc.ol .tca{width:34%;height:34%;display:flex;align-items:center;justify-content:center;border-radius:28%;color:#3a1c08;text-shadow:none;font-size:min(5.4vmin,27px);
+    background:radial-gradient(circle at 35% 30%,#fff3d0,#d8a24c 70%,#8a5a1c);border:2px solid #fff3d0;box-shadow:0 3px 8px rgba(0,0,0,.55);transform:none}
+  #tc.ol .tca.u{left:33%;top:1%} #tc.ol .tca.d{left:33%;bottom:1%} #tc.ol .tca.l{left:1%;top:33%} #tc.ol .tca.r{right:1%;top:33%}
+  #tc.ol .tca.dn{background:radial-gradient(circle at 40% 35%,#fffbe8,#ffb03a 55%,#c2451a);box-shadow:0 0 14px rgba(255,170,60,.95);transform:scale(.92)}
+  #tc.ol #tc-knob{display:none}
   #tc-jz{display:none;left:0;bottom:0;width:42vw;height:60vh}
   #tc.ol #tc-jz{display:block}
-  #tc.ol #tc-joy{opacity:.8}
+  #tc.ol #tc-joy{opacity:.92}
   #tc.ol.joyon #tc-joy{opacity:1}
   #tc.ol.pnl #tc-jz,#tc.ol.pnl #tc-joy{display:none}
   #tc-tog{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:calc(env(safe-area-inset-left) + 6px);z-index:11;pointer-events:auto;padding:4px 8px;border-radius:8px;
@@ -54,7 +60,7 @@ export function initTouch(canvas) {
   const root = document.createElement('div'); root.id = 'tc'; if (!enabled) root.className = 'off';
   root.innerHTML = `
     <div class="tcz" id="tc-jz"></div>
-    <div class="tcz" id="tc-joy"><span class="tca" style="left:50%;top:5%;transform:translateX(-50%)">▲</span><span class="tca" style="left:50%;bottom:5%;transform:translateX(-50%)">▼</span><span class="tca" style="left:6%;top:50%;transform:translateY(-50%)">◀</span><span class="tca" style="right:6%;top:50%;transform:translateY(-50%)">▶</span><div id="tc-knob"></div></div>
+    <div class="tcz" id="tc-joy"><span class="tca u">▲</span><span class="tca d">▼</span><span class="tca l">◀</span><span class="tca r">▶</span><div id="tc-knob"></div></div>
     <div class="tcz" id="tc-btns"></div>
     <div class="tcz" id="tc-top"></div>`;
   document.body.appendChild(root);
@@ -73,8 +79,9 @@ export function initTouch(canvas) {
     if (l > dead) { const a = Math.atan2(dy, dx), o = Math.round(a / (Math.PI / 4)); // 8 hướng
       const v = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]][(o + 8) % 8];
       if (v[0] > 0) want.d = true; if (v[0] < 0) want.a = true; if (v[1] > 0) want.s = true; if (v[1] < 0) want.w = true; }
-    for (const k in want) want[k] ? press(k) : release(k);
+    for (const k in want) { want[k] ? press(k) : release(k); arrows[k].classList.toggle('dn', want[k]); }
   };
+  const arrows = { w: joy.querySelector('.tca.u'), s: joy.querySelector('.tca.d'), a: joy.querySelector('.tca.l'), d: joy.querySelector('.tca.r') };
   const joyMove = t => {
     const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2;
     let dx = (t.clientX - cx) / R, dy = (t.clientY - cy) / R; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
