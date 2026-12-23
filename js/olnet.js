@@ -1,17 +1,17 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=063180';
-import { W, H, bus, input, assets } from './core.js?v=063180';
-import { atlases } from './entities.js?v=063180';
-import { idlePose, drawSeated, SIT } from './sprites.js?v=063180';
-import { titleByName, drawPlaque } from './oldanh.js?v=063180';
-import { addText, pfx } from './combat.js?v=063180';
-import { ui, button, toast, note, FONT } from './ui.js?v=063180';
-import { save } from './quest.js?v=063180';
-import { OL_SERVER } from './olcfg.js?v=063180';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=063180';
-import { SCENES } from './data.js?v=063180';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=063589';
+import { W, H, bus, input, assets } from './core.js?v=063589';
+import { atlases } from './entities.js?v=063589';
+import { idlePose, drawSeated, SIT } from './sprites.js?v=063589';
+import { titleByName, drawPlaque } from './oldanh.js?v=063589';
+import { addText, pfx } from './combat.js?v=063589';
+import { ui, button, toast, note, FONT } from './ui.js?v=063589';
+import { save } from './quest.js?v=063589';
+import { OL_SERVER } from './olcfg.js?v=063589';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=063589';
+import { SCENES } from './data.js?v=063589';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -83,7 +83,7 @@ function onMsg(m) {
 const MOUNT_SEAT = { ngukiem: 16, tuanma: 50, xetrau: 46, xengua: 50, thuyenrong: 34, hongquang: 30, thaitang: 36, moto: 30 };
 const dirOf8 = (dx, dy) => [6, 7, 0, 1, 2, 3, 4, 5][((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
 // mã cảnh gửi máy chủ: bản đồ + khu (khu 2..6 thêm ~n) → chỉ thấy người cùng khu
-export const sceneKey = game => { const k = (game.state.ol && game.state.ol.khu) || 1; return game.scene.id + (k > 1 ? '~' + k : ''); };
+export const sceneKey = game => { if (game._inst) return ('phong:' + NET.name).slice(0, 40); const k = (game.state.ol && game.state.ol.khu) || 1; return game.scene.id + (k > 1 ? '~' + k : ''); };
 export function askKhu(game) { send({ t: 'khu', s: game.scene.id }); }
 class Remote {
   constructor(n) { this.n = n; this.x = this.tx = 0; this.y = this.ty = 0; this.dir = 0; this.frame = 0; this.scale = 0.85; this.isRemote = true; this.first = true; }

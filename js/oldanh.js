@@ -1,12 +1,12 @@
 // Bản Online · DANH HIỆU CÓ HIỆU ỨNG: danh sách danh hiệu, tấm biển tên (assets/ol_dhk.webp, 8 kiểu) và hiệu ứng chuyển động riêng từng kiểu
 // (ánh quét, sao, long quang, lửa, sét, tuyết, ma khí, lông vũ). Dùng chung cho mình, người chơi khác và đạo hữu do máy điều khiển.
-import { assets, gfx } from './core.js?v=063180';
-import { FONT } from './ui.js?v=063180';
+import { assets, gfx } from './core.js?v=063589';
+import { FONT } from './ui.js?v=063589';
 
 const A = (o, k) => (o.ach && o.ach[k]) || 0;
 // pl: kiểu biển (0 đồng · 1 ngân nguyệt · 2 kim long · 3 hỏa phượng · 4 tử lôi · 5 băng liên · 6 ma giác · 7 tiên dực) · b: chỉ số khi đeo · bot: đạo hữu máy đạt được khi nào
 export const TITLES = [
-  { id: 'tanthu', name: 'Tân Thủ Giang Hồ', pl: 0, req: 'Đạt cấp 5', ok: o => o.lv >= 5, b: { hp: 0.02 }, bot: o => o.lv < 20 },
+  { id: 'tanthu', name: 'Tân Thủ Giang Hồ', pl: 0, req: 'Đạt cấp 5', ok: o => o.lv >= 5, b: { hp: 0.02 }, bot: o => o.lv >= 5 && o.lv < 20 },
   { id: 'bachquai', name: 'Bách Quái Sát', pl: 0, req: 'Hạ 500 quái', ok: o => o.kills >= 500, b: { atk: 0.02 }, bot: o => o.lv >= 12 && o.lv < 40 },
   { id: 'thienquai', name: 'Thiên Quái Đồ', pl: 1, req: 'Hạ 3000 quái', ok: o => o.kills >= 3000, b: { atk: 0.04, crit: 1 }, bot: o => o.kills >= 3000 },
   { id: 'dolong', name: 'Đồ Long Hiệp', pl: 2, req: 'Hạ 10 boss', ok: o => A(o, 'boss') >= 10, b: { atk: 0.03, crit: 2 }, bot: o => A(o, 'boss') >= 10 },

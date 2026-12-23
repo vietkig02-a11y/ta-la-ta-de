@@ -4,25 +4,25 @@
 //  · Đăng Tiên Lộ: 100 tầng, leo dần lên 5 đài     · Bang chiến: 3 linh kỳ, hai phe giao tranh
 //  Đồng đội và đối thủ là người luyện võ do máy điều khiển (olbot.js).
 // ============================================================
-import { W, H, bus, input, assets, gfx } from './core.js?v=063180';
-import { SCENES } from './data.js?v=063180';
-import { addText, addFx, pfx, fx } from './combat.js?v=063180';
-import { ui, button, toast, note, portrait } from './ui.js?v=063180';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=063180';
-import { save } from './quest.js?v=063180';
-import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpNeed, olDp, olTitle } from './oldata.js?v=063180';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=063180';
-import { spawnMob, olGainExp, olStats } from './online.js?v=063180';
-import { vitalRevive } from './olvital.js?v=063180';
-import { giveGem, randGem, gemName, DG_ITEMS } from './olextra.js?v=063180';
-import { giveMat, matIcon, OL_MATS, OL_MATS2 } from './olbreak.js?v=063180';
-import { OF_MATS } from './olforge.js?v=063180';
-import { spreadPoints, walkable } from './olnav.js?v=063180';
-import { skCast, skPreload, skTrim, skImg } from './olskfx.js?v=063180';
-import { olFxClear } from './olfx.js?v=063180';
-import { lootAll } from './olloot.js?v=063180';
-import { Hero, heroOf, botAt, botLv, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=063180';
-import { drawPlaque, TB } from './oldanh.js?v=063180';
+import { W, H, bus, input, assets, gfx } from './core.js?v=063589';
+import { SCENES } from './data.js?v=063589';
+import { addText, addFx, pfx, fx } from './combat.js?v=063589';
+import { ui, button, toast, note, portrait } from './ui.js?v=063589';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=063589';
+import { save } from './quest.js?v=063589';
+import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpNeed, olDp, olTitle } from './oldata.js?v=063589';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=063589';
+import { spawnMob, olGainExp, olStats } from './online.js?v=063589';
+import { vitalRevive } from './olvital.js?v=063589';
+import { giveGem, randGem, gemName, DG_ITEMS } from './olextra.js?v=063589';
+import { giveMat, matIcon, OL_MATS, OL_MATS2 } from './olbreak.js?v=063589';
+import { OF_MATS } from './olforge.js?v=063589';
+import { spreadPoints, walkable } from './olnav.js?v=063589';
+import { skCast, skPreload, skTrim, skImg } from './olskfx.js?v=063589';
+import { olFxClear } from './olfx.js?v=063589';
+import { lootAll } from './olloot.js?v=063589';
+import { Hero, heroOf, botAt, botLv, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=063589';
+import { drawPlaque, TB } from './oldanh.js?v=063589';
 
 const G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 const lazy = n => { const im = assets.real(n); if (!im && !lazy[n]) { lazy[n] = 1; assets.lazy(n).catch(() => { lazy[n] = 0; }); } return im; };
@@ -230,6 +230,10 @@ export function instTick(game, dt) {
   if (!D.ready) { D.ready = true; game.enemies = game.enemies.filter(e => e.group !== 'ol'); D.spots = null; MODE[D.kind].start(game, D); return; }
   if (D.done) { game.enemies = game.enemies.filter(e => e.dead || e.isHero); for (const e of [...game.enemies, ...game.allies]) if (e.isHero) e.hold = 0.5; return; } MODE[D.kind].tick(game, D, dt, p); if (D.onHeroDead == null) D.onHeroDead = (e, src) => { if (MODE[D.kind].dead) MODE[D.kind].dead(game, D, e, src); };
 }
+// báo khi mở hoạt động mới · chấm đỏ khi còn càn quét miễn phí
+const UNLOCK = { 10: 'Bang hội đã mở: lập bang hoặc xin vào bang (B)', 20: 'Bang chiến đã mở trong mục Hoạt động (V)', 30: 'Đăng Tiên Lộ và Phó bản tổ đội đã mở trong mục Hoạt động (V)', 50: 'Phó bản tổ đội mới: Long Uyên Băng Ngục', 70: 'Phó bản tổ đội mới: Cửu Thiên Thần Khuyết, có Đăng Tiên Phù' };
+bus.on('ol_level', lv => { if (UNLOCK[lv]) note(UNLOCK[lv], [159, 230, 255]); });
+globalThis.__olActHot = o => !!(o.tl && o.tl.best >= 5 && !actState(o).sweep);
 globalThis.__olInstActors = () => { const g = G(), D = g && g._inst; return D ? D.props : []; };
 
 // ---------- vẽ trên mặt đất ----------

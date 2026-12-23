@@ -5,19 +5,19 @@
 //  · Hero: thực thể biết đánh (đủ 8 chiêu của hệ), dùng cho thách đấu, phó bản tổ đội, bang chiến, Đăng Tiên Lộ
 //  Luôn ghi rõ là "máy": đây không phải người chơi thật.
 // ============================================================
-import { gfx, dir8, W, H, bus } from './core.js?v=063180';
-import { Actor, atlases } from './entities.js?v=063180';
-import { idlePose } from './sprites.js?v=063180';
-import { addText, addFx, PFX, tickStatus, isStunned, applyStatus } from './combat.js?v=063180';
-import { skBuff } from './olskfx.js?v=063180';
-import { shot, bite } from './olfx.js?v=063180';
-import { ui, button, toast, FONT } from './ui.js?v=063180';
-import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2 } from './oldata.js?v=063180';
-import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=063180';
-import { olStats, castHit } from './online.js?v=063180';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=063180';
-import { TITLES, drawPlaque } from './oldanh.js?v=063180';
-import { addSpots } from './olnav.js?v=063180';
+import { gfx, dir8, W, H, bus } from './core.js?v=063589';
+import { Actor, atlases } from './entities.js?v=063589';
+import { idlePose } from './sprites.js?v=063589';
+import { addText, addFx, PFX, tickStatus, isStunned, applyStatus } from './combat.js?v=063589';
+import { skBuff } from './olskfx.js?v=063589';
+import { shot, bite } from './olfx.js?v=063589';
+import { ui, button, toast, FONT } from './ui.js?v=063589';
+import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2 } from './oldata.js?v=063589';
+import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=063589';
+import { olStats, castHit } from './online.js?v=063589';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=063589';
+import { TITLES, drawPlaque } from './oldanh.js?v=063589';
+import { addSpots } from './olnav.js?v=063589';
 
 const WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const FIGHT = { tadiem: 'hf_tadiem', duchongnhan: 'm_dhn1', tantamtu: 'tantamtu2', tadaouan: 'cb_tadaouan', nguykhisuong: 'cb_nguykhisuong', covandao: 'm_cvd' };

@@ -5,11 +5,11 @@
 // · Đan dược hồi dần trong 3 giây, mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ · Tiên Lộ Hoàn hồi ngay 30%
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
 // · Huyết đan hồi theo % khí huyết tối đa (có mức tối thiểu)
-import { W, H, bus, input, assets } from './core.js?v=063180';
-import { addText, addFx } from './combat.js?v=063180';
-import { ui, button, toast, FONT } from './ui.js?v=063180';
-import { save } from './quest.js?v=063180';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=063180';
+import { W, H, bus, input, assets } from './core.js?v=063589';
+import { addText, addFx } from './combat.js?v=063589';
+import { ui, button, toast, FONT } from './ui.js?v=063589';
+import { save } from './quest.js?v=063589';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=063589';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;

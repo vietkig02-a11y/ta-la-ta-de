@@ -2,32 +2,32 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { openLoadImages } from './loadscr.js?v=063180';
-import { W, H, bus, input, assets, dir8, gfx } from './core.js?v=063180';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=063180';
-import { Enemy, Player } from './entities.js?v=063180';
-import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=063180';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=063180';
-import { save } from './quest.js?v=063180';
-import { ogRecalc, ogState } from './olgear.js?v=063180';
-import { oqState } from './olquest.js?v=063180';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=063180';
-import { dgTick, drawDgHud, giftTick } from './olextra.js?v=063180';
-import './mapedits.js?v=063180';
-import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=063180';
-import { lootTick, lootCfg } from './olloot.js?v=063180';
-import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=063180';
-import { drawBody, bodyNode, BODY_W, SK_NODES, PAS_NODES, SK_PATH, PAS_PATH } from './olbody.js?v=063180';
-import { colReset } from './olcol.js?v=063180';
-import { skCast, skBuff } from './olskfx.js?v=063180';
-import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, artAt } from './olfx.js?v=063180';
-import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=063180';
-import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=063180';
-import { outfitTick } from './olvk.js?v=063180';
-import { botTick } from './olbot.js?v=063180';
-import { instTick, drawInstHud } from './olinst.js?v=063180';
-import { bangTick } from './olbang.js?v=063180';
-import { OL_DP, OL_DP2, olDp, OL_ASC, OL_MAXLV, olCap, olBase, olRoom, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, olSkills, OL_BUFF_CAST, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=063180';
+import { openLoadImages } from './loadscr.js?v=063589';
+import { W, H, bus, input, assets, dir8, gfx } from './core.js?v=063589';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=063589';
+import { Enemy, Player } from './entities.js?v=063589';
+import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=063589';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=063589';
+import { save } from './quest.js?v=063589';
+import { ogRecalc, ogState } from './olgear.js?v=063589';
+import { oqState } from './olquest.js?v=063589';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=063589';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=063589';
+import './mapedits.js?v=063589';
+import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=063589';
+import { lootTick, lootCfg } from './olloot.js?v=063589';
+import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=063589';
+import { drawBody, bodyNode, BODY_W, SK_NODES, PAS_NODES, SK_PATH, PAS_PATH } from './olbody.js?v=063589';
+import { colReset } from './olcol.js?v=063589';
+import { skCast, skBuff } from './olskfx.js?v=063589';
+import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, artAt } from './olfx.js?v=063589';
+import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=063589';
+import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=063589';
+import { outfitTick } from './olvk.js?v=063589';
+import { botTick } from './olbot.js?v=063589';
+import { instTick, drawInstHud } from './olinst.js?v=063589';
+import { bangTick } from './olbang.js?v=063589';
+import { OL_DP, OL_DP2, olDp, OL_ASC, OL_MAXLV, olCap, olBase, olRoom, olTitle, olStage, olExpNeed, olMobStat, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, olSkills, OL_BUFF_CAST, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=063589';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }
@@ -685,8 +685,8 @@ const skBtn = [];
 const MENU = [
   ['Hành trang', 'I', '🎒', g => { ui.bagTab = 'bag'; ui.panel = 'olbag'; }], ['Nhân vật', 'C', '👤', g => { ui.bagTab = 'attr'; ui.panel = 'olbag'; }, o => o.pts > 0],
   ['Thăng cấp', 'L', '⬆', g => { ui.panel = 'ollevel'; }, o => !!globalThis.__olGiftReady && globalThis.__olGiftReady(o)], ['Kỹ năng', 'K', '✦', g => { ui.panel = 'olskill'; }, o => o.skPts > 0], ['Nhiệm vụ', 'N', '📜', g => { ui.panel = 'olmain'; }], ['Khảm ngọc', 'G', '💎', g => { ui.panel = 'olgem'; }],
-  ['Hoạt động', 'V', '🏆', g => { ui.panel = 'olact'; }], ['Phó bản', 'P', '⛩', g => { ui.panel = 'oldg'; }], ['Quà', 'O', '🎁', g => { ui.panel = 'olgift'; }, (o, g) => !!g._giftReady], ['Hồi phục', '', '⚕', g => { ui.panel = 'olvital'; }],
-  ['Tổ đội', 'T', '👥', g => { ui.panel = 'olparty'; }], ['Bang hội', 'B', '🏯', g => { ui.panel = 'olclan'; }], ['Linh thú', 'U', '🐾', g => { ui.panel = 'olpet'; }], ['Danh hiệu', 'Y', '🏅', g => { ui.panel = 'oltitle'; }],
+  ['Hoạt động', 'V', '🏆', g => { ui.panel = 'olact'; }, o => !!globalThis.__olActHot && globalThis.__olActHot(o)], ['Phó bản', 'P', '⛩', g => { ui.panel = 'oldg'; }], ['Quà', 'O', '🎁', g => { ui.panel = 'olgift'; }, (o, g) => !!g._giftReady], ['Hồi phục', '', '⚕', g => { ui.panel = 'olvital'; }],
+  ['Tổ đội', 'T', '👥', g => { ui.panel = 'olparty'; }], ['Bang hội', 'B', '🏯', g => { ui.panel = 'olclan'; }, o => !!(o.bang && o.bang.q && o.bang.q.some(q => q.have >= q.need && !q.got))], ['Linh thú', 'U', '🐾', g => { ui.panel = 'olpet'; }], ['Danh hiệu', 'Y', '🏅', g => { ui.panel = 'oltitle'; }],
   ['Trò chuyện', '↵', '💬', g => { if (globalThis.__olOpenChat) globalThis.__olOpenChat(); }], ['Duyệt chiêu', '', '📝', g => { ui.olReview = !ui.olReview; }],
   ['Test chiêu ma', '', '☠', g => { if (globalThis.__olReviewOpen) globalThis.__olReviewOpen('m'); }],
   ['Tài khoản', '', '🔑', g => { if (globalThis.__olNetOn && globalThis.__olNetOn()) return toast('Đang đăng nhập máy chủ: tài khoản lưu trên máy chủ.', false); globalThis.__olAccMenu && globalThis.__olAccMenu(); }],
@@ -733,6 +733,7 @@ function drawOlMenu(ctx, game, o) {
     ui.buttons.push({ x: x4 - 22, y: y4 - 22, w: 44, h: 44, onClick: () => { ui.olMenu = false; ui.worldSel = null; ui.panel = ui.panel === 'olworld' ? null : 'olworld'; } }); }
   // hoạt động: Đăng Tiên Lộ, phó bản tổ đội, luận võ, bang chiến
   { const x5 = cx + 226, y5 = cy + 4; orb(ctx, x5, y5, 22, [190, 90, 50], { active: ui.panel === 'olact' }); txt(ctx, '🏆', x5, y5 + 7, 18, '#fff', { align: 'center' });
+    if (globalThis.__olActHot && globalThis.__olActHot(o)) { ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.arc(x5 + 16, y5 - 16, 5, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); }
     txt(ctx, 'Hoạt động', x5, y5 + 36, 10, '#ffe9b0', { align: 'center', bold: true, stroke: 3 });
     ui.buttons.push({ x: x5 - 22, y: y5 - 22, w: 44, h: 44, onClick: () => { ui.olMenu = false; ui.panel = 'olact'; } }); }
 }

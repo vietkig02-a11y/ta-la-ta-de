@@ -6,10 +6,10 @@
 //          · phượng hoàng xé trời · bốn băng long phóng lên cuộn một vòng → tiên giới hiện ra sau vết rách
 //  Ảnh Gemini: pfx/pfx_x16_dt_*
 // ============================================================
-import { W, H, gfx, assets, bus } from './core.js?v=063180';
-import { fx, PFX } from './combat.js?v=063180';
-import { skImg } from './olskfx.js?v=063180';
-import { drawDragonCoil, drawInkMist, dyed } from './olink.js?v=063180';
+import { W, H, gfx, assets, bus } from './core.js?v=063589';
+import { fx, PFX } from './combat.js?v=063589';
+import { skImg } from './olskfx.js?v=063589';
+import { drawDragonCoil, drawInkMist, dyed } from './olink.js?v=063589';
 
 export const TS = 15.2;                              // hết cảnh mở màn, thiên lôi bắt đầu
 export const RAW2 = [                                // 12 đạo: giây báo trước · bán kính · % máu · tia phụ · độ to · cấp
