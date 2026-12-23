@@ -5,15 +5,15 @@
 //  · Hoạt ảnh vượt 9 đạo thiên lôi (vẽ bằng code, chèn thêm ảnh Gemini nếu đã tải)
 //  · Mã quà "admin1": kinh nghiệm lớn + nguyên liệu + 100 tiên thạch, nhập không giới hạn
 // ============================================================
-import { W, H, bus, input, assets } from './core.js?v=011121';
-import { addText } from './combat.js?v=011121';
-import { ui, button, toast, note, FONT } from './ui.js?v=011121';
-import { save } from './quest.js?v=011121';
-import { atlases } from './entities.js?v=011121';
-import { OL_CAP1, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH } from './oldata.js?v=011121';
-import { olGainExp } from './online.js?v=011121';
-import { skImg } from './olskfx.js?v=011121';
-import { zigzag } from './olforge.js?v=011121';
+import { W, H, bus, input, assets } from './core.js?v=014894';
+import { addText } from './combat.js?v=014894';
+import { ui, button, toast, note, FONT } from './ui.js?v=014894';
+import { save } from './quest.js?v=014894';
+import { atlases } from './entities.js?v=014894';
+import { OL_CAP1, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH } from './oldata.js?v=014894';
+import { olGainExp } from './online.js?v=014894';
+import { skImg } from './olskfx.js?v=014894';
+import { zigzag } from './olforge.js?v=014894';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },

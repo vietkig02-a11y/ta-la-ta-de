@@ -1,6 +1,7 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand } from './core.js?v=011121';
-import { SCENES } from './data.js?v=011121';
+import { W, H, assets, clamp, rand } from './core.js?v=014894';
+import { SCENES } from './data.js?v=014894';
+import { groundFx } from './olgfx.js?v=014894';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -197,6 +198,8 @@ export class Scene {
     { const sx = Math.max(0, Math.floor(cx)), sy = Math.max(0, Math.floor(cy)), sw = Math.min(this.w, Math.ceil(cx + vw) + 1) - sx, sh = Math.min(this.h, Math.ceil(cy + vh) + 1) - sy;
       if (this.def.pixel && !this.def.paint) ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.ground, sx, sy, sw, sh, sx, sy, sw, sh); ctx.imageSmoothingEnabled = true; }
+    const FX = this.def.online ? groundFx(this) : null;   // bản Online: mặt sàn động (sáng, sét, dung nham, trận pháp…)
+    if (FX) FX.floor(ctx, this, t, dt, player);
     under(ctx);
     const list = [];
     for (const p of this.props) {
@@ -216,6 +219,7 @@ export class Scene {
         } else if (p.flip) { ctx.save(); ctx.translate(p.x, 0); ctx.scale(-1, 1); ctx.drawImage(p.im, -p.pw / 2, p.y - p.ph, p.pw, p.ph); ctx.restore(); }
         else ctx.drawImage(p.fr ? p.fr[(t * 7 | 0) % p.fr.length] : p.im, p.x - p.pw / 2, p.y - p.ph, p.pw, p.ph);
         ctx.globalAlpha = 1; if (px) ctx.imageSmoothingEnabled = true;
+        if (FX && p.gfx) FX.prop(ctx, p, t, a);
       } });
     }
     for (const a of actors) list.push({ y: a.sortY ?? a.y, draw: () => {   // sortY: vật bay trên trời vẽ đè lên
@@ -230,6 +234,7 @@ export class Scene {
       g.addColorStop(0, `rgba(${hz.col},${hz.a})`); g.addColorStop(0.55, `rgba(${hz.col},${hz.a * 0.35})`); g.addColorStop(1, `rgba(${hz.col},0)`);
       ctx.fillStyle = g; ctx.fillRect(Math.max(0, cx - 10), hz.y0 || 0, vw + 20, hz.y1 - (hz.y0 || 0)); }
     this.drawAmbientWorld(ctx, t);
+    if (FX) FX.air(ctx, this, t, dt);
     over(ctx);
     ctx.restore();
     if (player && this.isDark() && !player.hidden) drawTorch(ctx, this, player, t);
@@ -246,6 +251,7 @@ export class Scene {
       }
       ctx.restore();
     }
+    if (FX) FX.screen(ctx, this, t);
     this.drawAmbientScreen(ctx, dt);
   }
 }
