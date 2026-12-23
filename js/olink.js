@@ -5,8 +5,8 @@
 //  · Mực: vòng mực vẽ dưới đất, dải mực cuốn quanh cột, mây mực bay quanh, mực bung, tranh núi thủy mặc
 //  Ảnh vẽ bằng Gemini: pfx/pfx_x16_kd_* · kf_* · tm_*
 // ============================================================
-import { W, H, gfx } from './core.js?v=055882';
-import { skImg } from './olskfx.js?v=055882';
+import { W, H, gfx } from './core.js?v=056690';
+import { skImg } from './olskfx.js?v=056690';
 
 export const INK_ART = ['kd_body', 'kd_side', 'kd_head', 'kf_tail', 'kf_turn', 'tm_ring', 'tm_stroke', 'tm_mist', 'tm_burst', 'tm_land'];
 const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k;
@@ -30,25 +30,27 @@ const FLAT = [[-9, 9]], ROUND = [[-9, -0.8], [-0.8, -0.05], [-0.05, 0.72], [0.72
 function tube(ctx, lv, o, front) {
   const im = lv[lv.length - 1]; if (!im) return;
   const tw = im.width, ih = o.rh || im.height, ty = (o.row || 0) * ih, L = tw * o.k, ds = o.ds * (gfx.low ? 1.7 : 1), Lr = Math.hypot(o.R, o.rise), kv = o.kv || o.k, rk = o.r * kv;
-  const n = Math.ceil(L / ds), i0 = Math.floor(n * (o.from || 0)), i1 = Math.ceil(n * (o.to ?? 1)), B = ctx.getTransform(), side = front ? 1 : -1;
-  const sa = i0 * ds, sb = Math.min(L, i1 * ds), tp = o.flat && o.taper ? s => Math.min(1, 0.12 + (s - sa) / 90, 0.12 + (sb - s) / 130) : null;
-  const vx = (c, z, bul) => o.x + (o.R + bul) * c * (1 + 0.1 * z), vy = (z, y, bul, v, m) => y + (o.R + bul) * z * o.tilt + v * kv * m * (1 + 0.1 * z);
-  let a = o.th - i0 * ds / Lr, c0 = Math.cos(a), z0 = Math.sin(a), y0 = o.y + o.rise * i0 * ds / Lr + (o.wob ? o.wob(i0 * ds) : 0);
-  for (let i = i0; i < i1; i++) {
-    const s1 = Math.min(L, (i + 1) * ds); a = o.th - s1 / Lr;
-    const c1 = Math.cos(a), z1 = Math.sin(a), y1 = o.y + o.rise * s1 / Lr + (o.wob ? o.wob(s1) : 0), zm = (z0 + z1) / 2;
-    if ((zm >= 0) === front) {
-      const lvI = front ? (zm > 0.42 ? 3 : zm > 0.16 ? 2 : 1) : (zm < -0.3 ? (o.back ?? 1) : 1), tex = lv[Math.min(lv.length - 1, lvI)], rows = o.flat ? FLAT : ROUND, m = tp ? Math.max(0.05, tp((i * ds + s1) / 2)) : 1, ov = tp ? 0.25 : 0.6;
-      const x1 = tw - s1 / o.k, w = (s1 - i * ds) / o.k;
+  const B = ctx.getTransform(), side = front ? 1 : -1, sa = L * (o.from || 0), sb = L * (o.to ?? 1), V = sb - sa;
+  // nét mực đang quét ra / khô đi: hai đầu bút lông giữ nguyên, chỉ phần giữa co giãn (không cắt cụt, không thành bậc thang)
+  const E1 = Math.min(110, V * 0.42), E2 = Math.min(150, V * 0.58), tx = o.flat && o.taper ? s => { const u = s - sa, r = sb - s; return u < E1 ? u * 110 / E1 : r < E2 ? L - r * 150 / E2 : 110 + (u - E1) * (L - 260) / Math.max(1, V - E1 - E2); } : s => s;
+  const vx = (c, z, bul) => o.x + (o.R + bul) * c * (1 + 0.1 * z), vy = (z, y, bul, v, m) => y + (o.R + bul) * z * o.tilt + v * kv * m * (1 + 0.1 * z), X = o.flat ? v => Math.round(B.a * v + B.e) : v => B.a * v + B.e;   // dải mực: mép khoanh đặt đúng điểm ảnh, không lộ đường nối
+  let a = o.th - sa / Lr, c0 = Math.cos(a), z0 = Math.sin(a), y0 = o.y + o.rise * sa / Lr + (o.wob ? o.wob(sa) : 0), q0 = tx(sa);
+  for (let s0 = sa, s1; s0 < sb - 0.01; s0 = s1) {
+    s1 = Math.min(sb, s0 + (o.flat && Math.abs(z0) < 0.6 ? ds * 0.45 : ds)); a = o.th - s1 / Lr;
+    const c1 = Math.cos(a), z1 = Math.sin(a), y1 = o.y + o.rise * s1 / Lr + (o.wob ? o.wob(s1) : 0), zm = (z0 + z1) / 2, q1 = tx(s1), w = (q1 - q0) / o.k;
+    if ((front ? zm >= 0 : zm < (o.flat ? 0 : 0.36)) && w > 0.01) {   // mặt sau của ống vẽ quá mép một chút, nấp dưới khúc phía trước: chỗ thân vòng qua không bị cụt
+      const lvI = front ? (zm > 0.42 ? 3 : zm > 0.16 ? 2 : 1) : (zm < -0.3 ? (o.back ?? 1) : 1), tex = lv[Math.min(lv.length - 1, lvI)], rows = o.flat ? FLAT : ROUND, x1 = tw - q1 / o.k, m = o.flat ? Math.max(0.06, Math.min(1, Math.abs(zm) * 1.7) ** 1.1) : 1;   // nét mực thanh lại ở chỗ vòng qua cột
       for (const [qa, qb] of rows) {
         const va = Math.max(-o.cy, qa * o.r), vb = Math.min(ih - o.cy, qb * o.r), h = vb - va; if (h <= 0.5) continue;
         const ba = rk * Math.sqrt(Math.max(0, 1 - Math.min(1, qa * qa))) * side, bb = rk * Math.sqrt(Math.max(0, 1 - Math.min(1, qb * qb))) * side;
-        const Ax = vx(c1, z1, ba), Ay = vy(z1, y1, ba, va, m), Bx = vx(c0, z0, ba), By = vy(z0, y0, ba, va, m), Cx = vx(c1, z1, bb), Cy = vy(z1, y1, bb, vb, m);
-        ctx.setTransform(B.a * (Bx - Ax) / w, B.d * (By - Ay) / w, B.a * (Cx - Ax) / h, B.d * (Cy - Ay) / h, B.a * Ax + B.e, B.d * Ay + B.f);
-        const sy = ty + va + o.cy, sh = Math.min(h + 0.7, ih - (va + o.cy)); ctx.drawImage(tex, Math.max(0, x1 - ov), sy, Math.min(w + ov * 2, tw - Math.max(0, x1 - ov)), sh, -ov, 0, w + ov * 2, sh);
+        const Ax = X(vx(c1, z1, ba)), Ay = B.d * vy(z1, y1, ba, va, m) + B.f, Bx = X(vx(c0, z0, ba)), By = B.d * vy(z0, y0, ba, va, m) + B.f, Cx = X(vx(c1, z1, bb)), Cy = B.d * vy(z1, y1, bb, vb, m) + B.f;
+        if (o.flat && Ax === Bx) continue;
+        const ov = o.flat ? 0 : Math.min(4, 1.05 / Math.max(0.12, Math.abs(Bx - Ax) / w));   // thân rồng, đuôi phượng: chờm nhau nửa điểm ảnh, hết khe sáng giữa hai khoanh
+        ctx.setTransform((Bx - Ax) / w, (By - Ay) / w, (Cx - Ax) / h, (Cy - Ay) / h, Ax, Ay);
+        const sy = ty + va + o.cy, sh = Math.min(h + 0.7, ih - (va + o.cy)), xl = Math.max(0, x1 - ov), xr = Math.min(tw, x1 + w + ov); ctx.drawImage(tex, xl, sy, xr - xl, sh, xl - x1, 0, xr - xl, sh);
       }
     }
-    c0 = c1; z0 = z1; y0 = y1;
+    c0 = c1; z0 = z1; y0 = y1; q0 = q1;
   }
   ctx.setTransform(B);
 }
@@ -71,7 +73,7 @@ function dragonHead(ctx, o, a) {
 }
 export function drawDragonCoil(ctx, o, front, a = 1) {
   const lv = levels('kd_body'); if (!lv[3] || a <= 0.01) return;
-  const t = o.t, D = { ...o, r: D_R, cy: D_CY, ds: 12, tilt: o.tilt ?? 0.24, wob: s => Math.sin(t * 3.1 - s * 0.017) * 5 * Math.min(1, s / 160) };
+  const t = o.t, D = { ...o, r: D_R, cy: D_CY, ds: 16, tilt: o.tilt ?? 0.24, wob: s => Math.sin(t * 3.1 - s * 0.017) * 5 * Math.min(1, s / 160) };
   const hf = Math.sin(o.th) >= 0;
   ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'medium';
   if (hf !== front) tube(ctx, lv, D, front); else { tube(ctx, lv, D, front); dragonHead(ctx, D, a); }
@@ -82,7 +84,7 @@ export function drawDragonCoil(ctx, o, front, a = 1) {
 const P_AN = [[[108, 172], [107, 172], [91, 146], [83, 169]], [[103, 185], [98, 183], [94, 153], [83, 178]], [[128, 192], [127, 194], [128, 180], [127, 186]], [[97, 170], [93, 162], [82, 162], [83, 162]]];
 export function drawPhoenixCoil(ctx, o, front, a = 1) {
   const lv = levels('kf_tail'), T0 = skImg('kf_turn'); if (!lv[3] || !T0 || a <= 0.01) return;
-  const t = o.t, bob = Math.sin(t * 7.4) * 6, D = { ...o, y: o.y + bob, k: o.k * 1.12, kv: o.k * 0.56, r: 26, cy: 88, ds: 13, tilt: o.tilt ?? 0.24, back: 0, wob: s => Math.sin(t * 4.2 - s * 0.016) * 15 * Math.min(1, s / 420) };
+  const t = o.t, bob = Math.sin(t * 7.4) * 6, D = { ...o, y: o.y + bob, k: o.k * 1.12, kv: o.k * 0.56, r: 26, cy: 88, ds: 18, tilt: o.tilt ?? 0.24, back: 0, wob: s => Math.sin(t * 4.2 - s * 0.016) * 15 * Math.min(1, s / 420) };
   ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'medium';
   tube(ctx, lv, D, front);
   const z = Math.sin(o.th), c = Math.cos(o.th);
@@ -103,8 +105,8 @@ export function drawInkRibbons(ctx, o, front, a, n = 3) {
     const T = 3.5 + j * 0.7, u = (t - o.t0) / T + j * 0.31, c = Math.floor(u), f = u - c; if (c < 0 || (t - o.t0) < j * 0.25) continue;
     const h = i => hash(c * 7 + j * 31 + i), on = ease(clamp01(f / 0.36)), off = ease(clamp01((f - 0.52) / 0.48)); if (off >= 1) continue;
     const up = h(1) < 0.72 ? 1 : -1, k = o.k * (1.02 + 0.3 * h(2)), row = [0, 2, 1][(c + j) % 3];
-    ctx.globalAlpha = a;
-    tube(ctx, [im], { x: o.x, y: o.y + o.h * (0.08 + ((j + h(3) * 0.8) / n) * 0.8), th: h(4) * TAU + t * (0.5 + 0.5 * h(5)), R: o.R * (1.22 + 0.42 * h(6)), rise: up * (12 + 22 * h(7)), k, kv: k * (row === 1 ? 0.6 : 0.5), r: 30, cy: 64, row, rh: 128, ds: 14, tilt: 0.25, flat: true, taper: true, from: 1 - on, to: 1 - off, back: 0, wob: s => Math.sin(t * 1.7 - s * 0.011 + j * 2) * 9 }, front);
+    ctx.globalAlpha = a * Math.min(1, on * 4) * Math.min(1, (1 - off) * 4);
+    tube(ctx, [im], { x: o.x, y: o.y + o.h * (0.08 + ((j + h(3) * 0.8) / n) * 0.8), th: h(4) * TAU + t * (0.5 + 0.5 * h(5)), R: o.R * (1.22 + 0.42 * h(6)), rise: up * (12 + 22 * h(7)), k, kv: k * (row === 1 ? 0.6 : 0.5), r: 30, cy: 64, row, rh: 128, ds: 16, tilt: 0.25, flat: true, taper: true, from: 1 - on, to: 1 - off, back: 0, wob: s => Math.sin(t * 1.7 - s * 0.011 + j * 2) * 9 }, front);
   }
   ctx.restore();
 }
