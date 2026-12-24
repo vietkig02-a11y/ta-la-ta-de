@@ -5,11 +5,12 @@
 //  2) TRANG PHỤC THEO ĐỒ: Y phục nhuộm áo, Hạ y nhuộm váy / quần, Đai lưng nhuộm đai và viền; phẩm Huyền trở lên có hoa văn thêu
 //     (trọng số vùng vải: assets/hc_<hm|hf>_<mã>.webp, dựng một lần khi đổi đồ, chia nhỏ để không khựng)
 // ============================================================
-import { assets, gfx } from './core.js?v=070353';
-import { atlases } from './entities.js?v=070353';
-import { Atlas } from './sprites.js?v=070353';
-import { olBranch } from './oldata.js?v=070353';
-import { ogState, ofTier, OF_TCOL, OG_MAT } from './olgear.js?v=070353';
+import { assets, gfx } from './core.js?v=074673';
+import { atlases } from './entities.js?v=074673';
+import { Atlas } from './sprites.js?v=074673';
+import { olBranch } from './oldata.js?v=074673';
+import { ogState, ofTier, OF_TCOL, OG_MAT } from './olgear.js?v=074673';
+import { RigAtlas } from './olkhung.js?v=074673';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
@@ -72,7 +73,21 @@ const VREF = { tadiem: [72, 235, 105], nguykhisuong: [178, 225, 92], tantamtu: [
 const AT = { tadiem: ['tadiem', 'hf_tadiem'], nguykhisuong: ['nv_nguykhisuong', 'cb_nguykhisuong'], tantamtu: ['tantamtu', 'tantamtu2'], covandao: ['covandao', 'm_cvd'], duchongnhan: ['duchongnhan', 'm_dhn1'], tadaouan: ['nv_tadaouan', 'cb_tadaouan'] };
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 // mô tả trang phục từ đồ đang mặc → chuỗi ngắn "áo.quần.đai.phẩm" (gửi được cho người khác)
-export function outfitCode(st) { if (!st || !st.ol || st.ol.noOutfit) return ''; const w = wornOf(st), t = s => w[s] ? w[s].t : 0, a = t('ao'), q = t('quan'), d = t('dai'); return a > 1 || q > 1 || d > 1 ? [a, q, d, w.ao ? w.ao.q : 0].join('.') : ''; }
+// Tạ Diệm dựng bằng khung xương: mỗi món mặc vào đổi hẳn kiểu dáng ("k|" + 6 số: mũ áo hộ uyển quần giày đai).
+// Mặc trang phục (Vạn Hóa Tiên Y) thì "k|c": nhân vật nào cũng dùng khung xương với bộ riêng của mình
+const KS = ['mu', 'ao', 'hoyen', 'quan', 'giay', 'dai'], KP = ['mu', 'ao', 'tay', 'quan', 'giay', 'dai'], KT = t => t > 8 ? 5 : t > 6 ? 4 : t > 4 ? 3 : t > 2 ? 2 : t > 0 ? 1 : 0;
+export const COSRIG = { tadiem: 'td6', nguykhisuong: 'nks6', tantamtu: 'ttt6', covandao: 'cvd6', duchongnhan: 'dhn6', tadaouan: 'tdu6' };
+export function outfitCode(st) {
+  if (!st || !st.ol) return ''; const o = st.ol, c = o.cos; if (c && c.on && c.own && c.own[c.on] && COSRIG[o.cls]) return 'k|c';
+  const w = o.noOutfit ? {} : wornOf(st), t = s => w[s] ? w[s].t : 0; if (o.cls === 'tadiem') return 'k|' + KS.map(s => KT(t(s))).join('');
+  if (o.noOutfit) return ''; const a = t('ao'), q = t('quan'), d = t('dai'); return a > 1 || q > 1 || d > 1 ? [a, q, d, w.ao ? w.ao.q : 0].join('.') : ''; }
+const RIG = new Map();
+function rigOf(cls, code) {
+  const key = cls + '|' + code; let e = RIG.get(key);
+  if (!e) { const L = {}, c = code.slice(2); KP.forEach((p, i) => { L[p] = c === 'c' ? COSRIG[cls] || 'td6' : 'td' + (+c[i] || 0); }); const R = new RigAtlas(L, atlases[(AT[cls] || AT.tadiem)[0]]); e = { cls, code, walk: R, fight: R, rig: 1 }; RIG.set(key, e); if (RIG.size > 14) for (const [k, v] of RIG) { if (RIG.size <= 14) break; if (v !== e && performance.now() - v.t > 9000) RIG.delete(k); } }
+  e.t = performance.now(); return e.walk.ready() ? e : null;
+}
+globalThis.__olLook = o => { if (!o || !o.cls) return null; let c = ''; try { c = outfitCode({ ol: o }); } catch (e) {} const e = c[0] === 'k' ? rigOf(o.cls, c) : null; return e ? e.walk : null; };
 function lut(col, ref, ex) {   // độ sáng gốc → màu vải mới, giữ khối sáng tối
   const L = new Uint8ClampedArray(256 * 3), d = [col[0] * 0.2, col[1] * 0.17, col[2] * 0.26];
   for (let v = 0; v < 256; v++) { let l = v / ref; if (l < 1) l = Math.pow(l, ex); for (let i = 0; i < 3; i++) L[v * 3 + i] = l < 1 ? d[i] + (col[i] - d[i]) * Math.pow(l, 1.25) : col[i] + (255 - col[i]) * Math.min(0.8, (l - 1) * 0.85); } return L; }
@@ -111,7 +126,7 @@ async function dye(srcName, maskName, cls, code) {
 let busy = false; const QU = [];
 async function work() { if (busy) return; busy = true; while (QU.length) { const e = QU.shift(); try { const [w, f] = AT[e.cls]; e.walk = await dye(w, 'hc_hm_' + e.cls, e.cls, e.code); if (e.full) e.fight = await dye(f, 'hc_hf_' + e.cls, e.cls, e.code); e.ready = !!e.walk; } catch (er) { e.fail = 1; } } busy = false; }
 export function dressOf(cls, code, full) {   // trả model đã nhuộm, hoặc null khi đang dựng
-  if (!code || !AT[cls]) return null; const key = cls + '|' + code; let e = CA.get(key);
+  if (!code || !AT[cls]) return null; if (code[0] === 'k') return rigOf(cls, code); const key = cls + '|' + code; let e = CA.get(key);
   if (!e) { e = { cls, code, full, t: 0 }; CA.set(key, e); QU.push(e); work(); const lim = gfx.low ? 3 : 5; if (CA.size > lim) for (const [k, v] of CA) { if (CA.size <= lim) break; if (v !== e && !v.mine && performance.now() - v.t > 8000) CA.delete(k); } }
   else if (full && !e.full) { e.full = true; if (e.ready) { e.ready = false; QU.push(e); work(); } }
   e.t = performance.now(); return e.ready ? e : null;

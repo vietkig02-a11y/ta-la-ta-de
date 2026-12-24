@@ -5,10 +5,14 @@
 //  · Mực: vòng mực vẽ dưới đất, dải mực cuốn quanh cột, mây mực bay quanh, mực bung, tranh núi thủy mặc
 //  Ảnh vẽ bằng Gemini: pfx/pfx_x16_kd_* · kf_* · tm_*
 // ============================================================
-import { W, H, gfx } from './core.js?v=070353';
-import { skImg } from './olskfx.js?v=070353';
+import { W, H, gfx } from './core.js?v=074673';
+import { skImg } from './olskfx.js?v=074673';
+import { dragon3, phoenix3, glRelease, gl3ok } from './olgl.js?v=074673';
 
-export const INK_ART = ['kd_body', 'kd_side', 'kd_head', 'kf_tail', 'kf_turn', 'tm_ring', 'tm_stroke', 'tm_mist', 'tm_burst', 'tm_land'];
+// máy dựng được khối 3D thì tải bộ ảnh của olgl.js, không thì tải bộ kiểu cũ
+const OLDART = ['kd_side', 'kd_head', 'kf_turn'], NEWART = ['kd_yaw', 'kf_fly', 'kq_rib'];
+export const inkArt = () => gl3ok() ? NEWART : OLDART;
+export const INK_ART = ['kd_body', 'kf_tail', 'tm_ring', 'tm_stroke', 'tm_mist', 'tm_burst', 'tm_land'];
 const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k;
 const ease = k => k * k * (3 - 2 * k), outQ = k => 1 - (1 - k) ** 3, ramp = (t, a, d) => clamp01((t - a) / d);
 
@@ -28,7 +32,7 @@ function shade(k, m, col, dark) {
   g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(38,16,30,${1 - m})`; g.fillRect(0, 0, c.width, c.height); SH.set(key, c); return c;
 }
 const LV = [0.56, 0.7, 0.85, 1], levels = (k, col, dark) => LV.map(m => shade(k, m, col, dark));
-export function inkRelease() { SH.clear(); DY.clear(); }
+export function inkRelease() { SH.clear(); DY.clear(); glRelease(); }
 
 // ---------- dải ảnh cuốn quanh trục đứng ----------
 // o: x (trục), y (cao độ đầu), th (góc của đầu), R, rise (px xuống mỗi radian), k (tỉ lệ dọc thân), kv (tỉ lệ bề dày),
@@ -79,6 +83,7 @@ function dragonHead(ctx, o, a) {
   ctx.restore();
 }
 export function drawDragonCoil(ctx, o, front, a = 1) {
+  if (dragon3(ctx, o, front, a)) return;
   const lv = levels('kd_body', o.dye, o.dark || 0); if (!lv[3] || a <= 0.01) return;
   const t = o.t, D = { ...o, r: D_R, cy: D_CY, ds: 16, tilt: o.tilt ?? 0.24, wob: s => Math.sin(t * 3.1 - s * 0.017) * 5 * Math.min(1, s / 160) };
   const hf = Math.sin(o.th) >= 0;
@@ -90,6 +95,7 @@ export function drawDragonCoil(ctx, o, front, a = 1) {
 // ---------- phượng ----------
 const P_AN = [[[108, 172], [107, 172], [91, 146], [83, 169]], [[103, 185], [98, 183], [94, 153], [83, 178]], [[128, 192], [127, 194], [128, 180], [127, 186]], [[97, 170], [93, 162], [82, 162], [83, 162]]];
 export function drawPhoenixCoil(ctx, o, front, a = 1) {
+  if (phoenix3(ctx, o, front, a)) return;
   const lv = levels('kf_tail'), T0 = skImg('kf_turn'); if (!lv[3] || !T0 || a <= 0.01) return;
   const t = o.t, bob = Math.sin(t * 7.4) * 6, D = { ...o, y: o.y + bob, k: o.k * 1.12, kv: o.k * 0.56, r: 26, cy: 88, ds: 18, tilt: o.tilt ?? 0.24, back: 0, wob: s => Math.sin(t * 4.2 - s * 0.016) * 15 * Math.min(1, s / 420) };
   ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'medium';

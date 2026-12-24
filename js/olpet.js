@@ -3,16 +3,16 @@
 // · Linh châu: bốn loại Lực · Thân · Thể · Khí (nhỏ 1 năng lượng, đại châu 10). Linh thú hấp thụ đủ 10 năng lượng thì chủ được +1 điểm tiềm năng cùng loại.
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; tổng điểm chứa được theo cấp và phẩm linh thú. Linh châu không khóa, đem bán ở chợ được.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import { W, H, bus, input } from './core.js?v=070353';
-import { addText, addFx, pfx, fitS, PFX, applyStatus } from './combat.js?v=070353';
-import { ui, button, toast, note, FONT } from './ui.js?v=070353';
-import { save } from './quest.js?v=070353';
-import { PETS, PET_Q, EGGS, drawPet } from './pets.js?v=070353';
-import { olState } from './online.js?v=070353';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=070353';
-import { panel, txt, gbar } from './olui.js?v=070353';
-import { linhIcon } from './olart.js?v=070353';
-import { mountTick, mountSpd, toggleMount } from './olthu.js?v=070353';
+import { W, H, bus, input } from './core.js?v=074673';
+import { addText, addFx, pfx, fitS, PFX, applyStatus } from './combat.js?v=074673';
+import { ui, button, toast, note, FONT } from './ui.js?v=074673';
+import { save } from './quest.js?v=074673';
+import { PETS, PET_Q, EGGS, drawPet } from './pets.js?v=074673';
+import { olState } from './online.js?v=074673';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=074673';
+import { panel, txt, gbar } from './olui.js?v=074673';
+import { linhIcon } from './olart.js?v=074673';
+import { mountTick, mountSpd, toggleMount } from './olthu.js?v=074673';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');

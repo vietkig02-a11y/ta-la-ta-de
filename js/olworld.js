@@ -1,14 +1,14 @@
 // ============================================================
 // BẢN ĐỒ THẾ GIỚI (bản Online): sơ đồ các tông môn, đại thành, bãi quái và đường đi giữa chúng
 // ============================================================
-import { W, H, gfx, assets } from './core.js?v=070353';
-import { ui, button } from './ui.js?v=070353';
-import { OL_MAPS, OL_SECT, olHome, olBase, OL_SAFE, OL_ASC, olDp } from './oldata.js?v=070353';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=070353';
-import { SIDE } from './pxside.js?v=070353';
-import { skImg } from './olskfx.js?v=070353';
-import { BIOME } from './olworldart.js?v=070353';
-import { cover } from './olart.js?v=070353';
+import { W, H, gfx, assets } from './core.js?v=074673';
+import { ui, button } from './ui.js?v=074673';
+import { OL_MAPS, OL_SECT, olHome, olBase, OL_SAFE, OL_ASC, olDp } from './oldata.js?v=074673';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=074673';
+import { SIDE } from './pxside.js?v=074673';
+import { skImg } from './olskfx.js?v=074673';
+import { BIOME } from './olworldart.js?v=074673';
+import { cover } from './olart.js?v=074673';
 
 // vị trí trên sơ đồ (tây → đông, bắc → nam)
 const AT = {
@@ -118,10 +118,10 @@ export function drawWorldPanel(ctx, game) {
   txt(ctx, '◆ có cổng dịch chuyển · ★ tông môn của bạn · cờ đỏ: bãi quái', W - 52, H - 41, 12, DIM, { align: 'right' });
   button(ctx, '✕', W - 58, 14, 40, 34, () => { ui.panel = null; ui.worldSel = null; }, { size: 15 });
 }
-// vài cụm mây pixel trôi ngang bản đồ
+// vài cụm mây vẽ (cùng nét với tranh bản đồ) trôi rất chậm, có bóng đổ xuống đất
 function clouds(ctx, t) {
-  ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = '#eef4ff';
-  for (let i = 0; i < 6; i++) { const x = ((i * 263 + t * (7 + i % 3 * 3)) % (W + 240)) - 120, y = 60 + (i * 131) % 540;
-    for (const [dx, dy, w, h] of [[0, 8, 96, 12], [14, 0, 56, 10], [30, -8, 30, 8], [-14, 20, 70, 8]]) ctx.fillRect(Math.round((x + dx) / 4) * 4, Math.round((y + dy) / 4) * 4, w, h); }
+  const im = skImg('dt_may'); if (!im) return; const c = im.width / 2; ctx.save(); ctx.imageSmoothingQuality = 'medium';
+  for (let i = 0; i < 5; i++) { const s = 190 + (i * 53) % 110, x = ((i * 317 + t * (5 + i % 3 * 2.4)) % (W + s * 2)) - s, y = 70 + (i * 173) % 520 + Math.sin(t * 0.2 + i) * 6, q = [i % 2, (i >> 1) % 2], ed = Math.max(0, Math.min(1, (x + s) / 160, (W + s - x) / 160));
+    ctx.globalAlpha = 0.10 * ed; ctx.fillStyle = '#0a1420'; ctx.beginPath(); ctx.ellipse(x + 26, y + s * 0.34, s * 0.36, s * 0.1, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 0.42 * ed; ctx.drawImage(im, q[0] * c, q[1] * c, c, c, x - s / 2, y - s / 2, s, s); }
   ctx.restore();
 }

@@ -2,33 +2,33 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { W, H, bus, input, assets, dir8, gfx } from './core.js?v=070353';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=070353';
-import { Enemy, Player } from './entities.js?v=070353';
-import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=070353';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=070353';
-import { save } from './quest.js?v=070353';
-import { ogRecalc, ogState } from './olgear.js?v=070353';
-import { OL_LOAI } from './olquai.js?v=070353';
-import { bossTick as olBossTick, bossAfter, drawBossHud } from './olboss.js?v=070353';
-import { calc, judge, olTaken, olMobStat, MOB_JUDGE, MOB_ARM, gapOut, gapIn, BOSS_GAP, olLvMul, REFLECT, CRIT_K, CAP, roleOf } from './olluat.js?v=070353';
-import { oqState } from './olquest.js?v=070353';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=070353';
-import { dgTick, drawDgHud, giftTick } from './olextra.js?v=070353';
-import './mapedits.js?v=070353';
-import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=070353';
-import { lootTick, lootCfg } from './olloot.js?v=070353';
-import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=070353';
-import { colReset } from './olcol.js?v=070353';
-import { skCast, skBuff } from './olskfx.js?v=070353';
-import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, artAt } from './olfx.js?v=070353';
-import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=070353';
-import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=070353';
-import { outfitTick } from './olvk.js?v=070353';
-import { botTick } from './olbot.js?v=070353';
-import { instTick, drawInstHud } from './olinst.js?v=070353';
-import { bangTick } from './olbang.js?v=070353';
-import { OL_DP, OL_DP2, olDp, OL_ASC, OL_MAXLV, olCap, olBase, olRoom, olTitle, olStage, olExpNeed, OL_SKTOP, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, olSkills, OL_BUFF_CAST, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=070353';
+import { W, H, bus, input, assets, dir8, gfx } from './core.js?v=074673';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=074673';
+import { Enemy, Player } from './entities.js?v=074673';
+import { addText, pfx, pfxDir, fitS, PFX, Projectile, applyStatus, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=074673';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=074673';
+import { save } from './quest.js?v=074673';
+import { ogRecalc, ogState } from './olgear.js?v=074673';
+import { OL_LOAI } from './olquai.js?v=074673';
+import { bossTick as olBossTick, bossAfter, drawBossHud } from './olboss.js?v=074673';
+import { calc, judge, olTaken, olMobStat, MOB_JUDGE, MOB_ARM, gapOut, gapIn, BOSS_GAP, olLvMul, REFLECT, CRIT_K, CAP, roleOf } from './olluat.js?v=074673';
+import { oqState } from './olquest.js?v=074673';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=074673';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=074673';
+import './mapedits.js?v=074673';
+import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=074673';
+import { lootTick, lootCfg } from './olloot.js?v=074673';
+import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=074673';
+import { colReset } from './olcol.js?v=074673';
+import { skCast, skBuff } from './olskfx.js?v=074673';
+import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, artAt } from './olfx.js?v=074673';
+import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=074673';
+import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawSitAura } from './olvital.js?v=074673';
+import { outfitTick } from './olvk.js?v=074673';
+import { botTick } from './olbot.js?v=074673';
+import { instTick, drawInstHud } from './olinst.js?v=074673';
+import { bangTick } from './olbang.js?v=074673';
+import { OL_DP, OL_DP2, olDp, OL_ASC, OL_MAXLV, olCap, olBase, olRoom, olTitle, olStage, olExpNeed, OL_SKTOP, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, olSkills, OL_BUFF_CAST, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=074673';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }
