@@ -2,14 +2,14 @@
 // ĐĂNG TIÊN KIẾP (bản Online, cấp 90 → Địa Tiên) — phần cảnh dựng thêm lên trên bộ độ kiếp olkiep.js
 //  Mở màn: bốn ngọn núi thủy mặc trồi lên ở bốn góc → đàn hạc bay quanh núi → vạn kiếm quy tông (mỗi hệ một loại vật)
 //          → bốn cột sáng vụt lên từ đỉnh núi rồi gộp vào nhân vật → bốn con rồng theo màu nhân vật cuốn cột sáng → 12 đạo thiên lôi
-//  Vượt kiếp, mỗi hệ một cảnh: kiếm chém rách trời · quyền đấm thủng trời · nữ tử thần chém nát bốn núi · bàn cờ hóa chòm Tử Vi
+//  Vượt kiếp, mỗi hệ một cảnh: kiếm chém rách trời · ma tướng xé trời · nữ tử thần chém nát bốn núi · bàn cờ hóa chòm Tử Vi
 //          · phượng hoàng xé trời · bốn băng long phóng lên cuộn một vòng → tiên giới hiện ra sau vết rách
 //  Ảnh Gemini: pfx/pfx_x16_dt_*
 // ============================================================
-import { W, H, gfx, assets, bus } from './core.js?v=107756';
-import { fx, PFX } from './combat.js?v=107756';
-import { skImg } from './olskfx.js?v=107756';
-import { drawDragonCoil, drawInkMist, dyed } from './olink.js?v=107756';
+import { W, H, gfx, assets, bus } from './core.js?v=115872';
+import { fx, PFX } from './combat.js?v=115872';
+import { skImg } from './olskfx.js?v=115872';
+import { drawDragonCoil, drawInkMist, dyed } from './olink.js?v=115872';
 
 export const TS = 15.2;                              // hết cảnh mở màn, thiên lôi bắt đầu
 export const RAW2 = [                                // 12 đạo: giây báo trước · bán kính · % máu · tia phụ · độ to · cấp
@@ -23,7 +23,7 @@ const sfx = n => bus.emit('sfx', n), shake = v => { fx.shake = Math.max(fx.shake
 const COLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 // c: màu chính · c2: màu phụ · dr: màu rồng (null = rồng vàng gốc) · fin: cảnh kết · nm: tên pháp trận · say: câu hô
 const SPEC = {
-  tadiem: { p: { c: [255, 205, 90], c2: [255, 246, 200], dr: null, fin: 'quyen', nm: 'Vạn Quyền Quy Nguyên', say: 'Một quyền phá thương thiên!' }, m: { c: [176, 96, 255], c2: [255, 120, 220], dr: [126, 62, 232], fin: 'quyen', nm: 'Vạn Ma Quy Nguyên', say: 'Một quyền táng thương thiên!' } },
+  tadiem: { p: { c: [255, 205, 90], c2: [255, 246, 200], dr: null, fin: 'quyen', nm: 'Vạn Ma Triều Tướng', say: 'Ma tướng hiện thân, xé toạc thương thiên!' }, m: { c: [176, 96, 255], c2: [255, 120, 220], dr: [126, 62, 232], fin: 'quyen', nm: 'Vạn Ma Triều Tướng', say: 'Ma tướng nuốt trời!' } },
   nguykhisuong: { p: { c: [120, 205, 255], c2: [255, 230, 150], dr: [70, 170, 255], fin: 'kiem', nm: 'Vạn Kiếm Quy Tông', say: 'Nhất kiếm khai thiên!' }, m: { c: [255, 60, 70], c2: [255, 150, 90], dr: [214, 26, 44], fin: 'kiem', nm: 'Vạn Ma Kiếm Quy Tông', say: 'Nhất kiếm táng thiên!' } },
   tantamtu: { p: { c: [255, 150, 200], c2: [255, 226, 238], dr: [255, 128, 186], fin: 'tuthan', nm: 'Vạn Hoa Quy Ảnh', say: 'Trảm!' }, m: { c: [235, 44, 78], c2: [255, 150, 150], dr: [168, 18, 62], fin: 'tuthan', nm: 'Vạn Nhận Quy Ảnh', say: 'Trảm!' } },
   covandao: { p: { c: [130, 170, 255], c2: [230, 240, 255], dr: [96, 132, 255], fin: 'co', nm: 'Vạn Tinh Quy Vị', say: 'Tử Vi giáng thế!' }, m: { c: [166, 92, 255], c2: [255, 150, 230], dr: [128, 52, 216], fin: 'co', nm: 'Vạn Tinh Quy Vị', say: 'Tử Vi nhập ma!' } },
@@ -34,7 +34,7 @@ const T_OPEN = { kiem: 2.3, quyen: 2.05, tuthan: 2.75, co: 3.5, phuong: 1.75, lo
 export const tienSpec = (cls, br) => (SPEC[cls] || SPEC.tadiem)[br === 'm' ? 'm' : 'p'];
 export const tienOpenAt = K => T_OPEN[K.sp.fin];
 export const TIEN_ART = ['dt_son', 'dt_hac', 'dt_kiem', 'dt_tien', 'dt_may', 'kp_sky', 'kp_eye', 'kp_clouds', 'kp_bolts', 'kp_bolts_g', 'kp_impact', 'kp_impact_g', 'kp_loilong', 'gq_inflow', 'kd_body', 'kd_side', 'kd_head', 'tm_ring', 'tm_mist', 'tm_burst'];
-export const finArt = sp => ({ quyen: ['dt_quyen'], tuthan: ['dt_tt'], phuong: ['dt_phuong'] }[sp.fin] || []);
+export const finArt = sp => ({ quyen: ['dt_matuong'], tuthan: ['dt_tt'], phuong: ['dt_phuong'] }[sp.fin] || []);
 
 export function tienRelease() { BM.clear(); GL.clear(); }
 const GL = new Map();
@@ -167,9 +167,26 @@ export function finBack(ctx, K, t, w, S) {
     else if (sp.fin === 'co') { const R = 20 + 1200 * op * op, n = 32; for (let i = 0; i <= n; i++) { const a = i / n * TAU + 0.1, r = R * (i % 2 ? 0.8 : i % 4 ? 1.02 : 1.3); i ? P.lineTo(640 + Math.cos(a) * r, 190 + Math.sin(a) * r * 0.86) : P.moveTo(640 + Math.cos(a) * r, 190 + Math.sin(a) * r * 0.86); } P.closePath(); }
     else if (sp.fin === 'phuong') rip(P, phxPath(sx, sy), op * op, 17, 1080, 34, Math.min(1, 0.12 + ramp(w, T, 0.6)));
     else hole(P, 640, 190, 20 + 1240 * op * op, 13, 15, 0.3);
-    reveal(ctx, K, t, P, ed, c); if (sp.fin === 'quyen' || sp.fin === 'long') cracks(ctx, K, sp.fin === 'quyen' ? sx : 640, 180, 30 + 1180 * op * op, w - T, c);
+    reveal(ctx, K, t, P, ed, c); if (sp.fin === 'quyen' || sp.fin === 'long') cracks(ctx, K, sp.fin === 'quyen' ? sx : 640, 180, 30 + 1180 * op * op, w - T, sp.fin === 'quyen' ? MTC : c);
     if (op >= 1) K.open = 1; }
   if (K.open) { heaven(ctx, t); }
+  if (sp.fin === 'quyen') maTuong(ctx, K, t, w, S);
+}
+// MA TƯỚNG xé trời (Tạ Diệm): trồi lên sau lưng, hai tay bấu lấy bầu trời rồi xé toạc sang hai bên. Tờ dt_matuong: 2 ô 672×768 (bấu trời · xé trời)
+const MT_HIT = 1.95, MTC = [196, 60, 255], MTR = [255, 54, 104];
+function maTuong(ctx, K, t, w, S) {
+  const im = skImg('dt_matuong'); if (!im) return; const { sx, sy } = S, b = w >= MT_HIT, a = ramp(w, 0.08, 0.7) * (1 - ramp(w, MT_HIT + 1.15, 0.8)); if (a <= 0.01) return;
+  const pull = ease(ramp(w, 1.1, MT_HIT - 1.1)), up = outQ(ramp(w, 0.08, 1)), d = w - MT_HIT, h = b ? 690 * (1 + 0.16 * Math.exp(-d * 7)) + 40 * ramp(d, 0.2, 1.6) : lerp(380, 560, up) + 50 * pull, q = h / 768, W2 = 672 * q, sh = b ? Math.max(0, 9 * (1 - d * 2)) : 1 + 5 * pull, X = sx + Math.sin(t * 61) * sh, Y = (b ? 148 - 0.21 * h : lerp(300, 168, up) - 10 * pull - 0.32 * h) + Math.cos(t * 53) * sh * 0.6,   // canh theo mặt ma tướng: luôn thấy mặt ở phía trên đầu nhân vật
+    sc = b ? 1 : 0;
+  // quầng ma khí sau thân
+  glow(ctx, sx, Y + h * 0.52, h * 1.5, h * 1.35, MTC, 0.5 * a); glow(ctx, sx, Y + h * 0.75, h * 1.1, h * 0.8, MTR, 0.42 * a);
+  ctx.save(); ctx.imageSmoothingQuality = 'high'; const put = (al, z, dy = 0) => { ctx.globalAlpha = al; ctx.drawImage(im, sc * 672, 0, 672, 768, X - W2 * z / 2, Y + h * (1 - z) * 0.5 + dy, W2 * z, h * z); };
+  put(a, 1); ctx.globalCompositeOperation = 'lighter'; put(a * (0.12 + 0.08 * Math.sin(t * 11)), 1);
+  if (b) for (let k = 1; k <= 3; k++) { const u = clamp01(d / 0.55 - k * 0.1); if (u > 0 && u < 1) put(a * 0.3 * (1 - u), 1 + u * 0.34); } else for (let k = 1; k <= 3; k++) put(a * 0.09 * pull, 1, k * 16 * pull);
+  ctx.restore();
+  // hai bàn tay: tụ ma hỏa rồi kéo rách
+  const HN = b ? [[-0.44, 0.22], [0.44, 0.22]] : [[-0.2, 0.09], [0.2, 0.09]]; HN.forEach(([u, v], i) => { const x = X + u * W2 * 1.02, y = Y + v * h; glow(ctx, x, y, 150 + 120 * pull + (b ? 160 * Math.exp(-d * 3) : 0), 150 + 120 * pull, i ? MTR : MTC, a * (0.35 + 0.5 * pull)); if (a > 0.5 && Math.random() < (gfx.low ? 0.35 : 0.8)) for (let k = 0; k < 2; k++) { const an = Math.random() * TAU, r = b ? 10 : 90 + Math.random() * 120, vs = b ? 260 : -190; K.parts.push({ x: x + Math.cos(an) * r, y: y + Math.sin(an) * r, vx: Math.cos(an) * vs, vy: Math.sin(an) * vs, g: b ? 120 : 0, born: K.t, life: b ? 0.6 : 0.5, col: Math.random() < 0.5 ? MTC : MTR, s: 2.5 + Math.random() * 3.5 }); } });
+  if (!b && pull > 0.02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; const [x0, y0] = [X - 0.2 * W2, Y + 0.09 * h], [x1, y1] = [X + 0.2 * W2, Y + 0.09 * h]; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x0, y0); for (let i = 1; i <= 9; i++) { const u = i / 10; ctx.lineTo(lerp(x0, x1, u), lerp(y0, y1, u) + (Math.random() - 0.5) * 46 * pull); } ctx.lineTo(x1, y1); ctx.strokeStyle = rgb(k ? MTR : MTC, 0.5 * pull); ctx.lineWidth = 7 - k * 2; ctx.stroke(); ctx.strokeStyle = `rgba(255,236,250,${0.9 * pull})`; ctx.lineWidth = 1.8; ctx.stroke(); } ctx.restore(); }
 }
 function cracks(ctx, K, x, y, R, d, col) {   // vết nứt lan ra ngoài lỗ thủng
   const a = 1 - ramp(d, 0.7, 0.6); if (a <= 0) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
@@ -180,7 +197,7 @@ const phxPath = (sx, sy) => u => [lerp(980, sx - 40, ease(u)) + Math.sin(u * Mat
 
 // bàn cờ vây dưới chân → quân cờ hóa thành luồng sáng → chòm sao Tử Vi
 const STARS = [[250, 232], [372, 176], [488, 206], [610, 236], [700, 318], [876, 296], [912, 186], [640, 78]], LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3], [6, 7]];   // đuôi gáo → miệng gáo → sao Tử Vi (Bắc Cực)
-export const pillarK = (K, w) => K.sp.fin === 'co' ? 1 - 0.8 * win0(w, 1.7, 4.4, 0.7) : 1;   // lúc chòm sao hiện: cột sáng dịu lại cho thấy rõ sao
+export const pillarK = (K, w) => K.sp.fin === 'co' ? 1 - 0.8 * win0(w, 1.7, 4.4, 0.7) : K.sp.fin === 'quyen' ? 1 - 0.9 * win0(w, 0.05, 3.6, 0.5) : 1;   // lúc chòm sao hiện: cột sáng dịu lại cho thấy rõ sao
 function goBoard(ctx, K, t, w, sx, sy, z) {
   const T = T_OPEN.co, a = win0(w, 0.05, 3.0, 0.7), S = 700 * z, n = 19, stp = S / (n - 1), c = K.sp.c, on = outQ(ramp(w, 0.05, 1));
   const at = (i, j) => { const u = (i - 9) * stp * on, v = (j - 9) * stp * on, r = 0.62; return [sx + (u * Math.cos(r) - v * Math.sin(r)), sy + (u * Math.sin(r) + v * Math.cos(r)) * 0.5]; };
@@ -213,10 +230,8 @@ export function finFront(ctx, K, t, w, S) {
       ctx.save(); ctx.globalAlpha = 1 - gone; ctx.translate(px, py); ctx.rotate(an); glow(ctx, L * 0.5, 0, L * 1.5, L * 0.6, c, 0.6 * g); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, K.br === 'm' ? 512 : 0, row * 128, 512, 128, -L * 0.1, -L / 8, L, L / 4); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4 * (1 - gone); ctx.drawImage(im, K.br === 'm' ? 512 : 0, row * 128, 512, 128, -L * 0.1, -L / 8, L, L / 4); ctx.restore(); }
     ctx.restore(); if (w > 1.9) ONCE(K, 'swing', () => { sfx('swing'); sfx('boss'); shake(16); });
     const s = ramp(w, 2.0, 0.24); if (s > 0) slash(ctx, -170, 566, lerp(-170, 1450, s), lerp(566, -36, s), 15 + 16 * s, c, 1 - ramp(w, T + 0.25, 0.7));
-  } else if (sp.fin === 'quyen') {
-    const im = dyed('dt_quyen', K.br === 'm' ? [150, 70, 240] : null); if (im) { const hit = 1.95, f = w < 1.15 ? 0 : w < hit ? 1 : w < hit + 0.5 ? 2 : 3, up = ramp(w, 1.15, hit - 1.15), e = up * up * up, s = lerp(330, 560, ramp(w, 0.1, 1)) * (f === 2 ? 1.12 : 1), y = lerp(sy - 150, 262, e) + (w < 1.15 ? Math.sin(t * 34) * 3 : 0), a = ramp(w, 0.1, 0.4) * (1 - ramp(w, hit + 0.7, 0.6)), fw = im.width / 2;
-      if (a > 0) { ctx.save(); if (f === 1) { ctx.globalCompositeOperation = 'lighter'; for (let k = 1; k <= 4; k++) { ctx.globalAlpha = a * 0.2; ctx.drawImage(im, fw, 0, fw, fw, sx - s / 2, y - s * 0.55 + k * 46 * up, s, s); } ctx.globalCompositeOperation = 'source-over'; } glow(ctx, sx, y - s * 0.1, s * 1.6, s * 1.6, c, 0.6 * a); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (f % 2) * fw, (f >> 1) * fw, fw, fw, sx - s / 2, y - s * 0.55, s, s); ctx.restore(); }
-      if (w > 1.15) ONCE(K, 'go', () => { sfx('dash'); shake(9); }); if (w > hit) ONCE(K, 'hit', () => { sfx('crash'); sfx('boss'); shake(30); K.flash = 1; }); }
+  } else if (sp.fin === 'quyen') {   // ma tướng đứng sau lưng (maTuong), phía trước chỉ có tiếng và chớp lúc trời bị xé
+    if (w > 0.15) ONCE(K, 'go', () => { sfx('soul'); shake(8); }); if (w > 1.15) ONCE(K, 'grab', () => { sfx('boss'); shake(12); }); if (w > MT_HIT) ONCE(K, 'hit', () => { sfx('crash'); sfx('thunder'); sfx('boss'); shake(30); K.flash = 1; });
   } else if (sp.fin === 'tuthan') {
     const im = skImg('dt_tt'); if (im) { const a = ramp(w, 0.15, 0.7) * (1 - ramp(w, T + 0.9, 0.8)), q = clamp01((w - 1.1) / (T + 0.35 - 1.1)), f = w < 1.1 ? 0 : Math.min(7, Math.floor(q * 8)), s = 660, x = sx - s / 2 + 20, y = sy - 250 - s * 0.55 + Math.sin(t * 1.7) * 8; if (a > 0) { ctx.save(); glow(ctx, sx, y + s * 0.5, s * 1.3, s * 1.2, c, 0.5 * a); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (f % 2) * 512, (f >> 1) * 512, 512, 512, x, y, s, s); ctx.restore(); } }
     [0, 3, 1, 2].forEach((id, k) => { const t0 = 1.35 + k * 0.27, d = w - t0; if (d < 0 || d > 0.75) return; const [, x, y, s] = HILL[id], an = K.cutA ? K.cutA[id] : 0.5, L = s * 0.85 * outQ(clamp01(d / 0.12)), cy = y - s * 0.5; slash(ctx, x - Math.cos(an) * L, cy - Math.sin(an) * L, x + Math.cos(an) * L, cy + Math.sin(an) * L, 11 * (1 - d / 0.8), c, 1 - ramp(d, 0.35, 0.4)); });

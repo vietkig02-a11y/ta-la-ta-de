@@ -7,15 +7,15 @@
 //  · Máu mất không hồi được: còn sống qua đạo thứ 9 là vượt kiếp, hết máu là thất bại. Xong thì chờ người chơi bấm Tiếp tục
 //  Ảnh trời mây, mây rời, sét, Lôi Long, nổ sét, rồng, phượng vẽ bằng Gemini (pfx/pfx_x16_kp_*).
 // ============================================================
-import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=107756';
-import { fx, PFX } from './combat.js?v=107756';
-import { button, FONT, ui } from './ui.js?v=107756';
-import { skImg } from './olskfx.js?v=107756';
-import { zigzag } from './olforge.js?v=107756';
-import { olBranch } from './oldata.js?v=107756';
-import { streams3, gl3ok } from './olgl.js?v=107756';
-import { INK_ART, inkArt, inkRelease, drawDragonCoil, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=107756';
-import { pillarK, TS, RAW2, NAMES2, TIEN_ART, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, swarm, swordRing, pillars, mainPillar, dragons4, heaven, heavenStage, finBack, finFront, finDragons } from './oltien.js?v=107756';
+import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=115872';
+import { fx, PFX } from './combat.js?v=115872';
+import { button, FONT, ui } from './ui.js?v=115872';
+import { skImg } from './olskfx.js?v=115872';
+import { zigzag } from './olforge.js?v=115872';
+import { olBranch } from './oldata.js?v=115872';
+import { streams3, gl3ok } from './olgl.js?v=115872';
+import { INK_ART, inkArt, inkRelease, drawDragonCoil, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=115872';
+import { pillarK, TS, RAW2, NAMES2, TIEN_ART, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, swarm, swordRing, pillars, mainPillar, dragons4, heaven, heavenStage, finBack, finFront, finDragons } from './oltien.js?v=115872';
 
 const ARX = 250, ARY = 150, SQ = 0.55;        // vòng trận (đơn vị bản đồ) · độ dẹt góc nhìn 2.5D
 const T_BURST = 1.7, T_PT = 7;                   // vượt kiếp: lúc cột sáng bùng nổ · lúc pháp tướng hiện trong cột
@@ -45,14 +45,15 @@ const fmt = n => Math.round(n).toLocaleString('vi-VN');
 
 // bảng nhân vật vượt kiếp (4×4: ngồi thiền / bay bắt quyết / dang tay / hạ xuống) và chiều cao khung đứng
 const HERO = {
-  tadiem: { im: 'bt_td', h: 231, pt: { p: 'pt_td', m: 'ptc32' } },
+  tadiem: { im: 'bt_td', h: 231, pt: { p: 'pt_mt', m: 'pt_mt' } },
   nguykhisuong: { im: 'bt_nks', h: 225, pt: { p: 'pt_nks' } },
   tantamtu: { im: 'bt_ttt', h: 227, pt: { p: 'pt_ttt' } },
   covandao: { im: 'bt_cvd', h: 230, pt: { p: 'pt_cvd2', m: 'pt_cvd3' } },
   duchongnhan: { im: 'bt_dhn', h: 230, pt: { p: 'pt_dhn' } },
-  tadaouan: { im: 'bt_tdq', h: 226, pt: { p: 'ptc02' } },
+  tadaouan: { im: 'bt_tdq', h: 226, pt: { p: 'pt_tdu' } },
 };
-const PT_HEAD = { pt_td: 0.13, ptc32: 0.17, pt_nks: 0.27, pt_ttt: 0.25, pt_cvd2: 0.22, pt_cvd3: 0.2, pt_dhn: 0.2, ptc02: 0.17 };
+const PT_H = { pt_tdu: 540, pt_mt: 560 }, PT_UP = { pt_tdu: 26, pt_mt: 22 };   // cao và nhấc thêm: pháp tướng có mũ, vầng hào quang hoặc giang tay rộng
+const PT_HEAD = { pt_mt: 0.21, pt_nks: 0.27, pt_ttt: 0.16, pt_cvd2: 0.22, pt_cvd3: 0.2, pt_dhn: 0.2, pt_tdu: 0.226 };
 const ART = ['kp_sky', 'kp_eye', 'kp_clouds', 'kp_bolts', 'kp_bolts_g', 'kp_impact', 'kp_impact_g', 'kp_loilong', 'gq_inflow', ...INK_ART];
 // mây rời trôi vào che trời: [ô trong tờ, x, y, cỡ, lật, trễ]
 const PUFFS = [
@@ -572,7 +573,7 @@ export function drawKiepSky(ctx, game) {
   if (inflow > 0) { const im = skImg('gq_inflow'); if (im) { const f = Math.floor(t * 14) % 16, fw = im.width / 4, s = 300 * z; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = inflow; ctx.translate(sx, chest); ctx.rotate(t * 0.8); ctx.drawImage(im, (f % 4) * fw, (f >> 2) * fw, fw, fw, -s / 2, -s / 2, s, s); ctx.restore(); } }
   // pháp tướng hiện trong lòng cột sáng
   if (win && w > T_PT) { const a = ease(ramp(w, T_PT, 1.1)), y0 = Math.max(212, sy - 340), g = ctx.createRadialGradient(sx, y0 + 130, 20, sx, y0 + 130, 270); g.addColorStop(0, `rgba(120,58,18,${0.62 * a})`); g.addColorStop(0.6, `rgba(170,92,28,${0.34 * a})`); g.addColorStop(1, 'rgba(210,130,40,0)');
-    ctx.fillStyle = g; ctx.fillRect(sx - 280, y0 - 150, 560, 560); drawPT(ctx, K, sx, y0, 470 * (0.88 + 0.12 * outQ(ramp(w, T_PT, 1.4))), a, t); }
+    ctx.fillStyle = g; ctx.fillRect(sx - 280, y0 - 150, 560, 560); drawPT(ctx, K, sx, y0 - (PT_UP[K.pt] || 0), (PT_H[K.pt] || 470) * (0.88 + 0.12 * outQ(ramp(w, T_PT, 1.4))), a, t); }
   // hào quang hộ thể
   if (!over) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, sx, chest, 74 * z, COLS[K.cur], 0.3 + 0.08 * Math.sin(t * 7));
     ctx.lineWidth = 2; for (let i = 0; i < 2; i++) { ctx.strokeStyle = rgb(i ? [150, 230, 255] : [190, 160, 255], 0.75); ctx.beginPath(); ctx.ellipse(sx, sy - (20 + i * 46) * z, (38 - i * 6) * z, (13 - i * 2) * z, 0, t * (3.4 - i), t * (3.4 - i) + 4.4); ctx.stroke(); }
@@ -680,7 +681,7 @@ function drawTien(ctx, game, K, dt) {
   K.flash = Math.max(0, K.flash - dt * 2.4);
   hud(ctx, game, K, t);
   if (win) {
-    big(ctx, K.sp.say, W / 2, 84, 40, '#ffffff', rgb(K.sp.c, 1), win0(w, 0.35, T + 0.3, 0.35), 1 + Math.max(0, 0.3 - (w - 0.35)) * 0.9);
+    big(ctx, K.sp.say, W / 2, K.sp.fin === 'quyen' ? 610 : 84, 40, '#ffffff', rgb(K.sp.c, 1), win0(w, 0.35, T + 0.3, 0.35), 1 + Math.max(0, 0.3 - (w - 0.35)) * 0.9);
     const T1 = T + 1.9, a = ramp(w, T1, 0.45);
     big(ctx, 'ĐĂNG TIÊN THÀNH CÔNG', W / 2, 572, 54, '#fffbe0', '#f0a828', a, 1 + Math.max(0, 0.35 - (w - T1)) * 1.6);
     big(ctx, `Cảnh giới ${K.realm}`, W / 2, 610, 26, '#ffffff', '#ffe9a0', ramp(w, T1 + 0.5, 0.5));

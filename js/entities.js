@@ -1,10 +1,10 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { idlePose, drawSeated } from './sprites.js?v=107756';
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=107756';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=107756';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=107756';
-import { ptOn } from './thanthong.js?v=107756';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=107756';
+import { idlePose, drawSeated } from './sprites.js?v=115872';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=115872';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=115872';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=115872';
+import { ptOn } from './thanthong.js?v=115872';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=115872';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -496,6 +496,7 @@ Player.prototype.drawBody = function (ctx) {
   }
   // đang ra đòn liên hoàn: các nhánh vẽ dưới không qua Actor.draw → tự vẽ pháp tướng (đã bật) hoặc bóng mờ pháp tướng ở đây để không bị ẩn
   if (this.combo || this.pose) { if (this.ptT > 0 && !this.dead) drawPhapTuong(ctx, this); else if (!this.dead && !(this.combo && waSheet(this))) ghostPT(ctx, this); }
+  if (this._rider && this._rider.ol && !this.dead) return;   // Online: thú cưỡi đã vẽ trọn người lẫn thú, kể cả lúc ra đòn trên yên
   // thân võ lâm (Quần Hùng): chiêu kiếm 8 hướng theo sheet đòn đánh
   if (this.combo && this.world === 'quanhung' && atlases.tadiem_vl_a) {
     const c = this.combo, k = Math.min(0.999, c.t / c.step.dur);

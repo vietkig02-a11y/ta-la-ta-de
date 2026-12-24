@@ -5,11 +5,11 @@
 // · Đan dược hồi dần trong 3 giây, mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ · Tiên Lộ Hoàn hồi ngay 30%
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
 // · Huyết đan hồi theo % khí huyết tối đa (có mức tối thiểu)
-import { W, H, bus, input, assets } from './core.js?v=107756';
-import { addText, addFx } from './combat.js?v=107756';
-import { ui, button, toast, FONT } from './ui.js?v=107756';
-import { save } from './quest.js?v=107756';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=107756';
+import { W, H, bus, input, assets } from './core.js?v=115872';
+import { addText, addFx } from './combat.js?v=115872';
+import { ui, button, toast, FONT } from './ui.js?v=115872';
+import { save } from './quest.js?v=115872';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=115872';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -150,7 +150,7 @@ export function drawVitalPanel(ctx, game) {
   button(ctx, A.tl ? '◉ Bật' : '○ Tắt', x + 260, yy - 16, 80, 28, () => { A.tl = !A.tl; save(st); }, { size: 12, primary: !!A.tl });
   // túi thuốc
   yy += 32; text(ctx, 'Túi đan dược (mua ở Dược sư, Thương nhân)', x + 30, yy + 6, 14, GOLD, { bold: true });
-  Object.entries(OL_ITEMS).forEach(([id, I], i) => { const cx = x + 30 + (i % 4) * 176, cy = yy + 18 + Math.floor(i / 4) * 62, ok = o.lv >= I.lv;
+  Object.entries(OL_ITEMS).filter(([, I]) => !I.nb).forEach(([id, I], i) => { const cx = x + 30 + (i % 4) * 176, cy = yy + 18 + Math.floor(i / 4) * 62, ok = o.lv >= I.lv;
     ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, cy, 168, 56, 8); ctx.fill();
     ctx.globalAlpha = ok ? 1 : 0.4; potIcon(ctx, id, cx + 28, cy + 28, 44); ctx.globalAlpha = 1;
     text(ctx, I.name, cx + 56, cy + 22, 12, ok ? rgb(I.col) : DIM, { bold: true, max: 108 }); text(ctx, ok ? `có ${o.items[id] || 0}` : `cần cấp ${I.lv}`, cx + 56, cy + 42, 12, ok ? INK : '#ff9a7a'); });

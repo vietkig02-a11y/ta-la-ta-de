@@ -1,13 +1,13 @@
 // Bản Online · TRANG BỊ: 10 ô × 19 bậc (mặc được từ cấp 1, 10, 20 … 180) × 6 phẩm = 1140 món khác nhau.
 // Mỗi món: chỉ số chính theo ô · bậc · phẩm, dòng phụ ngẫu nhiên theo phẩm, cường hóa +1…+12 bằng đá, phân giải ra đá.
 // Rơi từ quái bản Online (thường 7%, tinh anh 35%, boss rơi 6 món). Icon: assets/ol_eq_icons.webp (10 hàng ô × 19 cột bậc).
-import { W, H, bus, assets } from './core.js?v=107756';
-import { addText } from './combat.js?v=107756';
-import { ui, button, toast, note, FONT } from './ui.js?v=107756';
-import { save } from './quest.js?v=107756';
-import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch, OL_ITEMS } from './oldata.js?v=107756';
-import { roleOf, ROLE } from './olluat.js?v=107756';
-import { art } from './olart.js?v=107756';
+import { W, H, bus, assets } from './core.js?v=115872';
+import { addText } from './combat.js?v=115872';
+import { ui, button, toast, note, FONT } from './ui.js?v=115872';
+import { save } from './quest.js?v=115872';
+import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch, OL_ITEMS } from './oldata.js?v=115872';
+import { roleOf, ROLE } from './olluat.js?v=115872';
+import { art } from './olart.js?v=115872';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
@@ -55,7 +55,9 @@ const POOL = { atk: 0, hp: 0, red: 0, spd: 0, qi: 0, hpReg: 0, mpReg: 0, defp: 0
 export const OG_STAT = { atk: 'Công lực', hp: 'Khí huyết', red: 'Giảm sát thương', def: 'Phòng thủ', defp: 'Phòng thủ %', spd: 'Tốc chạy', dodge: 'Né tránh', qi: 'Chân khí', mpp: 'Chân khí %', hpReg: 'Hồi khí huyết', mpReg: 'Hồi chân khí', lost: 'Hồi máu đã mất', cdr: 'Giảm hồi chiêu', 
   crit: 'Chí mạng', pen: 'Xuyên giáp', counter: 'Phản đòn', dmg: 'Tăng sát thương', skUp: 'Cấp chiêu tấn công' };
 export const ogSubMax = (k, t) => SUB[k] ? SUB[k] * (1 + 0.15 * (t - 1)) * OG_GRADE[4] * 1.15 : 0;
-export const OG_MAXLV = 15, OG_BAG = 80;
+export const OG_MAXLV = 15, OG_BAG = 80, BAG_STEP = 10, BAG_UPS = 12;   // túi 80 ô, mở thêm được 12 lần, mỗi lần 10 ô
+export const ogBagMax = st => OG_BAG + BAG_STEP * Math.min(BAG_UPS, (st && st.ol && st.ol.bagX) || 0);
+export const bagUpCost = st => 2 + ((st.ol && st.ol.bagX) || 0);   // tiên thạch cho lần mở tiếp theo
 // ĐẬP ĐỒ (olforge.js): tỉ lệ thành công theo cấp hiện tại → cấp sau; cấp sáng (màu hào quang) theo mốc +4 / +7 / +10 / +13 / +15
 export const OF_RATE = [1, 1, 1, 0.85, 0.75, 0.65, 0.55, 0.45, 0.38, 0.3, 0.24, 0.18, 0.13, 0.09, 0.06];
 export const ofTier = lv => lv >= 15 ? 5 : lv >= 13 ? 4 : lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0;
@@ -144,7 +146,7 @@ function refresh(game) { ogRecalc(game.state); const p = game.player; if (p) { c
 const isOn = (g, it) => g.on[it.slot] === it.uid;
 export function ogGive(game, it, x, y) {
   const g = ogState(game.state);
-  if (g.autoSalv >= it.q || g.bag.length >= OG_BAG) { const n = ogSalvage(it); g.stone += n; if (x != null) addText(x, y - 110, `+${n} đá (${OG_Q[it.q].name} tự phân giải)`, '#bfe3ff', 13); return; }
+  if (g.autoSalv >= it.q || g.bag.length >= ogBagMax(game.state)) { const n = ogSalvage(it); g.stone += n; if (x != null) addText(x, y - 110, `+${n} đá (${OG_Q[it.q].name} tự phân giải)`, '#bfe3ff', 13); return; }
   g.bag.push(it);
   if (x != null) addText(x, y - 120, `${ogName(it)} · ${OG_Q[it.q].name}`, OG_Q[it.q].col, it.q >= 3 ? 18 : 15);
   if (it.q >= 3) note(`Nhặt được ${ogName(it)} · ${OG_Q[it.q].name} phẩm`, OG_Q[it.q].rgb);
@@ -245,9 +247,9 @@ export function drawOgPanel(ctx, game) {
   button(ctx, 'Mặc đồ tốt nhất', sx, y + h - 54, 150, 34, () => autoBest(game), { size: 13, primary: true });
   // túi
   const bx = x + 380, by = y + 64, C = 52, cols = 10;
-  txt(ctx, `Túi ${g.bag.length}/${OG_BAG} · Đá cường hóa: ${g.stone}`, bx, by - 10, 14, '#9fe6ff', { bold: true });
+  txt(ctx, `Túi ${g.bag.length}/${ogBagMax(st)} · Đá cường hóa: ${g.stone}`, bx, by - 10, 14, '#9fe6ff', { bold: true });
   const items = [...g.bag].sort((a, b2) => b2.q - a.q || b2.t - a.t || a.slot.localeCompare(b2.slot));
-  items.slice(0, OG_BAG).forEach((it, i) => {
+  items.slice(0, ogBagMax(st)).forEach((it, i) => {
     const cx = bx + (i % cols) * (C + 4), cy = by + Math.floor(i / cols) * (C + 4); ogIcon(ctx, it, cx, cy, C);
     if (isOn(g, it)) txt(ctx, 'E', cx + C - 5, cy + 14, 12, '#9fe68a', { align: 'right', bold: true });
     if (ui.ogSel === it.uid) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(cx - 2, cy - 2, C + 4, C + 4); }

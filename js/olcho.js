@@ -1,15 +1,15 @@
 // Bản Online · CHỢ VẠN BẢO PHƯỜNG: mua đồ của người khác và treo bán món không khóa (trang bị, linh châu, ngọc).
 //  · Phải có mặt ở Vạn Bảo Phường mới mua bán được; ở nơi khác chỉ xem và gọi dịch chuyển.
 //  · Chưa có máy chủ: người mua và người bán do máy điều khiển. Giá càng gần giá thị trường càng bán nhanh, đắt quá thì không ai mua. Sạp vẫn bán khi thoát game.
-import { W, H, bus } from './core.js?v=107756';
-import { ui, button, toast, note, FONT } from './ui.js?v=107756';
-import { save } from './quest.js?v=107756';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=107756';
-import { OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=107756';
-import { OG_SLOTS, OG_Q, OG_STAT, OG_BAG, ogState, ogIcon, ogName, ogStats, ogReq, ogPrice, ogMake, ogMain, ogPct, ogStars, OG_STAR_COL, ogFits, ogClsName, ogWorn, ogTierOfLv } from './olgear.js?v=107756';
-import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, randGem } from './olextra.js?v=107756';
-import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=107756';
-import { botAt } from './olbot.js?v=107756';
+import { W, H, bus } from './core.js?v=115872';
+import { ui, button, toast, note, FONT } from './ui.js?v=115872';
+import { save } from './quest.js?v=115872';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=115872';
+import { OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=115872';
+import { OG_SLOTS, OG_Q, OG_STAT, ogBagMax, ogState, ogIcon, ogName, ogStats, ogReq, ogPrice, ogMake, ogMain, ogPct, ogStars, OG_STAR_COL, ogFits, ogClsName, ogWorn, ogTierOfLv } from './olgear.js?v=115872';
+import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, randGem } from './olextra.js?v=115872';
+import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=115872';
+import { botAt } from './olbot.js?v=115872';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = c => `rgb(${c.join(',')})`, G = () => globalThis.__tldGame, MAXS = 10, FEE = 0.05, SLOT = 30 * 60e3, KEEP = 48 * 3600e3;
 const inCho = g => g.scene && g.scene.id === 'ol_cho';
@@ -30,7 +30,7 @@ function refill(game) {
 }
 const give = (game, e) => { const st = game.state, o = st.ol; if (e.it) { const g = ogState(st), it = { ...e.it, uid: g.seq++, bd: 0 }; delete it.lock; g.bag.push(it); } else if (e.l) { const v = orbsOf(o); v[e.l] = (v[e.l] || 0) + e.n; } else giveGem(st, e.m, e.n); };
 function buy(game, e) {
-  const o = game.state.ol; if (!inCho(game)) return toast('Phải tới Vạn Bảo Phường mới mua được.', false); if (e.sold) return; if (o.gold < e.price) return toast(`Cần ${vn(e.price)} bạc.`, false); if (e.it && ogState(game.state).bag.length >= OG_BAG) return toast('Túi đồ đã đầy.', false);
+  const o = game.state.ol; if (!inCho(game)) return toast('Phải tới Vạn Bảo Phường mới mua được.', false); if (e.sold) return; if (o.gold < e.price) return toast(`Cần ${vn(e.price)} bạc.`, false); if (e.it && ogState(game.state).bag.length >= ogBagMax(game.state)) return toast('Túi đồ đã đầy.', false);
   o.gold -= e.price; e.sold = 1; give(game, e); bus.emit('sfx', 'ding'); toast(`Đã mua ${nameOf(e)}`, true); save(game.state);
 }
 // ---------- sạp của mình ----------
@@ -42,11 +42,11 @@ function hang(game, e, price) {
   if (e.it) { if (!g.bag.includes(e.it) || ogWorn(g, e.it)) return; g.bag = g.bag.filter(x => x !== e.it); } else { const v = e.l ? orbsOf(o) : gemInv(st), k = e.l || e.m; if (!(v[k] >= e.n)) return; v[k] -= e.n; }
   const T = saleT(price / fairOf(e)), s = { ...(e.it ? { it: e.it } : e.l ? { l: e.l } : { m: e.m }), n: e.n || 1, price, t: Date.now(), due: T === Infinity ? 0 : Date.now() + T * (0.5 + Math.random()) }; c.sap.push(s); ui.stall = null; bus.emit('sfx', 'ding'); toast(`Đã treo bán ${nameOf(s)}`, false); save(st);
 }
-function unhang(game, s) { const c = cho(game.state.ol); if (s.it && ogState(game.state).bag.length >= OG_BAG) return toast('Túi đồ đã đầy.', false); c.sap = c.sap.filter(q => q !== s); give(game, s); toast(`Đã gỡ ${nameOf(s)} về túi`, false); save(game.state); }
+function unhang(game, s) { const c = cho(game.state.ol); if (s.it && ogState(game.state).bag.length >= ogBagMax(game.state)) return toast('Túi đồ đã đầy.', false); c.sap = c.sap.filter(q => q !== s); give(game, s); toast(`Đã gỡ ${nameOf(s)} về túi`, false); save(game.state); }
 let TT = 0;
 export function choTick(game, dt) {
   TT -= dt; if (TT > 0) return; TT = 3; const o = game.state.ol, c = o && o.cho; if (!c || !c.sap || !c.sap.length) return; const now = Date.now(), keep = []; let ch = 0;
-  for (const s of c.sap) { if (s.due && s.due <= now) { const v = Math.round(s.price * (1 - FEE)); o.gold += v; ch = 1; let who = 'Một đạo hữu'; try { who = botAt(100 + Math.floor(Math.random() * 600), o.lv).n; } catch (e) {} note(`${who} đã mua ${nameOf(s)} · +${vn(v)} bạc`, [255, 215, 118]); } else if (now - s.t > KEEP && !(s.it && ogState(game.state).bag.length >= OG_BAG)) { give(game, s); ch = 1; note(`${nameOf(s)} treo 2 ngày không ai mua, đã trả về túi`, [220, 200, 160]); } else keep.push(s); }
+  for (const s of c.sap) { if (s.due && s.due <= now) { const v = Math.round(s.price * (1 - FEE)); o.gold += v; ch = 1; let who = 'Một đạo hữu'; try { who = botAt(100 + Math.floor(Math.random() * 600), o.lv).n; } catch (e) {} note(`${who} đã mua ${nameOf(s)} · +${vn(v)} bạc`, [255, 215, 118]); } else if (now - s.t > KEEP && !(s.it && ogState(game.state).bag.length >= ogBagMax(game.state))) { give(game, s); ch = 1; note(`${nameOf(s)} treo 2 ngày không ai mua, đã trả về túi`, [220, 200, 160]); } else keep.push(s); }
   if (ch) { c.sap = keep; save(game.state); }
 }
 

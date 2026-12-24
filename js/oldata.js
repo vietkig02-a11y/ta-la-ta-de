@@ -1,7 +1,7 @@
 // DỮ LIỆU BẢN ONLINE — game riêng, không dùng bất kỳ chỉ số / công pháp / cảnh giới sức mạnh nào của bản cốt truyện.
 // Thiết kế theo lối Hiệp Sĩ Online: chọn hệ khi tạo nhân vật, đánh quái lấy kinh nghiệm, lên cấp được điểm tiềm năng + điểm kỹ năng,
 // nhiệm vụ chính dẫn đường tới cấp 30, cấp 31–100 luyện ở các vùng trên cao. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
-import { OL_QUAI, OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=107756';
+import { OL_QUAI, OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=115872';
 const NUM = ['nhất', 'nhị', 'tam', 'tứ', 'ngũ', 'lục', 'thất', 'bát', 'cửu'];
 export const OL_MAXLV = 100, OL_CAP1 = 50, OL_CAP2 = 90;   // cấp 50 độ kiếp vào Tiên Thiên (tu tới 90) · cấp 90 Đăng Tiên Kiếp vào Địa Tiên (tu tới 100)
 export const OL_DP = { atk: 1.35, hp: 1.4, mp: 1.3, def: 1.35, crit: 4, pts: 30 };   // thưởng chỉ số cơ bản sau đột phá
@@ -249,7 +249,9 @@ export const OL_BRPAS = {
 // danh sách 3 tâm pháp của nhân vật: tâm pháp cấp 3 dùng chung, 2 cái sau theo đạo
 export const olPas = o => { const L = OL_PASSIVES[o.cls] || []; const B = OL_BRPAS[o.cls]; return B ? [L[0], ...B[olBranch(o)]] : L; };
 // đổi nhánh: lần đầu (cấp 10) miễn phí; về sau tốn bạc theo cấp
-export const olBrCost = o => o.br ? 300 * o.lv : 0;
+export const TAY_PRICE = 6000, MA_EXP = 0.1;   // giá một viên thuốc tẩy (bạc) · phần kinh nghiệm hưởng thêm của ma đạo
+export const maExp = o => olBranch(o) === 'm' && !o.maTay;   // tẩy kỹ năng khi đang theo ma đạo thì mất phần kinh nghiệm này
+export const maRate = o => olBranch(o) === 'm' || !!o.maTay;   // … nhưng tỉ lệ đột phá vẫn là của ma đạo, dù sau đó về chính đạo
            // tâm pháp cấp n cần nhân vật đạt cấp mở + 2(n−1)
 
 // ---------- CẢNH GIỚI (danh hiệu theo cấp) cộng chỉ số ----------
@@ -331,6 +333,8 @@ export const OL_ITEMS = {
   mp2: { name: 'Đại Hồi Khí Đan', desc: 'Hồi dần 300 chân khí trong 3 giây', k: 'mp', mp: 300, lv: 10, price: 45, col: [150, 110, 255], ic: 6 },
   mp3: { name: 'Cực Phẩm Hồi Khí Đan', desc: 'Hồi dần 700 chân khí trong 3 giây', k: 'mp', mp: 700, lv: 20, price: 110, col: [120, 200, 255], ic: 6, glow: [140, 220, 255] },
   dbl: { name: 'Song Bội Kinh Nghiệm Đan', desc: 'Kinh nghiệm đánh quái ×2 trong 30 phút (cộng dồn thời gian)', k: 'dbl', lv: 1, price: 600, col: [255, 210, 90], ic: 2, glow: [255, 220, 120] },
+  tayta: { name: 'Tẩy Tiềm Năng Đan', desc: 'Hoàn lại toàn bộ điểm tiềm năng đã cộng để cộng lại từ đầu', k: 'tayta', lv: 1, price: 6000, col: [150, 235, 200], im: 'olu_dan2', ic: 0, nb: 1, glow: [170, 240, 210] },
+  tayky: { name: 'Tẩy Kỹ Năng Đan', desc: 'Hoàn lại toàn bộ điểm kỹ năng, được chọn lại chính đạo hoặc ma đạo', k: 'tayky', lv: 1, price: 6000, col: [190, 160, 255], im: 'olu_dan2', ic: 1, nb: 1, glow: [170, 140, 255] },
   tienlo: { name: 'Tiên Lộ Hoàn', desc: 'Hồi ngay 30% khí huyết và chân khí · hồi chiêu 30 giây', k: 'tl', hpP: 0.3, mpP: 0.3, lv: 1, price: 300, col: [255, 240, 200], ic: 5, glow: [255, 240, 190] },
 };
 // nhịp hồi phục: hồi tự nhiên mỗi 5 giây; thoát chiến sau 5 giây không giao chiến; trong thành và lúc đả tọa hồi mỗi giây

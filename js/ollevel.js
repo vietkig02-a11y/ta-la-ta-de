@@ -1,13 +1,13 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { W, H, bus, input, assets, gfx } from './core.js?v=107756';
-import { addText, pfx } from './combat.js?v=107756';
-import { ui, button, toast, note, FONT } from './ui.js?v=107756';
-import { save } from './quest.js?v=107756';
-import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle } from './oldata.js?v=107756';
-import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=107756';
-import { giveGem, GEMS } from './olextra.js?v=107756';
-import { play } from './olart.js?v=107756';
+import { W, H, bus, input, assets, gfx } from './core.js?v=115872';
+import { addText, pfx } from './combat.js?v=115872';
+import { ui, button, toast, note, FONT } from './ui.js?v=115872';
+import { save } from './quest.js?v=115872';
+import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle } from './oldata.js?v=115872';
+import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=115872';
+import { giveGem, GEMS } from './olextra.js?v=115872';
+import { play } from './olart.js?v=115872';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -126,7 +126,7 @@ export function drawLevelPanel(ctx, game) {
   // mỗi cấp được gì
   text(ctx, 'Mỗi lần lên cấp', lx, y + 298, 15, GOLD, { bold: true });
   [`+${OL_RULE.ptsLv} điểm tiềm năng (C) · +${OL_RULE.skLv} điểm kỹ năng (K) · hồi đầy khí huyết, chân khí`, 'Kinh nghiệm quái: lệch 0–1 cấp cao nhất, lệch 5 cấp còn một nửa, quá 10 cấp gần như không có',
-    'Quái hơn ngươi 10 cấp: gần như không đánh nổi, mà nó đánh cực đau', `Tử vong mất ${OL_RULE.deathExp * 100}% kinh nghiệm (thua tỷ đấu, luận võ thì không mất)`]
+    'Quái hơn ngươi tối đa 2 cấp trở xuống: đánh gần như không đau · hơn 10 cấp: gần như không đánh nổi, mà nó đánh cực đau', `Tử vong mất ${OL_RULE.deathExp * 100}% kinh nghiệm (thua tỷ đấu, luận võ thì không mất)`]
     .forEach((l, i) => text(ctx, '• ' + l, lx + 4, y + 322 + i * 21, 12, INK, { max: lw - 8 }));
   // cảnh giới
   text(ctx, 'Cảnh giới', lx, y + 424, 15, GOLD, { bold: true });

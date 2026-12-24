@@ -4,7 +4,7 @@
 //  · Mỗi lần ra đòn / thi triển chỉ phán định MỘT lần cho mỗi mục tiêu: chiêu nhiều nhát cũng né trọn, chí mạng trọn
 //  · Ba lối đánh, mỗi lối một hệ cận chiến + một hệ tầm xa; cận chiến mạnh hơn 15% (sát thương và khí huyết)
 // ============================================================
-import { OL_CLASSES, OL_SKILLS, OL_DP, OL_DP2, OL_CAP1, OL_CAP2, olDp, olMobExp, olMobGold } from './oldata.js?v=107756';
+import { OL_CLASSES, OL_SKILLS, OL_DP, OL_DP2, OL_CAP1, OL_CAP2, olDp, olMobExp, olMobGold } from './oldata.js?v=115872';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ROLE = {
@@ -60,7 +60,7 @@ export function refOf(L) {
 const armK = lv => refOf(clamp(lv, 1, 110)).def * 1.25;
 export const armOf = (def, lv) => Math.min(0.78, def / (def + armK(lv)));                       // tỉ lệ giáp chặn được
 export const olTaken = (S, atkLv, pen) => (pen ? 1 : 1 - armOf(S.def, atkLv)) * (1 - (S.red || 0));
-export const MOB_ARM = { mob: 0.28, elite: 0.36, boss: 0.42, world: 0.45 };
+export const MOB_ARM = { mob: 0.05, elite: 0.13, boss: 0.42, world: 0.45 };   // quái thường giáp mỏng để đánh quái cùng cấp thấy đã tay; boss giữ nguyên vì máu tính theo 10 người đánh 5 phút
 
 // ---------- PHÁN ĐỊNH: gọi một lần cho mỗi đòn / chiêu trên mỗi mục tiêu ----------
 const hit = p => Math.random() * 100 < p;
@@ -70,11 +70,12 @@ export function judge(A = {}, D = {}) {   // A: { crit, pen } bên đánh · D: 
 }
 export const MOB_JUDGE = { mob: { crit: 4, pen: 2, dodge: 3, counter: 0 }, elite: { crit: 8, pen: 5, dodge: 5, counter: 0 }, boss: { crit: 10, pen: 10, dodge: 4, counter: 0 }, world: { crit: 12, pen: 12, dodge: 4, counter: 0 } };
 
-// ---------- CHÊNH CẤP: quái hơn người chơi càng nhiều càng nguy hiểm, từ 10 cấp gần như không đánh nổi ----------
-const G_OUT = [1, 1, 1, 0.94, 0.86, 0.76, 0.64, 0.5, 0.36, 0.22, 0.04], G_IN = [1, 1, 1, 1.08, 1.2, 1.36, 1.56, 1.85, 2.3, 3, 8];
+// ---------- CHÊNH CẤP: quái hơn tới 2 cấp đổ xuống đánh không đáng kể; hơn nữa thì đau dần, từ 10 cấp gần như không đánh nổi ----------
+const G_OUT = [1.35, 1.35, 1.3, 1.16, 1, 0.84, 0.68, 0.52, 0.36, 0.22, 0.04], G_IN = [0.12, 0.12, 0.12, 0.42, 0.72, 1.05, 1.45, 1.85, 2.3, 3, 8], G_BIG = [1, 1, 1, 1.08, 1.2, 1.36, 1.56, 1.85, 2.3, 2.3, 2.3];
 export const gapOut = d => G_OUT[clamp(Math.round(d), 0, 10)];   // d = cấp quái − cấp người chơi: hệ số người chơi đánh quái
-export const gapIn = d => G_IN[clamp(Math.round(d), 0, 10)];     // hệ số quái đánh người chơi
-export const BOSS_GAP = 10;                                       // boss chỉ nhận sát thương khi lệch không quá 10 cấp
+export const gapIn = d => d <= -4 ? 0.07 : G_IN[clamp(Math.round(d), 0, 10)];     // hệ số quái thường, tinh anh đánh người chơi
+export const gapBig = d => G_BIG[clamp(Math.round(d), 0, 10)];   // hệ số boss đánh người chơi
+export const BOSS_GAP = 10;                                       // chỉ Yêu Đế thế giới: lệch quá 10 cấp thì không nhận sát thương
 // ---------- KINH NGHIỆM theo chênh lệch cấp: lệch 0–1 cấp tốt nhất, xa dần giảm dần ----------
 const X_K = [1.25, 1.25, 1.08, 0.92, 0.77, 0.62, 0.48, 0.35, 0.24, 0.15, 0.08];
 export const olLvMul = diff => { const d = Math.abs(diff); return d > 10 ? 0.03 : X_K[Math.round(d)]; };

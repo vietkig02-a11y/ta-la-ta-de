@@ -1,13 +1,14 @@
 // BẢNG KỸ NĂNG bản Online: người nửa sáng nửa tối (olu_kinhmach) với 8 huyệt chiêu + 3 huyệt tâm pháp bên trái,
 // danh sách chiêu dạng thẻ lớn bên phải (bấm + để nâng ngay), chi tiết chiêu đang chọn ở dưới. Chữ to, không ô nào che nhau.
-import { W, H } from './core.js?v=107756';
-import { ui, button, toast } from './ui.js?v=107756';
-import { save } from './quest.js?v=107756';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=107756';
-import { art } from './olart.js?v=107756';
-import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_RANGE, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold } from './oldata.js?v=107756';
-import { olState, olStats, olRefresh, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=107756';
-import { skIcon, skArt } from './olcity.js?v=107756';
+import { W, H } from './core.js?v=115872';
+import { ui, button, toast } from './ui.js?v=115872';
+import { save } from './quest.js?v=115872';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=115872';
+import { art } from './olart.js?v=115872';
+import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_RANGE, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold } from './oldata.js?v=115872';
+import { olState, olStats, olRefresh, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=115872';
+import { skIcon, skArt } from './olcity.js?v=115872';
+import { askTay } from './olbranch.js?v=115872';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
 // vị trí huyệt trên tranh (phần trăm ngang, dọc) và tên huyệt
@@ -37,8 +38,7 @@ export function drawOlSkill(ctx, game) {
 
   // ===== phải: đầu bảng =====
   const px = x + 464, pw = w - 482; txt(ctx, 'Điểm kỹ năng', px + 6, y + 40, 16, INK); txt(ctx, String(o.skPts), px + 116, y + 42, 26, o.skPts ? '#ffe28a' : DIM, { bold: true }); txt(ctx, `Bạc ${vn(o.gold)}`, px + 176, y + 40, 16, '#ffd76a', { bold: true, max: 190 });
-  const reset = () => { const cost = 150 * o.lv, back = o.sk.reduce((a, v) => a + v, 0) - 1 + o.pas.reduce((a, v) => a + v, 0); if (back <= 0) return toast('Chưa cộng điểm nào.', false); if (o.gold < cost) return toast(`Tẩy điểm kỹ năng cần ${vn(cost)} bạc.`, false); o.gold -= cost; o.skPts += back; o.sk = o.sk.map((_, i) => i === 0 ? 1 : 0); o.pas = o.pas.map(() => 0); olRefresh(game); save(st); toast(`Đã tẩy điểm: hoàn ${back} điểm kỹ năng`, true); };
-  button(ctx, `Tẩy điểm · ${vn(150 * o.lv)} bạc`, px + pw - 270, y + 14, 210, 34, reset, { size: 14 });
+  button(ctx, `Tẩy kỹ năng · có ${o.items.tayky || 0} viên`, px + pw - 270, y + 14, 210, 34, () => askTay(game, 'tayky'), { size: 14 });
   // thẻ chiêu 2 cột × 4
   const cw = (pw - 10) / 2, chh = 76, y0 = y + 58, card = (k, cx, cy, wd, hg) => { const I = info(k), on = ui.skSel === k, lock = !I.lv && o.lv < I.s.lv; ctx.fillStyle = on ? 'rgba(255,214,130,0.2)' : 'rgba(255,255,255,0.055)'; ctx.beginPath(); ctx.roundRect(cx, cy, wd, hg, 10); ctx.fill(); if (on) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 2; ctx.stroke(); }
     const r = hg > 70 ? 28 : 22; icon(I, cx + r + 10, cy + hg / 2, r); ctx.strokeStyle = I.lv ? '#e0b566' : '#6d6355'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + r + 10, cy + hg / 2, r + 1, 0, 7); ctx.stroke(); const tx = cx + r * 2 + 24, mw = wd - r * 2 - 82;

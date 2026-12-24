@@ -1,5 +1,5 @@
 // Atlas nhân vật: 5 hướng gốc (S, SW, W, NW, N), 3 hướng còn lại lật gương.
-import { assets, isBmp } from './core.js?v=107756';
+import { assets, isBmp } from './core.js?v=115872';
 const ROWDIR = [0, 1, 2, 3, 4, 3, 2, 1];
 const LV = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]];
 const FLIP = [false, false, false, false, false, true, true, true];
@@ -30,10 +30,14 @@ export function drawSeated(A, ctx, q, dir, x, y, scale, sit, opts) {
   A.draw(ctx, q[0], dir, q[1], x, y + sit, scale, opts); ctx.restore();
 }
 
+let FM = null; const freshMeta = () => FM && performance.now() - FM.t < 60000 ? FM.p : (FM = { t: performance.now(), p: fetch('assets/meta.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()) }).p;
 export class Atlas {
   constructor(img, meta) { this.img = img; this.m = meta; this.tints = new Map(); }
   // model tải sau: lần đầu cần vẽ thì xin tải, tải xong thay ảnh và xóa bộ nhớ đệm màu
-  setImg(im) { this.img = im; this.tints.clear(); if (this.lazyName) this._name = this.lazyName; this.lazyName = null; this._head = undefined; this._top = undefined; this._use = performance.now(); }
+  setImg(im) {
+    // thẻ game mở sẵn từ trước lúc cập nhật: ảnh tải về đã là tờ mới (xếp ô khác) mà bảng khung trong máy còn cũ → lấy lại bảng khung mới, khỏi vẽ lệch thành nửa con này nửa con kia
+    const nm = this.lazyName || this._name, m0 = this.m; if (nm && m0 && m0.W && (im.width !== m0.W || im.height !== m0.H) && this._mfix !== im) { this._mfix = im; freshMeta().then(M => { const q = (assets.metaOf && assets.metaOf[nm]) || nm; if (M && M[q]) this.m = assets.json[nm] = M[q]; this.setImg(im); }, () => this.setImg(im)); return; }
+    this.img = im; this.tints.clear(); if (this.lazyName) this._name = this.lazyName; this.lazyName = null; this._head = undefined; this._top = undefined; this._use = performance.now(); }
   // trả bộ nhớ tờ lâu không dùng (ảnh giải mã sẵn không tự dọn): lần sau cần vẽ thì tải lại từ bộ đệm
   drop() {
     if (!this._name || !isBmp(this.img)) return 0; const im = this.img, n = this._name, v = im.width * im.height * 4; const ph = document.createElement('canvas'); ph.width = ph.height = 1;
