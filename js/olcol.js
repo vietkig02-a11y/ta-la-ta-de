@@ -3,7 +3,7 @@
 //  · mô hình: lấy đúng hình bóng (alpha) của ảnh: các cột chạm đất ở đáy hình → chân vật; độ sâu chân theo hình elip của đoạn chân
 //    (thân cây chỉ chặn đúng gốc, tán cây phía trên không chặn; nhà chặn theo đường mép đáy thật của tường)
 //  · di chuyển: chân nhân vật (elip nhỏ) chạm ô chặn thì trượt dọc theo mép, không xuyên qua
-import { assets } from './core.js?v=128460';
+import { assets } from './core.js?v=130104';
 
 export const CS = 4;
 const cache = new Map();
@@ -81,11 +81,23 @@ export function nearestFree(scene, x, y, r = 18, ok = null) {   // ok(x, y): đi
   for (let R = CS * 2; R < 600; R += CS * 2) for (let a = 0; a < 24; a++) { const t = a / 24 * Math.PI * 2, nx = x + Math.cos(t) * R, ny = y + Math.sin(t) * R * 0.7; if (!footBlocked(scene, nx, ny, r) && (!ok || ok(nx, ny))) return [nx, ny]; }
   return ok ? nearestFree(scene, x, y, r) : [x, y];
 }
+// CỔNG Ở MÉP BẢN ĐỒ: cả bề ngang lối đi (cầu thang, cầu, đường) đều là cửa ra, không chỉ vòng tròn giữa cổng — đi sát lan can vẫn qua được
+const bandOf = new WeakMap();
+function gateBand(scene, g) {
+  let M = bandOf.get(scene); if (!M) bandOf.set(scene, M = new Map()); let b = M.get(g); if (b) return b; const d = scene.def, v = g.y < 150 || g.y > d.h - 150, h = !v && (g.x < 150 || g.x > d.w - 150); if (g.tele || (!v && !h)) { M.set(g, b = { c: 1 }); return b; }
+  const s = v ? (g.y < 150 ? 1 : -1) : (g.x < 150 ? 1 : -1), F = (k, q) => v ? footBlocked(scene, g.x + k, g.y + s * q) : footBlocked(scene, g.x + s * q, g.y + k), side = m => { let w = 0; for (const q of [40, 70, 100]) { if (F(0, q)) continue; let k = 0; while (k < 200 && !F(m * (k + 6), q)) k += 6; w = Math.max(w, k); } return w; };
+  M.set(g, b = { v, s, lo: side(-1), hi: side(1) }); return b;
+}
+export function gateHit(scene, g, x, y, pad = 0) {
+  const r = (g.r || 70) * 0.75; if (Math.hypot(x - g.x, y - g.y) < r + pad) return true; const b = gateBand(scene, g); if (b.c) return false;
+  const along = b.v ? x - g.x : y - g.y, dep = (b.v ? y - g.y : x - g.x) * b.s; return dep < r + pad && along > -b.lo - 14 - pad * 0.5 && along < b.hi + 14 + pad * 0.5;
+}
+globalThis.__olGateHit = gateHit;
 // thay cho Scene.collide trên bản đồ Online: chặn theo lưới điểm ảnh, trượt dọc mép
 export function olCollide(scene, e) {
   const r = Math.min(26, Math.max(12, (e.r || 22) * 0.8));
   // vừa sang bản đồ mà chỗ đến bị chặn: người chơi được dời tới chỗ trống gần nhất nằm NGOÀI vòng cổng, không thì lại bị cổng hút về
-  if (e._csc !== scene) { e._csc = scene; const P = e.isPlayer ? (scene.def.portals || []) : null, [nx, ny] = nearestFree(scene, e.x, e.y, r, P && P.length ? (x, y) => P.every(g => Math.hypot(x - g.x, y - g.y) > (g.r || 70) * 0.75 + 34) : null); e.x = nx; e.y = ny; e._cx = nx; e._cy = ny; return; }
+  if (e._csc !== scene) { e._csc = scene; const P = e.isPlayer ? (scene.def.portals || []) : null, [nx, ny] = nearestFree(scene, e.x, e.y, r, P && P.length ? (x, y) => P.every(g => !gateHit(scene, g, x, y, 34)) : null); e.x = nx; e.y = ny; e._cx = nx; e._cy = ny; return; }
   if (!footBlocked(scene, e.x, e.y, r)) { e._cx = e.x; e._cy = e.y; return; }
   const px = e._cx ?? e.x, py = e._cy ?? e.y;
   if (!footBlocked(scene, e.x, py, r)) e.y = py;
@@ -93,7 +105,9 @@ export function olCollide(scene, e) {
   else { // trượt chéo theo mép: thử lệch nhẹ hai bên
     const dx = e.x - px, dy = e.y - py, L = Math.hypot(dx, dy) || 1;
     let ok = false; for (const s of [1, -1]) { const nx = px + (-dy / L) * L * s, ny = py + (dx / L) * L * s * 0.6; if (!footBlocked(scene, nx, ny, r)) { e.x = nx; e.y = ny; ok = true; break; } }
-    if (!ok) { e.x = px; e.y = py; } }
+    if (!ok) { e.x = px; e.y = py;
+      // kẹt cứng: đang bấm đi mà cả tám hướng đều bị chặn hơn 1 giây → dời ra chỗ thoáng gần nhất
+      if (e.isPlayer) { const n = performance.now(); if (!e._stk || n - e._stk.l > 250) e._stk = { t: n, l: n }; e._stk.l = n; if (n - e._stk.t > 1000) { e._stk = null; const free = (x, y, q) => { let c = 0; for (let a = 0; a < 8; a++) if (!footBlocked(scene, x + Math.cos(a * 0.785) * q, y + Math.sin(a * 0.785) * q * 0.8, r)) c++; return c; }; if (free(px, py, 14) < 2) { const [nx, ny] = nearestFree(scene, px, py, r, (x, y) => free(x, y, 42) >= 6); e.x = nx; e.y = ny; } } } } }
   e._cx = e.x; e._cy = e.y;
 }
 globalThis.__olCollide = olCollide; globalThis.__olFootBlocked = footBlocked; globalThis.__olColDraw = (g, sc) => drawColDbg(g, sc);

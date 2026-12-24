@@ -2,37 +2,37 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { W, H, bus, input, assets, dir8, gfx } from './core.js?v=128460';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=128460';
-import { Enemy, Player } from './entities.js?v=128460';
-import { addText, pfx, pfxDir, fitS, PFX, Projectile, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=128460';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=128460';
-import { save } from './quest.js?v=128460';
-import { ogRecalc, ogState } from './olgear.js?v=128460';
-import { daoOf, OL_LOAI } from './olquai.js?v=128460';
-import { bossTick as olBossTick, bossAfter, drawBossHud } from './olboss.js?v=128460';
-import { wbTick } from './olbao.js?v=128460';
-import { powerOf, calc, judge, olTaken, olMobStat, MOB_JUDGE, MOB_ARM, gapOut, gapIn, gapBig, BOSS_GAP, olLvMul, pvpK, REFLECT, CRIT_K, CAP, roleOf } from './olluat.js?v=128460';
-import { oqState } from './olquest.js?v=128460';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=128460';
-import { dgTick, drawDgHud, giftTick } from './olextra.js?v=128460';
-import './mapedits.js?v=128460';
-import { hudLayer, hudDirty } from './nhe.js?v=128460';
-import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=128460';
-import { lootTick, lootCfg } from './olloot.js?v=128460';
-import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=128460';
-import { colReset } from './olcol.js?v=128460';
-import { skCast, skBuff } from './olskfx.js?v=128460';
-import { dtProc, dtTake, dtDeal, dtHeal, dtTick, dtReset, dtList, dtIconOf } from './oldt.js?v=128460';
-import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, artAt } from './olfx.js?v=128460';
-import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=128460';
-import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawThien, thienToggle, thienExp } from './olvital.js?v=128460';
-import { outfitTick } from './olvk.js?v=128460';
-import { botTick } from './olbot.js?v=128460';
-import { instTick, drawInstHud } from './olinst.js?v=128460';
-import { bangTick } from './olbang.js?v=128460';
-import { maExp, MA_EXP, OL_DP, OL_DP2, olDp, OL_ASC, OL_MAXLV, olCap, olBase, olRoom, olTitle, olStage, olExpNeed, OL_SKTOP, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, olSkills, OL_BUFF_CAST, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=128460';
-import { teleTick } from './oltele.js?v=128460';
+import { W, H, bus, input, assets, dir8, gfx } from './core.js?v=130104';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=130104';
+import { Enemy, Player } from './entities.js?v=130104';
+import { addText, pfx, pfxDir, fitS, PFX, Projectile, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=130104';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=130104';
+import { save } from './quest.js?v=130104';
+import { ogRecalc, ogState } from './olgear.js?v=130104';
+import { daoOf, OL_LOAI } from './olquai.js?v=130104';
+import { bossTick as olBossTick, bossAfter, drawBossHud } from './olboss.js?v=130104';
+import { wbTick } from './olbao.js?v=130104';
+import { powerOf, calc, judge, olTaken, olMobStat, MOB_JUDGE, MOB_ARM, gapOut, gapIn, gapBig, BOSS_GAP, olLvMul, pvpK, REFLECT, CRIT_K, CAP, roleOf } from './olluat.js?v=130104';
+import { oqState } from './olquest.js?v=130104';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=130104';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=130104';
+import './mapedits.js?v=130104';
+import { hudLayer, hudDirty } from './nhe.js?v=130104';
+import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=130104';
+import { lootTick, lootCfg } from './olloot.js?v=130104';
+import { npcMenu, khuTick, skIcon, skArt, askKhu } from './olcity.js?v=130104';
+import { colReset } from './olcol.js?v=130104';
+import { skCast, skBuff } from './olskfx.js?v=130104';
+import { dtProc, dtTake, dtDeal, dtHeal, dtTick, dtReset, dtList, dtIconOf } from './oldt.js?v=130104';
+import { shot as olShot, drop as olDrop, crater as olCrater, bite as olBite, olFxUpdate, castRing as olCastRing, gfxImg, gfxAura, gfxAt, gfxStrike, artAt } from './olfx.js?v=130104';
+import { navSteer, navClear, spreadPoints, navGrid } from './olnav.js?v=130104';
+import { vitalUpdate, vitalHit, usePot, autoPot, vitalRevive, potSlot, drawVitalHud, drawThien, thienToggle, thienExp } from './olvital.js?v=130104';
+import { outfitTick } from './olvk.js?v=130104';
+import { botTick } from './olbot.js?v=130104';
+import { instTick, drawInstHud } from './olinst.js?v=130104';
+import { bangTick } from './olbang.js?v=130104';
+import { maExp, MA_EXP, OL_DP, OL_DP2, olDp, OL_ASC, OL_MAXLV, olCap, olBase, olRoom, olTitle, olStage, olExpNeed, OL_SKTOP, OL_RULE, OL_ATTR, OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, olSkills, OL_BUFF_CAST, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olHome, olSkNeed, olSkGold, OL_PASSIVES, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_BOSS_RESPAWN, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=130104';
+import { teleTick } from './oltele.js?v=130104';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }
@@ -652,9 +652,11 @@ const MENU = [
   [o => o.pk ? 'PK: bật' : 'PK: tắt', '', '⚔', g => { const o = g.state.ol; if (o.lv < 10) return toast('Cấp 10 mới được bật PK.', false); o.pk = !o.pk; toast(o.pk ? 'Bật PK: đánh được người chơi khác ngoài thành (trừ tổ đội, bang hội)' : 'Tắt PK', false); }, o => !!o.pk],
   ['Tự nhặt', '', '🧲', g => { ui.panel = 'olloot'; }], [o => gfx.anim ? 'Hiệu ứng: bật' : 'Hiệu ứng: tắt', '', '✨', g => toggleFx(), o => !gfx.anim],
   ['Đột phá', '', '⚡', g => { ui.panel = 'olbreak'; }, o => !!globalThis.__olBreakReady && globalThis.__olBreakReady(o)], ['Mã quà', '', '🎟', g => { if (globalThis.__olCodeBox) globalThis.__olCodeBox(); }],
-  ['Bản đồ', 'M', '🗺', g => { ui.worldSel = null; ui.panel = 'olworld'; }], ['Thiền định', 'X', '🪷', g => thienToggle(g), (o, g) => !!(g.player && g.player._v && g.player._v.sit)],
+  ['Bản đồ', 'M', '🗺', g => { ui.worldSel = null; ui.panel = 'olworld'; }], ['Thiền định', 'X', '🪷', g => thienToggle(g), (o, g) => !!(g.player && g.player._v && g.player._v.sit)], ['Thoát kẹt', '', '🧭', g => unstick(g)],
   [o => o.mountOn ? 'Xuống thú' : 'Cưỡi thú', '`', '🦅', g => { if (globalThis.__olToggleMount) globalThis.__olToggleMount(g); }, o => !!o.mountOn],
 ];
+// kẹt trong góc bản đồ: đưa về lối vào (10 giây một lần)
+function unstick(g) { const sc = g.scene, p = g.player, n = performance.now(); if (!sc || g._kiep || g._inst || g._dg || p.dead) return toast('Lúc này chưa dùng được.', false); if (n - (g._unsT ?? -1e9) < 10000) return toast('Vừa dùng xong, chờ 10 giây.', false); g._unsT = n; const S = sc.def.spawn || {}, q = S.start || Object.values(S)[0]; if (!q) return; p.x = q[0]; p.y = q[1]; p._csc = null; p.vx = p.vy = 0; toast('Đã đưa về lối vào bản đồ', false); }
 function toggleFx() { gfx.setAnim(!gfx.anim); toast(gfx.anim ? 'Đã BẬT hiệu ứng động của bản đồ' : 'Đã TẮT hiệu ứng động của bản đồ (chiêu thức vẫn giữ nguyên)', false); }
 function drawOlMenu(ctx, game, o) {
   const net = !!globalThis.__olNetOn && globalThis.__olNetOn(), open = !!ui.olMenu, hotAny = MENU.some(m => m[4] && m[4](o, game));

@@ -1,6 +1,6 @@
 // Âm thanh: toàn bộ hiệu ứng và nhạc nền tổng hợp bằng Web Audio, không cần file âm thanh.
 // Hệ thống khác chỉ phát sự kiện bus.emit('sfx', tên) và bus.emit('music', cảnh).
-import { bus, gfx } from './core.js?v=128460';
+import { bus, gfx } from './core.js?v=130104';
 
 let ac = null, master, sfxBus, musBus, verb, noiseBuf;
 export const audio = { muted: false, started: false };

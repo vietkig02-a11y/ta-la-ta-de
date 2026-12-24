@@ -6,9 +6,9 @@
 //  · Đuôi phượng và các dòng linh khí: dải lụa 3D xoắn, có sáng tối theo mặt nghiêng
 //  Máy không có WebGL (hoặc bật đồ họa thấp): trả false để olink.js vẽ kiểu cũ
 // ============================================================
-import { W, H, gfx } from './core.js?v=128460';
-import { skImg } from './olskfx.js?v=128460';
-import { dragonHeadArt } from './olkpa.js?v=128460';
+import { W, H, gfx } from './core.js?v=130104';
+import { skImg } from './olskfx.js?v=130104';
+import { dragonHeadArt } from './olkpa.js?v=130104';
 
 const VS = `attribute vec3 p;attribute vec3 n;attribute vec3 g;attribute vec2 u;attribute vec3 w;uniform vec2 sz;varying vec2 v;varying vec3 vn,vg,vw;void main(){v=u;vn=n;vg=g;vw=w;gl_Position=vec4(p.x/sz.x*2.-1.,1.-p.y/sz.y*2.,-p.z,1.);}`;
 const FS = `precision highp float;varying vec2 v;varying vec3 vn,vg,vw;uniform sampler2D tx;uniform vec2 px;uniform vec3 pl,tint;uniform float side,tk,al,dk,flat_,amb;

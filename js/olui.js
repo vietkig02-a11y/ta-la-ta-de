@@ -1,5 +1,5 @@
 // Bộ vẽ giao diện chung của bản Online: khung sơn mài viền vàng kép, thanh máu bóng, nút tròn kim loại, biểu tượng trạng thái.
-import { FONT } from './ui.js?v=128460';
+import { FONT } from './ui.js?v=130104';
 export const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 export const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 export function txt(ctx, s, x, y, sz = 14, col = INK, o = {}) {

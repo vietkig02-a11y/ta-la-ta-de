@@ -4,14 +4,14 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { assets, gfx } from './core.js?v=128460';
-import { atlases } from './entities.js?v=128460';
-import { Atlas } from './sprites.js?v=128460';
-import { olBranch } from './oldata.js?v=128460';
-import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=128460';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=128460';
-import { art } from './olart.js?v=128460';
-import { drawAura } from './combat.js?v=128460';
+import { assets, gfx } from './core.js?v=130104';
+import { atlases } from './entities.js?v=130104';
+import { Atlas } from './sprites.js?v=130104';
+import { olBranch } from './oldata.js?v=130104';
+import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=130104';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=130104';
+import { art } from './olart.js?v=130104';
+import { drawAura } from './combat.js?v=130104';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;

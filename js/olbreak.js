@@ -5,15 +5,15 @@
 //  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời (olkiep.js); xong thì bấm Tiếp tục mới quay lại game
 //  · Mã quà "admin1": kinh nghiệm, nguyên liệu, 100 tiên thạch · "admin2": bạc và đồ hiếm. Nhập không giới hạn
 // ============================================================
-import { W, H, bus, input, assets } from './core.js?v=128460';
-import { addText } from './combat.js?v=128460';
-import { ui, button, toast, note, FONT } from './ui.js?v=128460';
-import { save } from './quest.js?v=128460';
-import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate } from './oldata.js?v=128460';
-import { olGainExp, olStats } from './online.js?v=128460';
-import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax } from './olgear.js?v=128460';
-import { giveCos } from './olcos.js?v=128460';
-import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=128460';
+import { W, H, bus, input, assets } from './core.js?v=130104';
+import { addText } from './combat.js?v=130104';
+import { ui, button, toast, note, FONT } from './ui.js?v=130104';
+import { save } from './quest.js?v=130104';
+import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate } from './oldata.js?v=130104';
+import { olGainExp, olStats } from './online.js?v=130104';
+import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax } from './olgear.js?v=130104';
+import { giveCos } from './olcos.js?v=130104';
+import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=130104';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
