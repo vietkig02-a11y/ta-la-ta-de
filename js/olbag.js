@@ -1,26 +1,26 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, hai bộ trang bị đổi qua lại, 10 ô quanh người, chỉ số.
 // Phải: túi đồ gộp (trang bị, đan dược, ngọc · đá, nguyên liệu đột phá, linh châu, vật phẩm nhiệm vụ), dọn túi bán hoặc phân giải hàng loạt; tab Trang phục; tab Tiềm năng.
-import { W, H, input, assets, bus } from './core.js?v=076245';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=076245';
-import { save } from './quest.js?v=076245';
-import { atlases } from './entities.js?v=076245';
-import { idlePose } from './sprites.js?v=076245';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=076245';
+import { W, H, input, assets, bus } from './core.js?v=078247';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=078247';
+import { save } from './quest.js?v=078247';
+import { atlases } from './entities.js?v=078247';
+import { idlePose } from './sprites.js?v=078247';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=078247';
 import { OG_SLOTS, OG_Q, OG_STAT, OG_BAG, OG_MAXLV, ogState, ogIcon, ogName, ogStats, ogReq, ogSalvage, ogPrice,
-  ogEquip, ogUnequip, ogSalvageIt, ogSell, ogSweep, ogSweepList, ogSwapSet, ogWorn, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=076245';
-import { gemIcon, gemName, gemDesc, sockets, DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=076245';
-import { usePot } from './olvital.js?v=076245';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=076245';
-import { OL_MATS, OL_MATS2, matIcon, matsOf } from './olbreak.js?v=076245';
-import { OL_QITEMS } from './olcot.js?v=076245';
-import { qIcon } from './olmain.js?v=076245';
-import { ORBS, orbsOf, orbIcon } from './olpet.js?v=076245';
-import { linhIcon } from './olart.js?v=076245';
-import { drawCosTab } from './olcos.js?v=076245';
-import { openStall } from './olcho.js?v=076245';
-import { addAttr } from './online.js?v=076245';
-import { drawVk, vkInfo } from './olvk.js?v=076245';
+  ogEquip, ogUnequip, ogSalvageIt, ogSell, ogSweep, ogSweepList, ogSwapSet, ogWorn, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=078247';
+import { gemIcon, gemName, gemDesc, sockets, DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=078247';
+import { usePot } from './olvital.js?v=078247';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=078247';
+import { OL_MATS, OL_MATS2, matIcon, matsOf } from './olbreak.js?v=078247';
+import { OL_QITEMS } from './olcot.js?v=078247';
+import { qIcon } from './olmain.js?v=078247';
+import { ORBS, orbsOf, orbIcon } from './olpet.js?v=078247';
+import { linhIcon } from './olart.js?v=078247';
+import { drawCosTab } from './olcos.js?v=078247';
+import { openStall } from './olcho.js?v=078247';
+import { addAttr } from './online.js?v=078247';
+import { drawVk, vkInfo } from './olvk.js?v=078247';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', ALLM = [...OL_MATS, ...OL_MATS2];
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -61,6 +61,7 @@ function iconOf(ctx, e, x, y, s) {
   else if (e.stone) { cellBg(ctx, x, y, s, [140, 200, 230]); matIcon(ctx, 'stone', x + 3, y + 3, s - 6); }
   else { cellBg(ctx, x, y, s, [220, 190, 120]); if (!qIcon(ctx, e.q, x + 3, y + 3, s - 6)) text(ctx, '📜', x + s / 2, y + s * 0.66, s * 0.42, INK, { align: 'center' }); }
 }
+globalThis.__olIcon = iconOf;   // Kỳ Trân Các, đổi lệnh phó bản dùng chung hình
 function drawEntry(ctx, e, x, y, s) { iconOf(ctx, e, x, y, s); if (e.n > 1) text(ctx, e.n > 9999 ? kf(e.n) : String(e.n), x + s - 4, y + s - 5, 12.5, '#fff', { align: 'right', bold: true }); }
 
 // ---------- BẢNG ----------

@@ -2,12 +2,23 @@
 // → lấy thẳng từ bộ đệm (lần sau vào game gần như tức thì, chơi được cả khi mất mạng).
 // Các tệp không có mã phiên bản (index.html, manifest.json, meta.json…) luôn hỏi mạng trước, mất mạng mới dùng bản đệm.
 const CACHE = 'tld-v1';
+let trimmed = '';
+// dọn bộ đệm: bỏ mã nguồn của các phiên bản cũ và ảnh đã có bản mới hơn (keys() trả theo thứ tự lưu, bản sau là bản mới)
+async function trim(c, v) {
+  const last = new Map();
+  for (const k of await c.keys()) {
+    const u = new URL(k.url), q = u.searchParams, w = q.get('v') || '';
+    if (/^\d{6}$/.test(w)) { if (w !== v) await c.delete(k); }
+    else if (w || q.has('h')) { const o = last.get(u.pathname); if (o) await c.delete(o); last.set(u.pathname, k); }
+  }
+}
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
-  const immutable = /[?&](h|v)=/.test(url.search);
+  const immutable = /[?&](h|v)=/.test(url.search), v = url.searchParams.get('v');
+  if (v && v !== trimmed && /\/js\/main\.js$/.test(url.pathname)) { trimmed = v; e.waitUntil(caches.open(CACHE).then(c => trim(c, v)).catch(() => {})); }
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     if (immutable) {

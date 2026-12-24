@@ -5,20 +5,20 @@
 //  · Hero: thực thể biết đánh (đủ 8 chiêu của hệ), dùng cho thách đấu, phó bản tổ đội, bang chiến, Đăng Tiên Lộ
 //  Luôn ghi rõ là "máy": đây không phải người chơi thật.
 // ============================================================
-import { gfx, dir8, W, H, bus } from './core.js?v=076245';
-import { Actor, atlases } from './entities.js?v=076245';
-import { idlePose } from './sprites.js?v=076245';
-import { addText, addFx, PFX, tickStatus, isStunned, applyStatus } from './combat.js?v=076245';
-import { skBuff } from './olskfx.js?v=076245';
-import { shot, bite } from './olfx.js?v=076245';
-import { ui, button, toast, FONT } from './ui.js?v=076245';
-import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2 } from './oldata.js?v=076245';
-import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=076245';
-import { olStats, castHit } from './online.js?v=076245';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=076245';
-import { drawMounted, thuOf, UP } from './olthu.js?v=076245';
-import { TITLES, drawPlaque } from './oldanh.js?v=076245';
-import { addSpots } from './olnav.js?v=076245';
+import { gfx, dir8, W, H, bus } from './core.js?v=078247';
+import { Actor, atlases } from './entities.js?v=078247';
+import { idlePose } from './sprites.js?v=078247';
+import { addText, addFx, PFX, tickStatus, isStunned, applyStatus } from './combat.js?v=078247';
+import { skBuff } from './olskfx.js?v=078247';
+import { shot, bite } from './olfx.js?v=078247';
+import { ui, button, toast, FONT } from './ui.js?v=078247';
+import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2 } from './oldata.js?v=078247';
+import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=078247';
+import { olStats, castHit } from './online.js?v=078247';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=078247';
+import { drawMounted, thuOf, UP } from './olthu.js?v=078247';
+import { TITLES, drawPlaque } from './oldanh.js?v=078247';
+import { addSpots } from './olnav.js?v=078247';
 
 const WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const FIGHT = { tadiem: 'hf_tadiem', duchongnhan: 'm_dhn1', tantamtu: 'tantamtu2', tadaouan: 'cb_tadaouan', nguykhisuong: 'cb_nguykhisuong', covandao: 'm_cvd' };

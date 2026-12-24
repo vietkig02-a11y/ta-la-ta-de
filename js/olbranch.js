@@ -4,11 +4,11 @@
 // Đạo quyết định bộ chiêu và 2 tâm pháp cấp 12 · 22. Lần đầu chọn miễn phí; đổi đạo tốn bạc, cấp chiêu giữ theo ô,
 // điểm 2 tâm pháp của đạo cũ được hoàn lại.
 // ============================================================
-import { W, H, bus } from './core.js?v=076245';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=076245';
-import { save } from './quest.js?v=076245';
-import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, olBranch, olBrMain, olBrCost } from './oldata.js?v=076245';
-import { skIcon } from './olcity.js?v=076245';
+import { W, H, bus } from './core.js?v=078247';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=078247';
+import { save } from './quest.js?v=078247';
+import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, olBranch, olBrMain, olBrCost } from './oldata.js?v=078247';
+import { skIcon } from './olcity.js?v=078247';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e', GOLD = '#e6c27a';
 const rgb = c => `rgb(${c.join(',')})`;
@@ -18,20 +18,20 @@ function wrap(ctx, s, x, y, w, sz, col, lh = sz + 5) {
   for (const wd of s.split(' ')) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > w && line) { text(ctx, line, x, yy, sz, col); line = wd; yy += lh; } else line = t; }
   if (line) text(ctx, line, x, yy, sz, col); return yy + lh;
 }
-const BONUS = { p: ['Bộ chiêu chính đạo (8 chiêu gốc)', 'Chí mạng +3% · Xuyên giáp +6%', 'Đột phá cấp 50: tỉ lệ thành công 60%'],
+const BONUS = { p: ['Bộ chiêu chính đạo (8 chiêu gốc)', 'Chí mạng +3% · Xuyên giáp +4%', 'Đột phá cấp 50: tỉ lệ thành công 60%'],
   m: ['Bộ chiêu ma đạo riêng (8 chiêu khác)', 'Kinh nghiệm +10% · Sát thương +5%', 'Đột phá cấp 50: tỉ lệ 40% (thấp hơn chính đạo 20%)'] };
 
 export function chooseBranch(game, br) {
   const st = game.state, o = st.ol, C = OL_CLASSES[o.cls]; if (!o || !C) return;
   if (o.lv < OL_BRLV) return toast(`Đạt cấp ${OL_BRLV} mới chọn được đạo.`, false);
   if (o.br === br) return toast('Đang theo đạo này rồi.', false);
-  const cost = olBrCost(o); if ((o.gold || 0) < cost) return toast(`Đổi đạo cần ${cost} bạc.`, false);
+  const cost = olBrCost(o); if ((o.gold || 0) < cost) return toast(`Đổi đạo cần ${cost.toLocaleString("vi-VN")} bạc.`, false);
   const old = olBranch(o), msg = [];
   o.gold -= cost; o.br = br; o.brAsk = 0;
   // đổi đạo → 2 tâm pháp của đạo cũ mất, hoàn điểm kỹ năng
   if (old !== br && o.pas) { const back = (o.pas[1] || 0) + (o.pas[2] || 0); if (back) { o.skPts += back; o.pas[1] = 0; o.pas[2] = 0; msg.push(`hoàn ${back} điểm kỹ năng tâm pháp`); } }
   if (globalThis.__olRefresh) globalThis.__olRefresh(); bus.emit('sfx', 'upgrade'); save(st);
-  toast(`Theo ${OL_BRANCH[br].name}: ${OL_BRNAME[o.cls][br]}${cost ? ` · −${cost} bạc` : ''}${msg.length ? ' · ' + msg.join(', ') : ''}`, true);
+  toast(`Theo ${OL_BRANCH[br].name}: ${OL_BRNAME[o.cls][br]}${cost ? ` · −${cost.toLocaleString("vi-VN")} bạc` : ''}${msg.length ? ' · ' + msg.join(', ') : ''}`, true);
   ui.panel = null;
 }
 
@@ -42,7 +42,7 @@ export function drawBranchPanel(ctx, game) {
   ctx.fillStyle = 'rgba(24,16,10,0.97)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.stroke();
   text(ctx, `Chính Đạo · Ma Đạo · ${C.who}`, x + w / 2, y + 38, 24, GOLD, { align: 'center', bold: true });
   button(ctx, '✕', x + w - 46, y + 12, 34, 30, () => { ui.panel = null; }, { size: 14 });
-  text(ctx, o.lv < OL_BRLV ? `Đạt cấp ${OL_BRLV} để chọn đạo. Trước đó tạm tu chính đạo.` : cur ? `Đổi đạo: ${cost} bạc (300 × cấp). Cấp chiêu giữ nguyên theo ô; điểm 2 tâm pháp của đạo cũ được hoàn lại.` : 'Lần đầu chọn miễn phí. Mỗi đạo có bộ 8 chiêu và 2 tâm pháp riêng.',
+  text(ctx, o.lv < OL_BRLV ? `Đạt cấp ${OL_BRLV} để chọn đạo. Trước đó tạm tu chính đạo.` : cur ? `Đổi đạo: ${cost.toLocaleString("vi-VN")} bạc (300 × cấp). Cấp chiêu giữ nguyên theo ô; điểm 2 tâm pháp của đạo cũ được hoàn lại.` : 'Lần đầu chọn miễn phí. Mỗi đạo có bộ 8 chiêu và 2 tâm pháp riêng.',
     x + w / 2, y + 66, 13, DIM, { align: 'center', max: w - 60 });
   const cw = (w - 72) / 2;
   ['p', 'm'].forEach((br, i) => {
@@ -65,7 +65,7 @@ export function drawBranchPanel(ctx, game) {
     [OL_PASSIVES[o.cls][0], ...OL_BRPAS[o.cls][br]].forEach((ps, j) => text(ctx, `Cấp ${ps.lv} · ${ps.name}${j === 0 ? ' (chung)' : ''} — ${ps.desc}`, cx + 22, cy + 440 + j * 17, 12, j ? INK : DIM, { max: cw - 36 }));
     const by = cy + ch - 50, ok = o.lv >= OL_BRLV && !on && (o.gold || 0) >= cost;
     if (on) text(ctx, 'Đang theo đạo này', cx + cw / 2, by + 24, 16, '#9fe68a', { align: 'center', bold: true });
-    else button(ctx, o.lv < OL_BRLV ? `Mở ở cấp ${OL_BRLV}` : cur ? `Đổi sang · ${cost} bạc` : `Chọn ${B.name}`, cx + cw / 2 - 130, by, 260, 40, () => chooseBranch(game, br), { size: 15, primary: ok });
+    else button(ctx, o.lv < OL_BRLV ? `Mở ở cấp ${OL_BRLV}` : cur ? `Đổi sang · ${cost.toLocaleString("vi-VN")} bạc` : `Chọn ${B.name}`, cx + cw / 2 - 130, by, 260, 40, () => chooseBranch(game, br), { size: 15, primary: ok });
   });
 }
 

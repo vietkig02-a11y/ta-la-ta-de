@@ -5,15 +5,15 @@
 //  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời (olkiep.js); xong thì bấm Tiếp tục mới quay lại game
 //  · Mã quà "admin1": kinh nghiệm, nguyên liệu, 100 tiên thạch · "admin2": bạc và đồ hiếm. Nhập không giới hạn
 // ============================================================
-import { W, H, bus, input, assets } from './core.js?v=076245';
-import { addText } from './combat.js?v=076245';
-import { ui, button, toast, note, FONT } from './ui.js?v=076245';
-import { save } from './quest.js?v=076245';
-import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp } from './oldata.js?v=076245';
-import { olGainExp, olStats } from './online.js?v=076245';
-import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, OG_BAG } from './olgear.js?v=076245';
-import { giveCos } from './olcos.js?v=076245';
-import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=076245';
+import { W, H, bus, input, assets } from './core.js?v=078247';
+import { addText } from './combat.js?v=078247';
+import { ui, button, toast, note, FONT } from './ui.js?v=078247';
+import { save } from './quest.js?v=078247';
+import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp } from './oldata.js?v=078247';
+import { olGainExp, olStats } from './online.js?v=078247';
+import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, OG_BAG } from './olgear.js?v=078247';
+import { giveCos } from './olcos.js?v=078247';
+import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=078247';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
@@ -128,14 +128,15 @@ export function drawBreakPanel(ctx, game) {
   const QM = S2 ? 'ngoctuy' : 'ngodao', QN = S2 ? 'Tiên Linh Ngọc Tủy' : 'Ngộ Đạo Quả', QF = S2 ? ['huyentinh', 'Huyền Tinh'] : ['loitinh', 'Lôi Tinh'];
   matIcon(ctx, QM, x + 40, qy + 16, 64);
   text(ctx, 'Nhiệm vụ đặc biệt · Ngộ Đạo Thí Luyện', x + 122, qy + 34, 17, '#d8f07a', { bold: true });
-  text(ctx, `Hạ ${NGQ.kills} quái chênh không quá 5 cấp và đánh 1 boss tới mốc rơi bảo vật (boss không thấp hơn quá 10 cấp). Trả nhiệm vụ: ${Math.round(NGQ.p * 100)}% nhận ${S2 ? '2 ' : ''}${QN}, trượt thì được 3 ${QF[1]}. Làm lại không giới hạn.`, x + 122, qy + 58, 12, INK, { max: w - 180 });
+  text(ctx, `Hạ ${NGQ.kills} quái chênh không quá 5 cấp và đánh 1 boss tới mốc rơi bảo vật (boss không thấp hơn quá 10 cấp).`, x + 122, qy + 58, 13, INK, { max: w - 160 });
+  text(ctx, `Trả nhiệm vụ: ${Math.round(NGQ.p * 100)}% nhận ${S2 ? '2 ' : ''}${QN}, trượt thì được 3 ${QF[1]}. Làm lại không giới hạn.`, x + 122, qy + 78, 13, DIM, { max: w - 160 });
   const q = o.ngq;
-  if (!q) button(ctx, 'Nhận nhiệm vụ', x + 122, qy + 80, 180, 36, () => { o.ngq = { k: 0, b: 0 }; save(st); toast('Đã nhận Ngộ Đạo Thí Luyện.', true); }, { size: 14, primary: true });
+  if (!q) button(ctx, 'Nhận nhiệm vụ', x + 122, qy + 96, 190, 40, () => { o.ngq = { k: 0, b: 0 }; save(st); toast('Đã nhận Ngộ Đạo Thí Luyện.', true); }, { size: 14, primary: true });
   else {
     const bar = (yy, label, v, n) => { text(ctx, `${label} ${v}/${n}`, x + 122, yy + 12, 13, v >= n ? '#9fe68a' : INK, { bold: true }); box(ctx, x + 300, yy + 2, 360, 12, 6, 'rgba(255,255,255,0.1)'); box(ctx, x + 300, yy + 2, 360 * Math.min(1, v / n), 12, 6, v >= n ? '#8fd66a' : '#c8b060'); };
-    bar(qy + 82, 'Quái', q.k || 0, NGQ.kills); bar(qy + 108, 'Boss', q.b || 0, NGQ.boss);
+    bar(qy + 92, 'Quái', q.k || 0, NGQ.kills); bar(qy + 116, 'Boss', q.b || 0, NGQ.boss);
     const done = (q.k || 0) >= NGQ.kills && (q.b || 0) >= NGQ.boss;
-    button(ctx, done ? 'Trả nhiệm vụ' : 'Đang làm…', x + 122, qy + 136, 180, 36, () => { if (!done) return; o.ngq = null;
+    button(ctx, done ? 'Trả nhiệm vụ' : 'Đang làm…', x + 122, qy + 142, 190, 40, () => { if (!done) return; o.ngq = null;
       if (Math.random() < NGQ.p) { giveMat(game, QM, S2 ? 2 : 1); toast(`Ngộ đạo thành công: nhận ${QN}!`, true); bus.emit('sfx', 'upgrade'); } else { giveMat(game, QF[0], 3); toast(`Chưa ngộ được: nhận 3 ${QF[1]}, hãy thử lại.`, false); }
       save(st); }, { size: 14, primary: done, disabled: !done });
   }

@@ -4,26 +4,26 @@
 //  · Đăng Tiên Lộ: 100 tầng, leo dần lên 5 đài     · Bang chiến: 3 linh kỳ, hai phe giao tranh
 //  Đồng đội và đối thủ là người luyện võ do máy điều khiển (olbot.js).
 // ============================================================
-import { W, H, bus, input, assets, gfx } from './core.js?v=076245';
-import { SCENES } from './data.js?v=076245';
-import { addText, addFx, pfx, fx } from './combat.js?v=076245';
-import { ui, button, toast, note, portrait } from './ui.js?v=076245';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=076245';
-import { save } from './quest.js?v=076245';
-import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpNeed, olDp, olTitle } from './oldata.js?v=076245';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=076245';
-import { spawnMob, olGainExp, olStats } from './online.js?v=076245';
-import { vitalRevive } from './olvital.js?v=076245';
-import { giveGem, randGem, gemName, DG_ITEMS } from './olextra.js?v=076245';
-import { giveMat, matIcon, OL_MATS, OL_MATS2 } from './olbreak.js?v=076245';
-import { OF_MATS } from './olforge.js?v=076245';
-import { spreadPoints, walkable } from './olnav.js?v=076245';
-import { olBossOf } from './olquai.js?v=076245';
-import { skCast, skPreload, skTrim, skImg } from './olskfx.js?v=076245';
-import { olFxClear } from './olfx.js?v=076245';
-import { lootAll } from './olloot.js?v=076245';
-import { Hero, heroOf, botAt, botLv, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=076245';
-import { drawPlaque, TB } from './oldanh.js?v=076245';
+import { W, H, bus, input, assets, gfx } from './core.js?v=078247';
+import { SCENES } from './data.js?v=078247';
+import { addText, addFx, pfx, fx } from './combat.js?v=078247';
+import { ui, button, toast, note, portrait } from './ui.js?v=078247';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=078247';
+import { save } from './quest.js?v=078247';
+import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpNeed, olDp, olTitle } from './oldata.js?v=078247';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=078247';
+import { spawnMob, olGainExp, olStats } from './online.js?v=078247';
+import { vitalRevive } from './olvital.js?v=078247';
+import { giveGem, randGem, gemName, DG_ITEMS, dgBody } from './olextra.js?v=078247';
+import { giveMat, matIcon, OL_MATS, OL_MATS2 } from './olbreak.js?v=078247';
+import { OF_MATS } from './olforge.js?v=078247';
+import { spreadPoints, walkable } from './olnav.js?v=078247';
+import { olBossOf } from './olquai.js?v=078247';
+import { skCast, skPreload, skTrim, skImg } from './olskfx.js?v=078247';
+import { olFxClear } from './olfx.js?v=078247';
+import { lootAll } from './olloot.js?v=078247';
+import { Hero, heroOf, botAt, botLv, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=078247';
+import { drawPlaque, TB } from './oldanh.js?v=078247';
 
 const G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 const lazy = n => { const im = assets.real(n); if (!im && !lazy[n]) { lazy[n] = 1; assets.lazy(n).catch(() => { lazy[n] = 0; }); } return im; };
@@ -331,5 +331,5 @@ const VIEW = {
     BANGS.filter(b => b.n !== B.n).slice(0, 8).forEach((b, i) => { const cx = x + (i % 2) * 450, cy = y + 184 + (i >> 1) * 92, sc = 40 + Math.floor(rng(b.id * 71 + new Date().getDate())() * 55); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, cy, 440, 84, 10); ctx.fill(); emblem(ctx, b.e, cx + 46, cy + 42, 66); txt(ctx, b.n, cx + 90, cy + 34, 17, INK, { bold: true }); txt(ctx, `Danh vọng ${sc} · ${30 - b.id} thành viên`, cx + 90, cy + 58, 12.5, DIM); button(ctx, 'Tuyên chiến', cx + 310, cy + 24, 118, 36, () => warStart(game, b), { size: 14, primary: A.war < DAILY.war }); });
     txt(ctx, 'Đồng đội trong tổ đội và thành viên bang sẽ cùng ra trận. Thắng: kinh nghiệm, bạc, trang bị, cống hiến và quỹ bang.', x, y + h - 12, 13, DIM, { max: w });
   },
-  solo(ctx, game, o, A, x, y, w, h) { head(ctx, x, y, w, 'Ải Thử Luyện · một mình 10 tầng', 'Phó bản đơn trong Luận Võ Đài: 10 tầng, 10 phút, mỗi ngày 2 lượt, đổi Thí Luyện Lệnh lấy đồ.'); thumb(ctx, 0, x, y + 70, w, 260); button(ctx, 'Mở bảng Ải Thử Luyện', x + w / 2 - 150, y + 360, 300, 50, () => { ui.panel = 'oldg'; }, { size: 17, primary: true }); },
+  solo(ctx, game, o, A, x, y, w, h) { head(ctx, x, y, w, 'Ải Thử Luyện · một mình 10 tầng', 'Phó bản đơn: 10 tầng, 10 phút, mỗi ngày 2 lượt, đổi Thí Luyện Lệnh lấy đồ.'); dgBody(ctx, game, x, y + 86, w); },
 };

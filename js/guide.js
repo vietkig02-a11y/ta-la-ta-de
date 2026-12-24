@@ -1,8 +1,8 @@
 // CHỈ ĐƯỜNG NHIỆM VỤ: vẽ lối đi phát sáng theo ĐƯỜNG ĐI THẬT (A* trên lưới vật cản: vòng qua nhà, cầu, sông…) từ nhân vật tới mục tiêu.
 // Chỉ hiển thị cho người chơi tự đi — không tự di chuyển nhân vật. Mục tiêu ở bản đồ khác: chỉ tới cổng kế tiếp.
-import { W, H } from './core.js?v=076245';
-import { findPath } from './olnav.js?v=076245';
-import { FONT } from './ui.js?v=076245';
+import { W, H } from './core.js?v=078247';
+import { findPath } from './olnav.js?v=078247';
+import { FONT } from './ui.js?v=078247';
 
 const C = { sid: null, tx: 0, ty: 0, px: 0, py: 0, at: 0, path: null, len: 0 };
 function pathOf(game, t) {
@@ -49,12 +49,15 @@ export function drawPathGuide(ctx, game, t) {
   // mục tiêu ngoài màn hình: mũi tên ở mép theo hướng đoạn đường đầu tiên ra khỏi màn hình
   let ax = tx, ay = ty; for (const [x, y] of S) if (x < 30 || x > W - 30 || y < 30 || y > H - 30) { ax = x; ay = y; break; }
   const [px, py] = sc.toScreen(p.x, p.y - 10), dx = (onS ? tx : ax) - px, dy = (onS ? ty : ay) - py;
-  const ex = onS ? tx : Math.max(44, Math.min(W - 44, ax)), ey = onS ? ty - 70 : Math.max(70, Math.min(H - 150, ay));
+  // bản Online: mũi tên và nhãn nằm trong khoảng trống giữa màn, không chui xuống dưới bảng máu, bản đồ nhỏ, nút chiêu
+  const OL = !!(game.state && game.state.online), bx0 = OL ? 372 : 44, bx1 = OL ? 985 : W - 44, by0 = OL ? 104 : 70, by1 = OL ? 600 : H - 150;
+  const ex = onS ? tx : Math.max(bx0, Math.min(bx1, ax)), ey = onS ? ty - 70 : Math.max(by0, Math.min(by1, ay));
   if (!onS) { ctx.save(); ctx.translate(ex, ey); ctx.rotate(Math.atan2(dy, dx)); ctx.fillStyle = `rgba(${col.join(',')},0.95)`; ctx.strokeStyle = '#3a2410'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -12); ctx.lineTo(-4, 0); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
   if (dist < 60) return;
   ctx.save(); ctx.font = `bold 13px ${FONT}`; ctx.textAlign = 'center';
   const lab = `${t.label || 'Mục tiêu'} · ${Math.max(1, Math.round(C.len / 50))} bước`, w = ctx.measureText(lab).width + 16;
-  const lx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, ex)), ly = ey + (onS ? -6 : ey > H / 2 ? -26 : 30);
+  const ly = ey + (onS ? -6 : ey > H / 2 ? -26 : 30), r1 = OL && !onS ? (ly > 400 ? 925 : 1022) : W - 6, r0 = OL && !onS && ly < 270 ? 362 : 6;
+  const lx = Math.max(w / 2 + r0, Math.min(r1 - w / 2, ex));
   ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.beginPath(); ctx.roundRect(lx - w / 2, ly - 14, w, 20, 6); ctx.fill(); ctx.fillStyle = '#ffe7a8'; ctx.fillText(lab, lx, ly + 1); ctx.restore();
 }

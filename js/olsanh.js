@@ -1,15 +1,15 @@
 // SẢNH bản Online: mỗi nhân vật một cảnh riêng (olu_sanh_<hệ>, tranh AI vẽ), nhân vật đứng thở giữa sảnh cùng thần binh
 //  · Chọn nhân vật: 3 ô bên trái, thông tin bên phải · Tạo nhân vật: 6 hệ ở dưới, đặt tên rồi vào game
-import { W, H } from './core.js?v=076245';
-import { ui, button, portrait } from './ui.js?v=076245';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=076245';
-import { art } from './olart.js?v=076245';
-import { atlases } from './entities.js?v=076245';
-import { idlePose } from './sprites.js?v=076245';
-import { OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SECT, OL_HOME, OL_BRANCH, olTitle } from './oldata.js?v=076245';
-import { ROLE, ROLE_OF, MELEE_K, isMelee } from './olluat.js?v=076245';
-import { drawVk, vkInfo } from './olvk.js?v=076245';
-import { askName } from './olnhap.js?v=076245';
+import { W, H } from './core.js?v=078247';
+import { ui, button, portrait } from './ui.js?v=078247';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=078247';
+import { art } from './olart.js?v=078247';
+import { atlases } from './entities.js?v=078247';
+import { idlePose } from './sprites.js?v=078247';
+import { OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SECT, OL_HOME, OL_BRANCH, olTitle } from './oldata.js?v=078247';
+import { ROLE, ROLE_OF, MELEE_K, isMelee } from './olluat.js?v=078247';
+import { drawVk, vkInfo } from './olvk.js?v=078247';
+import { askName } from './olnhap.js?v=078247';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const BG = { cur: null, prev: null, t: 0 };
@@ -43,11 +43,11 @@ export function drawOlChars(ctx, game, chars, { acc, onPlay, onCreate, onDelete,
     else { txt(ctx, '+', x + 60, y + 78, 50, 'rgba(255,226,150,0.8)', { align: 'center' }); txt(ctx, 'Tạo nhân vật mới', x + 122, y + 68, 16, '#ffe28a', { bold: true }); }
     ui.buttons.push({ x, y, w, h, onClick: () => { S.sel = i; S.ask = -1; if (!q) onCreate(i); } }); });
   // thông tin bên phải
-  if (C) { const x = W - 352, y = 128, w = 324; panel(ctx, x, y, w, 390, { alpha: 0.86 }); txt(ctx, o.nm || C.who, x + 22, y + 42, 24, rgb(C.col), { bold: true, max: w - 44 }); txt(ctx, `${C.name} · ${C.role}`, x + 22, y + 68, 14.5, INK, { max: w - 44 });
+  if (C) { const x = W - 352, y = 128, w = 324; panel(ctx, x, y, w, 414, { alpha: 0.86 }); txt(ctx, o.nm || C.who, x + 22, y + 42, 24, rgb(C.col), { bold: true, max: w - 44 }); txt(ctx, `${C.name} · ${C.role}`, x + 22, y + 68, 14.5, INK, { max: w - 44 });
     const sect = OL_SECT[OL_HOME[o.cls]], info = [['Cấp', `${o.lv}`], ['Tu vi', olTitle(o.lv)], ['Tông môn', sect ? sect[0] : ''], ['Nhánh', o.br ? OL_BRANCH[o.br].name : 'chưa chọn'], ['Bang hội', (o.bang && o.bang.n) || 'chưa có'], ['Bạc', (o.gold || 0).toLocaleString('vi-VN')]];
     info.forEach(([a, b], i) => { const yy = y + 86 + i * 27; ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.07)'; ctx.fillRect(x + 14, yy, w - 28, 26); txt(ctx, a, x + 24, yy + 18, 14, DIM); txt(ctx, String(b), x + w - 24, yy + 18, 14.5, INK, { align: 'right', bold: true, max: 200 }); });
     bars(ctx, o.cls, x + 22, y + 258, w - 44); const ask = S.ask === S.sel && S.askT > performance.now();
-    button(ctx, 'Đổi tên', x, y + 402, 156, 40, () => askName(o.nm || C.who, v => onRename && onRename(S.sel, v)), { size: 15 }); button(ctx, ask ? 'Bấm lại để XÓA' : 'Xóa', x + 168, y + 402, 156, 40, () => { if (ask) { S.ask = -1; onDelete(S.sel); } else { S.ask = S.sel; S.askT = performance.now() + 3000; } }, { size: 15 });
+    button(ctx, 'Đổi tên', x, y + 426, 156, 40, () => askName(o.nm || C.who, v => onRename && onRename(S.sel, v)), { size: 15 }); button(ctx, ask ? 'Bấm lại để XÓA' : 'Xóa', x + 168, y + 426, 156, 40, () => { if (ask) { S.ask = -1; onDelete(S.sel); } else { S.ask = S.sel; S.askT = performance.now() + 3000; } }, { size: 15 });
     button(ctx, 'VÀO GAME', W / 2 - 150, H - 96, 300, 62, () => onPlay(S.sel), { primary: true, size: 24 }); }
   else button(ctx, 'TẠO NHÂN VẬT', W / 2 - 150, H - 96, 300, 62, () => onCreate(S.sel), { primary: true, size: 22 });
   button(ctx, 'Quay lại', 28, H - 74, 160, 44, onBack, { size: 16 });

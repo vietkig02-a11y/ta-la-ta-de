@@ -1,13 +1,13 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { W, H, bus, input, assets, gfx } from './core.js?v=076245';
-import { addText, pfx } from './combat.js?v=076245';
-import { ui, button, toast, note, FONT } from './ui.js?v=076245';
-import { save } from './quest.js?v=076245';
-import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, olStage, OL_STAGE } from './oldata.js?v=076245';
-import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=076245';
-import { giveGem, GEMS } from './olextra.js?v=076245';
-import { play } from './olart.js?v=076245';
+import { W, H, bus, input, assets, gfx } from './core.js?v=078247';
+import { addText, pfx } from './combat.js?v=078247';
+import { ui, button, toast, note, FONT } from './ui.js?v=078247';
+import { save } from './quest.js?v=078247';
+import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle } from './oldata.js?v=078247';
+import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=078247';
+import { giveGem, GEMS } from './olextra.js?v=078247';
+import { play } from './olart.js?v=078247';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -102,7 +102,7 @@ export function drawLevelPanel(ctx, game) {
   ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, H);
   box(ctx, x, y, w, h, 14, 'rgba(24,16,10,0.97)'); ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.stroke();
   text(ctx, 'Thăng Cấp', x + w / 2, y + 34, 23, GOLD, { align: 'center', bold: true });
-  button(ctx, '✕', x + w - 46, y + 10, 34, 30, () => { ui.panel = null; }, { size: 14 });
+  button(ctx, '✕', x + w - 46, y + 10, 34, 30, () => { ui.panel = null; ui.lvPg = undefined; }, { size: 14 });
   // --- trái: cấp, kinh nghiệm, cảnh giới
   const lx = x + 24, lw = 470;
   box(ctx, lx, y + 56, lw, 150, 12, 'rgba(255,220,140,0.07)');
@@ -125,25 +125,30 @@ export function drawLevelPanel(ctx, game) {
   button(ctx, 'Dùng', lx + lw - 84, y + 228, 72, 30, () => useDbl(game), { size: 12, primary: (o.items.dbl || 0) > 0 });
   // mỗi cấp được gì
   text(ctx, 'Mỗi lần lên cấp', lx, y + 298, 15, GOLD, { bold: true });
-  [`+${OL_RULE.ptsLv} điểm tiềm năng (C) · +${OL_RULE.skLv} điểm kỹ năng (K) · hồi đầy khí huyết, chân khí`, 'Kinh nghiệm quái: cao hơn mình +5%/cấp (tối đa +30%) · thấp hơn 5 cấp còn 50%, 8 cấp còn 15%',
-    'Tổ đội: thành viên cùng bản đồ được thêm 40% kinh nghiệm con quái đồng đội hạ', 'Tử vong mất 5% kinh nghiệm (thua tỷ đấu PK thì không mất)']
+  [`+${OL_RULE.ptsLv} điểm tiềm năng (C) · +${OL_RULE.skLv} điểm kỹ năng (K) · hồi đầy khí huyết, chân khí`, 'Kinh nghiệm quái: lệch 0–1 cấp cao nhất, lệch 5 cấp còn một nửa, quá 10 cấp gần như không có',
+    'Quái hơn ngươi 10 cấp: gần như không đánh nổi, mà nó đánh cực đau', `Tử vong mất ${OL_RULE.deathExp * 100}% kinh nghiệm (thua tỷ đấu, luận võ thì không mất)`]
     .forEach((l, i) => text(ctx, '• ' + l, lx + 4, y + 322 + i * 21, 12, INK, { max: lw - 8 }));
   // cảnh giới
   text(ctx, 'Cảnh giới', lx, y + 424, 15, GOLD, { bold: true });
-  OL_REALMS.forEach((R, i) => { const yy = y + 436 + i * 37, cur = realmOf(o.lv) === R, done = o.lv >= R.lv;
-    box(ctx, lx, yy, lw, 34, 8, cur ? 'rgba(255,200,255,0.12)' : 'rgba(255,255,255,0.04)');
-    text(ctx, OL_STAGE(olStage(R.lv)), lx + 12, yy + 15, 13, cur ? '#ffc8ff' : done ? INK : DIM, { bold: true }); text(ctx, R.lv > 1 ? `từ cấp ${R.lv}` : `cấp 1–9`, lx + 12, yy + 29, 10, DIM);
-    text(ctx, R.note, lx + lw - 12, yy + 22, 11, done ? '#9fe68a' : DIM, { align: 'right', max: 290 }); });
+  const cw = (lw - 8) / 2, short = n => n.replace('Công lực, khí huyết', 'Công, máu').replace('giảm sát thương', 'giảm thương');
+  OL_REALMS.forEach((R, i) => { const cx = lx + (i >> 2) * (cw + 8), yy = y + 434 + (i % 4) * 48, cur = realmOf(o.lv) === R, done = o.lv >= R.lv;
+    box(ctx, cx, yy, cw, 44, 8, cur ? 'rgba(255,200,255,0.15)' : 'rgba(255,255,255,0.045)'); if (cur) { ctx.strokeStyle = '#ffc8ff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(cx, yy, cw, 44, 8); ctx.stroke(); }
+    text(ctx, R.lv > 1 ? olTitle(R.lv) : 'Phàm thể', cx + 10, yy + 18, 13.5, cur ? '#ffc8ff' : done ? INK : DIM, { bold: true }); text(ctx, R.lv > 1 ? `từ cấp ${R.lv}` : 'cấp 1–9', cx + cw - 10, yy + 18, 11, DIM, { align: 'right' });
+    text(ctx, short(R.note), cx + 10, yy + 35, 11, done ? '#9fe68a' : DIM, { max: cw - 20 }); });
   // --- phải: quà thăng cấp
   const rx = x + 520, rw = w - 544;
-  text(ctx, 'Quà thăng cấp', rx, y + 74, 16, GOLD, { bold: true });
-  OL_LVGIFT.forEach((G0, i) => { const yy = y + 86 + i * 68, got = !!o.lvGift[G0.lv], can = o.lv >= G0.lv && !got;
-    box(ctx, rx, yy, rw, 62, 10, can ? 'rgba(255,220,140,0.12)' : 'rgba(255,255,255,0.04)');
-    if (im) { ctx.globalAlpha = got ? 0.4 : 1; ctx.drawImage(im, 7 * 128, 0, 128, 128, rx + 8, yy + 8, 46, 46); ctx.globalAlpha = 1; }
+  const NP = 7, pages = Math.ceil(OL_LVGIFT.length / NP), ready = OL_LVGIFT.filter(g => o.lv >= g.lv && !o.lvGift[g.lv]), first = OL_LVGIFT.indexOf(ready[0]);
+  const pg = Math.max(0, Math.min(pages - 1, ui.lvPg ?? Math.floor((first >= 0 ? first : Math.max(0, OL_LVGIFT.findIndex(g => g.lv > o.lv))) / NP)));
+  text(ctx, 'Quà thăng cấp', rx, y + 78, 16, GOLD, { bold: true });
+  if (ready.length > 1) button(ctx, `Nhận hết (${ready.length})`, rx + rw - 132, y + 54, 132, 32, () => { for (const G0 of ready) claim(game, G0); }, { size: 13, primary: true });
+  OL_LVGIFT.slice(pg * NP, pg * NP + NP).forEach((G0, i) => { const yy = y + 94 + i * 70, got = !!o.lvGift[G0.lv], can = o.lv >= G0.lv && !got;
+    box(ctx, rx, yy, rw, 64, 10, can ? 'rgba(255,220,140,0.12)' : 'rgba(255,255,255,0.04)');
+    if (im) { ctx.globalAlpha = got ? 0.4 : 1; ctx.drawImage(im, 7 * 128, 0, 128, 128, rx + 8, yy + 9, 46, 46); ctx.globalAlpha = 1; }
     text(ctx, `Cấp ${G0.lv}`, rx + 66, yy + 20, 15, can ? '#ffcf6a' : got ? DIM : INK, { bold: true });
     { const parts = giftText(G0).split(' · '), h2 = Math.ceil(parts.length / 2);
-      text(ctx, parts.slice(0, h2).join(' · '), rx + 66, yy + 38, 11, got ? DIM : INK, { max: rw - 186 }); text(ctx, parts.slice(h2).join(' · '), rx + 66, yy + 55, 11, got ? DIM : INK, { max: rw - 186 }); }
-    if (got) text(ctx, '✓ Đã nhận', rx + rw - 64, yy + 36, 13, '#9fe68a', { align: 'center', bold: true });
-    else button(ctx, can ? 'Nhận' : `Cấp ${G0.lv}`, rx + rw - 112, yy + 16, 96, 30, () => claim(game, G0), { size: 13, primary: can }); });
+      text(ctx, parts.slice(0, h2).join(' · '), rx + 66, yy + 39, 12, got ? DIM : INK, { max: rw - 186 }); text(ctx, parts.slice(h2).join(' · '), rx + 66, yy + 56, 12, got ? DIM : INK, { max: rw - 186 }); }
+    if (got) text(ctx, '✓ Đã nhận', rx + rw - 64, yy + 37, 13, '#9fe68a', { align: 'center', bold: true });
+    else button(ctx, can ? 'Nhận' : `Cấp ${G0.lv}`, rx + rw - 112, yy + 16, 96, 32, () => claim(game, G0), { size: 13, primary: can }); });
+  for (let k = 0; k < pages; k++) { const a0 = OL_LVGIFT[k * NP].lv, b0 = OL_LVGIFT[Math.min(OL_LVGIFT.length, k * NP + NP) - 1].lv; button(ctx, `Cấp ${a0}–${b0}`, rx + rw / 2 - pages * 66 + k * 132 + 4, y + h - 48, 124, 34, () => { ui.lvPg = k; }, { size: 13, primary: k === pg }); }
 }
 globalThis.__olGiftReady = o => OL_LVGIFT.some(g => o.lv >= g.lv && !(o.lvGift || {})[g.lv]);

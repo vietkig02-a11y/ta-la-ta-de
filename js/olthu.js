@@ -2,13 +2,13 @@
 //  · Phi kiếm: thứ duy nhất mua được bằng bạc của mình (cấp 10).
 //  · Thú cưỡi bang hội: Tiên Hạc, Kim Mao Sư Tử, Hỏa Phượng Hoàng. Mở cho cả bang bằng tiên thạch của mình hoặc bạc trong quỹ bang; ở trong bang mới cưỡi được.
 //  · Thú có 8 hướng × 8 khung chạy / vỗ cánh (assets/mounts/mo_*.webp), người ngồi trên lưng theo từng hệ (rd.webp). Lúc ra đòn thì đứng trên lưng thú mà đánh.
-import { W, H, bus, input, gfx } from './core.js?v=076245';
-import { addFx } from './combat.js?v=076245';
-import { ui, button, toast, note } from './ui.js?v=076245';
-import { save } from './quest.js?v=076245';
-import { mountAtlas } from './pets.js?v=076245';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=076245';
-import { linhIcon } from './olart.js?v=076245';
+import { W, H, bus, input, gfx } from './core.js?v=078247';
+import { addFx } from './combat.js?v=078247';
+import { ui, button, toast, note } from './ui.js?v=078247';
+import { save } from './quest.js?v=078247';
+import { mountAtlas } from './pets.js?v=078247';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=078247';
+import { linhIcon } from './olart.js?v=078247';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const THU = [

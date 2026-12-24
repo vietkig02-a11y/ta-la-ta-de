@@ -1,18 +1,18 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=076245';
-import { W, H, bus, input, assets, gfx } from './core.js?v=076245';
-import { drawMounted, thuOf, UP } from './olthu.js?v=076245';
-import { atlases } from './entities.js?v=076245';
-import { idlePose, drawSeated, SIT } from './sprites.js?v=076245';
-import { titleByName, drawPlaque } from './oldanh.js?v=076245';
-import { addText, pfx } from './combat.js?v=076245';
-import { ui, button, toast, note, FONT } from './ui.js?v=076245';
-import { save } from './quest.js?v=076245';
-import { OL_SERVER } from './olcfg.js?v=076245';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=076245';
-import { SCENES } from './data.js?v=076245';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=078247';
+import { W, H, bus, input, assets, gfx } from './core.js?v=078247';
+import { drawMounted, thuOf, UP } from './olthu.js?v=078247';
+import { atlases } from './entities.js?v=078247';
+import { idlePose, drawSeated, SIT } from './sprites.js?v=078247';
+import { titleByName, drawPlaque } from './oldanh.js?v=078247';
+import { addText, pfx } from './combat.js?v=078247';
+import { ui, button, toast, note, FONT } from './ui.js?v=078247';
+import { save } from './quest.js?v=078247';
+import { OL_SERVER } from './olcfg.js?v=078247';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=078247';
+import { SCENES } from './data.js?v=078247';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -94,7 +94,7 @@ class Remote {
   draw(ctx) {
     const dr = this.of && !this.dead ? dressOf(this.c, this.of) : null, A = (dr && dr.walk) || atlases[WALK[this.c]] || atlases.tadiem; if (!A) return;
     // linh thú đi theo (vẽ trước, nằm sau lưng)
-    if (this.pet && globalThis.__olDrawPet) { const P = this.pa = this.pa && this.pa.pet.id === this.pet ? this.pa : { isPet: true, pet: { id: this.pet, lv: 10 }, x: this.x - 60, y: this.y + 16, face: 1, hop: 0, t: 0, dir: 0 };
+    if (this.pet && globalThis.__olDrawPet) { const P = this.pa = this.pa && this.pa.pet.id === this.pet ? this.pa : { isPet: true, sz: 52, pet: { id: this.pet, lv: 10 }, x: this.x - 60, y: this.y + 16, face: 1, hop: 0, t: 0, dir: 0 };
       const dx = this.x - 60 - P.x, dy = this.y + 16 - P.y, l = Math.hypot(dx, dy); P.t += 0.016; if (l > 6) { const k = Math.min(1, 0.08); P.x += dx * k; P.y += dy * k; P.hop += 0.16; P.movT = 0.1; P.dir = dirOf8(dx, dy); } else P.movT = 0; if (l > 600) { P.x = this.x - 60; P.y = this.y + 16; }
       globalThis.__olDrawPet(ctx, P); }
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(this.x, this.y, 24, 8, 0, 0, 7); ctx.fill(); ctx.restore();
