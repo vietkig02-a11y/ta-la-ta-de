@@ -9,9 +9,9 @@
 //  Cấp bị động = điểm kỹ năng (tối đa 10) + dòng "Kĩ năng phòng thủ" trên trang bị. Lên boss và Yêu Đế chỉ còn một nửa hiệu lực.
 //  Ảnh: assets/olu_dt.webp (3×2 ô, Gemini vẽ)
 // ============================================================
-import { gfx } from './core.js?v=130104';
-import { addText } from './combat.js?v=130104';
-import { art } from './olart.js?v=130104';
+import { gfx } from './core.js?v=136064';
+import { addText } from './combat.js?v=136064';
+import { art } from './olart.js?v=136064';
 
 // p: tỉ lệ kích hoạt mỗi đòn (chiêu nhiều nhát tính một lần cho mỗi mục tiêu) · t: giây · v(n): mức theo cấp n
 export const DT = {
@@ -35,7 +35,7 @@ export function dtDeal(e) { let k = 1; if (e && e._dt) for (const id in e._dt) i
 export function dtHeal(e) { let k = 1; if (e && e._dt) for (const id in e._dt) if (e._dt[id].heal) k *= 1 - Math.min(0.95, e._dt[id].heal); return k; }
 // sau khi đòn đã trúng: có tỉ lệ gây hiệu ứng của phái
 export function dtProc(src, t, dealt) {
-  if (!src || !t || t.dead || t === src) return; const S = srcOf(src); if (!S || !DT[S[0]]) return; const D = DT[S[0]]; if (Math.random() >= D.p) return;
+  if (!src || !t || t.dead || t === src || (t.isPlayer && globalThis.__olPhuImm && globalThis.__olPhuImm(t))) return; const S = srcOf(src); if (!S || !DT[S[0]]) return; const D = DT[S[0]]; if (Math.random() >= D.p) return;
   const n = Math.min(15, S[1] + S[2]), v = D.v(n), h = big(t) ? 0.5 : 1, L = t._dt || (t._dt = {}), old = L[D.id], me = src.isPlayer || t.isPlayer; LIST.add(t);
   if (D.id === 'hh') { const Q = (old && old.q) || []; Q.push({ left: dealt * v.dot * h, per: dealt * v.dot * h / D.t }); if (Q.length > 4) Q.shift(); L.hh = { t: D.t, t0: D.t, q: Q, src, tk: old ? old.tk : 0.5, at: performance.now() }; }
   else { const s = L[D.id] = { t: D.t, t0: D.t, at: performance.now() }; for (const k in v) s[k] = v[k] * h; if (D.id === 'tc') { s.mx = old ? old.mx : t.maxHp; const cut = Math.round(s.mx * (1 - v.max * h)); t.maxHp = cut; const lose = Math.min(Math.max(0, t.hp - cut), dealt * 2); t.hp = Math.max(1, t.hp - lose); if (t.hp > t.maxHp) t.maxHp = Math.ceil(t.hp); } }

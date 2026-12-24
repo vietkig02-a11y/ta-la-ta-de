@@ -6,25 +6,26 @@
 //    Người ra đòn kết liễu nhận cả đống đồ: chắc chắn 1 món tím trở lên, 20% ra đồ đỏ. Khu 2 không tăng gì cho boss
 //    Chưa có máy chủ nên đạo hữu do máy điều khiển sẽ chạy tới trợ chiến (tối đa 9 người), luôn nhường đòn cuối cho người chơi
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=130104';
-import { SCENES } from './data.js?v=130104';
-import { addText, addFx, pfx, fx } from './combat.js?v=130104';
-import { ui, button, toast, note } from './ui.js?v=130104';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=130104';
-import { save } from './quest.js?v=130104';
-import { OL_MAPS, OL_BOSSMAP, OL_BOSS_RESPAWN, OL_BOSS_DAY, olBase, olRoom, olDp } from './oldata.js?v=130104';
-import { OL_BOSS, OL_WBOSS, OL_LOAI } from './olquai.js?v=130104';
-import { refOf, BIG, MOB_ARM, judge } from './olluat.js?v=130104';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogRollQ, ogName, OG_Q, ogIcon } from './olgear.js?v=130104';
-import { spawnMob, statsNow } from './online.js?v=130104';
-import { giveGem, randGem, gemName } from './olextra.js?v=130104';
-import { giveMat, matSet } from './olbreak.js?v=130104';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=130104';
-import { walkable } from './olnav.js?v=130104';
-import { skCast, skImg, skPreloadFar } from './olskfx.js?v=130104';
-import { Hero, heroOf } from './olbot.js?v=130104';
-import { serverNews, wbKey, wbKhu, wbSide } from './olbao.js?v=130104';
-import { setKhu } from './olcity.js?v=130104';
+import { ccOf } from './olcc.js?v=136064';
+import { W, H, bus, gfx } from './core.js?v=136064';
+import { SCENES } from './data.js?v=136064';
+import { addText, addFx, pfx, fx } from './combat.js?v=136064';
+import { ui, button, toast, note } from './ui.js?v=136064';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=136064';
+import { save } from './quest.js?v=136064';
+import { OL_MAPS, OL_BOSSMAP, OL_BOSS_RESPAWN, OL_BOSS_DAY, olBase, olRoom, olDp } from './oldata.js?v=136064';
+import { OL_BOSS, OL_WBOSS, OL_LOAI } from './olquai.js?v=136064';
+import { refOf, BIG, MOB_ARM, judge } from './olluat.js?v=136064';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogRollQ, ogName, OG_Q, ogIcon } from './olgear.js?v=136064';
+import { spawnMob, statsNow } from './online.js?v=136064';
+import { giveGem, randGem, gemName } from './olextra.js?v=136064';
+import { giveMat, matSet } from './olbreak.js?v=136064';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=136064';
+import { walkable } from './olnav.js?v=136064';
+import { skCast, skImg, skPreloadFar } from './olskfx.js?v=136064';
+import { Hero, heroOf } from './olbot.js?v=136064';
+import { serverNews, wbKey, wbKhu, wbSide } from './olbao.js?v=136064';
+import { setKhu } from './olcity.js?v=136064';
 
 const G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const MOC = [0.8, 0.6, 0.4, 0.2, 0.05], WIN_T = 18, WIN_MAX = 8, HIT_N = 3;
@@ -77,7 +78,7 @@ function fight(game, R, e, dt) {
   if (on) { if (e.olKind === 'world') MEM[e._key] = { hp: e.hp, t: Date.now() }; C.on = now; C.tgt = e; }
   // không ai đánh: hồi máu dần
   else if (e.hp < e.maxHp) { e.hp = Math.min(e.maxHp, e.hp + e.maxHp * (e.olKind === 'world' ? 0.004 : 0.05) * dt); if (e.hp >= e.maxHp) { delete MEM[e._key]; e._moc = 0; } }
-  if (!on || e._olAk) return;
+  if (!on || e._olAk) return; if (e._cc) { const c = ccOf(e); if (c && (c.stop || c.mute)) return; }
   // chiêu lớn có báo trước: vòng dưới chân từng người · chấn địa quanh thân · dải xé gió
   e.spT -= dt; if (e.spT > 0) return; const wd = e.olKind === 'world', big = wd || BIG(e.olLv), rage = e.hp < e.maxHp * 0.4, L = OL_LOAI[e.olType] || {}, col = L.col || '255,90,70', NM = SPN[L.body] || SPN.b, U = [p, ...game.allies].filter(u => u && !u.dead && Math.hypot(u.x - e.x, u.y - e.y) < 900); if (!U.length) return;
   e.spN = (e.spN || 0) + 1; e.spT = (wd ? 6.6 : big ? 7.4 : 8.4) * (rage ? 0.72 : 1) * rand(0.9, 1.1); const T = wd ? 1.25 : big ? 1.4 : 1.55, k = wd ? 0.24 : big ? 0.14 : 0.1, sp = SP[e.olLv] || SP[5], add = m => R.marks.push({ t: 0, T, k, col, e, ...m });

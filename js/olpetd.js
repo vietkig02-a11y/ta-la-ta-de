@@ -1,0 +1,45 @@
+// LINH THÚ (bản Online): không có phẩm cấp, mỗi con một hiệu ứng riêng
+//  a: khi linh thú ra đòn có tỉ lệ gây hiệu ứng (tỉ lệ nhích dần theo cấp) · p: bị động, luôn có tác dụng khi theo chủ
+//  w: độ thường gặp khi ấp trứng (Tỳ Hưu hiếm nhất)
+import { CC, ccSet } from './olcc.js?v=136064';
+const pc = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%';
+const A = (cc, t, extra) => ({ ty: 'a', cc, t, say: ch => `Khi ra đòn, ${pc(ch)} khiến mục tiêu ${extra}` });
+export const OPET = {
+  tunhi: { w: 10, col: [200, 140, 255], el: 'g_tim', ...A('ngu', 3, 'ngủ mê 3 giây (trúng 3 đòn thì tỉnh)'), tag: 'Ru ngủ' },
+  hongnhi: { w: 12, col: [255, 120, 130], el: 'kientamma', ...A('troi', 2.6, 'bị trói chân 2,6 giây'), tag: 'Trói chân' },
+  hoangnhi: { w: 12, col: [220, 215, 110], el: 'g_doc', ...A('cam', 3.5, 'câm lặng 3,5 giây, không ra được chiêu'), tag: 'Câm lặng' },
+  maxa: { w: 10, col: [170, 230, 120], el: 'xaanh', ...A('da', 2, 'hóa đá 2 giây, lúc đó nhận thêm 10% sát thương'), tag: 'Hóa đá' },
+  hoalonglan: { w: 8, col: [255, 150, 80], el: 'g_fire', ...A('so', 2, 'khiếp sợ bỏ chạy 2 giây'), tag: 'Khiếp sợ' },
+  loilan: { w: 5, col: [130, 170, 255], el: 'g_tim', ...A('choang', 1.6, 'choáng 1,6 giây'), tag: 'Choáng', nw: 1 },
+  cuuvi: { w: 5, col: [255, 150, 220], el: 'hgkc2', ...A('me', 4, 'bị mê hoặc 4 giây, nửa số đòn đánh hụt'), tag: 'Mê hoặc', nw: 1 },
+  lamnhi: { w: 12, col: [120, 190, 255], el: 'g_ice', ty: 'a', qi: 0.02, tag: 'Hồi khí', say: () => 'Mỗi đòn của linh thú hồi 2% chân khí cho chủ' },
+  thanhnga: { w: 12, col: [150, 235, 190], el: 'g_doc', ty: 'p', pot: 0.2, tag: 'Dược hiệu', say: () => 'Bình máu, bình khí hồi thêm 20%' },
+  thanhgiao: { w: 8, col: [110, 220, 200], el: 'g_rong', ty: 'p', b: { spd: 0.08 }, tag: 'Tốc chạy', say: () => 'Tốc chạy của chủ +8%' },
+  nguyenlinh: { w: 6, col: [255, 170, 200], el: 'hgkc2', ty: 'p', b: { cdr: 0.06 }, tag: 'Hồi chiêu', say: () => 'Chiêu thức hồi nhanh hơn 6%' },
+  thienkinh: { w: 6, col: [120, 200, 255], el: 'c_thienkinh', ty: 'p', kh: 0.1, tag: 'Hộ thuẫn', say: () => 'Khi giao chiến, 20 giây một lần dựng màng nước chặn sát thương bằng 10% khí huyết' },
+  thanhnhi: { w: 6, col: [225, 235, 255], el: 'bachquy', ty: 'p', luck: 0.1, tag: 'Tỉ lệ rơi đồ', say: () => 'Tỉ lệ rơi đồ và vật phẩm +10%' },
+  bachtrach: { w: 2.2, col: [190, 225, 255], el: 'bachquy', ty: 'p', exp: 0.1, tag: 'Kinh nghiệm', nw: 1, say: () => 'Kinh nghiệm đánh quái +10%' },
+  phuonghoang: { w: 1.6, col: [255, 140, 90], el: 'phuonghoang', ty: 'p', niet: 0.35, tag: 'Niết bàn', say: () => 'Đòn chí tử không giết được chủ, hồi ngay 35% khí huyết · 10 phút một lần' },
+  tyhuu: { w: 0.6, col: [255, 214, 90], el: 'g_rong', ty: 'p', gold: 0.1, tag: 'Bạc nhận được', nw: 1, say: () => 'Mọi khoản bạc từ quái, boss, phó bản +10%' },
+};
+export const NEWPET = [
+  { id: 'loilan', name: 'Lôi Kỳ Lân', d: 'Kỳ lân non sinh ra giữa giông bão, sừng vàng lúc nào cũng nổ lách tách. Giậm chân một cái là sét đánh.' },
+  { id: 'cuuvi', name: 'Cửu Vĩ Linh Hồ', d: 'Hồ ly chín đuôi tu ở Đào Hoa Cốc. Khẽ phẩy đuôi, kẻ địch đã quên mất mình đang đánh ai.' },
+  { id: 'bachtrach', name: 'Bạch Trạch', d: 'Thần thú thông hiểu vạn vật, đi theo ai thì người đó ngộ đạo nhanh hơn.' },
+  { id: 'tyhuu', name: 'Tỳ Hưu', d: 'Thần thú nuốt vàng nhả bạc, có miệng ăn mà không có đường ra. Hiếm nhất trong các linh thú.' },
+];
+export const procCh = (id, lv) => (OPET[id].cc ? 0.09 + 0.0006 * lv : 1);
+export const petSay = (id, lv) => OPET[id].say(procCh(id, lv));
+export const PIDS = Object.keys(OPET);
+// trứng càng quý, cơ hội ra linh thú hiếm càng cao
+const EK = [1, 0.72, 0.48, 0.28];
+export const eggOdds = tier => { const W = PIDS.map(k => Math.pow(OPET[k].w, EK[tier])), s = W.reduce((a, b) => a + b, 0); return Object.fromEntries(PIDS.map((k, i) => [k, W[i] / s])); };
+export function eggRoll(tier) { const O = eggOdds(tier); let r = Math.random(); for (const k of PIDS) if ((r -= O[k]) < 0) return k; return PIDS[0]; }
+// ---------- linh thú đang theo chủ ----------
+export const actId = o => { const L = o && o.pets && o.pets.list; if (!L) return ''; const a = L.find(x => x.uid === o.pets.active); return a && OPET[a.id] ? a.id : ''; };
+const eff = o => OPET[actId(o)] || null;
+export const petGold = o => { const E = eff(o); return 1 + ((E && E.gold) || 0); }, petExp = o => { const E = eff(o); return 1 + ((E && E.exp) || 0); }, petPot = o => { const E = eff(o); return 1 + ((E && E.pot) || 0); }, petLuck = o => { const E = eff(o); return (E && E.luck) || 0; };
+export const petBonus = o => { const E = eff(o); return (E && E.b) || {}; };
+globalThis.__olPetGold = petGold;
+// linh thú vừa đánh trúng mục tiêu
+export function petProc(id, lv, tg, p) { const E = OPET[id]; if (!E || !tg || tg.dead) return; if (E.qi && p.isPlayer) p.qi = Math.min(p.maxQi, p.qi + p.maxQi * E.qi); if (E.cc && Math.random() < procCh(id, lv)) ccSet(tg, E.cc, E.t, p); }

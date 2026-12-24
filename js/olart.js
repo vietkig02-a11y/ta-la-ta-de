@@ -1,5 +1,5 @@
 // Ảnh giao diện và tờ khung hình tải sau (assets/olu_*.webp) dùng chung cho các bảng Online
-import { assets } from './core.js?v=130104';
+import { assets } from './core.js?v=136064';
 const bad = new Set();
 export function art(n) { const v = assets.img[n]; if (v) return v; if (!bad.has(n) && assets.lazy) assets.lazy(n).catch(() => { bad.add(n); setTimeout(() => bad.delete(n), 8000); }); return null; }
 // vẽ ô thứ i của tờ cols × rows, canh giữa ở (x, y), rộng w

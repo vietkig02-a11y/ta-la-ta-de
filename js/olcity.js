@@ -4,27 +4,27 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { W, H, bus, input, assets } from './core.js?v=130104';
-import { addText, addFx, pfx, PFX } from './combat.js?v=130104';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=130104';
-import { save } from './quest.js?v=130104';
-import { atlases } from './entities.js?v=130104';
-import { idlePose } from './sprites.js?v=130104';
-import { SCENES } from './data.js?v=130104';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=130104';
-import { ogRecalc, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS } from './olgear.js?v=130104';
-import { askBag } from './olbag.js?v=130104';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=130104';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=130104';
-import { skImg, skTrim } from './olskfx.js?v=130104';
-import { cell } from './olart.js?v=130104';
-import { OL_MATS, OL_MATS2, matsOf, giveMat } from './olbreak.js?v=130104';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=130104';
-import { TB, titleByName, drawPlaque } from './oldanh.js?v=130104';
-import { olStats } from './online.js?v=130104';
-import { powerOf, teamToggle } from './olbot.js?v=130104';
-import { duelStart } from './olinst.js?v=130104';
-import { teleOut, teleBusy } from './oltele.js?v=130104';
+import { W, H, bus, input, assets } from './core.js?v=136064';
+import { addText, addFx, pfx, PFX } from './combat.js?v=136064';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=136064';
+import { save } from './quest.js?v=136064';
+import { atlases } from './entities.js?v=136064';
+import { idlePose } from './sprites.js?v=136064';
+import { SCENES } from './data.js?v=136064';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=136064';
+import { ogRecalc, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS } from './olgear.js?v=136064';
+import { askBag } from './olbag.js?v=136064';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=136064';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=136064';
+import { skImg, skTrim } from './olskfx.js?v=136064';
+import { cell } from './olart.js?v=136064';
+import { OL_MATS, OL_MATS2, matsOf, giveMat } from './olbreak.js?v=136064';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=136064';
+import { TB, titleByName, drawPlaque } from './oldanh.js?v=136064';
+import { olStats } from './online.js?v=136064';
+import { powerOf, teamToggle } from './olbot.js?v=136064';
+import { duelStart } from './olinst.js?v=136064';
+import { teleOut, teleBusy } from './oltele.js?v=136064';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------

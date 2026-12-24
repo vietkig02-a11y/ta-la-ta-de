@@ -1,12 +1,12 @@
 // THÚ CƯỠI (có Ngự Kiếm) và LINH THÚ (nở ngẫu nhiên từ trứng, thăng cấp, theo chủ đánh địch).
 // Ảnh do Gemini vẽ theo nét truyện (gửi kèm ảnh mẫu): assets/mounts.webp (4×2 ô, nhìn ngang quay phải) · assets/pets.webp (4×4: 12 linh thú + 4 trứng).
 // Linh thú lấy từ các linh vật trong truyện: năm Diễm quỷ, Thanh Nhi hóa cú, Thanh Nga, Ma Xà, Thiên Kình, Thanh Giao, Hỏa Long Lân, Phượng Hoàng, Nguyên Linh.
-import { W, H, assets, bus, input, bitmap } from './core.js?v=130104';
-import { realmAtk } from './data.js?v=130104';
-import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=130104';
-import { ui, button, toast, note, FONT } from './ui.js?v=130104';
-import { save } from './quest.js?v=130104';
-import { Atlas, SIT } from './sprites.js?v=130104';
+import { W, H, assets, bus, input, bitmap } from './core.js?v=136064';
+import { realmAtk } from './data.js?v=136064';
+import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=136064';
+import { ui, button, toast, note, FONT } from './ui.js?v=136064';
+import { save } from './quest.js?v=136064';
+import { Atlas, SIT } from './sprites.js?v=136064';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -31,8 +31,8 @@ const MB = Object.fromEntries(MOUNTS.map((m, i) => [m.id, { ...m, i }]));
 // độ cao chỗ ngồi/đứng khi vừa cưỡi vừa ra đòn (model thú không người cưỡi + Tạ Diệm ra chiêu phía trên)
 const SEAT = { ngukiem: 16, tuanma: 50, xetrau: 46, xengua: 50, thuyenrong: 34, hongquang: 30, thaitang: 36, moto: 30 };
 // model tọa kỵ 8 hướng: mr_* = có người cưỡi · mo_* = thú không người cưỡi (assets/mounts, tải khi cần)
-const LZV = '6';   // đổi khi cập nhật ảnh trong assets/mounts, assets/pets
-const LZ = { mounts: { at: {}, meta: null, p: null }, pets: { at: {}, meta: null, p: null } };
+const LZV = '8';   // đổi khi cập nhật ảnh trong assets/mounts, assets/pets
+const LZ = { mounts: { at: {}, meta: null, p: null }, pets: { at: {}, meta: null, p: null }, tiny: { at: {}, meta: null, p: null } };
 function lazyAtlas(dir, n) {
   const L = LZ[dir]; if (L.at[n]) return L.at[n] === 1 ? null : L.at[n];
   if (!L.meta) { if (!L.p) L.p = fetch('assets/' + dir + '/meta.json?v=' + LZV).then(r => r.json()).then(j => { L.meta = j; }).catch(() => { L.meta = {}; }); return null; }
@@ -41,7 +41,8 @@ function lazyAtlas(dir, n) {
   if (globalThis.__OL_ONLY) bitmap(u).then(b => { L.at[n] = new Atlas(b, m); }, plain); else plain();
   return null;
 }
-const mountAtlas = n => lazyAtlas('mounts', n), petAtlas = n => lazyAtlas('pets', n);
+const mountAtlas = n => lazyAtlas('mounts', n), petAtlas = n => lazyAtlas('pets', n), tinyAtlas = n => lazyAtlas('tiny', n);
+function dropMount(n) { const A = LZ.mounts.at[n]; if (A === 1) return false; if (A && A.img && A.img.close) { const im = A.img; setTimeout(() => { try { im.close(); } catch (e) {} }, 1500); } delete LZ.mounts.at[n]; return true; }   // trả bộ nhớ tờ lâu không dùng
 const dirOf = (dx, dy) => (((Math.round((Math.atan2(dy, dx) * 180 / Math.PI - 90) / 45)) % 8) + 8) % 8;
 globalThis.__mountAtlas = mountAtlas;
 
@@ -68,6 +69,8 @@ export const PETS = [
 // linh thú cũ (bản trước) → linh thú mới cùng vị trí
 const PET_OLD = { ngoctho: 'hongnhi', thanhxa: 'hoangnhi', kimthiem: 'lamnhi', hoaho: 'tunhi', banglang: 'thanhnga', loiung: 'thanhnhi', huyenquy: 'maxa', tudiep: 'thienkinh', kylan: 'thanhgiao', hacklong: 'hoalonglan', cuuvi: 'phuonghoang', phuongsu: 'nguyenlinh' };
 const PB = Object.fromEntries(PETS.map((p, i) => [p.id, { ...p, i }]));
+// linh thú chỉ có ở bản Online (không vào trứng của bản cốt truyện)
+export function addPet(p) { if (!PB[p.id]) PB[p.id] = { q: 1, stat: {}, ...p }; }
 // trứng: tỉ lệ (%) ra từng độ hiếm
 export const EGGS = [
   { name: 'Phàm Thú Noãn', cost: 6, odds: [60, 30, 8, 2, 0] },
@@ -185,7 +188,7 @@ const petCell = i => { const im = assets.img.pets; if (!im) return null; const c
 function drawPet(ctx, a) {
   const P = PB[a.pet.id], c = petCell(P.i); let top = 0; const s = a.sz || 64 + 6 * P.q + a.pet.lv * 0.6, bob = Math.abs(Math.sin(a.hop)) * 8, lg = a.lunge > 0 ? a.face * 16 : 0;
   ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, s * 0.32, s * 0.1, 0, 0, 7); ctx.fill();
-  if (P.q >= 3) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(a.x, a.y - s * 0.4, 2, a.x, a.y - s * 0.4, s * 0.6); g.addColorStop(0, rgb(PET_Q[P.q].col, 0.35)); g.addColorStop(1, rgb(PET_Q[P.q].col, 0)); ctx.fillStyle = g; ctx.fillRect(a.x - s, a.y - s * 1.2, s * 2, s * 1.4); ctx.globalCompositeOperation = 'source-over'; }
+  if (!a.col && P.q >= 3) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(a.x, a.y - s * 0.4, 2, a.x, a.y - s * 0.4, s * 0.6); g.addColorStop(0, rgb(PET_Q[P.q].col, 0.35)); g.addColorStop(1, rgb(PET_Q[P.q].col, 0)); ctx.fillStyle = g; ctx.fillRect(a.x - s, a.y - s * 1.2, s * 2, s * 1.4); ctx.globalCompositeOperation = 'source-over'; }
   // model linh thú 8 hướng (assets/pets, tải khi cần); chưa có thì dùng ảnh tĩnh cũ
   const PA = (P.q < 4 || a.sz) && petAtlas('pe_' + P.id);
   if (PA) { const d = a.dir || 0, v = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]][d], lk = a.lunge > 0 ? 16 : 0, fly = P.id === 'thanhnga' || P.id === 'thanhnhi' || P.id === 'thienkinh' || P.id === 'phuonghoang' || P.id === 'nguyenlinh' ? Math.sin(a.t * 3) * 5 - 8 : 0, hit = a.lunge > 0 && PA.m.anims.attack ? 'attack' : 'walk'; top = 1.25 * s - fly;
@@ -193,7 +196,7 @@ function drawPet(ctx, a) {
   else if (c) { ctx.translate(a.x + lg, a.y - bob); if (a.face < 0) ctx.scale(-1, 1); ctx.drawImage(c[0], c[1], c[2], c[3], c[3], -s / 2, -s * 0.92, s, s); }
   else { ctx.fillStyle = rgb(PET_Q[P.q].col); ctx.beginPath(); ctx.arc(a.x, a.y - 20 - bob, 16, 0, 7); ctx.fill(); }
   ctx.restore();
-  if (!a.noName) text(ctx, `${P.name} Lv${a.pet.lv}`, a.x, a.y - (a.sz ? Math.max(top, s) + 6 : s + 2), 11, rgb(PET_Q[P.q].col), { align: 'center', bold: true });
+  if (!a.noName) text(ctx, `${P.name} Lv${a.pet.lv}`, a.x, a.y - (a.sz ? Math.max(top, s) + 6 : s + 2), 11, rgb(a.col || PET_Q[P.q].col), { align: 'center', bold: true });
 }
 // vẽ tọa kỵ dưới chân, trả về độ nâng người (Player.draw gọi)
 globalThis.__mountDraw = (ctx, p) => {
@@ -318,4 +321,4 @@ function drawMountPanel(ctx, game, x0, y0) {
       m.cur = M.id; m.on = false; refresh(game); bus.emit('sfx', 'upgrade'); save(st); }, { primary: !own && st.points >= M.cost, size: 12 });
   });
 }
-export { drawPet, mountAtlas, petAtlas };
+export { drawPet, mountAtlas, petAtlas, tinyAtlas, dropMount };

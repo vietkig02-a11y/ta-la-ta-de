@@ -3,12 +3,14 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus, assets, gfx } from './core.js?v=130104';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=130104';
-import { dot } from './nhe.js?v=130104';
-import { dtGround, dtTop } from './oldt.js?v=130104';
-import { skUpdate, skDraw, skDrawGround, skClear, skPreload, tail, tailRowOf } from './olskfx.js?v=130104';
-import { teleGround, teleTop } from './oltele.js?v=130104';
+import { bus, assets, gfx } from './core.js?v=136064';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=136064';
+import { dot } from './nhe.js?v=136064';
+import { dtGround, dtTop } from './oldt.js?v=136064';
+import { skUpdate, skDraw, skDrawGround, skClear, skPreload, tail, tailRowOf } from './olskfx.js?v=136064';
+import { teleGround, teleTop } from './oltele.js?v=136064';
+import { rezDraw } from './olsinh.js?v=136064';
+import { ccDraw } from './olcc.js?v=136064';
 
 const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], gb: [], ga: [], gs: [], sid: null };
 // CHUỖI HIỆU ỨNG GEMINI (assets/gfx_<hệ>_<chiêu>.webp: 4×4 khung có alpha, vẽ thường không cộng sáng): chiêu tấn công kiểu tranh vẽ, gọn ở tâm; vòng hộ thể (số 8) dạng pixel
@@ -184,7 +186,7 @@ export function olFxGround(g) {
 }
 // ---------- vẽ: trên cùng (vật bay, vật ghim, vật rơi) ----------
 export function olFxTop(g) {
-  dtTop(g); teleTop(g);
+  dtTop(g); ccDraw(g); teleTop(g);
   if (globalThis.__olColDbg && globalThis.__olColDraw && globalThis.__tldGame) globalThis.__olColDraw(g, globalThis.__tldGame.scene);
   const now = performance.now() / 1000;
   for (const b of L.bites) drawBite(g, b);
@@ -222,7 +224,7 @@ export function olFxTop(g) {
     else { g.translate(d.x, y); g.rotate(Math.PI / 2 + d.tilt); g.translate(-d.x, -y); obj(g, d.kind, d.x + 6 * d.size, y, 0, d.col, d.size * 1.25, now, a, d.land); }
     g.restore();
   }
-  skDraw(g);
+  skDraw(g); rezDraw(g);
 }
 function drawBite(g, b) {
   const k = b.t / b.life; g.save(); g.translate(b.x, b.y); g.scale(b.size, b.size); g.globalAlpha = Math.min(1, (1 - k) * 2.5); g.lineCap = 'round';

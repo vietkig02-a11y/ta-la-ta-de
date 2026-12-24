@@ -5,15 +5,17 @@
 // · Đan dược hồi dần trong 3 giây, mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ · Tiên Lộ Hoàn hồi ngay 30%
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
 // · Huyết đan hồi theo % khí huyết tối đa (có mức tối thiểu)
-import { W, H, bus, input, assets } from './core.js?v=130104';
-import { addText, addFx } from './combat.js?v=130104';
-import { ui, button, toast, FONT } from './ui.js?v=130104';
-import { save } from './quest.js?v=130104';
-import { dtHeal } from './oldt.js?v=130104';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=130104';
-import { olGainExp } from './online.js?v=130104';
-import { cell } from './olart.js?v=130104';
-import { dressOf } from './olvk.js?v=130104';
+import { W, H, bus, input, assets } from './core.js?v=136064';
+import { addText, addFx } from './combat.js?v=136064';
+import { ui, button, toast, FONT } from './ui.js?v=136064';
+import { save } from './quest.js?v=136064';
+import { dtHeal } from './oldt.js?v=136064';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=136064';
+import { olGainExp } from './online.js?v=136064';
+import { cell } from './olart.js?v=136064';
+import { dressOf } from './olvk.js?v=136064';
+import { phuNoHeal } from './olphu.js?v=136064';
+import { petPot } from './olpetd.js?v=136064';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -57,6 +59,7 @@ export function vitalUpdate(game, p, dt, S) {
     else if (v.sit) { hp += p.maxHp * V.sitP; mp += p.maxQi * V.sitP; }
     else if (out) { hp += p.maxHp * V.outHp; mp += p.maxQi * V.outMp; }
     mp += Math.max(0, p.maxQi - p.qi) * (S.lostM || 0) * k; if (p._dt) { const q = dtHeal(p); hp *= q; mp *= q; }   // hồi theo phần đã mất (trang bị) · Huyết Mạch Nghịch Lưu làm hồi kém đi
+    if (!safe && phuNoHeal(game.state)) hp = 0;   // Hóa Huyết Phù chưa tinh luyện: mất tự hồi phục
     const dh = Math.min(p.maxHp - p.hp, hp), dm = Math.min(p.maxQi - p.qi, mp);
     p.hp += Math.max(0, dh); p.qi += Math.max(0, dm);
     if (!fast || v.sit) { if (dh >= 1) addText(p.x - 26, p.y - 120, '+' + Math.round(dh), '#9ff0b0', 13); if (dm >= 1) addText(p.x + 26, p.y - 120, '+' + Math.round(dm), '#9fc8ff', 13); }
@@ -76,6 +79,7 @@ export function potCount(o, kd) { return (kd === 'tl' ? ['tienlo'] : TIERS[kd]).
 export function usePot(game, kd, auto) {
   const st = game.state, o = st.ol, p = game.player; if (!p || p.dead) return false;
   if ((p.cd['pot_' + kd] || 0) > 0) { if (!auto) addText(p.x, p.y - 130, `Chờ ${Math.ceil(p.cd['pot_' + kd])} giây`, '#c9b8d8', 14); return false; }
+  if ((kd === 'hp' || kd === 'tl') && phuNoHeal(st)) { if (!auto || !(p._nhT > performance.now())) { p._nhT = performance.now() + 8000; addText(p.x, p.y - 130, 'Hóa Huyết Phù chưa tinh luyện: không dùng được bình máu', '#ff9a8a', 14); } return false; }
   if (kd === 'dbl') return globalThis.__olUseDbl ? globalThis.__olUseDbl(game) : false;
   if (kd === 'tl') {
     if (!has(o, 'tienlo')) { if (!auto) addText(p.x, p.y - 130, 'Hết Tiên Lộ Hoàn', '#c9b8d8', 15); return false; }
@@ -88,7 +92,7 @@ export function usePot(game, kd, auto) {
   // bậc nhỏ nhất đủ bù ~80% lượng thiếu, không thì bậc lớn nhất đang có
   const id = ids.find(i => potAmt(p, OL_ITEMS[i], kd) >= need * 0.8) || ids[ids.length - 1], I = OL_ITEMS[id];
   o.items[id]--; const n = Math.round(V.potT / 0.5);
-  vs(p).hot[kd] = { id, per: potAmt(p, I, kd) / n, n, t: 0 }; p.cd['pot_' + kd] = V.potCd;
+  vs(p).hot[kd] = { id, per: potAmt(p, I, kd) * petPot(o) / n, n, t: 0 }; p.cd['pot_' + kd] = V.potCd;
   addText(p.x, p.y - 150, I.name, rgb(I.col), 15); bus.emit('sfx', 'ding'); return true;
 }
 // tự dùng thuốc (online.js gọi khi bật o.auto.pot)
@@ -138,7 +142,7 @@ export function drawVitalHud(ctx, game, x, y, noChips) {
 }
 // người đang thiền: ngồi kiết già lơ lửng trên đài sen linh khí (assets/olu_sen.webp, 4 × 4 khung, tâm đài ở 50% / 77%). Trả về true khi đã vẽ thay hình thường
 export function drawThien(ctx, p) {
-  const v = p && p._v; if (!v || !v.sit || p.hidden || p.dead || !p.state || !p.state.ol) return false; const o = p.state.ol, n = performance.now(), t = n / 1000, k = Math.min(1, (n - (v.st || 0)) / 450), e = k * (2 - k), D = dressOf(o.cls, p._of || 'k|0000000'), R = D && D.walk; if (!R || !R.thien) return false;
+  const v = p && p._v; if (!v || !v.sit || p.hidden || p.dead || !p.state || !p.state.ol) return false; const o = p.state.ol, n = performance.now(), t = n / 1000, k = Math.min(1, (n - (v.st || 0)) / 450), e = k * (2 - k), D = dressOf(o.cls, p._of ? (p._of[0] === 't' ? 'k|c' + (p._of[2] || 0) : p._of) : 'k|0000000'), R = D && D.walk; if (!R || !R.thien) return false;
   const sc = p.scale || 0.85, h = (16 + Math.sin(t * 1.5) * 3) * e, x = p.x, y = p.y; ctx.save(); { const g = ctx.createRadialGradient(x, y / 0.42, 6, x, y / 0.42, 84); g.addColorStop(0, 'rgba(6,16,38,0.62)'); g.addColorStop(0.6, 'rgba(6,16,38,0.34)'); g.addColorStop(1, 'rgba(6,16,38,0)'); ctx.scale(1, 0.42); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y / 0.42, 84, 0, 7); ctx.fill(); } ctx.restore();
   cell(ctx, 'olu_sen', 4, 4, Math.floor(t * 11) % 16, x, y - h, 214 * sc * (0.55 + 0.45 * e), { py: 0.77, a: e }); const ok = R.thien(ctx, x, y - h - 7, sc, t); return ok;
 }

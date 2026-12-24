@@ -4,13 +4,13 @@
 //  · Mỗi chỉ số chính của từng món chênh nhau (độ chuẩn 80–100%), dòng phụ ngẫu nhiên: Thiên 3 · Địa, Huyền 2 · Tinh, Lương 1; cường hóa tăng cả chỉ số chính lẫn dòng phụ
 //  · Cộng dồn từ trang bị, mỗi chỉ số phần trăm không vượt quá 70%
 // Ảnh: ol_eqc_<phái>.webp (đồ khóa phái, 10 cột ô × 6 hàng kiểu) · ol_eqd1/2.webp (đồ chung đặc biệt) · ol_eq_icons.webp (đồ chung thường).
-import { W, H, bus, assets } from './core.js?v=130104';
-import { addText } from './combat.js?v=130104';
-import { ui, button, toast, note, FONT } from './ui.js?v=130104';
-import { save } from './quest.js?v=130104';
-import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=130104';
-import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=130104';
-import { art } from './olart.js?v=130104';
+import { W, H, bus, assets } from './core.js?v=136064';
+import { addText } from './combat.js?v=136064';
+import { ui, button, toast, note, FONT } from './ui.js?v=136064';
+import { save } from './quest.js?v=136064';
+import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=136064';
+import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=136064';
+import { art } from './olart.js?v=136064';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
@@ -165,7 +165,7 @@ export function ogRecalc(st) {
   if (globalThis.__ofSet) globalThis.__ofSet(worn, b);   // hào quang cường hóa toàn thân (olforge.js)
   if (globalThis.__olCosBonus) { const c = globalThis.__olCosBonus(st.ol); for (const k in c) b[k] = (b[k] || 0) + c[k]; }   // Vạn Hóa Tiên Y (olcos.js)
   for (const k of PCT) if (b[k] > OG_CAP) b[k] = OG_CAP; if (b.crit > OG_CAP * 100) b.crit = OG_CAP * 100;
-  st.ol.gb = b; return b;
+  if (globalThis.__olPhuDirty) globalThis.__olPhuDirty(); st.ol.gb = b; return b;
 }
 function refresh(game) { ogRecalc(game.state); const p = game.player; if (p) { const k = p.maxHp ? p.hp / p.maxHp : 1; p.applySoul(false); p.hp = p.maxHp * k; } save(game.state); }
 const isOn = (g, it) => g.on[it.slot] === it.uid;
@@ -182,12 +182,12 @@ export function ogRollQ(kind, rare = 1) { const w = (QW[kind] || QW.mob).map((v,
 bus.on('enemy_dead', ({ e }) => {
   const game = globalThis.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._ogDrop) return; e._ogDrop = true;
   const kind = e.olKind || 'mob', dg = !!e._dgMob; if ((kind === 'boss' || kind === 'world') && !dg) return;   // boss bản đồ: đồ rơi theo mốc máu, không ăn thưởng khu 2 (olboss.js)
-  const rare = dg ? 1.8 : globalThis.__olKhuRare ? globalThis.__olKhuRare(game.state) : 1, n = kind === 'boss' ? 6 : Math.random() < (kind === 'elite' ? 0.35 : 0.07) * (dg ? 3 : rare > 1 ? 1.5 : 1) ? 1 : 0;
-  for (let i = 0; i < n; i++) { const t = ogTierOfLv(e.olLv) - (Math.random() < 0.2 ? 1 : 0), it = ogMake(game.state, null, t, ogRollQ(kind, rare), { drop: true });
+  const rare = dg ? 1.8 : globalThis.__olKhuRare ? globalThis.__olKhuRare(game.state) : 1, lk = globalThis.__olPhuLuck ? globalThis.__olPhuLuck(game.state) : 1, n = kind === 'boss' ? 6 : Math.random() < (kind === 'elite' ? 0.35 : 0.07) * (dg ? 3 : rare > 1 ? 1.5 : 1) * lk ? 1 : 0; if (n && lk > 1) globalThis.__olPhuLucky(game);
+  for (let i = 0; i < n; i++) { const t = ogTierOfLv(e.olLv) - (Math.random() < 0.2 ? 1 : 0), it = ogMake(game.state, null, t, ogRollQ(kind, rare * lk), { drop: true });
     const ox = n > 2 ? Math.cos(i / n * Math.PI * 2) * 80 : i * 30, oy = n > 2 ? Math.sin(i / n * Math.PI * 2) * 46 : -i * 22;
     if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'gear', q: it.q, label: ogName(it), x: e.x + ox, y: e.y + oy, give: (x, y) => ogGive(game, it, x, y), icon: (c, x, y, s) => ogIcon(c, it, x, y, s) });
     else ogGive(game, it, e.x + ox, e.y + oy); }
-  const g = ogState(game.state), ns = kind === 'boss' ? 6 : kind === 'elite' ? (dg ? 4 : 2) : Math.random() < (dg ? 0.35 : 0.15) ? 1 : 0; if (ns) { if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: [160, 220, 255], x: e.x, y: e.y, stone: true, give: (x, y) => { g.stone += ns; addText(x, y - 100, `+${ns} đá cường hóa`, '#bfe3ff', 13); } }); else g.stone += ns; }
+  const g = ogState(game.state), ns = kind === 'boss' ? 6 : kind === 'elite' ? (dg ? 4 : 2) : Math.random() < (dg ? 0.35 : 0.15) * lk ? 1 : 0; if (ns) { if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: [160, 220, 255], x: e.x, y: e.y, stone: true, give: (x, y) => { g.stone += ns; addText(x, y - 100, `+${ns} đá cường hóa`, '#bfe3ff', 13); } }); else g.stone += ns; }
 });
 
 // ---------- vẽ icon ----------
@@ -238,7 +238,7 @@ function enhance(game, it) { ui.forgeSel = it.uid; ui.panel = 'olforge'; }   // 
 function salvage(game, it) { const g = ogState(game.state); if (ogWorn(g, it)) { toast('Đang mặc (bộ 1 hoặc bộ 2): tháo ra trước khi phân giải.', false); return; } if (it.lock) { toast('Món này đang được giữ lại: bỏ giữ rồi mới phân giải.', false); return; } g.bag = g.bag.filter(x => x !== it); backGems(game.state.ol, it); g.stone += ogSalvage(it); ui.ogSel = null; save(game.state); }
 function salvageBelow(game, q) { ogSweep(game, { q: OG_Q.map((_, i) => i <= q) }, 'da'); }
 // bán cho cửa hàng / dọn túi hàng loạt: ngọc đang khảm được trả lại túi, món đang mặc (cả bộ 2) và món đánh dấu giữ không bao giờ bị đụng tới
-const backGems = (o, it) => { for (const k of it.gems || []) if (k) { o.gems = o.gems || {}; o.gems[k] = (o.gems[k] || 0) + 1; } };
+const backGems = (o, it) => { for (const k of it.ph || []) if (k) { o.phu = o.phu || {}; o.phu[k] = (o.phu[k] || 0) + 1; } for (const k of it.gems || []) if (k) { o.gems = o.gems || {}; o.gems[k] = (o.gems[k] || 0) + 1; } };
 export function ogSell(game, it) {
   const st = game.state, g = ogState(st); if (ogWorn(g, it)) { toast('Đang mặc (bộ 1 hoặc bộ 2): tháo ra trước khi bán.', false); return false; } if (it.lock) { toast('Món này đang được giữ lại: bỏ giữ rồi mới bán.', false); return false; }
   const v = ogPrice(it); g.bag = g.bag.filter(x => x !== it); backGems(st.ol, it); st.ol.gold += v; bus.emit('sfx', 'ding'); toast(`Bán ${ogName(it)} · +${v.toLocaleString('vi-VN')} bạc`, false); save(st); return true;

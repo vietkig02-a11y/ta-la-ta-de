@@ -5,15 +5,16 @@
 //  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời (olkiep.js); xong thì bấm Tiếp tục mới quay lại game
 //  · Mã quà "admin1": kinh nghiệm, nguyên liệu, 100 tiên thạch · "admin2": bạc và đồ hiếm. Nhập không giới hạn
 // ============================================================
-import { W, H, bus, input, assets } from './core.js?v=130104';
-import { addText } from './combat.js?v=130104';
-import { ui, button, toast, note, FONT } from './ui.js?v=130104';
-import { save } from './quest.js?v=130104';
-import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate } from './oldata.js?v=130104';
-import { olGainExp, olStats } from './online.js?v=130104';
-import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax } from './olgear.js?v=130104';
-import { giveCos } from './olcos.js?v=130104';
-import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=130104';
+import { PHU, givePhu } from './olphu.js?v=136064';
+import { W, H, bus, input, assets } from './core.js?v=136064';
+import { addText } from './combat.js?v=136064';
+import { ui, button, toast, note, FONT } from './ui.js?v=136064';
+import { save } from './quest.js?v=136064';
+import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate } from './oldata.js?v=136064';
+import { olGainExp, olStats } from './online.js?v=136064';
+import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax } from './olgear.js?v=136064';
+import { giveCos } from './olcos.js?v=136064';
+import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=136064';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
@@ -184,11 +185,11 @@ export function redeem(game, code) {
 }
 // admin2: bạc và đồ hiếm trong game
 function redeem2(game) {
-  const st = game.state, o = st.ol, g = ogState(st), T = ogTierOfLv(o.lv), add = (k, n) => { o.items[k] = (o.items[k] || 0) + n; }, room = ogBagMax(st) - g.bag.length; o.gold += 2000000; g.stone += 500; add('da_mm', 20); add('bua_bh', 10); add('dbl', 3); add('tienlo', 20);
+  const st = game.state, o = st.ol, g = ogState(st), T = ogTierOfLv(o.lv), add = (k, n) => { o.items[k] = (o.items[k] || 0) + n; }, room = ogBagMax(st) - g.bag.length; o.gold += 50000000; g.stone += 500; add('phuongvu', 5); for (const P of PHU) givePhu(st, P.id + '5', 5); for (let i = 0; i < 4; i++) givePhu(st, PHU[Math.floor(Math.random() * PHU.length)].id + (i < 2 ? '3' : i < 3 ? '2' : '1')); add('da_mm', 20); add('bua_bh', 10); add('dbl', 3); add('tienlo', 20);
   const v = o.orbs || (o.orbs = {}); for (const k of ['luc2', 'than2', 'the2', 'khi2']) v[k] = (v[k] || 0) + 5; const L = Math.min(5, o.lv >= 60 ? 4 : o.lv >= 25 ? 3 : 2); for (const k of ['ruby', 'sapphire', 'emerald', 'topaz', 'amethyst', 'diamond']) { o.gems = o.gems || {}; o.gems[k + L] = (o.gems[k + L] || 0) + 2; }
   let n = 0; for (const [sl] of OG_SLOTS) { if (n >= room) break; const t = ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1); g.bag.push(ogMake(st, sl, t, n % 5 === 0 ? 5 : 4, { cls: o.cls, v: '', bd: n % 2 })); n++; } if (n < room) { g.bag.push(ogMake(st, 'daychuyen', T, 5, { v: 'skill', bd: 0 })); n++; }
   const cos = giveCos(game, 'tienyi'); save(st); bus.emit('sfx', 'upgrade');
-  return `Nhận 2.000.000 bạc, ${n} trang bị Địa và Thiên phẩm${n < 11 ? ' (túi gần đầy nên thiếu vài món)' : ''}, 500 đá cường hóa, 20 Đá may mắn, 10 Bùa bảo hộ, 12 ngọc cấp ${L}, 20 Đại Linh Châu${cos ? ' và bộ Vạn Hóa Tiên Y' : ''}.`;
+  return `Nhận 50.000.000 bạc, 54 yếm phù, 5 Phượng Vũ, ${n} trang bị Địa và Thiên phẩm${n < 11 ? ' (túi gần đầy nên thiếu vài món)' : ''}, 500 đá cường hóa, 20 Đá may mắn, 10 Bùa bảo hộ, 12 ngọc cấp ${L}, 20 Đại Linh Châu${cos ? ' và bộ Vạn Hóa Tiên Y' : ''}.`;
 }
 export function openCodeBox(game) {
   if (boxEl) return; ui.olMenu = false;

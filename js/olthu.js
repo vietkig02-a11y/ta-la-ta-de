@@ -1,21 +1,22 @@
 // Bản Online · TỌA KỴ
 //  · Phi kiếm: thứ duy nhất mua được bằng bạc của mình (cấp 10).
 //  · Thú cưỡi bang hội: Tiên Hạc, Kim Mao Sư Tử, Hỏa Phượng Hoàng. Mở cho cả bang bằng tiên thạch của mình hoặc bạc trong quỹ bang; ở trong bang mới cưỡi được.
-//  · Thú có 8 hướng × 8 khung chạy / vỗ cánh (assets/mounts/mo_*.webp), người ngồi trên lưng mặc đúng đồ đang trang bị. Ra đòn ngay trên yên: người vung binh khí, thú chồm tới vồ / quạt cánh.
-import { W, H, bus, input, gfx } from './core.js?v=130104';
-import { addFx } from './combat.js?v=130104';
-import { ui, button, toast, note } from './ui.js?v=130104';
-import { save } from './quest.js?v=130104';
-import { mountAtlas } from './pets.js?v=130104';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=130104';
-import { linhIcon } from './olart.js?v=130104';
+//  · NGƯỜI VÀ THÚ LÀ MỘT MODEL: mỗi nhân vật × mỗi tọa kỵ có một tờ vẽ liền (assets/mounts/cw_<nhân vật>_<tọa kỵ>.webp, Gemini vẽ),
+//    5 hướng vẽ tay + 3 hướng lật gương, mỗi hướng 4 khung đi và 4 khung ra đòn ngay trên lưng thú. Chỉ tải tờ nào đang dùng, lâu không dùng thì trả bộ nhớ.
+import { W, H, bus, input, gfx } from './core.js?v=136064';
+import { addFx } from './combat.js?v=136064';
+import { ui, button, toast, note } from './ui.js?v=136064';
+import { save } from './quest.js?v=136064';
+import { mountAtlas, dropMount } from './pets.js?v=136064';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=136064';
+import { linhIcon } from './olart.js?v=136064';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const THU = [
-  { id: 'ngukiem', name: 'Ngự Kiếm Phi Hành', art: 'mo_ngukiem', spd: 1.4, fly: 30, lv: 10, gold: 12000, col: [150, 220, 255], d: 'Đạp phi kiếm lướt gió, mua bằng bạc của mình, dùng mãi mãi.' },
-  { id: 'hac', name: 'Tiên Hạc', art: 'mo_hac', ic: 'hac', spd: 1.55, fly: 26, blv: 2, tt: 200, fund: 400000, col: [220, 240, 255], d: 'Bạch hạc cánh dài, sải cánh êm như mây.' },
-  { id: 'sutu', name: 'Kim Mao Sư Tử', art: 'mo_sutu', ic: 'sutu', spd: 1.65, blv: 4, tt: 400, fund: 1200000, col: [255, 205, 110], d: 'Sư tử bờm vàng, phi nước đại vang động núi rừng.' },
-  { id: 'phuong', name: 'Hỏa Phượng Hoàng', art: 'mo_phuong', ic: 'phuong', spd: 1.8, fly: 30, blv: 6, tt: 700, fund: 3000000, col: [255, 130, 70], d: 'Phượng hoàng lửa, cánh quạt đến đâu tàn lửa rơi đến đó.' },
+  { id: 'ngukiem', name: 'Ngự Kiếm Phi Hành', spd: 1.4, fly: 30, lv: 10, gold: 12000, col: [150, 220, 255], d: 'Đạp phi kiếm lướt gió, mua bằng bạc của mình, dùng mãi mãi.' },
+  { id: 'hac', name: 'Tiên Hạc', ic: 'hac', spd: 1.55, fly: 26, blv: 2, tt: 200, fund: 400000, col: [220, 240, 255], d: 'Bạch hạc cánh dài, sải cánh êm như mây.' },
+  { id: 'sutu', name: 'Kim Mao Sư Tử', ic: 'sutu', spd: 1.65, blv: 4, tt: 400, fund: 1200000, col: [255, 205, 110], d: 'Sư tử bờm vàng, phi nước đại vang động núi rừng.' },
+  { id: 'phuong', name: 'Hỏa Phượng Hoàng', ic: 'phuong', spd: 1.8, fly: 30, blv: 6, tt: 700, fund: 3000000, col: [255, 130, 70], d: 'Phượng hoàng lửa, cánh quạt đến đâu tàn lửa rơi đến đó.' },
 ];
 const TB = Object.fromEntries(THU.map(t => [t.id, t]));
 export const thuOf = id => TB[id] || null;
@@ -32,25 +33,29 @@ export function toggleMount(game) {
 export function mountTick(game, dt, o) {
   const p = game.player; migrate(o); if (input.hit('`') && !ui.panel && !ui.dialog) toggleMount(game); if (o.mountOn && !curThu(o)) { o.mountOn = false; if (globalThis.__olRefresh) globalThis.__olRefresh(); } if (p.dead && o.mountOn) o.mountOn = false;
   const M = curThu(o); p.mount = M ? { ...M, ol: 1, fly: !!M.fly, lift: 30 } : null; if (M) { const mv = p.anim === 'run'; p._mRun = mv; if (mv) { p.anim = 'walk'; p.frame = 0; } p._thu = M; p._thuCls = o.cls; } else { p._thu = null; p._thuUp = 0; }
+  if (o.mount && has(o, o.mount)) cwAtlas(o.cls, o.mount, true);   // tải sẵn tờ của tọa kỵ đang chọn
 }
 
-// ---------- VẼ: trả về độ nâng người khi người chơi tự vẽ tiếp (đứng trên lưng ra chiêu / đạp phi kiếm); trả -1 khi đã vẽ trọn người lẫn thú ----------
-export const UP = { v: 0 };   // độ cao chỗ ngồi của lần vẽ gần nhất
-export function drawMounted(ctx, M, cls, x, y, dir, sc, { moving = false, atk = false, t = performance.now() / 1000, alpha = 1, stand = false, rig = null, act = null } = {}) {
-  const A = mountAtlas(M.art), wd = M.id === 'ngukiem' ? 60 : 92, hov = M.fly ? M.fly + Math.sin(t * (moving ? 5 : 2.6)) * 4 : 0, fr = moving ? t * (M.fly ? 10 : 13) : M.fly ? t * 6.5 : 0;
+// ---------- VẼ: trả -1 khi đã vẽ trọn người lẫn thú, 0 khi tờ hình chưa tải xong (người vẽ như đi bộ) ----------
+export const UP = { v: 0 };   // người trên lưng thú cao hơn lúc đứng đất bao nhiêu (để đặt tên, hào quang, vũ khí lơ lửng)
+const USE = new Map();   // tờ người + thú → lần dùng gần nhất
+const cwName = (cls, id) => `cw_${cls}_${id}`;
+export function cwAtlas(cls, id, mine = false) {   // mine: của mình (luôn tải); người khác thì có hạn mức để điện thoại không hết bộ nhớ
+  const n = cwName(cls, id), now = performance.now(), cap = gfx.touch ? 3 : 8; if (!USE.has(n) && !mine && USE.size >= cap) { let old = null; for (const [k, v] of USE) if (now - v > 30000 && (!old || v < old[1])) old = [k, v]; if (!old || !dropMount(old[0])) return null; USE.delete(old[0]); }
+  USE.set(n, now); const A = mountAtlas(n); return A && A.m && A.m.anims.attack ? A : null;
+}
+export const thuReady = (cls, id, mine) => !!cwAtlas(cls, id, mine);
+export function drawMounted(ctx, M, cls, x, y, dir, sc, { moving = false, t = performance.now() / 1000, alpha = 1, act = null, mine = false } = {}) {
+  const A = cwAtlas(cls, M.id, mine); if (!A) return 0; const kiem = M.id === 'ngukiem', wd = kiem ? 60 : 92, hov = M.fly ? M.fly + Math.sin(t * (moving ? 5 : 2.6)) * 4 : 0;
   ctx.save(); ctx.fillStyle = `rgba(0,0,0,${M.fly ? 0.2 : 0.3})`; ctx.beginPath(); ctx.ellipse(x, y + 2, wd * sc * (M.fly ? 0.8 : 0.92), wd * sc * 0.2, 0, 0, 7); ctx.fill();
-  if (M.fly && !gfx.low) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y - hov, 4, x, y - hov, wd * sc * 1.3); g.addColorStop(0, rgb(M.col, moving ? 0.3 : 0.2)); g.addColorStop(1, rgb(M.col, 0)); ctx.fillStyle = g; ctx.fillRect(x - wd * 1.4 * sc, y - hov - wd * sc, wd * 2.8 * sc, wd * 1.6 * sc);
+  if (M.fly && !gfx.low && !gfx.many) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y - hov, 4, x, y - hov, wd * sc * 1.3); g.addColorStop(0, rgb(M.col, moving ? 0.3 : 0.2)); g.addColorStop(1, rgb(M.col, 0)); ctx.fillStyle = g; ctx.fillRect(x - wd * 1.4 * sc, y - hov - wd * sc, wd * 2.8 * sc, wd * 1.6 * sc);
     if (moving) { const v = VEC[dir], bx = -v[0], by = -v[1] * 0.6; for (let i = 0; i < 9; i++) { const u = (t * 1.7 + i / 9) % 1, a = (1 - u) * 0.75, px = x + bx * (20 + u * 120) * sc + Math.sin(i * 7 + t * 9) * 9, py = y - hov * 0.7 + by * (20 + u * 120) * sc + Math.cos(i * 5 + t * 7) * 6; ctx.fillStyle = rgb(M.col, a); ctx.beginPath(); ctx.arc(px, py, (1 - u) * 4.6 * sc + 0.6, 0, 7); ctx.fill(); } } }
-  ctx.restore(); if (!A) return M.fly || 30;
-  // ra đòn trên lưng thú: thú lùi lấy đà, chồm lên rồi bổ tới theo hướng đòn
-  const hit = act && rig && rig.sit && M.id !== 'ngukiem', k = hit ? Math.max(0, Math.min(1, act.f / 8)) : 0, V = VEC[dir], L = hit ? (k < 0.24 ? -5 * Math.sin(k / 0.24 * 1.571) : -5 + 27 * Math.sin(Math.min(1, (k - 0.24) / 0.2) * 1.571) - (k > 0.62 ? 22 * (k - 0.62) / 0.38 : 0)) * sc : 0, up = hit ? Math.sin(Math.min(1, k / 0.5) * Math.PI) * (M.fly ? 10 : 13) * sc : 0, tl = hit ? -V[0] * (k < 0.36 ? 0.13 * Math.sin(k / 0.36 * Math.PI) : -0.1 * Math.sin((k - 0.36) / 0.64 * Math.PI)) : 0, X0 = x, Y0 = y;
-  if (hit) { x += V[0] * L; y += V[1] * L * 0.6 - up; }
-  const mt = () => { if (tl) { ctx.save(); ctx.translate(x, y - hov); ctx.rotate(tl); ctx.translate(-x, hov - y); } A.draw(ctx, 'walk', dir, hit ? (M.fly ? 2 + k * 6 : 1 + k * 5) : fr, x, y - hov, sc, { alpha }); if (tl) ctx.restore(); };
-  if (M.id === 'ngukiem') { A.draw(ctx, 'walk', dir, fr, x, y - hov + 6 * sc, sc * 1.42, { alpha }); return UP.v = 15 * sc + hov; }
-  const seat = (A.m.seat[dir] + (moving ? Math.sin(fr * 0.785) * (M.fly ? 2.4 : 3) : 0)) * sc; UP.v = seat + hov; if ((atk && !hit) || stand) { mt(); return seat + hov + 2; }
-  const R = mountAtlas('rd'), rd = () => { if (rig && rig.sit && rig.sit(ctx, dir, x, y - hov - seat, sc, alpha, moving, hit ? act : null)) return; if (!R || R.m.row[cls] == null) return; const m = R.m, v = dir <= 4 ? dir : 8 - dir, z = m.res * sc; ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y - hov - seat); if (dir > 4) ctx.scale(-1, 1); ctx.drawImage(R.img, v * m.cellW, m.row[cls] * m.cellH, m.cellW, m.cellH, -m.hx * z, -m.hy * z, m.cellW * z, m.cellH * z); ctx.restore(); };
-  // nhìn thẳng: đầu thú che chân người; lúc ra đòn thì người vẽ trên để thấy rõ binh khí
-  if (dir === 0 && !hit) { rd(); mt(); } else { mt(); rd(); } if (hit) thuHit(ctx, M, X0, Y0, dir, sc, k, hov); return -1;
+  ctx.restore();
+  // ra đòn trên lưng thú: lùi lấy đà, chồm lên rồi bổ tới theo hướng đòn
+  const k = act ? Math.max(0, Math.min(1, act.f / 8)) : 0, V = VEC[dir], P = kiem ? 0.7 : 1, L = act ? (k < 0.24 ? -5 * Math.sin(k / 0.24 * 1.571) : -5 + 27 * Math.sin(Math.min(1, (k - 0.24) / 0.2) * 1.571) - (k > 0.62 ? 22 * (k - 0.62) / 0.38 : 0)) * sc * P : 0, up = act ? Math.sin(Math.min(1, k / 0.5) * Math.PI) * (M.fly ? 8 : 9) * sc * P : 0, tl = act ? -V[0] * (k < 0.36 ? 0.09 * Math.sin(k / 0.36 * Math.PI) : -0.07 * Math.sin((k - 0.36) / 0.64 * Math.PI)) : 0;
+  const X = x + V[0] * L, Y = y - hov + V[1] * L * 0.6 - up, fr = act ? (k < 0.2 ? 0 : k < 0.38 ? 1 : k < 0.74 ? 2 : 3) : moving ? t * (kiem ? 6 : M.fly ? 7.5 : 9) : M.fly ? t * (kiem ? 3 : 4.2) : 0, o = { alpha }; if (!act && !moving && !M.fly) o.breath = t * 2;
+  if (tl) { ctx.save(); ctx.translate(X, Y); ctx.rotate(tl); ctx.translate(-X, -Y); } A.draw(ctx, act ? 'attack' : 'walk', dir, fr, X, Y, sc, o); if (tl) ctx.restore();
+  UP.v = ((A.m.hd || 122) - 106) * sc + hov; if (act && !kiem) thuHit(ctx, M, x, y, dir, sc, k, hov); return -1;
 }
 // đòn hỗ trợ của thú: sư tử vồ ba vuốt, tiên hạc quạt gió, phượng hoàng tạt lửa
 function thuHit(ctx, M, x, y, dir, sc, k, hov) {
@@ -62,8 +67,10 @@ function thuHit(ctx, M, x, y, dir, sc, k, hov) {
 }
 const VEC = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]], STUB = { A: { draw() {} }, f: 0, bob: 0, ol: 1 };
 { const old = globalThis.__mountDraw; globalThis.__mountDraw = (ctx, p) => {
-  if (!p.mount || !p.mount.ol) return old ? old(ctx, p) : 0; p._rider = null; p._sit = 0; p._thuUp = 0; if (!p.isPlayer || p.hidden || !p._thu) return 0;
-  const atk = !!(p.combo || p.atkT > 0 || p.anim === 'attack' || p.castT > 0 || p.shieldT > 0 || p._hpose), hp = p.heroPose, c = p.combo, act = hp ? { anim: hp.anim, f: Math.min(7.99, hp.t / hp.dur * 8) } : c && c.step ? { anim: 'attack', f: Math.min(7.99, c.t / (c.step.dur || 0.3) * 8) } : null, rg = p.atlas && p.atlas.sit ? p.atlas : null, r = drawMounted(ctx, p._thu, p._thuCls, p.x, p.y, p.dir, p.scale || 0.85, { moving: !!p._mRun, atk: rg ? !!p._hpose : atk, alpha: p.invuln > 0 ? 0.6 : 1, rig: p.atlas, act: rg && !p._hpose ? act : null }); p._thuUp = UP.v; if (r < 0) { p._rider = STUB; return 0; } return r; }; }
+  if (!p.mount || !p.mount.ol) return old ? old(ctx, p) : 0; p._rider = null; p._sit = 0; if (!p.isPlayer || p.hidden || !p._thu || !thuReady(p._thuCls, p._thu.id, true)) { p._thuUp = 0; return 0; }
+  const hp = p.heroPose, c = p.combo, act = hp ? { f: Math.min(7.99, hp.t / hp.dur * 8) } : c && c.step ? { f: Math.min(7.99, c.t / (c.step.dur || 0.3) * 8) } : null;
+  if (globalThis.__olVk) globalThis.__olVk(ctx, p, false);   // hào quang, vũ khí lơ lửng nằm sau người và thú
+  drawMounted(ctx, p._thu, p._thuCls, p.x, p.y, p.dir, p.scale || 0.85, { moving: !!p._mRun, alpha: p.invuln > 0 ? 0.6 : 1, act, mine: true }); p._thuUp = UP.v; p._rider = STUB; return 0; }; }
 
 // ---------- BẢNG TỌA KỴ ----------
 export function drawThuPanel(ctx, game) {
@@ -71,7 +78,7 @@ export function drawThuPanel(ctx, game) {
   txt(ctx, 'Tọa Kỵ', x + 28, y + 42, 26, GOLD, { bold: true }); button(ctx, 'Linh thú', x + 170, y + 16, 130, 36, () => { ui.panel = 'olpet'; }, { size: 15 }); button(ctx, 'Bang hội', x + 308, y + 16, 130, 36, () => { ui.panel = 'olclan'; }, { size: 15 });
   txt(ctx, `Bạc ${vn(o.gold)} · tiên thạch ${vn(o.tt || 0)}${B ? ` · quỹ bang ${vn(B.fund || 0)}` : ''}`, x + w - 76, y + 41, 15.5, '#ffd76a', { align: 'right', bold: true, max: 640 }); button(ctx, '✕', x + w - 58, y + 14, 40, 36, () => { ui.panel = null; }, { size: 16 });
   THU.forEach((M, i) => { const cw = 280, cx = x + 20 + i * 288, cy = y + 66, own = has(o, M.id), cur = o.mount === M.id && own; ctx.fillStyle = cur ? 'rgba(255,214,130,0.16)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, 500, 12); ctx.fill(); if (cur) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 2; ctx.stroke(); }
-    const g = ctx.createRadialGradient(cx + cw / 2, cy + 170, 10, cx + cw / 2, cy + 170, 150); g.addColorStop(0, rgb(M.col, 0.32)); g.addColorStop(1, rgb(M.col, 0)); ctx.fillStyle = g; ctx.fillRect(cx, cy, cw, 300); ctx.save(); ctx.beginPath(); ctx.rect(cx + 2, cy + 2, cw - 4, 296); ctx.clip(); const d = [1, 2, 1, 0, 7, 6, 7, 0][Math.floor(t * 0.45 + i) % 8], r = drawMounted(ctx, M, o.cls, cx + cw / 2, cy + 262, d, 1.12, { moving: true, t, rig: globalThis.__olLook ? globalThis.__olLook(o) : null }); if (r >= 0 && globalThis.__olFigure) globalThis.__olFigure(ctx, o, cx + cw / 2, cy + 262 - r, d, 1.12); ctx.restore();
+    const g = ctx.createRadialGradient(cx + cw / 2, cy + 170, 10, cx + cw / 2, cy + 170, 150); g.addColorStop(0, rgb(M.col, 0.32)); g.addColorStop(1, rgb(M.col, 0)); ctx.fillStyle = g; ctx.fillRect(cx, cy, cw, 300); ctx.save(); ctx.beginPath(); ctx.rect(cx + 2, cy + 2, cw - 4, 296); ctx.clip(); const d = [1, 2, 1, 0, 7, 6, 7, 0][Math.floor(t * 0.45 + i) % 8], u = (t * 0.45 + i) % 1, r = drawMounted(ctx, M, o.cls, cx + cw / 2, cy + 262, d, 1.05, { moving: true, t, mine: true, act: u > 0.62 ? { f: Math.min(7.99, (u - 0.62) / 0.38 * 8) } : null }); if (!r) txt(ctx, 'Đang tải…', cx + cw / 2, cy + 170, 15, DIM, { align: 'center' }); ctx.restore();
     txt(ctx, M.name, cx + cw / 2, cy + 322, 19, rgb(M.col), { align: 'center', bold: true }); txt(ctx, `Tốc chạy ×${String(M.spd).replace('.', ',')}`, cx + cw / 2, cy + 346, 16, '#9fe68a', { align: 'center', bold: true }); txt(ctx, M.d.length > 38 ? M.d.slice(0, M.d.lastIndexOf(' ', 38)) : M.d, cx + cw / 2, cy + 370, 13.5, DIM, { align: 'center' }); if (M.d.length > 38) txt(ctx, M.d.slice(M.d.lastIndexOf(' ', 38) + 1), cx + cw / 2, cy + 388, 13.5, DIM, { align: 'center', max: cw - 20 });
     if (own) { button(ctx, cur ? (o.mountOn ? 'Xuống' : 'Cưỡi') : 'Chọn và cưỡi', cx + 30, cy + 436, cw - 60, 46, () => { if (cur) o.mountOn = !o.mountOn; else { o.mount = M.id; o.mountOn = true; } if (globalThis.__olRefresh) globalThis.__olRefresh(); save(game.state); }, { size: 17, primary: true }); return; }
     if (M.id === 'ngukiem') { txt(ctx, `Cần cấp ${M.lv}`, cx + cw / 2, cy + 420, 14.5, o.lv >= M.lv ? INK : '#ff9a7a', { align: 'center' }); button(ctx, `Mua · ${vn(M.gold)} bạc`, cx + 30, cy + 436, cw - 60, 46, () => { if (o.lv < M.lv) return toast(`Cần cấp ${M.lv}.`, false); if (o.gold < M.gold) return toast('Không đủ bạc.', false); o.gold -= M.gold; o.mounts.ngukiem = 1; o.mount = 'ngukiem'; o.mountOn = true; bus.emit('sfx', 'upgrade'); toast('Phi kiếm nhận chủ!', true); if (globalThis.__olRefresh) globalThis.__olRefresh(); save(game.state); }, { size: 16, primary: o.lv >= M.lv && o.gold >= M.gold }); return; }

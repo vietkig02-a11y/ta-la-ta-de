@@ -1,16 +1,17 @@
 // KHẢM NGỌC (chỉ làm được trong làng): chọn trang bị → chọn lỗ → chọn viên ngọc → khảm có tỉ lệ
 //  · Lỗ 1 dễ (90%), lỗ 2 vừa (60%), lỗ 3 khó (30%). Mỗi Đá may mắn +10% (tối đa 3 viên một lần).
 //  · Thất bại: viên ngọc tụt 1 cấp, ngọc cấp 1 thì vỡ. Trang bị không bao giờ hỏng. Tháo ngọc miễn phí.
-import { W, H, bus, input } from './core.js?v=130104';
-import { ui, button, toast, note } from './ui.js?v=130104';
-import { save } from './quest.js?v=130104';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=130104';
-import { art, cover, play } from './olart.js?v=130104';
-import { OL_SAFE } from './oldata.js?v=130104';
-import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=130104';
-import { olRefresh, olState } from './online.js?v=130104';
-import { GEMS, GEM_MAX, gemIcon, gemName, gemDesc, sockets, gemInv, giveGem, gk, gparse, fuseGem, fuseGear } from './olextra.js?v=130104';
-import { ofMatIcon } from './olforge.js?v=130104';
+import { W, H, bus, input } from './core.js?v=136064';
+import { ui, button, toast, note } from './ui.js?v=136064';
+import { save } from './quest.js?v=136064';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=136064';
+import { art, cover, play } from './olart.js?v=136064';
+import { OL_SAFE } from './oldata.js?v=136064';
+import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=136064';
+import { olRefresh, olState } from './online.js?v=136064';
+import { GEMS, GEM_MAX, gemIcon, gemName, gemDesc, sockets, gemInv, giveGem, gk, gparse, fuseGem, fuseGear } from './olextra.js?v=136064';
+import { ofMatIcon } from './olforge.js?v=136064';
+import { tabNgocPhu } from './olphu.js?v=136064';
 
 export const KHAM_RATE = [0.9, 0.6, 0.3];
 export const khamChance = (i, luck) => Math.min(0.98, (KHAM_RATE[i] || 0.3) + 0.1 * luck);
@@ -36,7 +37,7 @@ let lt = 0;
 export function drawGemPanel(ctx, game) {
   const st = game.state, o = olState(st), inv = gemInv(st), k = S(), WR = worn(st), now = performance.now(), dt = Math.min(0.05, (now - lt) / 1000); lt = now;
   const w = 1200, h = 664, x = W / 2 - w / 2, y = H / 2 - h / 2; ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.98 });
-  txt(ctx, 'Khảm Ngọc', x + w / 2, y + 40, 25, GOLD, { align: 'center', bold: true }); button(ctx, '✕', x + w - 52, y + 14, 38, 34, () => { if (!k.an) ui.panel = null; }, { size: 16 }); txt(ctx, `Bạc ${o.gold.toLocaleString('vi-VN')} · Đá may mắn ${o.items.da_mm || 0}`, x + 26, y + 38, 14.5, '#ffd76a', { bold: true });
+  tabNgocPhu(ctx, x + w / 2 - 135, y + 12, 0); button(ctx, '✕', x + w - 52, y + 14, 38, 34, () => { if (!k.an) ui.panel = null; }, { size: 16 }); txt(ctx, `Bạc ${o.gold.toLocaleString('vi-VN')} · Đá may mắn ${o.items.da_mm || 0}`, x + 26, y + 38, 14.5, '#ffd76a', { bold: true });
   if (!WR[k.it]) k.it = Math.max(0, WR.findIndex(Boolean)); const it = WR[k.it], ns = it ? sockets(it) : 0; if (k.hole >= Math.max(1, ns)) k.hole = 0; if (it) it.gems = it.gems || [];
   // ===== trái: đồ đang mặc =====
   OG_SLOTS.forEach(([, nm], i) => { const q = WR[i], cx = x + 20 + (i % 2) * 142, cy = y + 60 + Math.floor(i / 2) * 104, on = i === k.it; ctx.fillStyle = on ? 'rgba(255,214,130,0.2)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, cy, 136, 98, 9); ctx.fill(); if (on) { ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.stroke(); }

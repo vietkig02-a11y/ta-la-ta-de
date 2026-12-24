@@ -1,23 +1,26 @@
 // Bản Online · LINH THÚ và DANH HIỆU (tọa kỵ ở olthu.js). Model linh thú 8 hướng mượn của bản cốt truyện (assets/pets).
-// · Linh thú: nở từ trứng, theo chủ đánh quái; chỉ lên cấp khi cùng chủ hạ quái (như nhân vật, không vượt cấp chủ, tối đa 100)
+// · Linh thú: không có phẩm cấp, mỗi con một hiệu ứng riêng (olpetd.js); nở từ trứng, theo chủ đánh quái; chỉ lên cấp khi cùng chủ hạ quái (không vượt cấp chủ, tối đa 100)
 // · Linh châu: bốn loại Lực · Thân · Thể · Khí (nhỏ 1 năng lượng, đại châu 10). Linh thú hấp thụ đủ 10 năng lượng thì chủ được +1 điểm tiềm năng cùng loại.
-//   Mỗi ngày hấp thụ tối đa 100 năng lượng; tổng điểm chứa được theo cấp và phẩm linh thú. Linh châu không khóa, đem bán ở chợ được.
+//   Mỗi ngày hấp thụ tối đa 100 năng lượng; tổng điểm chứa được theo cấp linh thú. Linh châu không khóa, đem bán ở chợ được.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import { W, H, bus, input } from './core.js?v=130104';
-import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=130104';
-import { ui, button, toast, note, FONT } from './ui.js?v=130104';
-import { save } from './quest.js?v=130104';
-import { PETS, PET_Q, EGGS, drawPet } from './pets.js?v=130104';
-import { olState } from './online.js?v=130104';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=130104';
-import { panel, txt, gbar } from './olui.js?v=130104';
-import { linhIcon, cell } from './olart.js?v=130104';
-import { mountTick, mountSpd, toggleMount } from './olthu.js?v=130104';
+import { W, H, bus, input } from './core.js?v=136064';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=136064';
+import { ui, button, toast, note, FONT } from './ui.js?v=136064';
+import { save } from './quest.js?v=136064';
+import { PETS, EGGS, drawPet, addPet } from './pets.js?v=136064';
+import { OPET, NEWPET, PIDS, petSay, procCh, petProc, petBonus, petLuck, eggRoll, eggOdds } from './olpetd.js?v=136064';
+import { olState } from './online.js?v=136064';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=136064';
+import { panel, txt, gbar } from './olui.js?v=136064';
+import { linhIcon, cell } from './olart.js?v=136064';
+import { mountTick, mountSpd, toggleMount } from './olthu.js?v=136064';
+import { serverNews } from './olbao.js?v=136064';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
 const G = () => globalThis.__tldGame, today = () => new Date().toLocaleDateString('en-CA');
-const PB = Object.fromEntries(PETS.map((p, i) => [p.id, { ...p, i }]));
+const PB = Object.fromEntries([...PETS, ...NEWPET].map((p, i) => [p.id, { ...p, i }])), colOf = id => (OPET[id] || {}).col || [217, 181, 106];
+NEWPET.forEach((p, i) => addPet({ ...p, i: 12 + i }));
 export const PET_MAXLV = 100, ORB_DAY = 100, EN_PT = 10;
 // ---------- linh châu ----------
 const O = (a, name, col, big) => ({ a, name: (big ? 'Đại ' : '') + name + ' Linh Châu', col, n: big ? 10 : 1 });
@@ -28,7 +31,7 @@ export const orbsOf = o => o.orbs || (o.orbs = {});
 export const orbIcon = (ctx, id, x, y, s) => linhIcon(ctx, id, x, y, s);
 export const orbPrice = id => ORBS[id].n === 10 ? 5200 : 500;
 const enOf = p => p.en || (p.en = { str: 0, agi: 0, vit: 0, int: 0 }), sumEn = p => { const e = enOf(p); return e.str + e.agi + e.vit + e.int; };
-export const petCap = p => Math.round((10 + p.lv) * [1, 1.1, 1.2, 1.35, 1.5][PB[p.id].q]);   // tổng điểm tiềm năng linh thú chứa được
+export const petCap = p => Math.round((10 + p.lv) * 1.25);   // tổng điểm tiềm năng linh thú chứa được
 export const petPts = p => { const e = enOf(p); return { str: e.str / EN_PT | 0, agi: e.agi / EN_PT | 0, vit: e.vit / EN_PT | 0, int: e.int / EN_PT | 0 }; };
 const petNeed = lv => Math.round(12 + lv * 1.8);   // tính theo "số quái": quái thường 1, tinh anh 5, mốc máu boss 40
 const EGG_PRICE = [500, 2000, 6000, 15000];
@@ -37,11 +40,11 @@ const statTxt = titleStat;
 
 function pstate(st) { const o = olState(st); o.pets = o.pets || { list: [], active: null, eggs: [0, 0, 0, 0], seq: 1 }; o.mounts = o.mounts || {}; o.ach = o.ach || {}; o.titlesU = o.titlesU || {}; if (o.pets.v !== 2) { o.pets.v = 2; for (const p of o.pets.list) { p.exp = 0; enOf(p); } } const d = today(); if (!o.pets.day || o.pets.day.d !== d) o.pets.day = { d, n: 0 }; return o; }
 const actPet = o => o.pets.list.find(x => x.uid === o.pets.active);
-const petK = lv => 0.25 + 0.75 * lv / PET_MAXLV;
-export const petSz = p => 46 + 3 * PB[p.id].q + 0.14 * p.lv;   // linh thú luôn nhỏ hơn người, lớn dần theo phẩm và cấp
+export const petSz = p => 51 + 0.14 * p.lv;   // linh thú luôn nhỏ hơn người, lớn dần theo cấp
+const petHit = lv => 0.16 + 0.0028 * lv;     // đòn của linh thú: phần công lực của chủ
 // chỉ số cộng (online.js olStats đọc)
 globalThis.__olBonus = st => {
-  const o = pstate(st), b = {}; const a = actPet(o); if (a && PB[a.id]) for (const [s, v] of Object.entries(PB[a.id].stat)) { const kk = s === 'def' ? 'red' : s; b[kk] = (b[kk] || 0) + v * petK(a.lv); }
+  const o = pstate(st), b = { ...petBonus(o) };
   const t = TB[o.title]; if (t && tOk(o, t)) for (const [s, v] of Object.entries(t.b)) b[s] = (b[s] || 0) + v;
   return b;
 };
@@ -51,11 +54,10 @@ globalThis.__olPetAttr = o => { if (!o || !o.pets || !o.pets.list) return null; 
 // ---------- trứng, lên cấp, hấp thụ ----------
 function hatch(game, tier) {
   const o = pstate(game.state); if (!(o.pets.eggs[tier] > 0)) return; if (o.pets.list.length >= 12) { toast('Chuồng linh thú đã đầy (12).', false); return; }
-  o.pets.eggs[tier]--; let r = Math.random() * 100, q = 0; for (let i = 0; i < EGGS[tier].odds.length; i++) if ((r -= EGGS[tier].odds[i]) < 0) { q = i; break; }
-  const pool = PETS.filter(p => p.q === q), P = pool[Math.floor(Math.random() * pool.length)] || PETS[0], pet = { uid: o.pets.seq++, id: P.id, lv: 1, exp: 0 }; enOf(pet); o.pets.list.push(pet); if (!o.pets.active) o.pets.active = pet.uid; ui.petSel = pet.uid;
-  toast(`Trứng nở: ${P.name} · ${PET_Q[P.q].name} phẩm!`, true); bus.emit('sfx', 'upgrade'); refresh(); save(game.state);
+  o.pets.eggs[tier]--; const P = PB[eggRoll(tier)], pet = { uid: o.pets.seq++, id: P.id, lv: 1, exp: 0 }; enOf(pet); o.pets.list.push(pet); if (!o.pets.active) o.pets.active = pet.uid; ui.petSel = pet.uid; ui.petDex = 0; ui.petNew = performance.now();
+  toast(`Trứng nở: ${P.name} · ${OPET[P.id].tag}!`, true); if (OPET[P.id].w < 3) serverNews(`【Toàn server】 ${o.nm || 'Một đạo hữu'} ấp nở linh thú hiếm ${P.name}!`, { col: '#ffd76a' }); bus.emit('sfx', 'upgrade'); refresh(); save(game.state);
 }
-function petGain(game, pet, n) { const top = Math.min(PET_MAXLV, olState(game.state).lv); if (pet.lv >= top) return; pet.exp += n; let up = 0; while (pet.lv < top && pet.exp >= petNeed(pet.lv)) { pet.exp -= petNeed(pet.lv); pet.lv++; up++; } if (pet.lv >= top) pet.exp = 0; if (up) { note(`${PB[pet.id].name} lên cấp ${pet.lv}`, PET_Q[PB[pet.id].q].col); if (RT.a) addFx('ring', RT.a.x, RT.a.y - 30, { color: '#ffe7a8', life: 0.6 }); refresh(); } }
+function petGain(game, pet, n) { const top = Math.min(PET_MAXLV, olState(game.state).lv); if (pet.lv >= top) return; pet.exp += n; let up = 0; while (pet.lv < top && pet.exp >= petNeed(pet.lv)) { pet.exp -= petNeed(pet.lv); pet.lv++; up++; } if (pet.lv >= top) pet.exp = 0; if (up) { note(`${PB[pet.id].name} lên cấp ${pet.lv}`, colOf(pet.id)); if (RT.a) addFx('ring', RT.a.x, RT.a.y - 30, { color: '#ffe7a8', life: 0.6 }); refresh(); } }
 export function absorb(game, id, all) {
   const o = pstate(game.state), pet = actPet(o), B = ORBS[id], inv = orbsOf(o); if (!pet) return toast('Hãy cho một linh thú xuất chiến trước.', false); if (!(inv[id] > 0)) return toast(`Chưa có ${B.name}. Hạ quái, đánh boss hoặc mua ở chợ.`, false);
   const room = petCap(pet) * EN_PT - sumEn(pet), left = ORB_DAY - o.pets.day.n; if (left < B.n) return toast('Hôm nay linh thú đã hấp thụ đủ, mai lại tiếp tục.', false); if (room < B.n) return toast(`${PB[pet.id].name} đã chứa đủ ${petCap(pet)} điểm. Lên cấp thêm để chứa được nhiều hơn.`, false);
@@ -85,14 +87,14 @@ export function olPetTick(game, dt) {
   mountTick(game, dt, o);
   const pet = actPet(o); if (!pet || !PB[pet.id]) { RT.a = null; return; }
   let a = RT.a; if (!a || a.pet !== pet) a = RT.a = { isPet: true, pet, x: p.x - 70, y: p.y + 20, cd: 1, t: 0, face: 1, hop: 0, dir: 0, draw(ctx) { drawPet(ctx, this); } };
-  const P = PB[pet.id], Q = PET_Q[P.q]; a.t += dt; a.cd -= dt; a.sz = petSz(pet); a.hidden = !!(p.hidden || game.cutscene);
+  const E = OPET[pet.id] || {}; a.col = colOf(pet.id); a.t += dt; a.cd -= dt; a.sz = petSz(pet); a.hidden = !!(p.hidden || game.cutscene);
   let tg = null, bd = 450; for (const e of game.enemies) { if (e.dead || e.friendly || e.yielded) continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { bd = d; tg = e; } }
   const tx = tg ? tg.x + (a.x < tg.x ? -60 : 60) : p.x - 70, ty = tg ? tg.y + 6 : p.y + 24, dx = tx - a.x, dy = ty - a.y, l = Math.hypot(dx, dy), sp = Math.max(280, p.speed * 1.1);
   if (l > 8) { const k = Math.min(l, sp * dt * (l > 500 ? 3 : 1)); a.x += dx / l * k; a.y += dy / l * k; if (Math.abs(dx) > 3) a.face = dx < 0 ? -1 : 1; a.dir = dir8(dx, dy); a.hop += dt * 10; a.movT = 0.15; }
   a.movT = (a.movT || 0) - dt; if (l > 900) { a.x = p.x - 60; a.y = p.y + 20; }
   if (tg && a.cd <= 0 && Math.hypot(tg.x - a.x, (tg.y - a.y) * 1.3) < 95) {
-    a.cd = 1.2; a.lunge = 0.18; a.dir = dir8(tg.x - a.x, tg.y - a.y); globalThis.__olDmg(tg, 0, p, { olK: (0.12 + 0.002 * pet.lv) * Q.k, stagger: 0.15, pet: 1 });
-    if (P.el && PFX[P.el]) pfx(P.el, tg.x, tg.y - 45, { s: fitS(P.el, 80 + 10 * P.q), world: true, speed: 1.3 });
+    a.cd = 1.2; a.lunge = 0.18; a.dir = dir8(tg.x - a.x, tg.y - a.y); if (globalThis.__olDmg(tg, 0, p, { olK: petHit(pet.lv), stagger: 0.15, pet: 1 })) petProc(pet.id, pet.lv, tg, p);
+    if (E.el && PFX[E.el]) pfx(E.el, tg.x, tg.y - 45, { s: fitS(E.el, 95), world: true, speed: 1.3 });
   }
   if (a.lunge > 0) a.lunge -= dt;
 }
@@ -101,34 +103,42 @@ const dir8 = (dx, dy) => { const a = Math.atan2(dy, dx); return [6, 7, 0, 1, 2, 
 // ---------- BẢNG LINH THÚ (U) ----------
 const box = (ctx, x, y, w, h, on, r = 10) => { ctx.fillStyle = on ? 'rgba(255,214,130,0.17)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); if (on) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 2; ctx.stroke(); } };
 function petPreview(ctx, id, lv, x, y, sc = 1, turn = true) { const t = performance.now(), a = { isPet: true, noName: 1, pet: { id, lv }, x: 0, y: 0, face: 1, hop: t / 120, dir: turn ? Math.floor(t / 1200) % 8 : 0, t: 0, movT: 0.1 }; ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); drawPet(ctx, a); ctx.restore(); }
-const petArt = (ctx, id, cx, by, h) => { if (!cell(ctx, 'olu_pets', 4, 4, PB[id].i, cx, by, h, { py: 0.965 })) petPreview(ctx, id, 1, cx, by, h / 100, false); };
+const petArt = (ctx, id, cx, by, h) => { const i = PB[id].i; if (!(i < 12 ? cell(ctx, 'olu_pets', 4, 4, i, cx, by, h, { py: 0.965 }) : cell(ctx, 'olu_pets2', 4, 1, i - 12, cx, by, h, { py: 0.965 }))) petPreview(ctx, id, 1, cx, by, h / 100, false); };
 const eggArt = (ctx, t, cx, cy, h) => cell(ctx, 'olu_pets', 4, 4, 12 + t, cx, cy, h);
 export function drawPetPanel(ctx, game) {
   const st = game.state, o = pstate(st), w = 1200, h = 676, x = W / 2 - w / 2, y = H / 2 - h / 2, now = performance.now(); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.98 });
-  txt(ctx, 'Linh Thú', x + 28, y + 42, 26, GOLD, { bold: true }); button(ctx, 'Tọa kỵ', x + 180, y + 16, 130, 36, () => { ui.panel = 'olthu'; }, { size: 15 }); txt(ctx, `Bạc ${vn(o.gold)}`, x + w - 80, y + 41, 17, '#ffd76a', { align: 'right', bold: true }); button(ctx, '✕', x + w - 58, y + 14, 40, 36, () => { ui.panel = null; }, { size: 16 });
+  txt(ctx, 'Linh Thú', x + 28, y + 42, 26, GOLD, { bold: true }); button(ctx, 'Tọa kỵ', x + 170, y + 16, 120, 36, () => { ui.panel = 'olthu'; }, { size: 15 }); button(ctx, ui.petDex ? 'Chuồng thú' : 'Đồ giám', x + 298, y + 16, 130, 36, () => { ui.petDex = ui.petDex ? 0 : 1; }, { size: 15, primary: !!ui.petDex }); txt(ctx, `Bạc ${vn(o.gold)}`, x + w - 80, y + 41, 17, '#ffd76a', { align: 'right', bold: true }); button(ctx, '✕', x + w - 58, y + 14, 40, 36, () => { ui.panel = null; }, { size: 16 });
+  if (ui.petDex) return drawDex(ctx, o, x, y, w, h);
   // trái: danh sách
   const L = o.pets.list, act = actPet(o); let sel = L.find(p => p.uid === ui.petSel) || act || L[0]; txt(ctx, `Chuồng thú ${L.length}/12`, x + 26, y + 82, 16, INK, { bold: true });
-  for (let i = 0; i < 12; i++) { const cx = x + 22 + (i % 3) * 114, cy = y + 94 + Math.floor(i / 3) * 92, p = L[i]; box(ctx, cx, cy, 108, 87, p && p === sel); if (!p) { txt(ctx, 'trống', cx + 54, cy + 48, 13, 'rgba(217,181,106,0.4)', { align: 'center' }); continue; } const P = PB[p.id]; petArt(ctx, p.id, cx + 54, cy + 68, 66); ctx.fillStyle = 'rgba(12,8,6,0.82)'; ctx.fillRect(cx + 3, cy + 66, 102, 18); txt(ctx, `cấp ${p.lv}${p === act ? ' · theo chủ' : ''}`, cx + 54, cy + 79, 12.5, rgb(PET_Q[P.q].col), { align: 'center', bold: true, max: 98 }); ui.buttons.push({ x: cx, y: cy, w: 108, h: 87, onClick: () => { ui.petSel = p.uid; } }); }
+  for (let i = 0; i < 12; i++) { const cx = x + 22 + (i % 3) * 114, cy = y + 94 + Math.floor(i / 3) * 92, p = L[i]; box(ctx, cx, cy, 108, 87, p && p === sel); if (!p) { txt(ctx, 'trống', cx + 54, cy + 48, 13, 'rgba(217,181,106,0.4)', { align: 'center' }); continue; } const P = PB[p.id]; petArt(ctx, p.id, cx + 54, cy + 68, 66); ctx.fillStyle = 'rgba(12,8,6,0.82)'; ctx.fillRect(cx + 3, cy + 66, 102, 18); txt(ctx, `cấp ${p.lv}${p === act ? ' · theo chủ' : ''}`, cx + 54, cy + 79, 12.5, rgb(colOf(p.id)), { align: 'center', bold: true, max: 98 }); ui.buttons.push({ x: cx, y: cy, w: 108, h: 87, onClick: () => { ui.petSel = p.uid; } }); }
   // trứng
   txt(ctx, 'Trứng linh thú', x + 26, y + 482, 16, INK, { bold: true }); EGGS.forEach((E, t) => { const cx = x + 22 + t * 86, cy = y + 492, n = o.pets.eggs[t] || 0; box(ctx, cx, cy, 80, 168);
     ctx.save(); if (!n) ctx.globalAlpha = 0.6; eggArt(ctx, t, cx + 40, cy + 34 + (n ? Math.sin(now / 420 + t) * 2 : 0), 62); ctx.restore(); if (n) { ctx.fillStyle = '#c8321e'; ctx.beginPath(); ctx.arc(cx + 66, cy + 14, 11, 0, 7); ctx.fill(); txt(ctx, String(n), cx + 66, cy + 18.5, 12.5, '#fff', { align: 'center', bold: true }); }
-    txt(ctx, E.name.replace(' Thú Noãn', ''), cx + 40, cy + 84, 15, rgb(PET_Q[Math.min(4, t + (t === 3 ? 1 : 0))].col), { align: 'center', bold: true });
+    txt(ctx, E.name.replace(' Thú Noãn', ''), cx + 40, cy + 84, 15, ['#cfc8b8', '#7fe08a', '#8fb4ff', '#ffb347'][t], { align: 'center', bold: true });
     button(ctx, 'Ấp', cx + 5, cy + 92, 70, 34, () => hatch(game, t), { size: 14, primary: n > 0 }); button(ctx, `${EGG_PRICE[t] >= 1000 ? EGG_PRICE[t] / 1000 + 'k' : EGG_PRICE[t]} bạc`, cx + 5, cy + 130, 70, 32, () => { if (o.gold < EGG_PRICE[t]) return toast('Không đủ bạc.', false); o.gold -= EGG_PRICE[t]; o.pets.eggs[t] = (o.pets.eggs[t] || 0) + 1; bus.emit('sfx', 'ding'); save(st); }, { size: 12 }); });
   // giữa: linh thú đang xem
   const mx = x + 378, mw = 372; box(ctx, mx, y + 66, mw, 594); if (!sel) { txt(ctx, 'Chưa có linh thú.', mx + mw / 2, y + 320, 18, INK, { align: 'center' }); txt(ctx, 'Mua hoặc nhặt trứng rồi bấm Ấp.', mx + mw / 2, y + 348, 15, DIM, { align: 'center' }); }
-  else { const P = PB[sel.id], Q = PET_Q[P.q], cx = mx + mw / 2, g = ctx.createRadialGradient(cx, y + 230, 10, cx, y + 230, 170); g.addColorStop(0, rgb(Q.col, 0.3)); g.addColorStop(1, rgb(Q.col, 0)); ctx.fillStyle = g; ctx.fillRect(mx, y + 66, mw, 330); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(cx, y + 316, 84, 15, 0, 0, 7); ctx.fill();
+  else { const P = PB[sel.id], QC = colOf(sel.id), cx = mx + mw / 2, g = ctx.createRadialGradient(cx, y + 230, 10, cx, y + 230, 170); g.addColorStop(0, rgb(QC, 0.3)); g.addColorStop(1, rgb(QC, 0)); ctx.fillStyle = g; ctx.fillRect(mx, y + 66, mw, 330); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(cx, y + 316, 84, 15, 0, 0, 7); ctx.fill();
     petArt(ctx, sel.id, cx, y + 316 + Math.sin(now / 700) * 4, 188); if (ui.petFx && now - ui.petFx.t < 900 && sel === act) { const k = (now - ui.petFx.t) / 900, c = ORBS[AT[ui.petFx.a][1]].col; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 14; i++) { const a = i * 0.45 + k * 3, r = (1 - k) * 150; ctx.fillStyle = rgb(c, 1 - k); ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, y + 230 + Math.sin(a) * r * 0.7, 6 * (1 - k) + 2, 0, 7); ctx.fill(); } ctx.restore(); }
-    txt(ctx, P.name, cx, y + 98, 22, rgb(Q.col), { align: 'center', bold: true }); txt(ctx, `${Q.name} phẩm · cấp ${sel.lv}/${Math.min(PET_MAXLV, o.lv)}`, cx, y + 122, 15, INK, { align: 'center' }); gbar(ctx, mx + 24, y + 340, mw - 48, 20, sel.lv >= Math.min(PET_MAXLV, o.lv) ? 1 : sel.exp / petNeed(sel.lv), '#9fe68a', '#2f6a34', sel.lv >= Math.min(PET_MAXLV, o.lv) ? 'Đã bằng cấp của chủ' : `${Math.floor(sel.exp)} / ${petNeed(sel.lv)} quái`);
-    const sb = {}; for (const [s, v] of Object.entries(P.stat)) sb[s] = v < 1 ? Math.round(v * petK(sel.lv) * 1000) / 1000 : Math.round(v * petK(sel.lv)); txt(ctx, `Cộng cho chủ: ${statTxt(sb)}`, cx, y + 392, 15.5, '#9fe68a', { align: 'center', bold: true, max: mw - 30 }); txt(ctx, `Đòn đánh ${Math.round((0.12 + 0.002 * sel.lv) * Q.k * 100)}% công lực của chủ mỗi 1,2 giây`, cx, y + 418, 14.5, INK, { align: 'center', max: mw - 30 });
-    const pt = petPts(sel); txt(ctx, `Tiềm năng cho chủ: +${pt.str} · +${pt.agi} · +${pt.vit} · +${pt.int}`, cx, y + 444, 14.5, '#ffe28a', { align: 'center', max: mw - 30 }); wrap(ctx, P.d || '', cx, y + 474, mw - 50, 14, 19, DIM, 3);
+    txt(ctx, P.name, cx, y + 98, 22, rgb(QC), { align: 'center', bold: true }); txt(ctx, `cấp ${sel.lv}/${Math.min(PET_MAXLV, o.lv)}`, cx, y + 122, 15, INK, { align: 'center' }); gbar(ctx, mx + 24, y + 340, mw - 48, 20, sel.lv >= Math.min(PET_MAXLV, o.lv) ? 1 : sel.exp / petNeed(sel.lv), '#9fe68a', '#2f6a34', sel.lv >= Math.min(PET_MAXLV, o.lv) ? 'Đã bằng cấp của chủ' : `${Math.floor(sel.exp)} / ${petNeed(sel.lv)} quái`);
+    ctx.fillStyle = rgb(QC, 0.12); ctx.beginPath(); ctx.roundRect(mx + 16, y + 370, mw - 32, 72, 10); ctx.fill(); ctx.strokeStyle = rgb(QC, 0.55); ctx.lineWidth = 1.5; ctx.stroke(); txt(ctx, OPET[sel.id].tag, cx, y + 392, 16, rgb(QC), { align: 'center', bold: true }); wrap(ctx, petSay(sel.id, sel.lv), cx, y + 413, mw - 56, 14, 18, '#f6eedc', 2); txt(ctx, `Đòn đánh ${Math.round(petHit(sel.lv) * 100)}% công lực của chủ mỗi 1,2 giây`, cx, y + 466, 13.5, INK, { align: 'center', max: mw - 30 });
+    const pt = petPts(sel); txt(ctx, `Tiềm năng cho chủ: +${pt.str} · +${pt.agi} · +${pt.vit} · +${pt.int}`, cx, y + 488, 14, '#ffe28a', { align: 'center', max: mw - 30 }); wrap(ctx, P.d || '', cx, y + 511, mw - 50, 13, 17, DIM, 2);
     const on = sel === act; button(ctx, on ? 'Cho nghỉ' : 'Cho theo chủ', mx + 24, y + 546, 210, 46, () => { o.pets.active = on ? null : sel.uid; refresh(); save(st); }, { size: 17, primary: !on }); const ask = ui.petAsk === sel.uid && ui.petAskT > now; button(ctx, ask ? 'Bấm lại' : 'Thả đi', mx + 246, y + 546, 102, 46, () => { if (!ask) { ui.petAsk = sel.uid; ui.petAskT = now + 3000; return; } o.pets.list = L.filter(p => p !== sel); if (on) o.pets.active = null; ui.petSel = null; refresh(); save(st); }, { size: 14 });
     txt(ctx, 'Chỉ lên cấp khi cùng chủ hạ quái (chênh không quá 10 cấp).', cx, y + 622, 13.5, DIM, { align: 'center', max: mw - 24 }); txt(ctx, 'Đánh boss tới mốc bảo vật được tính bằng 40 quái.', cx, y + 642, 13.5, DIM, { align: 'center', max: mw - 24 }); }
   // phải: hấp thụ linh châu
   const rx = x + 766, rw = w - 788, inv = orbsOf(o); txt(ctx, 'Hấp thụ linh châu', rx, y + 88, 19, GOLD, { bold: true }); gbar(ctx, rx + 190, y + 72, rw - 190, 20, o.pets.day.n / ORB_DAY, '#ffcf6a', '#8a5a1a', `Hôm nay ${o.pets.day.n}/${ORB_DAY}`);
   Object.entries(AT).forEach(([a, [nm, id]], i) => { const cy = y + 104 + i * 122, e = act ? enOf(act)[a] : 0, B = ORBS[id]; box(ctx, rx, cy, rw, 114); txt(ctx, nm, rx + 14, cy + 28, 18, rgb(B.col), { bold: true }); txt(ctx, act ? `+${e / EN_PT | 0} cho chủ` : '', rx + rw - 14, cy + 28, 16, '#ffe28a', { align: 'right', bold: true }); gbar(ctx, rx + 122, cy + 15, rw - 250, 15, (e % EN_PT) / EN_PT, rgb(B.col), 'rgba(60,40,30,1)', `${e % EN_PT}/${EN_PT}`);
     [id, id + '2'].forEach((k, j) => { const c = rx + 12 + j * ((rw - 20) / 2), n = inv[k] || 0, q = ORBS[k], bw = (rw - 28) / 2; ctx.save(); if (!n) ctx.globalAlpha = 0.45; orbIcon(ctx, k, c, cy + 42, 60); ctx.restore(); txt(ctx, String(n), c + 56, cy + 100, 15, '#fff', { align: 'right', bold: true }); button(ctx, 'Hút 1 viên', c + 66, cy + 41, bw - 74, 30, () => absorb(game, k), { size: 12.5, primary: n > 0 && !!act }); button(ctx, 'Hút hết', c + 66, cy + 75, bw - 74, 30, () => absorb(game, k, true), { size: 12.5 }); }); });
-  const tot = act ? Math.floor(sumEn(act) / EN_PT) : 0; txt(ctx, act ? `${PB[act.id].name} chứa ${tot}/${petCap(act)} điểm (tăng theo cấp và phẩm).` : 'Cho một linh thú theo chủ để bắt đầu hấp thụ.', rx, y + 612, 14.5, INK, { max: rw }); txt(ctx, '10 năng lượng = 1 điểm. Đổi linh thú thì điểm đi theo con thú.', rx, y + 634, 13.5, DIM, { max: rw }); txt(ctx, 'Linh châu rơi từ quái, tinh anh, boss; mua bán được ở chợ.', rx, y + 654, 13.5, DIM, { max: rw });
+  const tot = act ? Math.floor(sumEn(act) / EN_PT) : 0; txt(ctx, act ? `${PB[act.id].name} chứa ${tot}/${petCap(act)} điểm (tăng theo cấp).` : 'Cho một linh thú theo chủ để bắt đầu hấp thụ.', rx, y + 612, 14.5, INK, { max: rw }); txt(ctx, '10 năng lượng = 1 điểm. Đổi linh thú thì điểm đi theo con thú.', rx, y + 634, 13.5, DIM, { max: rw }); txt(ctx, 'Linh châu rơi từ quái, tinh anh, boss; mua bán được ở chợ.', rx, y + 654, 13.5, DIM, { max: rw });
 }
+// ĐỒ GIÁM: mọi linh thú, hiệu ứng và tỉ lệ nở
+function drawDex(ctx, o, x, y, w, h) {
+  const t = ui.petEgg ?? 2, O1 = eggOdds(t), own = new Set(o.pets.list.map(p => p.id)); txt(ctx, 'Tỉ lệ nở theo trứng', x + 470, y + 41, 14.5, INK); EGGS.forEach((E, i) => button(ctx, E.name.replace(' Thú Noãn', ''), x + 620 + i * 92, y + 18, 86, 32, () => { ui.petEgg = i; }, { size: 13.5, primary: i === t }));
+  [...PIDS].sort((a, b) => OPET[a].w - OPET[b].w).forEach((id, i) => { const cw = 285, ch = 142, cx = x + 22 + (i % 4) * (cw + 6), cy = y + 70 + Math.floor(i / 4) * (ch + 6), C = colOf(id), has = own.has(id); ctx.fillStyle = has ? rgb(C, 0.14) : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 10); ctx.fill(); ctx.strokeStyle = rgb(C, has ? 0.8 : 0.3); ctx.lineWidth = has ? 2 : 1; ctx.stroke(); petArt(ctx, id, cx + 48, cy + 104, 88); txt(ctx, `${(O1[id] * 100).toFixed(O1[id] < 0.01 ? 2 : 1).replace('.', ',')}%`, cx + 48, cy + 126, 13.5, '#ffd76a', { align: 'center', bold: true });
+    txt(ctx, PB[id].name, cx + 100, cy + 26, 15.5, rgb(C), { bold: true, max: cw - 108 }); txt(ctx, OPET[id].tag + (OPET[id].ty === 'a' ? ' · khi ra đòn' : ' · bị động'), cx + 100, cy + 46, 12.5, '#ffe9b0', { max: cw - 108 }); wrapL(ctx, petSay(id, 100), cx + 100, cy + 68, cw - 112, 13, 17, INK, 4); if (has) txt(ctx, '✓ đã có', cx + cw - 10, cy + ch - 10, 12, '#9fe68a', { align: 'right', bold: true }); });
+}
+function wrapL(ctx, s, x, y, w, sz, lh, col, n) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = t => { if (i < n) txt(ctx, t, x, y + i * lh, sz, col); i++; }; for (const k of s.split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { put(l); l = k; } else l = q; } if (l) put(l); }
 function wrap(ctx, s, cx, y, w, sz, lh, col, n) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = t => { if (i < n) txt(ctx, t, cx, y + i * lh, sz, col, { align: 'center' }); i++; }; for (const k of s.split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { put(l); l = k; } else l = q; } if (l) put(l); }
 // ---------- BẢNG DANH HIỆU (Y) ----------
 export function drawTitlePanel(ctx, game) {
