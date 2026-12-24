@@ -1,16 +1,16 @@
 // KHẢM NGỌC (chỉ làm được trong làng): chọn trang bị → chọn lỗ → chọn viên ngọc → khảm có tỉ lệ
 //  · Lỗ 1 dễ (90%), lỗ 2 vừa (60%), lỗ 3 khó (30%). Mỗi Đá may mắn +10% (tối đa 3 viên một lần).
 //  · Thất bại: viên ngọc tụt 1 cấp, ngọc cấp 1 thì vỡ. Trang bị không bao giờ hỏng. Tháo ngọc miễn phí.
-import { W, H, bus, input } from './core.js?v=074673';
-import { ui, button, toast, note } from './ui.js?v=074673';
-import { save } from './quest.js?v=074673';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=074673';
-import { art, cover, play } from './olart.js?v=074673';
-import { OL_SAFE } from './oldata.js?v=074673';
-import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=074673';
-import { olRefresh, olState } from './online.js?v=074673';
-import { GEMS, GEM_MAX, gemIcon, gemName, gemDesc, sockets, gemInv, giveGem, gk, gparse, fuseGem, fuseGear } from './olextra.js?v=074673';
-import { ofMatIcon } from './olforge.js?v=074673';
+import { W, H, bus, input } from './core.js?v=076245';
+import { ui, button, toast, note } from './ui.js?v=076245';
+import { save } from './quest.js?v=076245';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=076245';
+import { art, cover, play } from './olart.js?v=076245';
+import { OL_SAFE } from './oldata.js?v=076245';
+import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=076245';
+import { olRefresh, olState } from './online.js?v=076245';
+import { GEMS, GEM_MAX, gemIcon, gemName, gemDesc, sockets, gemInv, giveGem, gk, gparse, fuseGem, fuseGear } from './olextra.js?v=076245';
+import { ofMatIcon } from './olforge.js?v=076245';
 
 export const KHAM_RATE = [0.9, 0.6, 0.3];
 export const khamChance = (i, luck) => Math.min(0.98, (KHAM_RATE[i] || 0.3) + 0.1 * luck);

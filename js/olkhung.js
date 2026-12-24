@@ -4,8 +4,8 @@
 // chứ không chạy khung hình sẵn. Tờ mảnh: assets/olr_<bộ>.webp + assets/olr.json (tools: /rig)
 //   đơn vị: 90 = cao từ chân tới cổ, 3 px / đơn vị; 5 hướng vẽ S SW W NW N (nhìn trái), 3 hướng còn lại lật gương
 // ============================================================
-import { assets, gfx } from './core.js?v=074673';
-import { Atlas } from './sprites.js?v=074673';
+import { assets, gfx } from './core.js?v=076245';
+import { Atlas } from './sprites.js?v=076245';
 
 // tỉ lệ người trong game (đầu to hơn, thân gọn hơn bản vẽ mẫu) cho cùng nét với các nhân vật khác
 export const PROP = { x: 1.15, y: 0.82, h: 1.4 };
@@ -13,7 +13,7 @@ const Q = 3, YAW = [0, 0.785, 1.571, 2.356, 3.1416], K = 0.22, KA = 0.42;
 const V_OF = [0, 1, 2, 3, 4, 3, 2, 1], MIR = [0, 0, 0, 0, 0, 1, 1, 1];
 let META = null, REQ = false; const SHEET = new Map();
 function need(n) {   // tờ mảnh của một bộ: { im, dk (bản tối cho tay chân phía xa), J }
-  if (!META) { if (!REQ) { REQ = true; fetch('assets/olr.json?v=070353').then(r => r.json()).then(j => { META = j; }).catch(() => { REQ = false; }); } return null; }
+  if (!META) { if (!REQ) { REQ = true; fetch('assets/olr.json?v=' + (new URL(import.meta.url).searchParams.get('v') || '')).then(r => r.json()).then(j => { META = j; }).catch(() => { REQ = false; }); } return null; }
   let s = SHEET.get(n); if (s) return s.im ? s : null; if (!META[n]) return null; s = { J: META[n] }; SHEET.set(n, s);
   assets.lazy('olr_' + n).then(im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(204,198,210)'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); s.dk = c; s.im = im; }).catch(() => SHEET.delete(n));
   return null;

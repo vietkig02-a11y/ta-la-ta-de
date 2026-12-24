@@ -1,11 +1,11 @@
 // DUYỆT CHIÊU (bản Online): xem và thử toàn bộ chiêu của 6 hệ ngay trong game, đánh dấu Duyệt / Cần sửa + ghi chú, xuất kết quả gửi lại để sửa.
 // Mở: Chức năng → "Duyệt chiêu". Thử chiêu không tốn chân khí, hồi chiêu 0.6 giây; "Gọi bù nhìn" đặt 5 hình nhân đứng yên để đánh thử.
-import { W, H } from './core.js?v=074673';
-import { ui, button, toast, FONT } from './ui.js?v=074673';
-import { ENEMIES } from './data.js?v=074673';
-import { OL_CLASSES, OL_SKILLS, OL_SKILLS_MA, OL_MAPS } from './oldata.js?v=074673';
-import { olCast, spawnMob } from './online.js?v=074673';
-import { skPreload } from './olskfx.js?v=074673';
+import { W, H } from './core.js?v=076245';
+import { ui, button, toast, FONT } from './ui.js?v=076245';
+import { ENEMIES } from './data.js?v=076245';
+import { OL_CLASSES, OL_SKILLS, OL_SKILLS_MA, OL_MAPS } from './oldata.js?v=076245';
+import { olCast, spawnMob } from './online.js?v=076245';
+import { skPreload } from './olskfx.js?v=076245';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
