@@ -4,12 +4,12 @@
 // Đạo quyết định bộ chiêu và 2 tâm pháp cấp 12 · 22. Lần đầu chọn miễn phí; muốn đổi phải uống Tẩy Kỹ Năng Đan (hoàn điểm rồi chọn lại).
 // Đang theo ma đạo mà tẩy kỹ năng: mất hẳn phần kinh nghiệm +10%, tỉ lệ đột phá vẫn là của ma đạo (o.maTay).
 // ============================================================
-import { W, H, bus } from './core.js?v=144323';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=144323';
-import { save } from './quest.js?v=144323';
-import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, TAY_PRICE, olBranch, olBrMain } from './oldata.js?v=144323';
-import { skIcon } from './olcity.js?v=144323';
-import { askBox } from './olbao.js?v=144323';
+import { W, H, bus } from './core.js?v=150556';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=150556';
+import { save } from './quest.js?v=150556';
+import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, TAY_PRICE, olBranch, olBrMain } from './oldata.js?v=150556';
+import { skIcon } from './olcity.js?v=150556';
+import { askBox } from './olbao.js?v=150556';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e', GOLD = '#e6c27a';
 const rgb = c => `rgb(${c.join(',')})`;
@@ -19,8 +19,8 @@ function wrap(ctx, s, x, y, w, sz, col, lh = sz + 5) {
   for (const wd of s.split(' ')) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > w && line) { text(ctx, line, x, yy, sz, col); line = wd; yy += lh; } else line = t; }
   if (line) text(ctx, line, x, yy, sz, col); return yy + lh;
 }
-const BONUS = { p: ['Bộ chiêu chính đạo (8 chiêu gốc)', 'Chí mạng +3% · Xuyên giáp +4%', 'Đột phá cấp 50: tỉ lệ thành công 60%'],
-  m: ['Bộ chiêu ma đạo riêng (8 chiêu khác)', 'Kinh nghiệm +10% · Sát thương +5%', 'Đột phá cấp 50: tỉ lệ 40% (thấp hơn chính đạo 20%)'] };
+const BONUS = { p: ['Bộ chiêu chính đạo (9 chiêu gốc)', 'Chí mạng +3% · Xuyên giáp +4%', 'Đột phá cấp 50: tỉ lệ thành công 60%'],
+  m: ['Bộ chiêu ma đạo riêng (9 chiêu khác)', 'Kinh nghiệm +10% · Sát thương +5%', 'Đột phá cấp 50: tỉ lệ 40% (thấp hơn chính đạo 20%)'] };
 
 export function chooseBranch(game, br) {
   const st = game.state, o = st.ol, C = OL_CLASSES[o.cls]; if (!o || !C) return;
@@ -78,9 +78,9 @@ export function drawBranchPanel(ctx, game) {
     // bộ chiêu của đạo
     const L = br === 'm' ? OL_SKILLS_MA[o.cls] : OL_SKILLS[o.cls];
     text(ctx, 'Bộ chiêu', cx + 18, cy + 256, 15, GOLD, { bold: true });
-    L.forEach((s, j) => { const ix = cx + cw / 2 + (j - 3.5) * 57, iy = cy + 292; ctx.strokeStyle = rgb(B.col); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ix, iy, 24, 0, 7); ctx.stroke();
-      if (!skIcon(ctx, o.cls, j, ix, iy, 23, false, s.oart && s.art)) text(ctx, String(j + 1), ix, iy + 6, 16, INK, { align: 'center', bold: true }); });
-    L.forEach((s, j) => text(ctx, `${j + 1}. ${s.name}`, cx + 18 + (j % 2) * (cw / 2 - 6), cy + 338 + ((j / 2) | 0) * 17, 12, INK, { max: cw / 2 - 20 }));
+    L.forEach((s, j) => { const ix = cx + cw / 2 + (j - 4) * 51, iy = cy + 292; ctx.strokeStyle = rgb(B.col); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ix, iy, 23, 0, 7); ctx.stroke();
+      if (!skIcon(ctx, o.cls, j, ix, iy, 22, false, s.oart && s.art)) text(ctx, String(j + 1), ix, iy + 6, 16, INK, { align: 'center', bold: true }); });
+    L.forEach((s, j) => text(ctx, `${j + 1}. ${s.name}`, cx + 18 + (j % 3) * (cw / 3 - 5), cy + 342 + ((j / 3) | 0) * 21, 12.5, INK, { max: cw / 3 - 16 }));
     text(ctx, 'Tâm pháp', cx + 18, cy + 418, 15, GOLD, { bold: true });
     [OL_PASSIVES[o.cls][0], ...OL_BRPAS[o.cls][br]].forEach((ps, j) => text(ctx, `Cấp ${ps.lv} · ${ps.name}${j === 0 ? ' (chung)' : ''} — ${ps.desc}`, cx + 22, cy + 440 + j * 17, 12, j ? INK : DIM, { max: cw - 36 }));
     const by = cy + ch - 50, ok = o.lv >= OL_BRLV && !on;

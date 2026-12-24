@@ -1,7 +1,7 @@
 // DỮ LIỆU BẢN ONLINE — game riêng, không dùng bất kỳ chỉ số / công pháp / cảnh giới sức mạnh nào của bản cốt truyện.
 // Thiết kế theo lối Hiệp Sĩ Online: chọn hệ khi tạo nhân vật, đánh quái lấy kinh nghiệm, lên cấp được điểm tiềm năng + điểm kỹ năng,
 // nhiệm vụ chính dẫn đường tới cấp 30, cấp 31–100 luyện ở các vùng trên cao. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
-import { OL_QUAI, OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=144323';
+import { OL_QUAI, OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=150556';
 const NUM = ['nhất', 'nhị', 'tam', 'tứ', 'ngũ', 'lục', 'thất', 'bát', 'cửu'];
 export const OL_MAXLV = 100, OL_CAP1 = 50, OL_CAP2 = 90;   // cấp 50 độ kiếp vào Tiên Thiên (tu tới 90) · cấp 90 Đăng Tiên Kiếp vào Địa Tiên (tu tới 100)
 export const OL_DP = { atk: 1.35, hp: 1.4, mp: 1.3, def: 1.35, crit: 4, pts: 30 };   // thưởng chỉ số cơ bản sau đột phá
@@ -188,12 +188,23 @@ export const OL_SKILLS_MA = {
     O('Ma Long Băng Diệt', 28, 'hit', { anim: 'ma_fall', art: 'x16_ma_tdq8', shake: 11, desc: 'Ma long băng từ trời lao xuống từng mục tiêu.' }),
   ],
 };
+// ---------- CHIÊU 9 (cấp 90): TRÓI CHÂN — mỗi phái, mỗi nhánh một kiểu (tranh: assets/pfx/*_tr_*, Gemini vẽ) ----------
+export const TROI_S = 7;   // giây
+const TROI = {
+  tadiem: [['Kim Long Tỏa', 'Xiềng rồng vàng từ lòng đất cuốn chặt'], ['Ma Thủ Phược Hồn', 'Quỷ thủ từ ma trì vươn lên ghì chặt'], 'td'],
+  nguykhisuong: [['Tù Thiên Kiếm Trận', 'Kiếm trận sấm sét cắm quanh thân, khóa chặt'], ['Huyết Cức Phược', 'Gai máu trồi lên quấn chặt'], 'nks'],
+  tantamtu: [['Đào Căn Triền Thân', 'Rễ đào trổ hoa quấn chặt'], ['Bỉ Ngạn Triền Hoa', 'Hoa bỉ ngạn mọc lên siết chặt'], 'ttt'],
+  covandao: [['Tinh La Khốn Trận', 'Bàn cờ sao mở dưới chân, dải tinh quang cuốn chặt'], ['Hắc Động Dẫn Lực', 'Hố đen dưới chân hút chặt'], 'cvd'],
+  duchongnhan: [['Phượng Vũ Phược', 'Lông phượng rực lửa xoáy quanh, khóa chặt'], ['Nghiệp Hỏa Gia Tỏa', 'Xiềng đầu lâu nghiệp hỏa khóa chặt'], 'dhn'],
+  tadaouan: [['Huyền Băng Tỏa Túc', 'Huyền băng đông cứng, khóa chặt'], ['U Minh Băng Cức', 'Gai băng u minh đâm lên vây chặt'], 'tdq'],
+};
+for (const [c, [p, m, k]] of Object.entries(TROI)) for (const [L, q, a] of [[OL_SKILLS[c], p, k], [OL_SKILLS_MA[c], m, 'm' + k]]) L.push(O(q[0], 90, 'hit', { art: 'x16_tr_' + a, troi: TROI_S, shake: 6, desc: `${q[1]} hai chân tối đa 3 mục tiêu trong ${TROI_S} giây: không đi, không lướt được, vẫn đánh được.` }));
 export const olSkills = o => (o && olBranch(o) === 'm' && OL_SKILLS_MA[o.cls]) || OL_SKILLS[(o && o.cls) || 'tadiem'];
 // số mục tiêu theo vị trí chiêu, mọi hệ như nhau (chiêu 3 và 6 là cường hóa)
-export const OL_SKM = [1, 3, 0, 4, 5, 0, 5, 7];
+export const OL_SKM = [1, 3, 0, 4, 5, 0, 5, 7, 3];
 // cân bằng 6 hệ: chiêu cùng ô có cùng hệ số sát thương, hồi chiêu, chân khí và cùng thời gian từ lúc thi triển tới lúc trúng đòn
 const BAL = [{ k: 1.8, mp: 8, cd: 2, hitT: 0.35 }, { k: 2.0, mp: 14, cd: 5, hitT: 0.45 }, { mp: 18, cd: 20, dur: 10, v: 10 }, { k: 2.4, mp: 20, cd: 8, hitT: 0.55 },
-  { k: 2.6, mp: 22, cd: 9, hitT: 0.6 }, { mp: 24, cd: 24, dur: 10, v: 12 }, { k: 3.5, mp: 38, cd: 15, hitT: 0.7 }, { k: 4.2, mp: 48, cd: 18, hitT: 0.8 }];
+  { k: 2.6, mp: 22, cd: 9, hitT: 0.6 }, { mp: 24, cd: 24, dur: 10, v: 12 }, { k: 3.5, mp: 38, cd: 15, hitT: 0.7 }, { k: 4.2, mp: 48, cd: 18, hitT: 0.8 }, { k: 2.4, mp: 55, cd: 28, hitT: 0.55 }];
 export const OL_BUFF_CAST = 0.8;   // mọi chiêu hộ thể thi triển 0,8 giây
 const ALLSK = [...Object.values(OL_SKILLS), ...Object.values(OL_SKILLS_MA)];
 // hộ thể đi theo lối đánh của hệ: cuồng công → chí mạng, xuyên giáp · phản chấn → phản đòn · linh động → né đòn
@@ -202,8 +213,9 @@ const ROLEC = { nguykhisuong: 'cuong', duchongnhan: 'cuong', tadiem: 'phan', tad
 for (const [SET, br] of [[OL_SKILLS, 'p'], [OL_SKILLS_MA, 'm']]) for (const [c, L] of Object.entries(SET)) [2, 5].forEach((i, j) => { const s = L[i], f = BUFFR[ROLEC[c]][br][j]; for (const k of ['crit', 'pen', 'counter', 'dodge']) delete s[k]; for (const k of f) s[k] = 1; s.bf = f; });
 for (const L of ALLSK) L.forEach((s, i) => { const { v, ...B } = BAL[i]; Object.assign(s, B); if (v) for (const f of ['crit', 'pen', 'counter', 'dodge']) if (s[f]) s[f] = v;
   if (v) s.desc = `${s.desc.split(':')[0]}: ${s.bf.map(k => `${BNAME[k]} +${v}%`).join(', ')} trong ${s.dur} giây.`; });
-for (const L of ALLSK) L.forEach((s, i) => { if (OL_SKM[i]) s.m = OL_SKM[i]; s.fxs = OL_FXS * (i === L.length - 1 ? OL_FXLAST : 1) * (s.zk || 1); });
-export const OL_SKMAX = 10, OL_SKTOP = 15;   // cộng điểm tối đa cấp 10; trang bị đưa chiêu tấn công lên tới cấp 15
+for (const L of ALLSK) L.forEach((s, i) => { if (OL_SKM[i]) s.m = OL_SKM[i]; s.fxs = OL_FXS * (i === 7 ? OL_FXLAST : 1) * (s.zk || 1); });
+export const OL_SKMAX = 10, OL_SKTOP = 20;   // cộng điểm tối đa cấp 10; trang bị đưa chiêu lên tới cấp 20
+export const skCdK = lv => 1 - 0.02 * Math.min(14, Math.max(0, lv - 1));   // mỗi cấp hồi nhanh hơn 2%, tới cấp 15 thì thôi (cấp cao hơn chỉ tăng sát thương)
 // tầm chiêu: 3 hệ cận chiến đánh gần, 3 hệ tầm xa đánh xa (chiêu đơn mục tiêu cần có quái trong tầm)
 export const OL_RANGE = { near: 320, far: 560, drop: 440 };
 // kỹ năng thứ 6, 7 mở ở cấp 14 và 28 (phím 6, 7). Nâng kỹ năng lên cấp n cần nhân vật đạt (cấp mở + n − 1) và tốn bạc
@@ -284,7 +296,7 @@ export const OL_LVGIFT = [
   { lv: 60, gold: 70000, items: { dbl: 4, hp5: 20 }, gear: [7, 4], sk: 3 },
   { lv: 70, gold: 100000, items: { dbl: 4, hp5: 24 }, gear: [8, 4], gems: [5, 2], pts: 10 },
   { lv: 80, gold: 140000, items: { dbl: 5, hp6: 30 }, gear: [9, 4], sk: 3 },
-  { lv: 90, gold: 200000, items: { dbl: 5, hp6: 30 }, gear: [10, 5], gems: [6, 2], pts: 12 },
+  { lv: 90, gold: 200000, items: { dbl: 5, hp6: 30 }, gear: [10, 5], gems: [5, 4], pts: 12 },
   { lv: 100, gold: 300000, items: { dbl: 8, hp6: 40 }, gear: [11, 5], sk: 5 },
 ];
 
@@ -303,7 +315,11 @@ export const OL_MAPS = {
   ol_tienkhu: Q('Hỗn Độn Tiên Khư', 13, [51, 52]), ol_duocvien: Q('Tiên Linh Dược Viên', 16, [53, 54]), ol_vanhai: Q('Vân Hải Tiên Đảo', 16, [55, 56], 55), ol_longuyen: Q('Long Uyên Cấm Địa', 16, [57, 58]), ol_loidai: Q('Cửu Tiêu Lôi Đài', 18, [59, 60], 60),
   ol_manhoang: Q('Thái Cổ Man Hoang', 17, [61, 62, 63, 64, 65], 65), ol_hoangtuyen: Q('Cửu U Hoàng Tuyền', 17, [66, 67, 68, 69, 70], 70), ol_bangviem: Q('Băng Hỏa Lưỡng Nghi', 17, [71, 72, 73, 74, 75], 75), ol_thienco: Q('Thiên Cơ Cổ Trận', 17, [76, 77, 78, 79, 80], 80),
   ol_tinhha: Q('Tinh Hà Toái Vực', 17, [81, 82, 83, 84, 85], 85), ol_dangtien: Q('Đăng Tiên Đài', 17, [86, 87, 88, 89, 90], 90), ol_bonglai: Q('Bồng Lai Tiên Cảnh', 17, [91, 92, 93, 94, 95], 95), ol_daotri: Q('Dao Trì Thiên Cảnh', 17, [96, 97, 98, 99, 100], 100),
+  ol_phungoc: { ...Q('Vạn Phù Ngọc Uyên', 17, [20, 22, 23]), lv: [20, 100], dyn: 1 },   // quái đổi theo cấp người chơi (phuNgocSet)
 };
+// VẠN PHÙ NGỌC UYÊN: vào ở cấp nào thì quái quanh cấp đó; phù và ngọc rơi nhiều hơn, bù lại kinh nghiệm, bạc, trang bị ít hơn
+export const PNU = { id: 'ol_phungoc', lv: 20, exp: 0.6, gold: 0.5, gear: 0.4, phu: 0.022, phuE: 0.2, ngoc: 0.06, ngocE: 0.8, wait: 180 };
+export function phuNgocSet(lv) { const m = OL_MAPS.ol_phungoc, L = Math.max(PNU.lv, Math.min(OL_MAXLV, lv)), A = [...new Set([-2, -1, 0, 1].map(d => Math.max(PNU.lv, Math.min(OL_MAXLV, L + d))))]; m.mobs = A.map(q => { const k = quaiOf(q, 0); return [k[0], k[1], q, q]; }); const e = m.mobs[m.mobs.length - 1]; m.elite = [e[0], e[1], e[2]]; m.at = lv; return m; }
 // phòng boss '<mã>_boss' dùng chung quái của bản đồ '<mã>'
 export const olBase = sid => String(sid || '').replace(/_boss$/, '');
 export const olRoom = sid => /_boss$/.test(sid || '') && !!OL_MAPS[olBase(sid)];

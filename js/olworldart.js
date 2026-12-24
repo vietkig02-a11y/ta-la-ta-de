@@ -32,7 +32,7 @@ export const BIOME = {
   tien: { c: ['#86c3b4', '#a4d8c6', '#72ab9e'], name: 'TIÊN GIỚI', at: [130, 146] },
 };
 const NB = {
-  ol_vanson: 'trung', ol_matinh: 'trung', ol_hauson: 'trung', ol_luanvo: 'trung', ol_cho: 'trung',
+  ol_vanson: 'trung', ol_matinh: 'trung', ol_hauson: 'trung', ol_luanvo: 'trung', ol_cho: 'trung', ol_phungoc: 'co',
   ol_vanthu: 'truc', ol_truclam: 'truc', ol_th_sondao: 'thai', ol_thaihuyen: 'thai', ol_th_hauson: 'thai',
   ol_lacduong: 'lac', ol_hoangmac: 'sa', ol_ql_sondao: 'sa', ol_quylinh: 'quy', ol_ql_hauson: 'quy',
   ol_quanhung: 'um', ol_umminh: 'um', ol_bangphong: 'tuyet', ol_vd_sondao: 'tuyet', ol_vandao: 'tuyet', ol_vd_hauson: 'tuyet', ol_thienkiem: 'tuyet',

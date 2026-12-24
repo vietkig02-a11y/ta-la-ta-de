@@ -1,33 +1,34 @@
 // Bản Online · TỌA KỴ
-//  · Phi kiếm: thứ duy nhất mua được bằng bạc của mình (cấp 10).
+//  · Phi kiếm: thứ duy nhất mua được bằng bạc của mình (cấp 30).
 //  · Thú cưỡi bang hội: Tiên Hạc, Kim Mao Sư Tử, Hỏa Phượng Hoàng. Mở cho cả bang bằng tiên thạch của mình hoặc bạc trong quỹ bang; ở trong bang mới cưỡi được.
 //  · NGƯỜI VÀ THÚ LÀ MỘT MODEL: mỗi nhân vật × mỗi tọa kỵ có một tờ vẽ liền (assets/mounts/cw_<nhân vật>_<tọa kỵ>.webp, Gemini vẽ),
 //    5 hướng vẽ tay + 3 hướng lật gương, mỗi hướng 4 khung đi và 4 khung ra đòn ngay trên lưng thú. Chỉ tải tờ nào đang dùng, lâu không dùng thì trả bộ nhớ.
-import { W, H, bus, input, gfx } from './core.js?v=144323';
-import { addFx } from './combat.js?v=144323';
-import { ui, button, toast, note } from './ui.js?v=144323';
-import { save } from './quest.js?v=144323';
-import { mountAtlas, dropMount } from './pets.js?v=144323';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=144323';
-import { linhIcon } from './olart.js?v=144323';
+import { W, H, bus, input, gfx } from './core.js?v=150556';
+import { addFx } from './combat.js?v=150556';
+import { ui, button, toast, note } from './ui.js?v=150556';
+import { save } from './quest.js?v=150556';
+import { mountAtlas, dropMount } from './pets.js?v=150556';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=150556';
+import { linhIcon } from './olart.js?v=150556';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const THU = [
-  { id: 'ngukiem', name: 'Ngự Kiếm Phi Hành', spd: 1.4, fly: 30, lv: 10, gold: 12000, col: [150, 220, 255], d: 'Đạp phi kiếm lướt gió, mua bằng bạc của mình, dùng mãi mãi.' },
+  { id: 'ngukiem', name: 'Ngự Kiếm Phi Hành', spd: 1.4, fly: 30, lv: 30, gold: 12000, col: [150, 220, 255], d: 'Đạp phi kiếm lướt gió, mua bằng bạc của mình, dùng mãi mãi.' },
   { id: 'hac', name: 'Tiên Hạc', ic: 'hac', spd: 1.55, fly: 26, blv: 2, tt: 200, fund: 400000, col: [220, 240, 255], d: 'Bạch hạc cánh dài, sải cánh êm như mây.' },
   { id: 'sutu', name: 'Kim Mao Sư Tử', ic: 'sutu', spd: 1.65, blv: 4, tt: 400, fund: 1200000, col: [255, 205, 110], d: 'Sư tử bờm vàng, phi nước đại vang động núi rừng.' },
   { id: 'phuong', name: 'Hỏa Phượng Hoàng', ic: 'phuong', spd: 1.8, fly: 30, blv: 6, tt: 700, fund: 3000000, col: [255, 130, 70], d: 'Phượng hoàng lửa, cánh quạt đến đâu tàn lửa rơi đến đó.' },
 ];
 const TB = Object.fromEntries(THU.map(t => [t.id, t]));
+export const MOUNT_LV = 30;   // dưới cấp này chưa cưỡi được con nào
 export const thuOf = id => TB[id] || null;
 const has = (o, id) => id === 'ngukiem' ? !!(o.mounts && o.mounts.ngukiem) : !!(o.bang && o.bang.mo && o.bang.mo[id]);
 // tọa kỵ của bản trước (trâu, ngựa, xe, thuyền, mô tô): đổi lại thành bạc đúng giá đã mua
 const OLD = { xetrau: 1500, tuanma: 4000, xengua: 8000, moto: 15000, thuyenrong: 25000 };
 function migrate(o) { if (o.thuV) return; o.thuV = 1; let v = 0; for (const k of Object.keys(o.mounts || {})) if (OLD[k]) { v += OLD[k]; delete o.mounts[k]; } if (v) { o.gold += v; note(`Tọa kỵ cũ đã đổi lại thành ${vn(v)} bạc`, [255, 226, 138]); } if (!has(o, o.mount)) { o.mount = o.mounts && o.mounts.ngukiem ? 'ngukiem' : null; o.mountOn = false; } }
-export const curThu = o => o.mountOn && TB[o.mount] && has(o, o.mount) ? TB[o.mount] : null;
+export const curThu = o => o.lv >= MOUNT_LV && o.mountOn && TB[o.mount] && has(o, o.mount) ? TB[o.mount] : null;
 export const mountSpd = st => { const M = st && st.ol && curThu(st.ol); return M ? M.spd : 1; };
 export function toggleMount(game) {
-  const o = game.state.ol, p = game.player; migrate(o); if (!o.mount || !has(o, o.mount)) { const m = THU.filter(t => has(o, t.id)).pop(); if (!m) { ui.panel = 'olthu'; return toast('Chưa có tọa kỵ: phi kiếm mua bằng bạc, thú cưỡi khác do bang hội mở.', false); } o.mount = m.id; o.mountOn = false; }
+  const o = game.state.ol, p = game.player; if (o.lv < MOUNT_LV) return toast(`Cấp ${MOUNT_LV} mới cưỡi được tọa kỵ.`, false); migrate(o); if (!o.mount || !has(o, o.mount)) { const m = THU.filter(t => has(o, t.id)).pop(); if (!m) { ui.panel = 'olthu'; return toast('Chưa có tọa kỵ: phi kiếm mua bằng bạc, thú cưỡi khác do bang hội mở.', false); } o.mount = m.id; o.mountOn = false; }
   o.mountOn = !o.mountOn; addFx('ring', p.x, p.y - 20, { color: rgb(TB[o.mount].col), life: 0.5 }); bus.emit('sfx', o.mountOn ? 'dash' : 'pop'); if (globalThis.__olRefresh) globalThis.__olRefresh(); save(game.state);
 }
 export function mountTick(game, dt, o) {
@@ -41,7 +42,7 @@ export const UP = { v: 0 };   // người trên lưng thú cao hơn lúc đứng
 const USE = new Map();   // tờ người + thú → lần dùng gần nhất
 const cwName = (cls, id) => `cw_${cls}_${id}`;
 export function cwAtlas(cls, id, mine = false) {   // mine: của mình (luôn tải); người khác thì có hạn mức để điện thoại không hết bộ nhớ
-  const n = cwName(cls, id), now = performance.now(), cap = gfx.touch ? 3 : 8; if (!USE.has(n) && !mine && USE.size >= cap) { let old = null; for (const [k, v] of USE) if (now - v > 30000 && (!old || v < old[1])) old = [k, v]; if (!old || !dropMount(old[0])) return null; USE.delete(old[0]); }
+  const n = cwName(cls, id), now = performance.now(), cap = gfx.touch ? 2 : 8; if (!USE.has(n) && !mine && USE.size >= cap) { let old = null; for (const [k, v] of USE) if (now - v > 30000 && (!old || v < old[1])) old = [k, v]; if (!old || !dropMount(old[0])) return null; USE.delete(old[0]); }
   USE.set(n, now); const A = mountAtlas(n); return A && A.m && A.m.anims.attack ? A : null;
 }
 export const thuReady = (cls, id, mine) => !!cwAtlas(cls, id, mine);
@@ -80,7 +81,7 @@ export function drawThuPanel(ctx, game) {
   THU.forEach((M, i) => { const cw = 280, cx = x + 20 + i * 288, cy = y + 66, own = has(o, M.id), cur = o.mount === M.id && own; ctx.fillStyle = cur ? 'rgba(255,214,130,0.16)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, 500, 12); ctx.fill(); if (cur) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 2; ctx.stroke(); }
     const g = ctx.createRadialGradient(cx + cw / 2, cy + 170, 10, cx + cw / 2, cy + 170, 150); g.addColorStop(0, rgb(M.col, 0.32)); g.addColorStop(1, rgb(M.col, 0)); ctx.fillStyle = g; ctx.fillRect(cx, cy, cw, 300); ctx.save(); ctx.beginPath(); ctx.rect(cx + 2, cy + 2, cw - 4, 296); ctx.clip(); const d = [1, 2, 1, 0, 7, 6, 7, 0][Math.floor(t * 0.45 + i) % 8], u = (t * 0.45 + i) % 1, r = drawMounted(ctx, M, o.cls, cx + cw / 2, cy + 262, d, 1.05, { moving: true, t, mine: true, act: u > 0.62 ? { f: Math.min(7.99, (u - 0.62) / 0.38 * 8) } : null }); if (!r) txt(ctx, 'Đang tải…', cx + cw / 2, cy + 170, 15, DIM, { align: 'center' }); ctx.restore();
     txt(ctx, M.name, cx + cw / 2, cy + 322, 19, rgb(M.col), { align: 'center', bold: true }); txt(ctx, `Tốc chạy ×${String(M.spd).replace('.', ',')}`, cx + cw / 2, cy + 346, 16, '#9fe68a', { align: 'center', bold: true }); txt(ctx, M.d.length > 38 ? M.d.slice(0, M.d.lastIndexOf(' ', 38)) : M.d, cx + cw / 2, cy + 370, 13.5, DIM, { align: 'center' }); if (M.d.length > 38) txt(ctx, M.d.slice(M.d.lastIndexOf(' ', 38) + 1), cx + cw / 2, cy + 388, 13.5, DIM, { align: 'center', max: cw - 20 });
-    if (own) { button(ctx, cur ? (o.mountOn ? 'Xuống' : 'Cưỡi') : 'Chọn và cưỡi', cx + 30, cy + 436, cw - 60, 46, () => { if (cur) o.mountOn = !o.mountOn; else { o.mount = M.id; o.mountOn = true; } if (globalThis.__olRefresh) globalThis.__olRefresh(); save(game.state); }, { size: 17, primary: true }); return; }
+    if (own) { button(ctx, o.lv < MOUNT_LV ? `Cưỡi được từ cấp ${MOUNT_LV}` : cur ? (o.mountOn ? 'Xuống' : 'Cưỡi') : 'Chọn và cưỡi', cx + 30, cy + 436, cw - 60, 46, () => { if (o.lv < MOUNT_LV) return toast(`Cấp ${MOUNT_LV} mới cưỡi được tọa kỵ.`, false); if (cur) o.mountOn = !o.mountOn; else { o.mount = M.id; o.mountOn = true; } if (globalThis.__olRefresh) globalThis.__olRefresh(); save(game.state); }, { size: 17, primary: true }); return; }
     if (M.id === 'ngukiem') { txt(ctx, `Cần cấp ${M.lv}`, cx + cw / 2, cy + 420, 14.5, o.lv >= M.lv ? INK : '#ff9a7a', { align: 'center' }); button(ctx, `Mua · ${vn(M.gold)} bạc`, cx + 30, cy + 436, cw - 60, 46, () => { if (o.lv < M.lv) return toast(`Cần cấp ${M.lv}.`, false); if (o.gold < M.gold) return toast('Không đủ bạc.', false); o.gold -= M.gold; o.mounts.ngukiem = 1; o.mount = 'ngukiem'; o.mountOn = true; bus.emit('sfx', 'upgrade'); toast('Phi kiếm nhận chủ!', true); if (globalThis.__olRefresh) globalThis.__olRefresh(); save(game.state); }, { size: 16, primary: o.lv >= M.lv && o.gold >= M.gold }); return; }
     const lk = !B || B.lv < M.blv; txt(ctx, !B ? 'Thú cưỡi của bang hội' : lk ? `Cần bang cấp ${M.blv}` : 'Mở cho cả bang bằng một trong hai:', cx + cw / 2, cy + 408, 14, lk ? '#ff9a7a' : INK, { align: 'center' });
     const open = () => { B.mo = B.mo || {}; B.mo[M.id] = 1; o.mount = M.id; o.mountOn = true; bus.emit('sfx', 'upgrade'); note(`Bang ${B.n} đã có ${M.name}! Mọi người trong bang đều cưỡi được.`, M.col); if (globalThis.__olRefresh) globalThis.__olRefresh(); save(game.state); };

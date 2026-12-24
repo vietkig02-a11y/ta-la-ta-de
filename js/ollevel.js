@@ -1,14 +1,14 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { W, H, bus, input, assets, gfx } from './core.js?v=144323';
-import { addText, pfx } from './combat.js?v=144323';
-import { ui, button, toast, note, FONT } from './ui.js?v=144323';
-import { save } from './quest.js?v=144323';
-import { PK_RED } from './olpk.js?v=144323';
-import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle } from './oldata.js?v=144323';
-import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=144323';
-import { giveGem, GEMS } from './olextra.js?v=144323';
-import { play, cell } from './olart.js?v=144323';
+import { W, H, bus, input, assets, gfx } from './core.js?v=150556';
+import { addText, pfx } from './combat.js?v=150556';
+import { ui, button, toast, note, FONT } from './ui.js?v=150556';
+import { save } from './quest.js?v=150556';
+import { PK_RED } from './olpk.js?v=150556';
+import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, OL_SKTOP } from './oldata.js?v=150556';
+import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=150556';
+import { giveGem, GEMS } from './olextra.js?v=150556';
+import { play, cell } from './olart.js?v=150556';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -20,7 +20,7 @@ export const realmOf = lv => { let r = OL_REALMS[0]; for (const R of OL_REALMS) 
 // ---------- chỉ số cộng: tâm pháp + cảnh giới (online.js olStats gộp vào) ----------
 globalThis.__olLvBonus = st => {
   const o = st.ol, b = {}; if (!o) return b;
-  (OL_PASSIVES[o.cls] ? olPas(o) : []).forEach((ps, i) => { const n0 = (o.pas || [])[i] || 0, n = n0 ? Math.min(15, n0 + ((o.gb && o.gb.skDf) || 0)) : 0; if (n) for (const [k, v] of Object.entries(ps.b)) b[k] = (b[k] || 0) + v * n; });   // dây Hộ Đạo cộng cấp cho tâm pháp
+  (OL_PASSIVES[o.cls] ? olPas(o) : []).forEach((ps, i) => { const n0 = (o.pas || [])[i] || 0, n = n0 ? Math.min(OL_SKTOP, n0 + ((o.gb && o.gb.skDf) || 0)) : 0; if (n) for (const [k, v] of Object.entries(ps.b)) b[k] = (b[k] || 0) + v * n; });   // dây Hộ Đạo cộng cấp cho tâm pháp
   for (const [k, v] of Object.entries(realmOf(o.lv).b)) b[k] = (b[k] || 0) + v;
   return b;
 };

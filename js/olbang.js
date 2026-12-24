@@ -3,20 +3,20 @@
 //  · nhiệm vụ bang mỗi ngày · cửa hàng cống hiến · chiêu mộ đạo hữu · bang chiến (olinst.js)
 //  Chưa nối máy chủ: dữ liệu lưu theo nhân vật, thành viên là đạo hữu do máy điều khiển. Có máy chủ thì danh sách người thật nằm ở bảng cũ (olnet.js).
 // ============================================================
-import { W, H, bus, input } from './core.js?v=144323';
-import { addText } from './combat.js?v=144323';
-import { ui, button, toast, note, portrait } from './ui.js?v=144323';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=144323';
-import { save } from './quest.js?v=144323';
-import { OL_CLASSES, olExpNeed } from './oldata.js?v=144323';
-import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=144323';
-import { olRefresh } from './online.js?v=144323';
-import { giveMat } from './olbreak.js?v=144323';
-import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=144323';
-import { emblem, openAct, actState, DAILY } from './olinst.js?v=144323';
-import { NET, netOn, drawClanPanel } from './olnet.js?v=144323';
-import { drawPlaque } from './oldanh.js?v=144323';
-import { randPhu, givePhu, phuName } from './olphu.js?v=144323';
+import { W, H, bus, input } from './core.js?v=150556';
+import { addText } from './combat.js?v=150556';
+import { ui, button, toast, note, portrait } from './ui.js?v=150556';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=150556';
+import { save } from './quest.js?v=150556';
+import { OL_CLASSES, olExpNeed } from './oldata.js?v=150556';
+import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=150556';
+import { olRefresh } from './online.js?v=150556';
+import { giveMat } from './olbreak.js?v=150556';
+import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=150556';
+import { emblem, openAct, actState, DAILY } from './olinst.js?v=150556';
+import { NET, netOn, drawClanPanel } from './olnet.js?v=150556';
+import { drawPlaque } from './oldanh.js?v=150556';
+import { randPhu, givePhu, phuName } from './olphu.js?v=150556';
 
 const G = () => globalThis.__tldGame, today = () => new Date().toLocaleDateString('en-CA'), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const B_MAX = 10, needExp = lv => Math.round(350 * Math.pow(lv, 1.75)), cap = lv => 14 + lv * 4;
@@ -35,7 +35,7 @@ function gain(game, exp, fund = 0) { const B = game.state.ol.bang; if (!B) retur
 const QS = [['kill', 'Hạ quái chênh không quá 5 cấp', 80], ['boss', 'Hạ boss trong phòng boss', 2], ['duel', 'Thắng trận luận võ', 2], ['team', 'Phá phó bản tổ đội', 1], ['tl', 'Vượt tầng Đăng Tiên Lộ hoặc Ải Thử Luyện', 3], ['war', 'Dự bang chiến', 1]];
 function dayState(o) { const B = o.bang, d = today(); if (B.day !== d) { const r = rng([...d].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 5) + o.lv), P = QS.filter(q => (q[0] !== 'team' || o.lv >= 30) && (q[0] !== 'tl' || o.lv >= 30) && (q[0] !== 'war' || o.lv >= 20)), L = []; while (L.length < 3 && P.length) L.push(P.splice(Math.floor(r() * P.length), 1)[0]); if (B.day) { B.exp = (B.exp || 0) + (B.mem || []).length * 4; const gp = (B.mem || []).length * (300 + 250 * B.lv); B.fund = (B.fund || 0) + gp; note(`Đạo hữu trong bang góp ${fmt(gp)} bạc vào quỹ`, [255, 226, 138]); } B.day = d; B.don = 0; B.q = L.map(([id, , need]) => ({ id, need, have: 0 })); B.req = Array.from({ length: 4 }, () => 100 + Math.floor(r() * 300)); B.buy = {}; } return B; }
 const prog = (id, n = 1) => { const g = G(), o = g && g.state && g.state.online && g.state.ol; if (!o || !o.bang) return; for (const q of dayState(o).q || []) if (q.id === id && q.have < q.need) { q.have = Math.min(q.need, q.have + n); if (q.have >= q.need) note(`Nhiệm vụ bang xong: ${QS.find(s => s[0] === id)[1]}. Mở Bang hội (B) để nhận.`, [159, 230, 138]); } };
-bus.on('enemy_dead', ({ e }) => { const g = G(); if (!g || !g.state || !g.state.online || !e || e.olLv == null || e._bg) return; e._bg = 1; const o = g.state.ol; if (!o || !o.bang) return; if (e.olKind !== 'boss' && e.olKind !== 'world' && Math.abs(e.olLv - o.lv) <= 5) prog('kill'); const k = ((o.bang.sk || {}).gold || 0) * 0.03; if (k && e.olGold) o.gold += Math.round(e.olGold * k); });
+bus.on('enemy_dead', ({ e }) => { const g = G(); if (!g || !g.state || !g.state.online || !e || e.olLv == null || e._bg) return; e._bg = 1; const o = g.state.ol; if (!o || !o.bang) return; if (e.olKind !== 'boss' && e.olKind !== 'world' && Math.abs(e.olLv - o.lv) <= 5) prog('kill'); const k = ((o.bang.sk || {}).gold || 0) * 0.03; if (k && e.olGold && (e.olKind === 'boss' || e.olKind === 'world' || Math.abs(e.olLv - o.lv) <= 10)) o.gold += Math.round(e.olGold * k); });
 bus.on('ol_moc', () => prog('boss')); bus.on('ol_duel_win', () => prog('duel')); bus.on('ol_team_win', () => prog('team')); bus.on('ol_tienlo', () => prog('tl')); bus.on('ol_dg_win', () => prog('tl', 3)); bus.on('ol_war', () => prog('war'));
 export function bangTick(game, dt) {
   const o = game.state.ol; if (netOn() && NET.clan.name && (!o.bang || o.bang.n !== NET.clan.name)) o.bang = fresh(NET.clan.name, 0, NET.clan.lead === NET.name, NET.clan.lv || 1, []); if (o.bang) dayState(o);

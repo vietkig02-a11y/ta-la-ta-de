@@ -4,11 +4,11 @@
 //  · askBox({ title, art, lines, btn, fn }): hộp hỏi lại trước khi làm việc không quay lại được
 //  · Yêu Đế thế giới: mỗi con mỗi lần chỉ giáng thế ở MỘT khu, bị hạ thì 12 giờ sau hiện lại ở khu khác; lúc hiện báo toàn server kèm địa điểm và khu
 // ============================================================
-import { W, H, bus } from './core.js?v=144323';
-import { ui, button, FONT } from './ui.js?v=144323';
-import { cell } from './olart.js?v=144323';
-import { OL_BOSSMAP, OL_BOSS_RESPAWN } from './oldata.js?v=144323';
-import { SCENES } from './data.js?v=144323';
+import { W, H, bus } from './core.js?v=150556';
+import { ui, button, FONT } from './ui.js?v=150556';
+import { cell } from './olart.js?v=150556';
+import { OL_BOSSMAP, OL_BOSS_RESPAWN } from './oldata.js?v=150556';
+import { SCENES } from './data.js?v=150556';
 
 // ---------- DẢI THÔNG BÁO ----------
 const Q = []; let cur = null;
@@ -37,7 +37,7 @@ export function drawAsk(ctx, game) {
   const A = ui.ask; if (!A) return; const w = 620, tx = 176, tw = w - tx - 30, B = (typeof A.lines === 'function' ? A.lines() : A.lines).flatMap(q => { const [s, col, bold] = Array.isArray(q) ? q : [q]; return lines(ctx, s, tw, 16).map(l => [l, col || '#f3e9d2', bold]); }), h = Math.max(232, 78 + B.length * 23 + 74), x = W / 2 - w / 2, y = H / 2 - h / 2 - 6;
   ui.buttons = []; ctx.fillStyle = 'rgba(4,3,4,0.72)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = 'rgba(26,17,11,0.985)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.strokeStyle = '#d9b56a'; ctx.lineWidth = 2; ctx.stroke();
   ui.buttons.push({ x: 0, y: 0, w: W, h: H, onClick: () => {} });
-  text(ctx, A.title, x + w / 2, y + 40, 22, '#e6c27a', { align: 'center', bold: true, max: w - 90 }); const cy = y + 62 + 62; { const g = ctx.createRadialGradient(x + 92, cy, 8, x + 92, cy, 76); g.addColorStop(0, 'rgba(255,220,140,0.28)'); g.addColorStop(1, 'rgba(255,220,140,0)'); ctx.fillStyle = g; ctx.fillRect(x + 14, cy - 78, 156, 156); } if (A.art != null) cell(ctx, 'olu_dan2', 3, 1, A.art, x + 92, cy, 124);
+  text(ctx, A.title, x + w / 2, y + 40, 22, '#e6c27a', { align: 'center', bold: true, max: w - 90 }); const cy = y + 62 + 62; { const g = ctx.createRadialGradient(x + 92, cy, 8, x + 92, cy, 76); g.addColorStop(0, 'rgba(255,220,140,0.28)'); g.addColorStop(1, 'rgba(255,220,140,0)'); ctx.fillStyle = g; ctx.fillRect(x + 14, cy - 78, 156, 156); } if (A.art != null) cell(ctx, 'olu_dan2', 3, 1, A.art, x + 92, cy, 124); if (A.icon) A.icon(ctx, x + 36, cy - 56, 112);
   B.forEach(([s, c, b], i) => text(ctx, s, x + tx, y + 78 + i * 23, 16, c, { bold: b, max: tw + 8 }));
   const btn = typeof A.btn === 'function' ? A.btn() : A.btn; button(ctx, 'Thôi', x + 30, y + h - 60, 150, 42, () => { ui.ask = null; }, { size: 16 }); button(ctx, btn, x + w - 330, y + h - 60, 300, 42, () => { const f = A.fn; if (f && f() === false) return; if (ui.ask === A) ui.ask = null; }, { size: 16, primary: true });
 }

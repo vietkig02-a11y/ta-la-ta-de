@@ -8,12 +8,12 @@
 //  · Chuyển cường hóa: chuyển cấp từ món cũ sang món mới cùng ô (mất 1 cấp).
 //  · Chỉ rèn được trong làng (thành, tông môn). Cảnh lò rèn và hiệu ứng đập đồ do AI vẽ (olu_lohen, olu_ren1..3).
 //  · Hào quang theo cấp vũ khí đổi màu và làm chiêu thức sáng hơn (olfx.js): +4 lục · +7 lam · +10 tử · +13 kim · +15 xích diệm.
-import { W, H, bus } from './core.js?v=144323';
-import { ui, button, toast, note, FONT } from './ui.js?v=144323';
-import { save } from './quest.js?v=144323';
-import { art, cover, play, cell } from './olart.js?v=144323';
-import { OL_SAFE } from './oldata.js?v=144323';
-import { OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=144323';
+import { W, H, bus } from './core.js?v=150556';
+import { ui, button, toast, note, FONT } from './ui.js?v=150556';
+import { save } from './quest.js?v=150556';
+import { art, cover, play, cell } from './olart.js?v=150556';
+import { OL_SAFE } from './oldata.js?v=150556';
+import { OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=150556';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;

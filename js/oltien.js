@@ -7,13 +7,13 @@
 //          · phượng hoàng xé trời · bốn băng long phóng lên cuộn một vòng → tiên giới hiện ra sau vết rách
 //  Ảnh Gemini: pfx/pfx_x16_dt_*
 // ============================================================
-import { W, H, gfx, assets, bus } from './core.js?v=144323';
-import { fx, PFX } from './combat.js?v=144323';
-import { FONT } from './ui.js?v=144323';
-import { skImg } from './olskfx.js?v=144323';
-import { drawInkMist, dyed } from './olink.js?v=144323';
-import { orbitDragons, coilDragon } from './olrong.js?v=144323';
-import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt, SET } from './olkpa.js?v=144323';
+import { W, H, gfx, assets, bus } from './core.js?v=150556';
+import { fx, PFX } from './combat.js?v=150556';
+import { FONT } from './ui.js?v=150556';
+import { skImg } from './olskfx.js?v=150556';
+import { drawInkMist, dyed } from './olink.js?v=150556';
+import { orbitDragons, coilDragon } from './olrong.js?v=150556';
+import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt, SET } from './olkpa.js?v=150556';
 
 export const TS = 15.2;                              // hết cảnh mở màn, thiên lôi bắt đầu
 export const RAW2 = [                                // 12 đạo: giây báo trước · bán kính · % máu · tia phụ · độ to · cấp

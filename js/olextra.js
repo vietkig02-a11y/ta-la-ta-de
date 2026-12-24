@@ -3,14 +3,14 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { W, H, bus, assets, input } from './core.js?v=144323';
-import { addText, pfx } from './combat.js?v=144323';
-import { ui, button, toast, note, FONT } from './ui.js?v=144323';
-import { save } from './quest.js?v=144323';
-import { olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=144323';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=144323';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=144323';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=144323';
+import { W, H, bus, assets, input } from './core.js?v=150556';
+import { addText, pfx } from './combat.js?v=150556';
+import { ui, button, toast, note, FONT } from './ui.js?v=150556';
+import { save } from './quest.js?v=150556';
+import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=150556';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=150556';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=150556';
+import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=150556';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -27,8 +27,8 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=144323';
-import { pillOf } from './olvital.js?v=144323';
+import { olBossOf } from './olquai.js?v=150556';
+import { pillOf } from './olvital.js?v=150556';
 // =================== NGỌC ===================
 // v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 70% của trang bị)
 export const GEMS = [
@@ -47,8 +47,8 @@ export const gemName = k => { const { id, L } = gparse(k); return `${GEM[id].nam
 const gemVal = k => { const { id, L } = gparse(k); return GEM[id].v[Math.max(0, Math.min(4, L - 1))]; };
 export const gemDesc = k => { const g = GEM[gparse(k).id], v = gemVal(k); return `${g.stat} +${g.u ? (v * g.u).toFixed(g.u > 1 ? 2 : 1).replace(/0$/, '').replace('.', ',') + '%' : v.toLocaleString('vi-VN')}`; };
 export const sockets = it => [0, 1, 1, 2, 2, 3][it.q] || 0;
-export function gemInv(st) { const o = olState(st); o.gems = o.gems || {}; return o.gems; }
-export function giveGem(st, k, n = 1, x, y) { const inv = gemInv(st); inv[k] = (inv[k] || 0) + n; if (x != null) addText(x, y - 135, `+${n} ${gemName(k)}`, `rgb(${GEM[gparse(k).id].col.join(',')})`, 15); }
+export function gemInv(st) { const o = olState(st), G5 = o.gems = o.gems || {}; if (o.gemV !== 1) { o.gemV = 1; const fix = k => { const q = k && gparse(k); return q && q.L > GEM_MAX ? gk(q.id, GEM_MAX) : k; }; for (const k of Object.keys(G5)) { const f = fix(k); if (f !== k) { G5[f] = (G5[f] || 0) + G5[k]; delete G5[k]; } } for (const it of ogState(st).bag) if (it.gems) it.gems = it.gems.map(fix); } return G5; }   // ngọc cao nhất cấp 5: viên cấp 6 của quà cũ quy về cấp 5
+export function giveGem(st, k, n = 1, x, y) { const inv = gemInv(st); { const q = gparse(k); if (q.L > GEM_MAX) k = gk(q.id, GEM_MAX); } inv[k] = (inv[k] || 0) + n; if (x != null) addText(x, y - 135, `+${n} ${gemName(k)}`, `rgb(${GEM[gparse(k).id].col.join(',')})`, 15); }
 export const randGem = L => gk(GEMS[Math.floor(Math.random() * GEMS.length)].id, L);
 // cộng ngọc vào chỉ số trang bị (olgear.ogRecalc gọi)
 globalThis.__olGemBonus = (st, worn, b) => { for (const it of worn) for (const k of it.gems || []) { if (!k) continue; const g = GEM[gparse(k).id]; if (g) b[g.k] = (b[g.k] || 0) + gemVal(k); } };
@@ -70,6 +70,8 @@ bus.on('enemy_dead', ({ e }) => {
   const game = G(); if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._gemDrop) return; e._gemDrop = true;
   const kind = e.olKind || 'mob', st = game.state, hiL = e.olLv >= 18 ? 2 : 1;
   const gem = (k, x) => { if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: GEM[gparse(k).id].col, x, y: e.y, give: (px, py) => giveGem(st, k, 1, px, py), icon: (c, ix, iy, s) => gemIcon(c, k, ix, iy, s) }); else giveGem(st, k, 1, x, e.y); };
+  if (e._pnG) { for (let i = 0; i < 3; i++) gem(randGem(Math.min(GEM_MAX, (e.olLv >= 60 ? 3 : 2) + (Math.random() < 0.3 ? 1 : 0))), e.x - 40 + i * 40); return; }
+  if (e._pn) { if (Math.random() < (kind === 'elite' ? PNU.ngocE : PNU.ngoc) * (globalThis.__olPhuLuck ? globalThis.__olPhuLuck(st) : 1)) gem(randGem(hiL + (e.olLv >= 60 && Math.random() < 0.25 ? 1 : 0)), e.x); return; }
   if (kind === 'boss') { for (let i = 0; i < 2; i++) gem(randGem(Math.random() < 0.4 ? hiL + 1 : hiL), e.x + i * 40); }
   else if (Math.random() < (kind === 'elite' ? 0.3 : 0.025) * (e._dgMob ? 2.5 : 1) * (globalThis.__olPhuLuck ? globalThis.__olPhuLuck(st) : 1)) gem(randGem(kind === 'elite' && Math.random() < 0.3 ? hiL + 1 : hiL), e.x);
 });
@@ -149,7 +151,7 @@ bus.on('enemy_dead', ({ e }) => {
   else { if (R() < 0.015) dgDrop(st, 'phuongvu', 1, e.x - 46, e.y + 12); if (R() < 0.25) dgDrop(st, 'tllenh', 1, e.x - 24, e.y); if (R() < 0.025) dgDrop(st, 'ngodao', 1, e.x + 24, e.y); if (R() < 0.012) dgDrop(st, 'taytuy', 1, e.x, e.y + 18); if (R() < 0.04) matDrop(st, 'da_mm', e.x + 40, e.y); if (R() < 0.008) matDrop(st, 'bua_bh', e.x - 40, e.y); }
 });
 function dgState(st) { const o = olState(st); if (!o.dg || o.dg.day !== today()) o.dg = { day: today(), left: DG.perDay, best: (o.dg && o.dg.best) || 0, top: (o.dg && o.dg.top) || 0 }; return o.dg; }
-function mapForLv(lv) { const ms = Object.values(OL_MAPS); return ms.find(m => lv >= m.lv[0] && lv <= m.lv[1]) || (lv > 18 ? ms[ms.length - 1] : ms[0]); }
+function mapForLv(lv) { const ms = Object.values(OL_MAPS).filter(m => !m.dyn); return ms.find(m => lv >= m.lv[0] && lv <= m.lv[1]) || (lv > 18 ? ms[ms.length - 1] : ms[0]); }
 export function dgEnter(game) {
   if (game._inst) return toast('Đang trong hoạt động khác.', false);
   const st = game.state, o = olState(st), d = dgState(st);
@@ -178,9 +180,9 @@ function dgEnd(game, win) {
   if (win) { bus.emit('ol_dg_win');
     const exp = Math.round(olExpNeed(o.lv) * 0.1), gold = dgGold(o.lv), stone = 20;
     o.gold += Math.round(gold * (globalThis.__olPetGold ? globalThis.__olPetGold(o) : 1)); ogState(st).stone += stone; const gems = [randGem(o.lv >= 18 ? 2 : 1), randGem(o.lv >= 18 ? 2 : 1), randGem(1)]; gems.forEach(k => giveGem(st, k));
-    const it = ogMake(st, null, ogTierOfLv(o.lv), Math.random() < 0.25 ? 4 : 3); ogGive(game, it, p.x, p.y); o.items.tllenh = (o.items.tllenh || 0) + 10; o.items.phuongvu = (o.items.phuongvu || 0) + 1;
+    const it = ogMake(st, null, ogTierOfLv(o.lv), Math.random() < 0.25 ? 4 : 3); ogGive(game, it, p.x, p.y); o.items.tllenh = (o.items.tllenh || 0) + 10; o.items.phuongvu = (o.items.phuongvu || 0) + 1; o.items.thanmoc = (o.items.thanmoc || 0) + 6;
     olGainExp(game, exp); const used = Math.round(DG.time - D.t); dg.best = dg.best ? Math.min(dg.best, used) : used;
-    note(`Vượt đủ 10 tầng! +${fmt(exp)} kinh nghiệm · +${fmt(gold)} bạc · +${stone} đá · +10 Thí Luyện Lệnh · +1 Phượng Vũ · ${gems.map(gemName).join(', ')} · ${ogName(it)} (${OG_Q[it.q].name})`, [255, 226, 138]);
+    note(`Vượt đủ 10 tầng! +${fmt(exp)} kinh nghiệm · +${fmt(gold)} bạc · +${stone} đá · +10 Thí Luyện Lệnh · +1 Phượng Vũ · +6 Thần Mộc Tâm · ${gems.map(gemName).join(', ')} · ${ogName(it)} (${OG_Q[it.q].name})`, [255, 226, 138]);
     pfx('g_rong', p.x, p.y - 40, { s: 1.4, world: true }); bus.emit('sfx', 'upgrade');
   } else toast(`Rời Ải Thử Luyện · đã vượt ${floor}/${DG.floors} tầng.`, false);
   save(st);

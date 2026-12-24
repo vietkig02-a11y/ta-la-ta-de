@@ -1,10 +1,11 @@
 // Đồ rơi trên đất (bản Online) + TỰ NHẶT theo phẩm chất.
 // Nơi rơi đồ gọi globalThis.__olLoot({ cat: 'gear'|'other', q, label, x, y, col, give(x, y), icon(ctx, x, y, s) }).
-import { W, H, bus, assets } from './core.js?v=144323';
-import { ui, button, toast, FONT } from './ui.js?v=144323';
-import { save } from './quest.js?v=144323';
-import { OG_Q } from './olgear.js?v=144323';
-import { panel, txt } from './olui.js?v=144323';
+import { W, H, bus, assets } from './core.js?v=150556';
+import { ui, button, toast, FONT } from './ui.js?v=150556';
+import { save } from './quest.js?v=150556';
+import { cell } from './olart.js?v=150556';
+import { OG_Q } from './olgear.js?v=150556';
+import { panel, txt } from './olui.js?v=150556';
 
 const LIFE = 45;
 let list = [], sid = null;
@@ -42,7 +43,8 @@ export function lootTick(game, dt) {
   if (list.some(d => d.gone)) list = list.filter(d => !d.gone);
 }
 
-function stoneIcon(ctx, cx, cy, r) {   // viên đá cường hóa: tinh thể xanh
+function stoneIcon(ctx, cx, cy, r) {   // viên đá cường hóa
+  if (cell(ctx, 'olu_moi', 4, 3, 0, cx, cy, r * 2.9)) return;
   ctx.fillStyle = '#4aa8e8'; ctx.strokeStyle = '#0b2a44'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy - r * 1.25); ctx.lineTo(cx + r * 0.9, cy - r * 0.25); ctx.lineTo(cx + r * 0.55, cy + r); ctx.lineTo(cx - r * 0.55, cy + r); ctx.lineTo(cx - r * 0.9, cy - r * 0.25); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#d5f2ff'; ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r * 0.38, cy - r * 0.25); ctx.lineTo(cx, cy + r * 0.3); ctx.lineTo(cx - r * 0.3, cy - r * 0.25); ctx.closePath(); ctx.fill();
 }

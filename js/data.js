@@ -1,11 +1,11 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { OL_LOAI } from './olquai.js?v=144323';
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=144323';
-import { SIDE as PXSIDE, applySide } from './pxside.js?v=144323';
-import { applyCity } from './pxcity.js?v=144323';
-import { TREE_SWAP } from './pxnprops.js?v=144323';
+import { OL_LOAI } from './olquai.js?v=150556';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=150556';
+import { SIDE as PXSIDE, applySide } from './pxside.js?v=150556';
+import { applyCity } from './pxcity.js?v=150556';
+import { TREE_SWAP } from './pxnprops.js?v=150556';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -3056,6 +3056,7 @@ for (const [id, name, weather, weatherK, portals] of [
   ['ol_daotri', 'Dao Trì Thiên Cảnh', 'petals', 0.45, [['s', 'ol_bonglai', 'n', 'Bồng Lai Tiên Cảnh'], ['w', 'ol_tiencung', 'e', 'Cửu Trọng Tiên Cung']]],
   ['ol_tienlo', 'Đăng Tiên Lộ', 'sparkle', 0.35, []],
   ['ol_bangchien', 'Bang Chiến · Lưỡng Nghi Chiến Trường', 'sparkle', 0.25, []],
+  ['ol_phungoc', 'Vạn Phù Ngọc Uyên', 'sparkle', 0.4, [['s', 'ol_vanson', 'start', 'Thành Vân Sơn'], ['w', 'ol_lacduong', 'start', 'Lạc Dương Đế Thành'], ['e', 'ol_kimlang', 'start', 'Kim Lăng Thương Thành']]],
   ['ol_cho', 'Vạn Bảo Phường · Chợ Giao Dịch', 'petals', 0.3, []]])
   SCENES[id] = { name, chapter: 'Bản Online', w: 2, h: 2, ground: '#222', online: true, tileMap: id, paths: [], decals: [], props: [], chests: [], enemies: [], npcs: [], weather, weatherK, minY: 1, blocks: [], spawn: {},
     portals: portals.map(([pid, to, at, label]) => ({ id: pid, to, at, label })) };

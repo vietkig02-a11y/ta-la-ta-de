@@ -5,19 +5,20 @@
 //  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời (olkiep.js); xong thì bấm Tiếp tục mới quay lại game
 //  · Mã quà "admin1": kinh nghiệm, nguyên liệu, 100 tiên thạch · "admin2": bạc và đồ hiếm · "admin3": đủ các thứ mới thêm để thử, mở thêm nút Thử nghiệm. Nhập không giới hạn
 // ============================================================
-import { PHU, givePhu } from './olphu.js?v=144323';
-import { W, H, bus, input, assets } from './core.js?v=144323';
-import { addText } from './combat.js?v=144323';
-import { ui, button, toast, note, FONT } from './ui.js?v=144323';
-import { save } from './quest.js?v=144323';
-import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate, OL_CLASS_IDS } from './oldata.js?v=144323';
-import { olGainExp, olStats } from './online.js?v=144323';
-import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax } from './olgear.js?v=144323';
-import { giveCos } from './olcos.js?v=144323';
-import { pillOf } from './olvital.js?v=144323';
-import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=144323';
-import { K2_MS } from './olcity.js?v=144323';
-import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=144323';
+import { PHU, givePhu } from './olphu.js?v=150556';
+import { W, H, bus, input, assets } from './core.js?v=150556';
+import { addText } from './combat.js?v=150556';
+import { ui, button, toast, note, FONT } from './ui.js?v=150556';
+import { save } from './quest.js?v=150556';
+import { cell } from './olart.js?v=150556';
+import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate, OL_CLASS_IDS } from './oldata.js?v=150556';
+import { olGainExp, olStats } from './online.js?v=150556';
+import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax } from './olgear.js?v=150556';
+import { giveCos } from './olcos.js?v=150556';
+import { pillOf } from './olvital.js?v=150556';
+import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=150556';
+import { K2_MS } from './olcity.js?v=150556';
+import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=150556';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
@@ -71,7 +72,7 @@ const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 14, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
 function box(ctx, x, y, w, h, r = 10, fill = 'rgba(255,255,255,0.05)', stroke) { ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); } }
 export function matIcon(ctx, id, x, y, s) {
-  const i = ['loitinh', 'yeudan', 'thienlien', 'ngodao'].indexOf(id), j = ['luck', 'protect', 'stone', 'tienthach'].indexOf(id), im = assets.img.ol_mats;
+  const i = ['loitinh', 'yeudan', 'thienlien', 'ngodao'].indexOf(id), j = ['luck', 'protect', 'stone', 'tienthach'].indexOf(id), im = assets.img.ol_mats; if (id === 'stone' && cell(ctx, 'olu_moi', 4, 3, 0, x + s / 2, y + s / 2, s * 1.08)) return;
   if (im && (i >= 0 || j >= 0)) ctx.drawImage(im, (i >= 0 ? i : j) * 128, i >= 0 ? 0 : 128, 128, 128, x, y, s, s);
   const q = OL_MATS2.findIndex(m => m.id === id); if (q >= 0) { const L = assets.real('ol_lieu'); if (L) ctx.drawImage(L, q * 128, 0, 128, 128, x, y, s, s); else if (!matIcon.r) { matIcon.r = 1; assets.lazy('ol_lieu').catch(() => { matIcon.r = 0; }); } }
 }
@@ -215,8 +216,8 @@ function redeem3(game) {
   for (let c = 1; c <= 5; c++) givePhu(st, 'hc' + c, c === 1 ? 10 : 4); givePhu(st, 'hc1r', 1); givePhu(st, 'hc5r', 1);
   o.gold += 200000000; g.stone += 1000; o.tt = (o.tt || 0) + 100; o.k2Ms = (o.k2Ms || 0) + K2_MS; o.xem = 1;
   for (let i = 0; i < n; i++) g.bag.push(ogMake(st, OG_SLOTS[i % OG_SLOTS.length][0], Math.max(1, T - 1 - i % 2), i % 4, { cls: OL_CLASS_IDS[Math.floor(Math.random() * OL_CLASS_IDS.length)], bd: i % 2 }));
-  const pet = globalThis.__olPetTest ? globalThis.__olPetTest(o) : ''; for (const k of Object.keys(o.bt || {})) if (k.includes('~w#')) delete o.bt[k]; o.bd3 = null; save(st); bus.emit('sfx', 'upgrade');
-  return `Nhận 10 viên mỗi cấp Huyết Đan và Tụ Khí Đan, 30 Đá may mắn, 20 Đồng xu may mắn, 20 Quẻ bói, 10 Bùa bảo hộ, 28 Huyết Chiến Phù (2 lá đã tinh luyện), ${n} món đồ thừa để linh thú ăn${n < 20 ? ' (túi gần đầy)' : ''}, ${pet}200.000.000 bạc, 1.000 đá cường hóa, 100 tiên thạch, 60 phút Khu 2. Năm Yêu Đế và lượt đánh boss được làm mới. Bảng Đột phá có thêm nút Thử nghiệm để xem cảnh độ kiếp.`;
+  const pb = globalThis.__olPbTest ? globalThis.__olPbTest(o) + ', ' : ''; o.tt += 2400; const pet = globalThis.__olPetTest ? globalThis.__olPetTest(o) : ''; for (const k of Object.keys(o.bt || {})) if (k.includes('~w#')) delete o.bt[k]; o.bd3 = null; save(st); bus.emit('sfx', 'upgrade');
+  return `Nhận 10 viên mỗi cấp Huyết Đan và Tụ Khí Đan, 30 Đá may mắn, 20 Đồng xu may mắn, 20 Quẻ bói, 10 Bùa bảo hộ, 28 Huyết Chiến Phù (2 lá đã tinh luyện), ${n} món đồ thừa để linh thú ăn${n < 20 ? ' (túi gần đầy)' : ''}, ${pet}200.000.000 bạc, 1.000 đá cường hóa, 2.500 tiên thạch (đủ thỉnh Tứ Linh), 60 phút Khu 2. Nguyên liệu pháp bảo: ${pb.replace(/, $/, '')}. Năm Yêu Đế và lượt đánh boss được làm mới. Bảng Đột phá có thêm nút Thử nghiệm để xem cảnh độ kiếp.`;
 }
 export function openCodeBox(game) {
   if (boxEl) return; ui.olMenu = false;

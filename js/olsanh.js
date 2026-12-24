@@ -1,15 +1,15 @@
 // SẢNH bản Online: mỗi nhân vật một cảnh riêng (olu_sanh_<hệ>, tranh AI vẽ), nhân vật đứng thở giữa sảnh cùng thần binh
 //  · Chọn nhân vật: 3 ô bên trái, thông tin bên phải · Tạo nhân vật: 6 hệ ở dưới, đặt tên rồi vào game
-import { W, H } from './core.js?v=144323';
-import { ui, button, portrait } from './ui.js?v=144323';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=144323';
-import { art } from './olart.js?v=144323';
-import { atlases } from './entities.js?v=144323';
-import { idlePose } from './sprites.js?v=144323';
-import { OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SECT, OL_HOME, OL_BRANCH, olTitle } from './oldata.js?v=144323';
-import { ROLE, ROLE_OF, MELEE_K, isMelee } from './olluat.js?v=144323';
-import { drawVk, vkInfo } from './olvk.js?v=144323';
-import { askName } from './olnhap.js?v=144323';
+import { W, H } from './core.js?v=150556';
+import { ui, button, portrait } from './ui.js?v=150556';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=150556';
+import { art } from './olart.js?v=150556';
+import { atlases } from './entities.js?v=150556';
+import { idlePose } from './sprites.js?v=150556';
+import { OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SECT, OL_HOME, OL_BRANCH, olTitle } from './oldata.js?v=150556';
+import { ROLE, ROLE_OF, MELEE_K, isMelee } from './olluat.js?v=150556';
+import { drawVk, vkInfo } from './olvk.js?v=150556';
+import { askName } from './olnhap.js?v=150556';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const BG = { cur: null, prev: null, t: 0 };
@@ -57,7 +57,7 @@ export function drawOlCreate(ctx, game, onDone, onBack) {
   // trái: vai trò
   panel(ctx, 28, 108, 336, 372, { alpha: 0.86 }); txt(ctx, C.name, 50, 152, 28, rgb(C.col), { bold: true }); txt(ctx, `${ROLE[ROLE_OF[S.sel]].name} · ${isMelee(S.sel) ? 'cận chiến' : 'tầm xa'}`, 50, 178, 15, '#ffe28a', { bold: true }); wrap(ctx, C.desc, 50, 204, 292, 15, 20, INK); bars(ctx, S.sel, 50, 312, 292);
   // phải: bộ chiêu
-  { const x = W - 364, L = OL_SKILLS[S.sel]; panel(ctx, x, 108, 336, 372, { alpha: 0.86 }); txt(ctx, 'Bộ chiêu chính đạo', x + 22, 142, 17, GOLD, { bold: true }); L.slice(0, 8).forEach((s, i) => { const yy = 158 + i * 32; ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.beginPath(); ctx.roundRect(x + 14, yy, 308, 28, 6); ctx.fill(); txt(ctx, `${i + 1}`, x + 30, yy + 19, 14, '#ffd98a', { align: 'center', bold: true }); txt(ctx, s.name, x + 46, yy + 19, 14.5, INK, { max: 190 }); txt(ctx, `cấp ${s.lv}`, x + 312, yy + 19, 13, DIM, { align: 'right' }); }); txt(ctx, 'Cấp 10 chọn thêm chính đạo hoặc ma đạo', x + 22, 442, 13.5, '#d9a8ff', { max: 300 }); const h = OL_SECT[OL_HOME[S.sel]]; txt(ctx, `Tông môn: ${h ? h[0] : ''}`, x + 22, 464, 13.5, DIM); }
+  { const x = W - 364, L = OL_SKILLS[S.sel]; panel(ctx, x, 108, 336, 372, { alpha: 0.86 }); txt(ctx, 'Bộ chiêu chính đạo', x + 22, 142, 17, GOLD, { bold: true }); L.slice(0, 9).forEach((s, i) => { const yy = 155 + i * 29.5; ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.beginPath(); ctx.roundRect(x + 14, yy, 308, 26, 6); ctx.fill(); txt(ctx, `${i + 1}`, x + 30, yy + 18, 14, '#ffd98a', { align: 'center', bold: true }); txt(ctx, s.name, x + 46, yy + 18, 14.5, INK, { max: 190 }); txt(ctx, `cấp ${s.lv}`, x + 312, yy + 18, 13, DIM, { align: 'right' }); }); txt(ctx, 'Cấp 10 chọn thêm chính đạo hoặc ma đạo', x + 22, 442, 13.5, '#d9a8ff', { max: 300 }); const h = OL_SECT[OL_HOME[S.sel]]; txt(ctx, `Tông môn: ${h ? h[0] : ''}`, x + 22, 464, 13.5, DIM); }
   // sáu hệ
   const cw = 108, x0 = W / 2 - cw * 3; panel(ctx, x0 - 16, 544, cw * 6 + 32, 104, { alpha: 0.82 }); OL_CLASS_IDS.forEach((id, i) => { const x = x0 + i * cw, on = S.sel === id, K = OL_CLASSES[id]; if (on) { ctx.fillStyle = rgb(K.col, 0.28); ctx.beginPath(); ctx.roundRect(x + 4, 550, cw - 8, 92, 8); ctx.fill(); ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 2; ctx.stroke(); } portrait(ctx, id, x + cw / 2, 586, 74, 'diamond_ink'); txt(ctx, K.name, x + cw / 2, 636, 14, on ? '#ffe9b0' : INK, { align: 'center', bold: on }); ui.buttons.push({ x, y: 546, w: cw, h: 100, onClick: () => { S.sel = id; } }); });
   const nm = S.nm || ''; button(ctx, nm ? `Tên: ${nm}  ✎` : '✎  Đặt tên nhân vật', W / 2 - 316, H - 62, 300, 48, () => askName(nm, v => { S.nm = v; }), { size: 17 });

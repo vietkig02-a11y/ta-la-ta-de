@@ -3,14 +3,16 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus, assets, gfx } from './core.js?v=144323';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=144323';
-import { dot } from './nhe.js?v=144323';
-import { dtGround, dtTop } from './oldt.js?v=144323';
-import { skUpdate, skDraw, skDrawGround, skClear, skPreload, tail, tailRowOf } from './olskfx.js?v=144323';
-import { teleGround, teleTop } from './oltele.js?v=144323';
-import { rezDraw } from './olsinh.js?v=144323';
-import { ccDraw } from './olcc.js?v=144323';
+import { bus, assets, gfx } from './core.js?v=150556';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=150556';
+import { dot } from './nhe.js?v=150556';
+import { dtGround, dtTop } from './oldt.js?v=150556';
+import { olSkills } from './oldata.js?v=150556';
+import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skImg, tail, tailRowOf } from './olskfx.js?v=150556';
+import { teleGround, teleTop } from './oltele.js?v=150556';
+import { rezDraw } from './olsinh.js?v=150556';
+import { ccDraw } from './olcc.js?v=150556';
+import { showDraw } from './olshow.js?v=150556';
 
 const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], gb: [], ga: [], gs: [], sid: null };
 // CHUỖI HIỆU ỨNG GEMINI (assets/gfx_<hệ>_<chiêu>.webp: 4×4 khung có alpha, vẽ thường không cộng sáng): chiêu tấn công kiểu tranh vẽ, gọn ở tâm; vòng hộ thể (số 8) dạng pixel
@@ -109,7 +111,7 @@ export function olFxUpdate(dt, game) {
   L.gs = L.gs.filter(q => q.t * GFPS < 14);
   for (const a of L.ga) a.t += dt; L.ga = L.ga.filter(a => a.t < a.dur && a.who && !a.who.dead);
   // tải trước chuỗi hiệu ứng của hệ đang chơi
-  const o = game.state && game.state.online && game.state.ol, key = o && o.cls + (o.br || 'p'); if (o && L.pre !== key) { L.pre = key; gfxImg('gfx_' + o.cls + '_8'); skPreload(o.cls, o.br || 'p'); }
+  const o = game.state && game.state.online && game.state.ol, key = o && o.cls + (o.br || 'p') + (o.lv >= 90 ? 9 : ''); if (o && L.pre !== key) { L.pre = key; gfxImg('gfx_' + o.cls + '_8'); skPreload(o.cls, o.br || 'p'); if (o.lv >= 90) skImg(olSkills(o)[8].art.replace(/^x16_/, '')); }
   for (const b of L.bites) b.t += dt; L.bites = L.bites.filter(b => b.t < b.life);
   for (const s of L.shots) {
     s.t += dt; if (s.t < 0) continue;
@@ -181,12 +183,12 @@ export function olFxGround(g) {
       for (let i = 0; i < 6; i++) { let a0 = R2() * 6.28, rr = r * 0.3; g.moveTo(Math.cos(a0) * rr, Math.sin(a0) * rr); for (let j = 0; j < 3; j++) { a0 += (R2() - 0.5) * 0.8; rr += r * 0.28; g.lineTo(Math.cos(a0) * rr, Math.sin(a0) * rr); } } g.stroke(); g.restore(); }
     if (k < 0.12) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - k / 0.12) * 0.55; const w = r * 1.2; g.drawImage(dot(c.col, 'lin'), c.x - w, c.y - w * 0.48, w * 2, w * 0.96); g.restore(); }
   }
-  skDrawGround(g);
+  skDrawGround(g); showDraw(g, true);
   for (const d of L.drops) if (d.t >= 0 && !d.land) { const k = Math.min(1, d.t / FALL); g.save(); g.globalAlpha = 0.25 + 0.35 * k; g.fillStyle = '#000'; g.beginPath(); g.ellipse(d.x, d.y, 14 * d.size * (0.5 + k), 6 * d.size * (0.5 + k), 0, 0, 6.29); g.fill(); g.restore(); }
 }
 // ---------- vẽ: trên cùng (vật bay, vật ghim, vật rơi) ----------
 export function olFxTop(g) {
-  dtTop(g); ccDraw(g); teleTop(g);
+  dtTop(g); ccDraw(g); showDraw(g, false); teleTop(g);
   if (globalThis.__olColDbg && globalThis.__olColDraw && globalThis.__tldGame) globalThis.__olColDraw(g, globalThis.__tldGame.scene);
   const now = performance.now() / 1000;
   for (const b of L.bites) drawBite(g, b);

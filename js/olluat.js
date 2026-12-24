@@ -4,7 +4,7 @@
 //  · Mỗi lần ra đòn / thi triển chỉ phán định MỘT lần cho mỗi mục tiêu: chiêu nhiều nhát cũng né trọn, chí mạng trọn
 //  · Ba lối đánh, mỗi lối một hệ cận chiến + một hệ tầm xa; cận chiến mạnh hơn 15% (sát thương và khí huyết)
 // ============================================================
-import { OL_CLASSES, OL_SKILLS, OL_DP, OL_DP2, OL_CAP1, OL_CAP2, olDp, olMobExp, olMobGold } from './oldata.js?v=144323';
+import { OL_CLASSES, OL_SKILLS, OL_DP, OL_DP2, OL_CAP1, OL_CAP2, olDp, olMobExp, olMobGold } from './oldata.js?v=150556';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ROLE = {
@@ -43,8 +43,8 @@ export function calc(o, g, B = {}, br = 'p', mount = 1) {
   const r1 = v => Math.round(v * 10) / 10;
   return { atk: Math.round(atk), hp: Math.round(hp), mp: Math.round(mp), def: Math.round(def), crit: r1(Math.min(CAP.crit, crit)), dodge: r1(Math.min(CAP.dodge, dodge)), counter: r1(Math.min(CAP.counter, counter)), pen: r1(Math.min(CAP.pen, pen)),
     spd: 250 * C.spd * (1 + Math.min(0.3, g.spd || 0)) * mount,
-    hpReg: (24 + L * 11 + A('vit') * 7.5 + A('str') * 2.5 + (g.hpReg || 0)) * (1 + (B.reg || 0)), mpReg: (10 + L * 1.4 + A('int') * 1.1 + (g.mpReg || 0)) * (1 + (B.reg || 0)), lost: Math.min(0.2, g.lost || 0), lostM: Math.min(0.25, g.lostM || 0), rsP: Math.min(0.5, g.rsP || 0), rsM: Math.min(0.5, g.rsM || 0),
-    br, lv: L, red: Math.min(0.4, g.red || 0), cdr: Math.min(0.3, g.cdr || 0), skUp: Math.min(5, g.skUp || 0), skDf: Math.min(5, g.skDf || 0), dmg: (g.dmg || 0) + ((br === 'm' ? g.dmgM : g.dmgP) || 0) };   // % sát thương theo đường tu: chỉ tính khi món đồ đúng đường tu của người mặc
+    hpReg: (24 + L * 11 + A('vit') * 7.5 + A('str') * 2.5 + (g.hpReg || 0)) * (1 + (B.reg || 0)), mpReg: (10 + L * 1.4 + A('int') * 1.1 + (g.mpReg || 0)) * (1 + (B.reg || 0)), lost: Math.min(0.5, g.lost || 0), lostM: Math.min(0.5, g.lostM || 0), rsP: Math.min(0.5, g.rsP || 0), rsM: Math.min(0.5, g.rsM || 0),
+    br, lv: L, red: Math.min(0.4, g.red || 0), cdr: Math.min(0.3, g.cdr || 0), skUp: Math.min(10, g.skUp || 0), skDf: Math.min(10, g.skDf || 0), dmg: (g.dmg || 0) + ((br === 'm' ? g.dmgM : g.dmgP) || 0) };   // % sát thương theo đường tu: chỉ tính khi món đồ đúng đường tu của người mặc
 }
 // LỰC CHIẾN: một con số gộp sức đánh (công lực, chí mạng, xuyên giáp, cấp chiêu) và sức chịu (khí huyết, phòng thủ, né, phản, kháng)
 export const powerOf = S => Math.round(S.atk * 4 * (1 + (S.dmg || 0)) * (1 + (S.crit || 0) / 140) * (1 + (S.pen || 0) / 260) * (1 + 0.035 * (S.skUp || 0)) + (S.hp / 4 + S.def * 3) * (1 + (S.dodge || 0) / 150 + (S.counter || 0) / 220 + (S.red || 0) * 0.8 + ((S.rsP || 0) + (S.rsM || 0)) * 0.35 + (S.skDf || 0) * 0.02 + (S.lost || 0) * 0.8) + (S.mp || 0) * 0.15 + (S.lostM || 0) * 1500);
@@ -52,10 +52,11 @@ export const powerOf = S => Math.round(S.atk * 4 * (1 + (S.dmg || 0)) * (1 + (S.
 // ---------- NHÂN VẬT CHUẨN theo cấp (trung bình 6 hệ, đồ Tinh–Huyền vừa cấp, 60% công · 40% thể chất) — đo từ chính công thức trên ----------
 // [cấp, công lực, khí huyết, phòng thủ, sát thương mỗi giây lên một mục tiêu, sát thương mỗi giây khi KHÔNG mặc đồ và cộng hết vào công]
 const REF = [
-  [1, 74, 2495, 182, 140, 85], [3, 119, 4063, 299, 229, 180], [5, 189, 6724, 508, 422, 320], [8, 264, 9384, 700, 612, 498], [10, 338, 12035, 861, 878, 725], [15, 528, 17678, 1244, 1643, 1310], [20, 712, 24224, 1606, 2447, 2001], [25, 958, 30697, 2023, 3636, 2849],
-  [30, 1221, 39824, 2413, 5141, 4037], [35, 1502, 45662, 2804, 6526, 4877], [40, 1796, 54112, 3144, 8057, 6012], [45, 2108, 61221, 3607, 9710, 6888], [50, 2348, 69065, 3980, 10909, 7764], [51, 3532, 103089, 5867, 17048, 11880], [55, 3834, 112983, 6339, 18729, 12774], [60, 4220, 128770, 6945, 20803, 14384],
-  [65, 4698, 137121, 7563, 23304, 15538], [70, 5183, 150214, 8070, 26036, 16696], [75, 5869, 163008, 8636, 29894, 18617], [80, 6320, 180714, 9317, 32536, 19840], [85, 6918, 187711, 9985, 36000, 21066], [90, 7588, 207375, 10499, 40048, 22301], [91, 11932, 323553, 15543, 66990, 37291], [95, 12138, 342235, 16438, 68555, 38851],
-  [100, 12906, 368197, 17033, 72589, 40794],
+  [1, 99, 2624, 201, 188, 85], [3, 144, 4236, 321, 279, 180], [5, 221, 7500, 595, 499, 320], [8, 302, 10356, 799, 711, 498], [10, 386, 13336, 987, 1020, 725], [15, 635, 19913, 1428, 2012, 1310],
+  [20, 841, 27410, 1847, 2942, 2001], [25, 1197, 35782, 2358, 4654, 2849], [30, 1502, 45862, 2804, 6481, 4037], [35, 1914, 55148, 3350, 8554, 4877], [40, 2266, 65526, 3762, 10463, 6012], [45, 2792, 75315, 4372, 13278, 6888],
+  [50, 3052, 84977, 4824, 14663, 7764], [51, 4827, 125034, 6802, 24095, 11880], [55, 5143, 142083, 7543, 26054, 12774], [60, 5632, 162677, 8158, 28808, 14384], [65, 6597, 177959, 9044, 34393, 15538], [70, 7165, 196732, 9679, 37405, 16696],
+  [75, 8371, 220317, 10753, 44849, 18617], [80, 8994, 245197, 11623, 48375, 19840], [85, 10223, 260764, 12402, 55705, 21066], [90, 11152, 287824, 13179, 61843, 22301], [91, 19589, 483169, 19857, 117132, 37291], [95, 20091, 524239, 20891, 120803, 38851],
+  [100, 21241, 570478, 22171, 128916, 40794],
 ];
 export const setRef = L => { REF.length = 0; REF.push(...L); };
 export function refOf(L) {
@@ -91,18 +92,20 @@ export const olLvMul = diff => { const d = Math.abs(diff); return d > 10 ? 0.03 
 const ttk = L => 2.6 + 5.4 * Math.min(1, L / 60) + 1.6 * clamp((L - 60) / 40, 0, 1);
 const pct = L => 0.026 + 0.012 * Math.min(1, L / 50);
 export const BIG = lv => lv % 10 === 0;
+// từ cấp 91 trở lên quái mạnh hẳn: khí huyết tới ×1,7, sát thương tới ×1,55 ở cấp 100
+const up9 = (L, k) => L <= 90 ? 1 : 1 + k * (0.4 + 0.6 * Math.min(1, (L - 91) / 9));
 export function olMobStat(L, kind) {
-  const R = refOf(L), base = R.dps * ttk(L), hit1 = R.hp * pct(L) / (1 - armOf(R.def, L));
-  // boss trong phòng (farm đồ hằng ngày): một người mặc đồ vừa cấp hạ boss nhỏ chừng 50 giây, boss lớn chừng 85 giây
-  if (kind === 'boss') return { hp: Math.round(R.dps * (BIG(L) ? 75 : 45)), atk: Math.round(hit1 * (BIG(L) ? 1.8 : 1.5)), exp: 0, gold: Math.round(olMobGold(L) * (BIG(L) ? 40 : 22)) };
+  const R = refOf(L), base = R.dps * ttk(L) * up9(L, 0.7), hit1 = R.hp * pct(L) / (1 - armOf(R.def, L)) * up9(L, 0.55);
+  // boss trong phòng (farm đồ hằng ngày): một người mặc đồ vừa cấp hạ boss nhỏ hơn một phút, boss lớn gần hai phút; có chiêu kết liễu phải né (olketlieu.js)
+  if (kind === 'boss') return { hp: Math.round(R.dps * (BIG(L) ? 92 : 60) * up9(L, 0.22)), atk: Math.round(hit1 / up9(L, 0.55) * up9(L, 0.24) * (BIG(L) ? 2.3 : 2)), exp: 0, gold: Math.round(olMobGold(L) * (BIG(L) ? 40 : 22)) };
   // Yêu Đế thế giới: 10 người cùng cấp KHÔNG mặc đồ, cộng hết vào công, đánh liên tục hơn 5 phút mới hạ
-  if (kind === 'world') return { hp: Math.round(R.bare * 10 * 300 * 1.35), atk: Math.round(hit1 * 3.2), exp: 0, gold: Math.round(olMobGold(L) * 120) };
+  if (kind === 'world') return { hp: Math.round(R.bare * 10 * 300 * 1.35), atk: Math.round(hit1 * 4.6), exp: 0, gold: Math.round(olMobGold(L) * 120) };
   const k = kind === 'lord' ? { hp: 11, atk: 1.9, exp: 0, gold: 14 } : kind === 'elite' ? { hp: 3.2, atk: 1.5, exp: 4, gold: 4 } : { hp: 1, atk: 1, exp: 1, gold: 1 };
   return { hp: Math.round(base * k.hp), atk: Math.round(hit1 * k.atk), exp: Math.round(olMobExp(L) * k.exp), gold: Math.round(olMobGold(L) * k.gold) };
 }
 // nhịp chiêu: hệ số sát thương mỗi giây (một mục tiêu) khi dùng xoay vòng mọi chiêu đã mở + đánh thường chen giữa
 export function rotK(L, cls = 'tadiem') {
-  let k = 0, busy = 0; for (const s of OL_SKILLS[cls]) { if (s.t === 'buff' || s.t === 'pbuff' || s.lv > L) continue; const n = Math.min(10, 1 + Math.floor((L - s.lv) / 2)), cd = s.cd * (1 - 0.02 * (n - 1)); k += (s.k + s.up * (n - 1)) / (cd + 0.35); busy += 0.42 / (cd + 0.35); }
+  let k = 0, busy = 0; for (const s of OL_SKILLS[cls]) { if (s.t === 'buff' || s.t === 'pbuff' || s.troi || s.lv > L) continue; const n = Math.min(10, 1 + Math.floor((L - s.lv) / 2)), cd = s.cd * (1 - 0.02 * (n - 1)); k += (s.k + s.up * (n - 1)) / (cd + 0.35); busy += 0.42 / (cd + 0.35); }
   return k + Math.max(0.15, 1 - busy) / 0.55;
 }
 export { OL_CAP1, OL_CAP2 };

@@ -4,16 +4,17 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { phuDraw } from './olphu.js?v=144323';
-import { assets, gfx } from './core.js?v=144323';
-import { atlases } from './entities.js?v=144323';
-import { Atlas } from './sprites.js?v=144323';
-import { olBranch } from './oldata.js?v=144323';
-import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=144323';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=144323';
-import { art } from './olart.js?v=144323';
-import { drawAura } from './combat.js?v=144323';
-import { tinyAtlas } from './pets.js?v=144323';
+import { phuDraw } from './olphu.js?v=150556';
+import { pbPlayer } from './olphapbao.js?v=150556';
+import { assets, gfx } from './core.js?v=150556';
+import { atlases } from './entities.js?v=150556';
+import { Atlas } from './sprites.js?v=150556';
+import { olBranch } from './oldata.js?v=150556';
+import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=150556';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=150556';
+import { art } from './olart.js?v=150556';
+import { drawAura } from './combat.js?v=150556';
+import { tinyAtlas } from './pets.js?v=150556';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
@@ -36,7 +37,16 @@ function glow(id, im, sx, sy, cw, ch, col) {   // bóng sáng dựng sẵn theo 
   for (let i = 0; i < 2; i++) g.drawImage(im, sx, sy, cw, ch, 20, 20, cw / 2, ch / 2); g.globalCompositeOperation = 'destination-out'; g.shadowBlur = 0; g.globalAlpha = 0.85; g.drawImage(im, sx, sy, cw, ch, 20, 20, cw / 2, ch / 2);
   GL.set(key, c); if (GL.size > 40) GL.delete(GL.keys().next().value); return c;
 }
-// a: đối tượng giữ nhịp (người chơi / người khác / bảng); o: { cls, br, tier (0–5 hào quang), cast 0..1, front, face (đứng yên trong bảng) }
+// BINH KHÍ YỂM PHÙ / KHẢM NGỌC: vệt sáng quấn quanh binh khí, vài giây lóe một lần (ol_wphu: phù lửa quấn · ol_wngoc: ngọc quang), 4×4 khung, Gemini vẽ
+const CALM = [11, 12, 13, 14, 15, 0, 1, 2, 3];
+function wpnShine(ctx, name, V, h, t, lite) {   // đang ở hệ tọa độ của binh khí: gốc ở giữa, mũi hướng lên
+  const im = art(name); if (!im) return; const u = t % 3.3, fl = u < 0.75, f = fl ? 4 + Math.min(6, Math.floor(u / 0.75 * 7)) : CALM[Math.min(8, Math.floor((u - 0.75) / 2.55 * 9))]; if (lite && !fl) return; const c = im.width / 4;
+  const put = (dx, dy, rot, s) => { ctx.save(); ctx.translate(dx, dy); if (rot) ctx.rotate(rot); ctx.globalAlpha = 0.95; ctx.drawImage(im, (f % 4) * c, (f >> 2) * c, c, c, -s / 2, -s / 2, s, s); if (fl && !lite) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(im, (f % 4) * c, (f >> 2) * c, c, c, -s / 2, -s / 2, s, s); } ctx.restore(); };
+  if (V.k === 'halo') for (let i = 0; i < 3; i++) { ctx.save(); ctx.rotate(i * Math.PI * 2 / 3); put(0, -h * 0.4, Math.PI / 2, h * 0.74); ctx.restore(); }
+  else if (V.k === 'board') for (const s of [-1, 1]) put(s * h * 0.36, 0, s * 0.08, h * 1.02);
+  else put(0, 0, 0, h * 1.13);
+}
+// a: đối tượng giữ nhịp (người chơi / người khác / bảng); o: { cls, br, tier (0–5 hào quang), ph, gm (binh khí đã yểm phù, khảm ngọc), cast 0..1, front, face (đứng yên trong bảng) }
 export function drawVk(ctx, a, x, y, dir, sc, o) {
   const V = vkOf(o.cls, o.br), P = POSE[dir & 7], im = art(V.w ? 'ol_wpn_' + o.cls : 'ol_vk'), cw = V.w ? 200 : CW, ch = V.w ? 360 : CH; if (!im) return; const fr = V.k === 'halo' ? P[2] : P[2]; if (!!fr !== !!o.front) return;
   const t = now() + (a._vkS ?? (a._vkS = Math.random() * 9)), S = sc / 0.85, k = V.h * S / ch * 1.02, i = CLS.indexOf(o.cls), sx = V.w ? wlCol(o.wl) * cw : (i < 0 ? 0 : i) * CW, sy = !V.w && o.br === 'm' ? CH : 0;
@@ -47,7 +57,7 @@ export function drawVk(ctx, a, x, y, dir, sc, o) {
   const one = (dx, dy, rot, s0, s1, al = 1, qx = 1) => {   // vẽ một phần ngang [s0,s1] của ô
     ctx.save(); ctx.translate(x + dx * S + lx, y + dy * S + ly + bob - up * 20 * S); ctx.rotate(rot); if (qx !== 1) ctx.scale(qx, 1); const w = cw * k * (s1 - s0), h = ch * k; ctx.imageSmoothingQuality = lite ? 'low' : 'high';
     if (G && !lite) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, pu) * al; const gw = G.width, gh = G.height, f = 2 * k; ctx.drawImage(G, -w / 2 - 20 * f, -h / 2 - 20 * f, gw * f, gh * f); ctx.globalCompositeOperation = 'source-over'; }
-    ctx.globalAlpha = al; ctx.drawImage(im, sx, sy, cw, ch, -w / 2, -h / 2, w, h); ctx.restore(); };
+    ctx.globalAlpha = al; ctx.drawImage(im, sx, sy, cw, ch, -w / 2, -h / 2, w, h); if (o.gm) wpnShine(ctx, 'ol_wngoc', V, h, t + 1.6, lite); if (o.ph) wpnShine(ctx, 'ol_wphu', V, h, t, lite); ctx.restore(); };
   const sway = Math.sin(t * 1.3) * 0.05, al = 1;
   if (V.k === 'st') one(P[0], -66, P[1] * (1 - up) + sway - up * 0.02, 0, 1, al);
   else if (V.k === 'board') one(P[0] * 0.3, -76 + Math.sin(t * 1.7) * 2, sway * 1.5 * (1 - up) - up * 0.12, 0, 1, al, dir === 2 || dir === 6 ? 0.66 : 1);
@@ -58,7 +68,7 @@ export function drawVk(ctx, a, x, y, dir, sc, o) {
     for (let q = 0; q < n; q++) { const u = (t * (0.35 + q * 0.05) + q * 0.37) % 1, an = q * 2.4 + t * 0.6, r = (16 + q * 5) * S; ctx.globalAlpha = (1 - u) * 0.85; const s = (2.6 - 1.6 * u) * S; ctx.fillRect(x + lx + P[0] * S + Math.cos(an) * r - s / 2, y - (46 + u * 62) * S + Math.sin(an * 1.7) * 7 * S, s, s); } ctx.restore(); }
 }
 const wornOf = st => { const g = ogState(st), r = {}; for (const [s, u] of Object.entries(g.on)) { const it = g.bag.find(b => b.uid === u); if (it) r[s] = it; } return r; };
-export function vkInfo(st) { const w = wornOf(st).vukhi; return { cls: st.ol.cls, br: olBranch(st.ol), tier: w ? ofTier(w.lv || 0) : 0, wl: w ? ogLook(w) : 0 }; }
+export function vkInfo(st) { const w = wornOf(st).vukhi; return { cls: st.ol.cls, br: olBranch(st.ol), tier: w ? ofTier(w.lv || 0) : 0, wl: w ? ogLook(w) : 0, ph: w && (w.ph || []).some(Boolean) ? 1 : 0, gm: w && (w.gems || []).some(Boolean) ? 1 : 0 }; }
 export const wlOf = code => { const c = (code || '').slice(2); return +((code || '')[0] === 't' || c[0] === 'c' ? c[(code || '')[0] === 't' ? 0 : 1] : c[6]) || 0; };   // kiểu vũ khí ghi trong mô tả trang phục
 export const vkHeld = (cls, br) => !!vkOf(cls, br).w;   // vật lơ lửng chính là vũ khí: ra đòn thì cầm vào tay
 // model gốc: Ngụy Khi Sương rút kiếm khi đánh và thi triển, Dục Hồng Nhan cầm trượng khi đánh thường → vật lơ lửng sau lưng tạm ẩn
@@ -69,6 +79,7 @@ export function vkPlayer(ctx, p, front) {
   if (!front && globalThis.__olLvBack && p.state && p.state.online) globalThis.__olLvBack(ctx, p);
   if (!front && p.state && p.state.online && p.state.ol && !p.hidden && !p.dead && p.form !== 'soul' && !p.state.ol.noAura && globalThis.__ofTierNow) { const T = globalThis.__ofTierNow(); if (T.s) setAura(ctx, p.state.ol.cls, olBranch(p.state.ol), T.s.q + 1, p.x, p.y - (p._lift || 0) - (p._thuUp || 0) + 6, p.scale || 0.85); }
   if (p._phr) phuDraw(ctx, p, front);
+  if (p.state && p.state.online && p.state.ol && !p.hidden && !p.dead && p.form !== 'soul') pbPlayer(ctx, p, front);
   { const s = p.state; if (s && s.online && s.ol && !p.hidden && !p.dead && p.form !== 'soul' && globalThis.__olOrbit) globalThis.__olOrbit(ctx, s.ol.cls, olBranch(s.ol), p.x, p.y - (p._lift || 0) - (p._thuUp || 0), p.scale || 0.85, front, s.ol); }
   const st = p.state; if (!st || !st.online || !st.ol || st.ol.noVk || p.hidden || p.dead || p.form === 'soul') return; const I = p._vkI && performance.now() - p._vkIt < 1000 ? p._vkI : (p._vkIt = performance.now(), p._vkI = vkInfo(st)), hp = p.heroPose; if ((hp || p.combo) && vkHeld(I.cls, I.br) && inHand(I.cls, p.fightAtlas, hp ? hp.anim : 'attack')) return;   // đã cầm trong tay
   drawVk(ctx, p, p.x, p.y - (p._lift || 0) - (p._thuUp || 0) + (p._onMount ? (p._sit || 0) : 0), p.dir, p.scale || 0.85, { ...I, front, cast: hp ? hp.t / hp.dur : 0 });

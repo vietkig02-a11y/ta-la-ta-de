@@ -1,10 +1,10 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { idlePose, drawSeated } from './sprites.js?v=144323';
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=144323';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=144323';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=144323';
-import { ptOn } from './thanthong.js?v=144323';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=144323';
+import { idlePose, drawSeated } from './sprites.js?v=150556';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=150556';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=150556';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=150556';
+import { ptOn } from './thanthong.js?v=150556';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=150556';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -140,7 +140,7 @@ export class Player extends Actor {
     const i = this.comboGap > 0 && this.comboSet === list ? (this.comboI + 1) % list.length : 0; this.comboSet = list;
     let tg = this.autoTarget(game, list[i]);
     // Online: cả chuỗi đánh thường bám MỘT mục tiêu (không nhảy sang con khác giữa chuỗi)
-    const lk = this.comboLock; if (this.state && this.state.online && i > 0 && lk && !lk.dead && game.enemies.includes(lk) && Math.hypot(lk.x - this.x, lk.y - this.y) < 150) tg = lk;
+    const lk = this.comboLock; if (this.state && this.state.online && i > 0 && lk && !lk.dead && game.enemies.includes(lk) && Math.hypot(lk.x - this.x, lk.y - this.y) < 185) tg = lk;
     this.comboLock = tg;
     const a = tg ? Math.atan2(tg.y - this.y, tg.x - this.x) : this.aim(game);
     this.combo = { i, t: 0, hit: false, ang: a, step: list[i], queued: false, tg };
@@ -161,7 +161,7 @@ export class Player extends Actor {
     else this.move(0, 0, 0, dt, game.scene);
     if (!c.hit && k >= (s.hitAt ?? 0.42)) {
       c.hit = true;
-      const hx = this.x + Math.cos(c.ang) * 52, hy = this.y + Math.sin(c.ang) * 34;
+      const hx = this.x + Math.cos(c.ang) * (online ? 66 : 52), hy = this.y + Math.sin(c.ang) * (online ? 44 : 34);
       if (online && globalThis.__olSk && globalThis.__olSk.hasBasic(this)) globalThis.__olSk.basic(this, c.ang, c.i, s);   // Online: đòn J 16 khung vẽ riêng cho nhân vật
       else if (this.hero && !waSheet(this)) heroHitFx(this, hx, hy, c, s);   // cầm binh khí có hoạt ảnh riêng: dùng hiệu ứng của binh khí
       else if (this.world === 'quanhung') {
@@ -181,7 +181,7 @@ export class Player extends Actor {
       } else pfxDir(s.sfx === 'kick' ? 'g_cuoc' : 'g_quyen', hx, hy - 50, c.ang, { s: fitS('g_quyen', s.reach * 2), speed: 1.5, world: true });
       if (s.knock && this.world === 'quanhung') pfx('g_thaicuc', hx, hy - 50, { s: fitS('g_thaicuc', s.reach * 2), speed: 1.3, world: true });
       bus.emit('sfx', s.sfx);
-      let any = false; const Q = QS, RK = heroCls(this.state).reach, qr = (own ? s.reach : s.reach * ((Q && Q.reach) || 1)) * RK;
+      let any = false; const Q = QS, RK = heroCls(this.state).reach, qr = (own ? s.reach : s.reach * ((Q && Q.reach) || 1)) * RK * (online ? 1.22 : 1);   // Online: tầm đánh thường cận chiến dài hơn
       if (Q && !own && Q.fx && !this.hero) pfxDir(Q.fx, hx - Math.cos(c.ang) * 20, hy - 50, c.ang, { s: fitS(Q.fx, qr * (s.knock ? 2.4 : 1.9)), speed: 1.6, world: true, alpha: 0.9 });
       // vùng trúng: quanh điểm đánh · quét quanh thân (around) · dải thẳng (line)
       const inHit = e => { if (s.at) return Math.hypot(e.x - (this.x + Math.cos(c.ang) * s.at), (e.y - (this.y + Math.sin(c.ang) * s.at * 0.7)) * 1.4) < s.r;

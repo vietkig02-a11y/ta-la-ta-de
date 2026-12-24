@@ -1,10 +1,10 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx, bitmap } from './core.js?v=144323';
-import { fx, particle, addFx, PFX } from './combat.js?v=144323';
-import { OL_SKILLS_MA } from './oldata.js?v=144323';
-import { crater } from './olfx.js?v=144323';
+import { assets, bus, gfx, bitmap } from './core.js?v=150556';
+import { fx, particle, addFx, PFX } from './combat.js?v=150556';
+import { OL_SKILLS_MA } from './oldata.js?v=150556';
+import { crater } from './olfx.js?v=150556';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -24,7 +24,7 @@ const A = {
 const IC = { dhnj: 4, dhn1: 2, td1: 5, td2: 4, td4: 9, td5: 2, td6: 6, td7: 9, td8: 6, nks2: 6, nks3: 6, nks4a: 6, nks4b: 6, nks5: 6, nks6: 7, nks7: 6, nks8a: 7, nks8b: 6, cvd8: 11, tttj: 6, ttt1: 3, ttt2: 2, ttt3: 6, ttt4: 7, ttt5: 7, hacbang: 6, ttt6: 6, ttt7: 9, ttt8: 9, dhn2: 3, dhn3: 5, dhn5: 9, dhn6: 6, dhn8: 6, cvdj: 3, cvd6: 6, tdqj: 3, tdq3: 7, tdq4: 11, tdq5: 7, tdq6: 6, tdq7: 10, tdq8: 7, td3: 6, td8c: 9, nks2h: 5, nks7h: 9, nks8c: 8, nks8d: 6, cvd3: 6, cvd6b: 6, cvd7: 6, cvd8k: 8, ttt2b: 4, ttt4b: 7, ttt5b: 6, tdq1: 6, tdq4b: 11, tdq5b: 8, dhn7: 9, ttt2c: 7, ttt9: 9, nks4c: 6, td8d: 6, cvd7b: 6, cvd8m: 8, dhn7b: 9, tdq7b: 6, cvd3b: 6, cvd6d: 6, nks4d: 9 };
 // MA ĐẠO: mỗi chiêu một tờ riêng; vai trò (bay · nện tại chỗ · trồi lên · giáng xuống · hộ thể) lấy từ dữ liệu chiêu
 const MA = {};   // mã tờ → { cls, role }
-for (const [cls, L] of Object.entries(OL_SKILLS_MA)) for (const s of L) MA[s.art.slice(4)] = { cls, role: s.t === 'buff' ? 'buff' : s.anim.slice(3) };
+for (const [cls, L] of Object.entries(OL_SKILLS_MA)) for (const s of L) if (!s.troi) MA[s.art.slice(4)] = { cls, role: s.t === 'buff' ? 'buff' : s.anim.slice(3) };
 const MA_ANCHOR = { bolt: [0.5, 0.5], stamp: [0.5, 0.5], clap: [0.5, 0.5], rise: [0.5, 0.88], fall: [0.5, 0.86], buff: [0.5, 0.87], rifts: [0.5, 0.5], erupt: [0.5, 0.74] };
 // khung mạnh nhất (nện / bùng nổ) của từng tờ
 const MA_PEAK = { ma_td2: 6, ma_td7: 9, ma_nks2: 6, ma_nks7: 6, ma_cvd4: 9, ma_cvd7: 10, ma_ttt7: 8, ma_dhn7: 10, ma_tdq7: 8, ma_td4: 5, ma_nks4: 3, ma_ttt4: 8, ma_ttt5: 7, ma_dhn4: 8, ma_tdq4: 10, ma_tdq5: 7 };
@@ -32,6 +32,7 @@ for (const [k, m] of Object.entries(MA)) { A[k] = MA_ANCHOR[m.role]; IC[k] = MA_
 Object.assign(A, { ma_td4: [0.5, 0.86], ma_td7: [0.5, 0.5], ma_nks4: [0.5, 0.81], ma_nks8: [0.5, 0.9], ma_cvd4: [0.5, 0.5], ma_cvd7: [0.5, 0.5], ma_cvd8: [0.5, 0.5], ma_tdq5: [0.5, 0.5], ma_tdq7: [0.5, 0.5], ma_ttt5: [0.52, 0.85], ma_dhn7: [0.5, 0.5],
   ma_cvd4b: [0.5, 0.5], ma_cvd8b: [0.5, 0.86], tdq5c: [0.5, 0.85], tdq7c: [0.7, 0.88], cvd3c: [0.5, 0.86], cvd6e: [0.5, 0.85] });
 Object.assign(IC, { ma_td4: 6, ma_td7: 7, ma_nks4: 6, ma_nks8: 8, ma_cvd2: 5, ma_cvd4: 6, ma_cvd7: 6, ma_cvd8: 7, ma_tdq2: 4, ma_tdq5: 5, ma_tdq7: 6, ma_dhn7: 8, ma_ttt5: 6, ma_ttt7: 5, ma_cvd4b: 6, ma_cvd8b: 4, tdq5c: 7, tdq7c: 8, cvd3c: 6, cvd6e: 6 });
+for (const c of ['td', 'nks', 'ttt', 'cvd', 'dhn', 'tdq']) for (const m of ['', 'm']) { A['tr_' + m + c] = [0.5, 0.8]; IC['tr_' + m + c] = 6; }   // chiêu trói chân cấp 90
 const maCls = k => k.slice(3).replace(/\d+$/, '');
 const MA_COL = { td: [255, 60, 80], nks: [255, 55, 85], ttt: [190, 120, 255], cvd: [235, 70, 150], dhn: [205, 110, 255], tdq: [150, 175, 255] };
 const MA_TAIL = { td: 1, nks: 1, ttt: 3, cvd: 1, dhn: 3, tdq: 5 };

@@ -1,14 +1,14 @@
 // ============================================================
 // BẢN ĐỒ THẾ GIỚI (bản Online): sơ đồ các tông môn, đại thành, bãi quái và đường đi giữa chúng
 // ============================================================
-import { W, H, gfx, assets } from './core.js?v=144323';
-import { ui, button } from './ui.js?v=144323';
-import { OL_MAPS, OL_SECT, olHome, olBase, OL_SAFE, OL_ASC, olDp, OL_BOSSMAP } from './oldata.js?v=144323';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=144323';
-import { SIDE } from './pxside.js?v=144323';
-import { skImg } from './olskfx.js?v=144323';
-import { BIOME } from './olworldart.js?v=144323';
-import { cover } from './olart.js?v=144323';
+import { W, H, gfx, assets } from './core.js?v=150556';
+import { ui, button } from './ui.js?v=150556';
+import { OL_MAPS, OL_SECT, olHome, olBase, OL_SAFE, OL_ASC, olDp, OL_BOSSMAP } from './oldata.js?v=150556';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=150556';
+import { SIDE } from './pxside.js?v=150556';
+import { skImg } from './olskfx.js?v=150556';
+import { BIOME } from './olworldart.js?v=150556';
+import { cover } from './olart.js?v=150556';
 
 // vị trí trên sơ đồ (tây → đông, bắc → nam)
 const AT = {
@@ -19,7 +19,7 @@ const AT = {
   ol_haigiac: [756, 464], ol_hoadiem: [882, 462], ol_kimlang: [880, 548], ol_hh_sondao: [756, 590], ol_honghoa: [628, 626], ol_hh_hauson: [492, 624],
   ol_tm_sondao: [1010, 572], ol_tamma: [1122, 514], ol_tm_hauson: [1170, 428],
   ol_phudao: [968, 128], ol_kiemtrung: [1066, 170], ol_diacung: [1140, 232], ol_mavuc: [1176, 316],
-  ol_loitrach: [1108, 98], ol_huyethai: [1020, 76], ol_thienkiep: [890, 60], ol_tienkhu: [752, 72], ol_cho: [700, 432],
+  ol_loitrach: [1108, 98], ol_huyethai: [1020, 76], ol_thienkiep: [890, 60], ol_tienkhu: [752, 72], ol_cho: [700, 432], ol_phungoc: [1000, 300],
   ol_thuongthanh: [650, 236],   // thành trên mây, chỉ tới bằng dịch chuyển
   ol_duocvien: [80, 208], ol_vanhai: [72, 108], ol_longuyen: [184, 196], ol_loidai: [186, 92],   // tiên giới: vào từ Thượng Thành
 };
@@ -40,7 +40,7 @@ const COL = { sect: '#ffcf6a', city: '#7fd4ff', hunt: '#8fe08a', boss: '#ff7a6a'
 const kindOf = id => id === 'ol_thuongthanh' ? 'heaven' : OL_SECT[id] ? 'sect' : CITY[id] ? 'city' : OL_MAPS[id] ? 'hunt' : 'other';
 const nameOf = id => OL_SECT[id] ? OL_SECT[id][0] : CITY[id] || (OL_MAPS[id] && OL_MAPS[id].name) || SHORT[id] || id;
 const hasGate = id => !!(OL_SECT[id] || CITY[id] || (SIDE[id] && SIDE[id].tele));
-const lvOf = id => id === 'ol_thuongthanh' ? 'từ cấp 50' : OL_MAPS[id] ? `cấp ${OL_MAPS[id].lv[0]}–${OL_MAPS[id].lv[1]}` : '';
+const lvOf = id => id === 'ol_thuongthanh' ? 'từ cấp 50' : id === 'ol_phungoc' ? 'từ cấp 20' : OL_MAPS[id] ? `cấp ${OL_MAPS[id].lv[0]}–${OL_MAPS[id].lv[1]}` : '';
 // Yêu Đế thế giới đứng ở bản đồ săn quái cùng cấp
 const wbOf = id => { const B = OL_BOSSMAP[id]; return B ? B.list[0] : null; };
 const wbMark = (ctx, id, x, y, t) => { const b = wbOf(id); if (!b) return; const p = 0.75 + 0.25 * Math.sin(t * 3 + x); ctx.save(); ctx.globalAlpha = p; ctx.fillStyle = '#8a2ad0'; ctx.strokeStyle = '#f0c8ff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); txt(ctx, String(b[2]), x, y + 4, 11, '#fff', { align: 'center', bold: true, stroke: 2 }); };
