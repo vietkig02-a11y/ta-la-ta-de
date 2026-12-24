@@ -4,13 +4,13 @@
 //  · Mỗi chỉ số chính của từng món chênh nhau (độ chuẩn 80–100%), dòng phụ ngẫu nhiên: Thiên 3 · Địa, Huyền 2 · Tinh, Lương 1; cường hóa tăng cả chỉ số chính lẫn dòng phụ
 //  · Cộng dồn từ trang bị, mỗi chỉ số phần trăm không vượt quá 70%
 // Ảnh: ol_eqc_<phái>.webp (đồ khóa phái, 10 cột ô × 6 hàng kiểu) · ol_eqd1/2.webp (đồ chung đặc biệt) · ol_eq_icons.webp (đồ chung thường).
-import { W, H, bus, assets } from './core.js?v=136064';
-import { addText } from './combat.js?v=136064';
-import { ui, button, toast, note, FONT } from './ui.js?v=136064';
-import { save } from './quest.js?v=136064';
-import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=136064';
-import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=136064';
-import { art } from './olart.js?v=136064';
+import { W, H, bus, assets } from './core.js?v=144323';
+import { addText } from './combat.js?v=144323';
+import { ui, button, toast, note, FONT } from './ui.js?v=144323';
+import { save } from './quest.js?v=144323';
+import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=144323';
+import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=144323';
+import { art } from './olart.js?v=144323';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
@@ -256,4 +256,4 @@ function autoBest(game) {
   refresh(game); toast('Đã mặc trang bị cho lực chiến cao nhất.', false);
 }
 export function drawOgPanel() { ui.panel = 'olbag'; ui.bagTab = 'bag'; }   // bảng cũ: chuyển sang Hành trang
-export { equip as ogEquip, unequip as ogUnequip, enhance as ogEnhance, salvage as ogSalvageIt, salvageBelow as ogSalvageBelow, autoBest as ogAutoBest, isOn as ogIsOn, pct as ogPct };
+export { equip as ogEquip, unequip as ogUnequip, enhance as ogEnhance, salvage as ogSalvageIt, salvageBelow as ogSalvageBelow, autoBest as ogAutoBest, isOn as ogIsOn, pct as ogPct, backGems as ogBackGems };

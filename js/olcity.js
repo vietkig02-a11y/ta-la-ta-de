@@ -4,27 +4,28 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { W, H, bus, input, assets } from './core.js?v=136064';
-import { addText, addFx, pfx, PFX } from './combat.js?v=136064';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=136064';
-import { save } from './quest.js?v=136064';
-import { atlases } from './entities.js?v=136064';
-import { idlePose } from './sprites.js?v=136064';
-import { SCENES } from './data.js?v=136064';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=136064';
-import { ogRecalc, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS } from './olgear.js?v=136064';
-import { askBag } from './olbag.js?v=136064';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=136064';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=136064';
-import { skImg, skTrim } from './olskfx.js?v=136064';
-import { cell } from './olart.js?v=136064';
-import { OL_MATS, OL_MATS2, matsOf, giveMat } from './olbreak.js?v=136064';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=136064';
-import { TB, titleByName, drawPlaque } from './oldanh.js?v=136064';
-import { olStats } from './online.js?v=136064';
-import { powerOf, teamToggle } from './olbot.js?v=136064';
-import { duelStart } from './olinst.js?v=136064';
-import { teleOut, teleBusy } from './oltele.js?v=136064';
+import { W, H, bus, input, assets } from './core.js?v=144323';
+import { addText, addFx, pfx, PFX } from './combat.js?v=144323';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=144323';
+import { save } from './quest.js?v=144323';
+import { atlases } from './entities.js?v=144323';
+import { idlePose } from './sprites.js?v=144323';
+import { SCENES } from './data.js?v=144323';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=144323';
+import { ogRecalc, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS } from './olgear.js?v=144323';
+import { askBag } from './olbag.js?v=144323';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=144323';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=144323';
+import { skImg, skTrim } from './olskfx.js?v=144323';
+import { cell, art } from './olart.js?v=144323';
+import { OL_MATS, OL_MATS2, matsOf, giveMat } from './olbreak.js?v=144323';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=144323';
+import { TB, titleByName, drawPlaque } from './oldanh.js?v=144323';
+import { olStats } from './online.js?v=144323';
+import { powerOf, teamToggle } from './olbot.js?v=144323';
+import { duelStart } from './olinst.js?v=144323';
+import { teleOut, teleBusy } from './oltele.js?v=144323';
+import { pillOf } from './olvital.js?v=144323';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -112,7 +113,7 @@ const KYTRAN = [
   { name: 'Tẩy Kỹ Năng Đan', tt: 1, ic: () => ({ f: 'pot', I: OL_ITEMS.tayky }), give: (g, o) => { o.items.tayky = (o.items.tayky || 0) + 1; } },
   { name: 'Mở rộng hành trang +10 ô', bag: 1, ic: (ctx, x, y, s) => cell(ctx, 'olu_dan2', 3, 1, 2, x + s / 2, y + s / 2, s) },
   { name: '3 Song Bội Kinh Nghiệm Đan', tt: 1, ic: () => ({ f: 'pot', I: OL_ITEMS.dbl }), give: (g, o) => { o.items.dbl = (o.items.dbl || 0) + 3; } },
-  { name: '5 Tiên Lộ Hoàn', tt: 1, ic: () => ({ f: 'pot', I: OL_ITEMS.tienlo }), give: (g, o) => { o.items.tienlo = (o.items.tienlo || 0) + 5; } },
+  { name: '30 Huyết Đan hợp cấp', tt: 1, ic: (c, x, y, s, o) => ({ f: 'pot', I: OL_ITEMS[pillOf(o.lv, 'hp')] }), give: (g, o) => { const k = pillOf(o.lv, 'hp'); o.items[k] = (o.items[k] || 0) + 30; } },
   { name: '25 Đá cường hóa', tt: 1, ic: () => ({ stone: 1 }), give: (g, o) => { ogState(g.state).stone += 25; } },
   { name: '5 Đá may mắn', tt: 1, ic: () => ({ mat: 'da_mm' }), give: (g, o) => { o.items.da_mm = (o.items.da_mm || 0) + 5; } },
   { name: '2 Bùa bảo hộ', tt: 2, ic: () => ({ mat: 'bua_bh' }), give: (g, o) => { o.items.bua_bh = (o.items.bua_bh || 0) + 2; } },

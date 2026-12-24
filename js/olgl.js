@@ -1,14 +1,11 @@
 // ============================================================
-// RỒNG, PHƯỢNG, LINH KHÍ DỰNG KHỐI 3D (WebGL) cho cảnh đột phá, bản Online
-//  · Thân rồng: ống tròn thật uốn theo đường xoắn trong không gian, phối cảnh gần to xa nhỏ, đổ sáng từng điểm (vảy nổi khối,
-//    ánh sáng hắt ra từ cột linh khí ở giữa, viền sáng, bóng kim loại), gờ lưng, chân, đuôi là các mặt riêng có che khuất lẫn nhau
-//  · Đầu rồng / mình phượng: tranh vẽ nhiều góc, chọn góc theo hướng bay
+// PHƯỢNG, LINH KHÍ DỰNG KHỐI 3D (WebGL) cho cảnh đột phá, bản Online
+//  · Mình phượng: tranh vẽ nhiều góc, chọn góc theo hướng bay (rồng vẽ ở olrong.js)
 //  · Đuôi phượng và các dòng linh khí: dải lụa 3D xoắn, có sáng tối theo mặt nghiêng
 //  Máy không có WebGL (hoặc bật đồ họa thấp): trả false để olink.js vẽ kiểu cũ
 // ============================================================
-import { W, H, gfx } from './core.js?v=136064';
-import { skImg } from './olskfx.js?v=136064';
-import { dragonHeadArt } from './olkpa.js?v=136064';
+import { W, H, gfx } from './core.js?v=144323';
+import { skImg } from './olskfx.js?v=144323';
 
 const VS = `attribute vec3 p;attribute vec3 n;attribute vec3 g;attribute vec2 u;attribute vec3 w;uniform vec2 sz;varying vec2 v;varying vec3 vn,vg,vw;void main(){v=u;vn=n;vg=g;vw=w;gl_Position=vec4(p.x/sz.x*2.-1.,1.-p.y/sz.y*2.,-p.z,1.);}`;
 const FS = `precision highp float;varying vec2 v;varying vec3 vn,vg,vw;uniform sampler2D tx;uniform vec2 px;uniform vec3 pl,tint;uniform float side,tk,al,dk,flat_,amb;
@@ -22,7 +19,7 @@ void main(){ if(side*(vw.z+.0001)<0.)discard; vec4 c=texture2D(tx,v); if(c.a<.04
  vec3 o=b*(amb+.74*ds)+b*pl*dp*.52+vec3(1.,.94,.74)*sp*.72*(flat_>.5?.3:1.)+pl*sq*.26+pl*rim*.36;
  float far=clamp((-vw.z+.25)*.5,0.,.6); o=mix(o,vec3(.17,.15,.33)*(.35+l0*1.1),far*.74); float mx=max(o.r,max(o.g,o.b)); o/=max(1.,.62+.38*mx); o*=1.-dk; gl_FragColor=vec4(o*c.a,c.a)*al; }`;
 const VR = `attribute vec2 p;attribute vec2 u;attribute float a;uniform vec2 sz;varying vec2 v;varying float va;void main(){v=u;va=a;gl_Position=vec4(p.x/sz.x*2.-1.,1.-p.y/sz.y*2.,0.,1.);}`;
-const FR = `precision mediump float;varying vec2 v;varying float va;uniform sampler2D tx;uniform float ink;void main(){vec4 c=texture2D(tx,v);if(ink>.5){float l=c.a;gl_FragColor=vec4(vec3(.07,.06,.09)*l,l)*va;}else gl_FragColor=vec4(c.rgb*1.15*va,c.a*va*.0);}`;
+const FR = `precision mediump float;varying vec2 v;varying float va;uniform sampler2D tx;uniform float ink,tk;uniform vec3 tn;void main(){vec4 c=texture2D(tx,v);if(tk>.5){float m=max(c.r,max(c.g,c.b)),w=min(c.r,min(c.g,c.b));c.rgb=tn*m+vec3(w*.55);}if(ink>.5){float l=c.a;gl_FragColor=vec4(vec3(.07,.06,.09)*l,l)*va;}else gl_FragColor=vec4(c.rgb*1.15*va,c.a*va*.0);}`;
 let G = null, BAD = false; const PACE = { n: 0, t: 0 };
 function pace(t0) { if (globalThis.__gl3 && globalThis.__gl3.force) return; PACE.n++; PACE.t += performance.now() - t0; if (PACE.n >= 90) { if (PACE.t / PACE.n > 9 || gfx.ft > 60) { BAD = true; glRelease(); } PACE.n = PACE.t = 0; } }
 let PROBE = false;   // chỉ dò WebGL một lần, không tạo lại mỗi khung hình
@@ -54,43 +51,8 @@ function start() { const gl = G.gl; gl.clearColor(0, 0, 0, 0); gl.clearDepth(1);
 function blit(ctx, x0, y0, x1, y1) { x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1)); if (x1 <= x0 || y1 <= y0) return; const q = G.q; ctx.drawImage(G.c, x0 * q, y0 * q, (x1 - x0) * q, (y1 - y0) * q, x0, y0, x1 - x0, y1 - y0); }
 const scaleOf = ctx => { const m = ctx.getTransform(); return Math.max(1, Math.min(gfx.touch ? 1.25 : 1.6, Math.hypot(m.a, m.b))); };
 
-// đường xoắn: o { x, y (cao độ đầu trên màn hình), th, R, rise, tilt, t }; s = quãng đường từ đầu trở về sau
-function spine(o, s, nk) {
-  const Lr = Math.hypot(o.R, o.rise), u = Math.min(1, s / nk), up = (1 - u) * (1 - u), a = o.th - (s + nk * 0.08 * up) / Lr, wv = Math.min(1, s / 260), R = o.R * (1 + 0.07 * Math.sin(s * 0.0061 + o.t * 1.1) * wv) + 6 * up, dy = o.rise * s / Lr + Math.sin(o.t * 2.4 - s * 0.0135) * 9 * wv - nk * 0.13 * up;   // cổ chỉ ngóc nhẹ, nối thẳng vào đầu
-  return [R * Math.cos(a), -dy, R * Math.sin(a)];   // y hướng lên
-}
 // chiếu ra màn hình (tilt: nhìn chếch từ trên xuống)
 function proj(o, p, tl) { const q = Math.max(DIST, o.R * 3.2), f = q / (q - p[2]); return [o.x + p[0] * f, o.y + (-p[1]) * (1 + (f - 1) * 0.12) + p[2] * tl * f, f]; }
-const HX = 92, TX0 = 460, TX1 = 1290;   // khúc giữa thân lặp lại một lần cho dài
-function texX(s, tw) { const mid = TX1 - TX0; let x = s; const h = tw - HX - TX1; if (x < h) return tw - HX - x; x -= h; if (x < mid * 2) return TX1 - (x % mid); x -= mid * 2; return TX0 - x; }
-export function dragon3(ctx, o, front, a = 1) {
-  if (!skImg('kd_yaw')) return false; const t00 = performance.now(), g = init(scaleOf(ctx)); if (!g) return false; const T = tex('kd_body'); if (!T) return false; if (a <= 0.01) return true;
-  const tl = o.tilt ?? 0.24, k = (o.k || 0.8) * 0.86, D = { ...o, y: o.y + 62 * k + 16 }, tw = T.w, L = (tw - HX + TX1 - TX0) * k, nk = 150 * k, step = 13 / Math.max(0.6, k) * k, N = Math.ceil(L / step), ring = 12, st = Math.sin(tl), ct = Math.cos(tl), M = new Mesh(), F = new Mesh(), rad = 33 * k, cy = 79, rt = 32;
-  const vn = n => [n[0], n[1] * ct - n[2] * st, n[1] * st + n[2] * ct]; let bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9, prev = null, pf = null, prevRaw = null, pfRaw = null, lastX = null;
-  for (let i = 0; i <= N; i++) {
-    const s = Math.min(L, i * step), c = spine(D, s, nk), c2 = spine(D, s + 3, nk), tg = norm([c[0] - c2[0], c[1] - c2[1], c[2] - c2[2]]), ou = norm([c[0], 0, c[2]]); const d = tg[1], fh = norm([tg[0], 0, tg[2]]), q2 = d > 0 ? d * d * 1.7 : 0, o3 = 0.3 * (1 - Math.min(1, q2)); let up = [-fh[0] * q2 + ou[0] * o3, 1 - 0, -fh[2] * q2 + ou[2] * o3]; const du = up[0] * tg[0] + up[1] * tg[1] + up[2] * tg[2]; up = norm([up[0] - tg[0] * du, up[1] - tg[1] * du, up[2] - tg[2] * du]); const sd = cross(tg, up);
-    const ts = s / k, x = texX(ts, tw), u = x / tw, far = ts / (L / k), r = rad * (ts < 230 ? 0.8 + 0.2 * (ts / 230) : ts > L / k - 470 ? Math.max(0.10, 1 - ((ts - (L / k - 470)) / 300)) : 1), tail = ts > L / k - 195, jump = lastX != null && Math.abs(x - lastX) > 200; lastX = x;
-    const row = [], raw = []; if (prev && jump) { const u1 = (x + step / k) / tw; prev = prevRaw.map(q => M.add(q[0], q[1], q[2], q[3], q[4], u1, q[5], q[6], q[7], q[8])); pf = pfRaw.map(q => F.add(q[0], q[1], q[2], q[3], q[4], u1, q[5], q[6], q[7], q[8])); }
-    for (let j = 0; j <= ring; j++) { const ph = j / ring * Math.PI * 2, n = [up[0] * Math.cos(ph) + sd[0] * Math.sin(ph), up[1] * Math.cos(ph) + sd[1] * Math.sin(ph), up[2] * Math.cos(ph) + sd[2] * Math.sin(ph)], p = [c[0] + n[0] * r, c[1] + n[1] * r, c[2] + n[2] * r], [sx, sy] = proj(D, p, tl), v = (cy - rt * Math.cos(ph) * 0.97) / T.h;
-      raw.push([sx, sy, p[2] / 1200, vn(n), vn(tg), v, p[0] / o.R, (p[1] - c[1]) / o.R, p[2] / o.R]); row.push(M.add(sx, sy, p[2] / 1200, vn(n), vn(tg), u, v, p[0] / o.R, (p[1] - c[1]) / o.R, p[2] / o.R)); if (sx < bx0) bx0 = sx; if (sx > bx1) bx1 = sx; if (sy < by0) by0 = sy; if (sy > by1) by1 = sy; }
-    if (prev && !tail) for (let j = 0; j < ring; j++) M.quad(prev[j], row[j], prev[j + 1], row[j + 1]); prev = row; prevRaw = raw;
-    // gờ lưng, chân, chùm đuôi: mặt phẳng dựng theo sống lưng, chân lệch ra phía ngoài thân
-    const nd = norm(ou), base = k / Q0, rows = []; for (const [y0, off] of [[4, 0.0], [26, 0.0], [50, 0.12], [80, 1.02], [112, 1.0], [141, 0.72]]) { const h = (cy - y0) * k * (tail ? 1 : 1), e = off * r * 1.06, w2 = tail ? 0 : e, p = [c[0] + up[0] * h + nd[0] * w2, c[1] + up[1] * h + nd[1] * w2, c[2] + up[2] * h + nd[2] * w2], [sx, sy] = proj(D, p, tl); rows.push([sx, sy, p, y0]); if (sy > by1) by1 = sy; if (sy < by0) by0 = sy; if (sx < bx0) bx0 = sx; if (sx > bx1) bx1 = sx; }
-    const fr = rows.map(([sx, sy, p, y0]) => [sx, sy, p[2] / 1200, vn(nd), vn(tg), y0 / T.h, p[0] / o.R, (p[1] - c[1]) / o.R, p[2] / o.R]), id = rows.map(([sx, sy, p, y0]) => F.add(sx, sy, p[2] / 1200, vn(nd), vn(tg), u, y0 / T.h, p[0] / o.R, (p[1] - c[1]) / o.R, p[2] / o.R)), leg = (x > 288 && x < 462) || (x > 1284 && x < 1446);
-    if (pf) for (let j = 0; j < 5; j++) { if (ts < 34 || (!tail && j >= 2 && !leg)) continue; F.quad(pf[j], id[j], pf[j + 1], id[j + 1]); } pf = id; pfRaw = fr;
-  }
-  start(); const pl = o.pl || [0.62, 0.98, 0.9], col = o.dye ? o.dye.map(v => v / 255) : null, O = { side: front ? 1 : -1, a, pl, tint: col, dk: o.dark ? 0.12 : 0, amb: 0.54 };
-  flush(M, T, O); flush(F, T, { ...O, flat: 1 }); ctx.save(); ctx.globalAlpha = 1; const head = spine(D, 0, nk), hf = head[2] >= 0; const draw = () => { const q = dHead(ctx, D, k, tl, nk, a, front, o); return q; };
-  if (front === hf) { const away = Math.cos(D.th) < -0.3; if (away) draw(); blit(ctx, bx0 - 4, by0 - 4, bx1 + 4, by1 + 4); if (!away) draw(); } else blit(ctx, bx0 - 4, by0 - 4, bx1 + 4, by1 + 4); ctx.restore(); pace(t00); return true;
-}
-const Q0 = 1, DYH = new Map();
-function headIm(dye, dark) { const im = skImg('kd_yaw'); if (!dye) return im; const key = dye.join() + (dark || 0); let c = DYH.get(key); if (c) return c; c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.fillStyle = `rgb(${dye.join(',')})`; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.4; g.drawImage(c, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); DYH.set(key, c); if (DYH.size > 8) DYH.delete(DYH.keys().next().value); return c; }
-function dHead(ctx, D, k, tl, nk, a, front, o) {
-  const im = headIm(o.dye, o.dark); if (!im) return; const p = spine(D, 0, nk), p2 = spine(D, 60 * k, nk), [sx, sy, f] = proj(D, p, tl), [bx, by] = proj(D, p2, tl), fx = -Math.sin(D.th), fz = Math.cos(D.th), sg = fx < 0 ? -1 : 1;
-  dragonHeadArt(ctx, im, sx, sy, fx, fz, Math.atan2(sy - by, Math.max(4, (sx - bx) * sg)), 33 * k * f * 0.8, a, Math.sin(o.t * 2.1) * 0.05);
-}
-
-// ---------- phượng ----------
 const PDIR = [0, 1, 2, 3, 4, 3, 2, 1], PMIR = [0, 0, 0, 0, 0, 1, 1, 1];
 export const PHX = { w: 232, h: 176, ax: [116, 104, 100, 104, 116], ay: 92 };
 export function phoenix3(ctx, o, front, a = 1) {
@@ -108,13 +70,13 @@ export function phoenix3(ctx, o, front, a = 1) {
 
 // ---------- dòng linh khí ----------
 // list: [{ at(u) → [x, y], u0, u1, w (bề rộng), row (0–3 màu), a }]
-export function streams3(ctx, list, ink = false) {
+export function streams3(ctx, list, ink = false, dye = null) {   // dye: nhuộm cả dòng (ma đạo)
   if (!skImg('kq_rib')) return false; const g = init(scaleOf(ctx)); if (!g) return false; const T = tex('kq_rib'); if (!T) return false; if (!list.length) return true;
   const gl = G.gl, N = 22, V = [], I = []; let n = 0; for (const m of list) { let px = null, py = null; const P = []; for (let i = 0; i <= N; i++) P.push(m.at(m.u0 + (m.u1 - m.u0) * i / N));
     for (let i = 0; i <= N; i++) { const [x, y] = P[i], A = P[Math.max(0, i - 1)], B = P[Math.min(N, i + 1)]; let dx = B[0] - A[0], dy = B[1] - A[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; const u = i / N, w = m.w * (0.55 + 0.45 * u) * (1 + 0.12 * Math.sin(u * 9 + (m.ph || 0))), al = m.a * Math.min(1, u * 3.2), v0 = (m.row + 0.03) / 4, v1 = (m.row + 0.97) / 4; V.push(x - dy * w, y + dx * w, u * 0.985, v1, al, x + dy * w, y - dx * w, u * 0.985, v0, al); if (i) I.push(n - 2, n - 1, n, n - 1, n + 1, n); n += 2; } }
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); if (ink) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE);
   gl.useProgram(G.R); gl.bindBuffer(gl.ARRAY_BUFFER, G.vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), gl.DYNAMIC_DRAW); let off = 0; for (const [k, q] of [['p', 2], ['u', 2], ['a', 1]]) { const l = gl.getAttribLocation(G.R, k); if (l >= 0) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, q, gl.FLOAT, false, 20, off); } off += q * 4; }
-  gl.uniform2f(gl.getUniformLocation(G.R, 'sz'), W, H); gl.uniform1f(gl.getUniformLocation(G.R, 'ink'), ink ? 1 : 0); gl.bindTexture(gl.TEXTURE_2D, T.t); gl.uniform1i(gl.getUniformLocation(G.R, 'tx'), 0); gl.drawElements(gl.TRIANGLES, I.length, gl.UNSIGNED_SHORT, 0);
+  gl.uniform2f(gl.getUniformLocation(G.R, 'sz'), W, H); gl.uniform1f(gl.getUniformLocation(G.R, 'ink'), ink ? 1 : 0); gl.uniform1f(gl.getUniformLocation(G.R, 'tk'), dye ? 1 : 0); gl.uniform3fv(gl.getUniformLocation(G.R, 'tn'), dye ? dye.map(v => v / 255) : [1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, T.t); gl.uniform1i(gl.getUniformLocation(G.R, 'tx'), 0); gl.drawElements(gl.TRIANGLES, I.length, gl.UNSIGNED_SHORT, 0);
   ctx.save(); ctx.globalCompositeOperation = ink ? 'source-over' : 'lighter'; ctx.drawImage(G.c, 0, 0, W, H); ctx.restore(); return true;
 }
-globalThis.__gl3 = { dragon3, phoenix3, streams3, get G() { return G; } };
+globalThis.__gl3 = { phoenix3, streams3, get G() { return G; } };

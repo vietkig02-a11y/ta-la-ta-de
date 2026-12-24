@@ -1,13 +1,14 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { W, H, bus, input, assets, gfx } from './core.js?v=136064';
-import { addText, pfx } from './combat.js?v=136064';
-import { ui, button, toast, note, FONT } from './ui.js?v=136064';
-import { save } from './quest.js?v=136064';
-import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle } from './oldata.js?v=136064';
-import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=136064';
-import { giveGem, GEMS } from './olextra.js?v=136064';
-import { play } from './olart.js?v=136064';
+import { W, H, bus, input, assets, gfx } from './core.js?v=144323';
+import { addText, pfx } from './combat.js?v=144323';
+import { ui, button, toast, note, FONT } from './ui.js?v=144323';
+import { save } from './quest.js?v=144323';
+import { PK_RED } from './olpk.js?v=144323';
+import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle } from './oldata.js?v=144323';
+import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=144323';
+import { giveGem, GEMS } from './olextra.js?v=144323';
+import { play, cell } from './olart.js?v=144323';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -119,14 +120,14 @@ export function drawLevelPanel(ctx, game) {
   // song bội
   const dbl = o.dblMs > 0, mm = Math.floor(o.dblMs / 60000), ss = Math.floor(o.dblMs / 1000) % 60;
   box(ctx, lx, y + 214, lw, 58, 10, dbl ? 'rgba(255,210,90,0.12)' : 'rgba(255,255,255,0.05)');
-  const im = assets.img.ui_dan; if (im) ctx.drawImage(im, 2 * 128, 0, 128, 128, lx + 10, y + 220, 46, 46);
+  if (globalThis.__olPotIcon) globalThis.__olPotIcon(ctx, OL_ITEMS.dbl, lx + 8, y + 218, 50);
   text(ctx, dbl ? `Song bội kinh nghiệm: còn ${mm}:${String(ss).padStart(2, '0')}` : 'Song Bội Kinh Nghiệm Đan: kinh nghiệm đánh quái ×2 trong 30 phút', lx + 64, y + 238, 13, dbl ? '#ffd76a' : INK, { bold: dbl, max: 290 });
   text(ctx, `Có ${o.items.dbl || 0} viên · mua ${OL_ITEMS.dbl.price} bạc ở Dược sư`, lx + 64, y + 260, 11, DIM);
   button(ctx, 'Dùng', lx + lw - 84, y + 228, 72, 30, () => useDbl(game), { size: 12, primary: (o.items.dbl || 0) > 0 });
   // mỗi cấp được gì
   text(ctx, 'Mỗi lần lên cấp', lx, y + 298, 15, GOLD, { bold: true });
   [`+${OL_RULE.ptsLv} điểm tiềm năng (C) · +${OL_RULE.skLv} điểm kỹ năng (K) · hồi đầy khí huyết, chân khí`, 'Kinh nghiệm quái: lệch 0–1 cấp cao nhất, lệch 5 cấp còn một nửa, quá 10 cấp gần như không có',
-    'Quái hơn ngươi tối đa 2 cấp trở xuống: đánh gần như không đau · hơn 10 cấp: gần như không đánh nổi, mà nó đánh cực đau', `Tử vong mất ${OL_RULE.deathExp * 100}% kinh nghiệm (thua tỷ đấu, luận võ thì không mất)`]
+    'Quái hơn ngươi tối đa 2 cấp trở xuống: đánh gần như không đau · hơn 10 cấp: gần như không đánh nổi, mà nó đánh cực đau', `Gục ngã không mất kinh nghiệm, trừ khi điểm đồ sát từ ${PK_RED} trở lên`]
     .forEach((l, i) => text(ctx, '• ' + l, lx + 4, y + 322 + i * 21, 12, INK, { max: lw - 8 }));
   // cảnh giới
   text(ctx, 'Cảnh giới', lx, y + 424, 15, GOLD, { bold: true });
@@ -143,7 +144,7 @@ export function drawLevelPanel(ctx, game) {
   if (ready.length > 1) button(ctx, `Nhận hết (${ready.length})`, rx + rw - 132, y + 54, 132, 32, () => { for (const G0 of ready) claim(game, G0); }, { size: 13, primary: true });
   OL_LVGIFT.slice(pg * NP, pg * NP + NP).forEach((G0, i) => { const yy = y + 94 + i * 70, got = !!o.lvGift[G0.lv], can = o.lv >= G0.lv && !got;
     box(ctx, rx, yy, rw, 64, 10, can ? 'rgba(255,220,140,0.12)' : 'rgba(255,255,255,0.04)');
-    if (im) { ctx.globalAlpha = got ? 0.4 : 1; ctx.drawImage(im, 7 * 128, 0, 128, 128, rx + 8, yy + 9, 46, 46); ctx.globalAlpha = 1; }
+    ctx.globalAlpha = got ? 0.4 : 1; cell(ctx, 'olu_vat', 7, 1, 5, rx + 33, yy + 32, 52); ctx.globalAlpha = 1;
     text(ctx, `Cấp ${G0.lv}`, rx + 66, yy + 20, 15, can ? '#ffcf6a' : got ? DIM : INK, { bold: true });
     { const parts = giftText(G0).split(' · '), h2 = Math.ceil(parts.length / 2);
       text(ctx, parts.slice(0, h2).join(' · '), rx + 66, yy + 39, 12, got ? DIM : INK, { max: rw - 186 }); text(ctx, parts.slice(h2).join(' · '), rx + 66, yy + 56, 12, got ? DIM : INK, { max: rw - 186 }); }

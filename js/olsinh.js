@@ -1,16 +1,18 @@
 // HỒI SINH: gục ngã thì tự chọn · Hồi sinh tại chỗ (1 Phượng Vũ hoặc bạc, tụ hồn 10 giây, không mất kinh nghiệm)
-//                              · Về làng (miễn phí, đi ngay, mất 5% kinh nghiệm của cấp hiện tại; thua người chơi thì không mất)
+//                              · Về làng (miễn phí, đi ngay)
+// Gục ngã không mất kinh nghiệm, trừ khi điểm đồ sát từ 5 trở lên (olpk.js)
 // Treo máy tự đánh: có Phượng Vũ thì tự dùng (tắt được), không có thì nằm chờ, quá 90 giây mới tự về làng.
-import { W, H, bus } from './core.js?v=136064';
-import { ui, button, toast, note } from './ui.js?v=136064';
-import { save } from './quest.js?v=136064';
-import { addText, addFx } from './combat.js?v=136064';
-import { OL_RULE, OL_SAFE, olMobGold } from './oldata.js?v=136064';
-import { olCity } from './online.js?v=136064';
-import { vitalRevive } from './olvital.js?v=136064';
-import { dgItemIcon, dgQuit } from './olextra.js?v=136064';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=136064';
-import { art, cell } from './olart.js?v=136064';
+import { W, H, bus } from './core.js?v=144323';
+import { ui, button, toast, note } from './ui.js?v=144323';
+import { save } from './quest.js?v=144323';
+import { addText, addFx } from './combat.js?v=144323';
+import { OL_SAFE, olMobGold } from './oldata.js?v=144323';
+import { karma, karmaLoss } from './olpk.js?v=144323';
+import { olCity } from './online.js?v=144323';
+import { vitalRevive } from './olvital.js?v=144323';
+import { dgItemIcon, dgQuit } from './olextra.js?v=144323';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=144323';
+import { art, cell } from './olart.js?v=144323';
 
 export const RZ_WAIT = 10;
 const AUTO_TOWN = 90, G = () => globalThis.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -22,7 +24,7 @@ export function reviveTick(game, dt) {
   if (!p || !p.dead) { if (S && !S.go) { game._sinh = null; if (ui.panel === 'olsinh') ui.panel = null; } return; }
   if (game._inst || game._kiep) return;   // luận võ, phó bản tổ đội, bang chiến, độ kiếp: có luật riêng
   if (!S) { if (p.deadT < 0.9) return; const pvp = !!game._olPvpDeath; game._olPvpDeath = null; const by = p._by;
-    S = game._sinh = { t: 0, pick: null, pvp, by: by ? (by.h && by.h.n) || String(by.olName || by.name || '').replace(/^【[^】]*】/, '').replace(/ · Cấp.*$/, '') : '', loss: pvp ? 0 : Math.round(o.exp * OL_RULE.deathExp), cost: reviveCost(o.lv), auto: !!st.autoFight, dg: !!game._dg };
+    S = game._sinh = { t: 0, pick: null, pvp, by: by ? (by.h && by.h.n) || String(by.olName || by.name || '').replace(/^【[^】]*】/, '').replace(/ · Cấp.*$/, '') : '', loss: Math.round(o.exp * karmaLoss(o)), kar: karma(o), cost: reviveCost(o.lv), auto: !!st.autoFight, dg: !!game._dg }; if (S.loss) { o.exp = Math.max(0, o.exp - S.loss); save(st); }
     ui.map = false; ui.panel = 'olsinh'; globalThis.__autoMove = null; }
   if (S.go) return; S.t += dt; if (!ui.panel) ui.panel = 'olsinh';
   if (S.auto && !S.pick) { if (S.t > 3 && o.sinhTu !== false && (o.items.phuongvu || 0) > 0) S.pick = 'vu'; else if (S.t > AUTO_TOWN) return toTown(game); }
@@ -39,7 +41,7 @@ function rise(game, S) {
 function raise(p, k = 1) { p.dead = false; p.deadT = 0; p._by = null; vitalRevive(p); p.hp = Math.round(p.maxHp * k); p.qi = p.maxQi * k; p.anim = 'walk'; p.frame = 0; p.invuln = 3; p.combo = null; p.heroPose = null; if (p._v) p._v.last = p.hp; }
 export function toTown(game) {
   const S = game._sinh, st = game.state, o = st.ol; if (!S || S.go) return; S.go = true; if (ui.panel === 'olsinh') ui.panel = null;
-  o.exp = Math.max(0, o.exp - S.loss); const c = olCity(o); toast(S.pvp ? `Bại trận khi tỷ thí · không mất kinh nghiệm · về ${OL_SAFE[c]}` : `Về ${OL_SAFE[c]} dưỡng thương${S.loss ? ` · mất ${fmt(S.loss)} kinh nghiệm` : ''}`, false);
+  const c = olCity(o); toast(`Về ${OL_SAFE[c]} dưỡng thương`, false);
   if (game._dg && game._dg.state !== 'end') dgQuit(game);
   setTimeout(() => { const g = G(); if (!g || !g.player) return; g._dg = null; globalThis.__tldLoadScene(c, 'start'); setTimeout(() => { const h = G(); h._sinh = null; if (h.player) { raise(h.player, 0.5); save(h.state); } }, 300); }, 250);
 }
@@ -52,15 +54,15 @@ export function rezDraw(ctx) { if (!RZ.length) return; const now = performance.n
 export function drawSinhPanel(ctx, game) {
   const S = game._sinh, o = game.state.ol; if (!S || S.go) return; const w = 620, h = 366, x = W / 2 - w / 2, y = H / 2 - h / 2 - 6, left = Math.max(0, RZ_WAIT - S.t), n = o.items.phuongvu || 0, T = performance.now() / 1000;
   ctx.fillStyle = 'rgba(10,4,6,0.5)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.96, col: 'rgba(255,150,90,0.9)' });
-  txt(ctx, 'Trọng thương ngã xuống', x + w / 2, y + 40, 25, '#ffb08a', { align: 'center', bold: true }); txt(ctx, S.by ? `Bị ${S.by} đánh gục${S.pvp ? ' · thua tỷ thí không mất kinh nghiệm' : ''}` : 'Hồn phách còn quanh thân, vẫn có thể sống lại', x + w / 2, y + 64, 14, DIM, { align: 'center', max: w - 40 });
+  txt(ctx, 'Trọng thương ngã xuống', x + w / 2, y + 40, 25, '#ffb08a', { align: 'center', bold: true }); txt(ctx, (S.by ? `Bị ${S.by} đánh gục` : 'Hồn phách còn quanh thân, vẫn có thể sống lại') + (S.loss ? ` · điểm đồ sát ${S.kar}: đã mất ${fmt(S.loss)} kinh nghiệm` : ''), x + w / 2, y + 64, 14, S.loss ? '#ff9a8a' : DIM, { align: 'center', max: w - 40 });
   // đồng hồ tụ hồn
   const cx = x + 86, cy = y + 142, k = Math.min(1, S.t / RZ_WAIT); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(cx, cy, 46, 0, 7); ctx.stroke(); ctx.strokeStyle = k >= 1 ? '#ffe28a' : '#ff9a5a'; ctx.beginPath(); ctx.arc(cx, cy, 46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); ctx.stroke();
   dgItemIcon(ctx, 'phuongvu', cx - 26, cy - 26 + Math.sin(T * 2.4) * 2, 52); txt(ctx, left > 0 ? `${Math.ceil(left)} giây` : 'đã tụ hồn', cx, cy + 72, 15, left > 0 ? '#ffd0a0' : '#9fe68a', { align: 'center', bold: true });
   const bx = x + 168, bw = w - 192, wait = s => left > 0 ? `Đang tụ hồn… ${Math.ceil(left)} giây` : s, pick = v => () => { S.pick = S.pick === v ? null : v; bus.emit('sfx', 'ding'); };
-  txt(ctx, 'Hồi sinh tại chỗ', bx, y + 98, 16, GOLD, { bold: true }); txt(ctx, 'đầy khí huyết, 3 giây bất bại, không mất kinh nghiệm', bx + 134, y + 98, 12.5, DIM, { max: bw - 134 });
+  txt(ctx, 'Hồi sinh tại chỗ', bx, y + 98, 16, GOLD, { bold: true }); txt(ctx, 'đầy khí huyết, 3 giây bất bại', bx + 134, y + 98, 12.5, DIM, { max: bw - 134 });
   button(ctx, S.pick === 'vu' ? wait('Hồi sinh') : `Dùng 1 Phượng Vũ · đang có ${n}`, bx, y + 108, bw, 42, () => { if (!n) return toast('Chưa có Phượng Vũ. Rơi trong Phó bản, đổi bằng Thí Luyện Lệnh.', false); pick('vu')(); }, { size: 16, primary: S.pick === 'vu', col: n ? INK : '#8d806a' });
   button(ctx, S.pick === 'bac' ? wait('Hồi sinh') : `Trả ${fmt(S.cost)} bạc · đang có ${fmt(o.gold)}`, bx, y + 156, bw, 42, () => { if (o.gold < S.cost) return toast('Không đủ bạc.', false); pick('bac')(); }, { size: 16, primary: S.pick === 'bac', col: o.gold >= S.cost ? INK : '#8d806a' });
   ctx.fillStyle = 'rgba(217,181,106,0.25)'; ctx.fillRect(x + 24, y + 216, w - 48, 1);
-  button(ctx, S.dg ? 'Rời ải, về làng' : 'Về làng', x + 24, y + 232, 220, 46, () => toTown(game), { size: 17 }); txt(ctx, S.loss ? `Miễn phí, đi ngay · mất ${fmt(S.loss)} kinh nghiệm (5%)` : 'Miễn phí, đi ngay · không mất kinh nghiệm', x + 258, y + 252, 14, S.loss ? '#ffb0a0' : '#9fe68a', { max: w - 280 }); txt(ctx, `Dưỡng thương ở ${OL_SAFE[olCity(o)]}${S.dg ? ' · vẫn nhận phần thưởng các tầng đã vượt' : ''}`, x + 258, y + 272, 12.5, DIM, { max: w - 280 });
+  button(ctx, S.dg ? 'Rời ải, về làng' : 'Về làng', x + 24, y + 232, 220, 46, () => toTown(game), { size: 17 }); txt(ctx, 'Miễn phí, đi ngay · hồi một nửa khí huyết', x + 258, y + 252, 14, '#9fe68a', { max: w - 280 }); txt(ctx, `Dưỡng thương ở ${OL_SAFE[olCity(o)]}${S.dg ? ' · vẫn nhận phần thưởng các tầng đã vượt' : ''}`, x + 258, y + 272, 12.5, DIM, { max: w - 280 });
   const on = o.sinhTu !== false; button(ctx, `${on ? '✓' : '○'}  Treo máy: tự hồi sinh bằng Phượng Vũ`, x + 24, y + 302, 330, 36, () => { o.sinhTu = !on; save(game.state); }, { size: 13.5 }); if (S.auto && !S.pick) txt(ctx, `Đang treo máy · ${Math.max(0, Math.ceil(AUTO_TOWN - S.t))} giây nữa tự về làng`, x + 370, y + 325, 12.5, DIM, { max: 230 });
 }

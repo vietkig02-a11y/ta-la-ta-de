@@ -1,8 +1,8 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand, gfx } from './core.js?v=136064';
-import { floatDraw, floatFree, dot } from './nhe.js?v=136064';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=136064';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=136064';
+import { assets, bus, dist, rand, gfx } from './core.js?v=144323';
+import { floatDraw, floatFree, dot } from './nhe.js?v=144323';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=144323';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=144323';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -917,6 +917,7 @@ export function sigTick(e, dt) {
 export function applyStatus(a, id, dur, o = {}) {
   if (globalThis.__daoNoStun && globalThis.__daoNoStun(a, id)) return;
   const S = STATUS[id]; if (!a || a.dead || !S) return;
+  if (!S.buff && globalThis.__game?.state?.online) return;   // bản Online: bỏ hết hiệu ứng xấu kiểu cũ (độc, chảy máu, chậm…), chỉ còn hiệu ứng riêng từng phái (oldt.js) và khống chế (olcc.js)
   if (!S.buff && a.ptT > 0 && a.ptFx && a.ptFx.immune && (S.stun || S.speed || S.silence)) return;   // thần thông: miễn khống chế
   if (!S.buff && a.d && a.d.boss && S.stun) dur *= 0.45;      // boss kháng khống chế
   if (!S.buff && a.isPlayer && a.st2 && a.st2.kimchung && S.stun) dur *= 0.5;

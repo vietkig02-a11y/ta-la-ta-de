@@ -3,18 +3,21 @@
 //  · 4 nguyên liệu: Lôi Tinh (đánh quái) · Yêu Đan (boss) · Thiên Liên (phó bản) · Ngộ Đạo Quả (nhiệm vụ đặc biệt)
 //  · Tỉ lệ vượt kiếp: chính đạo 60%, ma đạo 40%, mỗi lần thất bại lần sau thêm 5% (nhiều nhất 30%). Sét né được hay không là do may mắn
 //  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời (olkiep.js); xong thì bấm Tiếp tục mới quay lại game
-//  · Mã quà "admin1": kinh nghiệm, nguyên liệu, 100 tiên thạch · "admin2": bạc và đồ hiếm. Nhập không giới hạn
+//  · Mã quà "admin1": kinh nghiệm, nguyên liệu, 100 tiên thạch · "admin2": bạc và đồ hiếm · "admin3": đủ các thứ mới thêm để thử, mở thêm nút Thử nghiệm. Nhập không giới hạn
 // ============================================================
-import { PHU, givePhu } from './olphu.js?v=136064';
-import { W, H, bus, input, assets } from './core.js?v=136064';
-import { addText } from './combat.js?v=136064';
-import { ui, button, toast, note, FONT } from './ui.js?v=136064';
-import { save } from './quest.js?v=136064';
-import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate } from './oldata.js?v=136064';
-import { olGainExp, olStats } from './online.js?v=136064';
-import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax } from './olgear.js?v=136064';
-import { giveCos } from './olcos.js?v=136064';
-import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=136064';
+import { PHU, givePhu } from './olphu.js?v=144323';
+import { W, H, bus, input, assets } from './core.js?v=144323';
+import { addText } from './combat.js?v=144323';
+import { ui, button, toast, note, FONT } from './ui.js?v=144323';
+import { save } from './quest.js?v=144323';
+import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate, OL_CLASS_IDS } from './oldata.js?v=144323';
+import { olGainExp, olStats } from './online.js?v=144323';
+import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax } from './olgear.js?v=144323';
+import { giveCos } from './olcos.js?v=144323';
+import { pillOf } from './olvital.js?v=144323';
+import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=144323';
+import { K2_MS } from './olcity.js?v=144323';
+import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=144323';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
@@ -141,7 +144,21 @@ export function drawBreakPanel(ctx, game) {
       if (Math.random() < NGQ.p) { giveMat(game, QM, S2 ? 2 : 1); toast(`Ngộ đạo thành công: nhận ${QN}!`, true); bus.emit('sfx', 'upgrade'); } else { giveMat(game, QF[0], 3); toast(`Chưa ngộ được: nhận 3 ${QF[1]}, hãy thử lại.`, false); }
       save(st); }, { size: 14, primary: done, disabled: !done });
   }
-  if (ui.kiepAsk && breakReady(o)) drawKiepAsk(ctx, game);
+  if (o.xem) button(ctx, '▶ Thử nghiệm', x + 18, y + 12, 150, 32, () => { ui.kxem = true; }, { size: 14 });
+  if (ui.kiepAsk && breakReady(o)) drawKiepAsk(ctx, game); else if (ui.kxem && o.xem) drawXem(ctx, game);
+}
+// ---------- THỬ NGHIỆM (chỉ có sau khi nhập mã admin3): xem trước cảnh đột phá, thử điểm đồ sát ----------
+function drawXem(ctx, game) {
+  const o = game.state.ol, w = 600, h = 400, x = W / 2 - w / 2, y = H / 2 - h / 2, n = karma(o); ui.buttons.length = 0; ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, 0, W, H); box(ctx, x, y, w, h, 14, 'rgba(30,18,40,0.99)', '#e0c070');
+  text(ctx, 'Xem thử cảnh đột phá', x + w / 2, y + 40, 23, '#ffe28a', { align: 'center', bold: true }); text(ctx, 'Chỉ để xem: không tốn nguyên liệu, không đổi cảnh giới hay chỉ số.', x + w / 2, y + 64, 13.5, DIM, { align: 'center' });
+  [['Chính đạo · cấp 50', 'p', 0], ['Ma đạo · cấp 50', 'm', 0], ['Chính đạo · cấp 90', 'p', 1], ['Ma đạo · cấp 90', 'm', 1]].forEach(([s, br, t], i) => button(ctx, s, x + 30 + (i % 2) * 275, y + 82 + (i >> 1) * 58, 265, 48, () => kiepPreview(game, br, !!t), { size: 17, primary: br === 'm' }));
+  text(ctx, 'Thử điểm đồ sát', x + w / 2, y + 236, 20, '#ffe28a', { align: 'center', bold: true }); text(ctx, `Đang có ${n} điểm · ${n >= PK_RED ? `đỏ tên, gục ngã mất ${Math.round(karmaLoss(o) * 100)}% kinh nghiệm` : `gục ngã không mất kinh nghiệm (từ ${PK_RED} điểm mới mất)`}`, x + w / 2, y + 262, 14, karmaCol(n), { align: 'center' });
+  button(ctx, '+5 điểm đồ sát', x + 30, y + 278, 265, 42, () => { addKarma(o, 5); save(game.state); }, { size: 15 }); button(ctx, 'Xóa hết điểm', x + 305, y + 278, 265, 42, () => { o.ds = null; save(game.state); }, { size: 15 });
+  button(ctx, 'Đóng', x + w / 2 - 90, y + h - 56, 180, 40, () => { ui.kxem = false; }, { size: 16 }); if (input.hit('escape')) ui.kxem = false;
+}
+export function kiepPreview(game, br, S2) {
+  const p = game.player; if (!p || p.dead || game._kiep) return; if (game.arena || game.pocket || game.pvp || game._dg || game._inst) return toast('Rời phó bản hay đấu trường trước rồi xem.', false);
+  ui.panel = null; ui.kxem = false; ui.olMenu = false; ui.menu = null; game._olRoute = null; const K = game._kiep = kiepNew(olTitle((S2 ? OL_CAP2 : OL_CAP1) + 1), { rate: 1, luck: 0, tien: !!S2 }); K.brF = br; K.xem = true; K.done = () => endKiep(game);
 }
 
 // ---------- ĐỘ KIẾP (cảnh diễn ra ngay trên bản đồ: olkiep.js) ----------
@@ -174,7 +191,7 @@ export function endKiep(game) {
 let boxEl = null;
 export function closeCodeBox() { if (boxEl && boxEl.parentNode) boxEl.parentNode.removeChild(boxEl); boxEl = null; input.keys.clear(); }
 export function redeem(game, code) {
-  const st = game.state, o = st.ol, C = String(code || '').trim().toLowerCase(); if (C === 'admin2') return redeem2(game); if (C !== 'admin1') return null;
+  const st = game.state, o = st.ol, C = String(code || '').trim().toLowerCase(); if (C === 'admin2') return redeem2(game); if (C === 'admin3') return redeem3(game); if (C !== 'admin1') return null;
   // đủ lên khoảng 10 cấp (không vượt trần hiện tại)
   let exp = 0; for (let L = o.lv; L < Math.min(o.lv + 10, olCap(o)); L++) exp += olExpNeed(L);
   exp = Math.max(exp - o.exp, olExpNeed(o.lv));
@@ -185,11 +202,21 @@ export function redeem(game, code) {
 }
 // admin2: bạc và đồ hiếm trong game
 function redeem2(game) {
-  const st = game.state, o = st.ol, g = ogState(st), T = ogTierOfLv(o.lv), add = (k, n) => { o.items[k] = (o.items[k] || 0) + n; }, room = ogBagMax(st) - g.bag.length; o.gold += 50000000; g.stone += 500; add('phuongvu', 5); for (const P of PHU) givePhu(st, P.id + '5', 5); for (let i = 0; i < 4; i++) givePhu(st, PHU[Math.floor(Math.random() * PHU.length)].id + (i < 2 ? '3' : i < 3 ? '2' : '1')); add('da_mm', 20); add('bua_bh', 10); add('dbl', 3); add('tienlo', 20);
+  const st = game.state, o = st.ol, g = ogState(st), T = ogTierOfLv(o.lv), add = (k, n) => { o.items[k] = (o.items[k] || 0) + n; }, room = ogBagMax(st) - g.bag.length; o.gold += 50000000; g.stone += 500; add('phuongvu', 5); for (const P of PHU) givePhu(st, P.id + '5', 5); for (let i = 0; i < 4; i++) givePhu(st, PHU[Math.floor(Math.random() * PHU.length)].id + (i < 2 ? '3' : i < 3 ? '2' : '1')); add('da_mm', 20); add('bua_bh', 10); add('dbl', 3); add(pillOf(o.lv, 'hp'), 30); add(pillOf(o.lv, 'mp'), 30);
   const v = o.orbs || (o.orbs = {}); for (const k of ['luc2', 'than2', 'the2', 'khi2']) v[k] = (v[k] || 0) + 5; const L = Math.min(5, o.lv >= 60 ? 4 : o.lv >= 25 ? 3 : 2); for (const k of ['ruby', 'sapphire', 'emerald', 'topaz', 'amethyst', 'diamond']) { o.gems = o.gems || {}; o.gems[k + L] = (o.gems[k + L] || 0) + 2; }
   let n = 0; for (const [sl] of OG_SLOTS) { if (n >= room) break; const t = ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1); g.bag.push(ogMake(st, sl, t, n % 5 === 0 ? 5 : 4, { cls: o.cls, v: '', bd: n % 2 })); n++; } if (n < room) { g.bag.push(ogMake(st, 'daychuyen', T, 5, { v: 'skill', bd: 0 })); n++; }
   const cos = giveCos(game, 'tienyi'); save(st); bus.emit('sfx', 'upgrade');
-  return `Nhận 50.000.000 bạc, 54 yếm phù, 5 Phượng Vũ, ${n} trang bị Địa và Thiên phẩm${n < 11 ? ' (túi gần đầy nên thiếu vài món)' : ''}, 500 đá cường hóa, 20 Đá may mắn, 10 Bùa bảo hộ, 12 ngọc cấp ${L}, 20 Đại Linh Châu${cos ? ' và bộ Vạn Hóa Tiên Y' : ''}.`;
+  return `Nhận 50.000.000 bạc, ${PHU.length * 5 + 4} yếm phù, 5 Phượng Vũ, ${n} trang bị Địa và Thiên phẩm${n < 11 ? ' (túi gần đầy nên thiếu vài món)' : ''}, 500 đá cường hóa, 20 Đá may mắn, 10 Bùa bảo hộ, 12 ngọc cấp ${L}, 20 Đại Linh Châu${cos ? ' và bộ Vạn Hóa Tiên Y' : ''}.`;
+}
+// admin3: đủ những thứ mới thêm để thử, kèm đồ thừa cho linh thú ăn và nút Thử nghiệm trong bảng Đột phá
+function redeem3(game) {
+  const st = game.state, o = st.ol, g = ogState(st), T = ogTierOfLv(o.lv), add = (k, n) => { o.items[k] = (o.items[k] || 0) + n; }, room = Math.max(0, ogBagMax(st) - g.bag.length), n = Math.min(20, room);
+  for (let i = 1; i <= 6; i++) { add('hp' + i, 10); add('mp' + i, 10); } add('da_mm', 30); add('xu', 20); add('que', 20); add('bua_bh', 10);
+  for (let c = 1; c <= 5; c++) givePhu(st, 'hc' + c, c === 1 ? 10 : 4); givePhu(st, 'hc1r', 1); givePhu(st, 'hc5r', 1);
+  o.gold += 200000000; g.stone += 1000; o.tt = (o.tt || 0) + 100; o.k2Ms = (o.k2Ms || 0) + K2_MS; o.xem = 1;
+  for (let i = 0; i < n; i++) g.bag.push(ogMake(st, OG_SLOTS[i % OG_SLOTS.length][0], Math.max(1, T - 1 - i % 2), i % 4, { cls: OL_CLASS_IDS[Math.floor(Math.random() * OL_CLASS_IDS.length)], bd: i % 2 }));
+  const pet = globalThis.__olPetTest ? globalThis.__olPetTest(o) : ''; for (const k of Object.keys(o.bt || {})) if (k.includes('~w#')) delete o.bt[k]; o.bd3 = null; save(st); bus.emit('sfx', 'upgrade');
+  return `Nhận 10 viên mỗi cấp Huyết Đan và Tụ Khí Đan, 30 Đá may mắn, 20 Đồng xu may mắn, 20 Quẻ bói, 10 Bùa bảo hộ, 28 Huyết Chiến Phù (2 lá đã tinh luyện), ${n} món đồ thừa để linh thú ăn${n < 20 ? ' (túi gần đầy)' : ''}, ${pet}200.000.000 bạc, 1.000 đá cường hóa, 100 tiên thạch, 60 phút Khu 2. Năm Yêu Đế và lượt đánh boss được làm mới. Bảng Đột phá có thêm nút Thử nghiệm để xem cảnh độ kiếp.`;
 }
 export function openCodeBox(game) {
   if (boxEl) return; ui.olMenu = false;

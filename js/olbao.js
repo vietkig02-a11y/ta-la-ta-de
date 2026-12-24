@@ -4,11 +4,11 @@
 //  · askBox({ title, art, lines, btn, fn }): hộp hỏi lại trước khi làm việc không quay lại được
 //  · Yêu Đế thế giới: mỗi con mỗi lần chỉ giáng thế ở MỘT khu, bị hạ thì 12 giờ sau hiện lại ở khu khác; lúc hiện báo toàn server kèm địa điểm và khu
 // ============================================================
-import { W, H, bus } from './core.js?v=136064';
-import { ui, button, FONT } from './ui.js?v=136064';
-import { cell } from './olart.js?v=136064';
-import { OL_BOSSMAP, OL_BOSS_RESPAWN } from './oldata.js?v=136064';
-import { SCENES } from './data.js?v=136064';
+import { W, H, bus } from './core.js?v=144323';
+import { ui, button, FONT } from './ui.js?v=144323';
+import { cell } from './olart.js?v=144323';
+import { OL_BOSSMAP, OL_BOSS_RESPAWN } from './oldata.js?v=144323';
+import { SCENES } from './data.js?v=144323';
 
 // ---------- DẢI THÔNG BÁO ----------
 const Q = []; let cur = null;
@@ -50,7 +50,7 @@ export function wbKhu(o, sid, i) { const t = Math.floor(((o.bt || {})[wbKey(sid,
 // Yêu Đế đứng phía nào của bản đồ
 export function wbSide(x, y, w = 3072, h = 2048) { const a = y < h * 0.36 ? 'Bắc' : y > h * 0.64 ? 'Nam' : '', b = x < w * 0.36 ? 'Tây' : x > w * 0.64 ? 'Đông' : ''; return a || b ? 'phía ' + [b, a].filter(Boolean).join(' ') : 'chính giữa'; }
 export function wbList(o) { const L = []; for (const [sid, M] of Object.entries(OL_BOSSMAP)) M.list.forEach(([t, nm, lv, x, y], i) => L.push({ sid, i, t, nm, lv, x, y, map: M.name, khu: wbKhu(o, sid, i), left: wbLeft(o, sid, i), side: wbSide(x, y, (SCENES[sid] || {}).w, (SCENES[sid] || {}).h) })); return L; }
-const openBoss = () => { ui.actTab = 'boss'; ui.panel = 'olact'; };
+const openBoss = () => { ui.actTab = 'wb'; ui.panel = 'olact'; };
 export const wbNews = b => serverNews(`【Toàn server】 Yêu Đế ${b.nm} (cấp ${b.lv}) giáng thế tại ${b.map}, ${b.side} · Khu ${b.khu}!`, { col: '#ffd76a', tap: openBoss });
 let S = null, wait = 0;
 export function wbTick(game, dt) {

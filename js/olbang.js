@@ -3,20 +3,20 @@
 //  · nhiệm vụ bang mỗi ngày · cửa hàng cống hiến · chiêu mộ đạo hữu · bang chiến (olinst.js)
 //  Chưa nối máy chủ: dữ liệu lưu theo nhân vật, thành viên là đạo hữu do máy điều khiển. Có máy chủ thì danh sách người thật nằm ở bảng cũ (olnet.js).
 // ============================================================
-import { W, H, bus, input } from './core.js?v=136064';
-import { addText } from './combat.js?v=136064';
-import { ui, button, toast, note, portrait } from './ui.js?v=136064';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=136064';
-import { save } from './quest.js?v=136064';
-import { OL_CLASSES, olExpNeed } from './oldata.js?v=136064';
-import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=136064';
-import { olRefresh } from './online.js?v=136064';
-import { giveMat } from './olbreak.js?v=136064';
-import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=136064';
-import { emblem, openAct, actState, DAILY } from './olinst.js?v=136064';
-import { NET, netOn, drawClanPanel } from './olnet.js?v=136064';
-import { drawPlaque } from './oldanh.js?v=136064';
-import { randPhu, givePhu, phuName } from './olphu.js?v=136064';
+import { W, H, bus, input } from './core.js?v=144323';
+import { addText } from './combat.js?v=144323';
+import { ui, button, toast, note, portrait } from './ui.js?v=144323';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=144323';
+import { save } from './quest.js?v=144323';
+import { OL_CLASSES, olExpNeed } from './oldata.js?v=144323';
+import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=144323';
+import { olRefresh } from './online.js?v=144323';
+import { giveMat } from './olbreak.js?v=144323';
+import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=144323';
+import { emblem, openAct, actState, DAILY } from './olinst.js?v=144323';
+import { NET, netOn, drawClanPanel } from './olnet.js?v=144323';
+import { drawPlaque } from './oldanh.js?v=144323';
+import { randPhu, givePhu, phuName } from './olphu.js?v=144323';
 
 const G = () => globalThis.__tldGame, today = () => new Date().toLocaleDateString('en-CA'), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const B_MAX = 10, needExp = lv => Math.round(350 * Math.pow(lv, 1.75)), cap = lv => 14 + lv * 4;
@@ -97,7 +97,7 @@ const VIEW = {
 const expNeed = o => olExpNeed(o.lv);
 const SHOP = [
   { name: '3 Linh Châu ngẫu nhiên', desc: 'Cho linh thú hấp thụ', c: 30, day: 4, give: (g, o) => { const v = o.orbs || (o.orbs = {}); for (let i = 0; i < 3; i++) { const k = ['luc', 'than', 'the', 'khi'][Math.random() * 4 | 0]; v[k] = (v[k] || 0) + 1; } } }, { name: '10 Đá cường hóa', desc: 'Dùng để đập đồ', c: 20, day: 5, give: g => { ogState(g.state).stone += 10; } }, { name: '2 Đá may mắn', desc: 'Tăng tỉ lệ đập đồ', c: 40, day: 3, give: (g, o) => { o.items.da_mm = (o.items.da_mm || 0) + 2; } },
-  { name: '1 Bùa bảo hộ', desc: 'Đập hụt không tụt cấp', c: 80, day: 2, give: (g, o) => { o.items.bua_bh = (o.items.bua_bh || 0) + 1; } }, { name: '1 Ngộ Đạo Đan', desc: '+10% kinh nghiệm cấp hiện tại', c: 120, day: 1, lv: 2, give: (g, o) => { o.items.ngodao = (o.items.ngodao || 0) + 1; } },
+  { name: '2 Đá may mắn', desc: 'Đập đồ +10% tỉ lệ mỗi viên', c: 80, day: 2, give: (g, o) => { o.items.da_mm = (o.items.da_mm || 0) + 2; } }, { name: '1 Ngộ Đạo Đan', desc: '+10% kinh nghiệm cấp hiện tại', c: 120, day: 1, lv: 2, give: (g, o) => { o.items.ngodao = (o.items.ngodao || 0) + 1; } },
   { name: 'Trang bị Huyền phẩm', desc: 'Ngẫu nhiên, đúng cấp', c: 150, day: 2, lv: 2, give: (g, o) => ogGive(g, ogMake(g.state, null, ogTierOfLv(o.lv), 3), g.player.x, g.player.y) }, { name: 'Trang bị Địa phẩm', desc: 'Ngẫu nhiên, đúng cấp', c: 420, day: 1, lv: 4, give: (g, o) => ogGive(g, ogMake(g.state, null, ogTierOfLv(o.lv), 4), g.player.x, g.player.y) },
   { name: '1 Thiên Liên', desc: 'Nguyên liệu lôi kiếp cấp 50', c: 200, day: 1, lv: 3, give: g => giveMat(g, 'thienlien', 1) }, { name: '1 Yếm phù ngẫu nhiên', desc: 'Cấp 5, có thể ra cấp 4 hoặc 3', c: 110, day: 2, lv: 2, give: g => { const k = randPhu(3, 1.3); givePhu(g.state, k); note(`Nhận ${phuName(k)}`, [255, 222, 120]); } }, { name: '1 Tiên Linh Ngọc Tủy', desc: 'Nguyên liệu Đăng Tiên Kiếp cấp 90', c: 260, day: 1, lv: 5, give: g => giveMat(g, 'ngoctuy', 1) },
 ];

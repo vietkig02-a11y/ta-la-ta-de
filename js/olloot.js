@@ -1,10 +1,10 @@
 // Đồ rơi trên đất (bản Online) + TỰ NHẶT theo phẩm chất.
 // Nơi rơi đồ gọi globalThis.__olLoot({ cat: 'gear'|'other', q, label, x, y, col, give(x, y), icon(ctx, x, y, s) }).
-import { W, H, bus, assets } from './core.js?v=136064';
-import { ui, button, toast, FONT } from './ui.js?v=136064';
-import { save } from './quest.js?v=136064';
-import { OG_Q } from './olgear.js?v=136064';
-import { panel, txt } from './olui.js?v=136064';
+import { W, H, bus, assets } from './core.js?v=144323';
+import { ui, button, toast, FONT } from './ui.js?v=144323';
+import { save } from './quest.js?v=144323';
+import { OG_Q } from './olgear.js?v=144323';
+import { panel, txt } from './olui.js?v=144323';
 
 const LIFE = 45;
 let list = [], sid = null;
@@ -59,7 +59,7 @@ function drawOne(ctx, d) {
   }
   ctx.globalCompositeOperation = 'source-over';
   if (d.icon) d.icon(ctx, x - s / 2, y - s - 4 - hop, s);
-  else if (d.pot && assets.img.ui_dan) ctx.drawImage(assets.img.ui_dan, d.pot.ic * 128, 0, 128, 128, x - s / 2, y - s - 4 - hop, s, s);
+  else if (d.pot && globalThis.__olPotIcon) globalThis.__olPotIcon(ctx, { ...d.pot, glow: null }, x - s / 2, y - s - 4 - hop, s);
   else if (d.stone) stoneIcon(ctx, x, y - 4 - s / 2 - hop, s * 0.42);
   else { ctx.fillStyle = `rgb(${c.join(',')})`; ctx.strokeStyle = 'rgba(20,10,5,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y - 15 - hop, 9, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(x - 3, y - 18 - hop, 2.5, 0, 7); ctx.fill(); }
   if (d.cat === 'gear' && d.q >= 2 && d.label) { ctx.font = `bold 12px ${FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(d.label, x, y + 15); ctx.fillStyle = OG_Q[d.q].col; ctx.fillText(d.label, x, y + 15); }

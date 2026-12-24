@@ -1,18 +1,19 @@
 // LÒ RÈN · ĐẬP ĐỒ (lối Hiệp Sĩ Online): cường hóa trang bị +1 … +15 ở Thợ rèn.
 //  · Mỗi lần đập tốn Đá cường hóa + bạc. Tỉ lệ thành công giảm dần theo cấp (OF_RATE trong olgear.js).
-//  · Thất bại: dưới +5 giữ cấp · +5…+8 tụt 1 cấp · từ +9 tụt 2 cấp. Bùa bảo hộ giữ nguyên cấp khi thất bại.
+//  · Thất bại: dưới +5 giữ cấp · +5…+8 tụt 1 cấp · từ +9 tụt 2 cấp. Vật giữ cấp (chọn một thứ, mất sau lần đập có nguy cơ tụt cấp):
+//    Bùa bảo hộ 100% (đổi tiên thạch, hoặc tự tay kết liễu Yêu Đế thế giới) · Quẻ bói 30% · Đồng xu may mắn 20% (hai thứ sau chỉ rơi từ quái ở Khu 2)
 //  · Mốc bảo hiểm +6 và +11: đã đạt mốc nào thì không bao giờ tụt xuống dưới mốc đó.
-//  · Đá may mắn: +10% mỗi viên (tối đa 3 viên một lần). Tích lũy may mắn: mỗi lần thất bại +3% cho lần sau của chính món đó (tối đa +30%).
+//  · Đá may mắn: +10% mỗi viên, tối đa 3 viên một lần; từ +12 trở lên mỗi lần chỉ dùng được 1 viên. Thất bại KHÔNG cộng dồn tỉ lệ cho lần sau.
 //  · Chỉ số: chính +8%/cấp, dòng phụ +3%/cấp. Hào quang toàn thân: đủ 10 món, món thấp nhất từ +5 trở lên được cộng thêm.
 //  · Chuyển cường hóa: chuyển cấp từ món cũ sang món mới cùng ô (mất 1 cấp).
 //  · Chỉ rèn được trong làng (thành, tông môn). Cảnh lò rèn và hiệu ứng đập đồ do AI vẽ (olu_lohen, olu_ren1..3).
 //  · Hào quang theo cấp vũ khí đổi màu và làm chiêu thức sáng hơn (olfx.js): +4 lục · +7 lam · +10 tử · +13 kim · +15 xích diệm.
-import { W, H, bus } from './core.js?v=136064';
-import { ui, button, toast, note, FONT } from './ui.js?v=136064';
-import { save } from './quest.js?v=136064';
-import { cover, play, cell } from './olart.js?v=136064';
-import { OL_SAFE } from './oldata.js?v=136064';
-import { OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=136064';
+import { W, H, bus } from './core.js?v=144323';
+import { ui, button, toast, note, FONT } from './ui.js?v=144323';
+import { save } from './quest.js?v=144323';
+import { art, cover, play, cell } from './olart.js?v=144323';
+import { OL_SAFE } from './oldata.js?v=144323';
+import { OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=144323';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -21,16 +22,21 @@ function text(ctx, s, x, y, sz = 14, col = INK, o = {}) { ctx.font = `${o.bold ?
 function box(ctx, x, y, w, h, r = 10, fill = 'rgba(255,255,255,0.05)', stroke) { ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); } }
 
 export const OF_MAX = OG_MAXLV;
-export const OF_LUCK = 0.1, OF_LUCK_MAX = 3, OF_PITY = 0.03, OF_PITY_MAX = 0.3;
+export const OF_LUCK = 0.1, OF_LUCK_MAX = 3, OF_LUCK_12 = 12;
+export const luckCap = lv => lv >= OF_LUCK_12 ? 1 : OF_LUCK_MAX;   // từ +12 chỉ dùng được 1 viên
 export const ofDrop = lv => lv < 5 ? 0 : lv < 9 ? 1 : 2;
 export const OF_SAFE = [6, 11];
 export const ofFloor = lv => OF_SAFE.reduce((f, s) => lv >= s ? s : f, 0);
 export const ofRisk = lv => Math.min(ofDrop(lv), lv - ofFloor(lv));   // số cấp thật sự có thể tụt
-export const ofChance = (it, luck = 0) => { const b = OF_RATE[it.lv] ?? 0; return b >= 1 ? 1 : Math.min(0.95, b + luck * OF_LUCK + Math.min(OF_PITY_MAX, it.luck || 0)); };
+export const ofChance = (it, luck = 0) => { const b = OF_RATE[it.lv] ?? 0; return b >= 1 ? 1 : Math.min(0.95, b + Math.min(luck, luckCap(it.lv)) * OF_LUCK); };
+// vật giữ cấp khi đập hụt: xác suất giữ nguyên cấp
+export const OF_GUARD = { xu: 0.2, que: 0.3, bua_bh: 1 };
 // vật liệu đập đồ (lưu ở o.items)
 export const OF_MATS = {
-  da_mm: { name: 'Đá may mắn', desc: 'Đập đồ: +10% tỉ lệ thành công mỗi viên (tối đa 3 viên một lần). Rơi từ boss, tinh anh; mua ở Thợ rèn hoặc Kỳ Trân Các.', col: [120, 255, 160] },
-  bua_bh: { name: 'Bùa bảo hộ', desc: 'Đập đồ: thất bại vẫn giữ nguyên cấp cường hóa. Mất bùa sau mỗi lần dùng. Rơi từ boss; đổi ở Kỳ Trân Các.', col: [255, 210, 90] },
+  da_mm: { name: 'Đá may mắn', desc: 'Đập đồ, khảm ngọc: +10% tỉ lệ thành công mỗi viên, tối đa 3 viên một lần (món từ +12 chỉ dùng được 1 viên). Rơi từ boss, tinh anh; mua ở Thợ rèn hoặc Kỳ Trân Các.', col: [120, 255, 160], ic: 0 },
+  bua_bh: { name: 'Bùa bảo hộ', desc: 'Đập đồ thất bại chắc chắn không tụt cấp. Mất bùa sau mỗi lần dùng. Chỉ đổi bằng tiên thạch ở Kỳ Trân Các, hoặc nhận khi tự tay kết liễu Yêu Đế thế giới.', col: [255, 210, 90], ic: 1 },
+  que: { name: 'Quẻ bói', desc: 'Đập đồ thất bại có 30% không tụt cấp. Mất quẻ sau mỗi lần dùng. Chỉ rơi từ quái ở Khu 2.', col: [200, 130, 255], ic: 3 },
+  xu: { name: 'Đồng xu may mắn', desc: 'Đập đồ thất bại có 20% không tụt cấp. Mất xu sau mỗi lần dùng. Chỉ rơi từ quái ở Khu 2.', col: [235, 180, 90], ic: 2 },
 };
 // hào quang cường hóa toàn thân: món thấp nhất trong 10 món đang mặc
 export const OF_SET = [
@@ -54,29 +60,22 @@ globalThis.__ofTierNow = () => { const now = performance.now(); if (now - tc.t >
 bus.on('enemy_dead', ({ e }) => {
   const game = globalThis.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._ofDrop) return; e._ofDrop = true;
   const o = game.state.ol, k = e.olKind || 'mob', take = (id, n) => { o.items[id] = (o.items[id] || 0) + n; note(`Nhặt được ${OF_MATS[id].name} ×${n}`, OF_MATS[id].col); }, give = (id, n) => { if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: OF_MATS[id].col, x: e.x, y: e.y, give: () => take(id, n), icon: (c, x, y, s) => ofMatIcon(c, id, x, y, s) }); else take(id, n); };
-  if (k === 'boss') { if (Math.random() < 0.6) give('da_mm', 1 + (Math.random() < 0.4 ? 1 : 0)); if (Math.random() < 0.15) give('bua_bh', 1); }
+  if (k === 'boss') { if (Math.random() < 0.6) give('da_mm', 1 + (Math.random() < 0.4 ? 1 : 0)); }
   else if (k === 'elite') { if (Math.random() < 0.1) give('da_mm', 1); }
   else if (Math.random() < 0.006) give('da_mm', 1);
+  // Khu 2: đồng xu may mắn, quẻ bói (chỉ quái thường và tinh anh, boss không tính khu)
+  if (o.khu === 2 && (k === 'mob' || k === 'elite') && !e._dgMob && Math.abs(e.olLv - o.lv) <= 10) { const r = k === 'elite' ? 7 : 1; if (Math.random() < 0.012 * r) give('xu', 1); if (Math.random() < 0.007 * r) give('que', 1); }
 });
 
-// biểu tượng vật liệu (vẽ bằng nét)
+// biểu tượng vật liệu: olu_vat.webp (hàng ngang, ô 160)
 export function ofMatIcon(ctx, id, x, y, s) {
-  const M = OF_MATS[id]; box(ctx, x, y, s, s, 7, 'rgba(16,11,8,0.92)'); ctx.strokeStyle = rgb(M.col, 0.8); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, s - 2, s - 2, 7); ctx.stroke();
-  const cx = x + s / 2, cy = y + s / 2, r = s * 0.3, t = performance.now() / 1000;
-  ctx.save(); const gl = ctx.createRadialGradient(cx, cy, 1, cx, cy, s * 0.55); gl.addColorStop(0, rgb(M.col, 0.35)); gl.addColorStop(1, rgb(M.col, 0)); ctx.fillStyle = gl; ctx.fillRect(x, y, s, s);
-  if (id === 'da_mm') { // tinh thể xanh lục
-    ctx.fillStyle = '#3fbf6a'; ctx.strokeStyle = '#0f3a1c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, cy - r * 1.25); ctx.lineTo(cx + r * 0.8, cy - r * 0.2); ctx.lineTo(cx + r * 0.5, cy + r); ctx.lineTo(cx - r * 0.5, cy + r); ctx.lineTo(cx - r * 0.8, cy - r * 0.2); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#b8ffd0'; ctx.beginPath(); ctx.moveTo(cx, cy - r * 1.1); ctx.lineTo(cx + r * 0.35, cy - r * 0.2); ctx.lineTo(cx, cy + r * 0.3); ctx.lineTo(cx - r * 0.25, cy - r * 0.2); ctx.closePath(); ctx.fill();
-    const k = 0.5 + 0.5 * Math.sin(t * 4 + x); ctx.fillStyle = `rgba(255,255,255,${0.6 * k})`; ctx.beginPath(); ctx.arc(cx + r * 0.6, cy - r * 0.9, 2 + 2 * k, 0, 7); ctx.fill();
-  } else { // bùa giấy vàng dấu đỏ
-    ctx.translate(cx, cy); ctx.rotate(-0.12); ctx.fillStyle = '#f2d27a'; ctx.strokeStyle = '#6a4210'; ctx.lineWidth = 1.5; ctx.fillRect(-r * 0.6, -r * 1.2, r * 1.2, r * 2.4); ctx.strokeRect(-r * 0.6, -r * 1.2, r * 1.2, r * 2.4);
-    ctx.strokeStyle = '#b3241a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -r * 0.95); ctx.lineTo(0, r * 0.6); ctx.moveTo(-r * 0.35, -r * 0.5); ctx.lineTo(r * 0.35, -r * 0.5); ctx.moveTo(-r * 0.3, 0); ctx.quadraticCurveTo(0, r * 0.3, r * 0.3, 0); ctx.stroke();
-    ctx.fillStyle = '#c8281e'; ctx.beginPath(); ctx.arc(0, r * 0.85, r * 0.22, 0, 7); ctx.fill(); }
-  ctx.restore();
+  const M = OF_MATS[id], im = art('olu_vat'); if (!M) return; box(ctx, x, y, s, s, 7, 'rgba(16,11,8,0.92)');
+  const gl = ctx.createRadialGradient(x + s / 2, y + s / 2, 1, x + s / 2, y + s / 2, s * 0.55); gl.addColorStop(0, rgb(M.col, 0.3)); gl.addColorStop(1, rgb(M.col, 0)); ctx.fillStyle = gl; ctx.fillRect(x, y, s, s);
+  if (im) ctx.drawImage(im, M.ic * 160, 0, 160, 160, x + 2, y + 2, s - 4, s - 4); ctx.strokeStyle = rgb(M.col, 0.8); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, s - 2, s - 2, 7); ctx.stroke();
 }
 
 // ---------- đập ----------
-const F = () => (ui.forge = ui.forge || { tab: 'on', page: 0, luck: 0, prot: false, auto: 0, autoTo: 10, log: [], parts: [], anim: null, lt: performance.now() });
+const F = () => (ui.forge = ui.forge || { tab: 'on', page: 0, luck: 0, prot: '', auto: 0, autoTo: 10, log: [], parts: [], anim: null, lt: performance.now() });
 function refresh(game) { const st = game.state; ogRecalc(st); const p = game.player; if (p && p.applySoul) { const k = p.maxHp ? p.hp / p.maxHp : 1; p.applySoul(false); p.hp = p.maxHp * k; } save(st); }
 const inTown = game => !!(game.scene && OL_SAFE[game.scene.id]);
 function canForge(game, it, quiet) {
@@ -85,25 +84,25 @@ function canForge(game, it, quiet) {
   if (it.lv >= OF_MAX) { if (!quiet) toast('Đã cường hóa tối đa +15.', false); return false; }
   if (g.stone < ogCost(it)) { if (!quiet) toast(`Thiếu đá cường hóa (cần ${ogCost(it)}).`, false); return false; }
   if (o.gold < ogGoldCost(it)) { if (!quiet) toast(`Thiếu bạc (cần ${fmt(ogGoldCost(it))}).`, false); return false; }
-  if (f.luck > (o.items.da_mm || 0)) { if (!quiet) toast('Không đủ Đá may mắn đã chọn.', false); return false; }
-  if (f.prot && ofRisk(it.lv) > 0 && !(o.items.bua_bh > 0)) { if (!quiet) toast('Hết Bùa bảo hộ.', false); return false; }
+  if (Math.min(f.luck, luckCap(it.lv)) > (o.items.da_mm || 0)) { if (!quiet) toast('Không đủ Đá may mắn đã chọn.', false); return false; }
+  if (f.prot && ofRisk(it.lv) > 0 && !(o.items[f.prot] > 0)) { if (!quiet) toast(`Hết ${OF_MATS[f.prot].name}.`, false); return false; }
   return true;
 }
 function resolve(game, it) {
   const st = game.state, o = st.ol, g = ogState(st), f = F();
-  const luck = f.luck, prot = f.prot && ofRisk(it.lv) > 0;   // bùa chỉ tiêu khi có nguy cơ tụt cấp
-  g.stone -= ogCost(it); o.gold -= ogGoldCost(it); if (luck) o.items.da_mm -= luck; if (prot) o.items.bua_bh--;
+  const luck = Math.min(f.luck, luckCap(it.lv)), gd = f.prot && ofRisk(it.lv) > 0 ? f.prot : '';   // vật giữ cấp chỉ tiêu khi có nguy cơ tụt cấp
+  g.stone -= ogCost(it); o.gold -= ogGoldCost(it); if (luck) o.items.da_mm -= luck; if (gd) o.items[gd]--; const prot = !!gd && Math.random() < OF_GUARD[gd];
   const ch = ofChance(it, luck), ok = Math.random() < ch, from = it.lv;
-  if (ok) { it.lv++; it.luck = 0; } else { it.luck = Math.min(OF_PITY_MAX, (it.luck || 0) + OF_PITY); it.lv = Math.max(ofFloor(from), it.lv - (prot ? 0 : ofDrop(from))); }
-  f.log.unshift({ name: ogName({ ...it, lv: 0 }).trim(), from, to: it.lv, ok, prot, ch }); f.log.length = Math.min(f.log.length, 7);
+  delete it.luck; if (ok) it.lv++; else it.lv = Math.max(ofFloor(from), it.lv - (prot ? 0 : ofDrop(from)));
+  f.log.unshift({ name: ogName({ ...it, lv: 0 }).trim(), from, to: it.lv, ok, prot, gd, ch }); f.log.length = Math.min(f.log.length, 7);
   if (ok && it.lv >= 10) note(`Đập thành công ${ogName(it)}!`, OF_TCOL[ofTier(it.lv)]);
-  refresh(game); bus.emit('ol_enh', { ok, it }); return { ok, from, to: it.lv, prot };
+  refresh(game); bus.emit('ol_enh', { ok, it }); return { ok, from, to: it.lv, prot, gd };
 }
 function start(game, it) { const f = F(); if (f.anim || !canForge(game, it)) return; f.anim = { uid: it.uid, t: 0, dur: f.auto ? 0.7 : 1.35, hits: 0, res: null, rt: 0, lv: it.lv }; f.fx = []; }
 function transfer(game, src, dst) {
   const st = game.state, o = st.ol, g = ogState(st), stone = src.lv * 4, gold = 500 * src.lv;
   if (g.stone < stone || o.gold < gold) return toast(`Chuyển cường hóa cần ${stone} đá và ${fmt(gold)} bạc.`, false);
-  g.stone -= stone; o.gold -= gold; const nl = Math.max(dst.lv || 0, src.lv - 1); dst.lv = nl; src.lv = 0; src.luck = 0;
+  g.stone -= stone; o.gold -= gold; const nl = Math.max(dst.lv || 0, src.lv - 1); dst.lv = nl; src.lv = 0;
   toast(`Đã chuyển: ${ogName(dst)}`, true); bus.emit('sfx', 'upgrade'); burst(F(), 0, 0, OF_TCOL[ofTier(nl)] || [255, 220, 150], 26, true); refresh(game);
 }
 
@@ -178,7 +177,7 @@ export function drawForge(ctx, game) {
   ctx.fillStyle = 'rgba(22,15,10,0.97)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.stroke();
   text(ctx, 'Lò Rèn · Đập Đồ', x + w / 2, y + 34, 24, GOLD, { align: 'center', bold: true });
   button(ctx, '✕', x + w - 46, y + 10, 34, 30, () => { if (!f.anim) { ui.panel = null; f.auto = 0; } }, { size: 14 });
-  text(ctx, `Đá cường hóa ${fmt(g.stone)} · Bạc ${fmt(o.gold)} · Đá may mắn ${o.items.da_mm || 0} · Bùa bảo hộ ${o.items.bua_bh || 0}`, x + 24, y + 34, 13, '#9fe6ff', { bold: true });
+  text(ctx, `Đá cường hóa ${fmt(g.stone)} · Bạc ${fmt(o.gold)}`, x + 24, y + 34, 14, '#9fe6ff', { bold: true });
 
   // ===== trái: chọn món =====
   const lx = x + 18, ly = y + 56, lw = 290;
@@ -216,37 +215,36 @@ export function drawForge(ctx, game) {
   const A = f.anim;
   if (A && A.res) { const k = Math.min(1, A.rt * 5), sc = 1 + (1 - k) * 0.6; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(mx + 10, cy - 12, mw - 20, 52); ctx.translate(cx, cy + 26); ctx.scale(sc, sc);
     if (A.res.ok) text(ctx, `THÀNH CÔNG  +${A.res.to}`, 0, 0, 34, rgb(OF_TCOL[ofTier(A.res.to)] || [255, 230, 120]), { align: 'center', bold: true });
-    else text(ctx, A.res.prot ? 'THẤT BẠI · bùa giữ cấp' : A.res.to < A.res.from ? `THẤT BẠI · tụt xuống +${A.res.to}` : 'THẤT BẠI · giữ cấp', 0, 0, 30, '#ff7a6a', { align: 'center', bold: true });
+    else text(ctx, A.res.prot ? `THẤT BẠI · ${OF_MATS[A.res.gd].name} giữ cấp` : A.res.to < A.res.from ? `THẤT BẠI · tụt xuống +${A.res.to}` : 'THẤT BẠI · giữ cấp', 0, 0, A.res.prot ? 25 : 30, '#ff7a6a', { align: 'center', bold: true, max: mw - 40 });
     ctx.restore(); }
   // thông tin lần đập
   const iy = y + 372; if (!inTown(game)) text(ctx, 'Phải về làng mới rèn được', cx, y + 344, 15, '#ff9a7a', { align: 'center', bold: true });
   if (it.lv >= OF_MAX) text(ctx, 'Đã đạt +15 tối đa', cx, iy + 30, 18, '#ffcf5a', { align: 'center', bold: true });
   else {
-    const ch = ofChance(it, f.luck), base = OF_RATE[it.lv], d = ofRisk(it.lv);
+    const lk = Math.min(f.luck, luckCap(it.lv)), ch = ofChance(it, lk), base = OF_RATE[it.lv], d = ofRisk(it.lv), GP = f.prot ? OF_GUARD[f.prot] : 0;
     text(ctx, `+${it.lv}  →  +${it.lv + 1}`, cx, iy + 8, 22, '#ffe7a8', { align: 'center', bold: true });
     text(ctx, `Tỉ lệ thành công ${Math.round(ch * 100)}%`, cx, iy + 34, 17, ch >= 0.6 ? '#9fe68a' : ch >= 0.3 ? '#ffd76a' : '#ff9a7a', { align: 'center', bold: true });
-    text(ctx, `gốc ${Math.round(base * 100)}%${f.luck ? ` · đá may mắn +${f.luck * 10}%` : ''}${it.luck ? ` · tích lũy +${Math.round(Math.min(OF_PITY_MAX, it.luck) * 100)}%` : ''}`, cx, iy + 54, 12, DIM, { align: 'center' });
+    text(ctx, `gốc ${Math.round(base * 100)}%${lk ? ` · đá may mắn +${lk * 10}%` : ''} · thất bại không cộng dồn tỉ lệ`, cx, iy + 54, 12, DIM, { align: 'center' });
     text(ctx, `Tốn ${ogCost(it)} đá cường hóa · ${fmt(ogGoldCost(it))} bạc`, cx, iy + 76, 13, g.stone >= ogCost(it) && o.gold >= ogGoldCost(it) ? INK : '#ff8a7a', { align: 'center' });
-    text(ctx, d ? (f.prot ? 'Thất bại: Bùa bảo hộ giữ nguyên cấp' : `Thất bại: tụt ${d} cấp`) : ofDrop(it.lv) ? `Thất bại: giữ cấp · đang ở mốc bảo hiểm +${ofFloor(it.lv)}` : 'Thất bại: giữ nguyên cấp', cx, iy + 96, 12, d && !f.prot ? '#ff9a7a' : '#9fe68a', { align: 'center' });
+    text(ctx, d ? (GP >= 1 ? 'Thất bại: Bùa bảo hộ giữ nguyên cấp' : GP ? `Thất bại: ${GP * 100}% giữ cấp nhờ ${OF_MATS[f.prot].name}, không thì tụt ${d} cấp` : `Thất bại: tụt ${d} cấp`) : ofDrop(it.lv) ? `Thất bại: giữ cấp · đang ở mốc bảo hiểm +${ofFloor(it.lv)}` : 'Thất bại: giữ nguyên cấp', cx, iy + 96, 12.5, d && GP < 1 ? (GP ? '#ffd76a' : '#ff9a7a') : '#9fe68a', { align: 'center', max: mw - 24 });
     // thanh mốc bảo hiểm
     for (let i = 0; i < OF_MAX; i++) { const bx = cx - 150 + i * 20, on = i < it.lv, safe = OF_SAFE.includes(i + 1); ctx.fillStyle = on ? rgb(OF_TCOL[ofTier(i + 1)] || [220, 200, 150]) : 'rgba(255,255,255,0.12)'; ctx.fillRect(bx, iy - 18, 17, safe ? 9 : 6); if (safe) text(ctx, '◆', bx + 8, iy - 21, 11, i < it.lv ? '#9fe68a' : '#ffd76a', { align: 'center' }); }
-    // đá may mắn
-    const by = iy + 104; text(ctx, `Đá may mắn (có ${o.items.da_mm || 0})`, mx + 30, by + 19, 13, '#9fffc0');
-    for (let n = 0; n <= OF_LUCK_MAX; n++) button(ctx, n ? `+${n}` : '0', mx + 210 + n * 44, by, 40, 28, () => { if (!f.anim) f.luck = n; }, { size: 12, primary: f.luck === n });
-    ofMatIcon(ctx, 'da_mm', mx + mw - 64, by - 2, 32);
-    button(ctx, (f.prot ? '◉ ' : '○ ') + `Dùng Bùa bảo hộ (có ${o.items.bua_bh || 0})`, mx + 30, by + 36, 290, 28, () => { if (!f.anim) f.prot = !f.prot; }, { size: 12, primary: f.prot });
-    ofMatIcon(ctx, 'bua_bh', mx + mw - 64, by + 34, 32);
+    // đá may mắn · vật giữ cấp
+    const by = iy + 104, cap = luckCap(it.lv); ofMatIcon(ctx, 'da_mm', mx + 22, by - 3, 34); text(ctx, `Đá may mắn (có ${o.items.da_mm || 0})${cap < OF_LUCK_MAX ? ' · từ +12 chỉ 1 viên' : ''}`, mx + 64, by + 19, 13, '#9fffc0', { max: 226 });
+    for (let n = 0; n <= OF_LUCK_MAX; n++) { const no = n > cap; ctx.save(); if (no) ctx.globalAlpha = 0.35; button(ctx, n ? `+${n}` : '0', mx + 300 + n * 45, by, 41, 28, () => { if (no) return toast('Món từ +12 trở lên mỗi lần chỉ dùng được 1 viên Đá may mắn.', false); if (!f.anim) f.luck = n; }, { size: 12, primary: lk === n }); ctx.restore(); }
+    [['', 'Không dùng'], ['xu', 'Đồng xu'], ['que', 'Quẻ bói'], ['bua_bh', 'Bùa bảo hộ']].forEach(([id, nm], i) => { const bx = mx + 14 + i * 118, bw = 114, n = id ? o.items[id] || 0 : 0, on = (f.prot || '') === id; ctx.fillStyle = on ? 'rgba(150,26,20,0.9)' : 'rgba(58,38,22,0.85)'; ctx.beginPath(); ctx.roundRect(bx, by + 35, bw, 37, 8); ctx.fill(); ctx.strokeStyle = on ? '#ffd76a' : 'rgba(217,181,106,0.55)'; ctx.lineWidth = on ? 2.2 : 1.2; ctx.stroke(); if (!id) text(ctx, nm, bx + bw / 2, by + 58, 13, INK, { align: 'center', bold: true }); ui.buttons.push({ x: bx, y: by + 35, w: bw, h: 37, onClick: () => { if (f.anim) return; if (id && !n) return toast(id === 'bua_bh' ? 'Chưa có Bùa bảo hộ: đổi ở Kỳ Trân Các bằng tiên thạch, hoặc tự tay kết liễu Yêu Đế thế giới.' : `Chưa có ${OF_MATS[id].name}: chỉ rơi từ quái ở Khu 2.`, false); f.prot = id; bus.emit('sfx', 'ding'); } });
+      if (id) { ctx.save(); if (!n) ctx.globalAlpha = 0.5; ofMatIcon(ctx, id, bx + 5, by + 38, 31); text(ctx, nm, bx + 41, by + 51, 12, INK, { bold: true, max: 70 }); text(ctx, `giữ ${OF_GUARD[id] * 100}% · có ${n}`, bx + 41, by + 66, 10.5, n ? '#9fe68a' : DIM, { max: 70 }); ctx.restore(); } });
     // nút đập
     const ok = canForge(game, it, true) && !f.anim;
-    button(ctx, f.anim && !f.auto ? 'Đang đập…' : '⚒  ĐẬP', cx - 110, by + 70, 220, 42, () => { f.auto = 0; start(game, it); }, { size: 18, primary: ok });
-    button(ctx, '–', mx + 30, by + 118, 30, 28, () => { f.autoTo = Math.max(it.lv + 1, f.autoTo - 1); }, { size: 13 });
-    text(ctx, `+${Math.max(it.lv + 1, f.autoTo)}`, mx + 82, by + 138, 15, '#ffe7a8', { align: 'center', bold: true });
-    button(ctx, '+', mx + 104, by + 118, 30, 28, () => { f.autoTo = Math.min(OF_MAX, Math.max(it.lv + 1, f.autoTo) + 1); }, { size: 13 });
-    button(ctx, f.auto ? '■ Dừng tự đập' : '⟳ Tự đập tới mốc này', mx + 142, by + 118, 200, 28, () => { if (f.auto) { f.auto = 0; return; } f.autoTo = Math.max(it.lv + 1, f.autoTo); f.auto = 1; start(game, it); if (!f.anim) f.auto = 0; }, { size: 12, primary: !!f.auto });
+    button(ctx, f.anim && !f.auto ? 'Đang đập…' : '⚒  ĐẬP', cx - 110, by + 79, 220, 40, () => { f.auto = 0; start(game, it); }, { size: 18, primary: ok });
+    button(ctx, '–', mx + 30, by + 123, 30, 28, () => { f.autoTo = Math.max(it.lv + 1, f.autoTo - 1); }, { size: 13 });
+    text(ctx, `+${Math.max(it.lv + 1, f.autoTo)}`, mx + 82, by + 143, 15, '#ffe7a8', { align: 'center', bold: true });
+    button(ctx, '+', mx + 104, by + 123, 30, 28, () => { f.autoTo = Math.min(OF_MAX, Math.max(it.lv + 1, f.autoTo) + 1); }, { size: 13 });
+    button(ctx, f.auto ? '■ Dừng tự đập' : '⟳ Tự đập tới mốc này', mx + 142, by + 123, 200, 28, () => { if (f.auto) { f.auto = 0; return; } f.autoTo = Math.max(it.lv + 1, f.autoTo); f.auto = 1; start(game, it); if (!f.anim) f.auto = 0; }, { size: 12, primary: !!f.auto });
   }
   // nhật ký
   let gy = y + h - 22;
-  for (const L of f.log.slice(0, 1)) { text(ctx, `${L.ok ? '✓' : '✕'} ${L.name}: +${L.from} → +${L.to}${L.prot && !L.ok ? ' (bùa)' : ''} · ${Math.round(L.ch * 100)}%`, mx + 16, gy, 12, L.ok ? '#9fe68a' : '#ff9a7a', { max: mw - 30 }); gy += 17; }
+  for (const L of f.log.slice(0, 1)) { text(ctx, `${L.ok ? '✓' : '✕'} ${L.name}: +${L.from} → +${L.to}${L.prot && !L.ok ? ` (${OF_MATS[L.gd].name} giữ cấp)` : ''} · ${Math.round(L.ch * 100)}%`, mx + 16, gy, 12, L.ok ? '#9fe68a' : '#ff9a7a', { max: mw - 30 }); gy += 17; }
 
   // ===== phải: chỉ số + hào quang + chuyển cường hóa =====
   const rx = x + 850, rw = w - 868; let ry = y + 64;

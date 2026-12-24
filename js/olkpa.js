@@ -5,8 +5,8 @@
 //  dt_manh: 16 vật bay (mũi hướng phải): 0–2 băng · 3 sao · 4–5 quân cờ · 6–8 lửa phượng · 9–11 hoa đào · 12 phù chú · 13 quyền ấn · 14 ma diện · 15 kim cang chử
 //  Tờ trắng thì nhuộm theo màu của từng phái.
 // ============================================================
-import { gfx } from './core.js?v=136064';
-import { skImg } from './olskfx.js?v=136064';
+import { gfx } from './core.js?v=144323';
+import { skImg } from './olskfx.js?v=144323';
 
 export const KPA_ART = ['dt_cot', 'dt_dai', 'dt_manh', 'dt_rach'];
 const TN = new Map();
@@ -63,14 +63,3 @@ export function starArt(ctx, x, y, s, a, rot = 0) { const c = starCv(); if (!c) 
 // nhuộm tờ mảnh sang màu ma đạo (giữ sáng tối)
 function dyeOf(col) { const im = skImg('dt_manh'); if (!im || !im.width) return null; const key = 'dye' + col.join(); let c = TN.get(key); if (c) return c; c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); if (!g) return im; g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.fillStyle = `rgb(${col.join(',')})`; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); TN.set(key, c); return c; }
 export const lowN = n => gfx.low ? Math.round(n * 0.5) : n;
-
-// ---------- ĐẦU RỒNG (kd_yaw): 4×2 góc nhìn cùng nét, cùng màu với thân; bờm trùm lên chỗ nối nên đầu và thân liền một khối ----------
-// 0 nghiêng · 1, 2 quay dần về người xem · 3 chính diện · 4, 5 quay dần ra sau · 6 sau gáy · 7 nghiêng, ngậm miệng
-// [điểm nối cổ x, y (phần ô), góc trục cổ (độ), góc xoay tối đa]
-const HV = [[0.19, 0.55, -13, 20], [0.2, 0.535, -10, 16], [0.22, 0.53, -8, 9], [0.476, 0.56, 0, 0], [0.27, 0.64, -42, 18], [0.34, 0.74, -66, 12], [0.485, 0.62, 0, 0]], HO = [6, 5, 4, 0, 1, 2, 3];
-// (sx, sy): đầu mút thân · fx, fz: hướng đi (ngang, về phía người xem) · th: góc đường đi trên màn hình khi đã lật cho đầu quay sang phải · rad: bán kính cổ (điểm ảnh)
-export function dragonHeadArt(ctx, im, sx, sy, fx, fz, th, rad, a, bob = 0) {
-  if (!im || !im.width || a <= 0.01) return; const cw = im.width / 4, ch = im.height / 2, sg = fx < 0 ? -1 : 1, q = Math.max(0, Math.min(5.999, (Math.atan2(fz, Math.abs(fx)) * 57.2958 + 90) / 30)), i0 = Math.floor(q), fr = q - i0, mix = Math.max(0, Math.min(1, (fr - 0.41) / 0.18)), z = 2 * rad / (0.3 * cw) * 1.14;
-  const one = (v, al) => { if (al <= 0.01) return; const [ax, ay, ang, lim] = HV[v], L = lim / 57.2958, r = Math.max(-L, Math.min(L, th - ang / 57.2958)); ctx.save(); ctx.globalAlpha = al; ctx.imageSmoothingQuality = 'high'; ctx.translate(sx, sy); ctx.scale(sg, 1); ctx.rotate(r + bob * (lim ? 1 : 0.4)); ctx.drawImage(im, (v % 4) * cw, (v >> 2) * ch, cw, ch, -ax * cw * z, -ay * ch * z, cw * z, ch * z); ctx.restore(); };
-  one(HO[i0], a * (mix < 0.5 ? 1 : 1 - (mix - 0.5) * 2)); one(HO[i0 + 1], a * (mix > 0.5 ? 1 : mix * 2));
-}

@@ -1,19 +1,20 @@
 // ============================================================
 // LONG PHỤNG CUỐN CỘT SÁNG + THỦY MẶC (dùng trong cảnh độ kiếp đột phá, bản Online)
-//  · Rồng: dải thân thẳng (kd_body) uốn theo đường xoắn ốc quanh trục, có khối ống tròn, có mặt trước / mặt sau cột
+//  · Rồng: xem olrong.js (mỗi con là một bức vẽ trọn vẹn)
 //  · Phượng: thân vỗ cánh nhiều góc nhìn (kf_turn) + dải lông đuôi (kf_tail) quấn theo cùng đường xoắn
 //  · Mực: vòng mực vẽ dưới đất, dải mực cuốn quanh cột, mây mực bay quanh, mực bung, tranh núi thủy mặc
-//  Ảnh vẽ bằng Gemini: pfx/pfx_x16_kd_* · kf_* · tm_*
+//  Ảnh vẽ bằng Gemini: pfx/pfx_x16_kf_* · tm_* (chính đạo) · dm_* (ma đạo)
 // ============================================================
-import { W, H, gfx } from './core.js?v=136064';
-import { skImg } from './olskfx.js?v=136064';
-import { dragon3, phoenix3, glRelease, gl3ok } from './olgl.js?v=136064';
-import { beamArt, dragonHeadArt } from './olkpa.js?v=136064';
+import { W, H, gfx } from './core.js?v=144323';
+import { skImg } from './olskfx.js?v=144323';
+import { phoenix3, glRelease, gl3ok } from './olgl.js?v=144323';
+import { beamArt } from './olkpa.js?v=144323';
+import { rongRelease } from './olrong.js?v=144323';
 
 // máy dựng được khối 3D thì tải bộ ảnh của olgl.js, không thì tải bộ kiểu cũ
 const OLDART = ['kf_turn'], NEWART = ['kf_fly', 'kq_rib'];
-export const inkArt = () => gl3ok() ? NEWART : OLDART;
-export const INK_ART = ['kd_body', 'kd_yaw', 'kf_tail', 'tm_ring', 'tm_stroke', 'tm_mist', 'tm_burst', 'tm_land'];
+export const inkArt = br => br === 'm' ? (gl3ok() ? ['kq_rib'] : []) : ['kf_tail', ...(gl3ok() ? NEWART : OLDART)];
+export const INK_ART = { p: ['tm_ring', 'tm_stroke', 'tm_mist', 'tm_burst', 'tm_land'], m: ['tm_ring', 'tm_stroke', 'tm_burst', 'dm_clouds', 'dm_land'] };
 const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k;
 const ease = k => k * k * (3 - 2 * k), outQ = k => 1 - (1 - k) ** 3, ramp = (t, a, d) => clamp01((t - a) / d);
 
@@ -33,7 +34,7 @@ function shade(k, m, col, dark) {
   g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(38,16,30,${1 - m})`; g.fillRect(0, 0, c.width, c.height); SH.set(key, c); return c;
 }
 const LV = [0.56, 0.7, 0.85, 1], levels = (k, col, dark) => LV.map(m => shade(k, m, col, dark));
-export function inkRelease() { SH.clear(); DY.clear(); glRelease(); }
+export function inkRelease() { SH.clear(); DY.clear(); rongRelease(); glRelease(); }
 
 // ---------- dải ảnh cuốn quanh trục đứng ----------
 // o: x (trục), y (cao độ đầu), th (góc của đầu), R, rise (px xuống mỗi radian), k (tỉ lệ dọc thân), kv (tỉ lệ bề dày),
@@ -67,23 +68,6 @@ function tube(ctx, lv, o, front) {
   ctx.setTransform(B);
 }
 
-// ---------- rồng ----------
-// hướng nhìn của đầu: |ngang| lớn → đầu nhìn nghiêng nối liền thân; quay về phía người xem / quay đi → bảng 8 góc
-const D_CY = 79, D_R = 32;
-function dragonHead(ctx, o, a) {
-  const Lr = Math.hypot(o.R, o.rise), c = Math.cos(o.th), z = Math.sin(o.th), p = 1 + 0.1 * z, hk = o.kv || o.k, bul = D_R * hk * (z >= 0 ? 0.8 : -0.8), X = o.x + (o.R + bul) * c * p, Y = o.y + (o.R + bul) * z * o.tilt;
-  dragonHeadArt(ctx, shade('kd_yaw', z >= 0 ? 1 : 0.85, o.dye, o.dark), X, Y, -z, c, Math.atan2(c * o.tilt - o.rise / Lr, Math.max(0.12, Math.abs(z))), D_R * hk * p * 0.92, a, Math.sin(o.t * 2.1) * 0.05);
-}
-export function drawDragonCoil(ctx, o, front, a = 1) {
-  if (dragon3(ctx, o, front, a)) return;
-  const lv = levels('kd_body', o.dye, o.dark || 0); if (!lv[3] || a <= 0.01) return;
-  const t = o.t, D = { ...o, r: D_R, cy: D_CY, ds: 16, tilt: o.tilt ?? 0.24, wob: s => Math.sin(t * 3.1 - s * 0.017) * 5 * Math.min(1, s / 160) };
-  const hf = Math.sin(o.th) >= 0;
-  ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'medium';
-  if (hf !== front) tube(ctx, lv, D, front); else { tube(ctx, lv, D, front); dragonHead(ctx, D, a); }
-  ctx.restore();
-}
-
 // ---------- phượng ----------
 const P_AN = [[[108, 172], [107, 172], [91, 146], [83, 169]], [[103, 185], [98, 183], [94, 153], [83, 178]], [[128, 192], [127, 194], [128, 180], [127, 186]], [[97, 170], [93, 162], [82, 162], [83, 162]]];
 export function drawPhoenixCoil(ctx, o, front, a = 1) {
@@ -103,9 +87,9 @@ export function drawPhoenixCoil(ctx, o, front, a = 1) {
 // ---------- dải mực cuốn quanh cột ----------
 // mỗi dải là một nét bút sống: quét ra quanh cột, xoay theo rồi khô dần từ đuôi, xong lại hạ nét khác ở chỗ khác
 const hash = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
-export function drawInkRibbons(ctx, o, front, a, n = 3) {
-  const im = skImg('tm_stroke'); if (!im || a <= 0.01) return; const t = o.t;
-  ctx.save(); ctx.imageSmoothingQuality = 'medium';
+export function drawInkRibbons(ctx, o, front, a, n = 3, col = null) {   // col: nhuộm nét mực thành dải sáng
+  const im = col ? strokeOf(col) : skImg('tm_stroke'); if (!im || a <= 0.01) return; const t = o.t;
+  ctx.save(); ctx.imageSmoothingQuality = 'medium'; if (col) ctx.globalCompositeOperation = 'lighter';
   for (let j = 0; j < n; j++) {
     const T = 3.5 + j * 0.7, u = (t - o.t0) / T + j * 0.31, c = Math.floor(u), f = u - c; if (c < 0 || (t - o.t0) < j * 0.25) continue;
     const h = i => hash(c * 7 + j * 31 + i), on = ease(clamp01(f / 0.36)), off = ease(clamp01((f - 0.52) / 0.48)); if (off >= 1) continue;
@@ -116,9 +100,11 @@ export function drawInkRibbons(ctx, o, front, a, n = 3) {
   ctx.restore();
 }
 
+function strokeOf(col) { const im = skImg('tm_stroke'); if (!im) return null; const key = 'nét' + col.join(); let c = SH.get(key); if (c) return c; c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); if (!g) return im; g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = `rgb(${col.join(',')})`; g.fillRect(0, 0, c.width, c.height); SH.set(key, c); return c; }
+
 // ---------- mây mực bay quanh ----------
-export function drawInkMist(ctx, L, t, front, a, clear = 0) {
-  const im = skImg('tm_mist'); if (!im || a <= 0.01) return; const w = im.width / 2, h = im.height / 2;
+export function drawInkMist(ctx, L, t, front, a, clear = 0, br = 'p') {   // ma đạo: mây máu thay cho mây mực
+  const ma = br === 'm', im = skImg(ma ? 'dm_clouds' : 'tm_mist'); if (!im || a <= 0.01) return; const w = im.width / 2, h = im.height / 2; if (ma) a *= 0.8;
   ctx.save(); ctx.imageSmoothingQuality = 'medium';
   for (const [i, x, y, R, sp, ph, s, al] of L) {
     const th = t * sp + ph, z = Math.sin(th); if ((z >= 0) !== front) continue;
@@ -148,18 +134,18 @@ export function drawInkBurst(ctx, x, y, size, k, a = 1, sq = 1, rot = 0) {
 // ---------- thế giới thủy mặc: cảnh vật rút hết màu, tranh núi hiện ra từ tâm cột sáng ----------
 // q: 0..1 độ mở; (x, y) tâm mở
 // snap: khi tranh đã mở hết thì chụp bản đồ khử màu lại một lần (gọi snap(ảnh)); các khung sau chỉ cần dán ảnh đó rồi vẽ núi mực (drawInkLand)
-export function drawInkLand(ctx, t) {
-  const im = skImg('tm_land'); if (!im) return; const s = 1.035 + 0.012 * Math.sin(t * 0.3), w = W * s, h = H * s, dx = Math.sin(t * 0.17) * 10;
+export function drawInkLand(ctx, t, br = 'p') {
+  const im = skImg(br === 'm' ? 'dm_land' : 'tm_land'); if (!im) return; const s = 1.035 + 0.012 * Math.sin(t * 0.3), w = W * s, h = H * s, dx = Math.sin(t * 0.17) * 10;
   ctx.save(); ctx.imageSmoothingQuality = 'medium'; ctx.drawImage(im, (W - w) / 2 + dx, (H - h) * 0.8, w, h); ctx.restore();
 }
-export function drawInkWorld(ctx, x, y, q, t, snap = null) {
-  if (!skImg('tm_land') || q <= 0) return; const full = q >= 1;
+export function drawInkWorld(ctx, x, y, q, t, snap = null, br = 'p') {
+  if (!skImg(br === 'm' ? 'dm_land' : 'tm_land') || q <= 0) return; const full = q >= 1;
   ctx.save();
   if (!full) { const R = 40 + 960 * ease(q); ctx.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * TAU, r = R * (1 + 0.05 * Math.sin(a * 7 + 1.3) + 0.035 * Math.sin(a * 17 + 4) + 0.02 * Math.sin(a * 31)); ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.86); } ctx.closePath(); ctx.clip(); }
   ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgb(128,128,128)'; ctx.globalAlpha = 0.86; ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   if (snap && full) { try { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(ctx.canvas, 0, 0, W, H); snap(c); } catch (e) {} }
-  drawInkLand(ctx, t); ctx.restore();
+  drawInkLand(ctx, t, br); ctx.restore();
 }
 
 // ---------- cột sáng vàng kim (đậm màu, nổi được cả trên nền giấy sáng) ----------
@@ -169,8 +155,8 @@ function beam() {   // dải ngang dựng sẵn: viền hổ phách → vàng �
   for (const [p, col] of [[0, 'rgba(255,150,30,0)'], [0.13, 'rgba(255,160,36,0.18)'], [0.23, 'rgba(255,176,48,0.62)'], [0.31, 'rgba(255,206,96,0.9)'], [0.41, 'rgba(255,240,190,0.97)'], [0.5, 'rgba(255,255,250,1)'], [0.59, 'rgba(255,240,190,0.97)'], [0.69, 'rgba(255,206,96,0.9)'], [0.77, 'rgba(255,176,48,0.62)'], [0.87, 'rgba(255,160,36,0.18)'], [1, 'rgba(255,150,30,0)']]) G.addColorStop(p, col);
   g.fillStyle = G; g.fillRect(0, 0, 256, 4); return (BEAM = c);
 }
-export function drawBeam(ctx, x, y, w, a, t) {
-  if (a <= 0.01 || w < 2) return; if (beamArt(ctx, x, y, x, -30, w * 1.5, [255, 182, 60], a, t, true)) return; const b = beam();
+export function drawBeam(ctx, x, y, w, a, t, col = [255, 182, 60]) {
+  if (a <= 0.01 || w < 2) return; if (beamArt(ctx, x, y, x, -30, w * 1.5, col, a, t, true)) return; const b = beam();
   ctx.save(); ctx.globalAlpha = a; const w1 = w * (1.75 + 0.06 * Math.sin(t * 17)); ctx.drawImage(b, x - w1 / 2, -10, w1, y + 10);
   // chân cột loe ra mặt đất
   const g = ctx.createRadialGradient(x, y, 4, x, y, w * 1.25); g.addColorStop(0, 'rgba(255,252,235,1)'); g.addColorStop(0.35, 'rgba(255,220,120,0.75)'); g.addColorStop(1, 'rgba(255,170,50,0)');

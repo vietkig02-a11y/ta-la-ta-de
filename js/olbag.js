@@ -1,30 +1,31 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, hai bộ trang bị đổi qua lại, 10 ô quanh người, chỉ số.
 // Phải: túi đồ gộp (trang bị, đan dược, ngọc · đá, nguyên liệu đột phá, linh châu, vật phẩm nhiệm vụ), dọn túi bán hoặc phân giải hàng loạt; tab Trang phục; tab Tiềm năng.
-import { W, H, input, assets, bus } from './core.js?v=136064';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=136064';
-import { save } from './quest.js?v=136064';
-import { atlases } from './entities.js?v=136064';
-import { idlePose } from './sprites.js?v=136064';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=136064';
-import { powerOf } from './olluat.js?v=136064';
+import { W, H, input, assets, bus } from './core.js?v=144323';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=144323';
+import { save } from './quest.js?v=144323';
+import { atlases } from './entities.js?v=144323';
+import { idlePose } from './sprites.js?v=144323';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=144323';
+import { powerOf } from './olluat.js?v=144323';
 import { OG_SLOTS, OG_Q, OG_BAG, ogBagMax, bagUpCost, BAG_STEP, BAG_UPS, OG_MAXLV, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogSalvage, ogPrice,
-  ogEquip, ogUnequip, ogSalvageIt, ogSell, ogSweep, ogSweepList, ogSwapSet, ogWorn, ogAutoBest, ogIsOn, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=136064';
-import { gemIcon, gemName, gemDesc, sockets, DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=136064';
-import { usePot } from './olvital.js?v=136064';
-import { OF_MATS, ofMatIcon, ofSetInfo } from './olforge.js?v=136064';
-import { OL_MATS, OL_MATS2, matIcon, matsOf } from './olbreak.js?v=136064';
-import { OL_QITEMS } from './olcot.js?v=136064';
-import { qIcon } from './olmain.js?v=136064';
-import { ORBS, orbsOf, orbIcon } from './olpet.js?v=136064';
-import { linhIcon } from './olart.js?v=136064';
-import { drawCosTab } from './olcos.js?v=136064';
-import { openStall } from './olcho.js?v=136064';
-import { addAttr } from './online.js?v=136064';
-import { drawVk, vkInfo, setAura } from './olvk.js?v=136064';
-import { askBox } from './olbao.js?v=136064';
-import { art } from './olart.js?v=136064';
-import { askTay } from './olbranch.js?v=136064';
+  ogEquip, ogUnequip, ogSalvageIt, ogSell, ogSweep, ogSweepList, ogSwapSet, ogWorn, ogAutoBest, ogIsOn, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=144323';
+import { gemIcon, gemName, gemDesc, sockets, DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=144323';
+import { usePot } from './olvital.js?v=144323';
+import { OF_MATS, ofMatIcon, ofSetInfo } from './olforge.js?v=144323';
+import { OL_MATS, OL_MATS2, matIcon, matsOf } from './olbreak.js?v=144323';
+import { OL_QITEMS } from './olcot.js?v=144323';
+import { qIcon } from './olmain.js?v=144323';
+import { karma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=144323';
+import { ORBS, orbsOf, orbIcon } from './olpet.js?v=144323';
+import { linhIcon } from './olart.js?v=144323';
+import { drawCosTab } from './olcos.js?v=144323';
+import { openStall } from './olcho.js?v=144323';
+import { addAttr } from './online.js?v=144323';
+import { drawVk, vkInfo, setAura } from './olvk.js?v=144323';
+import { askBox } from './olbao.js?v=144323';
+import { art } from './olart.js?v=144323';
+import { askTay } from './olbranch.js?v=144323';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', ALLM = [...OL_MATS, ...OL_MATS2];
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -85,7 +86,7 @@ export function drawBagPanel(ctx, game) {
 
   // ===== TRÁI: nhân vật + trang bị =====
   const lx = x0 + 16, lw = 456;
-  text(ctx, o.nm || C.who, lx + 8, y0 + 34, 21, rgb(C.col), { bold: true, max: 150 }); const nw = Math.min(150, ctx.measureText(o.nm || C.who).width); text(ctx, `Lực chiến ${fmt(powerOf(S))}`, lx + 20 + nw, y0 + 33, 13.5, '#ffd76a', { bold: true, max: 130 }); text(ctx, `${C.name} · cấp ${o.lv} · ${olTitle(o.lv)}`, lx + 446, y0 + 33, 13, INK, { align: 'right', max: 440 - 24 - nw - 122 });
+  text(ctx, o.nm || C.who, lx + 8, y0 + 34, 21, karma(o) >= PK_RED ? '#ff5a4a' : rgb(C.col), { bold: true, max: 150 }); const nw = Math.min(150, ctx.measureText(o.nm || C.who).width); text(ctx, `Lực chiến ${fmt(powerOf(S))}`, lx + 20 + nw, y0 + 33, 13.5, '#ffd76a', { bold: true, max: 130 }); text(ctx, `${C.name} · cấp ${o.lv} · ${olTitle(o.lv)}`, lx + 446, y0 + 33, 13, INK, { align: 'right', max: 440 - 24 - nw - 122 });
   const ex = Math.min(1, o.exp / olExpNeed(o.lv)); box(ctx, lx + 8, y0 + 46, 440, 8, 4, 'rgba(255,255,255,0.08)'); box(ctx, lx + 8, y0 + 46, 440 * ex, 8, 4, '#e6c36a');
   for (const i of [0, 1]) button(ctx, `Trang bị ${i + 1}`, lx + 8 + i * 116, y0 + 62, 110, 32, () => { if ((g.set || 0) !== i) ogSwapSet(game); }, { size: 14, primary: (g.set || 0) === i });
   button(ctx, 'Mặc đồ tốt nhất', lx + 250, y0 + 62, 198, 32, () => ogAutoBest(game), { size: 14 });
@@ -108,7 +109,7 @@ export function drawBagPanel(ctx, game) {
     if (it && ui.bagSel === 'g' + it.uid) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(sx - 2, sy - 2, SS + 4, SS + 4); }
     if (it) { const k = 'g' + it.uid; ui.buttons.push({ x: sx, y: sy, w: SS, h: SS, onClick: () => { ui.bagSel = k; ui.bagTab = 'bag'; ui.bagSweep = false; } }); } });
   { const worn = Object.values(g.on).map(u => g.bag.find(b => b.uid === u)).filter(Boolean), set = worn.length === OG_SLOTS.length && worn.every(it => it.t === worn[0].t);
-    text(ctx, set ? `Đủ bộ bậc ${worn[0].t}: tấn công, khí huyết +${(worn[0].t / 2).toLocaleString('vi-VN')}% và hào quang bộ` : `Đang mặc ${worn.length}/10 · đủ 10 món cùng bậc có hào quang bộ`, lx + 6, my + mh + 19, 13, set ? '#9fe68a' : DIM, { max: 448 }); }
+    text(ctx, set ? `Đủ bộ bậc ${worn[0].t}: tấn công, khí huyết +${(worn[0].t / 2).toLocaleString('vi-VN')}% và hào quang bộ` : `Đang mặc ${worn.length}/10 · đủ 10 món cùng bậc có hào quang bộ`, lx + 6, my + mh + 19, 13, set ? '#9fe68a' : DIM, { max: 336 }); { const kn = karma(o); text(ctx, `Đồ sát ${kn}${kn >= PK_RED ? ` · chết −${Math.round(karmaLoss(o) * 100)}% KN` : ''}`, lx + 450, my + mh + 19, 13, karmaCol(kn), { align: 'right', bold: kn > 0, max: 108 }); } }
   // chỉ số
   const pc = v => (Math.round((v || 0) * 1000) / 10).toLocaleString('vi-VN') + '%', M1 = olBranch(o) === 'm';
   const rows = [['Công lực', fmt(S.atk)], ['Phòng thủ', fmt(S.def)], ['Khí huyết', fmt(S.hp)], ['Chân khí', fmt(S.mp)], ['Chí mạng', S.crit + '%'], ['Né đòn', S.dodge + '%'], ['Phản đòn', S.counter + '%'], ['Xuyên giáp', S.pen + '%'], [M1 ? 'Ma sát' : 'Chính sát', '+' + pc(S.dmg)], ['Giảm thương', pc(S.red)],
@@ -185,7 +186,7 @@ function drawDetail(ctx, game, e, x, y, w, h) {
     return;
   }
   iconOf(ctx, { ...e, n: 0 }, x, y, 76); const H1 = (n, c, sub, d) => { text(ctx, n, x + 92, y + 24, 19, c, { bold: true, max: ax - x - 100 }); text(ctx, `Số lượng ${fmt(e.n)}${sub ? ' · ' + sub : ''}`, x + 92, y + 50, 14.5, INK, { max: ax - x - 100 }); wrap(ctx, d, x, y + 104, ax - x - 14, 14.5, 20, '#d8ccb0'); }, B1 = (s, j, fn, pr) => button(ctx, s, ax, y + j * 44, 204, 38, fn, { size: 15, primary: pr });
-  if (e.f === 'pot') { const I = e.I; H1(I.name, rgb(I.col), `dùng từ cấp ${I.lv}`, I.desc + (I.nb ? '. Mua thêm ở Dược Phòng hoặc Kỳ Trân Các.' : '. Phím tắt: Q Huyết Đan, F Hồi Khí Đan, R Tiên Lộ.')); B1('Dùng', 0, () => { if (I.nb) return askTay(game, I.k); if (o.lv < I.lv) return toast(`Cần cấp ${I.lv}.`, false); usePot(game, I.k); }, o.lv >= I.lv); return; }
+  if (e.f === 'pot') { const I = e.I; H1(I.name, rgb(I.col), `dùng từ cấp ${I.lv}`, I.desc + (I.nb ? '. Mua thêm ở Dược Phòng hoặc Kỳ Trân Các.' : '. Phím tắt: Q khí huyết, F chân khí.')); B1('Dùng', 0, () => { if (I.nb) return askTay(game, I.k); if (o.lv < I.lv) return toast(`Cần cấp ${I.lv}.`, false); usePot(game, I.k); }, o.lv >= I.lv); return; }
   if (e.gem) { H1(gemName(e.gem), '#9fd0ff', gemDesc(e.gem), 'Khảm vào trang bị có lỗ (phẩm Lương trở lên): lỗ 1 dễ, lỗ 2 khá, lỗ 3 khó. Chỉ khảm được trong thành. Ba viên cùng loại cùng cấp hợp thành một viên cấp cao hơn.'); B1('Khảm · hợp thành', 0, () => { ui.panel = 'olgem'; }, true); return; }
   if (e.dgi) { const M = DG_ITEMS[e.dgi]; H1(M.name, rgb(M.col), '', M.desc); if (e.dgi === 'phuongvu') B1('Tới Phó bản', 0, () => { ui.panel = 'oldg'; }); else if (e.dgi === 'tllenh') B1('Đổi thưởng', 0, () => { ui.panel = 'oldg'; }, true); else B1('Dùng', 0, () => useDgItem(game, e.dgi), true); return; }
   if (e.mat) { const M = OF_MATS[e.mat]; H1(M.name, rgb(M.col), '', M.desc); B1('Mở Lò Rèn', 0, () => { ui.panel = 'olforge'; }, true); return; }

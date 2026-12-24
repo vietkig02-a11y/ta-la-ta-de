@@ -3,14 +3,14 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { W, H, bus, assets, input } from './core.js?v=136064';
-import { addText, pfx } from './combat.js?v=136064';
-import { ui, button, toast, note, FONT } from './ui.js?v=136064';
-import { save } from './quest.js?v=136064';
-import { olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=136064';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=136064';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=136064';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=136064';
+import { W, H, bus, assets, input } from './core.js?v=144323';
+import { addText, pfx } from './combat.js?v=144323';
+import { ui, button, toast, note, FONT } from './ui.js?v=144323';
+import { save } from './quest.js?v=144323';
+import { olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=144323';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=144323';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=144323';
+import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=144323';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -27,7 +27,8 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=136064';
+import { olBossOf } from './olquai.js?v=144323';
+import { pillOf } from './olvital.js?v=144323';
 // =================== NGỌC ===================
 // v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 70% của trang bị)
 export const GEMS = [
@@ -81,7 +82,7 @@ bus.on('enemy_dead', ({ e }) => {
   for (let i = 0, n = kind === 'boss' ? 3 : 1; i < n; i++) {
     const r = Math.random(), x = e.x + (i - (n - 1) / 2) * 46, y = e.y;
     if (r < 0.65) {
-      const id = (r < 0.4 ? 'hp' : 'mp') + (o.lv >= 20 ? 3 : o.lv >= 10 ? 2 : 1), I = OL_ITEMS[id];
+      const id = pillOf(o.lv, r < 0.4 ? 'hp' : 'mp'), I = OL_ITEMS[id];
       globalThis.__olLoot({ cat: 'other', col: I.col, x, y, pot: I, give: (px, py) => { o.items[id] = (o.items[id] || 0) + 1; addText(px, py - 150, `+1 ${I.name}`, `rgb(${I.col.join(',')})`, 13); } });
     } else if (r < 0.97) {
       const g = ogState(st); globalThis.__olLoot({ cat: 'other', col: [160, 220, 255], x, y, stone: true, give: (px, py) => { g.stone += 1; addText(px, py - 100, '+1 đá cường hóa', '#bfe3ff', 13); } });
@@ -113,7 +114,7 @@ export const DG_SCALE = f => ({ hp: 1 + 0.15 * (f - 1), atk: 1 + 0.08 * (f - 1),
 export const DG_ITEMS = {
   ngodao: { name: 'Ngộ Đạo Đan', desc: 'Dùng: nhận ngay 10% kinh nghiệm của cấp hiện tại. Chỉ rơi trong Phó bản.', col: [255, 210, 90], ic: 0 },
   taytuy: { name: 'Tẩy Tủy Đan', desc: 'Dùng: +2 điểm tiềm năng (cả đời tối đa 25 viên). Chỉ rơi trong Phó bản.', col: [150, 230, 240], ic: 1 },
-  tllenh: { name: 'Thí Luyện Lệnh', desc: 'Đổi Phượng Vũ, Bùa bảo hộ, Đá may mắn, Ngộ Đạo Đan hoặc trang bị Địa phẩm ở bảng Phó bản.', col: [225, 175, 95], ic: 2 },
+  tllenh: { name: 'Thí Luyện Lệnh', desc: 'Đổi Phượng Vũ, Đá may mắn, Ngộ Đạo Đan hoặc trang bị Địa phẩm ở bảng Phó bản.', col: [225, 175, 95], ic: 2 },
   phuongvu: { name: 'Phượng Vũ', desc: 'Lông phượng hoàng. Khi gục ngã, đốt một chiếc để hồi sinh tại chỗ mà không tốn bạc. Chỉ rơi trong Phó bản.', col: [255, 140, 70], ic: 3 },
 };
 export function dgItemIcon(ctx, id, x, y, s) {
@@ -143,7 +144,7 @@ bus.on('enemy_dead', ({ e }) => {
   const game = G(); if (!game || !game._dg || !e || !e._dgMob || e._dgPaid) return; e._dgPaid = true;
   const st = game.state, o = olState(st), k = e.olKind || 'mob', R = Math.random;
   if (k !== 'boss') { const v = Math.max(1, Math.round(olExpNeed(o.lv) * DG.expPct)); olGainExp(game, v, true); addText(e.x, e.y - 172, `+${fmt(v)} kinh nghiệm`, '#c9f3ff', 14); }
-  if (k === 'boss') { dgDrop(st, 'tllenh', 8, e.x - 50, e.y); dgDrop(st, 'ngodao', 1, e.x, e.y + 20); dgDrop(st, 'taytuy', 1, e.x + 50, e.y); matDrop(st, 'bua_bh', e.x + 90, e.y + 10); dgDrop(st, 'phuongvu', 2, e.x - 90, e.y + 16); }
+  if (k === 'boss') { dgDrop(st, 'tllenh', 8, e.x - 50, e.y); dgDrop(st, 'ngodao', 1, e.x, e.y + 20); dgDrop(st, 'taytuy', 1, e.x + 50, e.y); matDrop(st, 'da_mm', e.x + 90, e.y + 10); dgDrop(st, 'phuongvu', 2, e.x - 90, e.y + 16); }
   else if (k === 'elite') { if (R() < 0.3) dgDrop(st, 'phuongvu', 1, e.x - 56, e.y + 14); if (R() < 0.6) dgDrop(st, 'tllenh', 1 + (R() < 0.5 ? 1 : 0), e.x - 30, e.y); if (R() < 0.25) dgDrop(st, 'ngodao', 1, e.x + 30, e.y); if (R() < 0.1) dgDrop(st, 'taytuy', 1, e.x, e.y + 20); if (R() < 0.3) matDrop(st, 'da_mm', e.x + 50, e.y + 10); }
   else { if (R() < 0.015) dgDrop(st, 'phuongvu', 1, e.x - 46, e.y + 12); if (R() < 0.25) dgDrop(st, 'tllenh', 1, e.x - 24, e.y); if (R() < 0.025) dgDrop(st, 'ngodao', 1, e.x + 24, e.y); if (R() < 0.012) dgDrop(st, 'taytuy', 1, e.x, e.y + 18); if (R() < 0.04) matDrop(st, 'da_mm', e.x + 40, e.y); if (R() < 0.008) matDrop(st, 'bua_bh', e.x - 40, e.y); }
 });
@@ -219,7 +220,7 @@ export function drawDgHud(ctx, game) {
 const DG_SHOP = [
   { n: 5, label: '2 Đá may mắn', ic: () => ({ mat: 'da_mm' }), give: (g, o) => { o.items.da_mm = (o.items.da_mm || 0) + 2; } },
   { n: 6, label: '1 Phượng Vũ', ic: () => ({ dgi: 'phuongvu' }), give: (g, o) => { o.items.phuongvu = (o.items.phuongvu || 0) + 1; } },
-  { n: 10, label: '1 Bùa bảo hộ', ic: () => ({ mat: 'bua_bh' }), give: (g, o) => { o.items.bua_bh = (o.items.bua_bh || 0) + 1; } },
+  { n: 10, label: '5 Đá may mắn', ic: () => ({ mat: 'da_mm' }), give: (g, o) => { o.items.da_mm = (o.items.da_mm || 0) + 5; } },
   { n: 15, label: '1 Ngộ Đạo Đan', ic: () => ({ dgi: 'ngodao' }), give: (g, o) => { o.items.ngodao = (o.items.ngodao || 0) + 1; } },
   { n: 30, label: 'Trang bị Địa phẩm', ic: o => ({ f: 'gear', it: { slot: OG_SLOTS[Math.floor(performance.now() / 1200) % OG_SLOTS.length][0], t: ogTierOfLv(o.lv), q: 4, lv: 0, cls: o.cls, v: '' } }), give: (g, o) => { const p = g.player; ogGive(g, ogMake(g.state, null, ogTierOfLv(o.lv), 4), p.x, p.y); } },
 ];

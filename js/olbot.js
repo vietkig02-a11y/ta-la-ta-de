@@ -5,26 +5,28 @@
 //  · Hero: thực thể biết đánh (đủ 8 chiêu của hệ), dùng cho thách đấu, phó bản tổ đội, bang chiến, Đăng Tiên Lộ
 //  Luôn ghi rõ là "máy": đây không phải người chơi thật.
 // ============================================================
-import { ccOf, ccSet, fleeDir } from './olcc.js?v=136064';
-import { OPET } from './olpetd.js?v=136064';
-import { gfx, dir8, W, H, bus } from './core.js?v=136064';
-import { Actor, atlases } from './entities.js?v=136064';
-import { idlePose } from './sprites.js?v=136064';
-import { addText, addFx, PFX, tickStatus, isStunned } from './combat.js?v=136064';
-import { skBuff } from './olskfx.js?v=136064';
-import { shot, bite } from './olfx.js?v=136064';
-import { ui, button, toast, FONT } from './ui.js?v=136064';
-import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2 } from './oldata.js?v=136064';
-import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=136064';
-import { powerOf } from './olluat.js?v=136064';
-import { dtHeal } from './oldt.js?v=136064';
-import { olStats, castHit } from './online.js?v=136064';
-import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura } from './olvk.js?v=136064';
-import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=136064';
-import { TITLES, drawPlaque } from './oldanh.js?v=136064';
-import { addSpots } from './olnav.js?v=136064';
-import { label } from './nhe.js?v=136064';
-import { ofSetInfo } from './olforge.js?v=136064';
+import { ccOf, ccSet, fleeDir } from './olcc.js?v=144323';
+import { OPET } from './olpetd.js?v=144323';
+import { gfx, dir8, W, H, bus } from './core.js?v=144323';
+import { Actor, atlases } from './entities.js?v=144323';
+import { idlePose } from './sprites.js?v=144323';
+import { addText, addFx, PFX, tickStatus, isStunned } from './combat.js?v=144323';
+import { skBuff, skShot, skPetal } from './olskfx.js?v=144323';
+import { shot, bite } from './olfx.js?v=144323';
+import { ui, button, toast, FONT } from './ui.js?v=144323';
+import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2 } from './oldata.js?v=144323';
+import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=144323';
+import { powerOf } from './olluat.js?v=144323';
+import { dtHeal } from './oldt.js?v=144323';
+import { olStats, castHit } from './online.js?v=144323';
+import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura } from './olvk.js?v=144323';
+import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=144323';
+import { TITLES, drawPlaque } from './oldanh.js?v=144323';
+import { addSpots } from './olnav.js?v=144323';
+import { label } from './nhe.js?v=144323';
+import { ofSetInfo } from './olforge.js?v=144323';
+import { OL_ITEMS } from './oldata.js?v=144323';
+import { pillOf } from './olvital.js?v=144323';
 
 const WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const FIGHT = { tadiem: 'hf_tadiem', duchongnhan: 'm_dhn1', tantamtu: 'tantamtu2', tadaouan: 'cb_tadaouan', nguykhisuong: 'cb_nguykhisuong', covandao: 'm_cvd' };
@@ -71,6 +73,8 @@ export const inspectBot = (h, live) => { ui.olInsp = { back: ui.panel && ui.pane
 const FAR = () => { const L = globalThis.__olSk ? globalThis.__olSk.list() : []; let n = 0; for (const e of L) if (e.far && !e.buff) n++; return n; };
 const roomFor = () => { const k = gfx.ft > 40 ? 0.4 : gfx.ft > 28 ? 0.65 : 1; return Math.round((gfx.touch || gfx.low ? 10 : 26) * k) - FAR(); };
 const seen = (x, y, m = 160) => { const V = gfx.view0; return !V || (x > V[0] - m && x < V[2] + m && y > V[1] - m && y < V[3] + m + 120); };
+// số Huyết Đan mỗi đạo hữu máy mang theo: luận võ · phó bản tổ đội · bang chiến · Đăng Tiên Lộ · còn lại (trợ chiến Yêu Đế)
+const PILLS = { duel: 3, team: 8, war: 4, tienlo: 2 }, fmtN = n => Math.round(n).toLocaleString('vi-VN');
 export class Hero extends Actor {
   constructor(h, x, y, side) {
     super(h.cls, x, y); this.h = h; this.cls = h.cls; this.side = side; this.isHero = true; this.group = 'hero'; this.type = 'hero'; this.C = OL_CLASSES[h.cls];
@@ -84,6 +88,12 @@ export class Hero extends Actor {
     n = Math.max(1, Math.round(n)); this.hp -= n; this.flash = 0.12; if (o.stagger) this.stagger = Math.max(this.stagger, Math.min(0.12, o.stagger));
     const me = src && src.isPlayer; if (me || (Math.random() < (gfx.many ? 0.15 : 0.4) && seen(this.x, this.y, 0))) addText(this.x + rand(-12, 12), this.y - 125 * this.scale, String(n), me ? '#ffe28a' : this.side === 'ally' ? '#ff9a8a' : '#e8e2d4', me ? 21 : 16);
     if (this.hp <= 0 && !this.dead) { this.hp = 0; this.dead = true; this.deadT = 0; this.pose = null; bus.emit('sfx', 'death'); this.by = src; const I = G() && G()._inst; if (I && I.onHeroDead) I.onHeroDead(this, src); }
+  }
+  // khí huyết xuống thấp thì uống Huyết Đan hợp cấp: hồi dần 3 giây, giãn cách như người chơi, số viên mang theo có hạn
+  drink(dt, game) {
+    const P = this.pill || (this.pill = { n: PILLS[(game._inst && game._inst.kind) || ''] ?? 8, at: rand(0.32, 0.55), cd: rand(0.2, 1.2), k: 0, t: 0, per: 0 }); P.cd -= dt;
+    if (P.k > 0) { if ((P.t -= dt) > 0) return; P.t += 0.5; P.k--; const v = Math.min(this.maxHp - this.hp, P.per * dtHeal(this)); if (v < 1) return; this.hp += v; if (this.lite !== true && seen(this.x, this.y, 0)) addText(this.x - 14, this.y - 138, '+' + fmtN(v), '#7dff9a', 14); return; }
+    if (P.n > 0 && P.cd <= 0 && this.hp < this.maxHp * P.at) { P.n--; P.cd = 3.4; P.k = 6; P.t = 0.15; P.per = OL_ITEMS[pillOf(this.olLv)].hp / 6; P.at = rand(0.32, 0.55); if (seen(this.x, this.y, 0)) addFx('heal', this.x, this.y, {}); }
   }
   foes(game) { return (this.side === 'foe' ? [game.player, ...game.allies] : game.enemies).filter(e => e && !e.dead && !e.friendly && !e.yielded && !e.hidden); }
   pick(game) { let b = null, bd = this.sight || 1e9; for (const e of this.foes(game)) { const d = Math.hypot(e.x - this.x, (e.y - this.y) * 1.2) * (e === this.by0 ? 0.6 : 1) * (e.isPlayer && this.hate ? this.hate : 1); if (d < bd) { bd = d; b = e; } } return b; }
@@ -100,12 +110,13 @@ export class Hero extends Actor {
   }
   basic(t) {
     const a = Math.atan2(t.y - this.y, t.x - this.x); this.dir = dir8(Math.cos(a), Math.sin(a)); this.atkCd = rand(0.6, 0.85); this.pose = { anim: 'attack', t: 0, dur: 0.36 };
-    if (this.C.ranged) { const s0 = olSkills({ cls: this.cls })[0], art = this.C.bArt || s0.art; shot({ x: this.x, y: this.y }, t, { foe: this.side === 'foe', art: PFX[art] ? art : 'nguyetnha', asize: 78, col: this.C.col, speed: 720, onHit: e => this.hitOne(e, 1) }); }
-    else setTimeout(() => { if (this.dead || t.dead || Math.hypot(t.x - this.x, (t.y - this.y) * 1.2) > 175) return; this.hitOne(t, 1); bite(t.x, t.y - 50, 'slash', a, 1); }, 150);
+    if (this.C.ranged) { const s0 = olSkills({ cls: this.cls })[0], art = this.C.bArt || s0.art; if (this.C.jArt && !gfx.many && seen(this.x, this.y) && skShot(this.C.jArt, this, t, 140, () => this.hitOne(t, 1))) return; shot({ x: this.x, y: this.y }, t, { foe: this.side === 'foe', art: PFX[art] ? art : 'nguyetnha', asize: 78, col: this.C.col, speed: 720, onHit: e => this.hitOne(e, 1) }); }
+    else setTimeout(() => { if (this.dead || t.dead || Math.hypot(t.x - this.x, (t.y - this.y) * 1.2) > 175) return; this.hitOne(t, 1); if (this.cls === 'tantamtu' && !gfx.many && seen(this.x, this.y)) skPetal(this, a, this.nA = (this.nA || 0) + 1); else bite(t.x, t.y - 50, 'slash', a, 1); }, 150);
   }
   update(dt, game) {
     this.flash -= dt; this.stagger -= dt; this.invuln = Math.max(0, this.invuln - dt); tickStatus(this, dt); if (this.buf && (this.buf.t -= dt) <= 0) this.buf = null; if (this.pose && (this.pose.t += dt) >= this.pose.dur) this.pose = null;
     if (this.dead) { this.deadT += dt; this.moving = false; return; }
+    this.drink(dt, game);
     if (this.hold > 0) { this.hold -= dt; this.moving = false; return; }
     for (const k in this.cds) this.cds[k] -= dt; this.atkCd -= dt; this.gcd -= dt; this.think -= dt; this.dashCd -= dt; if (this.frozenT > 0) this.frozenT -= dt;
     if (isStunned(this) || this.frozenT > 0) { this.moving = false; this.brake(dt, game.scene); return; }

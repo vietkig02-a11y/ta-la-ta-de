@@ -1,7 +1,7 @@
 // DỮ LIỆU BẢN ONLINE — game riêng, không dùng bất kỳ chỉ số / công pháp / cảnh giới sức mạnh nào của bản cốt truyện.
 // Thiết kế theo lối Hiệp Sĩ Online: chọn hệ khi tạo nhân vật, đánh quái lấy kinh nghiệm, lên cấp được điểm tiềm năng + điểm kỹ năng,
 // nhiệm vụ chính dẫn đường tới cấp 30, cấp 31–100 luyện ở các vùng trên cao. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
-import { OL_QUAI, OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=136064';
+import { OL_QUAI, OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=144323';
 const NUM = ['nhất', 'nhị', 'tam', 'tứ', 'ngũ', 'lục', 'thất', 'bát', 'cửu'];
 export const OL_MAXLV = 100, OL_CAP1 = 50, OL_CAP2 = 90;   // cấp 50 độ kiếp vào Tiên Thiên (tu tới 90) · cấp 90 Đăng Tiên Kiếp vào Địa Tiên (tu tới 100)
 export const OL_DP = { atk: 1.35, hp: 1.4, mp: 1.3, def: 1.35, crit: 4, pts: 30 };   // thưởng chỉ số cơ bản sau đột phá
@@ -17,7 +17,7 @@ export const olExpNeed = L => Math.round(L <= 60 ? need60(L) : need60(60) * 1.03
 export const olMobExp = L => Math.round((10 + 4 * L + 0.25 * L * L) * (L > 60 ? 1.035 ** (L - 60) : 1));
 export const olMobGold = L => Math.round(3 + 1.6 * L + 0.12 * Math.max(0, L - 30) ** 2);   // từ cấp 30 bạc tăng nhanh: đủ nuôi yếm phù, vòng quay
 // chỉ số quái, boss: olluat.js
-export const OL_RULE = { ptsLv: 5, skLv: 2, deathExp: 0.05, potCd: 1.2 };
+export const OL_RULE = { ptsLv: 5, skLv: 2, potCd: 1.2 };
 
 // 4 thuộc tính tiềm năng
 export const OL_ATTR = [
@@ -39,7 +39,7 @@ export const OL_CLASSES = {
   covandao: { name: 'Tinh Xạ', who: 'Cơ Vân Đạo', role: 'Tầm xa · linh động', col: [180, 150, 255], main: 'agi', hpG: 18, atkG: 3.5, defG: 0.9, mpG: 8, spd: 1.03, crit: 9, ranged: true,
     jArt: 'cvdj', base: { str: 2, agi: 7, vit: 4, int: 2 }, desc: 'Linh động tầm xa: phòng thủ dày, né đòn giỏi, đánh từ xa bằng tinh quang.' },
   duchongnhan: { name: 'Hỏa Pháp', who: 'Dục Hồng Nhan', role: 'Tầm xa · cuồng công', col: [255, 130, 80], main: 'int', hpG: 17, atkG: 3.8, defG: 0.85, mpG: 12, spd: 1, crit: 5, ranged: true,
-    base: { str: 1, agi: 2, vit: 4, int: 8 }, desc: 'Cuồng công tầm xa: sát thương, chí mạng rất cao, thiêu cả bãi quái. Khí huyết, phòng thủ thấp.' },
+    jArt: 'dhnj', base: { str: 1, agi: 2, vit: 4, int: 8 }, desc: 'Cuồng công tầm xa: sát thương, chí mạng rất cao, thiêu cả bãi quái. Khí huyết, phòng thủ thấp.' },
   tadaouan: { name: 'Băng Tâm', who: 'Tạ Đạo Uẩn', role: 'Tầm xa · phản chấn', col: [170, 220, 255], main: 'int', hpG: 20, atkG: 3.3, defG: 1.05, mpG: 11, spd: 1, crit: 5, ranged: true,
     bArt: 'nguyetnha', bHit: 'g_ice', jArt: 'tdqj', base: { str: 1, agi: 3, vit: 5, int: 6 }, desc: 'Phản chấn tầm xa: khí huyết dày, băng giáp dội ngược sát thương.' },
 };
@@ -104,7 +104,7 @@ export const OL_SKILLS = {
   ],
   // Dục Hồng Nhan: ma diễm và phượng hoàng lửa
   duchongnhan: [
-    O('Ma Diễm Chưởng', 1, 'bolt', { k: 1.8, mp: 8, cd: 1.6, art: 'madiem', hit: 'g_madiem', desc: 'Chưởng ma diễm bay tới một mục tiêu.' }),
+    O('Hồng Liên Hỏa Đạn', 1, 'bolt', { anim: 'dhn_hongLien', k: 1.8, mp: 8, cd: 1.6, art: 'x16_dhn1', desc: 'Kết lửa thành một đóa hồng liên trong lòng bàn tay rồi phóng tới, chạm mục tiêu thì nổ tung thành mưa lửa.' }),
     O('Hỏa Phượng Xuất Thể', 5, 'bolt', { anim: 'dhn_fly', k: 2.1, mp: 14, cd: 5, art: 'x16_dhn2', desc: 'Hỏa phượng bay ra từ thân, lao tới từng mục tiêu.' }),
     O('Phượng Dực Hộ Thân', 8, 'buff', { anim: 'dhn3', mp: 18, cd: 20, dur: 10, counter: 18, dodge: 8, art: 'x16_dhn3', desc: 'Đôi cánh lửa che thân: phản đòn 18%, né đòn +8% trong 10 giây.' }),
     O('Phượng Hoàng Niết Bàn', 10, 'hit', { k: 2.1, mp: 26, cd: 14, art: 'sk_dhn_nb', heal: 0.16, desc: 'Phượng hoàng niết bàn trên từng mục tiêu, bản thân hồi 16% máu.' }),
@@ -129,7 +129,7 @@ export const OL_SKILLS = {
 export const OL_SKILLS_MA = {
   tadiem: [
     O('Hắc Sát Quyền', 1, 'bolt', { anim: 'ma_bolt', art: 'x16_ma_td1', knock: true, desc: 'Quyền kình hắc sát xé gió lao vào một mục tiêu, đẩy lùi.' }),
-    O('Huyết Thủ Ấn', 5, 'hit', { anim: 'ma_stamp', art: 'x16_ma_td2', desc: 'Huyết thủ ấn từ hư không in thẳng lên từng mục tiêu.' }),
+    O('Huyết Ma Hợp Chưởng', 5, 'hit', { anim: 'ma_clap', art: 'x16_ma_td2', shake: 9, desc: 'Hai ma thủ xé hư không thò ra hai bên, khép chưởng nghiền nát từng mục tiêu.' }),
     O('Ma Thần Phụ Thể', 8, 'buff', { anim: 'ma_td3', art: 'x16_ma_td3', crit: 10, pen: 10, desc: 'Ma thần nhập thể: chí mạng +10%, xuyên giáp +10% trong 10 giây.' }),
     O('Phệ Hồn Trảo', 10, 'hit', { anim: 'ma_rise', art: 'x16_ma_td4', desc: 'Ma trảo từ lòng đất vồ lên từng mục tiêu.' }),
     O('Thiên Ma Chưởng', 14, 'hit', { anim: 'ma_fall', art: 'x16_ma_td5', shake: 9, desc: 'Thiên ma chưởng khổng lồ giáng từ trời xuống.' }),
@@ -274,18 +274,18 @@ export const OL_REALMS = [
 export const OL_LVGIFT = [
   { lv: 5, gold: 500, items: { hp1: 20, mp1: 10 }, pts: 2 },
   { lv: 10, gold: 1500, items: { hp1: 20, mp1: 20, dbl: 1 }, gear: [2, 2], sk: 1 },
-  { lv: 15, gold: 3000, items: { hp2: 15, mp2: 10, tienlo: 2 }, gems: [2, 2], pts: 3 },
-  { lv: 20, gold: 5000, items: { dbl: 2, tienlo: 2 }, gear: [3, 3], sk: 1 },
-  { lv: 25, gold: 8000, items: { hp3: 10, mp3: 6, tienlo: 3 }, gems: [3, 2], pts: 5 },
-  { lv: 30, gold: 15000, items: { dbl: 3, tienlo: 5 }, gear: [4, 4], sk: 2 },
-  { lv: 35, gold: 20000, items: { hp3: 15, mp3: 10, tienlo: 5 }, gems: [3, 3], pts: 5 },
-  { lv: 40, gold: 30000, items: { dbl: 3, tienlo: 8 }, gear: [4, 5], sk: 2 },
-  { lv: 50, gold: 50000, items: { dbl: 3, tienlo: 10 }, gear: [6, 4], gems: [4, 2], pts: 8 },
-  { lv: 60, gold: 70000, items: { dbl: 4, tienlo: 10 }, gear: [7, 4], sk: 3 },
-  { lv: 70, gold: 100000, items: { dbl: 4, tienlo: 12 }, gear: [8, 4], gems: [5, 2], pts: 10 },
-  { lv: 80, gold: 140000, items: { dbl: 5, tienlo: 15 }, gear: [9, 4], sk: 3 },
-  { lv: 90, gold: 200000, items: { dbl: 5, tienlo: 15 }, gear: [10, 5], gems: [6, 2], pts: 12 },
-  { lv: 100, gold: 300000, items: { dbl: 8, tienlo: 20 }, gear: [11, 5], sk: 5 },
+  { lv: 15, gold: 3000, items: { hp2: 19, mp2: 10 }, gems: [2, 2], pts: 3 },
+  { lv: 20, gold: 5000, items: { dbl: 2, hp3: 4 }, gear: [3, 3], sk: 1 },
+  { lv: 25, gold: 8000, items: { hp3: 16, mp3: 6 }, gems: [3, 2], pts: 5 },
+  { lv: 30, gold: 15000, items: { dbl: 3, hp3: 10 }, gear: [4, 4], sk: 2 },
+  { lv: 35, gold: 20000, items: { hp3: 25, mp3: 10 }, gems: [3, 3], pts: 5 },
+  { lv: 40, gold: 30000, items: { dbl: 3, hp4: 16 }, gear: [4, 5], sk: 2 },
+  { lv: 50, gold: 50000, items: { dbl: 3, hp4: 20 }, gear: [6, 4], gems: [4, 2], pts: 8 },
+  { lv: 60, gold: 70000, items: { dbl: 4, hp5: 20 }, gear: [7, 4], sk: 3 },
+  { lv: 70, gold: 100000, items: { dbl: 4, hp5: 24 }, gear: [8, 4], gems: [5, 2], pts: 10 },
+  { lv: 80, gold: 140000, items: { dbl: 5, hp6: 30 }, gear: [9, 4], sk: 3 },
+  { lv: 90, gold: 200000, items: { dbl: 5, hp6: 30 }, gear: [10, 5], gems: [6, 2], pts: 12 },
+  { lv: 100, gold: 300000, items: { dbl: 8, hp6: 40 }, gear: [11, 5], sk: 5 },
 ];
 
 // ---------- BÃI QUÁI: mỗi cấp một loài riêng (olquai.js); mỗi bản đồ liệt kê các CẤP quái của mình, boss chỉ có ở cấp 5 · 10 · 15 … 100 ----------
@@ -328,21 +328,26 @@ export const olHome = o => OL_HOME[(o && o.cls) || 'tadiem'] || 'ol_matinh';
 export const OL_SAFE = { ol_cho: 'Vạn Bảo Phường', ol_thuongthanh: 'Thượng Thành', ol_tiencung: 'Cửu Trọng Tiên Cung', ol_tamma: 'Tâm Ma Tông', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_matinh: 'Ma Tình Tông · Vân Đài', ol_vanson: 'Thành Vân Sơn', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng Thương Thành', ol_thienkiem: 'Thiên Kiếm Sơn Thành' };
 
 // ---------- VẬT PHẨM TIÊU HAO ----------
-// Đan dược (lối Hiệp Sĩ Online): Huyết Đan / Hồi Khí Đan hồi DẦN trong 3 giây, mỗi loại có hồi chiêu riêng; bậc cao cần cấp
+// Đan dược: Huyết Đan / Hồi Khí Đan hồi DẦN một lượng cố định trong 3 giây (không theo % khí huyết tối đa), mỗi loại có hồi chiêu riêng; bậc cao cần cấp. Cao nhất 30.000 khí huyết, 10.000 chân khí
 // k: kind · v: tổng lượng hồi · lv: cấp dùng được · ic: ô trong ui_dan · glow: viền sáng cho bậc cao
 export const OL_ITEMS = {
-  hp1: { name: 'Huyết Đan', desc: 'Hồi dần 12% khí huyết (ít nhất 600) trong 3 giây', k: 'hp', hp: 600, pct: 0.12, lv: 1, price: 12, col: [230, 80, 80], ic: 0 },
-  hp2: { name: 'Đại Huyết Đan', desc: 'Hồi dần 20% khí huyết (ít nhất 2.500) trong 3 giây', k: 'hp', hp: 2500, pct: 0.2, lv: 10, price: 45, col: [255, 60, 90], ic: 3 },
-  hp3: { name: 'Cực Phẩm Huyết Đan', desc: 'Hồi dần 30% khí huyết (ít nhất 6.000) trong 3 giây', k: 'hp', hp: 6000, pct: 0.3, lv: 20, price: 110, col: [255, 120, 60], ic: 3, glow: [255, 200, 90] },
-  mp1: { name: 'Hồi Khí Đan', desc: 'Hồi dần 80 chân khí trong 3 giây', k: 'mp', mp: 80, lv: 1, price: 12, col: [90, 150, 255], ic: 1 },
-  mp2: { name: 'Đại Hồi Khí Đan', desc: 'Hồi dần 300 chân khí trong 3 giây', k: 'mp', mp: 300, lv: 10, price: 45, col: [150, 110, 255], ic: 6 },
-  mp3: { name: 'Cực Phẩm Hồi Khí Đan', desc: 'Hồi dần 700 chân khí trong 3 giây', k: 'mp', mp: 700, lv: 20, price: 110, col: [120, 200, 255], ic: 6, glow: [140, 220, 255] },
-  dbl: { name: 'Song Bội Kinh Nghiệm Đan', desc: 'Kinh nghiệm đánh quái ×2 trong 30 phút (cộng dồn thời gian)', k: 'dbl', lv: 1, price: 600, col: [255, 210, 90], ic: 2, glow: [255, 220, 120] },
+  hp1: { name: 'Huyết Đan', desc: 'Hồi dần 900 khí huyết trong 3 giây', k: 'hp', hp: 900, lv: 1, price: 12, col: [230, 80, 80], im: 'olu_dan3', ic: 0 },
+  hp2: { name: 'Đại Huyết Đan', desc: 'Hồi dần 2.500 khí huyết trong 3 giây', k: 'hp', hp: 2500, lv: 10, price: 45, col: [255, 60, 90], im: 'olu_dan3', ic: 1 },
+  hp3: { name: 'Cực Phẩm Huyết Đan', desc: 'Hồi dần 6.000 khí huyết trong 3 giây', k: 'hp', hp: 6000, lv: 20, price: 110, col: [255, 120, 60], im: 'olu_dan3', ic: 2, glow: [255, 200, 90] },
+  hp4: { name: 'Long Huyết Đan', desc: 'Hồi dần 12.000 khí huyết trong 3 giây', k: 'hp', hp: 12000, lv: 40, price: 200, col: [235, 40, 50], im: 'olu_dan3', ic: 3, glow: [255, 120, 90] },
+  hp5: { name: 'Phượng Tủy Đan', desc: 'Hồi dần 20.000 khí huyết trong 3 giây', k: 'hp', hp: 20000, lv: 60, price: 320, col: [255, 140, 50], im: 'olu_dan3', ic: 4, glow: [255, 190, 90] },
+  hp6: { name: 'Cửu Chuyển Hồi Thiên Đan', desc: 'Hồi dần 30.000 khí huyết trong 3 giây', k: 'hp', hp: 30000, lv: 80, price: 480, col: [255, 214, 110], im: 'olu_dan3', ic: 5, glow: [255, 226, 140] },
+  mp1: { name: 'Hồi Khí Đan', desc: 'Hồi dần 120 chân khí trong 3 giây', k: 'mp', mp: 120, lv: 1, price: 12, col: [90, 150, 255], im: 'olu_dan3', ic: 6 },
+  mp2: { name: 'Đại Hồi Khí Đan', desc: 'Hồi dần 400 chân khí trong 3 giây', k: 'mp', mp: 400, lv: 10, price: 45, col: [150, 110, 255], im: 'olu_dan3', ic: 7 },
+  mp3: { name: 'Cực Phẩm Hồi Khí Đan', desc: 'Hồi dần 1.000 chân khí trong 3 giây', k: 'mp', mp: 1000, lv: 20, price: 110, col: [120, 200, 255], im: 'olu_dan3', ic: 8, glow: [140, 220, 255] },
+  mp4: { name: 'Long Tức Đan', desc: 'Hồi dần 2.500 chân khí trong 3 giây', k: 'mp', mp: 2500, lv: 40, price: 200, col: [90, 140, 255], im: 'olu_dan3', ic: 9, glow: [120, 170, 255] },
+  mp5: { name: 'Tinh Hà Đan', desc: 'Hồi dần 5.000 chân khí trong 3 giây', k: 'mp', mp: 5000, lv: 60, price: 320, col: [130, 170, 255], im: 'olu_dan3', ic: 10, glow: [160, 190, 255] },
+  mp6: { name: 'Thái Hư Ngưng Thần Đan', desc: 'Hồi dần 10.000 chân khí trong 3 giây', k: 'mp', mp: 10000, lv: 80, price: 480, col: [190, 170, 255], im: 'olu_dan3', ic: 11, glow: [200, 190, 255] },
+  dbl: { name: 'Song Bội Kinh Nghiệm Đan', desc: 'Kinh nghiệm đánh quái ×2 trong 30 phút (cộng dồn thời gian)', k: 'dbl', lv: 1, price: 600, col: [255, 210, 90], im: 'olu_dan3', ic: 12, glow: [255, 220, 120] },
   tayta: { name: 'Tẩy Tiềm Năng Đan', desc: 'Hoàn lại toàn bộ điểm tiềm năng đã cộng để cộng lại từ đầu', k: 'tayta', lv: 1, price: 6000, col: [150, 235, 200], im: 'olu_dan2', ic: 0, nb: 1, glow: [170, 240, 210] },
   tayky: { name: 'Tẩy Kỹ Năng Đan', desc: 'Hoàn lại toàn bộ điểm kỹ năng, được chọn lại chính đạo hoặc ma đạo', k: 'tayky', lv: 1, price: 6000, col: [190, 160, 255], im: 'olu_dan2', ic: 1, nb: 1, glow: [170, 140, 255] },
-  tienlo: { name: 'Tiên Lộ Hoàn', desc: 'Hồi ngay 30% khí huyết và chân khí · hồi chiêu 30 giây', k: 'tl', hpP: 0.3, mpP: 0.3, lv: 1, price: 300, col: [255, 240, 200], ic: 5, glow: [255, 240, 190] },
 };
 // nhịp hồi phục: hồi tự nhiên mỗi 5 giây; thoát chiến sau 5 giây không giao chiến; trong thành và lúc đả tọa hồi mỗi giây
-export const OL_VITAL = { tick: 5, outT: 5, potT: 3, potCd: 3, tlCd: 30, outHp: 0.03, outMp: 0.04, townP: 0.04, sitP: 0.03, basicMp: 0.015, revive: 0.5 };
+export const OL_VITAL = { tick: 5, outT: 5, potT: 3, potCd: 3, outHp: 0.03, outMp: 0.04, townP: 0.04, sitP: 0.03, basicMp: 0.015, revive: 0.5 };
 // vật phẩm nhiệm vụ (chỉ rơi khi đang nhận nhiệm vụ)
 export const OL_QITEMS = { linhthao: 'Linh Thảo', lenhbai: 'Lệnh Bài Sơn Tặc', dasoi: 'Da Sói Đen', mathu: 'Mật Thư Quần Hùng', hogiap: 'Mảnh Hộ Giáp' };

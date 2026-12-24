@@ -1,7 +1,7 @@
 // LINH THÚ (bản Online): không có phẩm cấp, mỗi con một hiệu ứng riêng
 //  a: khi linh thú ra đòn có tỉ lệ gây hiệu ứng (tỉ lệ nhích dần theo cấp) · p: bị động, luôn có tác dụng khi theo chủ
 //  w: độ thường gặp khi ấp trứng (Tỳ Hưu hiếm nhất)
-import { CC, ccSet } from './olcc.js?v=136064';
+import { CC, ccSet } from './olcc.js?v=144323';
 const pc = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%';
 const A = (cc, t, extra) => ({ ty: 'a', cc, t, say: ch => `Khi ra đòn, ${pc(ch)} khiến mục tiêu ${extra}` });
 export const OPET = {
@@ -28,7 +28,7 @@ export const NEWPET = [
   { id: 'bachtrach', name: 'Bạch Trạch', d: 'Thần thú thông hiểu vạn vật, đi theo ai thì người đó ngộ đạo nhanh hơn.' },
   { id: 'tyhuu', name: 'Tỳ Hưu', d: 'Thần thú nuốt vàng nhả bạc, có miệng ăn mà không có đường ra. Hiếm nhất trong các linh thú.' },
 ];
-export const procCh = (id, lv) => (OPET[id].cc ? 0.09 + 0.0006 * lv : 1);
+export const procCh = (id, lv) => (OPET[id].cc ? 0.09 + 0.002 * lv : 1);
 export const petSay = (id, lv) => OPET[id].say(procCh(id, lv));
 export const PIDS = Object.keys(OPET);
 // trứng càng quý, cơ hội ra linh thú hiếm càng cao
