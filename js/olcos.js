@@ -1,11 +1,11 @@
 // Bản Online · TRANG PHỤC: mặc lên thì thay hẳn hình hiển thị của nhân vật (không ảnh hưởng chỉ số trang bị), kèm một chút chỉ số.
 // Mỗi nhân vật một bộ Vạn Hóa Tiên Y riêng. Hình trong trận do olkhung.js dựng (người ghép từng bộ phận).
-import { bus } from './core.js?v=078247';
-import { ui, button, toast, note } from './ui.js?v=078247';
-import { save } from './quest.js?v=078247';
-import { txt, GOLD, INK, DIM } from './olui.js?v=078247';
-import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=078247';
-import { cell } from './olart.js?v=078247';
+import { bus } from './core.js?v=107756';
+import { ui, button, toast, note } from './ui.js?v=107756';
+import { save } from './quest.js?v=107756';
+import { txt, GOLD, INK, DIM } from './olui.js?v=107756';
+import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=107756';
+import { cell } from './olart.js?v=107756';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 export const COS = { tienyi: { name: 'Vạn Hóa Tiên Y', tt: 200, gold: 600000, b: { atk: 0.03, hp: 0.03, defp: 0.03 }, d: { tadiem: 'Áo gấm bạch kim thêu vân long, dải lụa bảy sắc.', nguykhisuong: 'Giáp vai lông bạc, trường bào trắng đỏ, huyết ngọc giữa ngực.', tantamtu: 'Váy hoa đào mười tầng cánh, trâm hoa cài tóc.', covandao: 'Trường bào tinh hà, dải lụa ánh sao quấn quanh.', duchongnhan: 'Phượng bào lông lửa, mũ phượng tua vàng.', tadaouan: 'Váy băng tinh, hoa tuyết đính ngọc lam.' } } };

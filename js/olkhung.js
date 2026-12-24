@@ -4,8 +4,8 @@
 // chứ không chạy khung hình sẵn. Tờ mảnh: assets/olr_<bộ>.webp + assets/olr.json (tools: /rig)
 //   đơn vị: 90 = cao từ chân tới cổ, 3 px / đơn vị; 5 hướng vẽ S SW W NW N (nhìn trái), 3 hướng còn lại lật gương
 // ============================================================
-import { assets, gfx } from './core.js?v=078247';
-import { Atlas } from './sprites.js?v=078247';
+import { assets, gfx } from './core.js?v=107756';
+import { Atlas } from './sprites.js?v=107756';
 
 // tỉ lệ người trong game (đầu to hơn, thân gọn hơn bản vẽ mẫu) cho cùng nét với các nhân vật khác
 export const PROP = { x: 1.15, y: 0.82, h: 1.4 };
@@ -117,12 +117,17 @@ function paint(g, v, P, look, t, k, low) {
   return true; } finally { g.restore(); }
 }
 // ---------- bộ hình dùng thay Atlas ----------
-const CW = 480, CH = 480, AX = 240, AY = 400, RES = 0.345;   // ô vẽ: 1 đơn vị = 3 px, thu còn ~1,11 px / đơn vị ở tỉ lệ 1
+const CW = 480, CH = 480, AX = 240, AY = 400, RES = 0.345, LO = 2 / 3;   // ô vẽ: 1 đơn vị = 3 px, thu còn ~1,11 px / đơn vị ở tỉ lệ 1
 export const RIG_LOOKS = ['td0', 'td1', 'td2', 'td3', 'td4', 'td5'];
 export class RigAtlas extends Atlas {
   constructor(look, base, o = {}) {
     const c = document.createElement('canvas'); c.width = CW; c.height = CH; const one = { row: 0, x: 0, y: 0, w: CW, h: CH, ax: AX, ay: AY, n: 1 }, A = {}; for (const a of ['walk', 'run', 'idle', 'attack', 'cast', 'ult']) { A[a] = {}; for (let d = 0; d < 8; d++) A[a][d] = one; }
-    super(c, { cellW: CW, cellH: CH, ax: AX, ay: AY, res: o.res || RES, full8: true, anims: A, rig: 1 }); this.look = look; this.g = c.getContext('2d'); this.base = base; this.k = ''; this.side = 0; this._f = 9; this.t0 = Math.random() * 9;
+    super(c, { cellW: CW, cellH: CH, ax: AX, ay: AY, res: o.res || RES, full8: true, anims: A, rig: 1 }); this.look = look; this.g = c.getContext('2d'); this.one = one; this.res0 = o.res || RES; this.z = 1; this.cv = { 1: [c, this.g] }; this.base = base; this.k = ''; this.side = 0; this._f = 9; this.t0 = Math.random() * 9;
+  }
+  // điện thoại: ngoài thế giới người chỉ cao ~100 điểm ảnh nên ghép trên tấm 320 thay vì 480 (đỡ hơn nửa phần tô mỗi khung); trong bảng vẫn dùng tấm lớn
+  size(z) {
+    if (z === this.z) return; let e = this.cv[z]; if (!e) { const c = document.createElement('canvas'); c.width = Math.round(CW * z); c.height = Math.round(CH * z); const g = c.getContext('2d'); if (!g) return; e = this.cv[z] = [c, g]; }
+    this.z = z; this.img = e[0]; this.g = e[1]; this.k = ''; this.tints.clear(); const w = Math.round(CW * z), h = Math.round(CH * z); Object.assign(this.one, { w, h, ax: AX * z, ay: AY * z }); Object.assign(this.m, { cellW: w, cellH: h, ax: AX * z, ay: AY * z, res: this.res0 / z });
   }
   frames() { return 8; }
   ready() { let ok = true; for (const s in this.look) if (!need(this.look[s])) ok = false; return ok; }
@@ -133,21 +138,22 @@ export class RigAtlas extends Atlas {
     const s = Math.sin(t * 1.9), c = Math.sin(t * 0.95 + 1); return P_({ dy: 0, lean: 0.02 + 0.01 * s, aL: [0.05 + 0.025 * s, 0.17 + 0.012 * s, 0.24 + 0.04 * c, 0.1], aR: [0.03 - 0.02 * s, 0.17 + 0.012 * s, 0.22 - 0.03 * c, 0.1], hair: 0.05, sk: 0.04 + 0.03 * c });
   }
   compose(anim, dir, f) {
-    const n = performance.now(), k = anim + dir + '|' + f.toFixed(2) + (anim === 'idle' || !f ? '|' + (n / 33 | 0) : ''); if (k === this.k) return this.ok; this.k = k; const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CW, CH); g.translate(AX, AY); if (MIR[dir & 7]) g.scale(-1, 1);
-    this.tints.clear(); this.ok = paint(g, V_OF[dir & 7], this.pose(anim, f), this.look, n / 1000 + this.t0, Q, gfx.low); if (!this.ok) this.k = ''; return this.ok;
+    const n = performance.now(), k = anim + dir + '|' + f.toFixed(2) + (anim === 'idle' || !f ? '|' + (n / 33 | 0) : ''); if (k === this.k) return this.ok; this.k = k; const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CW, CH); g.translate(AX * this.z, AY * this.z); if (MIR[dir & 7]) g.scale(-1, 1);
+    this.tints.clear(); this.ok = paint(g, V_OF[dir & 7], this.pose(anim, f), this.look, n / 1000 + this.t0, Q * this.z, gfx.low); if (!this.ok) this.k = ''; return this.ok;
   }
   draw(ctx, anim, dir, frame, x, y, scale = 0.85, opts = {}) {
-    const lie = anim === 'fall', a = lie ? 'idle' : this.m.anims[anim] ? anim : 'walk';
+    const lie = anim === 'fall', a = lie ? 'idle' : this.m.anims[anim] ? anim : 'walk'; this.size(gfx.touch && scale <= 1.15 && gfx.view ? LO : 1);
     if (!this.compose(a, dir, lie ? 0 : frame)) { if (this.base) this.base.draw(ctx, anim, dir, frame, x, y, scale, opts); return; }
     const o = opts.wave != null || opts.breath != null ? { ...opts, wave: undefined } : opts; if (o.wave === undefined) delete o.wave; super.draw(ctx, lie ? 'fall' : a, dir, lie ? frame : 0, x, y, scale, o);
   }
   // ngồi trên lưng thú: (x,y) là điểm yên ngồi
   sit(ctx, dir, x, y, scale, alpha = 1, moving = false) {
+    this.size(gfx.touch && scale <= 1.15 && gfx.view ? LO : 1);
     const t = performance.now() / 1000, P = key('sit', 0), s = moving ? Math.sin(t * 13) : Math.sin(t * 2) * 0.3; P.fix = 1; P.hs = 0.42; P.sp = 1.3; P.hair = moving ? 0.9 : 0.1; P.sk = moving ? 0.5 : 0.1; P.lean = moving ? 0.16 : 0.03; P.aL[0] += s * 0.04; P.aR[0] -= s * 0.04;
-    this.k = ''; this._sit = P; const ok = this.compose('sit', dir, 0); this._sit = null; this.k = ''; if (!ok) return false; ctx.save(); ctx.globalAlpha *= alpha; const z = this.m.res * scale; ctx.drawImage(this.img, x - AX * z, y - (AY - 55 * PROP.y * Q) * z, CW * z, CH * z); ctx.restore(); return true;
+    this.k = ''; this._sit = P; const ok = this.compose('sit', dir, 0); this._sit = null; this.k = ''; if (!ok) return false; ctx.save(); ctx.globalAlpha *= alpha; const z = this.res0 * scale; ctx.drawImage(this.img, x - AX * z, y - (AY - 55 * PROP.y * Q) * z, CW * z, CH * z); ctx.restore(); return true;
   }
-  still(dir = 0) { this.k = ''; this.compose('idle', dir, 0); }
-  topH() { return (90 * PROP.y + 24 * PROP.h) * Q * this.m.res; }
+  still(dir = 0) { this.size(1); this.k = ''; this.compose('idle', dir, 0); }
+  topH() { return (90 * PROP.y + 24 * PROP.h) * Q * this.res0; }
   headBox() { this.still(0); const y = 90 * PROP.y * Q; return { x: AX - 66, y: AY - y - 104, s: 132 }; }
   source(tint) { return tint ? this.tinted(this.img, tint, tint) : this.img; }
 }

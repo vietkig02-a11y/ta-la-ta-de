@@ -1,6 +1,6 @@
 // Âm thanh: toàn bộ hiệu ứng và nhạc nền tổng hợp bằng Web Audio, không cần file âm thanh.
 // Hệ thống khác chỉ phát sự kiện bus.emit('sfx', tên) và bus.emit('music', cảnh).
-import { bus } from './core.js?v=078247';
+import { bus, gfx } from './core.js?v=107756';
 
 let ac = null, master, sfxBus, musBus, verb, noiseBuf;
 export const audio = { muted: false, started: false };
@@ -160,8 +160,12 @@ export function battleAmbience(on) {
   else if (!on && amb) { const a = amb; amb = null; a.g.gain.setTargetAtTime(0, ac.currentTime, 0.6); setTimeout(() => { try { a.s.stop(); } catch (e) {} }, 2500); }
 }
 bus.on('ambience', on => battleAmbience(on));
+// đông người: cùng một tiếng không chồng nhau trong tích tắc, và mỗi 0,4 giây chỉ phát một số tiếng — mỗi tiếng là cả chục nút âm thanh, dồn lại làm rè và khựng máy
+const LASTS = {}; let WIN = [];
 bus.on('sfx', name => { if (globalThis.__silent || (globalThis.__sfxQuiet && Math.random() < 0.72)) return;
   if (!ac || audio.muted || ac.state !== 'running') return;
+  const now = performance.now(); if (now - (LASTS[name] || -1e9) < (gfx.war ? 95 : 40)) return;
+  if (gfx.war) { const q = !!globalThis.__sfxQuiet, cap = q ? (gfx.touch ? 3 : 5) : gfx.touch ? 6 : 11; WIN = WIN.filter(w => now - w[0] < 400); let n = 0; for (const w of WIN) if (w[1] === q) n++; if (n >= cap) return; WIN.push([now, q]); } LASTS[name] = now;   // tiếng chiêu của mình tính riêng, không bị tiếng người khác lấn mất
   loadFiles(); if (playBuf(name)) return;
   const f = SFX[name]; if (f) f(ac.currentTime + 0.005);
 });

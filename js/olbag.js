@@ -1,26 +1,26 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, hai bộ trang bị đổi qua lại, 10 ô quanh người, chỉ số.
 // Phải: túi đồ gộp (trang bị, đan dược, ngọc · đá, nguyên liệu đột phá, linh châu, vật phẩm nhiệm vụ), dọn túi bán hoặc phân giải hàng loạt; tab Trang phục; tab Tiềm năng.
-import { W, H, input, assets, bus } from './core.js?v=078247';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=078247';
-import { save } from './quest.js?v=078247';
-import { atlases } from './entities.js?v=078247';
-import { idlePose } from './sprites.js?v=078247';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=078247';
+import { W, H, input, assets, bus } from './core.js?v=107756';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=107756';
+import { save } from './quest.js?v=107756';
+import { atlases } from './entities.js?v=107756';
+import { idlePose } from './sprites.js?v=107756';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=107756';
 import { OG_SLOTS, OG_Q, OG_STAT, OG_BAG, OG_MAXLV, ogState, ogIcon, ogName, ogStats, ogReq, ogSalvage, ogPrice,
-  ogEquip, ogUnequip, ogSalvageIt, ogSell, ogSweep, ogSweepList, ogSwapSet, ogWorn, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=078247';
-import { gemIcon, gemName, gemDesc, sockets, DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=078247';
-import { usePot } from './olvital.js?v=078247';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=078247';
-import { OL_MATS, OL_MATS2, matIcon, matsOf } from './olbreak.js?v=078247';
-import { OL_QITEMS } from './olcot.js?v=078247';
-import { qIcon } from './olmain.js?v=078247';
-import { ORBS, orbsOf, orbIcon } from './olpet.js?v=078247';
-import { linhIcon } from './olart.js?v=078247';
-import { drawCosTab } from './olcos.js?v=078247';
-import { openStall } from './olcho.js?v=078247';
-import { addAttr } from './online.js?v=078247';
-import { drawVk, vkInfo } from './olvk.js?v=078247';
+  ogEquip, ogUnequip, ogSalvageIt, ogSell, ogSweep, ogSweepList, ogSwapSet, ogWorn, ogAutoBest, ogIsOn, ogPct, ogMain, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=107756';
+import { gemIcon, gemName, gemDesc, sockets, DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=107756';
+import { usePot } from './olvital.js?v=107756';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=107756';
+import { OL_MATS, OL_MATS2, matIcon, matsOf } from './olbreak.js?v=107756';
+import { OL_QITEMS } from './olcot.js?v=107756';
+import { qIcon } from './olmain.js?v=107756';
+import { ORBS, orbsOf, orbIcon } from './olpet.js?v=107756';
+import { linhIcon } from './olart.js?v=107756';
+import { drawCosTab } from './olcos.js?v=107756';
+import { openStall } from './olcho.js?v=107756';
+import { addAttr } from './online.js?v=107756';
+import { drawVk, vkInfo } from './olvk.js?v=107756';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', ALLM = [...OL_MATS, ...OL_MATS2];
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;

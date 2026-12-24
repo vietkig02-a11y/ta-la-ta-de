@@ -1,8 +1,8 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand, gfx } from './core.js?v=078247';
-import { SCENES } from './data.js?v=078247';
-import { groundFx } from './olgfx.js?v=078247';
-import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=078247';
+import { W, H, assets, clamp, rand, gfx } from './core.js?v=107756';
+import { SCENES } from './data.js?v=107756';
+import { groundFx } from './olgfx.js?v=107756';
+import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=107756';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -27,13 +27,15 @@ export class Scene {
     this.water = [];
     this.indoor = !!this.def.interior;
     this.zoom = this.def.zoom || 1;
-    this.ground = this.def.art ? this.artGround() : this.buildGround();
+    const need = this.def.art || this.def.groundArt, make = () => this.def.art ? this.artGround() : this.buildGround(), late = need && !assets.img[need] && assets.lazyUrl && assets.lazyUrl[need];
+    // bản Online đang chờ tranh nền (màn tải che kín): khỏi dựng nền tạm cả bản đồ rồi bỏ, vào bản đồ nhanh gần gấp đôi
+    if (late && this.def.online) { const c = document.createElement('canvas'); c.width = c.height = 8; c._tmp = 1; this.ground = c; } else this.ground = make();
     // ảnh nền tải sau: dựng tạm bằng nền dự phòng, tải xong thì dựng lại
-    { const need = this.def.art || this.def.groundArt; assets.keepGround?.(need);
-      if (need && !assets.img[need] && assets.lazyUrl && assets.lazyUrl[need]) { this.loading = true; const t0 = performance.now();
-        assets.lazy(need).then(() => { this.ground = this.def.art ? this.artGround() : this.buildGround(); this.mini = this.buildMini(); this._dark = null; this.loading = false; })
-          .catch(() => { this.loading = false; });
-        setTimeout(() => { this.loading = false; }, 15000); } }
+    { assets.keepGround?.(need); const fall = () => { if (this.ground._tmp && !this.dead) { this.ground = make(); this.mini = this.buildMini(); } };
+      if (late) { this.loading = true; const t0 = performance.now();
+        const T = setTimeout(() => { fall(); this.loading = false; }, 15000);
+        assets.lazy(need).then(() => { clearTimeout(T); if (this.dead) return; this.ground = make(); this.mini = this.buildMini(); this._dark = null; this.loading = false; })
+          .catch(() => { clearTimeout(T); fall(); this.loading = false; }); } }
     this.mini = this.buildMini();
     this.initAmbient();
     this.cam = { x: 0, y: 0 };
@@ -113,7 +115,7 @@ export class Scene {
   initAmbient() {
     this.clouds = [];
     for (let i = 0; i < (this.indoor ? 0 : 5); i++) this.clouds.push({ x: Math.random() * this.w, y: Math.random() * this.h, r: 260 + Math.random() * 260, v: 14 + Math.random() * 10 });
-    const v = document.createElement('canvas'); v.width = W; v.height = H;
+    const v = document.createElement('canvas'); v.width = W; v.height = H;   // đúng cỡ màn vẽ để dán thẳng: tấm nhỏ phóng to nặng gấp mấy lần khi máy không có card đồ họa
     const vg = v.getContext('2d');
     const grad = vg.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.72);
     grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(8,4,16,0.55)');
@@ -139,7 +141,7 @@ export class Scene {
     if (!this.def.pixel) for (const c of this.clouds) { c.x += c.v * dt; c.y += c.v * 0.35 * dt; if (c.x - c.r * 1.4 > this.w) { c.x = -c.r * 1.4; c.y = Math.random() * this.h; } if (c.y - c.r > this.h) c.y = -c.r; }
     const cdx = (this.cam.x - (this.pcx ?? this.cam.x)) * this.zoom, cdy = (this.cam.y - (this.pcy ?? this.cam.y)) * this.zoom;
     this.pcx = this.cam.x; this.pcy = this.cam.y;
-    ctx.drawImage(this.vignette, 0, 0);
+    if (gfx.wk > 0.02) { ctx.globalAlpha = gfx.wk; ctx.drawImage(this.vignette, 0, 0, W, H); ctx.globalAlpha = 1; }
   }
 
   // đẩy thực thể ra khỏi vật cản (hình elip ở chân vật thể)
@@ -196,7 +198,13 @@ export class Scene {
       this._lum = L / (d.length / 4); this._dark = this._lum < 85; } catch (e) { this._dark = false; }
     return this._dark;
   }
+  // rời bản đồ: trả ngay bộ nhớ nền và các lớp phát sáng (15–60 MB mỗi bản đồ), không chờ trình duyệt dọn
+  dispose() {
+    if (this.dead) return; this.dead = true; const z = c => { if (c && c.getContext && c.width) c.width = c.height = 0; }, F = this._fx;
+    z(this.ground); z(this.vignette); if (F) { for (const L of F.layers || []) { z(L.em); z(L.bloom); } z(F.lc); z(F.fc); z(F.so); F.layers = []; }
+  }
   draw(ctx, actors, under, over, player) {
+    if (this.dead) return;
     const z = this.zoom, vw = W / z, vh = H / z;
     const cx = this.cam.x, cy = this.cam.y;
     const now = performance.now(), t = now / 1000, dt = Math.min(0.05, (now - this.lastT) / 1000); this.lastT = now;
@@ -206,9 +214,15 @@ export class Scene {
     { const sx = Math.max(0, Math.floor(cx)), sy = Math.max(0, Math.floor(cy)), sw = Math.min(this.w, Math.ceil(cx + vw) + 1) - sx, sh = Math.min(this.h, Math.ceil(cy + vh) + 1) - sy;
       if (this.def.pixel && !this.def.paint && gfx.ss === 1) ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.ground, sx, sy, sw, sh, sx, sy, sw, sh); ctx.imageSmoothingEnabled = true; }
+    // wk: 1 = đủ các lớp phủ cả màn hình (sương mép, quầng sáng nền, viền tối) · 0 = đang đánh đông trên máy yếu hoặc chọn đồ họa Thấp → nhường sức tô cho nhân vật, chuyển dần không giật hình
+    if (this.def.online) gfx.wk = Math.max(0, Math.min(1, (gfx.wk ?? 1) + (gfx.mode === 'low' || (gfx.war && (gfx.touch || gfx.ft > 24)) ? -1.4 : 1.4) * dt)); else gfx.wk = 1;
     if (this.def.online && !this.def.interior && gfx.anim) edgeMist(ctx, this, cx, cy, vw, vh, t);   // mây mù trôi ở mép
     const FX = this.def.online && gfx.anim ? groundFx(this) : null;   // bản Online: mặt sàn động (sáng, sét, dung nham, trận pháp…)
     if (FX) FX.floor(ctx, this, t, dt, player);
+    // vùng đang thấy (tọa độ thế giới): hiệu ứng, nhân vật ngoài vùng này thì khỏi vẽ
+    const V = gfx.view = gfx.view0 = [cx, cy, cx + vw, cy + vh];
+    let crowd = 0, fight = 0; for (const a of actors) { if (a.dead || !(a.isHero || a.isRemote || a.isBot)) continue; if (!a.isBot) fight++; if (a.x > cx - 120 && a.x < cx + vw + 120 && a.y > cy - 80 && a.y < cy + vh + 160) crowd++; }
+    gfx.crowd = crowd; gfx.war = fight >= 3; gfx.many = gfx.war || (crowd >= 3 && (gfx.touch || gfx.ft > 26));   // đông người (bang chiến, tổ đội, trợ chiến boss…): vẽ gọn cho người khác
     under(ctx);
     const list = [];
     for (const p of this.props) {
@@ -233,11 +247,12 @@ export class Scene {
         if (FX && p.gfx) FX.prop(ctx, p, t, a);
       } });
     }
-    for (const a of actors) list.push({ y: a.sortY ?? a.y, draw: () => {   // sortY: vật bay trên trời vẽ đè lên
+    for (const a of actors) { if (a.sortY == null && !a.isPlayer && !(a.d && (a.d.boss || a.st === 'cast')) && (a.x < V[0] - 220 || a.x > V[2] + 220 || a.y < V[1] - 70 || a.y > V[3] + 330)) continue;
+    list.push({ y: a.sortY ?? a.y, draw: () => {   // sortY: vật bay trên trời vẽ đè lên
       const m = a.noDepth ? 1 : this.scaleAt(a.y);
       if (m === 1) return a.draw(ctx);
       ctx.save(); ctx.translate(a.x, a.y); ctx.scale(m, m); ctx.translate(-a.x, -a.y); a.draw(ctx); ctx.restore();
-    } });
+    } }); }
     list.sort((a, b) => a.y - b.y);
     for (const d of list) d.draw();
     // phối cảnh không khí (xa – gần): phần xa phía trên phủ một lớp sương nhạt xanh lam, càng gần càng trong
@@ -246,7 +261,7 @@ export class Scene {
       ctx.fillStyle = g; ctx.fillRect(Math.max(0, cx - 10), hz.y0 || 0, vw + 20, hz.y1 - (hz.y0 || 0)); }
     this.drawAmbientWorld(ctx, t);
     if (FX) FX.air(ctx, this, t, dt);
-    over(ctx);
+    over(ctx); gfx.view = null;
     ctx.restore();
     if (player && this.isDark() && !player.hidden) drawTorch(ctx, this, player, t);
     if (this.night) {
@@ -278,18 +293,10 @@ function inPoly(P, x, y) {
 export function inWalk(polys, x, y) { for (const P of polys) if (inPoly(P, x, y)) return true; return false; }
 
 // ---------- ánh đuốc quanh Tạ Diệm ở bản đồ tối ----------
-let torchCv = null, holeCv = null;
+let warmCv = null;
 function drawTorch(ctx, sc, p, t) {
-  if (!torchCv) { torchCv = document.createElement('canvas'); torchCv.width = W; torchCv.height = H;
-    holeCv = document.createElement('canvas'); holeCv.width = holeCv.height = 256; const g = holeCv.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
-  const [sx, sy0] = sc.toScreen(p.x, p.y), sy = sy0 - 50 * sc.zoom, soft = sc.def.softDark, fl = 1 + Math.sin(t * 11) * 0.025 + Math.sin(t * 17.3) * 0.02, R = (soft ? 460 : 300) * sc.zoom * fl;
-  const g = torchCv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
-  g.fillStyle = soft ? 'rgba(4,4,14,0.24)' : 'rgba(4,4,14,0.62)';   // bản đồ nền vẽ: tối nhẹ để còn thấy chi tiết g.fillRect(0, 0, W, H);
-  g.globalCompositeOperation = 'destination-out'; g.drawImage(holeCv, sx - R, sy - R * 0.8, R * 2, R * 1.6);
-  ctx.drawImage(torchCv, 0, 0);
+  if (!warmCv) { warmCv = document.createElement('canvas'); warmCv.width = warmCv.height = 128; const g = warmCv.getContext('2d'), w = g.createRadialGradient(64, 64, 0, 64, 64, 64); w.addColorStop(0, 'rgba(255,170,80,1)'); w.addColorStop(1, 'rgba(255,140,60,0)'); g.fillStyle = w; g.fillRect(0, 0, 128, 128); }
+  const [sx, sy0] = sc.toScreen(p.x, p.y), sy = sy0 - 50 * sc.zoom, soft = sc.def.softDark, fl = 1 + Math.sin(t * 11) * 0.025 + Math.sin(t * 17.3) * 0.02, R = (soft ? 460 : 300) * sc.zoom * fl * 0.75;
   // quầng lửa ấm quanh người
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  const w = ctx.createRadialGradient(sx, sy, 0, sx, sy, R * 0.75); w.addColorStop(0, `rgba(255,170,80,${(soft ? 0.08 : 0.2) * fl})`); w.addColorStop(1, 'rgba(255,140,60,0)');
-  ctx.fillStyle = w; ctx.fillRect(sx - R, sy - R, R * 2, R * 2); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (soft ? 0.08 : 0.2) * fl; ctx.drawImage(warmCv, sx - R, sy - R, R * 2, R * 2); ctx.restore();
 }

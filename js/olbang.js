@@ -3,19 +3,19 @@
 //  · nhiệm vụ bang mỗi ngày · cửa hàng cống hiến · chiêu mộ đạo hữu · bang chiến (olinst.js)
 //  Chưa nối máy chủ: dữ liệu lưu theo nhân vật, thành viên là đạo hữu do máy điều khiển. Có máy chủ thì danh sách người thật nằm ở bảng cũ (olnet.js).
 // ============================================================
-import { W, H, bus, input } from './core.js?v=078247';
-import { addText } from './combat.js?v=078247';
-import { ui, button, toast, note, portrait } from './ui.js?v=078247';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=078247';
-import { save } from './quest.js?v=078247';
-import { OL_CLASSES, olExpNeed } from './oldata.js?v=078247';
-import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=078247';
-import { olRefresh } from './online.js?v=078247';
-import { giveMat } from './olbreak.js?v=078247';
-import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=078247';
-import { emblem, openAct, actState, DAILY } from './olinst.js?v=078247';
-import { NET, netOn, drawClanPanel } from './olnet.js?v=078247';
-import { drawPlaque } from './oldanh.js?v=078247';
+import { W, H, bus, input } from './core.js?v=107756';
+import { addText } from './combat.js?v=107756';
+import { ui, button, toast, note, portrait } from './ui.js?v=107756';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=107756';
+import { save } from './quest.js?v=107756';
+import { OL_CLASSES, olExpNeed } from './oldata.js?v=107756';
+import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=107756';
+import { olRefresh } from './online.js?v=107756';
+import { giveMat } from './olbreak.js?v=107756';
+import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=107756';
+import { emblem, openAct, actState, DAILY } from './olinst.js?v=107756';
+import { NET, netOn, drawClanPanel } from './olnet.js?v=107756';
+import { drawPlaque } from './oldanh.js?v=107756';
 
 const G = () => globalThis.__tldGame, today = () => new Date().toLocaleDateString('en-CA'), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const B_MAX = 10, needExp = lv => Math.round(350 * Math.pow(lv, 1.75)), cap = lv => 14 + lv * 4;

@@ -5,12 +5,12 @@
 //  2) TRANG PHỤC THEO ĐỒ: Y phục nhuộm áo, Hạ y nhuộm váy / quần, Đai lưng nhuộm đai và viền; phẩm Huyền trở lên có hoa văn thêu
 //     (trọng số vùng vải: assets/hc_<hm|hf>_<mã>.webp, dựng một lần khi đổi đồ, chia nhỏ để không khựng)
 // ============================================================
-import { assets, gfx } from './core.js?v=078247';
-import { atlases } from './entities.js?v=078247';
-import { Atlas } from './sprites.js?v=078247';
-import { olBranch } from './oldata.js?v=078247';
-import { ogState, ofTier, OF_TCOL, OG_MAT } from './olgear.js?v=078247';
-import { RigAtlas } from './olkhung.js?v=078247';
+import { assets, gfx } from './core.js?v=107756';
+import { atlases } from './entities.js?v=107756';
+import { Atlas } from './sprites.js?v=107756';
+import { olBranch } from './oldata.js?v=107756';
+import { ogState, ofTier, OF_TCOL, OG_MAT } from './olgear.js?v=107756';
+import { RigAtlas } from './olkhung.js?v=107756';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
@@ -40,11 +40,11 @@ export function drawVk(ctx, a, x, y, dir, sc, o) {
   const t = now() + (a._vkS ?? (a._vkS = Math.random() * 9)), S = sc / 0.85, k = V.h * S / CH * 1.02, i = CLS.indexOf(o.cls), sx = (i < 0 ? 0 : i) * CW, sy = o.br === 'm' ? CH : 0;
   // trễ nhịp theo bước chạy
   if (!o.still) { const n = performance.now(), dt = Math.min(0.1, (n - (a._vkT || n)) / 1000); a._vkT = n; if (a._vkx == null || Math.abs(a._vkx - x) > 300 || Math.abs(a._vky - y) > 300) { a._vkx = x; a._vky = y; } const e = 1 - Math.exp(-dt * 11); a._vkx += (x - a._vkx) * e; a._vky += (y - a._vky) * e; }
-  const lx = o.still ? 0 : Math.max(-20, Math.min(20, a._vkx - x)), ly = o.still ? 0 : Math.max(-12, Math.min(12, a._vky - y)), cast = o.cast || 0, up = Math.sin(Math.min(1, cast) * Math.PI);
+  const lite = o.lite || gfx.low, lx = o.still ? 0 : Math.max(-20, Math.min(20, a._vkx - x)), ly = o.still ? 0 : Math.max(-12, Math.min(12, a._vky - y)), cast = o.cast || 0, up = Math.sin(Math.min(1, cast) * Math.PI);
   const bob = Math.sin(t * 2.1) * 3.2 * S, tier = o.tier || 0, col = tier ? OF_TCOL[tier] : V.col, G = glow(o.cls, o.br, col), pu = 0.42 + 0.16 * Math.sin(t * 3) + 0.08 * tier + up * 0.4;
   const one = (dx, dy, rot, s0, s1, al = 1) => {   // vẽ một phần ngang [s0,s1] của ô
-    ctx.save(); ctx.translate(x + dx * S + lx, y + dy * S + ly + bob - up * 20 * S); ctx.rotate(rot); const w = CW * k * (s1 - s0), h = CH * k; ctx.imageSmoothingQuality = 'high';
-    if (G && !gfx.low) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, pu) * al; const gw = G.width, gh = G.height, f = 2 * k; ctx.drawImage(G, 20 + CW / 2 * s0 - (s0 ? 0 : 20), 0, CW / 2 * (s1 - s0) + (s0 && s1 === 1 || !s0 && s1 < 1 ? 20 : 40), gh, -w / 2 - (s0 ? 0 : 20 * f), -h / 2 - 20 * f, (CW / 2 * (s1 - s0) + (s0 && s1 === 1 || !s0 && s1 < 1 ? 20 : 40)) * f, gh * f); ctx.globalCompositeOperation = 'source-over'; }
+    ctx.save(); ctx.translate(x + dx * S + lx, y + dy * S + ly + bob - up * 20 * S); ctx.rotate(rot); const w = CW * k * (s1 - s0), h = CH * k; ctx.imageSmoothingQuality = lite ? 'low' : 'high';
+    if (G && !lite) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, pu) * al; const gw = G.width, gh = G.height, f = 2 * k; ctx.drawImage(G, 20 + CW / 2 * s0 - (s0 ? 0 : 20), 0, CW / 2 * (s1 - s0) + (s0 && s1 === 1 || !s0 && s1 < 1 ? 20 : 40), gh, -w / 2 - (s0 ? 0 : 20 * f), -h / 2 - 20 * f, (CW / 2 * (s1 - s0) + (s0 && s1 === 1 || !s0 && s1 < 1 ? 20 : 40)) * f, gh * f); ctx.globalCompositeOperation = 'source-over'; }
     ctx.globalAlpha = al; ctx.drawImage(im, sx + CW * s0, sy, CW * (s1 - s0), CH, -w / 2, -h / 2, w, h); ctx.restore(); };
   const sway = Math.sin(t * 1.3) * 0.05, al = 1;
   if (V.k === 'st') one(P[0], -66, P[1] * (1 - up) + sway - up * 0.02, 0, 1, al);
@@ -52,7 +52,7 @@ export function drawVk(ctx, a, x, y, dir, sc, o) {
   else if (V.k === 'halo') { ctx.save(); one(P[0] * 0.5, V.y ?? -88, t * (V.v ?? 0.7), 0, 1); ctx.restore(); }
   else { const s = dir >= 1 && dir <= 3 ? 1 : dir >= 5 ? -1 : 1; one((dir === 0 || dir === 4 ? 40 : 34) * s, -84, sway * 2, 0, 1); }
   // tinh điểm bay quanh (tính theo thời gian, không cấp phát)
-  if (!gfx.low) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgb(${col.join(',')})`; const n = 3 + tier;
+  if (!lite) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgb(${col.join(',')})`; const n = 3 + tier;
     for (let q = 0; q < n; q++) { const u = (t * (0.35 + q * 0.05) + q * 0.37) % 1, an = q * 2.4 + t * 0.6, r = (16 + q * 5) * S; ctx.globalAlpha = (1 - u) * 0.85; const s = (2.6 - 1.6 * u) * S; ctx.fillRect(x + lx + P[0] * S + Math.cos(an) * r - s / 2, y - (46 + u * 62) * S + Math.sin(an * 1.7) * 7 * S, s, s); } ctx.restore(); }
 }
 const wornOf = st => { const g = ogState(st), r = {}; for (const [s, u] of Object.entries(g.on)) { const it = g.bag.find(b => b.uid === u); if (it) r[s] = it; } return r; };

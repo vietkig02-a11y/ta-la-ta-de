@@ -5,11 +5,11 @@
 // · Đan dược hồi dần trong 3 giây, mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ · Tiên Lộ Hoàn hồi ngay 30%
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
 // · Huyết đan hồi theo % khí huyết tối đa (có mức tối thiểu)
-import { W, H, bus, input, assets } from './core.js?v=078247';
-import { addText, addFx } from './combat.js?v=078247';
-import { ui, button, toast, FONT } from './ui.js?v=078247';
-import { save } from './quest.js?v=078247';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=078247';
+import { W, H, bus, input, assets } from './core.js?v=107756';
+import { addText, addFx } from './combat.js?v=107756';
+import { ui, button, toast, FONT } from './ui.js?v=107756';
+import { save } from './quest.js?v=107756';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=107756';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -106,6 +106,7 @@ export function potSlot(ctx, game, x, y, kd, key) {
   ui.buttons.push({ x: x - 22, y: y - 22, w: 44, h: 44, onClick: () => usePot(game, kd) });
 }
 // trạng thái cạnh khung nhân vật: giao chiến / thoát chiến / đả tọa / thuốc đang hồi
+let RED = null;
 export function drawVitalHud(ctx, game, x, y, noChips) {
   const p = game.player; if (!p) return; const v = vs(p), st = game.state, safe = game.scene && OL_SAFE[game.scene.id], chips = [];
   if (p.dead) return;
@@ -117,7 +118,8 @@ export function drawVitalHud(ctx, game, x, y, noChips) {
     ctx.fillStyle = 'rgba(12,8,6,0.72)'; ctx.beginPath(); ctx.roundRect(x, yy, w, 19, 9); ctx.fill(); text(ctx, s, x + 8, yy + 14, 12, c, { bold: true }); });
   // dưới 25% khí huyết: viền đỏ nhấp nháy
   const k = p.hp / p.maxHp; if (k < 0.25) { const a = (0.25 - k) * 1.6 * (0.6 + 0.4 * Math.sin(performance.now() / 160));
-    const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.85); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, `rgba(170,0,0,${Math.min(0.5, a)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+    if (!RED) { RED = document.createElement('canvas'); RED.width = W / 8; RED.height = H / 8; const r = RED.getContext('2d'); r.scale(0.125, 0.125); const g = r.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.85); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, 'rgba(170,0,0,1)'); r.fillStyle = g; r.fillRect(0, 0, W, H); }
+    ctx.globalAlpha = Math.min(0.5, a); ctx.drawImage(RED, 0, 0, W, H); ctx.globalAlpha = 1; }
 }
 // hào quang đả tọa (vẽ trong thế giới, dưới chân)
 export function drawSitAura(ctx, p) { const v = p && p._v; if (!v || !v.sit) return; const t = performance.now() / 1000;

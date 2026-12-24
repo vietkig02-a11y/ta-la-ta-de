@@ -4,26 +4,26 @@
 //  · Đăng Tiên Lộ: 100 tầng, leo dần lên 5 đài     · Bang chiến: 3 linh kỳ, hai phe giao tranh
 //  Đồng đội và đối thủ là người luyện võ do máy điều khiển (olbot.js).
 // ============================================================
-import { W, H, bus, input, assets, gfx } from './core.js?v=078247';
-import { SCENES } from './data.js?v=078247';
-import { addText, addFx, pfx, fx } from './combat.js?v=078247';
-import { ui, button, toast, note, portrait } from './ui.js?v=078247';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=078247';
-import { save } from './quest.js?v=078247';
-import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpNeed, olDp, olTitle } from './oldata.js?v=078247';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=078247';
-import { spawnMob, olGainExp, olStats } from './online.js?v=078247';
-import { vitalRevive } from './olvital.js?v=078247';
-import { giveGem, randGem, gemName, DG_ITEMS, dgBody } from './olextra.js?v=078247';
-import { giveMat, matIcon, OL_MATS, OL_MATS2 } from './olbreak.js?v=078247';
-import { OF_MATS } from './olforge.js?v=078247';
-import { spreadPoints, walkable } from './olnav.js?v=078247';
-import { olBossOf } from './olquai.js?v=078247';
-import { skCast, skPreload, skTrim, skImg } from './olskfx.js?v=078247';
-import { olFxClear } from './olfx.js?v=078247';
-import { lootAll } from './olloot.js?v=078247';
-import { Hero, heroOf, botAt, botLv, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=078247';
-import { drawPlaque, TB } from './oldanh.js?v=078247';
+import { W, H, bus, input, assets, gfx } from './core.js?v=107756';
+import { SCENES } from './data.js?v=107756';
+import { addText, addFx, pfx, fx } from './combat.js?v=107756';
+import { ui, button, toast, note, portrait } from './ui.js?v=107756';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=107756';
+import { save } from './quest.js?v=107756';
+import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpNeed, olDp, olTitle } from './oldata.js?v=107756';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=107756';
+import { spawnMob, olGainExp, olStats } from './online.js?v=107756';
+import { vitalRevive } from './olvital.js?v=107756';
+import { giveGem, randGem, gemName, DG_ITEMS, dgBody } from './olextra.js?v=107756';
+import { giveMat, matIcon, OL_MATS, OL_MATS2 } from './olbreak.js?v=107756';
+import { OF_MATS } from './olforge.js?v=107756';
+import { spreadPoints, walkable } from './olnav.js?v=107756';
+import { olBossOf } from './olquai.js?v=107756';
+import { skCast, skPreload, skPreloadFar, skTrim, skImg } from './olskfx.js?v=107756';
+import { olFxClear } from './olfx.js?v=107756';
+import { lootAll } from './olloot.js?v=107756';
+import { Hero, heroOf, botAt, botLv, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=107756';
+import { drawPlaque, TB } from './oldanh.js?v=107756';
 
 const G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 const lazy = n => { const im = assets.real(n); if (!im && !lazy[n]) { lazy[n] = 1; assets.lazy(n).catch(() => { lazy[n] = 0; }); } return im; };
@@ -71,7 +71,7 @@ function mob(game, t, nm, L, x, y, kind, hp = 1, atk = 1, noLoot) {
   const e = spawnMob(game, t, nm, L, x, y, kind === 'boss' ? 'lord' : kind); if (!e) return null; e._inst = true; e.olExp = 0; e.maxHp = e.hp = Math.round(e.maxHp * hp); e.olAtk = Math.round(e.olAtk * atk * (kind === 'boss' ? 0.8 : 0.58)); e.st = 'chase'; if (noLoot) e.onDeath = () => { e.olLv = null; };
   addFx('ring', x, y - 20, { color: kind === 'boss' ? '#ff6a4a' : '#d9c7a0', life: 0.5 }); return e;
 }
-function putHero(game, h, x, y, side, o = {}) { const e = new Hero(h, x, y, side); Object.assign(e, o); (side === 'foe' ? game.enemies : game.allies).push(e); skPreload(h.cls, o.lite ? 'p' : h.br); return e; }
+function putHero(game, h, x, y, side, o = {}) { const e = new Hero(h, x, y, side); Object.assign(e, o); (side === 'foe' ? game.enemies : game.allies).push(e); const D = game._inst; if (D && D.kind !== 'duel') skPreloadFar([h]); else skPreload(h.cls, h.br); return e; }
 const mapAt = L => { const M = Object.values(OL_MAPS).filter(m => L >= m.lv[0] && L <= m.lv[1] && m.lv[1] - m.lv[0] <= 14); return M.length ? M[Math.floor(Math.random() * M.length)] : Object.values(OL_MAPS).reduce((a, b) => Math.abs(b.lv[1] - L) < Math.abs(a.lv[1] - L) ? b : a); };
 
 // ============================================================ LUẬN VÕ (1 chọi 1)

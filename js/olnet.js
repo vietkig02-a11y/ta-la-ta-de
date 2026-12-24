@@ -1,18 +1,18 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=078247';
-import { W, H, bus, input, assets, gfx } from './core.js?v=078247';
-import { drawMounted, thuOf, UP } from './olthu.js?v=078247';
-import { atlases } from './entities.js?v=078247';
-import { idlePose, drawSeated, SIT } from './sprites.js?v=078247';
-import { titleByName, drawPlaque } from './oldanh.js?v=078247';
-import { addText, pfx } from './combat.js?v=078247';
-import { ui, button, toast, note, FONT } from './ui.js?v=078247';
-import { save } from './quest.js?v=078247';
-import { OL_SERVER } from './olcfg.js?v=078247';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=078247';
-import { SCENES } from './data.js?v=078247';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=107756';
+import { W, H, bus, input, assets, gfx } from './core.js?v=107756';
+import { drawMounted, thuOf, UP } from './olthu.js?v=107756';
+import { atlases } from './entities.js?v=107756';
+import { idlePose, drawSeated, SIT } from './sprites.js?v=107756';
+import { titleByName, drawPlaque } from './oldanh.js?v=107756';
+import { addText, pfx } from './combat.js?v=107756';
+import { ui, button, toast, note, FONT } from './ui.js?v=107756';
+import { save } from './quest.js?v=107756';
+import { OL_SERVER } from './olcfg.js?v=107756';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=107756';
+import { SCENES } from './data.js?v=107756';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }

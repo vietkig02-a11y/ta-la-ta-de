@@ -69,14 +69,25 @@ export const input = {
   endFrame() { this.pressed.clear(); this.mouse.clicked = false; this.mouse.rclicked = false; },
 };
 
+// ẢNH GIẢI MÃ SẴN: vẽ <img> lên canvas lần đầu (hoặc sau khi trình duyệt dọn bộ đệm) là giải mã ngay giữa khung hình — tờ lớn mất 0,1–0,4 giây, máy khựng.
+// ImageBitmap giải mã ở luồng phụ rồi nằm yên trong bộ nhớ, lúc đánh nhau chỉ còn việc dán.
+const CIB = typeof createImageBitmap === 'function' && typeof fetch === 'function';
+export async function bitmap(url) { if (!CIB) throw new Error('no bitmap'); const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); return createImageBitmap(await r.blob()); }
+export const isBmp = im => typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap;
+
 export const assets = {
   img: {}, json: {},
-  loadImage(name, src) {
+  loadBmp(name, src) { return bitmap(src).then(b => { this.img[name] = b; return b; }, () => this.loadImage(name, src)); },
+  // ảnh giải mã sẵn không tự được trình duyệt dọn → tự giữ trong hạn mức: tờ hiệu ứng nạp theo yêu cầu, nạp trước thì bỏ trước (cần lại thì tải lại từ bộ đệm)
+  _bm: [], bmCap: 110 << 20,
+  keepBmp(k, im, redo) { if (!isBmp(im)) return; this._bm.push({ k, im, v: im.width * im.height * 4, t: performance.now(), redo }); },
+  trimBmp(cap = this.bmCap) { let sum = this._bm.reduce((s, q) => s + q.v, 0); const now = performance.now(); while (sum > cap && this._bm.length && now - this._bm[0].t > 12000) { const q = this._bm.shift(); sum -= q.v; if (this.real(q.k) === q.im) { delete this.img[q.k]; q.redo(); } } return sum; },
+  loadImage(name, src, raw) {   // raw: trang gộp lớn — không giải mã trước (bộ đệm giải mã của trang web không dùng chung với canvas)
     return new Promise((res, rej) => {
       const im = new Image();
       const done = () => { this.img[name] = im; res(im); };
       // giải mã ngoài luồng vẽ (decode) rồi mới cho dùng; máy không hỗ trợ / lỗi giải mã thì dùng luôn
-      im.onload = () => { if (!im.decode) return done(); const t = setTimeout(done, 4000), end = () => { clearTimeout(t); done(); }; im.decode().then(end, end); };   // quá 4 giây (thẻ đang ẩn) thì dùng luôn
+      im.onload = () => { if (!im.decode || raw) return done(); const t = setTimeout(done, 4000), end = () => { clearTimeout(t); done(); }; im.decode().then(end, end); };   // quá 4 giây (thẻ đang ẩn) thì dùng luôn
       im.onerror = () => rej(new Error('Không tải được ' + src));
       im.src = src;
     });
@@ -88,7 +99,7 @@ export const assets = {
     if (this.img[name]) return Promise.resolve(this.img[name]);
     if (this._lz[name]) return this._lz[name];
     const u = this.lazyUrl && this.lazyUrl[name]; if (!u) return Promise.reject(new Error('không có ' + name));
-    return (this._lz[name] = this.loadImage(name, u).catch(e => { delete this._lz[name]; throw e; }));
+    return (this._lz[name] = (this.noBmp && this.noBmp(name) ? this.loadImage(name, u) : this.loadBmp(name, u)).catch(e => { delete this._lz[name]; throw e; }));
   },
   // cắt một ô từ ảnh trang; trả undefined nếu trình duyệt hết bộ nhớ canvas (không được làm hỏng khung vẽ)
   cut(im, [x, y, w, h]) {
@@ -109,21 +120,30 @@ export const assets = {
   onDemand(packs, after) {
     for (const pk of packs) {
       const S = { im: null, req: null }, url = 'assets/' + pk.src + (pk.h ? '?h=' + pk.h : ''), tmp = '__od' + pk.src;
-      const load = () => S.req || (S.req = this.loadImage(tmp, url).then(im => { S.im = im; delete this.img[tmp]; after && after(); }).catch(() => { S.req = null; }));
+      // trang Online: giải mã cả trang ở luồng phụ, cắt xong 20 giây thì trả bộ nhớ
+      const page = () => this.bmpPages ? bitmap(url).then(b => { setTimeout(() => { if (S.im === b) { S.im = null; S.req = null; } b.close(); }, 20000); return b; }, () => this.loadImage(tmp, url)) : this.loadImage(tmp, url);
+      const load = () => S.req || (S.req = page().then(im => { S.im = im; delete this.img[tmp]; after && after(); }).catch(() => { setTimeout(() => { S.req = null; }, 4000); }));
       for (const [k, [x, y, w, h]] of Object.entries(pk.items)) {
-        this._od[k] = load;
-        this.stub(k, () => { if (!S.im) { load(); return undefined; } return this.cut(S.im, [x, y, w, h]); });
+        this._od[k] = load; let ph = null;
+        // ảnh của bản cốt truyện lỡ được gọi tới ở trang Online: trong lúc tải trả tấm trống đúng cỡ
+        const blank = () => { if (!ph) { ph = document.createElement('canvas'); ph.width = w; ph.height = h; ph._ph = 1; if (globalThis.__odLog) globalThis.__odLog.push(k); } return ph; };
+        this.stub(k, () => { if (!S.im) { load(); return pk.story ? blank() : undefined; } ph = null; return this.cut(S.im, [x, y, w, h]); });
       }
     }
   },
   onDemandFiles(list) {
-    for (const [k, url] of list) { let req = null; const load = () => { if (!req) req = this.loadImage(k, url).catch(() => { req = null; }); }; this._od[k] = load; this.stub(k, () => { load(); return undefined; }); }
+    for (const [k, url] of list) { let req = null; const load = () => { if (!req) req = this.loadBmp(k, url).then(im => this.keepBmp(k, im, () => { req = null; set(); })).catch(() => { req = null; }); }, set = () => this.stub(k, () => { load(); return undefined; }); this._od[k] = load; set(); }
   },
   // ô ảnh "ảo": lần đọc đầu mới tạo (make trả undefined khi còn đang tải)
   stub(k, make) {
     if (Object.getOwnPropertyDescriptor(this.img, k)) return;
     const fix = v => Object.defineProperty(this.img, k, { configurable: true, enumerable: true, writable: true, value: v });
-    Object.defineProperty(this.img, k, { configurable: true, enumerable: false, get: () => { const v = make(); if (v) fix(v); return v; }, set: fix });
+    Object.defineProperty(this.img, k, { configurable: true, enumerable: false, get: () => { const v = make(); if (v && !v._ph) fix(v); return v; }, set: fix });
+  },
+  // cắt sẵn cả trang biểu tượng lúc còn ở màn hình đầu (vài ô mỗi nhịp): lần đầu hiện một biểu tượng giữa trận khỏi phải giải mã cả trang
+  async precut(pk) {
+    let b; try { b = await bitmap('assets/' + pk.src + (pk.h ? '?h=' + pk.h : '')); } catch (e) { return; }
+    const L = Object.entries(pk.items); for (let i = 0; i < L.length; i += 16) { for (const [k, r] of L.slice(i, i + 16)) if (!this.real(k)) { const c = this.cut(b, r); if (c) this.img[k] = c; } await new Promise(r => setTimeout(r, 24)); } b.close();
   },
   // ảnh đã có sẵn trong bộ nhớ (không kích hoạt tải)
   real(k) { const d = Object.getOwnPropertyDescriptor(this.img, k); return (d && d.value) || null; },
@@ -158,10 +178,21 @@ const SS_STEP = [1, 1.25, 1.5];
 gfx.ss = 1; gfx.ssCap = (() => { try { const v = +localStorage.getItem('tld_ss_cap'); return SS_STEP.includes(v) ? v : 1.5; } catch (e) { return 1.5; } })();
 gfx.ssFit = canvas => { const r = canvas.getBoundingClientRect(), k = r.width * (globalThis.devicePixelRatio || 1) / W; return SS_STEP.filter(v => v <= 1 || v <= k + 0.06).pop(); };   // màn hình nhỏ thì vẽ to hơn cũng vô ích
 gfx.ssApply = (canvas, ctx, v) => { gfx.ss = v; canvas.width = Math.round(W * v); canvas.height = Math.round(H * v); ctx.setTransform(v, 0, 0, v, 0, 0); };
-let ssT = 0, ssBad = 0, ssN = 0;
+let ssT = 0, ssBad = 0, ssN = 0, wT = 0, wN = 0, hold = 0; const LO = { bad: 0, a: 0, n: 0, off: false, re: 0 };
 gfx.ssBoot = (canvas, ctx) => { let v = 1; try { v = +localStorage.getItem('tld_ss') || 1; } catch (e) {} const fit = gfx.ssFit(canvas); v = gfx.mode === 'low' ? 1 : gfx.mode === 'high' ? fit : Math.min(fit, gfx.ssCap, SS_STEP.includes(v) ? v : 1); if (v !== 1) gfx.ssApply(canvas, ctx, v); };
 gfx.ssTick = (canvas, ctx, ms) => {   // gọi đầu mỗi khung khi đang chơi; ms = thời gian khung vừa rồi
   const fit = gfx.ssFit(canvas), want = gfx.mode === 'low' ? 1 : gfx.mode === 'high' ? fit : Math.min(fit, gfx.ssCap);
+  // ĐÁNH ĐÔNG mà khung hình tụt: hạ ngay về 1280×720, vẫn dưới 30 hình/giây thì thử vẽ nhỏ thêm một nấc (không đỡ hơn thì trả lại, khỏi mờ vô ích);
+  // hết trận vài giây thì trở lại độ nét cũ (không ghi nhớ như lúc máy chậm thật)
+  if (gfx.war && gfx.mode !== 'high') {
+    hold = performance.now() + 5000; wT += ms; ssT = ssBad = ssN = 0; if (++wN < 12 || wT < 800) return; const a = wT / wN; wT = wN = 0;
+    if (gfx.ss > 1) { if (a > 19) { gfx.ssBack = gfx.ss; gfx.ssApply(canvas, ctx, 1); LO.bad = 0; } }
+    else if (gfx.ss === 1) { if (LO.off || a < 34) LO.bad = 0; else if (++LO.bad >= 2) { LO.a = a; LO.n = 0; gfx.ssBack = gfx.ssBack || 1; gfx.ssApply(canvas, ctx, 0.8); } }
+    else if (++LO.n === 3 && a > LO.a * 0.9) { LO.off = true; gfx.ssApply(canvas, ctx, 1); }
+    else if (LO.n >= 10 && a < 22 && !LO.re) { LO.re = 1; LO.bad = 1; gfx.ssApply(canvas, ctx, 1); }   // đã mượt (lúc đầu trận nặng vì còn tải ảnh): thử nét lại một lần
+    return;
+  }
+  if (gfx.ssBack) { if (performance.now() < hold) return; const b = Math.min(want, gfx.ssBack); gfx.ssBack = 0; LO.re = 0; if (gfx.ss !== b) gfx.ssApply(canvas, ctx, b); ssT = ssBad = ssN = 0; return; }
   if (gfx.mode !== 'auto') { if (gfx.ss !== want) gfx.ssApply(canvas, ctx, want); return; }
   if (gfx.ss > want) { gfx.ssApply(canvas, ctx, want); ssT = ssBad = ssN = 0; return; }
   ssT += ms; ssN++; if (ms > 26) ssBad++;

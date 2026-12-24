@@ -6,9 +6,9 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=078247';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=078247';
-import { pathEdge } from './edgefx.js?v=078247';
+import { assets } from './core.js?v=107756';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=107756';
+import { pathEdge } from './edgefx.js?v=107756';
 
 export const PS = 4;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
@@ -386,7 +386,24 @@ function waterFx(L, R, S) {
 function wideGate(im, extra) { const W = im.width, H = im.height, m = W >> 1, sw = 28, c = mk(W + extra, H), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   g.drawImage(im, 0, 0, m, H, 0, 0, m, H); for (let x = 0; x < extra; x += sw) { const w = Math.min(sw, extra - x); g.drawImage(im, m - sw / 2, 0, w, H, m + x, 0, w, H); }
   g.drawImage(im, m, 0, W - m, H, m + extra, 0, W - m, H); return c; }
+// BỘ NHỚ: mỗi bản đồ dựng xong giữ 3 tấm to (nền điểm ảnh, vùng chặn, vùng đất) = 17–31 MB và trước đây giữ mãi → đi vài chục bản đồ là máy đuối.
+// Nay rời bản đồ thì nén: hai mặt nạ còn 1 bit/điểm (~0,4 MB), nền dự phòng của bản đồ đã có tranh thì bỏ, nền điểm ảnh thật thì cất dạng webp.
+const PK = new Map(); let LIVE = null;
+const bits = c => { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, B = new Uint8Array((w * h + 7) >> 3); for (let k = 0; k < w * h; k++) if (d[k * 4 + 3] > 127 && d[k * 4] + d[k * 4 + 1] + d[k * 4 + 2] > 383) B[k >> 3] |= 1 << (k & 7); return { w, h, B }; };
+const alphaBits = c => { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, B = new Uint8Array((w * h + 7) >> 3); for (let k = 0; k < w * h; k++) if (d[k * 4 + 3] > 127) B[k >> 3] |= 1 << (k & 7); return { w, h, B }; };
+function unbits({ w, h, B }, land) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), I = g.createImageData(w, h), D = new Uint32Array(I.data.buffer), on = land ? 0xff000000 : 0xffffffff, off = land ? 0 : 0xff000000; for (let k = 0; k < w * h; k++) D[k] = B[k >> 3] >> (k & 7) & 1 ? on : off; g.putImageData(I, 0, 0); return c; }
+function packMap(id) {
+  const gk = 'cg_' + id, G = assets.real(gk), M = assets.real(gk + '_col'), Ld = assets.real(gk + '_land'), def = PK.get(id); if (!def || !M || !Ld || def.zip) return;
+  try { def.zip = { col: bits(M), land: alphaBits(Ld) }; } catch (e) { def.zip = null; return; }
+  const drop = k => { const c = assets.real(k); delete assets.img[k]; if (assets._lz) delete assets._lz[k]; if (c && c.getContext) c.width = c.height = 0; }; drop(gk + '_col'); drop(gk + '_land');
+  if (def.d.paint) { drop(gk); def.d.groundFb = 'gr_dongco'; }
+  else if (assets.lazyUrl && assets.lazyUrl[gk]) drop(gk);
+  else if (G && G.toBlob && assets.lazyUrl) G.toBlob(b => { if (!b || LIVE === id) return; assets.lazyUrl[gk] = URL.createObjectURL(b); drop(gk); }, 'image/webp', 0.95);
+}
+function reviveMap(id) { const q = PK.get(id); if (!q || !q.zip) return; const gk = 'cg_' + id; assets.img[gk + '_col'] = unbits(q.zip.col, false); assets.img[gk + '_land'] = unbits(q.zip.land, true); q.zip = null; }
+export function mapEnter(id) { if (LIVE === id) return; const old = LIVE; LIVE = id; reviveMap(id); if (old && globalThis.__OL_ONLY) setTimeout(() => { if (LIVE !== old) packMap(old); }, 2500); }
 function buildTileMap(def, id) {
+  mapEnter(id); if (def._cg) return; PK.set(id, { d: def, zip: null });
   const L = PXL[def.tileMap]; if (!L || def._cg) return; const t0 = performance.now(), R = compose(L), S = 2, gk = 'cg_' + id, ck = gk + '_col';
   assets.img[gk] = toCanvas(R.ground); assets.img[ck] = toCanvas(R.mask); const props = [];
   def.noEdgeLine = ['ol_cho', 'ol_haigiac', 'tamma'].includes(def.tileMap);

@@ -1,11 +1,11 @@
 // Bộ vẽ giao diện chung của bản Online: khung sơn mài viền vàng kép, thanh máu bóng, nút tròn kim loại, biểu tượng trạng thái.
-import { FONT } from './ui.js?v=078247';
+import { FONT } from './ui.js?v=107756';
 export const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 export const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 export function txt(ctx, s, x, y, sz = 14, col = INK, o = {}) {
   ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.textAlign = o.align || 'left';
   if (o.stroke) { ctx.lineWidth = o.stroke; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y, o.max); }
-  else { ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillText(s, x + 1, y + 1.5, o.max); }   // bóng lệch 1px, nhẹ hơn shadowBlur
+  else if (!o.flat) { ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillText(s, x + 1, y + 1.5, o.max); }   // bóng lệch 1px, nhẹ hơn shadowBlur
   ctx.fillStyle = col; ctx.fillText(s, x, y, o.max);
 }
 // khung: nền tối chuyển màu, viền vàng ngoài + viền mảnh trong, hoa văn hình thoi ở 4 góc

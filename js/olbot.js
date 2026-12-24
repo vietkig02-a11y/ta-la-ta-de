@@ -5,23 +5,29 @@
 //  · Hero: thực thể biết đánh (đủ 8 chiêu của hệ), dùng cho thách đấu, phó bản tổ đội, bang chiến, Đăng Tiên Lộ
 //  Luôn ghi rõ là "máy": đây không phải người chơi thật.
 // ============================================================
-import { gfx, dir8, W, H, bus } from './core.js?v=078247';
-import { Actor, atlases } from './entities.js?v=078247';
-import { idlePose } from './sprites.js?v=078247';
-import { addText, addFx, PFX, tickStatus, isStunned, applyStatus } from './combat.js?v=078247';
-import { skBuff } from './olskfx.js?v=078247';
-import { shot, bite } from './olfx.js?v=078247';
-import { ui, button, toast, FONT } from './ui.js?v=078247';
-import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2 } from './oldata.js?v=078247';
-import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=078247';
-import { olStats, castHit } from './online.js?v=078247';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=078247';
-import { drawMounted, thuOf, UP } from './olthu.js?v=078247';
-import { TITLES, drawPlaque } from './oldanh.js?v=078247';
-import { addSpots } from './olnav.js?v=078247';
+import { gfx, dir8, W, H, bus } from './core.js?v=107756';
+import { Actor, atlases } from './entities.js?v=107756';
+import { idlePose } from './sprites.js?v=107756';
+import { addText, addFx, PFX, tickStatus, isStunned, applyStatus } from './combat.js?v=107756';
+import { skBuff } from './olskfx.js?v=107756';
+import { shot, bite } from './olfx.js?v=107756';
+import { ui, button, toast, FONT } from './ui.js?v=107756';
+import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2 } from './oldata.js?v=107756';
+import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=107756';
+import { olStats, castHit } from './online.js?v=107756';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=107756';
+import { drawMounted, thuOf, UP } from './olthu.js?v=107756';
+import { TITLES, drawPlaque } from './oldanh.js?v=107756';
+import { addSpots } from './olnav.js?v=107756';
+import { label } from './nhe.js?v=107756';
 
 const WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const FIGHT = { tadiem: 'hf_tadiem', duchongnhan: 'm_dhn1', tantamtu: 'tantamtu2', tadaouan: 'cb_tadaouan', nguykhisuong: 'cb_nguykhisuong', covandao: 'm_cvd' };
+// tờ hình để vẽ người khác: điện thoại hoặc khi đông người dùng tờ cỡ nửa (nhẹ hơn 4–5 lần); tờ cần dùng chưa tải xong thì vẽ tạm bằng tờ đã có
+export function heroArt(cls, fight) {
+  const s = atlases[(fight ? 'ha_' : 'hs_') + cls], f = atlases[(fight ? FIGHT : WALK)[cls]]; if (!s) return f; const w = gfx.low || gfx.touch || gfx.many ? s : f, o = w === s ? f : s;
+  if (!w.lazyName) return w; w.need(); return o && !o.lazyName ? o : w;
+}
 const HO = ['Lâm', 'Diệp', 'Tiêu', 'Sở', 'Mộ Dung', 'Cố', 'Thẩm', 'Lục', 'Bạch', 'Hàn', 'Ôn', 'Giang', 'Tô', 'Liễu', 'Nam Cung', 'Vân', 'Phó', 'Kỷ', 'Ninh', 'Dung', 'Thượng Quan', 'Mạc'];
 const TM = ['Trường Phong', 'Tử Hàn', 'Vô Trần', 'Cảnh Hành', 'Dật Chi', 'Thiên Hữu', 'Minh Triệt', 'Quân Dao', 'Hạo Nhiên', 'Thanh Tùng', 'Kinh Vũ', 'Thừa Ảnh', 'Vấn Thiên', 'Mặc Thần', 'Hoài Cẩn', 'Tinh Trầm', 'Nhất Phàm', 'Bất Hối'];
 const TF = ['Nhược Tuyết', 'Thanh Loan', 'Nguyệt Dao', 'Tử Yên', 'Lạc Nhan', 'Vãn Tình', 'Sơ Hạ', 'Uyển Ca', 'Thiên Tầm', 'Ngưng Sương', 'Hồng Đậu', 'Tố Tâm', 'Yên Nhiên', 'Mộng Dao', 'Linh Lung', 'Khinh Vân', 'Bích Lạc', 'Như Sơ'];
@@ -54,11 +60,14 @@ export const botAt = (id, me) => heroOf(id, botLv(id, me));
 export const inspectBot = (h, live) => { ui.olInsp = { back: ui.panel && ui.panel !== 'olinsp' ? ui.panel : null, name: h.n, online: true, bot: h, live, clan: h.bang ? h.bang.n : '', ti: h.ti ? h.ti.name : '', d: { ...h.st.ol, gear: ogState(h.st) } }; ui.panel = 'olinsp'; };
 
 // ---------- THỰC THỂ BIẾT ĐÁNH ----------
-const busy = () => !!globalThis.__olSk && globalThis.__olSk.list().length > (gfx.low || gfx.touch ? 14 : 32);
+// số hiệu ứng chiêu của người khác được diễn cùng lúc: theo máy và theo tốc độ khung hình đang có
+const FAR = () => { const L = globalThis.__olSk ? globalThis.__olSk.list() : []; let n = 0; for (const e of L) if (e.far && !e.buff) n++; return n; };
+const roomFor = () => { const k = gfx.ft > 40 ? 0.4 : gfx.ft > 28 ? 0.65 : 1; return Math.round((gfx.touch || gfx.low ? 10 : 26) * k) - FAR(); };
+const seen = (x, y, m = 160) => { const V = gfx.view0; return !V || (x > V[0] - m && x < V[2] + m && y > V[1] - m && y < V[3] + m + 120); };
 export class Hero extends Actor {
   constructor(h, x, y, side) {
     super(h.cls, x, y); this.h = h; this.cls = h.cls; this.side = side; this.isHero = true; this.group = 'hero'; this.type = 'hero'; this.C = OL_CLASSES[h.cls];
-    this.atlas = atlases[WALK[h.cls]] || this.atlas; if (this.atlas.need) this.atlas.need(); const F = atlases[FIGHT[h.cls]]; if (F && F.need) F.need();
+    this.atlas = heroArt(h.cls, 0) || this.atlas; heroArt(h.cls, 1);
     this.S = h.S; this.hp = this.maxHp = h.S.hp; this.olLv = h.lv; this.olAtk = h.S.atk; this.olDef = h.S.def; this.olName = `${h.n} · Cấp ${h.lv}`; this.olExp = 0; this.realmL = null; this.dmgK = 1;
     this.speed = 235; this.skills = []; this.st = 'chase'; this.d = { boss: false, still: false, hp: 100, dmg: 14, sight: 1e4, reach: 0, windup: 0.4, scale: 0.85, name: h.n, char: h.cls }; this.scale = 0.85;
     this.sk = olSkills(h.st.ol).map((s, i) => ({ s, i, lv: h.st.ol.sk[i] || 0 })).filter(q => q.lv); this.cds = {}; for (const q of this.sk) this.cds[q.i] = 1 + Math.random() * 3; this.atkCd = 0.4; this.gcd = 0.8; this.think = 0; this.strafe = Math.random() < 0.5 ? 1 : -1; this.dashCd = 3; this.pose = null; this.moving = false; this.fr = Math.random() * 8;
@@ -66,7 +75,7 @@ export class Hero extends Actor {
   dmgMul() { return 1; }
   hurt(n, src, o = {}) {   // tự lo chuyện gục ngã: không rơi đồ, không tính quái
     n = Math.max(1, Math.round(n)); this.hp -= n; this.flash = 0.12; if (o.stagger) this.stagger = Math.max(this.stagger, Math.min(0.12, o.stagger));
-    const me = src && src.isPlayer; if (me || Math.random() < 0.4) addText(this.x + rand(-12, 12), this.y - 125 * this.scale, String(n), me ? '#ffe28a' : this.side === 'ally' ? '#ff9a8a' : '#e8e2d4', me ? 21 : 16);
+    const me = src && src.isPlayer; if (me || (Math.random() < (gfx.many ? 0.15 : 0.4) && seen(this.x, this.y, 0))) addText(this.x + rand(-12, 12), this.y - 125 * this.scale, String(n), me ? '#ffe28a' : this.side === 'ally' ? '#ff9a8a' : '#e8e2d4', me ? 21 : 16);
     if (this.hp <= 0 && !this.dead) { this.hp = 0; this.dead = true; this.deadT = 0; this.pose = null; bus.emit('sfx', 'death'); this.by = src; const I = G() && G()._inst; if (I && I.onHeroDead) I.onHeroDead(this, src); }
   }
   foes(game) { return (this.side === 'foe' ? [game.player, ...game.allies] : game.enemies).filter(e => e && !e.dead && !e.friendly && !e.yielded && !e.hidden); }
@@ -74,11 +83,13 @@ export class Hero extends Actor {
   hitOne(e, k, s, roll) { if (!e || e.dead) return; globalThis.__olDmg(e, 0, this, { olK: k, stagger: 0.15, olExec: s && s.exec, projectile: true, ...(roll ? { roll } : {}) }); if (s && s.st && !e.isPlayer && (!s.stP || Math.random() < s.stP)) applyStatus(e, s.st, (s.stDur || 2) * (e.isHero ? 0.6 : 1), s.st === 'bong' ? { dps: 1 } : undefined); }
   cast(q, t, game) {
     const s = q.s, C = this.C, a = Math.atan2(t.y - this.y, t.x - this.x), buff = s.t === 'buff' || s.t === 'pbuff' || s.t === 'heal'; this.dir = dir8(Math.cos(a), Math.sin(a)); this.cds[q.i] = s.cd * (1 - 0.02 * (q.lv - 1)) * rand(1, 1.25); this.gcd = buff ? 1 : 0.95; this.pose = { anim: 'cast', t: 0, dur: buff ? OL_BUFF_CAST : 0.45 };
-    if (this.lite !== true) addText(this.x, this.y - 150, s.name, `rgb(${C.col.join(',')})`, 15);
+    if (this.lite !== true && !gfx.many) addText(this.x, this.y - 150, s.name, `rgb(${C.col.join(',')})`, 15);
     if (buff) { if (s.anim) skBuff(s.anim, this, s.dur || 8, 140); this.buf = { t: s.dur || 10, crit: s.crit || 0, pen: s.pen || 0, dodge: s.dodge || 0, counter: s.counter || 0 }; return; }
     const R = C.ranged ? OL_RANGE.far : OL_RANGE.near, L = [t, ...this.foes(game).filter(e => e !== t && Math.hypot(e.x - this.x, (e.y - this.y) * 1.2) <= R).sort((u, v) => Math.hypot(u.x - t.x, u.y - t.y) - Math.hypot(v.x - t.x, v.y - t.y))].slice(0, s.m || 1), k = s.k + s.up * (q.lv - 1), roll = new Map();   // cả chiêu chỉ phán định một lần cho mỗi mục tiêu
-    if (busy()) L.forEach((e, j) => setTimeout(() => { if (!e.dead) { this.hitOne(e, k, s, roll); bite(e.x, e.y - 46, 'slash', a, 1.3); } }, 380 + j * 60));   // đánh hội đồng quá nhiều hiệu ứng: chiêu vẽ gọn
-    else castHit(this, s, L, k, a, C.col, (e, kk) => this.hitOne(e, kk, s, roll)); if (s.heal) this.hp = Math.min(this.maxHp, this.hp + this.maxHp * s.heal * 0.5);
+    // đông người: chỉ diễn chiêu trên vài mục tiêu đang thấy trên màn hình, số còn lại ăn đòn bằng nét chém gọn (sát thương không đổi)
+    const n = Math.min(roomFor(), gfx.many ? (gfx.touch || gfx.low ? 2 : 4) : 9), A = [], B = []; for (const e of L) (A.length < n && seen(e.x, e.y) ? A : B).push(e);
+    if (A.length) castHit(this, s, A, k, a, C.col, (e, kk) => this.hitOne(e, kk, s, roll));
+    B.forEach((e, j) => setTimeout(() => { if (!e.dead) { this.hitOne(e, k, s, roll); if (seen(e.x, e.y)) bite(e.x, e.y - 46, 'slash', a, 1.3); } }, 420 + j * 50)); if (s.heal) this.hp = Math.min(this.maxHp, this.hp + this.maxHp * s.heal * 0.5);
   }
   basic(t) {
     const a = Math.atan2(t.y - this.y, t.x - this.x); this.dir = dir8(Math.cos(a), Math.sin(a)); this.atkCd = rand(0.6, 0.85); this.pose = { anim: 'attack', t: 0, dur: 0.36 };
@@ -112,26 +123,27 @@ export class Hero extends Actor {
   }
   draw(ctx) { drawHero(ctx, this); if (!this.dead) heroBar(ctx, this); }
 }
+const duel1 = () => { const g = G(); return !!(g && g._inst && g._inst.kind === 'duel'); };   // đấu 1 chọi 1: đối thủ vẽ đủ chi tiết
 function drawHero(ctx, a) {
-  const h = a.h, dr = h.of && (a.dressed || (h.of[0] === 'k' && !gfx.touch)) && !a.dead && !gfx.low ? dressOf(h.cls, h.of) : null, A = (dr && dr.walk) || atlases[WALK[h.cls]] || atlases.tadiem, F = dr && dr.rig ? dr.walk : atlases[FIGHT[h.cls]], al = a.dead ? Math.max(0, 0.75 - Math.max(0, a.deadT - 1) * 0.6) : a.invuln > 0 ? 0.6 : 1; if (al <= 0) return;
+  const h = a.h, lite = gfx.many || (gfx.low && !duel1()), dr = h.of && (a.dressed || (h.of[0] === 'k' && !gfx.touch)) && !a.dead && !lite ? dressOf(h.cls, h.of) : null, A = (dr && dr.walk) || heroArt(h.cls, 0) || atlases.tadiem, F = dr && dr.rig ? dr.walk : a.pose || a.dead ? heroArt(h.cls, 1) : null, al = a.dead ? Math.max(0, 0.75 - Math.max(0, a.deadT - 1) * 0.6) : a.invuln > 0 ? 0.6 : 1; if (al <= 0) return;
   const o = { flash: a.flash > 0, alpha: al }; a._up = 0;
-  if (a.mt && !a.dead && !a.pose) { const MO = thuOf(a.mt); if (MO) { const r = drawMounted(ctx, MO, h.cls, a.x, a.y, a.dir, a.scale, { moving: a.moving, alpha: al, rig: A }); a._up = UP.v; if (r < 0) return; ctx.save(); ctx.translate(0, -UP.v); try { const q = A.m.anims.idle ? idlePose(A, a, a.dir) : ['walk', 0]; drawVk(ctx, a, a.x, a.y, a.dir, a.scale, { cls: h.cls, br: h.br, tier: h.vt }); A.draw(ctx, q[0], a.dir, q[1], a.x, a.y, a.scale, o); } finally { ctx.restore(); } return; } }
-  a.shadow(ctx); const V = a.dead ? null : { cls: h.cls, br: h.br, tier: h.vt, cast: a.pose ? a.pose.t / a.pose.dur : 0 }; if (V) { if (!gfx.low && globalThis.__olOrbit) globalThis.__olOrbit(ctx, h.cls, h.br, a.x, a.y, a.scale, false); drawVk(ctx, a, a.x, a.y, a.dir, a.scale, V); }
+  if (a.mt && !a.dead && !a.pose) { const MO = thuOf(a.mt); if (MO) { const r = drawMounted(ctx, MO, h.cls, a.x, a.y, a.dir, a.scale, { moving: a.moving, alpha: al, rig: A }); a._up = UP.v; if (r < 0) return; ctx.save(); ctx.translate(0, -UP.v); try { const q = A.m.anims.idle ? idlePose(A, a, a.dir) : ['walk', 0]; drawVk(ctx, a, a.x, a.y, a.dir, a.scale, { cls: h.cls, br: h.br, tier: h.vt, lite }); A.draw(ctx, q[0], a.dir, q[1], a.x, a.y, a.scale, o); } finally { ctx.restore(); } return; } }
+  a.shadow(ctx); const V = a.dead ? null : { cls: h.cls, br: h.br, tier: h.vt, lite, cast: a.pose ? a.pose.t / a.pose.dur : 0 }; if (V) { if (!lite && globalThis.__olOrbit) globalThis.__olOrbit(ctx, h.cls, h.br, a.x, a.y, a.scale, false); drawVk(ctx, a, a.x, a.y, a.dir, a.scale, V); }
   if (a.pose && F && !F.lazyName) { const n = F.m.anims[a.pose.anim] ? a.pose.anim : 'cast'; F.draw(ctx, F.m.anims[n] ? n : 'walk', a.dir, Math.min(7.99, a.pose.t / a.pose.dur * 8), a.x, a.y, a.scale, o); }
   else if (a.dead) { const S = F && F.m.anims.fall ? F : A; S.draw(ctx, S.m.anims.fall ? 'fall' : 'walk', a.dir, Math.min(7, 3 + a.deadT * 8), a.x, a.y, a.scale, o); }
   else if (a.moving) A.draw(ctx, A.m.anims.run ? 'run' : 'walk', a.dir, a.fr, a.x, a.y, a.scale, o);
   else if (A.m.anims.idle) { const q = idlePose(A, a, a.dir); A.draw(ctx, q[0], a.dir, q[1], a.x, a.y, a.scale, o); } else A.draw(ctx, 'walk', a.dir, 0, a.x, a.y, a.scale, o);
-  if (V) { drawVk(ctx, a, a.x, a.y, a.dir, a.scale, { ...V, front: 1 }); if (!gfx.low && globalThis.__olOrbit) globalThis.__olOrbit(ctx, h.cls, h.br, a.x, a.y, a.scale, true); }
+  if (V) { drawVk(ctx, a, a.x, a.y, a.dir, a.scale, { ...V, front: 1 }); if (!lite && globalThis.__olOrbit) globalThis.__olOrbit(ctx, h.cls, h.br, a.x, a.y, a.scale, true); }
 }
 const T = (ctx, s, x, y, sz, col, o = {}) => { ctx.font = `${o.bold === false ? '' : 'bold '}${sz}px ${FONT}`; ctx.textAlign = o.align || 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = o.lw || 3.5; ctx.strokeStyle = 'rgba(10,6,4,0.9)'; ctx.strokeText(s, x, y, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); };
-const topOf = a => { const A = atlases[WALK[a.cls]], th = A && A.topH ? A.topH() : null; return a.y - (a._up || 0) - (th ? th * a.scale + 8 : 128); };
+const topOf = a => { const A = heroArt(a.cls, 0), th = A && A.topH ? A.topH() : null; return a.y - (a._up || 0) - (th ? th * a.scale + 8 : 128); };
 function heroBar(ctx, a) {
-  const y = topOf(a), k = clamp(a.hp / a.maxHp, 0, 1), foe = a.side === 'foe', col = foe ? '#ff9a8a' : '#9fe6ff', w = 72; ctx.save(); T(ctx, a.h.n, a.x, y - 6, 13, col); ctx.fillStyle = 'rgba(8,5,5,0.85)'; ctx.fillRect(a.x - w / 2 - 1.5, y - 1.5, w + 3, 8); ctx.fillStyle = foe ? '#e8483a' : '#46c26a'; ctx.fillRect(a.x - w / 2, y, w * k, 5); ctx.restore();
+  const y = topOf(a), k = clamp(a.hp / a.maxHp, 0, 1), foe = a.side === 'foe', col = foe ? '#ff9a8a' : '#9fe6ff', w = 72; ctx.save(); label(ctx, `${a.h.n} · ${a.h.lv}`, a.x, y - 6, { font: `bold 13px ${FONT}`, sz: 13, col, lw: 3.5, align: 'center' }); ctx.fillStyle = 'rgba(8,5,5,0.85)'; ctx.fillRect(a.x - w / 2 - 1.5, y - 1.5, w + 3, 8); ctx.fillStyle = foe ? '#e8483a' : '#46c26a'; ctx.fillRect(a.x - w / 2, y, w * k, 5); ctx.restore();
 }
 
 // ---------- ĐẠO HỮU TRONG THÀNH ----------
 class Wander {
-  constructor(h, x, y) { this.h = h; this.cls = h.cls; this.x = x; this.y = y; this.home = [x, y]; this.dir = 0; this.scale = 0.85; this.fr = Math.random() * 8; this.moving = false; this.wait = rand(1, 9); this.to = null; this.r = 22; this.isBot = true; const A = atlases[WALK[h.cls]]; if (A && A.need) A.need(); }
+  constructor(h, x, y) { this.h = h; this.cls = h.cls; this.x = x; this.y = y; this.home = [x, y]; this.dir = 0; this.scale = 0.85; this.fr = Math.random() * 8; this.moving = false; this.wait = rand(1, 9); this.to = null; this.r = 22; this.isBot = true; heroArt(h.cls, 0); }
   shadow(ctx) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(this.x, this.y, 24, 8, 0, 0, 7); ctx.fill(); }
   update(dt, game) {
     if (this.to) { const dx = this.to[0] - this.x, dy = this.to[1] - this.y, l = Math.hypot(dx, dy); if (l < 8 || (this.walkT -= dt) <= 0) { this.to = null; this.moving = false; this.wait = rand(4, 16); return; } const x0 = this.x, y0 = this.y; const v = this.mt ? 190 : 105; this.x += dx / l * v * dt; this.y += dy / l * v * dt; if (game.scene.collide) game.scene.collide(this); if (Math.hypot(this.x - x0, this.y - y0) < 20 * dt) { this.to = null; this.wait = 1; this.moving = false; return; } this.dir = dir8(dx, dy); this.moving = true; this.fr += dt * 9; return; }
@@ -156,8 +168,9 @@ globalThis.__olBotActors = () => BT.L;
 export const townBots = () => BT.L;
 export function drawBotLabels(ctx, game) {
   const sc = game.scene, team = (game.state.ol.team || []);
+  const p = game.player, near = gfx.low || gfx.many ? new Set([...BT.L].sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).slice(0, 2)) : null;   // máy yếu / đông: chỉ hai người gần nhất có danh hiệu chuyển động
   for (const b of BT.L) { const [sx, sy] = sc.toScreen(b.x, topOf(b)), h = b.h; if (sx < -60 || sx > W + 60 || sy < -20 || sy > H + 60) continue;
-    if (h.ti) drawPlaque(ctx, h.ti, sx, sy - 40, 0.5, h.id); T(ctx, `${h.bang ? '[' + h.bang.n + '] ' : ''}${h.n} · ${h.lv}`, sx, sy - 6, 12, team.includes(h.id) ? '#9fe68a' : '#cfe6ff');
+    if (h.ti) drawPlaque(ctx, h.ti, sx, sy - 40, 0.5, h.id, near && !near.has(b)); label(ctx, `${h.bang ? '[' + h.bang.n + '] ' : ''}${h.n} · ${h.lv}`, sx, sy - 6, { font: `bold 12px ${FONT}`, sz: 12, col: team.includes(h.id) ? '#9fe68a' : '#cfe6ff', lw: 3.5, align: 'center' });
     const [bx, by] = sc.toScreen(b.x, b.y); if (!ui.panel) ui.buttons.push({ x: bx - 32, y: sy - 24, w: 64, h: by - sy + 26, onClick: () => { ui.olBot = { h, x: bx, y: by - 70, t: performance.now() }; } }); }
   const c = ui.olBot; if (!c) return; const h = c.h, L = [['Xem thông tin', () => inspectBot(h), 1], ['Thách đấu', () => globalThis.__olDuel(game, h)], [team.includes(h.id) ? 'Rời tổ đội' : 'Mời tổ đội', () => teamToggle(game, h)], ['Mời vào bang', () => globalThis.__olBangMoi && globalThis.__olBangMoi(game, h)], ['Đóng', () => {}]], x = clamp(c.x + 24, 8, W - 196), y = clamp(c.y, 60, H - 250);
   ctx.fillStyle = 'rgba(16,10,6,0.96)'; ctx.beginPath(); ctx.roundRect(x, y, 186, 60 + L.length * 34, 10); ctx.fill(); ctx.strokeStyle = '#d9b56a'; ctx.lineWidth = 1.5; ctx.stroke(); T(ctx, h.n, x + 93, y + 22, 15, '#ffe28a'); T(ctx, `${OL_CLASSES[h.cls].name} · cấp ${h.lv} · máy điều khiển`, x + 93, y + 40, 10.5, '#b9ab8e', { bold: false, lw: 2 });

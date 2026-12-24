@@ -1,12 +1,16 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand } from './core.js?v=078247';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=078247';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=078247';
+import { assets, bus, dist, rand, gfx } from './core.js?v=107756';
+import { floatDraw, floatFree, dot } from './nhe.js?v=107756';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=107756';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=107756';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
 export function addText(x, y, text, color = '#fff', size = 20) {
   if (globalThis.__fxOn) globalThis.__fxTap('text', [x, y, text, color, size]);
+  // đông người: chữ nhỏ (số của người khác) nhường chỗ; ngoài màn hình thì khỏi tạo
+  if (fx.texts.length >= (gfx.touch ? 14 : 30)) { if (size < 18) return; const i = fx.texts.findIndex(t => t.size < 18); if (i >= 0) floatFree(fx.texts.splice(i, 1)[0]); else if (fx.texts.length > 44) floatFree(fx.texts.shift()); }
+  { const V = gfx.view0; if (V && size < 18 && (x < V[0] - 40 || x > V[2] + 40 || y < V[1] - 40 || y > V[3] + 60)) return; }
   fx.texts.push({ x, y, text, color, size, t: 0 });
 }
 export function addFx(kind, x, y, opts = {}) {
@@ -204,13 +208,15 @@ export function updateFx(dt) {
   fx.list = fx.list.filter(f => (f.t += dt) < f.life);
   // giới hạn số hạt/hiệu ứng cùng lúc (bỏ bớt hạt cũ nhất) để không tụt khung hình khi đánh nhau đông
   { const cap = globalThis.__lowGfx ? 220 : 480; if (fx.list.length > cap) { let drop = fx.list.length - cap; fx.list = fx.list.filter(f => !(drop > 0 && (f.kind === 'p' || f.kind === 'shard' || f.vx != null) && drop--)); } }
-  fx.texts = fx.texts.filter(t => (t.t += dt) < 0.9);
+  fx.texts = fx.texts.filter(t => (t.t += dt) < 0.9 || (floatFree(t), false));
   fx.shake = Math.max(0, fx.shake - dt * 30);
 }
 
 export function drawFx(ctx, scaleAt) {
+  const V0 = gfx.view;
   for (const f of fx.list) {
     if (f.t < 0) continue;
+    if (V0 && f.kind !== 'sheet' && f.kind !== 'gather' && (f.x < V0[0] - 160 || f.x > V0[2] + 160 || f.y < V0[1] - 160 || f.y > V0[3] + 260)) continue;   // ngoài màn hình
     const k = f.t / f.life;
     ctx.save();
     // cảnh nội thất phóng to nhân vật theo chiều sâu: hiệu ứng phóng theo cùng tỉ lệ
@@ -227,15 +233,13 @@ export function drawFx(ctx, scaleAt) {
       // hiệu ứng trúng đòn của chuỗi quyền cước: xanh ngọc (quyền, cước) hoặc vàng kim (chưởng, phi cước)
       ctx.globalCompositeOperation = 'lighter';
       const col = f.col || (f.gold ? [255, 205, 110] : [120, 230, 255]), R = (f.big ? 70 : 44) * (0.5 + k);
-      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, R);
-      g.addColorStop(0, `rgba(255,255,245,${0.95 * (1 - k)})`); g.addColorStop(0.35, `rgba(${col},${0.6 * (1 - k)})`); g.addColorStop(1, `rgba(${col},0)`);
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, R, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1 - k; ctx.drawImage(dot(typeof col === 'string' ? col.split(',').map(Number) : col, 'hit'), f.x - R, f.y - R, R * 2, R * 2); ctx.globalAlpha = 1;
       ctx.strokeStyle = `rgba(${col},${1 - k})`; ctx.lineWidth = 2.5;
-      const n = f.big ? 14 : 9;
+      const n = f.big ? 14 : 9; ctx.beginPath();
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + (f.seed || 0), r0 = R * 0.35, r1 = R * (0.9 + (i % 3) * 0.25);
-        ctx.beginPath(); ctx.moveTo(f.x + Math.cos(a) * r0, f.y + Math.sin(a) * r0 * 0.8); ctx.lineTo(f.x + Math.cos(a) * r1, f.y + Math.sin(a) * r1 * 0.8); ctx.stroke();
-      }
+        ctx.moveTo(f.x + Math.cos(a) * r0, f.y + Math.sin(a) * r0 * 0.8); ctx.lineTo(f.x + Math.cos(a) * r1, f.y + Math.sin(a) * r1 * 0.8);
+      } ctx.stroke();
       ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, R * 0.8, f.ang - 1.1, f.ang + 1.1); ctx.stroke();
     } else if (f.kind === 'slash') {
       ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = '#ffe9f2'; ctx.lineWidth = 6;
@@ -248,9 +252,7 @@ export function drawFx(ctx, scaleAt) {
       ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.beginPath(); ctx.ellipse(0, 0, 6, 3, 0, 0, Math.PI * 2); ctx.fill();
     } else if (f.kind === 'bloom') {
       ctx.globalCompositeOperation = 'lighter';
-      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, 30 + k * 70);
-      g.addColorStop(0, `rgba(255,210,235,${0.9 * (1 - k)})`); g.addColorStop(1, 'rgba(255,120,180,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, 30 + k * 70, 0, Math.PI * 2); ctx.fill();
+      const R = 30 + k * 70; ctx.globalAlpha = 0.9 * (1 - k); ctx.drawImage(dot([255, 175, 214], 'lin'), f.x - R, f.y - R, R * 2, R * 2);
     } else if (f.kind === 'charge') {
       ctx.globalCompositeOperation = 'lighter';
       const r = 26 * (1 - k) + 8;
@@ -263,17 +265,10 @@ export function drawFx(ctx, scaleAt) {
     }
     ctx.restore();
   }
-  ctx.textAlign = 'center';
   for (const t of fx.texts) {
-    const k = t.t / 0.9;
-    ctx.globalAlpha = 1 - k * k;
-    // số sát thương: phông Baloo 2 đậm, nảy to lúc vừa hiện, viền tối và bóng đổ cho dễ đọc
-    const num = /^\d+$/.test(t.text), pop = 1 + 0.45 * Math.max(0, 1 - t.t / 0.12), sz = Math.round(t.size * (num ? 1.15 : 1) * pop), yy = t.y - k * 40;
-    ctx.font = `800 ${sz}px "Baloo 2", "Trebuchet MS", sans-serif`;
-    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, sz * 0.2); ctx.strokeStyle = 'rgba(20,8,4,0.85)';
-    ctx.strokeText(t.text, t.x, yy);
-    ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, yy);
-    if (num) { ctx.globalAlpha *= 0.35; ctx.fillStyle = '#fff'; ctx.fillText(t.text, t.x, yy - sz * 0.08); }
+    const k = t.t / 0.9, V = V0; if (V && (t.x < V[0] - 60 || t.x > V[2] + 60 || t.y < V[1] - 10 || t.y > V[3] + 60)) continue;
+    // số sát thương: phông Baloo 2 đậm, nảy to lúc vừa hiện, viền tối cho dễ đọc — vẽ sẵn thành ảnh lúc hiện ra, mỗi khung chỉ dán
+    ctx.globalAlpha = 1 - k * k; floatDraw(ctx, t, t.y - k * 40, 1 + 0.45 * Math.max(0, 1 - t.t / 0.12));
   }
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
 }
@@ -533,9 +528,7 @@ const DRAW = {
     }
     const x = f.shape === 'ember' ? f.x + Math.sin(f.t * 9 + (f.wob || 0)) * 5 : f.x, r = f.size * (f.shape === 'ember' ? 1 - k * 0.6 : 1);
     if (!isFinite(x) || !isFinite(f.y) || !(r > 0)) return;
-    const g = ctx.createRadialGradient(x, f.y, 0, x, f.y, r * 3);
-    g.addColorStop(0, rgba([255, 255, 240], a)); g.addColorStop(0.3, rgba(f.col, a * 0.9)); g.addColorStop(1, rgba(f.col, 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, f.y, r * 3, 0, TAU); ctx.fill();
+    ctx.globalAlpha = Math.max(0, Math.min(1, a)); ctx.drawImage(dot(f.col), x - r * 3, f.y - r * 3, r * 6, r * 6);
   },
   gather(ctx, f, k) {
     const e = f.ent; if (e && (e.dead || e.st !== 'windup')) return;

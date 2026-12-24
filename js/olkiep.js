@@ -7,15 +7,15 @@
 //  · Máu mất không hồi được: còn sống qua đạo thứ 9 là vượt kiếp, hết máu là thất bại. Xong thì chờ người chơi bấm Tiếp tục
 //  Ảnh trời mây, mây rời, sét, Lôi Long, nổ sét, rồng, phượng vẽ bằng Gemini (pfx/pfx_x16_kp_*).
 // ============================================================
-import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=078247';
-import { fx, PFX } from './combat.js?v=078247';
-import { button, FONT, ui } from './ui.js?v=078247';
-import { skImg } from './olskfx.js?v=078247';
-import { zigzag } from './olforge.js?v=078247';
-import { olBranch } from './oldata.js?v=078247';
-import { streams3, gl3ok } from './olgl.js?v=078247';
-import { INK_ART, inkArt, inkRelease, drawDragonCoil, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=078247';
-import { pillarK, TS, RAW2, NAMES2, TIEN_ART, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, swarm, swordRing, pillars, mainPillar, dragons4, heaven, heavenStage, finBack, finFront, finDragons } from './oltien.js?v=078247';
+import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=107756';
+import { fx, PFX } from './combat.js?v=107756';
+import { button, FONT, ui } from './ui.js?v=107756';
+import { skImg } from './olskfx.js?v=107756';
+import { zigzag } from './olforge.js?v=107756';
+import { olBranch } from './oldata.js?v=107756';
+import { streams3, gl3ok } from './olgl.js?v=107756';
+import { INK_ART, inkArt, inkRelease, drawDragonCoil, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=107756';
+import { pillarK, TS, RAW2, NAMES2, TIEN_ART, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, swarm, swordRing, pillars, mainPillar, dragons4, heaven, heavenStage, finBack, finFront, finDragons } from './oltien.js?v=107756';
 
 const ARX = 250, ARY = 150, SQ = 0.55;        // vòng trận (đơn vị bản đồ) · độ dẹt góc nhìn 2.5D
 const T_BURST = 1.7, T_PT = 7;                   // vượt kiếp: lúc cột sáng bùng nổ · lúc pháp tướng hiện trong cột
@@ -52,7 +52,7 @@ const HERO = {
   duchongnhan: { im: 'bt_dhn', h: 230, pt: { p: 'pt_dhn' } },
   tadaouan: { im: 'bt_tdq', h: 226, pt: { p: 'ptc02' } },
 };
-const PT_HEAD = { pt_td: 0.13, ptc32: 0.17, pt_nks: 0.27, pt_ttt: 0.16, pt_cvd2: 0.22, pt_cvd3: 0.2, pt_dhn: 0.2, ptc02: 0.17 };
+const PT_HEAD = { pt_td: 0.13, ptc32: 0.17, pt_nks: 0.27, pt_ttt: 0.25, pt_cvd2: 0.22, pt_cvd3: 0.2, pt_dhn: 0.2, ptc02: 0.17 };
 const ART = ['kp_sky', 'kp_eye', 'kp_clouds', 'kp_bolts', 'kp_bolts_g', 'kp_impact', 'kp_impact_g', 'kp_loilong', 'gq_inflow', ...INK_ART];
 // mây rời trôi vào che trời: [ô trong tờ, x, y, cỡ, lật, trễ]
 const PUFFS = [

@@ -1,9 +1,9 @@
 // Hiệu ứng động trên mặt sàn bản đồ Online (dữ liệu: olgfxdata.js).
 //  floor(): sát nền, dưới nhân vật — bóng mây, sương, vết nứt/dung nham/nước tự sáng và chảy, trận pháp, linh quang, bọt khí, tia điện, vết sét.
 //  prop(): ánh đèn, lửa chậu, khói lư hương, tinh thể phát sáng.   air(): tàn lửa, hồn hỏa, đom đóm, bụi cát, sét.   screen(): chớp, tia nắng.
-import { W, H, gfx, assets } from './core.js?v=078247';
-import { solidAt } from './olcol.js?v=078247';
-import { GFX, BOSSFX, ROOMFX, PROPFX } from './olgfxdata.js?v=078247';
+import { W, H, gfx, assets } from './core.js?v=107756';
+import { solidAt } from './olcol.js?v=107756';
+import { GFX, BOSSFX, ROOMFX, PROPFX } from './olgfxdata.js?v=107756';
 
 const TAU = Math.PI * 2, R = Math.random, rr = (a, b) => a + R() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -104,6 +104,7 @@ const along = (l, d) => { let i = 1; while (i < l.cum.length - 1 && l.cum[i] < d
 // mức hiệu ứng tự chỉnh theo độ mượt thật của máy (2 đủ · 1 bớt · 0 tối thiểu). Cài đặt Đồ họa Cao/Thấp thì giữ cố định.
 let LV = 2, lvT = -1; const drops = [0, 0, 0];
 function level(t) {
+  if (gfx.war && (gfx.touch || gfx.mode !== 'high')) return 0;   // đang đánh hội đồng: nhường sức máy cho nhân vật và chiêu thức
   if (gfx.mode === 'high') return 2; if (gfx.mode === 'low') return 0;
   if (lvT < 0 || t < lvT) lvT = t;
   if (gfx.ft > 33 && LV > 0 && t - lvT > 4) { drops[LV]++; LV--; lvT = t; }
@@ -239,7 +240,7 @@ class GroundFx {
       if (!this.seen(o.x, o.y, o.r + 30)) continue;
       const g = glow(o.col), dir = Math.sign(o.sp);
       ctx.globalCompositeOperation = o.norm ? 'source-over' : 'lighter';
-      for (let k = 0; k < o.n; k++) for (let j = 0; j < 9; j++) { const a = t * o.sp + k * TAU / o.n - j * 0.055 * dir, s = 30 - j * 2.6; ctx.globalAlpha = 0.95 - j * 0.1; ctx.drawImage(g, o.x + Math.cos(a) * o.r - s / 2, o.y + Math.sin(a) * o.r * o.s - s / 2, s, s); }
+      for (let k = 0; k < o.n; k++) for (let j = 0, J = this.lv ? 9 : 4; j < J; j++) { const a = t * o.sp + k * TAU / o.n - j * 0.055 * dir, s = 30 - j * 2.6; ctx.globalAlpha = 0.95 - j * 0.1; ctx.drawImage(g, o.x + Math.cos(a) * o.r - s / 2, o.y + Math.sin(a) * o.r * o.s - s / 2, s, s); }
     }
     ctx.globalCompositeOperation = 'lighter';
     for (const l of this.lines) {
@@ -294,7 +295,7 @@ class GroundFx {
 
   // mọi lớp phát sáng gộp vào một tấm nhỏ (1/4) rồi mới phóng lên màn một lần, cập nhật ~30 lần/giây cho nhẹ máy
   drawLayers(ctx, t, q) {
-    if (!this.layers.length || (!this.lv && !this.layers.some(l => l.o.bloom && l.o.bloom[0] >= 0.1))) return;
+    const wk = gfx.wk ?? 1; if (wk < 0.03 || !this.layers.length || (!this.lv && !this.layers.some(l => l.o.bloom && l.o.bloom[0] >= 0.1))) return;
     const V = this.V, cw = Math.ceil(V.w / 4) + 5, ch = Math.ceil(V.h / 4) + 5, N = 256;
     if (!this.lc || this.lc.width !== cw || this.lc.height !== ch) { this.lc = mk(cw, ch); this.lg = this.lc.getContext('2d'); this.fc = mk(cw, ch); this.fg = this.fc.getContext('2d'); for (const l of this.layers) l.pat = null; this.lcT = -1; }
     if (t - this.lcT > (this.lv > 1 ? 0.03 : 0.048) || Math.abs(V.x0 - this.lcX * 4) > 20 || Math.abs(V.y0 - this.lcY * 4) > 20) {
@@ -315,7 +316,7 @@ class GroundFx {
         lg.globalAlpha = L.o.shine * (0.86 + 0.14 * Math.sin(t * 2.6)); lg.drawImage(this.fc, 0, 0);
       }
     }
-    ctx.globalAlpha = 1; ctx.drawImage(this.lc, this.lcX * 4, this.lcY * 4, cw * 4, ch * 4);
+    ctx.globalAlpha = wk; ctx.drawImage(this.lc, this.lcX * 4, this.lcY * 4, cw * 4, ch * 4); ctx.globalAlpha = 1;
   }
 
   // ---------- ánh sáng của mô hình (vẽ ngay sau mô hình để đúng chiều sâu) ----------

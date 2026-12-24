@@ -1,10 +1,10 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx } from './core.js?v=078247';
-import { fx, particle, addFx, PFX } from './combat.js?v=078247';
-import { OL_SKILLS_MA } from './oldata.js?v=078247';
-import { crater } from './olfx.js?v=078247';
+import { assets, bus, gfx, bitmap } from './core.js?v=107756';
+import { fx, particle, addFx, PFX } from './combat.js?v=107756';
+import { OL_SKILLS_MA } from './oldata.js?v=107756';
+import { crater } from './olfx.js?v=107756';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -41,49 +41,67 @@ const SETS = { tadiem: ['tdj', 'tdk', 'td1', 'td2', 'td3', 'td4', 'td5', 'td6', 
 const REQ = {};
 // khung của biểu tượng / ảnh minh hoạ tính theo cỡ thật của tờ ảnh
 function fitMeta(k, im) { const m = PFX['x16_' + k], w = im.width / 4; if (m && m.fw !== w && w > 0) { m.fw = m.fh = w; m.pivot = [w * A[k][0], w * A[k][1]]; } }
+// cỡ tờ: máy tính dùng tờ gốc 1536 · điện thoại dùng m16_ (1024) · chiêu của người khác khi đông dùng s16_ (512, nhẹ hơn 9 lần). Ảnh giải mã sẵn ở luồng phụ.
+const SM = new Map(), SMR = {};
+export function skSmall(k) {
+  let v = SM.get(k); if (v) { v.u = performance.now(); return v.im; }
+  const u = assets.skUrl && assets.skUrl['pfx/s16_' + k]; if (!u) return skImg(k);
+  if (!SMR[k]) { SMR[k] = 1; bitmap(u).then(im => { SM.set(k, { im, u: performance.now() }); while (SM.size > (gfx.touch ? 64 : 110)) { let o = null; for (const [q, x] of SM) if (!o || x.u < o[1].u) o = [q, x]; SM.delete(o[0]); SMR[o[0]] = 0; } }, () => { SMR[k] = 2; setTimeout(() => { SMR[k] = 0; }, 8000); }); }
+  return assets.real('pfx/pfx_x16_' + k);
+}
 export function skImg(k) {
-  if (k === 'nks_ult') return assets.img.pfx_nks_ult || assets.img['pfx/pfx_nks_ult'] || null;
   const key = 'pfx/pfx_x16_' + k, have = assets.img[key]; if (have) { fitMeta(k, have); return have; }
-  const u = assets.skUrl && assets.skUrl[key];
-  if (u && !REQ[key]) { REQ[key] = 1; const im = new Image(); im.src = u;
-    // điện thoại: thu tờ 1536 về 1024 ngay lúc tải (mỗi tờ đỡ hơn nửa bộ nhớ, đỡ giật khi tung chiêu)
-    const slim = () => { if (!gfx.touch || im.naturalWidth <= 1024 || im.naturalWidth !== im.naturalHeight) return im; const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); if (!g) return im; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, 1024, 1024); return c; };
-    const done = () => { const v = slim(); assets.img[key] = v; fitMeta(k, v); };
-    const plain = () => { if (im.complete && im.naturalWidth) done(); else { im.onload = done; im.onerror = () => { REQ[key] = 0; }; } };
-    if (im.decode) im.decode().then(done, plain); else plain(); }
+  const U = assets.skUrl, u = U && ((gfx.touch && U['pfx/m16_' + k]) || U[key]);
+  if (!u) return k === 'nks_ult' ? assets.img.pfx_nks_ult || assets.img['pfx/pfx_nks_ult'] || null : null;
+  if (!REQ[key]) { REQ[key] = 1; if (FILM.test(k)) film(k, key, u); else assets.loadBmp(key, u).then(im => fitMeta(k, im), () => { REQ[key] = 0; }); }
   return null;
+}
+// tranh của đoạn đột phá (dùng cả cho WebGL): giữ thẻ ảnh thường; điện thoại thu tờ 1536 về 1024 ngay lúc tải
+const FILM = /^(bt|kp|dt|tm|kd|kf|kq|gq|lk)_/;
+function film(k, key, u) {
+  const im = new Image(); im.src = u;
+  const slim = () => { if (!gfx.touch || im.naturalWidth <= 1024 || im.naturalWidth !== im.naturalHeight) return im; const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); if (!g) return im; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, 1024, 1024); return c; };
+  const done = () => { const v = slim(); assets.img[key] = v; fitMeta(k, v); };
+  const plain = () => { if (im.complete && im.naturalWidth) done(); else { im.onload = done; im.onerror = () => { REQ[key] = 0; }; } };
+  if (im.decode) im.decode().then(done, plain); else plain();
 }
 const SETS_MA = {}; for (const [k, m] of Object.entries(MA)) (SETS_MA[m.cls] || (SETS_MA[m.cls] = [])).push(k);
 SETS_MA.covandao.push('ma_cvd4b', 'ma_cvd8b', 'ma_riftc');   // tờ phụ: chòm sao quanh thân, thiên thạch, khe nứt không gian
 SETS_MA.nguykhisuong?.push('ma_nks8r'); SETS_MA.tadaouan?.push('ma_rifti');   // trận đồ dưới chân · khe nứt băng
+// nạp trước tờ nhỏ cho mọi người trong trận (bang chiến, tổ đội, trợ chiến boss) để lúc tung chiêu không phải chờ
+export function skPreloadFar(list) { const S = new Set(); for (const h of list) S.add(h.cls + (h.br === 'm' ? 'm' : 'p')); for (const q of S) { const cls = q.slice(0, -1), br = q.slice(-1), basic = (SETS[cls] || []).filter(k => /j$|^tdk/.test(k)); for (const k of br === 'm' ? [...basic, ...(SETS_MA[cls] || [])] : SETS[cls] || []) skSmall(k); } }
 export function skPreload(cls, br) {
   const basic = (SETS[cls] || []).filter(k => /j$|^tdk/.test(k));   // đạn / đòn đánh thường dùng chung hai đạo
   for (const k of br === 'm' ? [...basic, ...(SETS_MA[cls] || [])] : SETS[cls] || []) skImg(k);
   if (cls === 'tadiem' && br !== 'm') { assets.img['pfx/pfx_g_rong']; assets.img['pfx/pfx_g_rong_b']; }   // long trảo của bản offline (chiêu 8)
 }
 
+// 'high' bắt máy dựng cả chuỗi ảnh thu nhỏ cho từng tờ: điện thoại dùng 'low' (tờ đã được thu sẵn đúng cỡ)
+const SMOOTH = () => gfx.touch ? 'low' : 'high';
 // ---------- vẽ một khung: (x, y) là điểm neo, size = cạnh ô trên màn hình (đơn vị thế giới) ----------
+let LITE = false;   // đang vẽ chiêu của người khác giữa đám đông
 function cell(g, k, f, x, y, size, o = {}) {
-  const im = skImg(k); if (!im || size <= 0) return;
+  const im = LITE ? skSmall(k) : skImg(k); if (!im || size <= 0) return;
+  { const V = gfx.view, m = size * 1.1; if (V && (x < V[0] - m || x > V[2] + m || y < V[1] - m || y > V[3] + m)) return; }   // ngoài màn hình
   const fw = im.width / 4, fh = im.height / 4, a = A[k] || [0.5, 0.5], al = o.alpha ?? 1; if (al <= 0) return;
   f = Math.max(0, Math.min(15, f | 0));
   g.save(); g.translate(x, y); if (o.rot) g.rotate(o.rot); if (o.flip) g.scale(1, -1); if (o.sx || o.sy) g.scale(o.sx || 1, o.sy || 1);
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.globalAlpha = al;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = SMOOTH(); g.globalAlpha = al;
   const sx = (f % 4) * fw, sy = ((f / 4) | 0) * fh, dx = -a[0] * size, dy = -a[1] * size;
   g.drawImage(im, sx, sy, fw, fh, dx, dy, size, size);
-  const glow = o.glow ?? 0.28; if (glow > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * glow; g.drawImage(im, sx, sy, fw, fh, dx, dy, size, size); }
+  const glow = LITE ? 0 : o.glow ?? 0.28; if (glow > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * glow; g.drawImage(im, sx, sy, fw, fh, dx, dy, size, size); }
   g.restore();
 }
 
 // ---------- đuôi sáng cho vật đang bay (tờ 6 dải Gemini: vàng, đỏ, hồng, tím sao, lửa, băng) ----------
 export const TAIL_ROW = k => k.startsWith('ma_') ? MA_TAIL[maCls(k)] : k.startsWith('tdq') ? 5 : k.startsWith('td') ? 0 : k.startsWith('nks') ? 1 : k.startsWith('ttt') ? 2 : k.startsWith('cvd') ? 3 : 4;
 export function tail(g, row, x, y, ang, len, h, al = 1) {
-  const im = assets.img['pfx/pfx_tails']; if (!im || len < 8 || al <= 0.02) return;
+  const im = assets.img['pfx/pfx_tails']; if (!im || len < 8 || al <= 0.02) return; { const V = gfx.view; if (V && (x < V[0] - 160 || x > V[2] + 160 || y < V[1] - 160 || y > V[3] + 160)) return; }
   const rh = im.height / 6, hh = h * (1 + 0.14 * Math.sin(performance.now() / 28 + x * 0.07));
   g.save(); g.translate(x, y); g.rotate(ang); if (Math.cos(ang) < 0) g.scale(1, -1);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.globalAlpha = al * 0.95;
   g.drawImage(im, 0, row * rh, im.width, rh, -len + hh * 0.25, -hh / 2, len, hh);
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.35; g.drawImage(im, 0, row * rh, im.width, rh, -len + hh * 0.25, -hh / 2, len, hh);
+  if (!LITE) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.35; g.drawImage(im, 0, row * rh, im.width, rh, -len + hh * 0.25, -hh / 2, len, hh); }
   g.restore();
 }
 
@@ -96,13 +114,13 @@ function colTail(g, c, x, y, ang, len, h, al) { const r = tailRowOf(c); if (r < 
 let E = [];
 export function skClear() { E = []; }
 let NEW = null;   // các hiệu ứng vừa tạo bởi lần thi triển hiện tại (để chỉnh nhịp cho đúng thời gian trúng đòn chung)
-const add = (o) => { if (E.length > 90) E.shift(); o.t = -(o.delay || 0); E.push(o); if (NEW) NEW.push(o); return o; };
+const add = (o) => { if (E.length > (gfx.touch ? 60 : 90)) { const i = E.findIndex(e => e.far && !e.buff); E.splice(i < 0 ? 0 : i, 1); } o.t = -(o.delay || 0); E.push(o); if (NEW) NEW.push(o); return o; };
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k;
 const inQ = k => k * k * k, outQ = k => 1 - (1 - k) ** 3;
 const shake = v => { fx.shake = Math.max(fx.shake, v); };
 const thud = (v = 6) => { shake(v); bus.emit('sfx', 'crash'); };
 const tap = () => bus.emit('sfx', 'qihit');
-function debris(x, y, col, n = 8, v = 220) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = v * (0.35 + Math.random() * 0.65);
+function debris(x, y, col, n = 8, v = 220) { if (QUIET) n = gfx.touch || gfx.low ? 0 : Math.min(3, n); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = v * (0.35 + Math.random() * 0.65);
   particle(x, y - 4, { vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.45 - 140 - Math.random() * 120, g: 820, life: 0.45 + Math.random() * 0.3, size: 2 + Math.random() * 3, col, shape: 'sq' }); } }
 // khung theo thời gian: list = [[khung, giây], ...]
 function at(list, t) { for (const [f, d] of list) { if (t < d) return { f, k: t / d }; t -= d; } return null; }
@@ -274,7 +292,7 @@ export function skBuff(k, who, secs, size) {
   const orbit = k === 'cvd6e' || k === 'tdq6', spiral = k === 'cvd3c';   // sao xoay quanh thân / dải ngân hà xoắn: giữ rõ suốt thời gian buff
   const keep = orbit ? 0.92 : spiral || k === 'td3' ? 0.7 : 0.5, front = orbit ? 0.7 : spiral ? 0.5 : k === 'td3' ? 0.32 : 0.2;
   const big = k === 'cvd6e' || k === 'cvd3c' ? 1.18 : 1;
-  const e = add({ buff: true, who, upd(e) { return e.t < T && who && !who.dead; }, frame(e) {
+  const e = add({ buff: true, far: !(who && who.isPlayer), who, upd(e) { return e.t < T && who && !who.dead; }, frame(e) {
       if (e.t < tO) { const s = at(open, e.t); return s ? s.f : loop[0]; }
       if (e.t > T - tC) return 12 + Math.min(3, ((e.t - (T - tC)) / tC * 4) | 0);
       return loop[((e.t - tO) * 12 | 0) % loop.length]; },
@@ -282,7 +300,7 @@ export function skBuff(k, who, secs, size) {
     al(e) { return e.t < 2 ? 1 : Math.max(keep, 1 - (e.t - 2) * 1.2); },
     // hộ thể sao của Cơ Vân Đào: to và rực hơn (cộng sáng mạnh) để không bị chìm vào nền cỏ
     ground(g, e) { cell(g, k, e.frame(e), who.x, who.y + 4, size * big, { alpha: e.al(e), glow: big > 1 ? 0.75 : undefined }); },
-    draw(g, e) { cell(g, k, e.frame(e), who.x, who.y + 4, size * big, { alpha: (e.t < 2 ? Math.max(0.42, front) : front), glow: big > 1 ? 0.3 : 0 }); } });
+    draw(g, e) { if (LITE) return; cell(g, k, e.frame(e), who.x, who.y + 4, size * big, { alpha: (e.t < 2 ? Math.max(0.42, front) : front), glow: big > 1 ? 0.3 : 0 }); } });
   shake(4); return e;
 }
 
@@ -607,11 +625,16 @@ export function skCast(id, c) { const f = CAST_ART[c.art] || CAST[id]; if (!f) r
     if (c.p && !c.p.isPlayer) for (const e of NEW) e.far = true;   // chiêu của người máy: rung nhẹ, tiếng nhỏ hơn
     NEW = null; } return true; }
 
-export function skUpdate(dt) { if (!E.length) return; for (const e of E) { e.t += e.t < 0 ? dt : dt * (e.sp || 1); if (e.t < 0) continue; const s0 = fx.shake; if (e.far) globalThis.__sfxQuiet = true;
-    if (e.upd(e) === false) e.gone = true; if (e.far) { globalThis.__sfxQuiet = false; if (fx.shake > s0) fx.shake = Math.max(s0, Math.min(fx.shake * 0.3, 3)); } } E = E.filter(e => !e.gone); }
+let QUIET = false;   // đang chạy chiêu của người khác giữa đám đông: bớt mảnh vụn
+export function skUpdate(dt) { if (!E.length) return; for (const e of E) { e.t += e.t < 0 ? dt : dt * (e.sp || 1); if (e.t < 0) continue; const s0 = fx.shake; QUIET = !!e.far && gfx.many; if (e.far) globalThis.__sfxQuiet = true;
+    if (e.upd(e) === false) e.gone = true; QUIET = false; if (e.far) { globalThis.__sfxQuiet = false; if (fx.shake > s0) fx.shake = Math.max(s0, Math.min(fx.shake * 0.3, 3)); } } E = E.filter(e => !e.gone); }
 // rời phòng có nhiều hệ khác: bỏ các tờ chiêu không thuộc hệ đang chơi cho nhẹ bộ nhớ
 export function skTrim(cls, br) { const keep = new Set([...(SETS[cls] || []).filter(k => br !== 'm' || /j$|^tdk/.test(k)), ...(br === 'm' ? SETS_MA[cls] || [] : [])].map(k => 'pfx/pfx_x16_' + k));
-  for (const key of Object.keys(REQ)) if (key.startsWith('pfx/pfx_x16_') && !keep.has(key)) { REQ[key] = 0; try { delete assets.img[key]; } catch (e) {} } }
-export function skDrawGround(g) { for (const e of E) if (e.t >= 0 && e.ground) e.ground(g, e); }
-export function skDraw(g) { for (const e of E) if (e.t >= 0 && e.draw) e.draw(g, e); }
+  for (const key of Object.keys(REQ)) if (key.startsWith('pfx/pfx_x16_') && !keep.has(key)) { REQ[key] = 0; try { delete assets.img[key]; } catch (e) {} }
+  SM.clear(); for (const k in SMR) SMR[k] = 0; }
+// chiêu của người khác khi đông: tờ nhỏ, không chồng lớp phát sáng
+// (đấu 1 chọi 1 thì đối thủ vẫn dùng tờ nét)
+const paintAll = (g, f) => { if (!E.length) return; const D = globalThis.__tldGame && globalThis.__tldGame._inst, lite = gfx.many || (gfx.low && !(D && D.kind === 'duel')); try { for (const e of E) if (e.t >= 0 && e[f]) { LITE = lite && !!e.far; e[f](g, e); } } finally { LITE = false; } };
+export function skDrawGround(g) { paintAll(g, 'ground'); }
+export function skDraw(g) { paintAll(g, 'draw'); }
 globalThis.__olSk = { list: () => E, img: skImg, cast: skCast, basic: skBasic, hasBasic, fly: skFly, burst: skBurst, colTail };

@@ -3,6 +3,7 @@
 // để bản đồ có khối, không giống một tấm ảnh phẳng. Nướng một lần vào nền; mây mù vẽ theo khung hình.
 // (Không dùng ctx.filter: iOS Safari không hỗ trợ — làm mờ bằng cách thu nhỏ rồi kéo giãn.)
 // ============================================================
+import { gfx } from './core.js?v=107756';
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
 const rng = s => () => ((s = (s * 48271) % 2147483647) / 2147483647);
 function soft(src, k) {
@@ -80,11 +81,12 @@ function makeMist(sc) {
 export function edgeMist(ctx, sc, cx, cy, vw, vh, t) {
   if (sc._mistFor !== sc.ground) { sc._mistFor = sc.ground; sc._mist = makeMist(sc); }
   const M = sc._mist; if (!M) return;
-  const a0 = ctx.globalAlpha;
+  const a0 = ctx.globalAlpha, wk = gfx.wk ?? 1; let n = 0;
   for (const p of M.list) {
+    const m = n++ & 1 ? wk : 1; if (m < 0.03) continue;   // máy đang nặng: bớt nửa số cụm sương
     const x = p.x + Math.sin(t * p.f + p.ph) * p.ax, y = p.y + Math.cos(t * p.f * 0.7 + p.ph) * 12;
     if (x + p.r < cx || x - p.r > cx + vw || y + p.r * 0.5 < cy || y - p.r * 0.5 > cy + vh) continue;
-    ctx.globalAlpha = p.a * (0.72 + 0.28 * Math.sin(t * p.f * 1.9 + p.ph));
+    ctx.globalAlpha = m * p.a * (0.72 + 0.28 * Math.sin(t * p.f * 1.9 + p.ph));
     ctx.drawImage(M.puff, x - p.r, y - p.r * 0.5, p.r * 2, p.r);
   }
   ctx.globalAlpha = a0;

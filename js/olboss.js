@@ -5,23 +5,23 @@
 //  · Người ra đòn kết liễu nhận cả đống đồ: chắc chắn 1 món tím trở lên, 20% ra đồ đỏ. Khu 2 không tăng gì cho boss
 //  · Chưa có máy chủ nên đạo hữu do máy điều khiển sẽ chạy tới trợ chiến (tối đa 9 người), luôn nhường đòn cuối cho người chơi
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=078247';
-import { SCENES } from './data.js?v=078247';
-import { addText, addFx, pfx, fx } from './combat.js?v=078247';
-import { ui, button, toast, note } from './ui.js?v=078247';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=078247';
-import { save } from './quest.js?v=078247';
-import { OL_MAPS, OL_BOSSMAP, OL_BOSS_RESPAWN, olBase, olRoom, olDp } from './oldata.js?v=078247';
-import { OL_BOSS, OL_WBOSS, OL_LOAI } from './olquai.js?v=078247';
-import { refOf, BIG, MOB_ARM, judge } from './olluat.js?v=078247';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogRollQ, ogName, OG_Q, ogIcon } from './olgear.js?v=078247';
-import { spawnMob, statsNow } from './online.js?v=078247';
-import { giveGem, randGem, gemName } from './olextra.js?v=078247';
-import { giveMat, matSet } from './olbreak.js?v=078247';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=078247';
-import { walkable } from './olnav.js?v=078247';
-import { skCast, skImg, skPreload } from './olskfx.js?v=078247';
-import { Hero, heroOf } from './olbot.js?v=078247';
+import { W, H, bus, gfx } from './core.js?v=107756';
+import { SCENES } from './data.js?v=107756';
+import { addText, addFx, pfx, fx } from './combat.js?v=107756';
+import { ui, button, toast, note } from './ui.js?v=107756';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=107756';
+import { save } from './quest.js?v=107756';
+import { OL_MAPS, OL_BOSSMAP, OL_BOSS_RESPAWN, olBase, olRoom, olDp } from './oldata.js?v=107756';
+import { OL_BOSS, OL_WBOSS, OL_LOAI } from './olquai.js?v=107756';
+import { refOf, BIG, MOB_ARM, judge } from './olluat.js?v=107756';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogRollQ, ogName, OG_Q, ogIcon } from './olgear.js?v=107756';
+import { spawnMob, statsNow } from './online.js?v=107756';
+import { giveGem, randGem, gemName } from './olextra.js?v=107756';
+import { giveMat, matSet } from './olbreak.js?v=107756';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=107756';
+import { walkable } from './olnav.js?v=107756';
+import { skCast, skImg, skPreloadFar } from './olskfx.js?v=107756';
+import { Hero, heroOf } from './olbot.js?v=107756';
 
 const G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const MOC = [0.8, 0.6, 0.4, 0.2, 0.05], WIN_T = 18, WIN_MAX = 8, HIT_N = 3;
@@ -134,7 +134,7 @@ function tickHelp(game, R, dt) {
   R.help = R.help.filter(h => game.allies.includes(h.a)); const act = e && !e.dead && now - (e._me || -1e9) < 12000 && Math.abs(e.olLv - game.state.ol.lv) <= 10;
   if (act && game.state.ol.noAid !== 1) { R.act = (R.act || 0) + dt; const max = (gfx.touch || gfx.low ? 5 : 9), want = Math.min(max, Math.floor((R.act - 2.5) / 1.6) + 1);
     if (R.act > 2.5 && R.help.length < want) { const id = 1 + Math.floor(Math.random() * 90) + (seq++ % 3) * 100, lv = clamp(e.olLv + Math.round(rand(-3, 3)), 1, 100), h = heroOf(id, lv); let x = p.x, y = p.y; for (let i = 0; i < 24; i++) { const a = Math.random() * 6.28, r = rand(170, 340), X = p.x + Math.cos(a) * r, Y = p.y + Math.sin(a) * r * 0.65; if (walkable(game.scene, X, Y) && Math.hypot(X - e.x, Y - e.y) > 150) { x = X; y = Y; break; } }
-      const a = new Hero(h, x, y, 'ally'); a.dmgK = clamp(refOf(e.olLv).bare * (9 / max) / Math.max(1, h.S.atk * 1.9 * (1 + (h.S.crit || 0) / 100) * (1 - (MOB_ARM[e.olKind] || 0.42))), 0.05, 2.5); a.sight = 1000; a.lite = true; a.dressed = R.help.length < 2 && !gfx.touch; game.allies.push(a); R.help.push({ a }); skPreload(h.cls, h.br); addFx('mist', x, y - 40, { life: 0.5 }); if (R.help.length === 1) toast('Đạo hữu quanh vùng chạy tới trợ chiến (máy điều khiển)', false); } }
+      const a = new Hero(h, x, y, 'ally'); a.dmgK = clamp(refOf(e.olLv).bare * (9 / max) / Math.max(1, h.S.atk * 1.9 * (1 + (h.S.crit || 0) / 100) * (1 - (MOB_ARM[e.olKind] || 0.42))), 0.05, 2.5); a.sight = 1000; a.lite = true; a.dressed = R.help.length < 2 && !gfx.touch; game.allies.push(a); R.help.push({ a }); skPreloadFar([h]); addFx('mist', x, y - 40, { life: 0.5 }); if (R.help.length === 1) toast('Đạo hữu quanh vùng chạy tới trợ chiến (máy điều khiển)', false); } }
   else R.act = 0;
   for (const h of R.help) { const a = h.a; if (a.dead) { h.d = (h.d || 0) + dt; if (h.d > 12 && act) { a.dead = false; a.deadT = 0; a.hp = a.maxHp; h.d = 0; } }
     if (!act) { h.out = (h.out || 0) + dt; if (h.out > 7) { game.allies = game.allies.filter(q => q !== a); addFx('mist', a.x, a.y - 40, { life: 0.5 }); } } else h.out = 0; }
@@ -145,7 +145,7 @@ export function drawBossHud(ctx, game) {
   const R = game._olb, o = game.state.ol; if (!R || !R.S || !R.S.length || game._kiep || ui.map) return; const p = game.player, near = R.S.map((q, i) => ({ q, i, d: Math.hypot(q.x - p.x, q.y - p.y) })).sort((a, b) => a.d - b.d)[0], w = 472, x = 434, cx = x + w / 2, y = 10;
   const e = R.S.map(q => q.e).filter(q => q && !q.dead && Math.hypot(q.x - p.x, q.y - p.y) < 1000).sort((a, b) => (b._hitT || 0) - (a._hitT || 0) || Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
   if (!e) { if (near.d > 700) return; const s = bossLeft(o, R.sid, near.i); panel(ctx, x + 60, y, w - 120, 46, { alpha: 0.88, col: '#ff8a6a' }); game._bossHud = performance.now(); txt(ctx, `${near.q.nm} · cấp ${near.q.lv}`, cx, y + 20, 14, '#ffb0a0', { align: 'center', bold: true, max: w - 150 }); txt(ctx, s ? `Đã bị hạ · hiện lại sau ${hms(s)}` : 'Sắp xuất hiện…', cx, y + 37, 12, DIM, { align: 'center' }); return; }
-  const wd = e.olKind === 'world', gap = Math.abs(e.olLv - o.lv) > 10, k = Math.max(0, e.hp / e.maxHp), win = e._win; e._hk = Math.max(k, (e._hk ?? 1) - 0.003); game._bossHud = performance.now();
+  const wd = e.olKind === 'world', gap = Math.abs(e.olLv - o.lv) > 10, k = Math.max(0, e.hp / e.maxHp), win = e._win; { const n1 = performance.now(); e._hk = Math.max(k, (e._hk ?? 1) - 0.18 * Math.min(0.25, (n1 - (e._hkA || n1)) / 1000)); e._hkA = n1; } game._bossHud = performance.now();
   panel(ctx, x, y, w, win ? 84 : 64, { alpha: 0.92, col: win ? '#ffd76a' : wd ? '#d98aff' : '#ff6a5a' });
   txt(ctx, `${wd ? 'YÊU ĐẾ' : BIG(e.olLv) ? 'BOSS LỚN' : 'BOSS NHỎ'} · ${e.olName.replace(/^【.*?】| · Cấp.*$/g, '')}`, x + 14, y + 21, 15, wd ? '#e6b0ff' : '#ff9a8a', { bold: true, max: 340 }); txt(ctx, `Cấp ${e.olLv}`, x + w - 14, y + 21, 13, gap ? '#ff7a6a' : INK, { align: 'right', bold: true });
   const bx = x + 14, bw = w - 28, by = y + 30; ctx.fillStyle = 'rgba(20,8,8,0.95)'; ctx.beginPath(); ctx.roundRect(bx, by, bw, 16, 5); ctx.fill(); ctx.fillStyle = 'rgba(255,230,190,0.5)'; ctx.beginPath(); ctx.roundRect(bx, by, Math.max(4, bw * e._hk), 16, 5); ctx.fill(); const g = ctx.createLinearGradient(0, by, 0, by + 16); g.addColorStop(0, wd ? '#d07aff' : '#ff7a5a'); g.addColorStop(1, wd ? '#6a1a9a' : '#8a1410'); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(bx, by, Math.max(4, bw * k), 16, 5); ctx.fill();

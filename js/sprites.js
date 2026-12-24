@@ -1,5 +1,5 @@
 // Atlas nhân vật: 5 hướng gốc (S, SW, W, NW, N), 3 hướng còn lại lật gương.
-import { assets } from './core.js?v=078247';
+import { assets, isBmp } from './core.js?v=107756';
 const ROWDIR = [0, 1, 2, 3, 4, 3, 2, 1];
 const LV = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]];
 const FLIP = [false, false, false, false, false, true, true, true];
@@ -33,11 +33,18 @@ export function drawSeated(A, ctx, q, dir, x, y, scale, sit, opts) {
 export class Atlas {
   constructor(img, meta) { this.img = img; this.m = meta; this.tints = new Map(); }
   // model tải sau: lần đầu cần vẽ thì xin tải, tải xong thay ảnh và xóa bộ nhớ đệm màu
-  setImg(im) { this.img = im; this.tints.clear(); this.lazyName = null; this._head = undefined; }
+  setImg(im) { this.img = im; this.tints.clear(); if (this.lazyName) this._name = this.lazyName; this.lazyName = null; this._head = undefined; this._top = undefined; this._use = performance.now(); }
+  // trả bộ nhớ tờ lâu không dùng (ảnh giải mã sẵn không tự dọn): lần sau cần vẽ thì tải lại từ bộ đệm
+  drop() {
+    if (!this._name || !isBmp(this.img)) return 0; const im = this.img, n = this._name, v = im.width * im.height * 4; const ph = document.createElement('canvas'); ph.width = ph.height = 1;
+    this.img = ph; this.tints.clear(); this.lazyName = n; this._req = false; delete assets.img[n]; delete assets._lz[n]; setTimeout(() => { try { im.close(); } catch (e) {} }, 2000); return v;
+  }
+  // khung (ô) của một hướng: hàng có ô riêng ôm sát hình hoặc ô lưới chung
+  box(anim, dir) { const a = this.m.anims[anim] || this.m.anims.walk || Object.values(this.m.anims)[0], i = a[String(dir)] || a['0'], w = i.w || this.m.cellW, h = i.h || this.m.cellH; return { x: i.w ? i.x : (i.col || 0) * w, y: i.y ?? i.row * h, w, h, ay: i.ay ?? this.m.ay }; }
   need() { if (this.lazyName && !this._req) { this._req = true; const n = this.lazyName; assets.lazy(n).then(im => this.setImg(im)).catch(() => { this._req = false; }); } }
   frames(anim) { return this.m.anims[anim]['0'].n; }
   source(tint) {
-    if (this.lazyName) this.need();
+    if (this.lazyName) this.need(); else this._use = performance.now();
     return tint ? this.tinted(this.img, tint, tint) : this.img;
   }
   tinted(img, tint, key) {
@@ -114,9 +121,9 @@ export class Atlas {
   topH() {
     if (this._top !== undefined) return this._top;
     const img = this.img; if (!img || !img.width || this.lazyName) return null;
-    try { const { cellW: cw, cellH: ch, ay } = this.m, a = this.m.anims.walk || Object.values(this.m.anims)[0], info = a['0'];
+    try { const { x: bx, y: by, w: cw, h: ch, ay } = this.box('walk', 0);
       const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d', { willReadFrequently: true });
-      g.drawImage(img, 0, info.row * ch, cw, ch, 0, 0, cw, ch); const d = g.getImageData(0, 0, cw, ch).data; let top = ch;
+      g.drawImage(img, bx, by, cw, ch, 0, 0, cw, ch); const d = g.getImageData(0, 0, cw, ch).data; let top = ch;
       outer: for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (d[(y * cw + x) * 4 + 3] > 40) { top = y; break outer; }
       this._top = (ay - top) * (this.m.res || 1); } catch (e) { this._top = null; }
     return this._top;
@@ -125,10 +132,10 @@ export class Atlas {
   // để mọi nhân vật hiện cùng cỡ mặt, cố định, không nhún theo bước đi
   headBox() {
     if (this._head) return this._head;
-    if (this.m.head) { const h = this.m.head, row = this.m.anims.walk['0'].row; return (this._head = { x: h.x, y: h.y + row * this.m.cellH, s: h.s }); }
-    const { cellW: cw, cellH: chh } = this.m, row = this.m.anims.walk['0'].row;
+    if (this.m.head) { const h = this.m.head, b = this.box(this.m.anims.idle ? 'idle' : 'walk', 0); return (this._head = { x: b.x + h.x, y: b.y + h.y, s: h.s }); }
+    const { x: bx, y: by, w: cw, h: chh } = this.box('walk', 0);
     const c = document.createElement('canvas'); c.width = cw; c.height = chh;
-    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(this.img, 0, row * chh, cw, chh, 0, 0, cw, chh);
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(this.img, bx, by, cw, chh, 0, 0, cw, chh);
     let box = null;
     try {
       const d = g.getImageData(0, 0, cw, chh).data; let y0 = -1, y1 = -1;
@@ -143,7 +150,7 @@ export class Atlas {
       }
     } catch (e) {}
     if (!box) box = { x: 20, y: 4, s: cw - 40 };
-    box.y += row * chh;
+    box.x += bx; box.y += by;
     return (this._head = box);
   }
   portrait(ctx, x, y, size, tint) {
