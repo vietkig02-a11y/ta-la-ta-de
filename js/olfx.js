@@ -3,10 +3,12 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus, assets, gfx } from './core.js?v=115872';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=115872';
-import { dot } from './nhe.js?v=115872';
-import { skUpdate, skDraw, skDrawGround, skClear, skPreload, tail, tailRowOf } from './olskfx.js?v=115872';
+import { bus, assets, gfx } from './core.js?v=128460';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=128460';
+import { dot } from './nhe.js?v=128460';
+import { dtGround, dtTop } from './oldt.js?v=128460';
+import { skUpdate, skDraw, skDrawGround, skClear, skPreload, tail, tailRowOf } from './olskfx.js?v=128460';
+import { teleGround, teleTop } from './oltele.js?v=128460';
 
 const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], gb: [], ga: [], gs: [], sid: null };
 // CHUỖI HIỆU ỨNG GEMINI (assets/gfx_<hệ>_<chiêu>.webp: 4×4 khung có alpha, vẽ thường không cộng sáng): chiêu tấn công kiểu tranh vẽ, gọn ở tâm; vòng hộ thể (số 8) dạng pixel
@@ -53,15 +55,6 @@ function craterArt(c) {
   g.restore(); g.fillStyle = 'rgba(70,56,40,0.9)';
   for (let i = 0; i < 7; i++) { const a0 = R() * 6.28, rr = r * (0.8 + R() * 0.5); g.fillRect(Math.cos(a0) * rr - 2, Math.sin(a0) * rr * 0.48 - 2, 3 + R() * 3, 2 + R() * 2); }
   return cv;
-}
-const SART = new Map();
-function setArt(c, R, q) {   // hào quang bộ đồ: nền tối · vòng phù văn · sao tám cánh · cột sáng
-  const key = c.join() + '|' + R + '|' + q; let v = SART.get(key); if (v) return v; const w = R + 6, z = gfx.ss || 1, mk = () => { const cv = document.createElement('canvas'); cv.width = cv.height = Math.ceil(w * 2 * z); const g = cv.getContext('2d'); g.scale(z, z); g.translate(w, w); return [cv, g]; };
-  const ring = g => { g.beginPath(); g.arc(0, 0, R, 0, 6.29); g.stroke(); g.beginPath(); g.arc(0, 0, R * 0.84, 0, 6.29); g.stroke(); }, [D, d] = mk(); d.strokeStyle = 'rgba(0,0,0,0.38)'; d.lineWidth = 6; ring(d);
-  const [A, a] = mk(); a.strokeStyle = a.fillStyle = rgb(c, 1); a.lineWidth = 2.5; ring(a); for (let i = 0; i < 8; i++) { a.rotate(Math.PI / 4); a.fillRect(R * 0.86, -3, R * 0.13, 6); }
-  const [B, b] = mk(); b.strokeStyle = rgb(c, 1); b.lineWidth = 2.2; b.beginPath(); for (let i = 0; i <= 8; i++) { const u = i * 3 * Math.PI / 4; b.lineTo(Math.cos(u) * R * 0.8, Math.sin(u) * R * 0.8); } b.stroke();
-  let C = null; if (q >= 2) { const hh = 120 + q * 30; C = document.createElement('canvas'); C.width = Math.ceil(R * 1.1); C.height = hh; const g = C.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, rgb(c, 0)); gr.addColorStop(1, rgb(c, 0.12 + q * 0.03)); g.fillStyle = gr; g.beginPath(); g.ellipse(R * 0.55, hh / 2, R * 0.55, hh / 2, 0, 0, 6.29); g.fill(); }
-  v = [D, A, B, C]; SART.clear(); SART.set(key, v); return v;
 }
 const RART = new Map();
 function ringArt(c1, c2) {
@@ -158,6 +151,7 @@ export function olFxUpdate(dt, game) {
 
 // ---------- vẽ: dưới chân (vết lõm) ----------
 export function olFxGround(g) {
+  dtGround(g); teleGround(g);
   const now = performance.now() / 1000, gm = globalThis.__tldGame, p = gm && gm.player, T = tierNow();
   // hào quang dưới chân theo cấp cường hóa (toàn thân, hoặc vũ khí nếu chưa đủ bộ)
   const at = Math.max(T.b, T.w >= 1 ? T.w - 1 : 0);
@@ -166,13 +160,6 @@ export function olFxGround(g) {
     g.globalAlpha = Math.min(1, (0.3 + at * 0.07) * k); g.drawImage(dot(c, 'lin'), -w, -w, w * 2, w * 2); g.globalAlpha = 1;
     if (at >= 1) { g.strokeStyle = rgb(c, 0.5 * k + 0.25); g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R, 0, 6.29); g.stroke(); }
     if (at >= 3) { g.rotate(now * 0.8); g.fillStyle = rgb(c, 0.55); g.beginPath(); for (let i = 0; i < 6; i++) { const u = i * Math.PI / 3, x = Math.cos(u) * R, y = Math.sin(u) * R; g.moveTo(x + 3.5, y); g.arc(x, y, 3.5, 0, 6.29); } g.fill(); }
-    g.restore(); }
-  // hào quang bộ đồng nhất (10 món cùng bậc): vòng phù văn xoay, cột sáng mờ và lá ấn bay quanh — màu theo phẩm của bộ
-  if (p && !p.dead && T.s) { const c = T.s.col, q = T.s.q, R = 52 + Math.min(19, T.s.t) * 1.6, k = 0.75 + 0.25 * Math.sin(now * 2.2), [D, A, B, C] = setArt(c, R, q), w = R + 6;
-    g.save(); g.translate(p.x, p.y + 2); g.save(); g.scale(1, 0.4); g.drawImage(D, -w, -w, w * 2, w * 2);
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.95 * k; g.rotate(now * 0.5); g.drawImage(A, -w, -w, w * 2, w * 2); g.globalAlpha = 0.7 * k; g.rotate(-now * 1.2); g.drawImage(B, -w, -w, w * 2, w * 2); g.restore();
-    g.globalCompositeOperation = 'lighter'; if (C) { const hh = 120 + q * 30; g.globalAlpha = 1; g.drawImage(C, -R * 0.55, -hh, R * 1.1, hh); }
-    if (q >= 3) { g.fillStyle = rgb(c, 0.85); g.beginPath(); for (let i = 0; i < 3 + q; i++) { const a0 = now * 1.4 + i * 6.283 / (3 + q), yy = -40 - 30 * Math.sin(now * 2 + i), x = Math.cos(a0) * R * 0.7, y = yy + Math.sin(a0) * R * 0.25; g.moveTo(x + 2.6, y); g.arc(x, y, 2.6, 0, 6.29); } g.fill(); }
     g.restore(); }
   // chiêu hộ thể: vòng pháp trận phẳng dưới chân (ép dẹt theo phối cảnh)
   for (const q of L.ga) { const im = gfxImg(q.k); if (!im || !q.who) continue; const fr = q.t * 10, f = fr < 4 ? Math.floor(fr) : 4 + Math.floor((fr - 4) % 12), al = Math.min(1, (q.dur - q.t) * 2.5, q.t * 8);
@@ -197,6 +184,7 @@ export function olFxGround(g) {
 }
 // ---------- vẽ: trên cùng (vật bay, vật ghim, vật rơi) ----------
 export function olFxTop(g) {
+  dtTop(g); teleTop(g);
   if (globalThis.__olColDbg && globalThis.__olColDraw && globalThis.__tldGame) globalThis.__olColDraw(g, globalThis.__tldGame.scene);
   const now = performance.now() / 1000;
   for (const b of L.bites) drawBite(g, b);

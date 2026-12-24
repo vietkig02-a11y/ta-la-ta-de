@@ -4,8 +4,9 @@
 // chứ không chạy khung hình sẵn. Tờ mảnh: assets/olr_<bộ>.webp + assets/olr.json (tools: /rig)
 //   đơn vị: 90 = cao từ chân tới cổ, 3 px / đơn vị; 5 hướng vẽ S SW W NW N (nhìn trái), 3 hướng còn lại lật gương
 // ============================================================
-import { assets, gfx } from './core.js?v=115872';
-import { Atlas } from './sprites.js?v=115872';
+import { assets, gfx } from './core.js?v=128460';
+import { Atlas } from './sprites.js?v=128460';
+import { art } from './olart.js?v=128460';
 
 // tỉ lệ người trong game (đầu to hơn, thân gọn hơn bản vẽ mẫu) cho cùng nét với các nhân vật khác
 export const PROP = { x: 1.15, y: 0.82, h: 1.4 };
@@ -69,8 +70,10 @@ const KFC = {
     [F(0, S0, { tw: 0.6, lean: 0.12, dy: -3, aL: [2.2, 0.6, 2.8, 0.3], aR: [0.3, 0.4, 0.9, 0.1], wl: [0.5, 0], w: [0.2, 0] }), F(0.2, S0, { tw: 0.8, lean: 0.06, dy: -3, aL: [2.6, 0.7, 3.3, 0.3], aR: [0.1, 0.45, 0.8, 0.1], wl: [0.6, 0] }), F(0.4, S3, { tw: -0.5, lean: 0.34, px: 8, dy: -6, aL: [1.1, -0.3, 1.15, -0.45], aR: [-0.7, 0.5, -0.4, 0.6], wl: [0, -0.1], ...HIT }), F(0.62, S3, { tw: -0.65, lean: 0.34, px: 8, dy: -6, aL: [0.4, -0.5, 0.4, -0.6], aR: [-0.8, 0.5, -0.5, 0.6], wl: [0, -0.1], ...HOLD }), END({ dy: -2 })]],
     cast: [F(0, S1, { lean: 0.05, dy: -2, aR: [1.2, -0.3, 2.0, -0.7], aL: [1.2, -0.3, 2.0, -0.7], w: [0.5, 0], wl: [0.5, 0] }), F(0.28, S1, { lean: 0.02, dy: -5, aR: [1.3, -0.35, 2.3, -0.8], aL: [1.3, -0.35, 2.3, -0.8], w: [0.6, 0], wl: [0.6, 0] }), F(0.46, S2, { lean: 0.3, px: 7, dy: -5, aR: [1.4, 0.55, 1.5, 0.6], aL: [1.4, 0.55, 1.5, 0.6], w: [0, 0.1], wl: [0, 0.1], ...HIT }), F(0.74, S2, { lean: 0.28, px: 7, dy: -5, aR: [1.2, 0.85, 1.3, 0.95], aL: [1.2, 0.85, 1.3, 0.95], w: [0, 0.2], wl: [0, 0.2], ...HOLD }), END({ dy: -2 })],
     ult: [F(0, S1, { lean: 0.15, dy: -6, aR: [0.3, 0.5, 0.6, 0.3], aL: [0.3, 0.5, 0.6, 0.3] }), F(0.34, SL, { lean: -0.05, dy: 5, tw: -0.6, aR: [2.2, 1.0, 2.4, 1.1], aL: [2.2, 1.0, 2.4, 1.1], lL: [0.5, 0.2, -0.8, 0.1], lR: [-0.3, 0.2, -1.2, 0.1], hair: 0.6, sk: 0.7, sp: 1.2 }), F(0.5, SL, { lean: 0, dy: 6, tw: 0.6, aR: [2.4, 1.1, 2.6, 1.2], aL: [2.4, 1.1, 2.6, 1.2], lL: [0.5, 0.2, -0.8, 0.1], lR: [-0.3, 0.2, -1.2, 0.1], hair: 0.6, sk: 0.7, sp: 1.2 }), F(0.64, SL, { lean: 0.45, px: 8, dy: -9, aR: [1.0, -0.3, 1.0, -0.5], aL: [0.9, -0.3, 0.9, -0.5], ...HIT }), F(0.86, SL, { lean: 0.42, px: 8, dy: -9, aR: [0.7, 0.4, 0.8, 0.5], aL: [0.7, 0.4, 0.8, 0.5], ...HOLD }), END({ dy: -2 })] },
-  covandao: { attack: [
-    [F(0, S0, { tw: -0.45, lean: 0, aL: [1.25, 0.2, 1.45, 0.05], aR: [0.7, 0.35, 1.9, -0.6] }), F(0.26, S1, { tw: -0.75, lean: -0.05, aL: [1.55, 0.18, 1.57, 0.02], aR: [-0.9, 1.15, 1.95, -0.85] }), F(0.4, S1, { tw: -0.85, lean: -0.08, aL: [1.57, 0.18, 1.58, 0.02], aR: [-1.1, 1.2, 1.9, -0.75] }), F(0.5, S1, { tw: -0.7, lean: 0.06, px: 2, aL: [1.6, 0.16, 1.62, 0], aR: [-1.3, 1.05, 0.4, 1.0], ...HIT }), F(0.74, S1, { tw: -0.62, lean: 0.04, px: 2, aL: [1.52, 0.18, 1.55, 0], aR: [-1.1, 0.95, 0.5, 0.9], ...HOLD }), END({ aL: [0.6, 0.2, 1.0, 0] })]],
+  covandao: { attack: [   // quạt: xòe quét ngang, hất ngược, giơ cao phẩy xuống
+    [F(0, S1, { tw: -0.5, lean: 0, aR: [-0.5, 0.8, 0.4, 1.1], aL: [0.9, 0.2, 1.4, -0.2] }), F(0.24, S1, { tw: -0.8, lean: -0.05, px: -2, aR: [-0.9, 0.95, 0, 1.25], aL: [1.1, 0.15, 1.5, -0.2] }), F(0.42, S2, { tw: 0.5, lean: 0.22, px: 5, dy: -3, aR: [1.4, 0.15, 1.5, -0.1], aL: [-0.4, 0.5, 0.2, 0.55], ...HIT }), F(0.64, S2, { tw: 0.75, lean: 0.24, px: 5, dy: -3, aR: [1.1, -0.45, 1.15, -0.65], aL: [-0.6, 0.55, 0, 0.6], ...HOLD }), END()],
+    [F(0, S0, { tw: 0.55, lean: 0.08, aR: [0.8, -0.55, 1.2, -0.9], aL: [0.2, 0.4, 0.7, 0.2] }), F(0.24, S0, { tw: 0.75, lean: 0.08, aR: [0.8, -0.7, 1.25, -1.1], aL: [-0.1, 0.45, 0.4, 0.3] }), F(0.42, S2, { tw: -0.25, lean: 0.16, px: 4, dy: -2, aR: [1.45, 0.4, 1.5, 0.45], aL: [-0.4, 0.5, 0.1, 0.55], ...HIT }), F(0.64, S2, { tw: -0.55, lean: 0.08, px: 4, dy: -2, aR: [1.4, 0.95, 1.5, 1.05], aL: [-0.5, 0.55, 0, 0.6], ...HOLD }), END()],
+    [F(0, S0, { tw: -0.3, lean: 0, aR: [1.2, 0.3, 2.4, 0.1], w: [0.2, 0], aL: [0.6, 0.3, 1.5, -0.3] }), F(0.24, S1, { tw: -0.5, lean: -0.1, px: -1.5, dy: 1, aR: [2.6, 0.4, 3.1, 0.2], w: [0.2, 0], aL: [0.5, 0.35, 1.3, -0.2] }), F(0.42, S2, { tw: 0.42, lean: 0.22, px: 5, dy: -3, aR: [1.45, 0.02, 1.5, -0.05], aL: [-0.4, 0.55, 0.1, 0.6], ...HIT }), F(0.66, S2, { tw: 0.36, lean: 0.18, px: 5, dy: -3, aR: [1.3, 0.05, 1.38, 0], aL: [-0.35, 0.55, 0.15, 0.55], ...HOLD }), END()]],
     cast: [F(0, S0, { lean: 0, aR: [0.9, 0.2, 2.0, -0.3], aL: [0.5, 0.3, 1.0, 0] }), F(0.3, S1, { lean: -0.12, dy: 2, tw: -0.2, aR: [2.95, 0.12, 3.1, 0.02], aL: [0.35, 0.6, 0.4, 0.75], hair: 0.3 }), F(0.5, S2, { lean: 0.2, px: 4, dy: -3, tw: 0.35, aR: [1.4, 0, 1.45, 0], aL: [-0.4, 0.6, -0.1, 0.7], ...HIT }), F(0.76, S2, { lean: 0.18, px: 4, dy: -3, tw: 0.32, aR: [1.35, 0.02, 1.4, 0], aL: [-0.35, 0.6, -0.05, 0.7], ...HOLD }), END()],
     ult: [F(0, S0, { lean: 0.04, aR: [0.6, 0.4, 1.4, 0.1], aL: [0.6, 0.4, 1.4, 0.1] }), F(0.34, S1, { lean: -0.16, dy: 5, aR: [2.6, 0.55, 2.9, 0.4], aL: [2.6, 0.55, 2.9, 0.4], lL: [0.1, 0.12, -0.35, 0.08], lR: [-0.15, 0.12, -0.5, 0.08], hair: 0.45, sk: 0.6, sp: 1.15 }), F(0.55, S1, { lean: -0.18, dy: 6, aR: [2.75, 0.4, 3.05, 0.2], aL: [2.75, 0.4, 3.05, 0.2], lL: [0.12, 0.12, -0.35, 0.08], lR: [-0.15, 0.12, -0.5, 0.08], hair: 0.45, sk: 0.6, sp: 1.15 }), F(0.68, S2, { lean: 0.3, px: 4, dy: -5, aR: [1.2, 0.2, 1.3, 0.1], aL: [1.2, 0.2, 1.3, 0.1], ...HIT }), F(0.86, S2, { lean: 0.26, px: 4, dy: -4, aR: [1.1, 0.25, 1.2, 0.15], aL: [1.1, 0.25, 1.2, 0.15], ...HOLD }), END()] },
   duchongnhan: { attack: [
@@ -84,12 +87,10 @@ const KFC = {
     cast: [F(0, S0, { lean: 0, aR: [0.6, 0.1, 1.5, -0.4], aL: [0.6, 0.1, 1.5, -0.4] }), F(0.3, S1, { lean: -0.1, dy: 2, tw: -0.2, aR: [1.6, 0.95, 2.1, 0.9], aL: [1.6, 0.95, 2.1, 0.9], hair: 0.3 }), F(0.5, S1, { lean: 0.16, px: 4, dy: -1, aR: [1.45, 0.05, 1.6, -0.15], aL: [1.45, 0.05, 1.6, -0.15], ...HIT }), F(0.76, S1, { lean: 0.13, px: 4, dy: -1, aR: [1.38, 0.08, 1.52, -0.1], aL: [1.38, 0.08, 1.52, -0.1], ...HOLD }), END()],
     ult: [F(0, S0, { lean: 0.03, aR: [0.3, 0.3, 0.8, 0.1], aL: [0.3, 0.3, 0.8, 0.1] }), F(0.34, S1, { lean: -0.15, dy: 6, aR: [1.8, 1.1, 2.2, 1.0], aL: [1.8, 1.1, 2.2, 1.0], lL: [0.12, 0.1, -0.3, 0.06], lR: [-0.1, 0.1, -0.45, 0.06], hair: 0.5, sk: 0.7, sp: 1.2 }), F(0.55, S1, { lean: -0.16, dy: 7, aR: [2.8, 0.35, 3.05, 0.15], aL: [2.8, 0.35, 3.05, 0.15], lL: [0.12, 0.1, -0.3, 0.06], lR: [-0.1, 0.1, -0.45, 0.06], hair: 0.5, sk: 0.7, sp: 1.2 }), F(0.68, S2, { lean: 0.25, px: 4, dy: -4, aR: [1.3, 0.1, 1.4, 0], aL: [1.3, 0.1, 1.4, 0], ...HIT }), F(0.87, S2, { lean: 0.22, px: 4, dy: -4, aR: [1.22, 0.14, 1.32, 0.03], aL: [1.22, 0.14, 1.32, 0.03], ...HOLD }), END()] },
 };
-// binh khí ma đạo của Tần Tâm Từ (liêm), Cơ Vân Đào (luân), Tạ Đạo Uẩn (tán) và đèn sen của Dục Hồng Nhan có thế đánh riêng
-const TWO = k => k.map(fr => fr.map(([t, p]) => [t, { ...p, aL: [p.aR[0] * 0.8, Math.min(p.aR[1], 0.1) - 0.45, p.aR[2] * 0.85, p.aR[3] - 0.5] }]));   // hai tay cầm cán dài
-const KFM = { tantamtu: { attack: TWO([[KFC.nguykhisuong.attack[1][0], KFC.nguykhisuong.attack[1][1], KFC.nguykhisuong.attack[1][2], KFC.nguykhisuong.attack[1][3], KFC.nguykhisuong.attack[1][4]], KFC.nguykhisuong.attack[0]]), cast: TWO([KFC.nguykhisuong.cast])[0], ult: TWO([KFC.nguykhisuong.ult])[0] },
-  covandao: { attack: [[F(0, S1, { tw: -0.5, lean: 0, aR: [-0.5, 0.8, 0.4, 1.1], aL: [0.9, 0.2, 1.4, -0.2] }), F(0.24, S1, { tw: -0.8, lean: -0.05, px: -2, aR: [-0.9, 0.95, 0, 1.25], aL: [1.1, 0.15, 1.5, -0.2] }), F(0.42, S2, { tw: 0.5, lean: 0.22, px: 5, dy: -3, aR: [1.4, 0.15, 1.5, -0.1], aL: [-0.4, 0.5, 0.2, 0.55], ...HIT }), F(0.64, S2, { tw: 0.75, lean: 0.24, px: 5, dy: -3, aR: [1.1, -0.45, 1.15, -0.65], aL: [-0.6, 0.55, 0, 0.6], ...HOLD }), END()], [F(0, S0, { tw: 0.55, lean: 0.08, aR: [0.8, -0.55, 1.2, -0.9], aL: [0.2, 0.4, 0.7, 0.2] }), F(0.24, S0, { tw: 0.75, lean: 0.08, aR: [0.8, -0.7, 1.25, -1.1], aL: [-0.1, 0.45, 0.4, 0.3] }), F(0.42, S2, { tw: -0.25, lean: 0.16, px: 4, dy: -2, aR: [1.45, 0.4, 1.5, 0.45], aL: [-0.4, 0.5, 0.1, 0.55], ...HIT }), F(0.64, S2, { tw: -0.55, lean: 0.08, px: 4, dy: -2, aR: [1.4, 0.95, 1.5, 1.05], aL: [-0.5, 0.55, 0, 0.6], ...HOLD }), END()]] },
-  duchongnhan: { attack: [[F(0, S0, { tw: -0.35, aL: [0.75, 0.15, 1.75, -0.15], aR: [-0.3, 0.3, 1.1, 0] }), F(0.24, S1, { tw: -0.55, lean: -0.04, px: -1.5, aL: [0.85, 0.15, 1.85, -0.15], aR: [-0.7, 0.35, 0.9, 0.05] }), F(0.44, S2, { tw: 0.45, lean: 0.2, px: 5, dy: -3, aL: [0.6, 0.3, 1.7, 0.1], aR: [1.45, 0.04, 1.5, -0.04], ...HIT }), F(0.68, S2, { tw: 0.4, lean: 0.17, px: 5, dy: -3, aL: [0.6, 0.3, 1.7, 0.1], aR: [1.38, 0.05, 1.44, -0.03], ...HOLD }), END({ aL: [0.7, 0.2, 1.7, -0.1] })]] },
-  tadaouan: { attack: [KFC.nguykhisuong.attack[2], KFC.nguykhisuong.attack[1]] } };
+// ma đạo cầm cùng binh khí đang mặc nhưng chuỗi đòn khác: đảo tay, đổi thứ tự
+const MR = F => F.map(([t, p]) => [t, { ...p, aL: p.aR, aR: p.aL, lL: p.lR, lR: p.lL, w: p.wl, wl: p.w, tw: -p.tw }]);
+const KFM = { nguykhisuong: { attack: [KFC.nguykhisuong.attack[2], KFC.nguykhisuong.attack[0], KFC.nguykhisuong.attack[1]] }, tantamtu: { attack: [MR(KFC.tantamtu.attack[1]), MR(KFC.tantamtu.attack[2]), KFC.tantamtu.attack[0]] }, covandao: { attack: [KFC.covandao.attack[2], KFC.covandao.attack[1]] }, duchongnhan: { attack: [KFC.duchongnhan.attack[1], KFC.duchongnhan.attack[0]] }, tadaouan: { attack: [KFC.tadaouan.attack[1], KFC.tadaouan.attack[0]] } };
+KFC.covandao.attack.length = 2;
 // các dáng cho nhân vật: chính đạo / ma đạo
 function setOf(cls, br, anim) { const M = br === 'm' && KFM[cls]; return (M && M[anim]) || (KFC[cls] && KFC[cls][anim]) || null; }
 function key(anim, k, flip, FR) {
@@ -97,14 +98,14 @@ function key(anim, k, flip, FR) {
   if (flip) { const q = p.aL; p.aL = p.aR; p.aR = q; const l = p.lL; p.lL = p.lR; p.lR = l; p.tw = -p.tw; } return p;
 }
 const dirV = (s, a, side) => [side * Math.sin(a), -Math.cos(a) * Math.cos(s), Math.cos(a) * Math.sin(s)];   // [ngang (trái +), lên, trước]
-// BINH KHÍ CẦM TAY (assets/ol_tay.webp, ô 160×288, mũi hướng lên): [ô, chuôi x, chuôi y, đơn vị / điểm ảnh, kiểu, màu vệt chém]
-//   kiểu: '' một tay · 'two' song nhận hai tay · 'bow' cung tay trái · 'disc' luân xoay · 'den' đèn trên lòng bàn tay trái · 'cam' cổ cầm lơ lửng trước người
-const WP = { nguykhisuong: { p: [0, 80, 236, 0.235, '', '150,220,255'], m: [1, 80, 242, 0.235, '', '255,70,70'] }, tantamtu: { p: [2, 80, 236, 0.165, 'two', '255,170,205'], m: [3, 112, 196, 0.27, '', '255,60,90'] },
-  covandao: { p: [4, 60, 144, 0.2, 'bow', '150,190,255'], m: [5, 80, 144, 0.2, 'disc', '185,110,255'] }, duchongnhan: { p: [6, 80, 200, 0.225, '', '255,170,70'], m: [7, 80, 196, 0.17, 'den', '200,110,255'] }, tadaouan: { p: [8, 80, 144, 0.2, 'cam', '170,235,255'], m: [9, 80, 242, 0.215, '', '140,215,240'] } };
+// BINH KHÍ CẦM TAY = vũ khí đang mặc (assets/ol_wpn_<nhân vật>.webp, 6 ô 200×360, mũi hướng lên; ô = kiểu dáng của món đồ): [chuôi x, chuôi y, đơn vị / điểm ảnh, kiểu, màu vệt chính đạo, màu vệt ma đạo, tầm vệt]
+//   kiểu: '' một tay · 'two' song nhận hai tay · 'fan' quạt · 'cam' cổ cầm lơ lửng trước người. Tạ Diệm: quyền sáo đeo sẵn trên hai tay (ô 120×216)
+const WP = { nguykhisuong: [100, 316, 0.188, '', '150,220,255', '255,70,70'], tantamtu: [100, 312, 0.138, 'two', '255,170,205', '255,60,90'], covandao: [100, 300, 0.24, 'fan', '150,190,255', '185,110,255', 136], duchongnhan: [100, 236, 0.2, '', '255,170,70', '200,110,255'], tadaouan: [100, 180, 0.158, 'cam', '170,235,255', '140,215,240'] };
+export const wlCol = w => w === 7 ? 5 : Math.max(0, Math.min(4, (w || 1) - 1));   // kiểu dáng (ogLook) → cột trong tờ
 const UNDER = { td0: 1, td1: 1 };   // giày nằm dưới ống quần
 const L1 = 26.5, L2 = 21.3;
 // vẽ một dáng vào g (gốc = điểm chân, đơn vị → k px); look: { mu, ao, tay, quan, giay, dai } = mã bộ
-function paint(g, v, P, look, t, k, low, wp) {
+function paint(g, v, P, look, t, k, low, wp, gl = null) {
   g.save(); g.scale(PROP.x, PROP.y); try {
   const S = {}; for (const s of ['mu', 'ao', 'tay', 'quan', 'giay', 'dai']) { S[s] = need(look[s]); if (!S[s]) return false; }
   const gt = S.ao.J[v].g; if (gt && !P.fix) P = { ...P, lL: [P.lL[0] * gt, P.lL[1] * 0.8, P.lL[2] * gt, P.lL[3]], lR: [P.lR[0] * gt, P.lR[1] * 0.8, P.lR[2] * gt, P.lR[3]], lean: P.lean * 0.7 };   // áo dài: bước ngắn, chân không lộ ngoài vạt
@@ -130,16 +131,16 @@ function paint(g, v, P, look, t, k, low, wp) {
     const hp = Sq.J[v].hip[i] || Sq.J[v].hip[0], hx = v === 2 ? hp[0] * 0.5 + (far ? -0.9 : 0.3) : hp[0] * 0.92, hy = 54 + (far ? 0.7 : 0), d1 = dirV(L[0], L[1], side), d2 = dirV(L[2], L[3], side);
     const a = prj(d1[0] * L1, d1[1] * L1, d1[2] * L1), b = prj(d2[0] * L2, d2[1] * L2, d2[2] * L2); const bo = () => bone(far ? Sg.dk : Sg.im, pb, hx + a[0], hy + a[1], b[0], b[1]), tb = () => bone(far ? Sq.dk : Sq.im, pt, hx, hy, a[0], a[1]); if (!pt) bo(); else if (UNDER[look.giay] || v < 2 && L[2] < -0.45) { bo(); tb(); } else { tb(); bo(); } };   // nhìn từ trước: ống chân co ra sau thì khuất sau đùi
   // binh khí trong tay: hướng 3D → chiếu xuống mặt vẽ; bỏ méo theo tỉ lệ người
-  const wSpr = (hx, hy, ang, sx, sy, dy = 0, al = 1) => { const [c, gx, gy, u] = wp.S, [ox, oy] = X(hx, hy), z = u * k; g.save(); g.translate(ox, oy); g.scale(1 / PROP.x, 1 / PROP.y); g.rotate(ang); g.scale(sx, sy); if (al < 1) g.globalAlpha *= al; g.drawImage(wp.im, c * 160, 0, 160, 288, -gx * z, (-gy + dy) * z, 160 * z, 288 * z); g.restore(); };
+  const wSpr = (hx, hy, ang, sx, sy, dy = 0, al = 1) => { const [c, gx, gy, u] = wp.S, [ox, oy] = X(hx, hy), z = u * k; g.save(); g.translate(ox, oy); g.scale(1 / PROP.x, 1 / PROP.y); g.rotate(ang); g.scale(sx, sy); if (al < 1) g.globalAlpha *= al; g.drawImage(wp.im, c * 200, 0, 200, 360, -gx * z, (-gy + dy) * z, 200 * z, 360 * z); g.restore(); };
   const hold = (side, hx, hy, z, d) => { if (!wp || !wp.im) return; const K_ = wp.S[4];
-    if (K_ === 'bow') { if (side > 0) wSpr(hx, hy, -ln * 0.6, Math.max(0.34, Math.abs(sn)) * (v === 3 || v === 4 ? 1 : 1), 1); return; } if (K_ === 'disc') { if (side < 0) wSpr(hx, hy, t * 14, 1, 1); return; } if (K_ === 'den') { if (side > 0) wSpr(hx, hy + 1.5, 0, 1, 1); return; } if (K_ === 'cam' || (K_ !== 'two' && side > 0)) return;
+    if (K_ === 'cam' || (K_ !== 'two' && side > 0)) return;
     const dx = (d[0] * cs - d[2] * sn) * PROP.x, dy = -(d[1] - KA * (d[0] * sn + d[2] * cs)) * PROP.y, m = Math.hypot(dx, dy); wSpr(hx, hy, Math.atan2(dy, dx) + Math.PI / 2, 1, Math.max(0.42, Math.min(1, m))); };
   // tay
   const arm = side => { const a = side > 0 ? P.aL : P.aR, i = idx(side), far = (v === 1 || v === 2 || v === 3) && side < 0, St = S.tay, pu = MA.p['ua' + i], pf = St.J[v].p['fa' + i]; if (!pu || !pf) return;
     const rest = MA.sh[i] || MA.sh[0], h0 = prj(side * 8.4, rest[1], 0), h1 = prj(...tor(side * 8.4, rest[1], 0)); let sx = rest[0] + h1[0] - h0[0], sy = rest[1] + (h1[1] - h0[1]); if (v === 2 && far) { sx -= 0.8; sy += 0.8; }
     const lu = Math.hypot(pu[6] - pu[4], pu[7] - pu[5]) * q, lf = Math.hypot(pf[6] - pf[4], pf[7] - pf[5]) * q, tw = d => { const l2 = d[0] * ct + d[2] * st, f2 = -d[0] * st + d[2] * ct; return [l2, d[1], f2]; }, d1 = tw(dirV(a[0] - P.lean * 0.6, a[1], side)), d2 = tw(dirV(a[2] - P.lean * 0.6, a[3], side));
     const pa = (d, L) => { const z = d[0] * sn + d[2] * cs; let x = (d[0] * cs - d[2] * sn) * L, y = (d[1] - KA * z) * L; const m = Math.hypot(x, y), n = L * 0.6; if (m < n) { if (m < 0.5) { x = 0; y = -n; } else { x *= n / m; y *= n / m; } } return [x, y, z]; };
-    const e = pa(d1, lu), w = pa(d2, lf); if (wp) { const q2 = side > 0 ? P.wl : P.w, wd = tw(dirV(a[2] + q2[0] - P.lean * 0.6, a[3] + q2[1], side)); hold(side, sx + e[0] + w[0] * 1.12, sy + e[1] + w[1] * 1.12, w[2], wd); } const pz = 1 + 0.22 * Math.max(-0.4, e[2] * 0.5 + w[2] * 0.6), fa = () => bone(far ? St.dk : St.im, pf, sx + e[0], sy + e[1], w[0], w[1], pz, 0.55), ua = () => bone(far ? A.dk : A.im, pu, sx, sy, e[0], e[1], 1 + 0.08 * e[2], 0.55);
+    const e = pa(d1, lu), w = pa(d2, lf); if (wp) { const q2 = side > 0 ? P.wl : P.w, wd = tw(dirV(a[2] + q2[0] - P.lean * 0.6, a[3] + q2[1], side)); hold(side, sx + e[0] + w[0] * 1.12, sy + e[1] + w[1] * 1.12, w[2], wd); } const pz = 1 + 0.22 * Math.max(-0.4, e[2] * 0.5 + w[2] * 0.6), fa = () => { bone(far ? St.dk : St.im, pf, sx + e[0], sy + e[1], w[0], w[1], pz, 0.55); if (gl) { const f = Math.hypot(w[0], w[1]) / (lf || 1); bone(gl.im, [gl.c * 120, 0, 120, 216, 60, 96, 60, 212], sx + e[0] + w[0] * 0.98, sy + e[1] + w[1] * 0.98, w[0] / lf * 10.4, w[1] / lf * 10.4, 0.268 * (0.92 + 0.08 * f), 0.01); } }, ua = () => bone(far ? A.dk : A.im, pu, sx, sy, e[0], e[1], 1 + 0.08 * e[2], 0.55);
     if (a[2] > 1.2 && v < 2) { ua(); fa(); } else { fa(); ua(); } };
   const nLeg = v === 0 ? (P.lL[0] > P.lR[0] ? [-1, 1] : [1, -1]) : v === 4 ? (P.lL[0] > P.lR[0] ? [1, -1] : [-1, 1]) : [-1, 1];
   const behind = side => { const s = (side > 0 ? P.aL : P.aR)[0]; return v === 2 ? side < 0 : v === 1 ? side < 0 && s < -0.08 : v === 3 ? side < 0 : v === 4 ? s > 0.25 : s < -0.3; };
@@ -175,7 +176,7 @@ function tipOf(P, v, MA, side, S, q2) {
   const th = YAW[v], cs = Math.cos(th), sn = Math.sin(th), ct = Math.cos(P.tw), st = Math.sin(P.tw), cl = Math.cos(P.lean), sl = Math.sin(P.lean), prj = (l, y, f) => [l * cs - f * sn, y - K * (l * sn + f * cs)];
   const tor = (l, y, f) => { const l2 = l * ct + f * st, f2 = -l * st + f * ct, r = y - 60; return [l2, 60 + r * cl - f2 * sl, r * sl + f2 * cl]; }, legY = L => Math.cos(L[1]) * (L1 * Math.cos(L[0]) + L2 * Math.cos(L[2])), bob = P.fix ? 0 : Math.max(legY(P.lL), legY(P.lR)) + 6.2 + (P.dy > 0 ? P.dy : 0) - 54;
   const i = v === 2 ? 0 : v < 2 ? (side > 0 ? 1 : 0) : (side > 0 ? 0 : 1), rest = MA.sh[i] || MA.sh[0], h0 = prj(side * 8.4, rest[1], 0), h1 = prj(...tor(side * 8.4, rest[1], 0)), a = side > 0 ? P.aL : P.aR, tw = d => [d[0] * ct + d[2] * st, d[1], -d[0] * st + d[2] * ct], pr = (d, L) => [(d[0] * cs - d[2] * sn) * L, (d[1] - KA * (d[0] * sn + d[2] * cs)) * L];
-  const pu = MA.p['ua' + i], pf = MA.p['fa' + i], ln_ = p => p ? Math.hypot(p[6] - p[4], p[7] - p[5]) / Q : 12, e = pr(tw(dirV(a[0] - P.lean * 0.6, a[1], side)), ln_(pu)), w = pr(tw(dirV(a[2] - P.lean * 0.6, a[3], side)), ln_(pf) * 1.12), d = pr(tw(dirV(a[2] + q2[0] - P.lean * 0.6, a[3] + q2[1], side)), 1), x = rest[0] + h1[0] - h0[0] + e[0] + w[0] - P.px * sn, y = rest[1] + h1[1] - h0[1] + e[1] + w[1] + bob - P.px * cs * K, L = (S[2] - 10) * S[3];
+  const pu = MA.p['ua' + i], pf = MA.p['fa' + i], ln_ = p => p ? Math.hypot(p[6] - p[4], p[7] - p[5]) / Q : 12, e = pr(tw(dirV(a[0] - P.lean * 0.6, a[1], side)), ln_(pu)), w = pr(tw(dirV(a[2] - P.lean * 0.6, a[3], side)), ln_(pf) * 1.12), d = pr(tw(dirV(a[2] + q2[0] - P.lean * 0.6, a[3] + q2[1], side)), 1), x = rest[0] + h1[0] - h0[0] + e[0] + w[0] - P.px * sn, y = rest[1] + h1[1] - h0[1] + e[1] + w[1] + bob - P.px * cs * K, L = (S[6] || S[2] - 10) * S[3];
   return [x * PROP.x, -y * PROP.y, (x + d[0] * L) * PROP.x, -y * PROP.y - d[1] * L * PROP.y]; }
 function trail(g, v, MA, PS, S, k) {   // PS: các dáng từ cũ tới mới; vệt sáng cong liền mạch, đuôi mờ dần
   const two = S[4] === 'two', cr = (a, b, c, d, u) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
@@ -190,7 +191,7 @@ export const RIG_LOOKS = ['td0', 'td1', 'td2', 'td3', 'td4', 'td5'];
 export class RigAtlas extends Atlas {
   constructor(look, base, o = {}) {
     const c = document.createElement('canvas'); c.width = CW; c.height = CH; const one = { row: 0, x: 0, y: 0, w: CW, h: CH, ax: AX, ay: AY, n: 1 }, A = {}; for (const a of ['walk', 'run', 'idle', 'attack', 'cast', 'ult']) { A[a] = {}; for (let d = 0; d < 8; d++) A[a][d] = one; }
-    super(c, { cellW: CW, cellH: CH, ax: AX, ay: AY, res: o.res || RES, full8: true, anims: A, rig: 1 }); this.look = look; this.cls = o.cls || 'tadiem'; this.br = 'p'; this.vi = 0; this.g = c.getContext('2d'); this.one = one; this.res0 = o.res || RES; this.z = 1; this.id = '1'; this.ax = AX; this.ay = AY; this.cv = { 1: [c, this.g] }; this.base = base; this.k = ''; this.side = 0; this._f = 9; this.t0 = Math.random() * 9;
+    super(c, { cellW: CW, cellH: CH, ax: AX, ay: AY, res: o.res || RES, full8: true, anims: A, rig: 1 }); this.look = look; this.cls = o.cls || 'tadiem'; this.wl = o.wl || 0; this.br = 'p'; this.vi = 0; this.g = c.getContext('2d'); this.one = one; this.res0 = o.res || RES; this.z = 1; this.id = '1'; this.ax = AX; this.ay = AY; this.cv = { 1: [c, this.g] }; this.base = base; this.k = ''; this.side = 0; this._f = 9; this.t0 = Math.random() * 9;
   }
   // điện thoại: ngoài thế giới người chỉ cao ~100 điểm ảnh nên ghép trên tấm 320 thay vì 480 (đỡ hơn nửa phần tô mỗi khung); trong bảng vẫn dùng tấm lớn
   size(z, big) {   // big: tấm rộng cho lúc vung binh khí
@@ -198,7 +199,7 @@ export class RigAtlas extends Atlas {
     this.id = id; this.z = z; this.img = e[0]; this.g = e[1]; this.k = ''; this.tints.clear(); const w = Math.round(cw * z), h = Math.round(ch * z); this.ax = ax * z; this.ay = ay * z; Object.assign(this.one, { w, h, ax: ax * z, ay: ay * z }); Object.assign(this.m, { cellW: w, cellH: h, ax: ax * z, ay: ay * z, res: this.res0 / z });
   }
   frames() { return 8; }
-  ready() { let ok = true; for (const s in this.look) if (!need(this.look[s])) ok = false; return ok; }
+  ready() { let ok = true; for (const s in this.look) if (!need(this.look[s])) ok = false; if (ok && this.wl && !art('ol_wpn_' + this.cls)) { this._wt = this._wt || performance.now(); if (performance.now() - this._wt < 4000) ok = false; } return ok; }
   pose(anim, f) {
     if (this._sit) return this._sit;
     const t = performance.now() / 1000 + this.t0; if (anim === 'walk' || anim === 'run') return f ? cycle(f, anim === 'run') : this.pose('idle', 0);
@@ -207,11 +208,12 @@ export class RigAtlas extends Atlas {
   }
   // dáng ra đòn ở khung f (0–8) theo nhân vật và nhánh tu luyện
   at(anim, f) { const S = setOf(this.cls, this.br, anim), k = Math.max(0, Math.min(1, f / 8)); return S ? key(anim, k, 0, anim === 'attack' ? S[this.vi % S.length] : S) : key(anim, k, anim === 'attack' && this.side); }
-  weapon(anim) { if (this.noW || !(anim === 'attack' || anim === 'cast' || anim === 'ult')) return null; const S = WP[this.cls] && WP[this.cls][this.br === 'm' ? 'm' : 'p']; if (!S) return null; const im = assets.real ? assets.real('ol_tay') : assets.img.ol_tay; if (!im) { assets.lazy('ol_tay').catch(() => {}); return null; } return { im, S }; }
+  weapon(anim) { if (this.noW || !(anim === 'attack' || anim === 'cast' || anim === 'ult')) return null; const S = WP[this.cls]; if (!S) return null; const im = art('ol_wpn_' + this.cls); return im ? { im, S: [wlCol(this.wl), S[0], S[1], S[2], S[3], S[this.br === 'm' ? 5 : 4], S[6]] } : null; }
+  glove() { if (this.noW || !this.wl || this.cls !== 'tadiem') return null; const im = art('ol_wpn_tadiem'); return im ? { im, c: wlCol(this.wl) } : null; }
   compose(anim, dir, f) {
     const n = performance.now(), k = anim + dir + '|' + f.toFixed(2) + (anim === 'idle' || !f ? '|' + (n / 33 | 0) : ''); if (k === this.k) return this.ok; this.k = k; const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.img.width, this.img.height); g.translate(this.ax, this.ay); if (MIR[dir & 7]) g.scale(-1, 1);
-    this.tints.clear(); const v = V_OF[dir & 7], P = this.pose(anim, f), wp = this.weapon(anim); this.ok = paint(g, v, P, this.look, n / 1000 + this.t0, Q * this.z, gfx.low, wp); if (!this.ok) this.k = '';
-    else if (wp && (wp.S[4] === '' || wp.S[4] === 'two') && f > 2 && f < 6.4) { const M = need(this.look.ao); if (M) { const PS = []; for (let i = gfx.low ? 4 : 10; i >= 0; i--) { const q = f - i * 0.17 * (gfx.low ? 2.4 : 1); if (q > 1.2) PS.push(this._act ? this.seat(dir, false, { anim, f: q }) : this.at(anim, q)); } if (PS.length > 1) trail(g, v, M.J[v], PS, wp.S, Q * this.z); } }
+    this.tints.clear(); const v = V_OF[dir & 7], P = this.pose(anim, f), wp = this.weapon(anim); this.ok = paint(g, v, P, this.look, n / 1000 + this.t0, Q * this.z, gfx.low, wp, this.glove()); if (!this.ok) this.k = '';
+    else if (wp && wp.S[4] !== 'cam' && f > 2 && f < 6.4) { const M = need(this.look.ao); if (M) { const PS = []; for (let i = gfx.low ? 4 : 10; i >= 0; i--) { const q = f - i * 0.17 * (gfx.low ? 2.4 : 1); if (q > 1.2) PS.push(this._act ? this.seat(dir, false, { anim, f: q }) : this.at(anim, q)); } if (PS.length > 1) trail(g, v, M.J[v], PS, wp.S, Q * this.z); } }
     return this.ok;
   }
   draw(ctx, anim, dir, frame, x, y, scale = 0.85, opts = {}) {
@@ -228,6 +230,11 @@ export class RigAtlas extends Atlas {
     if (act && act.f < this._f) { this.side ^= 1; this.vi++; } if (act) this._f = act.f; const an = act ? act.anim : 'sit';
     this.size(gfx.touch && scale <= 1.15 && gfx.view ? LO : 1, !!(act && this.weapon(an)));
     this.k = ''; this._sit = this.seat(dir, moving, act); this._act = act; const ok = this.compose(an, dir, act ? act.f : 0); this._sit = null; this._act = null; this.k = ''; if (!ok) return false; ctx.save(); ctx.globalAlpha *= alpha; const z = this.res0 / this.z * scale; ctx.drawImage(this.img, x - this.ax * z, y - (this.ay - 55 * PROP.y * Q * this.z) * z, this.img.width * z, this.img.height * z); ctx.restore(); return true;
+  }
+  // ngồi kiết già thiền định, (x, y) là chỗ ngồi
+  thien(ctx, x, y, scale, t = performance.now() / 1000) {
+    const s = Math.sin(t * 1.5) * 0.5 + 0.5, a = [0.34, 0.3 + 0.02 * s, 1.12, -0.62], l = [1.32, 1.12, 1.42, -1.3], P = P_({ lean: 0.01 - 0.015 * s, nod: 0.03, aL: a, aR: a, lL: l, lR: l, hair: 0.06 + 0.05 * s, sk: 0.05, sp: 1.36, fix: 1, hs: 0.4 });
+    this.size(gfx.touch && scale <= 1.15 && gfx.view ? LO : 1); this.k = ''; this._sit = P; const ok = this.compose('sit', 0, 0); this._sit = null; this.k = ''; if (!ok) return false; const z = this.res0 / this.z * scale; ctx.drawImage(this.img, x - this.ax * z, y - (this.ay - 50 * PROP.y * Q * this.z) * z, this.img.width * z, this.img.height * z); return true;
   }
   still(dir = 0) { this.size(1); this.k = ''; this.compose('idle', dir, 0); }
   topH() { return (90 * PROP.y + 24 * PROP.h) * Q * this.res0; }

@@ -4,7 +4,7 @@
 //  · Mỗi lần ra đòn / thi triển chỉ phán định MỘT lần cho mỗi mục tiêu: chiêu nhiều nhát cũng né trọn, chí mạng trọn
 //  · Ba lối đánh, mỗi lối một hệ cận chiến + một hệ tầm xa; cận chiến mạnh hơn 15% (sát thương và khí huyết)
 // ============================================================
-import { OL_CLASSES, OL_SKILLS, OL_DP, OL_DP2, OL_CAP1, OL_CAP2, olDp, olMobExp, olMobGold } from './oldata.js?v=115872';
+import { OL_CLASSES, OL_SKILLS, OL_DP, OL_DP2, OL_CAP1, OL_CAP2, olDp, olMobExp, olMobGold } from './oldata.js?v=128460';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ROLE = {
@@ -14,6 +14,10 @@ export const ROLE = {
 };
 export const ROLE_OF = { nguykhisuong: 'cuong', duchongnhan: 'cuong', tadiem: 'phan', tadaouan: 'phan', tantamtu: 'linh', covandao: 'linh' };
 export const roleOf = cls => ROLE[ROLE_OF[cls]] || ROLE.linh;
+// tinh chỉnh từng hệ [công lực, khí huyết, lực đánh người]: dò bằng mô phỏng thách đấu 6×6 (cùng cấp, cùng đồ, có bị động, hộ thể, phản đòn) cho tới khi không hệ nào áp đảo hệ nào
+export const BAL = { tadiem: [0.98, 0.8, 1], nguykhisuong: [1, 1.14, 1.32], tantamtu: [1.03, 1.2, 1], covandao: [1.14, 1.29, 1], duchongnhan: [1.1, 1.24, 1.26], tadaouan: [1.06, 1.1, 1] };
+const BAL0 = [1, 1, 1];
+export const pvpK = (cls, L) => 1 + ((BAL[cls] || BAL0)[2] - 1) * clamp((L - 15) / 35, 0, 1);
 export const MELEE_K = 1.15;
 export const isMelee = cls => !(OL_CLASSES[cls] || {}).ranged;
 // trần tỉ lệ (%)
@@ -22,14 +26,14 @@ export const CRIT_K = 2, REFLECT = 0.5;
 
 // ---------- CHỈ SỐ NHÂN VẬT ----------
 // g: tổng cộng từ đồ / tâm pháp / danh hiệu… · B: hộ thể đang bật
-export const ATTR_V = { main: 3.2, off: 0.6, vitHp: 130, strHp: 32, etcHp: 18, vitDef: 10, strDef: 4, agiDef: 5, intDef: 4, intQi: 26, vitQi: 4 };
+export const ATTR_V = { main: 3.2, off: 0.6, vitHp: 164, strHp: 40, etcHp: 23, vitDef: 13, strDef: 5.2, agiDef: 6.5, intDef: 5.2, intQi: 26, vitQi: 4 };
 export function calc(o, g, B = {}, br = 'p', mount = 1) {
-  const C = OL_CLASSES[o.cls], R = roleOf(o.cls), L = o.lv, a = o.attr || {}, b = C.base, lt = globalThis.__olPetAttr ? globalThis.__olPetAttr(o) : null, A = k => (a[k] || 0) + (b[k] || 0) + (lt ? lt[k] || 0 : 0), V = ATTR_V, mel = isMelee(o.cls) ? MELEE_K : 1;
+  const C = OL_CLASSES[o.cls], R = roleOf(o.cls), L = o.lv, a = o.attr || {}, b = C.base, lt = globalThis.__olPetAttr ? globalThis.__olPetAttr(o) : null, A = k => ((a[k] || 0) + (b[k] || 0) + (lt ? lt[k] || 0 : 0) + (g[k] || 0)) * (k === C.main ? 1 + (g.attrP || 0) : 1), V = ATTR_V, mel = isMelee(o.cls) ? MELEE_K : 1, Z = BAL[o.cls] || BAL0;
   const pts = A('str') + A('agi') + A('vit') + A('int');
-  let atk = (14 + L * 8 + A(C.main) * V.main + (pts - A(C.main) - A('vit')) * V.off) * R.atk * mel;
-  let hp = (520 + L * 190 + A('vit') * V.vitHp + A('str') * V.strHp + (A('agi') + A('int')) * V.etcHp) * R.hp * mel;
-  let mp = 130 + L * 17 + A('int') * V.intQi + A('vit') * V.vitQi + (g.qi || 0) * 2;
-  let def = (24 + L * 13 + A('vit') * V.vitDef + A('str') * V.strDef + A('agi') * V.agiDef + A('int') * V.intDef) * R.def;
+  let atk = (14 + L * 8 + A(C.main) * V.main + (pts - A(C.main) - A('vit')) * V.off + (g.atkf || 0)) * R.atk * mel * Z[0];   // atkf: tấn công cộng thẳng (vũ khí, hồng ngọc)
+  let hp = (640 + L * 240 + A('vit') * V.vitHp + A('str') * V.strHp + (A('agi') + A('int')) * V.etcHp + (g.hpf || 0)) * R.hp * mel * Z[1];
+  let mp = 130 + L * 17 + A('int') * V.intQi + A('vit') * V.vitQi + (g.qi || 0) * 2 + (g.mpf || 0);
+  let def = (30 + L * 17 + A('vit') * V.vitDef + A('str') * V.strDef + A('agi') * V.agiDef + A('int') * V.intDef) * R.def;
   let crit = R.crit + A('agi') * 0.02 + (g.crit || 0) + (B.crit || 0), dodge = R.dodge + A('agi') * 0.022 + (g.dodge || 0) * 100 + (B.dodge || 0);
   const counter = R.counter + A('vit') * 0.015 + (g.counter || 0) * 100 + (B.counter || 0), pen = R.pen + (A('str') + A('int')) * 0.012 + (g.pen || 0) * 100 + (B.pen || 0);
   const dp = olDp(o);
@@ -39,17 +43,19 @@ export function calc(o, g, B = {}, br = 'p', mount = 1) {
   const r1 = v => Math.round(v * 10) / 10;
   return { atk: Math.round(atk), hp: Math.round(hp), mp: Math.round(mp), def: Math.round(def), crit: r1(Math.min(CAP.crit, crit)), dodge: r1(Math.min(CAP.dodge, dodge)), counter: r1(Math.min(CAP.counter, counter)), pen: r1(Math.min(CAP.pen, pen)),
     spd: 250 * C.spd * (1 + Math.min(0.3, g.spd || 0)) * mount,
-    hpReg: (20 + L * 9 + A('vit') * 6 + A('str') * 2 + (g.hpReg || 0)) * (1 + (B.reg || 0)), mpReg: (10 + L * 1.4 + A('int') * 1.1 + (g.mpReg || 0)) * (1 + (B.reg || 0)), lost: Math.min(0.1, g.lost || 0),
-    br, lv: L, red: Math.min(0.4, g.red || 0), cdr: Math.min(0.3, g.cdr || 0), skUp: Math.min(5, g.skUp || 0), dmg: g.dmg || 0 };
+    hpReg: (24 + L * 11 + A('vit') * 7.5 + A('str') * 2.5 + (g.hpReg || 0)) * (1 + (B.reg || 0)), mpReg: (10 + L * 1.4 + A('int') * 1.1 + (g.mpReg || 0)) * (1 + (B.reg || 0)), lost: Math.min(0.2, g.lost || 0), lostM: Math.min(0.25, g.lostM || 0), rsP: Math.min(0.5, g.rsP || 0), rsM: Math.min(0.5, g.rsM || 0),
+    br, lv: L, red: Math.min(0.4, g.red || 0), cdr: Math.min(0.3, g.cdr || 0), skUp: Math.min(5, g.skUp || 0), skDf: Math.min(5, g.skDf || 0), dmg: (g.dmg || 0) + ((br === 'm' ? g.dmgM : g.dmgP) || 0) };   // % sát thương theo đường tu: chỉ tính khi món đồ đúng đường tu của người mặc
 }
+// LỰC CHIẾN: một con số gộp sức đánh (công lực, chí mạng, xuyên giáp, cấp chiêu) và sức chịu (khí huyết, phòng thủ, né, phản, kháng)
+export const powerOf = S => Math.round(S.atk * 4 * (1 + (S.dmg || 0)) * (1 + (S.crit || 0) / 140) * (1 + (S.pen || 0) / 260) * (1 + 0.035 * (S.skUp || 0)) + (S.hp / 4 + S.def * 3) * (1 + (S.dodge || 0) / 150 + (S.counter || 0) / 220 + (S.red || 0) * 0.8 + ((S.rsP || 0) + (S.rsM || 0)) * 0.35 + (S.skDf || 0) * 0.02 + (S.lost || 0) * 0.8) + (S.mp || 0) * 0.15 + (S.lostM || 0) * 1500);
 
 // ---------- NHÂN VẬT CHUẨN theo cấp (trung bình 6 hệ, đồ Tinh–Huyền vừa cấp, 60% công · 40% thể chất) — đo từ chính công thức trên ----------
 // [cấp, công lực, khí huyết, phòng thủ, sát thương mỗi giây lên một mục tiêu, sát thương mỗi giây khi KHÔNG mặc đồ và cộng hết vào công]
 const REF = [
-  [1, 57, 1897, 135, 105, 80], [3, 102, 3201, 233, 193, 169], [5, 170, 5553, 391, 369, 300], [8, 257, 8266, 581, 581, 468], [10, 340, 11036, 748, 863, 681], [15, 522, 16070, 1080, 1579, 1229], [20, 727, 22640, 1453, 2416, 1879], [25, 938, 28548, 1823, 3432, 2676],
-  [30, 1234, 37810, 2239, 5008, 3793], [35, 1460, 44508, 2659, 6123, 4585], [40, 1753, 53358, 3045, 7532, 5656], [45, 2009, 60357, 3542, 8873, 6480], [50, 2311, 69775, 3982, 10258, 7308], [51, 3316, 103847, 5894, 15241, 11182], [55, 3710, 117806, 6622, 17161, 12023],
-  [60, 4208, 134046, 7213, 19530, 13538], [65, 4525, 143548, 7890, 21117, 14624], [70, 5077, 164260, 8811, 23831, 15712], [75, 5559, 176611, 9508, 26732, 17521], [80, 6186, 200976, 10536, 29866, 18671], [85, 6458, 210144, 11418, 31285, 19824], [90, 7341, 238515, 12476, 36064, 20986],
-  [91, 11015, 367754, 18866, 57405, 35088], [95, 11566, 390358, 20002, 60773, 36557], [100, 12544, 427450, 21233, 64969, 38384],
+  [1, 74, 2495, 182, 140, 85], [3, 119, 4063, 299, 229, 180], [5, 189, 6724, 508, 422, 320], [8, 264, 9384, 700, 612, 498], [10, 338, 12035, 861, 878, 725], [15, 528, 17678, 1244, 1643, 1310], [20, 712, 24224, 1606, 2447, 2001], [25, 958, 30697, 2023, 3636, 2849],
+  [30, 1221, 39824, 2413, 5141, 4037], [35, 1502, 45662, 2804, 6526, 4877], [40, 1796, 54112, 3144, 8057, 6012], [45, 2108, 61221, 3607, 9710, 6888], [50, 2348, 69065, 3980, 10909, 7764], [51, 3532, 103089, 5867, 17048, 11880], [55, 3834, 112983, 6339, 18729, 12774], [60, 4220, 128770, 6945, 20803, 14384],
+  [65, 4698, 137121, 7563, 23304, 15538], [70, 5183, 150214, 8070, 26036, 16696], [75, 5869, 163008, 8636, 29894, 18617], [80, 6320, 180714, 9317, 32536, 19840], [85, 6918, 187711, 9985, 36000, 21066], [90, 7588, 207375, 10499, 40048, 22301], [91, 11932, 323553, 15543, 66990, 37291], [95, 12138, 342235, 16438, 68555, 38851],
+  [100, 12906, 368197, 17033, 72589, 40794],
 ];
 export const setRef = L => { REF.length = 0; REF.push(...L); };
 export function refOf(L) {
@@ -60,7 +66,7 @@ export function refOf(L) {
 const armK = lv => refOf(clamp(lv, 1, 110)).def * 1.25;
 export const armOf = (def, lv) => Math.min(0.78, def / (def + armK(lv)));                       // tỉ lệ giáp chặn được
 export const olTaken = (S, atkLv, pen) => (pen ? 1 : 1 - armOf(S.def, atkLv)) * (1 - (S.red || 0));
-export const MOB_ARM = { mob: 0.05, elite: 0.13, boss: 0.42, world: 0.45 };   // quái thường giáp mỏng để đánh quái cùng cấp thấy đã tay; boss giữ nguyên vì máu tính theo 10 người đánh 5 phút
+export const MOB_ARM = { mob: 0.05, elite: 0.13, boss: 0.13, world: 0.45 };   // quái thường và boss trong phòng giáp mỏng để đánh thấy đã tay; Yêu Đế thế giới giáp dày vì máu tính theo 10 người đánh 5 phút
 
 // ---------- PHÁN ĐỊNH: gọi một lần cho mỗi đòn / chiêu trên mỗi mục tiêu ----------
 const hit = p => Math.random() * 100 < p;
@@ -87,11 +93,10 @@ const pct = L => 0.026 + 0.012 * Math.min(1, L / 50);
 export const BIG = lv => lv % 10 === 0;
 export function olMobStat(L, kind) {
   const R = refOf(L), base = R.dps * ttk(L), hit1 = R.hp * pct(L) / (1 - armOf(R.def, L));
-  if (kind === 'boss' || kind === 'world') {
-    // boss: 10 người cùng cấp KHÔNG mặc đồ, cộng hết vào công, đánh liên tục 5 phút mới hạ (boss nhỏ cấp 5 · 15 · 25… bằng một nửa)
-    const k = kind === 'world' ? 1.35 : BIG(L) ? 1 : 0.5;
-    return { hp: Math.round(R.bare * 10 * 300 * k), atk: Math.round(hit1 * (kind === 'world' ? 3.2 : BIG(L) ? 2.8 : 2.3)), exp: 0, gold: Math.round(olMobGold(L) * (kind === 'world' ? 120 : BIG(L) ? 80 : 40)) };
-  }
+  // boss trong phòng (farm đồ hằng ngày): một người mặc đồ vừa cấp hạ boss nhỏ chừng 50 giây, boss lớn chừng 85 giây
+  if (kind === 'boss') return { hp: Math.round(R.dps * (BIG(L) ? 75 : 45)), atk: Math.round(hit1 * (BIG(L) ? 1.8 : 1.5)), exp: 0, gold: Math.round(olMobGold(L) * (BIG(L) ? 40 : 22)) };
+  // Yêu Đế thế giới: 10 người cùng cấp KHÔNG mặc đồ, cộng hết vào công, đánh liên tục hơn 5 phút mới hạ
+  if (kind === 'world') return { hp: Math.round(R.bare * 10 * 300 * 1.35), atk: Math.round(hit1 * 3.2), exp: 0, gold: Math.round(olMobGold(L) * 120) };
   const k = kind === 'lord' ? { hp: 11, atk: 1.9, exp: 0, gold: 14 } : kind === 'elite' ? { hp: 3.2, atk: 1.5, exp: 4, gold: 4 } : { hp: 1, atk: 1, exp: 1, gold: 1 };
   return { hp: Math.round(base * k.hp), atk: Math.round(hit1 * k.atk), exp: Math.round(olMobExp(L) * k.exp), gold: Math.round(olMobGold(L) * k.gold) };
 }

@@ -39,7 +39,7 @@ export const OL_BOSS = {
   65: ['ol_b65', 'Thái Cổ Thao Thiết', 'bite', 160, 'q', '255,170,80'], 70: ['ol_b70', 'Hoàng Tuyền Diêm La', F(255, 90, 80), 145, 'b', '255,80,80'], 75: ['ol_b75', 'Lưỡng Nghi Ma Quân', F(225, 120, 255), 165, 'b', '205,130,255'], 80: ['ol_b80', 'Thiên Cơ Cự Khôi', 'claw', 135, 'b', '255,190,100'],
   85: ['ol_b85', 'Thôn Tinh Cổ Thú', F(170, 120, 255), 160, 'q', '165,120,255'], 90: ['ol_b90', 'Thiên Môn Thần Vương', 'slash', 160, 'b', '255,205,100'], 95: ['ol_b95', 'Đông Hải Long Vương', F(120, 200, 255), 160, 'b', '110,195,255'], 100: ['ol_dq_de', 'Thái Cổ Đọa Tiên Đế', F(255, 90, 90), 190, 'b', '255,80,110'],
 };
-// BOSS THẾ GIỚI: năm Yêu Đế ở Vạn Yêu Cốc
+// BOSS THẾ GIỚI: năm Yêu Đế, mỗi con ở một bản đồ săn có quái cùng cấp
 export const OL_WBOSS = {
   14: ['ol_w14', 'Vạn Thú Sơn Quân', 'claw', 195, 'q', '255,180,80'], 34: ['ol_w34', 'Phong Bạo Thiên Long', F(200, 220, 255), 205, 'f', '190,215,255'], 54: ['ol_w54', 'Cửu U Minh Phượng', F(190, 110, 255), 205, 'f', '190,100,255'],
   74: ['ol_w74', 'Huyết Hải Tu La', 'slash', 180, 'b', '255,60,80'], 94: ['ol_w94', 'Hồng Mông Cổ Long', F(255, 215, 120), 185, 'q', '255,210,120'],
@@ -47,5 +47,9 @@ export const OL_WBOSS = {
 export const olBossOf = L => OL_BOSS[L] || OL_BOSS[Math.max(5, Math.min(100, Math.round(L / 5) * 5))];
 const ALL = {}; for (const [L, A] of Object.entries(OL_QUAI)) for (const q of A) ALL[q[0]] = { id: q[0], name: q[1], atk: q[2], spd: q[3], body: q[4], lv: +L };
 for (const [L, q] of [...Object.entries(OL_BOSS), ...Object.entries(OL_WBOSS)]) ALL[q[0]] = { id: q[0], name: q[1], atk: q[2], spd: q[3], body: q[4], col: q[5], lv: +L, boss: 1 };
+// ĐƯỜNG TU CỦA QUÁI: đòn của yêu ma tính là Ma Đạo; chính phái, linh thú, thiên binh, cơ quan cổ trận tính là Chính Đạo (áo, quần có dòng kháng tương ứng)
+const CHINH = new Set(['ol_n2', 'ol_n22b', 'ol_n25', 'ol_n31', 'ol_n32', 'ol_n33', 'ol_n34', 'ol_n35', 'ol_loi_co', 'ol_thien_binh', 'ol_n53', 'ol_n55', 'ol_n56', 'ol_n59', 'ol_n60', 'ol_bv_loc', 'ol_n72', 'ol_n73', 'ol_tc_khoi', 'ol_tc_su', 'ol_n78', 'ol_tc_tran', 'ol_n80', 'ol_n86', 'ol_dt_lucsi', 'ol_n88', 'ol_n90', 'ol_n92', 'ol_n93', 'ol_n94', 'ol_n95', 'ol_n96', 'ol_n97', 'ol_n98', 'ol_n99',
+  'ol_b20', 'ol_b55', 'ol_b60', 'ol_b80', 'ol_b90', 'ol_b95', 'ol_w34', 'ol_w94']);
+export const daoOf = t => CHINH.has(t) ? 'p' : 'm';
 export const OL_LOAI = ALL;   // tra theo mã ảnh
 export const quaiOf = (L, i = 0) => { const A = OL_QUAI[L] || OL_QUAI[1]; return A[i % A.length]; };

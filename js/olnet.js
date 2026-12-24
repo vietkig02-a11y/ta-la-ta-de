@@ -1,18 +1,20 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=115872';
-import { W, H, bus, input, assets, gfx } from './core.js?v=115872';
-import { drawMounted, thuOf, UP } from './olthu.js?v=115872';
-import { atlases } from './entities.js?v=115872';
-import { idlePose, drawSeated, SIT } from './sprites.js?v=115872';
-import { titleByName, drawPlaque } from './oldanh.js?v=115872';
-import { addText, pfx } from './combat.js?v=115872';
-import { ui, button, toast, note, FONT } from './ui.js?v=115872';
-import { save } from './quest.js?v=115872';
-import { OL_SERVER } from './olcfg.js?v=115872';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=115872';
-import { SCENES } from './data.js?v=115872';
+import { drawVk, dressOf, vkInfo, outfitCode, wlOf } from './olvk.js?v=128460';
+import { W, H, bus, input, assets, gfx } from './core.js?v=128460';
+import { drawMounted, thuOf, UP } from './olthu.js?v=128460';
+import { atlases } from './entities.js?v=128460';
+import { idlePose, drawSeated, SIT } from './sprites.js?v=128460';
+import { titleByName, drawPlaque } from './oldanh.js?v=128460';
+import { addText, pfx } from './combat.js?v=128460';
+import { ui, button, toast, note, FONT } from './ui.js?v=128460';
+import { save } from './quest.js?v=128460';
+import { OL_SERVER } from './olcfg.js?v=128460';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=128460';
+import { SCENES } from './data.js?v=128460';
+import { pvpK } from './olluat.js?v=128460';
+import { dtProc, dtTake, dtDeal } from './oldt.js?v=128460';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -101,7 +103,7 @@ class Remote {
     let lift = 0, rode = false; const MO = this.mt && !this.dead ? thuOf(this.mt) : null;
     if (MO) { rode = drawMounted(ctx, MO, this.c, this.x, this.y, this.dir || 0, this.scale, { moving: this.moving, rig: A }) < 0; lift = UP.v; }
     const an = this.dead ? 'fall' : this.moving && !lift && A.m.anims.run ? 'run' : 'walk';
-    const V = this.vt == null || this.dead ? null : { cls: this.c, br: this.br, tier: this.vt }; if (V) { if (!gfx.low && globalThis.__olOrbit) globalThis.__olOrbit(ctx, this.c, this.br, this.x, this.y - lift, this.scale, false); drawVk(ctx, this, this.x, this.y - lift, this.dir || 0, this.scale, V); }
+    const V = this.vt == null || this.dead ? null : { cls: this.c, br: this.br, tier: this.vt, wl: wlOf(this.of) }; if (V) { if (!gfx.low && globalThis.__olOrbit) globalThis.__olOrbit(ctx, this.c, this.br, this.x, this.y - lift, this.scale, false); drawVk(ctx, this, this.x, this.y - lift, this.dir || 0, this.scale, V); }
     if (rode) { /* người ngồi đã vẽ cùng thú */ }
     else if (A.m.anims.idle && !this.dead && !(this.moving && !lift)) { const q = idlePose(A, this, this.dir || 0); A.draw(ctx, q[0], this.dir || 0, q[1], this.x, this.y - lift, this.scale); }
     else A.draw(ctx, A.m.anims[an] ? an : 'walk', this.dir || 0, this.dead ? 7 : this.moving && !lift ? this.frame : 0, this.x, this.y - lift, this.scale, { alpha: this.dead ? 0.6 : 1 });
@@ -126,7 +128,8 @@ export function netTick(game, dt) {
   if (NET.saveT > 25) netSave(st);
   // PK: đạn của mình trúng người chơi khác
   if (o.pk && !OL_SAFE[game.scene.id]) for (const pj of game.projectiles) { if (pj.owner !== p) continue; pj._pvp = pj._pvp || new Set();
-    for (const r of netActors(game)) { if (r.dead || pj._pvp.has(r.n) || !pvpOk(r)) continue; if (Math.hypot(r.x - pj.x, r.y - 40 - pj.y) < 40) { pj._pvp.add(r.n); pvpHit(game, r, (pj.dmg || 14) / 14); if (!pj.pierce) pj.life = 0; } } }
+    for (const r of netActors(game)) { if (r.dead || pj._pvp.has(r.n) || !pvpOk(r)) continue; if (Math.hypot(r.x - pj.x, r.y - 40 - pj.y) < 40) { pj._pvp.add(r.n); pvpAdd(r, (pj.dmg || 14) / 14); if (!pj.pierce) pj.life = 0; } } }
+  if (PQ.size) pvpFlush(game, dt);
   // lời mời quá 30 giây thì bỏ
   NET.invites = NET.invites.filter(v => Date.now() - v.t < 30000);
 }
@@ -135,25 +138,32 @@ bus.on('enemy_dead', ({ e }) => { if (!netOn() || !e || e.olLv == null) return; 
 
 // ---------- PK ----------
 const pvpOk = r => !(NET.party.lead && NET.party.mem.some(m => low(m.n) === low(r.n))) && !(NET.clan.name && r.cl === NET.clan.name);
+// chiêu nhiều nhát trúng cùng một người: gom lại thành một đòn (né, chí mạng, xuyên giáp, phản đòn tính chung một lần)
+const PQ = new Map();
+const pvpAdd = (r, k) => { const q = PQ.get(r.n); if (q) { q.k += k; q.t = 0.2; } else PQ.set(r.n, { r, k, t: 0.2 }); };
+function pvpFlush(game, dt) { for (const [n, q] of PQ) { q.t -= dt; if (q.t > 0) continue; PQ.delete(n); if (!q.r.dead) pvpHit(game, q.r, q.k); } }
+// máy chủ chỉ chuyển { from, dmg, crit, x, y }: hai cờ xuyên giáp và phản đòn gửi kèm trong 2 bit cuối của số sát thương
+const pack = (d, pen, back) => (Math.max(1, Math.round(d / 4)) << 2) | (pen ? 1 : 0) | (back ? 2 : 0);
 function pvpHit(game, r, k) {
-  const S = globalThis.__olStats(game.state, game.player); let d = S.atk * k; const crit = Math.random() * 100 < S.crit, pen = Math.random() * 100 < S.pen; if (crit) d *= 2;
-  d = Math.round(d * (0.92 + Math.random() * 0.16)); send({ t: 'hit', to: r.n, dmg: d, crit, pen, lv: game.state.ol.lv });
+  const S = globalThis.__olStats(game.state, game.player), o = game.state.ol; let d = S.atk * k * (1 + (S.dmg || 0)) * pvpK(o.cls, o.lv) * dtDeal(game.player); const crit = Math.random() * 100 < S.crit, pen = Math.random() * 100 < S.pen; if (crit) d *= 2;
+  d = Math.round(d * (0.94 + Math.random() * 0.12)); send({ t: 'hit', to: r.n, dmg: pack(d, pen, false), crit, pen, lv: o.lv });
   addText(r.x, r.y - 140, (crit ? 'Chí mạng! ' : pen ? 'Xuyên giáp! ' : '') + d, '#ffb0e0', crit ? 20 : 17);
 }
 globalThis.__olPvp = (cx, cy, R, k) => { const game = G(); if (!netOn() || !game || !game.state.ol.pk || OL_SAFE[game.scene.id]) return;
-  for (const r of netActors(game)) if (!r.dead && pvpOk(r) && Math.hypot(r.x - cx, (r.y - cy) * 1.3) < R + 30) pvpHit(game, r, k); };
+  for (const r of netActors(game)) if (!r.dead && pvpOk(r) && Math.hypot(r.x - cx, (r.y - cy) * 1.3) < R + 30) pvpAdd(r, k); };
 // chiêu đánh theo số mục tiêu: danh sách người chơi đánh được + gây sát thương từng người
 globalThis.__olPvpList = () => { const game = G(); if (!netOn() || !game || !game.state || !game.state.ol || !game.state.ol.pk || !game.scene || OL_SAFE[game.scene.id]) return []; return netActors(game).filter(r => !r.dead && pvpOk(r)).map(r => (r._net = true, r)); };
-globalThis.__olPvpHit = (r, k) => { const game = G(); if (game && !r.dead) pvpHit(game, r, k); };
+globalThis.__olPvpHit = (r, k) => { const game = G(); if (game && !r.dead) pvpAdd(r, k); };
 function pvpTaken(game, m) {
-  const p = game.player, S = globalThis.__olStats(game.state, p); if (p.invuln > 0) return;
-  // PK: cùng công thức giảm sát thương theo tỉ lệ như đánh quái, hệ số giữ trận đấu kéo dài
-  const aLv = m.lv || (NET.remotes.get(m.from) || {}).lv || game.state.ol.lv;
-  if (Math.random() * 100 < S.dodge) { addText(p.x, p.y - 140, 'Né đòn!', '#9fd8ff', 20); return; }   // né: không mất máu
-  const n = Math.max(1, Math.round(m.dmg * 0.9 * (m.pen ? 1 : globalThis.__olTaken(S, aLv))));
-  if (!m.back && Math.random() * 100 < S.counter) { const b = Math.max(1, Math.round(n * 0.5)); send({ t: 'hit', to: m.from, dmg: b, pen: true, back: true, lv: game.state.ol.lv }); addText(p.x, p.y - 165, 'Phản đòn!', '#ffcf6a', 18); }
+  const p = game.player, S = globalThis.__olStats(game.state, p), r = NET.remotes.get(m.from) || {}, o = game.state.ol; if (p.invuln > 0) return;
+  // PK: cùng công thức như thách đấu — né trọn đòn, xuyên giáp bỏ qua toàn bộ giáp, kháng chính / ma đạo, bị động của phái đối phương
+  const fl = m.dmg & 3, pen = !!(m.pen || fl & 1), back = !!(m.back || fl & 2), aLv = m.lv || r.lv || o.lv;
+  if (!back && Math.random() * 100 < S.dodge) { addText(p.x, p.y - 140, 'Né đòn!', '#9fd8ff', 20); return; }
+  const raw = (m.dmg & ~3 || m.dmg) * 0.32 * (1 - ((r.br === 'm' ? S.rsM : S.rsP) || 0)) * dtTake(p), n = Math.max(1, Math.round(back ? raw : raw * (pen ? 1 : globalThis.__olTaken(S, aLv))));
+  if (!back && Math.random() * 100 < S.counter) { send({ t: 'hit', to: m.from, dmg: pack(raw / 0.32 * 0.5, true, true), pen: true, back: true, lv: o.lv }); addText(p.x, p.y - 165, 'Phản đòn!', '#ffcf6a', 18); }
   if (!p.dead) p._pvpDead = false;
   p.hurt(n, { x: m.x, y: m.y, isPlayer: false }, { stagger: 0.2 });
+  if (!back && !p.dead && r.c) dtProc({ isHero: true, cls: r.c, x: m.x, y: m.y, h: { st: { ol: { pas: [0, 0, 0, Math.max(1, Math.min(10, 1 + Math.floor((aLv - 10) / 6)))], gb: {} } } } }, p, n);
   if ((p.dead || p.hp <= 0) && !p._pvpDead) { p._pvpDead = true; send({ t: 'died', by: m.from }); game._olPvpDeath = m.from; }
 }
 // đánh thường cận chiến trúng người chơi khác: xử lý chung trong updateCombo (mỗi đòn chỉ một mục tiêu)

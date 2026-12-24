@@ -5,14 +5,15 @@
 //  · Mực: vòng mực vẽ dưới đất, dải mực cuốn quanh cột, mây mực bay quanh, mực bung, tranh núi thủy mặc
 //  Ảnh vẽ bằng Gemini: pfx/pfx_x16_kd_* · kf_* · tm_*
 // ============================================================
-import { W, H, gfx } from './core.js?v=115872';
-import { skImg } from './olskfx.js?v=115872';
-import { dragon3, phoenix3, glRelease, gl3ok } from './olgl.js?v=115872';
+import { W, H, gfx } from './core.js?v=128460';
+import { skImg } from './olskfx.js?v=128460';
+import { dragon3, phoenix3, glRelease, gl3ok } from './olgl.js?v=128460';
+import { beamArt, dragonHeadArt } from './olkpa.js?v=128460';
 
 // máy dựng được khối 3D thì tải bộ ảnh của olgl.js, không thì tải bộ kiểu cũ
-const OLDART = ['kd_side', 'kd_head', 'kf_turn'], NEWART = ['kd_yaw', 'kf_fly', 'kq_rib'];
+const OLDART = ['kf_turn'], NEWART = ['kf_fly', 'kq_rib'];
 export const inkArt = () => gl3ok() ? NEWART : OLDART;
-export const INK_ART = ['kd_body', 'kf_tail', 'tm_ring', 'tm_stroke', 'tm_mist', 'tm_burst', 'tm_land'];
+export const INK_ART = ['kd_body', 'kd_yaw', 'kf_tail', 'tm_ring', 'tm_stroke', 'tm_mist', 'tm_burst', 'tm_land'];
 const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k;
 const ease = k => k * k * (3 - 2 * k), outQ = k => 1 - (1 - k) ** 3, ramp = (t, a, d) => clamp01((t - a) / d);
 
@@ -70,17 +71,8 @@ function tube(ctx, lv, o, front) {
 // hướng nhìn của đầu: |ngang| lớn → đầu nhìn nghiêng nối liền thân; quay về phía người xem / quay đi → bảng 8 góc
 const D_CY = 79, D_R = 32;
 function dragonHead(ctx, o, a) {
-  const Lr = Math.hypot(o.R, o.rise), th = o.th, c = Math.cos(th), z = Math.sin(th), p = 1 + 0.1 * z, hk = o.kv || o.k, bul = D_R * hk * (z >= 0 ? 0.8 : -0.8);
-  const X = o.x + (o.R + bul) * c * p, Y = o.y + (o.R + bul) * z * o.tilt, tx = -z, tv = c, ax = Math.abs(tx), sg = tx < 0 ? -1 : 1, m = z >= 0 ? 1 : 0.85;
-  const nod = Math.sin(o.t * 2.1) * 0.05, sideA = ramp(ax, 0.5, 0.16);
-  ctx.save(); ctx.translate(X, Y); ctx.scale(p, p);
-  if (sideA < 1) {
-    const T = shade('kd_head', m, o.dye, o.dark), deg = Math.atan2(tv, ax) * 57.3; if (T) {
-      const f = deg > 66 ? 4 : deg > 0 ? 3 : deg > -52 ? 5 : deg > -72 ? 6 : 7, an = f < 4 ? [78, 184] : f === 4 ? [112, 196] : f === 7 ? [111, 184] : [90, 184], k = hk * 1.22, w = T.width / 4, h = T.height / 2;
-      ctx.save(); ctx.globalAlpha = a * (1 - sideA); ctx.scale(sg, 1); ctx.rotate(nod); ctx.drawImage(T, (f % 4) * w, (f >> 2) * h, w, h, -an[0] * k, D_R * hk * 0.7 - an[1] * k, w * k, h * k); ctx.restore(); }
-  }
-  if (sideA > 0) { const T = shade('kd_side', m, o.dye, o.dark); if (T) { const e = Math.max(0.6, ax), sl = -o.rise / Lr; ctx.globalAlpha = a * sideA; ctx.transform(sg * e, sl * 0.75, 0, 1, 0, 0); ctx.rotate(nod); ctx.drawImage(T, -62 * hk, -145 * hk, T.width * hk, T.height * hk); } }
-  ctx.restore();
+  const Lr = Math.hypot(o.R, o.rise), c = Math.cos(o.th), z = Math.sin(o.th), p = 1 + 0.1 * z, hk = o.kv || o.k, bul = D_R * hk * (z >= 0 ? 0.8 : -0.8), X = o.x + (o.R + bul) * c * p, Y = o.y + (o.R + bul) * z * o.tilt;
+  dragonHeadArt(ctx, shade('kd_yaw', z >= 0 ? 1 : 0.85, o.dye, o.dark), X, Y, -z, c, Math.atan2(c * o.tilt - o.rise / Lr, Math.max(0.12, Math.abs(z))), D_R * hk * p * 0.92, a, Math.sin(o.t * 2.1) * 0.05);
 }
 export function drawDragonCoil(ctx, o, front, a = 1) {
   if (dragon3(ctx, o, front, a)) return;
@@ -178,7 +170,7 @@ function beam() {   // dải ngang dựng sẵn: viền hổ phách → vàng �
   g.fillStyle = G; g.fillRect(0, 0, 256, 4); return (BEAM = c);
 }
 export function drawBeam(ctx, x, y, w, a, t) {
-  if (a <= 0.01 || w < 2) return; const b = beam();
+  if (a <= 0.01 || w < 2) return; if (beamArt(ctx, x, y, x, -30, w * 1.5, [255, 182, 60], a, t, true)) return; const b = beam();
   ctx.save(); ctx.globalAlpha = a; const w1 = w * (1.75 + 0.06 * Math.sin(t * 17)); ctx.drawImage(b, x - w1 / 2, -10, w1, y + 10);
   // chân cột loe ra mặt đất
   const g = ctx.createRadialGradient(x, y, 4, x, y, w * 1.25); g.addColorStop(0, 'rgba(255,252,235,1)'); g.addColorStop(0.35, 'rgba(255,220,120,0.75)'); g.addColorStop(1, 'rgba(255,170,50,0)');

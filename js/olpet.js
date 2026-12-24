@@ -3,16 +3,16 @@
 // · Linh châu: bốn loại Lực · Thân · Thể · Khí (nhỏ 1 năng lượng, đại châu 10). Linh thú hấp thụ đủ 10 năng lượng thì chủ được +1 điểm tiềm năng cùng loại.
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; tổng điểm chứa được theo cấp và phẩm linh thú. Linh châu không khóa, đem bán ở chợ được.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import { W, H, bus, input } from './core.js?v=115872';
-import { addText, addFx, pfx, fitS, PFX, applyStatus } from './combat.js?v=115872';
-import { ui, button, toast, note, FONT } from './ui.js?v=115872';
-import { save } from './quest.js?v=115872';
-import { PETS, PET_Q, EGGS, drawPet } from './pets.js?v=115872';
-import { olState } from './online.js?v=115872';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=115872';
-import { panel, txt, gbar } from './olui.js?v=115872';
-import { linhIcon, cell } from './olart.js?v=115872';
-import { mountTick, mountSpd, toggleMount } from './olthu.js?v=115872';
+import { W, H, bus, input } from './core.js?v=128460';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=128460';
+import { ui, button, toast, note, FONT } from './ui.js?v=128460';
+import { save } from './quest.js?v=128460';
+import { PETS, PET_Q, EGGS, drawPet } from './pets.js?v=128460';
+import { olState } from './online.js?v=128460';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=128460';
+import { panel, txt, gbar } from './olui.js?v=128460';
+import { linhIcon, cell } from './olart.js?v=128460';
+import { mountTick, mountSpd, toggleMount } from './olthu.js?v=128460';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
@@ -42,7 +42,7 @@ export const petSz = p => 46 + 3 * PB[p.id].q + 0.14 * p.lv;   // linh thú luô
 // chỉ số cộng (online.js olStats đọc)
 globalThis.__olBonus = st => {
   const o = pstate(st), b = {}; const a = actPet(o); if (a && PB[a.id]) for (const [s, v] of Object.entries(PB[a.id].stat)) { const kk = s === 'def' ? 'red' : s; b[kk] = (b[kk] || 0) + v * petK(a.lv); }
-  const t = TB[o.title]; if (t && tOk(o, t)) for (const [s, v] of Object.entries(t.b)) b[s] = (b[s] || 0) + v; if (globalThis.__olCosBonus) for (const [s, v] of Object.entries(globalThis.__olCosBonus(o))) b[s] = (b[s] || 0) + v;
+  const t = TB[o.title]; if (t && tOk(o, t)) for (const [s, v] of Object.entries(t.b)) b[s] = (b[s] || 0) + v;
   return b;
 };
 // điểm tiềm năng do linh thú xuất chiến cộng cho chủ (olluat.js calc đọc)
@@ -92,7 +92,7 @@ export function olPetTick(game, dt) {
   a.movT = (a.movT || 0) - dt; if (l > 900) { a.x = p.x - 60; a.y = p.y + 20; }
   if (tg && a.cd <= 0 && Math.hypot(tg.x - a.x, (tg.y - a.y) * 1.3) < 95) {
     a.cd = 1.2; a.lunge = 0.18; a.dir = dir8(tg.x - a.x, tg.y - a.y); globalThis.__olDmg(tg, 0, p, { olK: (0.12 + 0.002 * pet.lv) * Q.k, stagger: 0.15, pet: 1 });
-    if (P.st && Math.random() < (P.stp ?? 0.25)) applyStatus(tg, P.st, P.st === 'choang' ? 0.6 : 2.5); if (P.el && PFX[P.el]) pfx(P.el, tg.x, tg.y - 45, { s: fitS(P.el, 80 + 10 * P.q), world: true, speed: 1.3 });
+    if (P.el && PFX[P.el]) pfx(P.el, tg.x, tg.y - 45, { s: fitS(P.el, 80 + 10 * P.q), world: true, speed: 1.3 });
   }
   if (a.lunge > 0) a.lunge -= dt;
 }

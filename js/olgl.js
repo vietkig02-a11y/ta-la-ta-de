@@ -6,8 +6,9 @@
 //  · Đuôi phượng và các dòng linh khí: dải lụa 3D xoắn, có sáng tối theo mặt nghiêng
 //  Máy không có WebGL (hoặc bật đồ họa thấp): trả false để olink.js vẽ kiểu cũ
 // ============================================================
-import { W, H, gfx } from './core.js?v=115872';
-import { skImg } from './olskfx.js?v=115872';
+import { W, H, gfx } from './core.js?v=128460';
+import { skImg } from './olskfx.js?v=128460';
+import { dragonHeadArt } from './olkpa.js?v=128460';
 
 const VS = `attribute vec3 p;attribute vec3 n;attribute vec3 g;attribute vec2 u;attribute vec3 w;uniform vec2 sz;varying vec2 v;varying vec3 vn,vg,vw;void main(){v=u;vn=n;vg=g;vw=w;gl_Position=vec4(p.x/sz.x*2.-1.,1.-p.y/sz.y*2.,-p.z,1.);}`;
 const FS = `precision highp float;varying vec2 v;varying vec3 vn,vg,vw;uniform sampler2D tx;uniform vec2 px;uniform vec3 pl,tint;uniform float side,tk,al,dk,flat_,amb;
@@ -55,14 +56,13 @@ const scaleOf = ctx => { const m = ctx.getTransform(); return Math.max(1, Math.m
 
 // đường xoắn: o { x, y (cao độ đầu trên màn hình), th, R, rise, tilt, t }; s = quãng đường từ đầu trở về sau
 function spine(o, s, nk) {
-  const Lr = Math.hypot(o.R, o.rise), u = Math.min(1, s / nk), up = (1 - u) * (1 - u), a = o.th - (s + nk * 0.42 * up) / Lr, wv = Math.min(1, s / 260), R = o.R * (1 + 0.07 * Math.sin(s * 0.0061 + o.t * 1.1) * wv) + 30 * up, dy = o.rise * s / Lr + Math.sin(o.t * 2.4 - s * 0.0135) * 9 * wv - nk * 0.62 * up;
+  const Lr = Math.hypot(o.R, o.rise), u = Math.min(1, s / nk), up = (1 - u) * (1 - u), a = o.th - (s + nk * 0.08 * up) / Lr, wv = Math.min(1, s / 260), R = o.R * (1 + 0.07 * Math.sin(s * 0.0061 + o.t * 1.1) * wv) + 6 * up, dy = o.rise * s / Lr + Math.sin(o.t * 2.4 - s * 0.0135) * 9 * wv - nk * 0.13 * up;   // cổ chỉ ngóc nhẹ, nối thẳng vào đầu
   return [R * Math.cos(a), -dy, R * Math.sin(a)];   // y hướng lên
 }
 // chiếu ra màn hình (tilt: nhìn chếch từ trên xuống)
 function proj(o, p, tl) { const q = Math.max(DIST, o.R * 3.2), f = q / (q - p[2]); return [o.x + p[0] * f, o.y + (-p[1]) * (1 + (f - 1) * 0.12) + p[2] * tl * f, f]; }
 const HX = 92, TX0 = 460, TX1 = 1290;   // khúc giữa thân lặp lại một lần cho dài
 function texX(s, tw) { const mid = TX1 - TX0; let x = s; const h = tw - HX - TX1; if (x < h) return tw - HX - x; x -= h; if (x < mid * 2) return TX1 - (x % mid); x -= mid * 2; return TX0 - x; }
-const HEAD = { s: 256, an: [[128, 252], [130, 252], [122, 252], [134, 252], [127, 252], [120, 252], [131, 252], [123, 252]] };
 export function dragon3(ctx, o, front, a = 1) {
   if (!skImg('kd_yaw')) return false; const t00 = performance.now(), g = init(scaleOf(ctx)); if (!g) return false; const T = tex('kd_body'); if (!T) return false; if (a <= 0.01) return true;
   const tl = o.tilt ?? 0.24, k = (o.k || 0.8) * 0.86, D = { ...o, y: o.y + 62 * k + 16 }, tw = T.w, L = (tw - HX + TX1 - TX0) * k, nk = 150 * k, step = 13 / Math.max(0.6, k) * k, N = Math.ceil(L / step), ring = 12, st = Math.sin(tl), ct = Math.cos(tl), M = new Mesh(), F = new Mesh(), rad = 33 * k, cy = 79, rt = 32;
@@ -81,14 +81,13 @@ export function dragon3(ctx, o, front, a = 1) {
   }
   start(); const pl = o.pl || [0.62, 0.98, 0.9], col = o.dye ? o.dye.map(v => v / 255) : null, O = { side: front ? 1 : -1, a, pl, tint: col, dk: o.dark ? 0.12 : 0, amb: 0.54 };
   flush(M, T, O); flush(F, T, { ...O, flat: 1 }); ctx.save(); ctx.globalAlpha = 1; const head = spine(D, 0, nk), hf = head[2] >= 0; const draw = () => { const q = dHead(ctx, D, k, tl, nk, a, front, o); return q; };
-  if (!front && !hf) { blit(ctx, bx0 - 4, by0 - 4, bx1 + 4, by1 + 4); draw(); } else if (front && hf) { blit(ctx, bx0 - 4, by0 - 4, bx1 + 4, by1 + 4); draw(); } else blit(ctx, bx0 - 4, by0 - 4, bx1 + 4, by1 + 4); ctx.restore(); pace(t00); return true;
+  if (front === hf) { const away = Math.cos(D.th) < -0.3; if (away) draw(); blit(ctx, bx0 - 4, by0 - 4, bx1 + 4, by1 + 4); if (!away) draw(); } else blit(ctx, bx0 - 4, by0 - 4, bx1 + 4, by1 + 4); ctx.restore(); pace(t00); return true;
 }
 const Q0 = 1, DYH = new Map();
 function headIm(dye, dark) { const im = skImg('kd_yaw'); if (!dye) return im; const key = dye.join() + (dark || 0); let c = DYH.get(key); if (c) return c; c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.fillStyle = `rgb(${dye.join(',')})`; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.4; g.drawImage(c, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); DYH.set(key, c); if (DYH.size > 8) DYH.delete(DYH.keys().next().value); return c; }
 function dHead(ctx, D, k, tl, nk, a, front, o) {
-  const im = headIm(o.dye, o.dark); if (!im) return; const p = spine(D, 0, nk), p2 = spine(D, 40 * k, nk), [sx, sy, f] = proj(D, p, tl), an = D.th, F = [-Math.sin(an), Math.cos(an)], psi = Math.atan2(-F[0], F[1]) / (Math.PI / 4) + 8 + 0.12 * Math.sin(o.t * 1.3), i0 = Math.floor(psi) % 8, fr = psi - Math.floor(psi), z = 2 * 33 * k * f * 0.86 / 68, mix = Math.max(0, Math.min(1, (fr - 0.42) / 0.16)), bob = Math.sin(o.t * 2.1) * 0.05, [bx, by] = proj(D, p2, tl);
-  const one = (i, al) => { if (al <= 0.01) return; const [ax, ay] = HEAD.an[i]; ctx.save(); ctx.globalAlpha = al; ctx.translate(sx, sy + 7 * z); ctx.rotate(bob + Math.max(-0.22, Math.min(0.22, (sx - bx) * 0.004))); ctx.drawImage(im, (i % 4) * 256, (i >> 2) * 256, 256, 256, -ax * z, -ay * z, 256 * z, 256 * z); ctx.restore(); };
-  one(i0, a * (mix < 0.5 ? 1 : 1 - (mix - 0.5) * 2)); one((i0 + 1) % 8, a * (mix > 0.5 ? 1 : mix * 2));
+  const im = headIm(o.dye, o.dark); if (!im) return; const p = spine(D, 0, nk), p2 = spine(D, 60 * k, nk), [sx, sy, f] = proj(D, p, tl), [bx, by] = proj(D, p2, tl), fx = -Math.sin(D.th), fz = Math.cos(D.th), sg = fx < 0 ? -1 : 1;
+  dragonHeadArt(ctx, im, sx, sy, fx, fz, Math.atan2(sy - by, Math.max(4, (sx - bx) * sg)), 33 * k * f * 0.8, a, Math.sin(o.t * 2.1) * 0.05);
 }
 
 // ---------- phượng ----------

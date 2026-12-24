@@ -1,11 +1,11 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { OL_LOAI } from './olquai.js?v=115872';
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=115872';
-import { SIDE as PXSIDE, applySide } from './pxside.js?v=115872';
-import { applyCity } from './pxcity.js?v=115872';
-import { TREE_SWAP } from './pxnprops.js?v=115872';
+import { OL_LOAI } from './olquai.js?v=128460';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=128460';
+import { SIDE as PXSIDE, applySide } from './pxside.js?v=128460';
+import { applyCity } from './pxcity.js?v=128460';
+import { TREE_SWAP } from './pxnprops.js?v=128460';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -3108,3 +3108,4 @@ for (const [sid, pid, x, y, ix, iy] of []) {
 // <<NPCFIX>> NPC bị công trình che kín: chỗ đứng thấy được (main.js áp lúc tạo NPC, sau mọi bản vẽ)
 export const NPC_SPOTS = { ol_lacduong: { tongdoc: [1496, 664] }, ol_thienkiem: { nghiembathoang: [1486, 680] }, ol_vandao: { dongmon: [1390, 1800], ol_thoren: [2210, 1450], ol_thuKho: [540, 1400] }, ol_thaihuyen: { dongmon: [1330, 1800], nudetu: [2040, 1510], detu_a: [1030, 1480], ol_kyTran: [800, 1620] }, ol_quylinh: { dongmon: [1380, 1800], nudetu: [2000, 1520], thientamhieu: [1720, 1470] }, ol_honghoa: { dongmon: [1400, 1800] }, ol_tamma: { dongmon: [880, 1800] } };
 // <</NPCFIX>>
+delete SCENES.ol_vanyeu;   // Vạn Yêu Cốc đã bỏ: Yêu Đế nay đứng ở bản đồ săn quái

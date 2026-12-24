@@ -1,15 +1,15 @@
 // Bản Online · CHỢ VẠN BẢO PHƯỜNG: mua đồ của người khác và treo bán món không khóa (trang bị, linh châu, ngọc).
 //  · Phải có mặt ở Vạn Bảo Phường mới mua bán được; ở nơi khác chỉ xem và gọi dịch chuyển.
 //  · Chưa có máy chủ: người mua và người bán do máy điều khiển. Giá càng gần giá thị trường càng bán nhanh, đắt quá thì không ai mua. Sạp vẫn bán khi thoát game.
-import { W, H, bus } from './core.js?v=115872';
-import { ui, button, toast, note, FONT } from './ui.js?v=115872';
-import { save } from './quest.js?v=115872';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=115872';
-import { OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=115872';
-import { OG_SLOTS, OG_Q, OG_STAT, ogBagMax, ogState, ogIcon, ogName, ogStats, ogReq, ogPrice, ogMake, ogMain, ogPct, ogStars, OG_STAR_COL, ogFits, ogClsName, ogWorn, ogTierOfLv } from './olgear.js?v=115872';
-import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, randGem } from './olextra.js?v=115872';
-import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=115872';
-import { botAt } from './olbot.js?v=115872';
+import { W, H, bus } from './core.js?v=128460';
+import { ui, button, toast, note, FONT } from './ui.js?v=128460';
+import { save } from './quest.js?v=128460';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=128460';
+import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=128460';
+import { OG_SLOTS, OG_Q, ogBagMax, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogPrice, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogWorn, ogTierOfLv } from './olgear.js?v=128460';
+import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, randGem } from './olextra.js?v=128460';
+import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=128460';
+import { botAt } from './olbot.js?v=128460';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = c => `rgb(${c.join(',')})`, G = () => globalThis.__tldGame, MAXS = 10, FEE = 0.05, SLOT = 30 * 60e3, KEEP = 48 * 3600e3;
 const inCho = g => g.scene && g.scene.id === 'ol_cho';
@@ -54,8 +54,8 @@ export function choTick(game, dt) {
 const box = (ctx, x, y, w, h, on, r = 9) => { ctx.fillStyle = on ? 'rgba(255,214,130,0.17)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); if (on) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 2; ctx.stroke(); } };
 function info(ctx, game, e, x, y, w) {   // chi tiết món hàng, trả về y kết thúc
   const st = game.state; icon(ctx, { ...e, n: 1 }, x, y, 74); txt(ctx, nameOf(e), x + 88, y + 26, 18, colOf(e), { bold: true, max: w - 92 }); if (!e.it) { txt(ctx, e.l ? 'Linh châu · không khóa' : 'Ngọc khảm', x + 88, y + 52, 14.5, INK); wrap(ctx, e.l ? ORBS[e.l].desc : gemDesc(e.m), x, y + 102, w, 14.5, 20, INK); return y + 180; }
-  const it = e.it, Q = OG_Q[it.q], s = ogStats(it), g = ogState(st), cur = g.bag.find(b => b.uid === g.on[it.slot]), cs = cur && cur !== it ? ogStats(cur) : null; txt(ctx, `${Q.name} phẩm · ${OG_SLOTS.find(a => a[0] === it.slot)[1]} bậc ${it.t}`, x + 88, y + 48, 14, '#d8c49a', { max: w - 92 }); txt(ctx, `Cấp ${ogReq(it.t, it.slot)} · ${ogClsName(it)}`, x + 88, y + 68, 13.5, st.ol.lv >= ogReq(it.t, it.slot) && ogFits(st, it) ? '#9fe68a' : '#ff9a7a', { max: w - 92 });
-  let yy = y + 104; const row = (a, c) => { txt(ctx, a, x, yy, 14.5, c, { max: w }); yy += 21; }; for (const k of Object.keys(ogMain(it))) { const v = s[k] - (it.sub[k] || 0) * (1 + 0.03 * (it.lv || 0)), d = cs ? s[k] - (cs[k] || 0) : 0; row(`${OG_STAT[k]} ${ogPct(k, v)}${d > 1e-4 ? ' ▲' : d < -1e-4 ? ' ▼' : ''}`, d > 1e-4 ? '#9fe68a' : d < -1e-4 ? '#ff9a7a' : INK); } if (s.skUp) row(`Cấp chiêu tấn công +${s.skUp}`, '#ffd23f'); for (const k in it.sub) row(`◆ ${OG_STAT[k]} ${ogPct(k, it.sub[k])}${ogStars(it.gr && it.gr[k])}`, OG_STAR_COL[(it.gr && it.gr[k]) || 0]); return yy;
+  const it = e.it, Q = OG_Q[it.q], g = ogState(st), BR = olBranch(st.ol), cur = g.bag.find(b => b.uid === g.on[it.slot]), CL = cur && cur !== it ? ogLines(cur, BR) : null; txt(ctx, `${Q.name} phẩm · ${ogKind(it)} bậc ${it.t}`, x + 88, y + 48, 14, '#d8c49a', { max: w - 92 }); txt(ctx, `Cấp ${ogReq(it.t, it.slot)} · ${ogClsName(it)}`, x + 88, y + 68, 13.5, st.ol.lv >= ogReq(it.t, it.slot) && ogFits(st, it) ? '#9fe68a' : '#ff9a7a', { max: w - 92 });
+  let yy = y + 104; const row = (a, c) => { txt(ctx, a, x, yy, 14.5, c, { max: w }); yy += 21; }; for (const a of ogLines(it, BR)) { if (a.sub) { row(`◆ ${a.name} ${a.txt}${ogStars(a.star)}`, OG_STAR_COL[a.star || 0]); continue; } const b = CL && CL.find(q => !q.sub && q.k === a.k), d = CL ? a.v - (b ? b.v : 0) : 0; row(`${a.name} ${a.txt}${a.off ? ' (không hợp đường tu)' : d > 1e-4 ? ' ▲' : d < -1e-4 ? ' ▼' : ''}`, a.off ? '#a3977f' : d > 1e-4 ? '#9fe68a' : d < -1e-4 ? '#ff9a7a' : INK); } return yy;
 }
 export function drawChoPanel(ctx, game) {
   const st = game.state, o = st.ol, c = cho(o), w = 1200, h = 676, x = W / 2 - w / 2, y = H / 2 - h / 2, tab = ui.choTab || 'buy', here = inCho(game); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.98 });

@@ -7,12 +7,12 @@
 //  · Chuyển cường hóa: chuyển cấp từ món cũ sang món mới cùng ô (mất 1 cấp).
 //  · Chỉ rèn được trong làng (thành, tông môn). Cảnh lò rèn và hiệu ứng đập đồ do AI vẽ (olu_lohen, olu_ren1..3).
 //  · Hào quang theo cấp vũ khí đổi màu và làm chiêu thức sáng hơn (olfx.js): +4 lục · +7 lam · +10 tử · +13 kim · +15 xích diệm.
-import { W, H, bus } from './core.js?v=115872';
-import { ui, button, toast, note, FONT } from './ui.js?v=115872';
-import { save } from './quest.js?v=115872';
-import { cover, play, cell } from './olart.js?v=115872';
-import { OL_SAFE } from './oldata.js?v=115872';
-import { OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogStats, ogRecalc, ogPct, ogMain, ogCost, ogGoldCost } from './olgear.js?v=115872';
+import { W, H, bus } from './core.js?v=128460';
+import { ui, button, toast, note, FONT } from './ui.js?v=128460';
+import { save } from './quest.js?v=128460';
+import { cover, play, cell } from './olart.js?v=128460';
+import { OL_SAFE } from './oldata.js?v=128460';
+import { OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=128460';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -34,11 +34,11 @@ export const OF_MATS = {
 };
 // hào quang cường hóa toàn thân: món thấp nhất trong 10 món đang mặc
 export const OF_SET = [
-  [5, { atk: 0.03, hp: 0.03 }, 'Công, máu +3%'],
-  [7, { atk: 0.06, hp: 0.06, dodge: 0.01 }, 'Công, máu +6% · né +1%'],
-  [10, { atk: 0.1, hp: 0.1, dodge: 0.01, crit: 2 }, 'Công, máu +10% · né +1% · chí mạng +2%'],
-  [12, { atk: 0.15, hp: 0.15, dodge: 0.015, crit: 3, pen: 0.02, skUp: 1 }, 'Công, máu +15% · né +1.5% · chí mạng +3% · xuyên giáp +2% · chiêu tấn công +1 cấp'],
-  [15, { atk: 0.25, hp: 0.25, dodge: 0.02, crit: 5, pen: 0.04, dmg: 0.05, skUp: 1 }, 'Công, máu +25% · né +2% · chí mạng +5% · xuyên giáp +4% · sát thương +5% · chiêu +1 cấp'],
+  [5, { atk: 0.01, hp: 0.01 }, 'Tấn công, khí huyết +1%'],
+  [7, { atk: 0.02, hp: 0.02, dodge: 0.005 }, 'Tấn công, khí huyết +2% · né đòn +0,5%'],
+  [10, { atk: 0.04, hp: 0.04, dodge: 0.01, crit: 1 }, 'Tấn công, khí huyết +4% · né đòn, chí mạng +1%'],
+  [12, { atk: 0.06, hp: 0.06, dodge: 0.01, crit: 2, pen: 0.01 }, 'Tấn công, khí huyết +6% · né đòn, xuyên giáp +1% · chí mạng +2%'],
+  [15, { atk: 0.1, hp: 0.08, dodge: 0.015, crit: 3, pen: 0.02 }, 'Tấn công +10% · khí huyết +8% · né đòn +1,5% · chí mạng +3% · xuyên giáp +2%'],
 ];
 const wornOf = st => { const g = ogState(st); return OG_SLOTS.map(([sl]) => g.bag.find(b => b.uid === g.on[sl])).filter(Boolean); };
 export function ofBodyLv(st) { const w = wornOf(st); return w.length < OG_SLOTS.length ? 0 : Math.min(...w.map(it => it.lv || 0)); }
@@ -252,9 +252,9 @@ export function drawForge(ctx, game) {
   const rx = x + 850, rw = w - 868; let ry = y + 64;
   box(ctx, rx - 6, y + 56, rw + 12, h - 72, 12, 'rgba(255,255,255,0.03)');
   text(ctx, 'Chỉ số khi lên cấp', rx, ry + 12, 15, GOLD, { bold: true }); ry += 34;
-  const s0 = ogStats(it), s1 = it.lv < OF_MAX ? ogStats({ ...it, lv: it.lv + 1 }) : s0;
-  for (const k of [...Object.keys(ogMain(it)), ...(s1.skUp ? ['skUp'] : [])]) { text(ctx, OG_STAT[k], rx, ry, 12, DIM); text(ctx, `${ogPct(k, s0[k] - 0)}  →  ${ogPct(k, s1[k])}`, rx + rw, ry, 12, '#9fe68a', { align: 'right', bold: true }); ry += 19; }
-  text(ctx, `Dòng phụ ×${(1 + 0.03 * it.lv).toFixed(2)} → ×${(1 + 0.03 * Math.min(OF_MAX, it.lv + 1)).toFixed(2)}`, rx, ry, 12, '#9fd0ff'); ry += 26;
+  const s0 = ogLines(it), s1 = it.lv < OF_MAX ? ogLines({ ...it, lv: it.lv + 1 }) : s0;
+  s0.forEach((a, i) => { const b = s1[i] || a, up = b.txt !== a.txt; text(ctx, (a.sub ? '◆ ' : '') + a.name, rx, ry, 12, a.sub ? '#cbb8ff' : DIM, { max: rw * 0.52 }); text(ctx, up ? `${a.txt}  →  ${b.txt}` : a.txt, rx + rw, ry, 12, up ? '#9fe68a' : INK, { align: 'right', bold: true }); ry += 18; });
+  ry += 10;
   // hào quang toàn thân
   const bl = ofBodyLv(st), worn = wornOf(st).length;
   text(ctx, 'Hào quang toàn thân', rx, ry + 4, 15, GOLD, { bold: true }); ry += 22;

@@ -3,7 +3,7 @@
 //  · mô hình: lấy đúng hình bóng (alpha) của ảnh: các cột chạm đất ở đáy hình → chân vật; độ sâu chân theo hình elip của đoạn chân
 //    (thân cây chỉ chặn đúng gốc, tán cây phía trên không chặn; nhà chặn theo đường mép đáy thật của tường)
 //  · di chuyển: chân nhân vật (elip nhỏ) chạm ô chặn thì trượt dọc theo mép, không xuyên qua
-import { assets } from './core.js?v=115872';
+import { assets } from './core.js?v=128460';
 
 export const CS = 4;
 const cache = new Map();
@@ -76,15 +76,16 @@ export function footBlocked(scene, x, y, r = 18) {
   if (solidAt(scene, x, y)) return true; const a = r * 0.75, b = r * 0.38;
   return solidAt(scene, x - a, y) || solidAt(scene, x + a, y) || solidAt(scene, x, y - b) || solidAt(scene, x, y + b) || solidAt(scene, x - a * 0.7, y - b * 0.7) || solidAt(scene, x + a * 0.7, y - b * 0.7) || solidAt(scene, x - a * 0.7, y + b * 0.7) || solidAt(scene, x + a * 0.7, y + b * 0.7);
 }
-export function nearestFree(scene, x, y, r = 18) {
-  if (!footBlocked(scene, x, y, r)) return [x, y];
-  for (let R = CS * 2; R < 600; R += CS * 2) for (let a = 0; a < 24; a++) { const t = a / 24 * Math.PI * 2, nx = x + Math.cos(t) * R, ny = y + Math.sin(t) * R * 0.7; if (!footBlocked(scene, nx, ny, r)) return [nx, ny]; }
-  return [x, y];
+export function nearestFree(scene, x, y, r = 18, ok = null) {   // ok(x, y): điều kiện thêm (vd nằm ngoài vòng cổng)
+  if (!footBlocked(scene, x, y, r) && (!ok || ok(x, y))) return [x, y];
+  for (let R = CS * 2; R < 600; R += CS * 2) for (let a = 0; a < 24; a++) { const t = a / 24 * Math.PI * 2, nx = x + Math.cos(t) * R, ny = y + Math.sin(t) * R * 0.7; if (!footBlocked(scene, nx, ny, r) && (!ok || ok(nx, ny))) return [nx, ny]; }
+  return ok ? nearestFree(scene, x, y, r) : [x, y];
 }
 // thay cho Scene.collide trên bản đồ Online: chặn theo lưới điểm ảnh, trượt dọc mép
 export function olCollide(scene, e) {
   const r = Math.min(26, Math.max(12, (e.r || 22) * 0.8));
-  if (e._csc !== scene) { e._csc = scene; const [nx, ny] = nearestFree(scene, e.x, e.y, r); e.x = nx; e.y = ny; e._cx = nx; e._cy = ny; return; }
+  // vừa sang bản đồ mà chỗ đến bị chặn: người chơi được dời tới chỗ trống gần nhất nằm NGOÀI vòng cổng, không thì lại bị cổng hút về
+  if (e._csc !== scene) { e._csc = scene; const P = e.isPlayer ? (scene.def.portals || []) : null, [nx, ny] = nearestFree(scene, e.x, e.y, r, P && P.length ? (x, y) => P.every(g => Math.hypot(x - g.x, y - g.y) > (g.r || 70) * 0.75 + 34) : null); e.x = nx; e.y = ny; e._cx = nx; e._cy = ny; return; }
   if (!footBlocked(scene, e.x, e.y, r)) { e._cx = e.x; e._cy = e.y; return; }
   const px = e._cx ?? e.x, py = e._cy ?? e.y;
   if (!footBlocked(scene, e.x, py, r)) e.y = py;

@@ -1,28 +1,29 @@
 // BẢNG KỸ NĂNG bản Online: người nửa sáng nửa tối (olu_kinhmach) với 8 huyệt chiêu + 3 huyệt tâm pháp bên trái,
 // danh sách chiêu dạng thẻ lớn bên phải (bấm + để nâng ngay), chi tiết chiêu đang chọn ở dưới. Chữ to, không ô nào che nhau.
-import { W, H } from './core.js?v=115872';
-import { ui, button, toast } from './ui.js?v=115872';
-import { save } from './quest.js?v=115872';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=115872';
-import { art } from './olart.js?v=115872';
-import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_RANGE, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold } from './oldata.js?v=115872';
-import { olState, olStats, olRefresh, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=115872';
-import { skIcon, skArt } from './olcity.js?v=115872';
-import { askTay } from './olbranch.js?v=115872';
+import { W, H } from './core.js?v=128460';
+import { ui, button, toast } from './ui.js?v=128460';
+import { save } from './quest.js?v=128460';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=128460';
+import { art } from './olart.js?v=128460';
+import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_RANGE, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold } from './oldata.js?v=128460';
+import { dtIcon, dtText } from './oldt.js?v=128460';
+import { olState, olStats, olRefresh, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=128460';
+import { skIcon, skArt } from './olcity.js?v=128460';
+import { askTay } from './olbranch.js?v=128460';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
 // vị trí huyệt trên tranh (phần trăm ngang, dọc) và tên huyệt
 const ND = [[0.372, 0.915, 'Dũng Tuyền trái'], [0.628, 0.915, 'Dũng Tuyền phải'], [0.15, 0.578, 'Lao Cung trái'], [0.85, 0.578, 'Lao Cung phải'], [0.5, 0.47, 'Đan Điền'], [0.5, 0.33, 'Đản Trung'], [0.5, 0.16, 'Ấn Đường'], [0.5, 0.045, 'Bách Hội']];
-const NP = [[0.31, 0.285, 'Kiên Tỉnh trái'], [0.69, 0.285, 'Kiên Tỉnh phải'], [0.605, 0.7, 'Huyết Hải']];
+const NP = [[0.31, 0.285, 'Kiên Tỉnh trái'], [0.69, 0.285, 'Kiên Tỉnh phải'], [0.605, 0.7, 'Huyết Hải'], [0.395, 0.7, 'Túc Tam Lý']];
 const D0 = [0.5, 0.47], UP = [D0, [0.5, 0.33], [0.5, 0.24], [0.5, 0.16], [0.5, 0.045]], AL = [D0, [0.49, 0.36], [0.4, 0.28], [0.31, 0.285], [0.22, 0.41], [0.15, 0.578]], LL = [D0, [0.44, 0.57], [0.41, 0.7], [0.385, 0.82], [0.372, 0.915]], mir = P => P.map(([x, y]) => [1 - x, y]);
-const PA = [LL, mir(LL), AL, mir(AL), [D0, D0], UP.slice(0, 2), UP.slice(0, 4), UP], PP = [AL.slice(0, 4), mir(AL).slice(0, 4), mir(LL).slice(0, 3)];
+const PA = [LL, mir(LL), AL, mir(AL), [D0, D0], UP.slice(0, 2), UP.slice(0, 4), UP], PP = [AL.slice(0, 4), mir(AL).slice(0, 4), mir(LL).slice(0, 3), LL.slice(0, 3)];
 
 export function drawOlSkill(ctx, game) {
   const st = game.state, o = olState(st), C = OL_CLASSES[o.cls], SK = olSkills(o), PS = olPas(o), S2 = olStats(st, game.player), br = olBranch(o), t = performance.now() / 1000;
   const w = 1244, h = 704, x = W / 2 - w / 2, y = H / 2 - h / 2; ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.985 });
   const N = SK.length + PS.length; if (ui.skSel == null || !(ui.skSel < N)) ui.skSel = 0;
-  const info = k => { const act = k < SK.length, i = act ? k : k - SK.length, s = act ? SK[i] : PS[i], lv = (act ? o.sk[i] : o.pas[i]) || 0, n = lv + 1, need = act ? olSkNeed(s, n) : olPasNeed(s, n), cost = act ? olSkGold(s, n) : olSkGold(s, n) * 2, eff = act ? skLvOf(s, lv, S2) : lv; return { act, i, k, s, lv, n, need, cost, eff, can: lv < OL_SKMAX && o.lv >= need && o.skPts > 0 && o.gold >= cost }; };
-  const icon = (I, cx, cy, r) => { const dim = !I.lv; if (I.act) { if (I.s.t === 'pbuff' || !skIcon(ctx, o.cls, I.i, cx, cy, r, dim, I.s.oart && I.s.art)) { ctx.fillStyle = '#1a1220'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); txt(ctx, I.s.t === 'pbuff' ? '✧' : String(I.i + 1), cx, cy + r * 0.4, r * 1.1, dim ? '#8a8278' : rgb(C.col), { align: 'center', bold: true }); } } else if (!skIcon(ctx, o.cls, 7 + I.i, cx, cy, r, dim)) txt(ctx, '☯', cx, cy + r * 0.4, r * 1.2, dim ? '#8a8278' : rgb(C.col), { align: 'center' }); };
+  const info = k => { const act = k < SK.length, i = act ? k : k - SK.length, s = act ? SK[i] : PS[i], lv = (act ? o.sk[i] : o.pas[i]) || 0, n = lv + 1, need = act ? olSkNeed(s, n) : olPasNeed(s, n), cost = act ? olSkGold(s, n) : olSkGold(s, n) * 2, eff = act ? skLvOf(s, lv, S2) : lv ? Math.min(OL_SKTOP, lv + (S2.skDf || 0)) : 0; return { act, i, k, s, lv, n, need, cost, eff, can: lv < OL_SKMAX && o.lv >= need && o.skPts > 0 && o.gold >= cost }; };
+  const icon = (I, cx, cy, r) => { const dim = !I.lv; if (I.act) { if (I.s.t === 'pbuff' || !skIcon(ctx, o.cls, I.i, cx, cy, r, dim, I.s.oart && I.s.art)) { ctx.fillStyle = '#1a1220'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); txt(ctx, I.s.t === 'pbuff' ? '✧' : String(I.i + 1), cx, cy + r * 0.4, r * 1.1, dim ? '#8a8278' : rgb(C.col), { align: 'center', bold: true }); } } else if (I.s.dt) { ctx.fillStyle = '#120a14'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.save(); if (dim) ctx.globalAlpha = 0.45; dtIcon(ctx, I.s.dt, cx, cy, r * 2.15); ctx.restore(); } else if (!skIcon(ctx, o.cls, 7 + I.i, cx, cy, r, dim)) txt(ctx, '☯', cx, cy + r * 0.4, r * 1.2, dim ? '#8a8278' : rgb(C.col), { align: 'center' }); };
   txt(ctx, `Kỹ Năng · ${C.name}`, x + 28, y + 40, 25, GOLD, { bold: true }); txt(ctx, `${OL_BRNAME[o.cls] ? OL_BRNAME[o.cls][br] : ''}${o.br ? ` (${OL_BRANCH[br].name})` : ''}`, x + 290, y + 40, 16, br === 'm' ? '#d9a8ff' : '#ffe28a', { bold: true, max: 170 });
   button(ctx, '✕', x + w - 54, y + 12, 40, 36, () => { ui.panel = null; }, { size: 17 });
 
@@ -40,24 +41,26 @@ export function drawOlSkill(ctx, game) {
   const px = x + 464, pw = w - 482; txt(ctx, 'Điểm kỹ năng', px + 6, y + 40, 16, INK); txt(ctx, String(o.skPts), px + 116, y + 42, 26, o.skPts ? '#ffe28a' : DIM, { bold: true }); txt(ctx, `Bạc ${vn(o.gold)}`, px + 176, y + 40, 16, '#ffd76a', { bold: true, max: 190 });
   button(ctx, `Tẩy kỹ năng · có ${o.items.tayky || 0} viên`, px + pw - 270, y + 14, 210, 34, () => askTay(game, 'tayky'), { size: 14 });
   // thẻ chiêu 2 cột × 4
-  const cw = (pw - 10) / 2, chh = 76, y0 = y + 58, card = (k, cx, cy, wd, hg) => { const I = info(k), on = ui.skSel === k, lock = !I.lv && o.lv < I.s.lv; ctx.fillStyle = on ? 'rgba(255,214,130,0.2)' : 'rgba(255,255,255,0.055)'; ctx.beginPath(); ctx.roundRect(cx, cy, wd, hg, 10); ctx.fill(); if (on) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 2; ctx.stroke(); }
-    const r = hg > 70 ? 28 : 22; icon(I, cx + r + 10, cy + hg / 2, r); ctx.strokeStyle = I.lv ? '#e0b566' : '#6d6355'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + r + 10, cy + hg / 2, r + 1, 0, 7); ctx.stroke(); const tx = cx + r * 2 + 24, mw = wd - r * 2 - 82;
-    txt(ctx, `${I.act ? I.i + 1 + '. ' : ''}${I.s.name}`, tx, cy + 24, hg > 70 ? 16.5 : 15, lock ? '#a89c88' : rgb(C.col), { bold: true, max: mw }); const S1 = I.act ? (NODMG.has(I.s.t) ? buffText(buffVals(I.s, Math.max(1, I.eff))) : `${Math.round(skK(I.s, Math.max(1, I.eff)) * 100)}% công · ${I.s.m > 1 ? I.s.m + ' mục tiêu' : '1 mục tiêu'}`) : Object.entries(I.s.b).map(([q, v]) => `${PAS_NAME[q]} +${fmtB(q, v * Math.max(1, I.lv))}`).join(' · ');
-    txt(ctx, lock ? `Mở ở cấp ${I.s.lv}` : S1, tx, cy + 45, 13.5, lock ? '#ff9a7a' : INK, { max: mw });
+  const cw = (pw - 10) / 2, chh = 66, y0 = y + 58, card = (k, cx, cy, wd, hg) => { const I = info(k), on = ui.skSel === k, lock = !I.lv && o.lv < I.s.lv; ctx.fillStyle = on ? 'rgba(255,214,130,0.2)' : 'rgba(255,255,255,0.055)'; ctx.beginPath(); ctx.roundRect(cx, cy, wd, hg, 10); ctx.fill(); if (on) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 2; ctx.stroke(); }
+    const lo = hg < 60, r = lo ? 21 : 25; icon(I, cx + r + 10, cy + hg / 2, r); ctx.strokeStyle = I.lv ? '#e0b566' : '#6d6355'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + r + 10, cy + hg / 2, r + 1, 0, 7); ctx.stroke(); const tx = cx + r * 2 + 24, mw = wd - r * 2 - 82;
+    txt(ctx, `${I.act ? I.i + 1 + '. ' : ''}${I.s.name}`, tx, cy + (lo ? 19 : 22), lo ? 14.5 : 16, lock ? '#a89c88' : rgb(C.col), { bold: true, max: mw }); const S1 = I.act ? (NODMG.has(I.s.t) ? buffText(buffVals(I.s, Math.max(1, I.eff))) : `${Math.round(skK(I.s, Math.max(1, I.eff)) * 100)}% công · ${I.s.m > 1 ? I.s.m + ' mục tiêu' : '1 mục tiêu'}`) : I.s.dt ? dtText(I.s.dt, Math.max(1, I.eff)) : Object.entries(I.s.b).map(([q, v]) => `${PAS_NAME[q]} +${fmtB(q, v * Math.max(1, I.eff))}`).join(' · ');
+    txt(ctx, lock ? `Mở ở cấp ${I.s.lv}` : S1, tx, cy + (lo ? 36 : 41), lo ? 12.5 : 13.5, lock ? '#ff9a7a' : INK, { max: mw });
     // vạch cấp: 10 vạch cộng điểm + 5 vạch vàng nhờ trang bị
-    const M = I.act && !NODMG.has(I.s.t) ? OL_SKTOP : OL_SKMAX, gw = (mw + 2) / M; for (let q = 0; q < M; q++) { ctx.fillStyle = q < I.lv ? rgb(C.col, 0.95) : q < I.eff ? '#ffd23f' : q < OL_SKMAX ? 'rgba(255,255,255,0.17)' : 'rgba(255,210,63,0.16)'; ctx.fillRect(tx + q * gw, cy + hg - 18, gw - 2, 8); }
-    txt(ctx, I.eff > I.lv ? `${I.lv}+${I.eff - I.lv}` : `${I.lv}`, cx + wd - 12, cy + 24, 16, I.lv ? '#fff1c8' : DIM, { align: 'right', bold: true }); ui.buttons.push({ x: cx, y: cy, w: wd - 50, h: hg, onClick: () => { ui.skSel = k; } });
-    if (I.lv < OL_SKMAX && !lock) button(ctx, '+', cx + wd - 46, cy + hg - 42, 38, 34, () => { ui.skSel = k; I.act ? learnSk(game, I.i) : learnPas(game, I.i); }, { size: 20, primary: I.can }); };
-  SK.forEach((s, i) => card(i, px + (i % 2) * (cw + 10), y0 + Math.floor(i / 2) * (chh + 7), cw, chh)); const y1 = y0 + 4 * (chh + 7) + 2; PS.forEach((s, i) => card(SK.length + i, px + i * ((pw - 16) / 3 + 8), y1, (pw - 16) / 3, 66));
+    const M = OL_SKTOP, gw = (mw + 2) / M; for (let q = 0; q < M; q++) { ctx.fillStyle = q < I.lv ? rgb(C.col, 0.95) : q < I.eff ? '#ffd23f' : q < OL_SKMAX ? 'rgba(255,255,255,0.17)' : 'rgba(255,210,63,0.16)'; ctx.fillRect(tx + q * gw, cy + hg - (lo ? 11 : 16), gw - 2, lo ? 6 : 8); }
+    txt(ctx, I.eff > I.lv ? `${I.lv}+${I.eff - I.lv}` : `${I.lv}`, cx + wd - 12, cy + (lo ? 18 : 22), lo ? 14 : 16, I.lv ? '#fff1c8' : DIM, { align: 'right', bold: true }); ui.buttons.push({ x: cx, y: cy, w: wd - 50, h: hg, onClick: () => { ui.skSel = k; } });
+    if (I.lv < OL_SKMAX && !lock) button(ctx, '+', cx + wd - 44, cy + hg - (lo ? 32 : 40), 36, lo ? 28 : 34, () => { ui.skSel = k; I.act ? learnSk(game, I.i) : learnPas(game, I.i); }, { size: 20, primary: I.can }); };
+  SK.forEach((s, i) => card(i, px + (i % 2) * (cw + 10), y0 + Math.floor(i / 2) * (chh + 7), cw, chh)); const y1 = y0 + 4 * (chh + 7) + 2; PS.forEach((s, i) => card(SK.length + i, px + (i % 2) * (cw + 10), y1 + Math.floor(i / 2) * 60, cw, 54));
 
   // ===== chi tiết =====
-  const dy = y1 + 76, dh = y + h - 14 - dy, I = info(ui.skSel), s = I.s, L = I.act ? Math.max(1, I.eff) : I.lv; ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(px, dy, pw, dh, 12); ctx.fill(); ctx.strokeStyle = 'rgba(217,181,106,0.45)'; ctx.lineWidth = 1; ctx.stroke();
+  const dy = y1 + 124, dh = y + h - 14 - dy, I = info(ui.skSel), s = I.s, L = Math.max(1, I.eff); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(px, dy, pw, dh, 12); ctx.fill(); ctx.strokeStyle = 'rgba(217,181,106,0.45)'; ctx.lineWidth = 1; ctx.stroke();
   const aw = 176; if (I.act) skArt(ctx, s.art, px + 10, dy + 10, aw, dh - 20, C.col); else { const g = ctx.createRadialGradient(px + 98, dy + dh / 2, 6, px + 98, dy + dh / 2, 100); g.addColorStop(0, rgb(C.col, 0.4)); g.addColorStop(1, 'rgba(6,4,3,0.9)'); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(px + 10, dy + 10, aw, dh - 20, 12); ctx.fill(); icon(I, px + 98, dy + dh / 2, 48); }
-  const tx = px + aw + 28, tw = pw - aw - 44; txt(ctx, s.name, tx, dy + 34, 21, rgb(C.col), { bold: true, max: tw - 190 }); txt(ctx, I.act ? TYPE_NAME[s.t] || '' : 'Tâm pháp, tự phát huy', px + pw - 16, dy + 32, 13.5, '#ffd98a', { align: 'right', max: 190 }); wrapT(ctx, s.desc, tw, 14.5).slice(0, 2).forEach((l, i) => txt(ctx, l, tx, dy + 58 + i * 19, 14.5, INK));
+  const tx = px + aw + 28, tw = pw - aw - 44; txt(ctx, s.name, tx, dy + 34, 21, rgb(C.col), { bold: true, max: tw - 190 }); txt(ctx, I.act ? TYPE_NAME[s.t] || '' : s.dt ? 'Bị động đặc trưng của phái' : 'Tâm pháp, tự phát huy', px + pw - 16, dy + 32, 13.5, '#ffd98a', { align: 'right', max: 190 }); wrapT(ctx, s.desc, tw, 14.5).slice(0, 2).forEach((l, i) => txt(ctx, l, tx, dy + 58 + i * 19, 14.5, INK));
   const R = []; if (I.act) { if (!NODMG.has(s.t)) R.push(['Sát thương', `${Math.round(skK(s, L) * 100)}% công`]); else R.push(['Tác dụng', `${buffText(buffVals(s, L))} · ${s.dur} giây`]); R.push(['Hồi chiêu', `${(s.cd * (1 - 0.02 * (L - 1)) * (1 - S2.cdr)).toFixed(1)} giây`], ['Chân khí', String(s.mp)]); if (OBJ_T.has(s.t)) R.push(['Tầm', C.ranged ? 'xa' : 'gần']); if (I.lv && I.lv < OL_SKMAX && !NODMG.has(s.t)) R.push([`Lên cấp ${I.lv + 1}`, `${Math.round(skK(s, I.eff + 1) * 100)}% công`]); if (I.eff > I.lv) R.push(['Nhờ trang bị', `+${I.eff - I.lv} cấp`]); }
-  else { const show = l => Object.entries(s.b).map(([k, v]) => `${PAS_NAME[k]} +${fmtB(k, v * l)}`).join(' · '); R.push([I.lv ? 'Đang cộng' : 'Cấp 1', show(I.lv || 1)]); if (I.lv && I.lv < OL_SKMAX) R.push([`Cấp ${I.lv + 1}`, show(I.lv + 1)]); }
+  else if (s.dt) { R.push(['Đang có', `cấp ${I.eff}`]); if (I.eff > I.lv) R.push(['Nhờ trang bị', `+${I.eff - I.lv} cấp`]); }
+  else { const show = l => Object.entries(s.b).map(([k, v]) => `${PAS_NAME[k]} +${fmtB(k, v * l)}`).join(' · '); R.push([I.lv ? 'Đang cộng' : 'Cấp 1', show(I.eff || 1)]); if (I.lv && I.lv < OL_SKMAX) R.push([`Lên cấp ${I.lv + 1}`, show(I.eff + 1)]); if (I.eff > I.lv) R.push(['Nhờ trang bị', `+${I.eff - I.lv} cấp`]); }
   R.forEach(([a, b], i) => { const cx = tx + (i % 2) * (tw / 2), cy = dy + 100 + Math.floor(i / 2) * 25; ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(cx, cy, tw / 2 - 8, 22); txt(ctx, a, cx + 8, cy + 16, 13.5, DIM); txt(ctx, b, cx + tw / 2 - 16, cy + 16, 14, INK, { align: 'right', bold: true, max: tw / 2 - 110 }); });
+  if (s.dt) { const v = dtText(s.dt, L), v2 = I.lv < OL_SKMAX ? dtText(s.dt, L + 1) : ''; txt(ctx, v, tx, dy + 142, 14, '#ffe9a0', { bold: true, max: tw }); if (v2) txt(ctx, 'Lên cấp: ' + v2, tx, dy + 162, 13, DIM, { max: tw }); }
   const bt = dy + dh - 46; if (I.lv < OL_SKMAX) { button(ctx, I.lv ? 'Nâng cấp' : 'Học', tx, bt, 170, 38, () => I.act ? learnSk(game, I.i) : learnPas(game, I.i), { size: 17, primary: I.can }); txt(ctx, `1 điểm · ${vn(I.cost)} bạc · cần cấp ${I.need}`, tx + 184, bt + 25, 14.5, o.lv >= I.need ? INK : '#ff9a7a', { max: tw - 190 }); }
-  else txt(ctx, `Đã cộng tối đa ${OL_SKMAX} điểm · còn lên được ${OL_SKTOP} nhờ dòng “chiêu tấn công +cấp” trên trang bị`, tx, bt + 25, 14, '#ffcf6a', { bold: true, max: tw });
+  else txt(ctx, `Đã cộng tối đa ${OL_SKMAX} điểm · còn lên được ${OL_SKTOP} nhờ dòng kĩ năng tấn công, phòng thủ trên trang bị`, tx, bt + 25, 14, '#ffcf6a', { bold: true, max: tw });
 }
 function wrapT(ctx, s, w, sz) { ctx.font = `${sz}px sans-serif`; const out = []; let l = ''; for (const k of String(s || '').split(' ')) { const n = l ? l + ' ' + k : k; if (ctx.measureText(n).width > w && l) { out.push(l); l = k; } else l = n; } if (l) out.push(l); return out; }

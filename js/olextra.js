@@ -3,14 +3,14 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { W, H, bus, assets, input } from './core.js?v=115872';
-import { addText, pfx } from './combat.js?v=115872';
-import { ui, button, toast, note, FONT } from './ui.js?v=115872';
-import { save } from './quest.js?v=115872';
-import { olExpNeed, olCap, OL_MAPS, OL_ITEMS } from './oldata.js?v=115872';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=115872';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=115872';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=115872';
+import { W, H, bus, assets, input } from './core.js?v=128460';
+import { addText, pfx } from './combat.js?v=128460';
+import { ui, button, toast, note, FONT } from './ui.js?v=128460';
+import { save } from './quest.js?v=128460';
+import { olExpNeed, olCap, OL_MAPS, OL_ITEMS } from './oldata.js?v=128460';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=128460';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=128460';
+import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=128460';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -27,23 +27,24 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=115872';
+import { olBossOf } from './olquai.js?v=128460';
 // =================== NGỌC ===================
+// v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 70% của trang bị)
 export const GEMS = [
-  { id: 'ruby', name: 'Hồng Ngọc', stat: 'Công lực', col: [255, 80, 80], k: 'atk', v: 0.015, pct: true },
-  { id: 'sapphire', name: 'Lam Ngọc', stat: 'Chân khí', col: [90, 150, 255], k: 'qi', v: 6 },
-  { id: 'emerald', name: 'Lục Ngọc', stat: 'Khí huyết', col: [90, 220, 120], k: 'hp', v: 0.02, pct: true },
-  { id: 'topaz', name: 'Hoàng Ngọc', stat: 'Chí mạng', col: [255, 210, 80], k: 'crit', v: 0.6, flat: '%' },
-  { id: 'amethyst', name: 'Tử Ngọc', stat: 'Phòng thủ %', col: [190, 120, 255], k: 'defp', v: 0.012, pct: true },
-  { id: 'diamond', name: 'Bạch Ngọc', stat: 'Né tránh', col: [235, 240, 255], k: 'dodge', v: 0.004, pct: true },
+  { id: 'ruby', name: 'Hồng Ngọc', stat: 'Tấn công', col: [255, 80, 80], k: 'atkf', v: [6, 14, 26, 42, 60] },
+  { id: 'sapphire', name: 'Lam Ngọc', stat: 'Chân khí', col: [90, 150, 255], k: 'mpf', v: [25, 58, 108, 176, 260] },
+  { id: 'emerald', name: 'Lục Ngọc', stat: 'Khí huyết', col: [90, 220, 120], k: 'hpf', v: [150, 340, 640, 1040, 1540] },
+  { id: 'topaz', name: 'Hoàng Ngọc', stat: 'Chí mạng', col: [255, 210, 80], k: 'crit', v: [0.3, 0.6, 0.95, 1.35, 1.8], u: 1 },
+  { id: 'amethyst', name: 'Tử Ngọc', stat: 'Phòng thủ', col: [190, 120, 255], k: 'def', v: [11, 26, 48, 78, 114] },
+  { id: 'diamond', name: 'Bạch Ngọc', stat: 'Né đòn', col: [235, 240, 255], k: 'dodge', v: [0.002, 0.004, 0.0065, 0.009, 0.012], u: 100 },
 ];
 const GEM = Object.fromEntries(GEMS.map((g, i) => [g.id, { ...g, i }]));
 export const GEM_MAX = 5;
 export const gk = (id, L) => `${id}${L}`;
 export const gparse = k => ({ id: k.slice(0, -1), L: +k.slice(-1) });
 export const gemName = k => { const { id, L } = gparse(k); return `${GEM[id].name} cấp ${L}`; };
-const gemVal = k => { const { id, L } = gparse(k), g = GEM[id], v = g.v * L * (1 + 0.15 * (L - 1)); return v; };
-export const gemDesc = k => { const { id } = gparse(k), g = GEM[id], v = gemVal(k); return `${g.stat} +${g.pct ? (v * 100).toFixed(1) + '%' : g.flat ? v.toFixed(1) + g.flat : Math.round(v)}`; };
+const gemVal = k => { const { id, L } = gparse(k); return GEM[id].v[Math.max(0, Math.min(4, L - 1))]; };
+export const gemDesc = k => { const g = GEM[gparse(k).id], v = gemVal(k); return `${g.stat} +${g.u ? (v * g.u).toFixed(g.u > 1 ? 2 : 1).replace(/0$/, '').replace('.', ',') + '%' : v.toLocaleString('vi-VN')}`; };
 export const sockets = it => [0, 1, 1, 2, 2, 3][it.q] || 0;
 export function gemInv(st) { const o = olState(st); o.gems = o.gems || {}; return o.gems; }
 export function giveGem(st, k, n = 1, x, y) { const inv = gemInv(st); inv[k] = (inv[k] || 0) + n; if (x != null) addText(x, y - 135, `+${n} ${gemName(k)}`, `rgb(${GEM[gparse(k).id].col.join(',')})`, 15); }
@@ -51,7 +52,7 @@ export const randGem = L => gk(GEMS[Math.floor(Math.random() * GEMS.length)].id,
 // cộng ngọc vào chỉ số trang bị (olgear.ogRecalc gọi)
 globalThis.__olGemBonus = (st, worn, b) => { for (const it of worn) for (const k of it.gems || []) { if (!k) continue; const g = GEM[gparse(k).id]; if (g) b[g.k] = (b[g.k] || 0) + gemVal(k); } };
 export function gemIcon(ctx, k, x, y, s) {
-  const { id, L } = gparse(k), g = GEM[id], im = assets.img.ol_gems;
+  const { id, L } = gparse(k), g = GEM[id], im = assets.img.ol_gems; if (!g) return;
   if (im) { const c = im.width / 6, r = im.height / 5; ctx.drawImage(im, g.i * c, (L - 1) * r, c, r, x, y, s, s); return; }
   ctx.fillStyle = `rgb(${g.col.join(',')})`; ctx.beginPath(); ctx.moveTo(x + s / 2, y + s * 0.1); ctx.lineTo(x + s * 0.9, y + s * 0.45); ctx.lineTo(x + s / 2, y + s * 0.9); ctx.lineTo(x + s * 0.1, y + s * 0.45); ctx.closePath(); ctx.fill();
   text(ctx, String(L), x + s / 2, y + s * 0.6, s * 0.35, '#222', { align: 'center', bold: true });

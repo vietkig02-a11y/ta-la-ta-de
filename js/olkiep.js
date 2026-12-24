@@ -7,15 +7,16 @@
 //  · Máu mất không hồi được: còn sống qua đạo thứ 9 là vượt kiếp, hết máu là thất bại. Xong thì chờ người chơi bấm Tiếp tục
 //  Ảnh trời mây, mây rời, sét, Lôi Long, nổ sét, rồng, phượng vẽ bằng Gemini (pfx/pfx_x16_kp_*).
 // ============================================================
-import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=115872';
-import { fx, PFX } from './combat.js?v=115872';
-import { button, FONT, ui } from './ui.js?v=115872';
-import { skImg } from './olskfx.js?v=115872';
-import { zigzag } from './olforge.js?v=115872';
-import { olBranch } from './oldata.js?v=115872';
-import { streams3, gl3ok } from './olgl.js?v=115872';
-import { INK_ART, inkArt, inkRelease, drawDragonCoil, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=115872';
-import { pillarK, TS, RAW2, NAMES2, TIEN_ART, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, swarm, swordRing, pillars, mainPillar, dragons4, heaven, heavenStage, finBack, finFront, finDragons } from './oltien.js?v=115872';
+import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=128460';
+import { fx, PFX } from './combat.js?v=128460';
+import { button, FONT, ui } from './ui.js?v=128460';
+import { skImg } from './olskfx.js?v=128460';
+import { zigzag } from './olforge.js?v=128460';
+import { olBranch } from './oldata.js?v=128460';
+import { KPA_ART, beamArt, ribbonArt } from './olkpa.js?v=128460';
+import { streams3, gl3ok } from './olgl.js?v=128460';
+import { INK_ART, inkArt, inkRelease, drawDragonCoil, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=128460';
+import { pillarK, TS, RAW2, NAMES2, TIEN_ART, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, swarm, swordRing, pillars, mainPillar, dragons4, heaven, heavenStage, finBack, finFront, finDragons } from './oltien.js?v=128460';
 
 const ARX = 250, ARY = 150, SQ = 0.55;        // vòng trận (đơn vị bản đồ) · độ dẹt góc nhìn 2.5D
 const T_BURST = 1.7, T_PT = 7;                   // vượt kiếp: lúc cột sáng bùng nổ · lúc pháp tướng hiện trong cột
@@ -54,7 +55,7 @@ const HERO = {
 };
 const PT_H = { pt_tdu: 540, pt_mt: 560 }, PT_UP = { pt_tdu: 26, pt_mt: 22 };   // cao và nhấc thêm: pháp tướng có mũ, vầng hào quang hoặc giang tay rộng
 const PT_HEAD = { pt_mt: 0.21, pt_nks: 0.27, pt_ttt: 0.16, pt_cvd2: 0.22, pt_cvd3: 0.2, pt_dhn: 0.2, pt_tdu: 0.226 };
-const ART = ['kp_sky', 'kp_eye', 'kp_clouds', 'kp_bolts', 'kp_bolts_g', 'kp_impact', 'kp_impact_g', 'kp_loilong', 'gq_inflow', ...INK_ART];
+const ART = [...KPA_ART, 'kp_sky', 'kp_eye', 'kp_clouds', 'kp_bolts', 'kp_bolts_g', 'kp_impact', 'kp_impact_g', 'kp_loilong', 'gq_inflow', ...INK_ART];
 // mây rời trôi vào che trời: [ô trong tờ, x, y, cỡ, lật, trễ]
 const PUFFS = [
   [0, 40, 92, 430, 0, 0.3], [1, 1236, 108, 450, 0, 0.45], [2, 318, 18, 390, 1, 0.7], [3, 968, 6, 410, 1, 0.8],
@@ -389,17 +390,7 @@ function drawStreams(ctx, K, sc, tx, ty) {
 }
 
 // cột linh khí phóng lên trời
-function pillar(ctx, x, y, wd, a, t, col) {
-  if (a <= 0.01) return;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (const [m, al, c] of [[1.9, 0.28, col], [1, 0.55, col], [0.36, 0.95, [255, 255, 255]]]) {
-    const w = wd * m * (1 + 0.06 * Math.sin(t * 21 + m * 9)), g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
-    g.addColorStop(0, rgb(c, 0)); g.addColorStop(0.5, rgb(c, al * a)); g.addColorStop(1, rgb(c, 0)); ctx.fillStyle = g; ctx.fillRect(x - w / 2, -10, w, y + 10); }
-  ctx.strokeStyle = rgb([230, 255, 250], 0.75 * a); ctx.lineWidth = 2;
-  for (let i = 0; i < 18; i++) { const u = (t * (1.1 + (i % 5) * 0.23) + i * 0.137) % 1, px = x + Math.sin(i * 7.7 + t * 2) * wd * 0.55, py = y - u * (y + 40);
-    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 30 - (i % 4) * 14); ctx.stroke(); }
-  ctx.restore();
-}
+const pillar = (ctx, x, y, wd, a, t, col) => { if (a > 0.01) beamArt(ctx, x, y, x, -30, wd * 1.3, col, a, t); };
 
 // Lôi Long lao xuống ở đạo thứ chín: trời tối sầm, rồng sét bổ từ mắt kiếp vân
 const LL = 1.25;
@@ -425,8 +416,7 @@ function aim(ctx, K, sc) {
   for (const s of K.plan) {
     if (!s.on || s.done) continue;
     const k = clamp01((t - s.warnAt) / (s.hitAt - s.warnAt)), [x, y] = sc.toScreen(s.x, s.y), col = COLS[s.c], a = (0.15 + 0.6 * k * k) * (s.main ? 1 : 0.6);
-    ctx.strokeStyle = rgb(col, a * 0.45); ctx.lineWidth = 3 + 13 * k; ctx.beginPath(); ctx.moveTo(644, 134); ctx.lineTo(x, y); ctx.stroke();
-    ctx.strokeStyle = rgb([255, 255, 255], a); ctx.lineWidth = 1 + k; ctx.stroke();
+    ribbonArt(ctx, 644, 134, x, y, 3 + 8 * k, col, Math.min(1, a * 1.3), t * 2);
     ctx.globalAlpha = a; ctx.drawImage(glowSprite(col), x - 50 * k - 12, y - 30 * k - 8, 100 * k + 24, 60 * k + 16); ctx.globalAlpha = 1;
   }
   ctx.restore();
@@ -466,9 +456,7 @@ function drawParts(ctx, K, sc) {
     const a = t - q.born; if (a < 0 || a >= q.life) continue;
     if (q.wx != null) { [q.x, q.y] = sc.toScreen(q.wx, q.wy); q.wx = null; }
     const x = q.x + q.vx * a, y = q.y + q.vy * a + 0.5 * (q.g || 0) * a * a;
-    ctx.fillStyle = rgb(q.col, 1 - a / q.life);
-    if (q.shard) { ctx.beginPath(); ctx.moveTo(x, y - q.s); ctx.lineTo(x + q.s * 0.45, y); ctx.lineTo(x, y + q.s); ctx.lineTo(x - q.s * 0.45, y); ctx.fill(); }
-    else ctx.fillRect(x - q.s / 2, y - q.s / 2, q.s, q.s);
+    const R = q.s * (q.shard ? 2.4 : 1.7); ctx.globalAlpha = 1 - a / q.life; ctx.drawImage(glowSprite(q.col), x - R, y - R * (q.shard ? 1.5 : 1), R * 2, R * (q.shard ? 3 : 2));
   }
   ctx.restore();
   K.parts = K.parts.filter(q => t - q.born < q.life);

@@ -4,26 +4,27 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { W, H, bus, input, assets } from './core.js?v=115872';
-import { addText, addFx, pfx, PFX } from './combat.js?v=115872';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=115872';
-import { save } from './quest.js?v=115872';
-import { atlases } from './entities.js?v=115872';
-import { idlePose } from './sprites.js?v=115872';
-import { SCENES } from './data.js?v=115872';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=115872';
-import { ogRecalc, OG_SLOTS, OG_Q, OG_STAT, ogState, ogIcon, ogName, ogStats, ogReq, ogPct, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS } from './olgear.js?v=115872';
-import { askBag } from './olbag.js?v=115872';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=115872';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=115872';
-import { skImg, skTrim } from './olskfx.js?v=115872';
-import { cell } from './olart.js?v=115872';
-import { OL_MATS, OL_MATS2, matsOf, giveMat } from './olbreak.js?v=115872';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=115872';
-import { TB, titleByName, drawPlaque } from './oldanh.js?v=115872';
-import { olStats } from './online.js?v=115872';
-import { powerOf, teamToggle } from './olbot.js?v=115872';
-import { duelStart } from './olinst.js?v=115872';
+import { W, H, bus, input, assets } from './core.js?v=128460';
+import { addText, addFx, pfx, PFX } from './combat.js?v=128460';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=128460';
+import { save } from './quest.js?v=128460';
+import { atlases } from './entities.js?v=128460';
+import { idlePose } from './sprites.js?v=128460';
+import { SCENES } from './data.js?v=128460';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=128460';
+import { ogRecalc, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS } from './olgear.js?v=128460';
+import { askBag } from './olbag.js?v=128460';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=128460';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=128460';
+import { skImg, skTrim } from './olskfx.js?v=128460';
+import { cell } from './olart.js?v=128460';
+import { OL_MATS, OL_MATS2, matsOf, giveMat } from './olbreak.js?v=128460';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=128460';
+import { TB, titleByName, drawPlaque } from './oldanh.js?v=128460';
+import { olStats } from './online.js?v=128460';
+import { powerOf, teamToggle } from './olbot.js?v=128460';
+import { duelStart } from './olinst.js?v=128460';
+import { teleOut, teleBusy } from './oltele.js?v=128460';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -165,7 +166,6 @@ export const TELE = [
   { id: 'ol_lacduong', name: 'Lạc Dương Đế Thành', lv: 10, cost: 200, at: 'start', city: true },
   { id: 'ol_kimlang', name: 'Kim Lăng Thương Thành', lv: 15, cost: 300, at: 'start', city: true },
   { id: 'ol_thienkiem', name: 'Thiên Kiếm Sơn Thành', lv: 20, cost: 400, at: 'start', city: true },
-  { id: 'ol_vanyeu', name: 'Vạn Yêu Cốc · bản đồ boss', lv: 12, cost: 500, at: 'start', boss: true },
   { id: 'ol_truclam', name: 'Vạn Trúc Lâm · luyện cấp 5–14', lv: 5, cost: 100, at: 'start', hunt: true },
   { id: 'ol_bangphong', name: 'Băng Phong Cốc · luyện cấp 16–26', lv: 16, cost: 250, at: 'start', hunt: true },
   { id: 'ol_hoangmac', name: 'Hoang Mạc Cổ Thành · luyện cấp 22–30', lv: 22, cost: 350, at: 'start', hunt: true },
@@ -214,8 +214,7 @@ globalThis.__olTeleTo = (game, d) => teleport(game, d);
 export function teleport(game, d) {
   const o = game.state.ol, SC = SCENES; if (!SC[d.id]) return toast('Thành này đang xây dựng.', false);
   if (o.lv < d.lv) return toast(`Cần cấp ${d.lv}.`, false); if (d.dp && (+o.dp || 0) < d.dp) return toast('Tiên cảnh chỉ mở cho người đã vượt Đăng Tiên Kiếp (cấp 90).', false); if (o.gold < d.cost) return toast('Không đủ bạc.', false);
-  o.gold -= d.cost; ui.panel = null; const p = game.player; if (p) pfx('g_tim', p.x, p.y - 30, { s: 1.2, world: true }); bus.emit('sfx', 'soul');
-  const sp = SC[d.id].spawn || {}; setTimeout(() => globalThis.__tldLoadScene(d.id, sp[d.at] ? d.at : Object.keys(sp)[0]), 350);
+  if (teleBusy()) return; o.gold -= d.cost; ui.panel = null; const sp = SC[d.id].spawn || {}; teleOut(game, () => globalThis.__tldLoadScene(d.id, sp[d.at] ? d.at : Object.keys(sp)[0]));
 }
 
 // ---------- NPC CHỨC NĂNG ----------
@@ -272,7 +271,7 @@ export function drawInspPanel(ctx, game) {
   if (!I || I.wait || I.err || !I.d) { txt(ctx, I && I.err ? I.err : `Đang xem ${I ? I.name : ''}…`, x + w / 2, y + h / 2, 16, I && I.err ? '#ff9a7a' : INK, { align: 'center' }); return; }
   const d = I.d, C = OL_CLASSES[d.cls] || OL_CLASSES.tadiem, V = inspData(I), S = V.S, T = TB[d.title] || (I.ti && titleByName(I.ti)), o = game.state.ol;
   // cột trái: hình nhân vật mặc đúng đồ, thần binh sau lưng
-  const mx = x + 20, my = y + 20, mw = 460, mh = h - 40; ctx.save(); ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 14); ctx.clip(); const bg = ctx.createRadialGradient(mx + mw / 2, my + 300, 30, mx + mw / 2, my + 300, 380); bg.addColorStop(0, rgb(C.col, 0.34)); bg.addColorStop(1, 'rgba(12,8,10,0.85)'); ctx.fillStyle = bg; ctx.fillRect(mx, my, mw, mh);
+  const mx = x + 20, my = y + 20, mw = 460, mh = h - 40; ctx.save(); ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 14); ctx.clip(); const im = art('olu_sanh_' + d.cls); if (im) { const sw = im.height * mw / mh; ctx.drawImage(im, im.width * 0.497 - sw / 2, 0, sw, im.height, mx, my, mw, mh); for (const [a, b] of [[mx, mx + 110], [mx + mw, mx + mw - 110]]) { const q = ctx.createLinearGradient(a, 0, b, 0); q.addColorStop(0, 'rgba(18,10,6,0.6)'); q.addColorStop(1, 'rgba(18,10,6,0)'); ctx.fillStyle = q; ctx.fillRect(mx, my, mw, mh); } } else { const bg = ctx.createRadialGradient(mx + mw / 2, my + 300, 30, mx + mw / 2, my + 300, 380); bg.addColorStop(0, rgb(C.col, 0.34)); bg.addColorStop(1, 'rgba(12,8,10,0.85)'); ctx.fillStyle = bg; ctx.fillRect(mx, my, mw, mh); }
   const cx = mx + mw / 2, fy = my + mh - 96, t = performance.now() / 1000; ctx.save(); ctx.translate(cx, fy); ctx.scale(1, 0.32); ctx.rotate(t * 0.3); ctx.strokeStyle = rgb(C.col, 0.55); ctx.lineWidth = 4; for (const [r, ds] of [[128, [30, 14]], [104, [8, 10]]]) { ctx.setLineDash(ds); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke(); } ctx.setLineDash([]); ctx.restore(); ctx.restore();
   const dr = V.of ? dressOf(d.cls, V.of) : null, A = (dr && dr.walk) || atlases[WALK[d.cls]] || atlases.tadiem, dir = ui.inspDir ?? 0; if (atlases[WALK[d.cls]] && atlases[WALK[d.cls]].need) atlases[WALK[d.cls]].need(); const vk = f => { if (V.vk) drawVk(ctx, I, cx, fy, dir, 2.3, { ...V.vk, front: f, still: 1 }); };
   if (A) { vk(0); const q = A.m.anims.idle ? idlePose(A, I, dir) : ['walk', 0]; A.draw(ctx, q[0], dir, q[1], cx, fy, 2.3); vk(1); } button(ctx, '⟲', cx - 78, my + mh - 58, 44, 34, () => { ui.inspDir = (dir + 7) % 8; }, { size: 18 }); button(ctx, '⟳', cx + 34, my + mh - 58, 44, 34, () => { ui.inspDir = (dir + 1) % 8; }, { size: 18 });
@@ -288,7 +287,7 @@ export function drawInspPanel(ctx, game) {
   // nút hành động
   const net = !!globalThis.__olNetOn && globalThis.__olNetOn(), h0 = I.bot || null, L = []; if (h0) { const inT = (o.team || []).includes(h0.id); L.push(['Thách đấu', () => duelStart(game, h0), 1], [inT ? 'Rời tổ đội' : 'Mời tổ đội', () => { teamToggle(game, h0); save(game.state); }], ['Mời vào bang', () => globalThis.__olBangMoi && globalThis.__olBangMoi(game, h0)]); } else { L.push(['Đấu phân thân', () => duelStart(game, ghostOf(I, V), { ghost: true }), 1]); if (net) L.push(['Mời tổ đội', () => globalThis.__olSend({ t: 'pinv', to: I.name })], ['Mời vào bang', () => globalThis.__olSend({ t: 'cinv', to: I.name })], ['Nhắn riêng', () => { ui.panel = null; if (globalThis.__olOpenChat) globalThis.__olOpenChat(`/m ${I.name} `); }]); }
   L.forEach(([nm, fn, pr], i) => button(ctx, nm, rx + i * 150, y + h - 66, 142, 44, fn, { size: 14.5, primary: !!pr }));
-  if (hover) { const { it } = hover, s = ogStats(it), Q = OG_Q[it.q], K = Object.entries(s), tx = hover.r ? hover.sx - 290 : hover.sx + 74, ty = Math.min(hover.sy, y + h - 90 - K.length * 19); panel(ctx, tx, ty, 280, 62 + K.length * 19, { r: 8, alpha: 0.98 }); txt(ctx, ogName(it), tx + 12, ty + 23, 14, Q.col, { bold: true, max: 256 }); txt(ctx, `${Q.name} phẩm · bậc ${it.t} · +${it.lv || 0}`, tx + 12, ty + 42, 11.5, DIM); K.forEach(([k, v], i) => txt(ctx, `${OG_STAT[k]} ${ogPct(k, v)}`, tx + 12, ty + 62 + i * 19, 12.5, INK)); }
+  if (hover) { const { it } = hover, Q = OG_Q[it.q], K = ogLines(it, d.br || 'p'), tx = hover.r ? hover.sx - 290 : hover.sx + 74, ty = Math.min(hover.sy, y + h - 90 - K.length * 19); panel(ctx, tx, ty, 280, 62 + K.length * 19, { r: 8, alpha: 0.98 }); txt(ctx, ogName(it), tx + 12, ty + 23, 14, Q.col, { bold: true, max: 256 }); txt(ctx, `${Q.name} phẩm · ${ogKind(it)} bậc ${it.t} · +${it.lv || 0}`, tx + 12, ty + 42, 11.5, DIM); K.forEach((a, i) => txt(ctx, `${a.sub ? '◆ ' : ''}${a.name} ${a.txt}`, tx + 12, ty + 62 + i * 19, 12.5, a.sub ? '#cbb8ff' : INK)); }
 }
 // phân thân của người chơi thật (dựng từ dữ liệu đang xem) để đấu thử với máy
 const ghostOf = (I, V) => ({ id: 0, n: I.name, cls: I.d.cls, br: I.d.br || 'p', lv: I.d.lv, st: V.st, S: V.S, pw: V.pw, of: V.of, vt: V.vk ? V.vk.tier : 0, ti: TB[I.d.title] || null, bang: null });

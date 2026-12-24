@@ -1,15 +1,19 @@
 // KHÍ HUYẾT & CHÂN KHÍ cho bản Online (lối Hiệp Sĩ Online)
 // · Hồi tự nhiên theo nhịp 5 giây (chỉ số Hồi khí huyết / Hồi chân khí mỗi 5 giây: Thể chất, Tinh thần, cấp, trang bị)
 // · Thoát chiến (5 giây không đánh và không bị đánh): mỗi nhịp hồi thêm 3% khí huyết, 4% chân khí
-// · Trong thành: hồi mỗi giây 4% · Đả tọa (X, đứng yên ngoài giao chiến): hồi mỗi giây 3%
+// · Trong thành: hồi mỗi giây 4% · Thiền định (X, đứng yên ngoài giao chiến): hồi mỗi giây 3% và tích lũy một chút kinh nghiệm
 // · Đan dược hồi dần trong 3 giây, mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ · Tiên Lộ Hoàn hồi ngay 30%
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
 // · Huyết đan hồi theo % khí huyết tối đa (có mức tối thiểu)
-import { W, H, bus, input, assets } from './core.js?v=115872';
-import { addText, addFx } from './combat.js?v=115872';
-import { ui, button, toast, FONT } from './ui.js?v=115872';
-import { save } from './quest.js?v=115872';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE } from './oldata.js?v=115872';
+import { W, H, bus, input, assets } from './core.js?v=128460';
+import { addText, addFx } from './combat.js?v=128460';
+import { ui, button, toast, FONT } from './ui.js?v=128460';
+import { save } from './quest.js?v=128460';
+import { dtHeal } from './oldt.js?v=128460';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=128460';
+import { olGainExp } from './online.js?v=128460';
+import { cell } from './olart.js?v=128460';
+import { dressOf } from './olvk.js?v=128460';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -24,6 +28,15 @@ export const inCombat = p => !!p && vs(p).ct < V.outT;
 // gọi khi người chơi gây sát thương (online.js __olDmg)
 export function vitalHit(p) { if (p) { const v = vs(p); v.ct = 0; v.sit = false; } }
 
+// ---------- THIỀN ĐỊNH: mỗi 10 giây nhận chừng sáu phần mười kinh nghiệm của một con quái cùng cấp (rất ít so với đi săn) ----------
+const THIEN_T = 10;
+export const thienExp = o => o.lv >= olCap(o) ? 0 : Math.max(1, Math.round(olMobExp(o.lv) * 0.6));
+export function thienToggle(game) {
+  const p = game.player; if (!p || p.dead) return; const v = vs(p); if (v.sit) { v.sit = false; return; }
+  if (game._inst || game._dg || game._kiep) return addText(p.x, p.y - 140, 'Trong trận không thể thiền định', '#ff9a7a', 15); if (v.ct < V.outT) return addText(p.x, p.y - 140, 'Đang giao chiến, không thể thiền định', '#ff9a7a', 15);
+  if (game.state.autoFight) game.state.autoFight = false; globalThis.__autoMove = null; game._olRoute = null; v.sit = true; v.tick = 0; v.med = 0; v.st = performance.now(); addText(p.x, p.y - 150, 'Thiền định', '#bfe3ff', 18); bus.emit('sfx', 'soul');
+}
+
 // ---------- mỗi khung hình (olPlayerUpdate gọi, S = olStats) ----------
 export function vitalUpdate(game, p, dt, S) {
   const v = vs(p);
@@ -31,9 +44,10 @@ export function vitalUpdate(game, p, dt, S) {
   if (p.hp < v.last - 0.5) { v.ct = 0; v.sit = false; }   // vừa mất máu = đang giao chiến
   v.ct += dt;
   const safe = !!(game.scene && OL_SAFE[game.scene.id]), out = v.ct >= V.outT;
-  // đả tọa: X để ngồi / đứng dậy; tự đứng dậy khi di chuyển, ra đòn, bị đánh
-  if (input.hit('x')) { if (v.sit) v.sit = false; else if (!out) addText(p.x, p.y - 140, 'Đang giao chiến, không thể đả tọa', '#ff9a7a', 15); else { v.sit = true; v.tick = 0; addText(p.x, p.y - 150, 'Đả tọa', '#bfe3ff', 18); bus.emit('sfx', 'soul'); } }
-  if (v.sit && (p.anim === 'run' || p.combo || p.atkT > 0 || p.dashT > 0 || !out)) v.sit = false;
+  // thiền định: X để ngồi / đứng dậy; tự đứng dậy khi di chuyển, ra đòn, bị đánh
+  if (input.hit('x')) thienToggle(game);
+  if (v.sit && (p.anim === 'run' || p.combo || p.atkT > 0 || p.dashT > 0 || !out || game._inst || game._dg)) v.sit = false;
+  if (v.sit) { v.med = (v.med || 0) + dt; if (v.med >= THIEN_T) { v.med -= THIEN_T; const g = thienExp(game.state.ol); if (g > 0) { olGainExp(game, g, true); addText(p.x, p.y - 172, `+${g.toLocaleString('vi-VN')} kinh nghiệm`, '#ffe9a0', 14); } } }
   // nhịp hồi
   const fast = safe || v.sit, iv = fast ? 1 : V.tick;
   v.tick += dt;
@@ -42,6 +56,7 @@ export function vitalUpdate(game, p, dt, S) {
     if (safe) { hp += p.maxHp * V.townP; mp += p.maxQi * V.townP; }
     else if (v.sit) { hp += p.maxHp * V.sitP; mp += p.maxQi * V.sitP; }
     else if (out) { hp += p.maxHp * V.outHp; mp += p.maxQi * V.outMp; }
+    mp += Math.max(0, p.maxQi - p.qi) * (S.lostM || 0) * k; if (p._dt) { const q = dtHeal(p); hp *= q; mp *= q; }   // hồi theo phần đã mất (trang bị) · Huyết Mạch Nghịch Lưu làm hồi kém đi
     const dh = Math.min(p.maxHp - p.hp, hp), dm = Math.min(p.maxQi - p.qi, mp);
     p.hp += Math.max(0, dh); p.qi += Math.max(0, dm);
     if (!fast || v.sit) { if (dh >= 1) addText(p.x - 26, p.y - 120, '+' + Math.round(dh), '#9ff0b0', 13); if (dm >= 1) addText(p.x + 26, p.y - 120, '+' + Math.round(dm), '#9fc8ff', 13); }
@@ -49,7 +64,7 @@ export function vitalUpdate(game, p, dt, S) {
   }
   // đan dược hồi dần
   for (const kd of ['hp', 'mp']) { const h = v.hot[kd]; if (!h) continue; h.t -= dt;
-    while (h.t <= 0 && h.n > 0) { h.t += 0.5; h.n--; const add = kd === 'hp' ? Math.min(p.maxHp - p.hp, h.per) : Math.min(p.maxQi - p.qi, h.per);
+    while (h.t <= 0 && h.n > 0) { h.t += 0.5; h.n--; const per = h.per * (p._dt ? dtHeal(p) : 1), add = kd === 'hp' ? Math.min(p.maxHp - p.hp, per) : Math.min(p.maxQi - p.qi, per);
       if (kd === 'hp') p.hp += add; else p.qi += add; if (add >= 1) addText(p.x + (kd === 'hp' ? -10 : 10), p.y - 135, '+' + Math.round(add), kd === 'hp' ? '#7dff9a' : '#8fd0ff', 15); }
     if (h.n <= 0) delete v.hot[kd]; }
   p.hp = Math.min(p.hp, p.maxHp); p.qi = Math.min(p.qi, p.maxQi); v.last = p.hp;
@@ -110,7 +125,7 @@ let RED = null;
 export function drawVitalHud(ctx, game, x, y, noChips) {
   const p = game.player; if (!p) return; const v = vs(p), st = game.state, safe = game.scene && OL_SAFE[game.scene.id], chips = [];
   if (p.dead) return;
-  chips.push(v.sit ? ['☯ Đả tọa · hồi 3%/giây', '#bfe3ff'] : safe ? ['☘ Trong thành · hồi nhanh', '#9fe68a'] : v.ct < V.outT ? ['⚔ Đang giao chiến', '#ff9a7a'] : ['☯ Thoát chiến · X đả tọa', '#d8f0c0']);
+  chips.push(v.sit ? ['☯ Thiền định · hồi 3%/giây', '#bfe3ff'] : safe ? ['☘ Trong thành · hồi nhanh', '#9fe68a'] : v.ct < V.outT ? ['⚔ Đang giao chiến', '#ff9a7a'] : ['☯ Thoát chiến · X thiền định', '#d8f0c0']);
   for (const kd of ['hp', 'mp']) { const h = v.hot[kd]; if (h) chips.push([`${OL_ITEMS[h.id].name} ${(h.n * 0.5).toFixed(1)}s`, kd === 'hp' ? '#7dff9a' : '#8fd0ff']); }
   if ((p.cd.pot_tl || 0) > 0) chips.push([`Tiên Lộ chờ ${Math.ceil(p.cd.pot_tl)}s`, '#e8dcc0']);
   ctx.font = `bold 12px ${FONT}`;
@@ -121,9 +136,12 @@ export function drawVitalHud(ctx, game, x, y, noChips) {
     if (!RED) { RED = document.createElement('canvas'); RED.width = W / 8; RED.height = H / 8; const r = RED.getContext('2d'); r.scale(0.125, 0.125); const g = r.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.85); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, 'rgba(170,0,0,1)'); r.fillStyle = g; r.fillRect(0, 0, W, H); }
     ctx.globalAlpha = Math.min(0.5, a); ctx.drawImage(RED, 0, 0, W, H); ctx.globalAlpha = 1; }
 }
-// hào quang đả tọa (vẽ trong thế giới, dưới chân)
-export function drawSitAura(ctx, p) { const v = p && p._v; if (!v || !v.sit) return; const t = performance.now() / 1000;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const r = 30 + ((t * 30 + i * 20) % 60); ctx.strokeStyle = `rgba(150,210,255,${0.45 * (1 - (r - 30) / 60)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * 0.35, 0, 0, 7); ctx.stroke(); } ctx.restore(); }
+// người đang thiền: ngồi kiết già lơ lửng trên đài sen linh khí (assets/olu_sen.webp, 4 × 4 khung, tâm đài ở 50% / 77%). Trả về true khi đã vẽ thay hình thường
+export function drawThien(ctx, p) {
+  const v = p && p._v; if (!v || !v.sit || p.hidden || p.dead || !p.state || !p.state.ol) return false; const o = p.state.ol, n = performance.now(), t = n / 1000, k = Math.min(1, (n - (v.st || 0)) / 450), e = k * (2 - k), D = dressOf(o.cls, p._of || 'k|0000000'), R = D && D.walk; if (!R || !R.thien) return false;
+  const sc = p.scale || 0.85, h = (16 + Math.sin(t * 1.5) * 3) * e, x = p.x, y = p.y; ctx.save(); { const g = ctx.createRadialGradient(x, y / 0.42, 6, x, y / 0.42, 84); g.addColorStop(0, 'rgba(6,16,38,0.62)'); g.addColorStop(0.6, 'rgba(6,16,38,0.34)'); g.addColorStop(1, 'rgba(6,16,38,0)'); ctx.scale(1, 0.42); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y / 0.42, 84, 0, 7); ctx.fill(); } ctx.restore();
+  cell(ctx, 'olu_sen', 4, 4, Math.floor(t * 11) % 16, x, y - h, 214 * sc * (0.55 + 0.45 * e), { py: 0.77, a: e }); const ok = R.thien(ctx, x, y - h - 7, sc, t); return ok;
+}
 
 // ---------- BẢNG HỒI PHỤC (nút trên HUD) ----------
 export function drawVitalPanel(ctx, game) {
@@ -135,7 +153,7 @@ export function drawVitalPanel(ctx, game) {
   button(ctx, '✕', x + w - 46, y + 12, 34, 30, () => { ui.panel = null; }, { size: 14 });
   const L = [`Hồi khí huyết: ${Math.round(S.hpReg)} mỗi 5 giây · Hồi chân khí: ${Math.round(S.mpReg)} mỗi 5 giây`,
     `Thoát chiến (5 giây không giao chiến): mỗi nhịp hồi thêm 3% khí huyết, 4% chân khí`,
-    `Đả tọa (X): đứng yên ngoài giao chiến, hồi 3% mỗi giây · Trong thành: hồi 4% mỗi giây`,
+    `Thiền định (X): ngồi yên ngoài giao chiến, hồi 3% mỗi giây, mỗi 10 giây thêm ${thienExp(o).toLocaleString('vi-VN')} kinh nghiệm · Trong thành: hồi 4% mỗi giây`,
     `Đánh thường trúng địch hồi ${Math.round(V.basicMp * 1000) / 10}% chân khí${S.lost ? ` · mỗi nhịp hồi thêm ${(S.lost * 100).toFixed(1)}% khí huyết đã mất` : ''}`,
     `Đan dược hồi dần trong 3 giây, mỗi loại chờ 3 giây; bậc cao cần đủ cấp. Tử vong hồi sinh với 50%.`];
   L.forEach((s, i) => text(ctx, s, x + 30, y + 74 + i * 22, 13, i ? DIM : INK, { max: w - 60 }));
