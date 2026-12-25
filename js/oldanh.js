@@ -1,8 +1,9 @@
 // Bản Online · DANH HIỆU CÓ HIỆU ỨNG: danh sách danh hiệu, tấm biển tên (assets/ol_dhk.webp, 8 kiểu) và hiệu ứng chuyển động riêng từng kiểu
 // (ánh quét, sao, long quang, lửa, sét, tuyết, ma khí, lông vũ). Dùng chung cho mình, người chơi khác và đạo hữu do máy điều khiển.
-import { assets, gfx } from './core.js?v=185343';
-import { FONT } from './ui.js?v=185343';
-import { art } from './olart.js?v=185343';
+import { assets, gfx } from './core.js?v=192797';
+import { FONT } from './ui.js?v=192797';
+import { art } from './olart.js?v=192797';
+import { deNhat } from './oldv.js?v=192797';
 
 const A = (o, k) => (o.ach && o.ach[k]) || 0;
 // pl: kiểu biển (0 đồng · 1 ngân nguyệt · 2 kim long · 3 hỏa phượng · 4 tử lôi · 5 băng liên · 6 ma giác · 7 tiên dực) · b: chỉ số khi đeo · bot: đạo hữu máy đạt được khi nào
@@ -28,6 +29,9 @@ export const TITLES = [
   { id: 'luanvo', name: 'Võ Đài Bá Chủ', pl: 3, req: 'Thắng 20 trận thách đấu', ok: o => A(o, 'duel') >= 20, b: { atk: 0.05, crit: 2 }, bot: o => A(o, 'pk') >= 7 && o.lv >= 30 },
   { id: 'chienthan', name: 'Bang Chiến Chiến Thần', pl: 3, req: 'Thắng 10 trận bang chiến', ok: o => A(o, 'war') >= 10, b: { atk: 0.06, red: 0.03 } },
   { id: 'bangchu', name: 'Nhất Bang Chi Chủ', pl: 2, req: 'Làm bang chủ, bang đạt cấp 3', ok: o => !!(o.bang && o.bang.lead && o.bang.lv >= 3), b: { atk: 0.04, hp: 0.06 } },
+  // hai danh hiệu tranh nhau: chỉ người đang đứng đầu Bảng vàng mới đeo được, bị vượt là mất ngay (dyn)
+  { id: 'dnma', name: 'Đệ Nhất Ma Tu', pl: 8, dyn: 1, req: 'Đứng đầu Bảng vàng ma đạo', ok: o => deNhat(o, 'm'), b: { atk: 0.09, crit: 3, hp: 0.05 } },
+  { id: 'dnchinh', name: 'Đệ Nhất Chính Đạo', pl: 9, dyn: 1, req: 'Đứng đầu Bảng vàng chính đạo', ok: o => deNhat(o, 'p'), b: { hp: 0.1, red: 0.04, atk: 0.04 } },
   { id: 'dongsinh', name: 'Đồng Sinh Cộng Tử', pl: 5, req: 'Hoàn thành 10 phó bản tổ đội', ok: o => A(o, 'team') >= 10, b: { hp: 0.06, red: 0.02 }, bot: o => A(o, 'dg') >= 8 },
 ];
 export const TB = Object.fromEntries(TITLES.map(t => [t.id, t])); const TN = Object.fromEntries(TITLES.map(t => [t.name, t]));
@@ -37,11 +41,12 @@ export const titleStat = b => Object.entries(b).map(([k, v]) => TITLE_ST[k] + ' 
 
 // ---------- TẤM BIỂN ----------
 const CW = 384, CH = 160, IN = [82, 50, 220, 58];   // khung chữ trong ô
-const COL = [['#fff0cf', '#e9b56c', '255,214,150'], ['#ffffff', '#b9cff2', '215,230,255'], ['#fffbe0', '#ffd45a', '255,220,110'], ['#fff2c8', '#ff9a4a', '255,150,60'], ['#ffffff', '#cf9bff', '205,150,255'], ['#ffffff', '#93e6ff', '170,235,255'], ['#ffe0d8', '#ff6a5a', '255,70,60'], ['#ffffff', '#ffe9a8', '255,244,205']];
-const PC = new Map();
+const COL = [['#fff0cf', '#e9b56c', '255,214,150'], ['#ffffff', '#b9cff2', '215,230,255'], ['#fffbe0', '#ffd45a', '255,220,110'], ['#fff2c8', '#ff9a4a', '255,150,60'], ['#ffffff', '#cf9bff', '205,150,255'], ['#ffffff', '#93e6ff', '170,235,255'], ['#ffe0d8', '#ff6a5a', '255,70,60'], ['#ffffff', '#ffe9a8', '255,244,205'], ['#ffe6dc', '#ff5a48', '255,60,46'], ['#fffef2', '#ffd96a', '255,232,150']];
+const PC = new Map(), C2 = [448, 232, 224, 128, 208];   // biển Đệ Nhất (ol_dhk2): ô 448 × 232, tâm chữ, bề rộng chữ
 function plate(t) {   // biển + chữ vẽ sẵn một lần
-  const im = assets.real ? assets.real('ol_dhk') : assets.img.ol_dhk; if (!im || !im.width) { if (assets.lazy) try { const q = assets.lazy('ol_dhk'); if (q && q.catch) q.catch(() => {}); } catch (e) {} return null; }
-  let c = PC.get(t.id); if (c) return c; const s = 1.0, k = t.pl || 0; c = document.createElement('canvas'); c.width = CW * s; c.height = CH * s; const g = c.getContext('2d'); g.scale(s, s); g.imageSmoothingQuality = 'high';
+  const sn = (t.pl || 0) >= 8 ? 'ol_dhk2' : 'ol_dhk', im = assets.real ? assets.real(sn) : assets.img[sn]; if (!im || !im.width) { if (assets.lazy) try { const q = assets.lazy(sn); if (q && q.catch) q.catch(() => {}); } catch (e) {} return null; }
+  let c = PC.get(t.id); if (c) return c; const s = 1.0, k = t.pl || 0; c = document.createElement('canvas');
+  if (k >= 8) { const [w, h, tx, ty, tw] = C2; c.width = w; c.height = h; c.big = 1; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, (k - 8) * w, 0, w, h, 0, 0, w, h); let z = 31; g.font = `bold ${z}px ${FONT}`; while (z > 15 && g.measureText(t.name).width > tw) { z--; g.font = `bold ${z}px ${FONT}`; } const cy = ty + z * 0.35, gr = g.createLinearGradient(0, cy - z, 0, cy + 4); gr.addColorStop(0, COL[k][0]); gr.addColorStop(1, COL[k][1]); g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 5.5; g.strokeStyle = 'rgba(8,5,10,0.94)'; g.strokeText(t.name, tx, cy); g.fillStyle = gr; g.fillText(t.name, tx, cy); PC.set(t.id, c); return c; } c.width = CW * s; c.height = CH * s; const g = c.getContext('2d'); g.scale(s, s); g.imageSmoothingQuality = 'high';
   g.drawImage(im, (k % 2) * CW, (k >> 1) * CH, CW, CH, 0, 0, CW, CH); let z = 30; g.font = `bold ${z}px ${FONT}`; while (z > 15 && g.measureText(t.name).width > IN[2] - 6) { z--; g.font = `bold ${z}px ${FONT}`; }
   const cy = IN[1] + IN[3] / 2 + z * 0.35, gr = g.createLinearGradient(0, cy - z, 0, cy + 4); gr.addColorStop(0, COL[k][0]); gr.addColorStop(1, COL[k][1]); g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(8,5,10,0.92)'; g.strokeText(t.name, CW / 2, cy); g.fillStyle = gr; g.fillText(t.name, CW / 2, cy);
   PC.set(t.id, c); return c;
@@ -58,7 +63,7 @@ export function drawPlaque(ctx, t, x, y, sc = 0.55, seed = 0, still) {
   const bob = fx && k >= 2 ? Math.sin(now * 1.6) * 2.5 : 0, L = fx ? art('olu_ti' + k) : null;
   // kim long bay vòng quanh biển: nửa trên khuất sau, nửa dưới lượn ra trước · các kiểu khác: cả lớp tranh ở sau, thêm hai lớp mờ lệch nhịp phủ phía trước
   if (L) layer(ctx, L, now, 0, 1.16, 1, k === 2 ? -1 : 0);
-  ctx.drawImage(c, -CW / 2, -CH / 2 + bob, CW, CH);
+  if (c.big) ctx.drawImage(c, -C2[2], -C2[3] + bob, C2[0], C2[1]); else ctx.drawImage(c, -CW / 2, -CH / 2 + bob, CW, CH);
   if (L) { if (k === 2) layer(ctx, L, now, 0, 1.16, 1, 1); else layer(ctx, L, now, 0, 1.16, 0.26, 0); if (sc >= 0.5) layer(ctx, L, now * 0.71, 4.3, 0.96, 0.2, 0); }
   if (fx) { ctx.translate(0, bob);
     // ánh quét ngang qua mặt chữ
@@ -82,4 +87,8 @@ const FX = [
   (g, t, s) => { run(10, i => { const u = (t * 0.28 + H(i, s)) % 1, x = -180 + H(i, s + 6) * 360; g.fillStyle = `rgba(30,4,10,${Math.sin(u * Math.PI) * 0.5})`; g.beginPath(); g.ellipse(x + Math.sin(u * 5 + i) * 14, 52 - u * 120, 13 * (0.5 + u), 8 * (0.5 + u), 0, 0, 7); g.fill(); }); g.globalCompositeOperation = 'lighter'; run(8, i => { const u = (t * 0.6 + H(i, s + 11)) % 1; g.fillStyle = `rgba(255,50,40,${(1 - u) * 0.9})`; g.beginPath(); g.arc(-175 + H(i, 12) * 350, 50 - u * 110, 2.4 * (1 - u) + 0.6, 0, 7); g.fill(); }); g.globalCompositeOperation = 'source-over'; },
   (g, t, s) => { g.globalCompositeOperation = 'lighter'; g.save(); g.translate(0, -46); g.scale(1, 0.34); for (let i = 0; i < 3; i++) { const a = t * 1.1 + i * 2.09; g.strokeStyle = 'rgba(255,240,180,0.8)'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 44, a, a + 1.1); g.stroke(); } g.restore(); run(6, i => { const a = t * 0.5 + i * 1.047, x = Math.cos(a) * 196, y = Math.sin(a) * 52; star(g, x, y, 11, 0.55 + 0.45 * Math.sin(t * 3 + i), '255,250,220'); }); g.globalCompositeOperation = 'source-over';
     run(7, i => { const u = (t * 0.17 + H(i, s)) % 1, x = -180 + H(i, s + 9) * 360 + Math.sin(u * 8 + i) * 16, y = -70 + u * 145; g.save(); g.translate(x, y); g.rotate(Math.sin(u * 7 + i) * 0.9); g.globalAlpha = Math.sin(u * Math.PI) * 0.95; g.fillStyle = '#fffdf2'; g.beginPath(); g.moveTo(-8, 0); g.quadraticCurveTo(0, -5, 9, 0); g.quadraticCurveTo(0, 3.5, -8, 0); g.fill(); g.strokeStyle = 'rgba(214,190,130,0.9)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-10, 0.6); g.lineTo(8, 0); g.stroke(); g.restore(); }); },
+  // Đệ Nhất Ma Tu: mắt sọ lóe đỏ, tàn huyết hỏa bốc lên, hai viên huyết ngọc nhịp theo tim
+  (g, t, s) => { g.globalCompositeOperation = 'lighter'; const h = Math.pow(Math.max(0, Math.sin(t * 3.4)), 6), e = 0.45 + 0.55 * Math.sin(t * 2.1); for (const sd of [-1, 1]) { const q = g.createRadialGradient(sd * 164, -12, 2, sd * 164, -12, 44 + h * 16); q.addColorStop(0, `rgba(255,90,60,${0.35 + h * 0.6})`); q.addColorStop(1, 'rgba(255,30,20,0)'); g.fillStyle = q; g.fillRect(sd * 164 - 62, -74, 124, 124); star(g, sd * 9, -63, 10 + e * 7, 0.5 + e * 0.5, '255,150,110'); } run(20, i => { const u = (t * (0.4 + H(i, 9) * 0.4) + H(i, s)) % 1, x = -205 + H(i, s + 1) * 410; g.fillStyle = `rgba(255,${(120 - u * 100) | 0},${(60 - u * 50) | 0},${(1 - u) * 0.9})`; g.beginPath(); g.arc(x + Math.sin(u * 8 + i * 2) * 12, 52 - u * 160, (1 - u) * 3.8 + 0.5, 0, 7); g.fill(); }); g.globalCompositeOperation = 'source-over'; },
+  // Đệ Nhất Chính Đạo: hào quang sau kiếm xoay chậm, sao vàng chạy quanh khung, lông vũ rơi
+  (g, t, s) => { g.globalCompositeOperation = 'lighter'; g.save(); g.translate(0, -76); g.rotate(t * 0.35); run(12, i => { g.rotate(Math.PI / 6); const l = 40 + 12 * Math.sin(t * 2.2 + i * 1.7), q = g.createLinearGradient(0, -16, 0, -l - 16); q.addColorStop(0, 'rgba(255,240,180,0.5)'); q.addColorStop(1, 'rgba(255,220,120,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(-4, -16); g.lineTo(0, -16 - l); g.lineTo(4, -16); g.fill(); }); g.restore(); run(10, i => { const u = ((t * 0.09 + i / 10) % 1) * 2 - 0, side = u < 1 ? -1 : 1, v = u % 1, x = side < 0 ? -196 + v * 392 : 196 - v * 392; star(g, x, side < 0 ? -46 : 40, 8 + 4 * Math.sin(t * 5 + i * 2), 0.55 + 0.45 * Math.sin(t * 4 + i * 1.3), '255,246,205'); }); for (const sd of [-1, 1]) star(g, sd * 167, -14, 15, 0.4 + 0.6 * Math.max(0, Math.sin(t * 2.4 + sd)), '200,235,255'); g.globalCompositeOperation = 'source-over'; run(6, i => { const u = (t * 0.15 + H(i, s)) % 1, x = -190 + H(i, s + 9) * 380 + Math.sin(u * 8 + i) * 16, y = -82 + u * 160; g.save(); g.translate(x, y); g.rotate(Math.sin(u * 7 + i) * 0.9); g.globalAlpha = Math.sin(u * Math.PI) * 0.95; g.fillStyle = '#fffdf2'; g.beginPath(); g.moveTo(-8, 0); g.quadraticCurveTo(0, -5, 9, 0); g.quadraticCurveTo(0, 3.5, -8, 0); g.fill(); g.restore(); }); },
 ];

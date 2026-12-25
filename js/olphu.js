@@ -6,18 +6,19 @@
 //  · Hiệu ứng nào lên cũng có hào quang riêng (trừ Nghịch Lân, Sát Thần, Liệt Giáp: chỉ cộng số). Cùng lúc nhiều nhất 3 hiệu ứng: đủ 3 thì hiệu ứng khác chờ có chỗ trống mới lên
 //  Ảnh: olu_phu5 … olu_phu1.webp (4×3 biểu tượng, mỗi cấp phù một dáng: giấy vàng → lụa → ngọc bản → kim phù → long tinh lệnh) · olu_ph_<id>.webp (hào quang 4×2 khung) — Gemini vẽ theo lối hào quang bản cốt truyện
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=185343';
-import { addText, addFx } from './combat.js?v=185343';
-import { ui, button, toast, note, FONT } from './ui.js?v=185343';
-import { save } from './quest.js?v=185343';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=185343';
-import { art, cell, cover, play } from './olart.js?v=185343';
-import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=185343';
-import { dtClear } from './oldt.js?v=185343';
-import { askBox } from './olbao.js?v=185343';
-import { petLuck } from './olpetd.js?v=185343';
-import { PNU } from './oldata.js?v=185343';
-import { inTown, townOnly } from './olkham.js?v=185343';
+import { W, H, bus, gfx } from './core.js?v=192797';
+import { addText, addFx } from './combat.js?v=192797';
+import { ui, button, toast, note, FONT } from './ui.js?v=192797';
+import { snLuck } from './oldv.js?v=192797';
+import { save } from './quest.js?v=192797';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=192797';
+import { art, cell, cover, play } from './olart.js?v=192797';
+import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=192797';
+import { dtClear } from './oldt.js?v=192797';
+import { askBox } from './olbao.js?v=192797';
+import { petLuck } from './olpetd.js?v=192797';
+import { PNU } from './oldata.js?v=192797';
+import { inTown, townOnly } from './olkham.js?v=192797';
 
 const VK = ['vukhi'], TH = ['mu', 'ao', 'quan', 'giay'], CH = ['giay', 'dai', 'hoyen'], TR = ['nhan', 'daychuyen', 'ngocboi'], p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', fmt = n => Math.round(n).toLocaleString('vi-VN');
 // v[cấp − 1] · rf: phải tinh luyện mới hết tác dụng phụ · one: mỗi món chỉ một lá cùng loại · au: có hào quang
@@ -92,7 +93,7 @@ export const phuImm = p => phuOn(p, 'hd');
 export const phuNoHeal = st => { const S = phuOf(st); return !!(S && S.hh && S.hh.bad); };
 globalThis.__olPhuImm = phuImm;
 // tỉ lệ rơi: nhân thêm phần Phúc Vận; món rơi được nhờ phù thì hào quang tiền tài hiện lên
-globalThis.__olPhuLuck = st => 1 + phuVal(st, 'pv') + petLuck(st.ol);
+globalThis.__olPhuLuck = st => 1 + phuVal(st, 'pv') + petLuck(st.ol) + snLuck(st.ol) + (globalThis.__olVan ? globalThis.__olVan(st.ol) : 0);   // Phúc Vận Phù, linh thú, Sát nghiệp, quẻ bói
 globalThis.__olPhuLucky = game => { const k = phuVal(game.state, 'pv'); if (k && game.player && Math.random() < k / (1 + k) + 0.05) fire(game.player, 'pv', 2600); };
 
 // ---------- HÀO QUANG ----------
@@ -107,7 +108,7 @@ export function phuChips(p) { const r = p && p._phr, S = p && phuOf(p.state); if
 // ---------- RƠI PHÙ ----------
 export function dropPhu(st, k, x, y) { const P = PH[pparse(k).id], take = (px, py) => { givePhu(st, k); if (px != null) addText(px, py - 150, `+1 ${P.name} cấp ${k[2]}`, `rgb(${P.col.join(',')})`, 15); if (+k[2] <= 4) note(`Nhặt được ${phuName(k)}`, P.col); }; if (globalThis.__olLoot && x != null) globalThis.__olLoot({ cat: 'other', col: P.col, x, y, give: take, icon: (c, ix, iy, s) => phuIcon(c, k, ix, iy, s) }); else take(x, y); }
 bus.on('enemy_dead', ({ e }) => {
-  const g = G(); if (!g || !g.state || !g.state.online || !e || e.olLv == null || e._phDrop) return; e._phDrop = 1; const o = g.state.ol, k = e.olKind || 'mob', R = Math.random, lk = globalThis.__olPhuLuck(g.state); if (o.lv < 20) return; const n = (c, top, bo) => { const m = Math.floor(c * lk) + (R() < (c * lk) % 1 ? 1 : 0); for (let i = 0; i < m; i++) dropPhu(g.state, randPhu(top, bo), e.x - 70 + i * 48, e.y + 34); };
+  const g = G(); if (!g || !g.state || !g.state.online || !e || e.olLv == null || e._phDrop) return; e._phDrop = 1; const o = g.state.ol, k = e.olKind || 'mob', R = Math.random, lk = globalThis.__olPhuLuck(g.state) * (e._vl ? 3 : 1); if (o.lv < 20) return; const n = (c, top, bo) => { const m = Math.floor(c * lk) + (R() < (c * lk) % 1 ? 1 : 0); for (let i = 0; i < m; i++) dropPhu(g.state, randPhu(top, bo), e.x - 70 + i * 48, e.y + 34); };
   if (e._pnG) { n(3, 3, 2); return; } if (e._pn) { n(k === 'elite' ? PNU.phuE : PNU.phu, 4, 1.2); return; }   // Vạn Phù Ngọc Uyên
   if (k === 'world') n(4, 2, 2.4); else if (k === 'boss') n(e._dgMob ? 1.2 : 0.9, 3, 1.5); else if (k === 'elite') n(e._dgMob ? 0.16 : 0.03, 4, 1); else n(e._dgMob ? 0.02 : 0.003, 4, 1);
 });

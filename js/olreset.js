@@ -1,21 +1,21 @@
 // ĐẶT LẠI HOẠT ĐỘNG để thử nghiệm: lượt trong ngày, giờ hồi sinh của boss, nhiệm vụ bang, thôn phệ…
-import { ui, toast } from './ui.js?v=185343';
-import { bus } from './core.js?v=185343';
-import { save } from './quest.js?v=185343';
-import { actState } from './olinst.js?v=185343';
-import { bossForget } from './olboss.js?v=185343';
-import { askBox } from './olbao.js?v=185343';
+import { ui, toast } from './ui.js?v=192797';
+import { bus } from './core.js?v=192797';
+import { save } from './quest.js?v=192797';
+import { actState } from './olinst.js?v=192797';
+import { bossForget } from './olboss.js?v=192797';
+import { askBox } from './olbao.js?v=192797';
 
 // what: 'war' chỉ bang chiến · 'all' mọi hoạt động kể cả boss
 export function resetAct(game, what = 'all') {
   const o = game.state.ol, A = actState(o);
   if (what === 'war') { A.war = 0; if (o.bang) { o.bang.day = null; o.bang.ask = {}; } }
   else {
-    A.duel = A.team = A.war = A.sweep = A.than = A.tamma = 0; if (o.ngh) o.ngh.hai = {}; o.bd3 = null; o.bt = {}; o.wbSay = {}; bossForget(game); if (o.dg) o.dg.day = null; if (o.bang) { o.bang.day = null; o.bang.ask = {}; }
+    A.duel = A.team = A.war = A.sweep = A.than = A.tamma = A.bc = A.sd = 0; if (o.xs) o.xs = { ruou: o.xs.ruou, moc: o.xs.moc }; if (o.gh) { o.gh.day = null; o.gh.tnx = {}; } if (o.ngh) o.ngh.hai = {}; o.bd3 = null; o.bt = {}; o.wbSay = {}; bossForget(game); if (o.dg) o.dg.day = null; if (o.bang) { o.bang.day = null; o.bang.ask = {}; }
     if (o.pets) { o.pets.day = null; o.pets.eat = null; for (const p of o.pets.list || []) p.fu = null; } o.q = null; o.tham = null;
   }
   bus.emit('sfx', 'upgrade'); save(game.state);
-  toast(what === 'war' ? 'Đã đặt lại lượt bang chiến và nhiệm vụ bang.' : 'Đã đặt lại mọi hoạt động: luận võ, phó bản, thần minh, tâm ma, bang chiến, ải thử luyện, boss phòng, Yêu Đế thế giới, nhiệm vụ ngày.', true);
+  toast(what === 'war' ? 'Đã đặt lại lượt bang chiến và nhiệm vụ bang.' : 'Đã đặt lại mọi hoạt động: luận võ, phó bản, bí cảnh, thiên cơ, truy nã, thần minh, tâm ma, bang chiến, ải thử luyện, boss phòng, Yêu Đế thế giới, nhiệm vụ ngày.', true);
 }
 export const askReset = (game, what) => askBox({ title: what === 'war' ? 'Đặt lại bang chiến?' : 'Đặt lại mọi hoạt động?', icon: (c, x, y, s) => { c.save(); c.translate(x + s / 2, y + s / 2); c.strokeStyle = '#ffd76a'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, s * 0.3, -0.4, 4.4); c.stroke(); c.fillStyle = '#ffd76a'; c.beginPath(); c.moveTo(s * 0.42, -s * 0.2); c.lineTo(s * 0.14, -s * 0.12); c.lineTo(s * 0.34, s * 0.1); c.closePath(); c.fill(); c.restore(); },
-  lines: what === 'war' ? ['Lượt bang chiến hôm nay và nhiệm vụ bang trong ngày trở về ban đầu.', ['Dùng để thử nghiệm.', '#ffb890']] : ['Mọi lượt trong ngày trở về ban đầu: luận võ, phó bản tổ đội, thần minh, tâm ma, bang chiến, Ải Thử Luyện, càn quét, rút thăm, nhiệm vụ ngày, độ no của linh thú, điểm hái trong ẩn môn.', ['Boss trong phòng đủ lượt lại, năm Yêu Đế thế giới sống lại ngay.', '#9fe68a'], ['Dùng để thử nghiệm.', '#ffb890']], btn: 'Đặt lại', fn: () => resetAct(game, what) });
+  lines: what === 'war' ? ['Lượt bang chiến hôm nay và nhiệm vụ bang trong ngày trở về ban đầu.', ['Dùng để thử nghiệm.', '#ffb890']] : ['Mọi lượt trong ngày trở về ban đầu: luận võ, phó bản tổ đội, bí cảnh, suy diễn thiên cơ, lệnh truy nã, thần minh, tâm ma, bang chiến, Ải Thử Luyện, càn quét, việc nhờ NPC, rút thăm, nhiệm vụ ngày, độ no của linh thú, điểm hái trong ẩn môn.', ['Boss trong phòng đủ lượt lại, năm Yêu Đế thế giới sống lại ngay.', '#9fe68a'], ['Dùng để thử nghiệm.', '#ffb890']], btn: 'Đặt lại', fn: () => resetAct(game, what) });

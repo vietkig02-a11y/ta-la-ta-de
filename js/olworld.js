@@ -1,14 +1,14 @@
 // ============================================================
 // BẢN ĐỒ THẾ GIỚI (bản Online): sơ đồ các tông môn, đại thành, bãi quái và đường đi giữa chúng
 // ============================================================
-import { W, H, gfx, assets } from './core.js?v=185343';
-import { ui, button } from './ui.js?v=185343';
-import { OL_MAPS, OL_SECT, olHome, olBase, OL_SAFE, OL_ASC, olDp, OL_BOSSMAP } from './oldata.js?v=185343';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=185343';
-import { SIDE } from './pxside.js?v=185343';
-import { skImg } from './olskfx.js?v=185343';
-import { BIOME } from './olworldart.js?v=185343';
-import { cover } from './olart.js?v=185343';
+import { W, H, gfx, assets } from './core.js?v=192797';
+import { ui, button } from './ui.js?v=192797';
+import { OL_MAPS, OL_SECT, olHome, olBase, OL_SAFE, OL_ASC, olDp, OL_BOSSMAP } from './oldata.js?v=192797';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=192797';
+import { SIDE } from './pxside.js?v=192797';
+import { skImg } from './olskfx.js?v=192797';
+import { BIOME } from './olworldart.js?v=192797';
+import { cover } from './olart.js?v=192797';
 
 // vị trí trên sơ đồ (tây → đông, bắc → nam)
 const AT = {
@@ -19,7 +19,7 @@ const AT = {
   ol_haigiac: [756, 464], ol_hoadiem: [882, 462], ol_kimlang: [880, 548], ol_hh_sondao: [756, 590], ol_honghoa: [628, 626], ol_hh_hauson: [492, 624],
   ol_tm_sondao: [1010, 572], ol_tamma: [1122, 514], ol_tm_hauson: [1170, 428],
   ol_phudao: [968, 128], ol_kiemtrung: [1066, 170], ol_diacung: [1140, 232], ol_mavuc: [1176, 316],
-  ol_loitrach: [1108, 98], ol_huyethai: [1020, 76], ol_thienkiep: [890, 60], ol_tienkhu: [752, 72], ol_cho: [700, 432], ol_phungoc: [1000, 300],
+  ol_loitrach: [1108, 98], ol_huyethai: [1020, 76], ol_thienkiep: [890, 60], ol_tienkhu: [752, 72], ol_cho: [700, 432], ol_phungoc: [1000, 300], ol_voluat: [1000, 470], ol_huyetnhai: [1010, 384], ol_tula: [1206, 566],
   ol_thuongthanh: [650, 236],   // thành trên mây, chỉ tới bằng dịch chuyển
   ol_duocvien: [80, 208], ol_vanhai: [72, 108], ol_longuyen: [184, 196], ol_loidai: [186, 92],   // tiên giới: vào từ Thượng Thành
 };
@@ -31,7 +31,7 @@ const EDGES = [
   ['ol_bangphong', 'ol_vd_sondao'], ['ol_vd_sondao', 'ol_vandao'], ['ol_vandao', 'ol_vd_hauson'], ['ol_vd_sondao', 'ol_thienkiem'],
   ['ol_phudao', 'ol_kiemtrung'], ['ol_kiemtrung', 'ol_diacung'], ['ol_diacung', 'ol_mavuc'],
   ['ol_loitrach', 'ol_huyethai'], ['ol_huyethai', 'ol_thienkiep'], ['ol_thienkiep', 'ol_tienkhu'],
-  ['ol_duocvien', 'ol_vanhai'], ['ol_longuyen', 'ol_loidai'],
+  ['ol_duocvien', 'ol_vanhai'], ['ol_longuyen', 'ol_loidai'], ['ol_voluat', 'ol_huyetnhai'],
 ];
 const SKYMAPS = new Set(['ol_duocvien', 'ol_vanhai', 'ol_longuyen', 'ol_loidai']);
 const CITY = { ol_vanson: 'Vân Sơn', ol_lacduong: 'Lạc Dương', ol_kimlang: 'Kim Lăng', ol_thienkiem: 'Thiên Kiếm', ol_cho: 'Chợ', ol_thuongthanh: 'Thượng Thành' };

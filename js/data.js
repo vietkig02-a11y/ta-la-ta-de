@@ -1,11 +1,11 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { OL_LOAI } from './olquai.js?v=185343';
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=185343';
-import { SIDE as PXSIDE, applySide } from './pxside.js?v=185343';
-import { applyCity } from './pxcity.js?v=185343';
-import { TREE_SWAP } from './pxnprops.js?v=185343';
+import { OL_LOAI } from './olquai.js?v=192797';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=192797';
+import { SIDE as PXSIDE, applySide } from './pxside.js?v=192797';
+import { applyCity } from './pxcity.js?v=192797';
+import { TREE_SWAP } from './pxnprops.js?v=192797';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -3059,6 +3059,7 @@ for (const [id, name, weather, weatherK, portals] of [
   ['ol_phungoc', 'Vạn Phù Ngọc Uyên', 'sparkle', 0.4, [['s', 'ol_vanson', 'start', 'Thành Vân Sơn'], ['w', 'ol_lacduong', 'start', 'Lạc Dương Đế Thành'], ['e', 'ol_kimlang', 'start', 'Kim Lăng Thương Thành']]],
   ['ol_danha', 'Đan Hà Cốc', 'embers', 0.22, []], ['ol_vantran', 'Vạn Trận Tông', 'sparkle', 0.35, []], ['ol_phuhoa', 'Phù Hoa Cảnh', 'petals', 0.3, []],   // ba ẩn môn: chỉ truyền tống tới được
   ['ol_thanminh', 'Thần Minh Đài', 'sparkle', 0.4, []], ['ol_tamkinh', 'Tâm Kính Hư Không', 'none', 0, []],   // phòng riêng: khiêu chiến thần minh, tâm ma đại chiến
+  ['ol_voluat', 'Vô Luật Thành', 'embers', 0.22, [['s', 'ol_vanson', 'start', 'Thành Vân Sơn']]], ['ol_huyetnhai', 'Huyết Nhai', 'leaves', 0.3, []], ['ol_tula', 'Tu La Vực', 'embers', 0.4, []],   // Vô Luật Thành: thưởng gấp ba, hai đạo đánh nhau (olvl.js)
   ['ol_cho', 'Vạn Bảo Phường · Chợ Giao Dịch', 'petals', 0.3, []]])
   SCENES[id] = { name, chapter: 'Bản Online', w: 2, h: 2, ground: '#222', online: true, tileMap: id, paths: [], decals: [], props: [], chests: [], enemies: [], npcs: [], weather, weatherK, minY: 1, blocks: [], spawn: {},
     portals: portals.map(([pid, to, at, label]) => ({ id: pid, to, at, label })) };
@@ -3110,6 +3111,19 @@ for (const [id, name, weather, weatherK, portals] of [
 Object.assign(CHARACTERS, { ng_an: { name: 'Vô Danh Ẩn Sĩ', atlas: 'ol_ng_an' }, ng_dan: { name: 'Xích Hà Đan Tôn', atlas: 'ol_ng_dan', aura: 0.35, auraCol: [255, 150, 80] }, ng_tran: { name: 'Tinh Bàn Trận Chủ', atlas: 'ol_ng_tran', aura: 0.35, auraCol: [110, 225, 235] }, ng_phu: { name: 'Mặc Hoa Phù Sĩ', atlas: 'ol_ng_phu', aura: 0.35, auraCol: [255, 130, 90] },
   tl_cp: { name: 'Thiết Diện Chấp Pháp', atlas: 'ol_tl_cp' }, tl_td: { name: 'Kim Vũ Thiên Sứ', atlas: 'ol_tl_td' }, tl_dp: { name: 'Dạ Du Minh Sứ', atlas: 'ol_tl_dp' }, tl_tt: { name: 'Kim Nguyên Tài Sứ', atlas: 'ol_tl_tt' }, tl_gh: { name: 'Hồng Khăn Đao Khách', atlas: 'ol_tl_gh' },
   ol_tm_yen: { name: 'Thượng Quan Yến', atlas: 'ol_tm_yen' }, ol_tm_dao: { name: 'Thượng Quan Dao', atlas: 'ol_tm_dao' }, ol_tm_ydt: { name: 'Ý Đạo Trì', atlas: 'ol_tm_ydt' } });
+Object.assign(CHARACTERS, { vl_treo: { name: 'Độc Nhãn Lâu Chủ', atlas: 'ol_vl_treo' }, vl_chinh: { name: 'Thanh Vi Chân Nhân', atlas: 'ol_vl_chinh', aura: 0.3, auraCol: [255, 230, 150] }, vl_ma: { name: 'Huyết Sát Lão Ma', atlas: 'ol_vl_ma', aura: 0.3, auraCol: [255, 80, 70] }, vl_co: { name: 'Thiên Cơ Lão Nhân', atlas: 'ol_vl_co', aura: 0.3, auraCol: [150, 200, 255] }, vl_bi: { name: 'Lục Tiểu Đăng', atlas: 'ol_vl_bi' }, vl_buon: { name: 'Hắc Hồ', atlas: 'ol_vl_buon' } });
+NPC_ATLASES.push('ol_vl_treo', 'ol_vl_chinh', 'ol_vl_ma', 'ol_vl_co', 'ol_vl_bi', 'ol_vl_buon');
+// Vô Luật Thành: người giữ sổ treo thưởng, trưởng lão hai đạo, thương nhân chợ đen
+{ const N = (id, label, fn, greet, x = 0, y = 0) => ({ id, x, y, dir: 0, label, talk: 'olc_vl_' + id, fn, greet });
+  SCENES.ol_voluat.npcs = [N('vl_treo', 'Độc Nhãn Lâu Chủ · treo thưởng', 'vl_treo', 'Ở đây không có luật, chỉ có giá. Ngươi muốn mua mạng ai, hay muốn bán tay kiếm của mình?'),
+    N('vl_chinh', 'Thanh Vi Chân Nhân · danh vọng', 'vl_chinh', 'Chính khí không ở trong lời nói, ở chỗ dám đứng ra. Danh vọng của ngươi, bần đạo đều ghi lại.'),
+    N('vl_ma', 'Huyết Sát Lão Ma · sát nghiệp', 'vl_ma', 'Máu chưa khô mà đã nghĩ tới chuyện đổi đồ? Khà khà, lão phu thích kẻ thẳng thắn.'),
+    N('vl_buon', 'Hắc Hồ · chợ đen', 'vl_buon', 'Suỵt. Hàng này không có gốc gác, nên giá mới mềm như vậy.'),
+    N('ol_duocsu', 'Quỷ y Vô Danh', 'ol_duocsu', 'Chính hay ma, vào đây đều chảy máu như nhau. Mua thuốc đi.'),
+    N('ol_suGia', 'Người lái đò · truyền tống', 'vl_do', 'Qua Huyết Nhai hay xuống Tu La Vực? Trả tiền trước, sống chết ngươi tự lo.')];
+  SCENES.ol_huyetnhai.npcs = [N('ol_suGia', 'Người lái đò · truyền tống', 'vl_do', 'Huyết Nhai đi vào thì dễ. Muốn quay ra thì gọi ta.'), N('ol_duocsu', 'Quỷ y Vô Danh', 'ol_duocsu', 'Còn thở là còn cứu được. Còn bạc thì càng cứu được.')];
+  SCENES.ol_tula.npcs = [N('ol_suGia', 'Người lái đò · truyền tống', 'vl_do', 'Dưới kia là vực. Rơi xuống thì ta không vớt đâu.'), N('ol_duocsu', 'Quỷ y Vô Danh', 'ol_duocsu', 'Tới tận đây mà còn lành lặn, hiếm thấy. Mua vài bình phòng thân.')];
+  for (const s of ['ol_voluat', 'ol_huyetnhai', 'ol_tula']) for (const n of SCENES[s].npcs) DIALOGUE[n.talk] = [[n.id, n.greet]]; }
 NPC_ATLASES.push('ol_ng_an', 'ol_ng_dan', 'ol_ng_tran', 'ol_ng_phu', 'ol_tl_cp', 'ol_tl_td', 'ol_tl_dp', 'ol_tl_tt', 'ol_tl_gh');
 // <</OL40>>
 

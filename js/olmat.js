@@ -3,8 +3,8 @@
 //  Tranh Gemini tách lớp: dt_mat_* (hai hốc mắt, lòng trắng để trống) · dt_dong_* (ô 0: tròng mắt trọn vẹn, xoay chậm; ô 1: lõi có hai con ngươi, luôn giữ thẳng)
 //  Con ngươi liếc thật: đảo sang trái, sang phải rồi nhìn thẳng vào người chơi; tới khóe mắt thì tròng dẹt lại theo độ cong của nhãn cầu, mí mắt khép mở riêng.
 // ============================================================
-import { gfx } from './core.js?v=185343';
-import { skImg } from './olskfx.js?v=185343';
+import { gfx } from './core.js?v=192797';
+import { skImg } from './olskfx.js?v=192797';
 
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = k => k * k * (3 - 2 * k);
 // viền lòng mắt trái theo khổ tranh 1600 × 420 (mắt phải đối xứng: 1600 − x)

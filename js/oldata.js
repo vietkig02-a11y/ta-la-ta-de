@@ -1,7 +1,7 @@
 // DỮ LIỆU BẢN ONLINE — game riêng, không dùng bất kỳ chỉ số / công pháp / cảnh giới sức mạnh nào của bản cốt truyện.
 // Thiết kế theo lối Hiệp Sĩ Online: chọn hệ khi tạo nhân vật, đánh quái lấy kinh nghiệm, lên cấp được điểm tiềm năng + điểm kỹ năng,
 // nhiệm vụ chính dẫn đường tới cấp 30, cấp 31–100 luyện ở các vùng trên cao. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
-import { OL_QUAI, OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=185343';
+import { OL_QUAI, OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=192797';
 const NUM = ['nhất', 'nhị', 'tam', 'tứ', 'ngũ', 'lục', 'thất', 'bát', 'cửu'];
 export const OL_MAXLV = 100, OL_CAP1 = 50, OL_CAP2 = 90;   // cấp 50 độ kiếp vào Tiên Thiên (tu tới 90) · cấp 90 Đăng Tiên Kiếp vào Địa Tiên (tu tới 100)
 export const OL_DP = { atk: 1.35, hp: 1.4, mp: 1.3, def: 1.35, crit: 4, pts: 30 };   // thưởng chỉ số cơ bản sau đột phá
@@ -317,6 +317,8 @@ export const OL_MAPS = {
   ol_manhoang: Q('Thái Cổ Man Hoang', 17, [61, 62, 63, 64, 65], 65), ol_hoangtuyen: Q('Cửu U Hoàng Tuyền', 17, [66, 67, 68, 69, 70], 70), ol_bangviem: Q('Băng Hỏa Lưỡng Nghi', 17, [71, 72, 73, 74, 75], 75), ol_thienco: Q('Thiên Cơ Cổ Trận', 17, [76, 77, 78, 79, 80], 80),
   ol_tinhha: Q('Tinh Hà Toái Vực', 17, [81, 82, 83, 84, 85], 85), ol_dangtien: Q('Đăng Tiên Đài', 17, [86, 87, 88, 89, 90], 90), ol_bonglai: Q('Bồng Lai Tiên Cảnh', 17, [91, 92, 93, 94, 95], 95), ol_daotri: Q('Dao Trì Thiên Cảnh', 17, [96, 97, 98, 99, 100], 100),
   ol_phungoc: { ...Q('Vạn Phù Ngọc Uyên', 17, [20, 22, 23]), lv: [20, 100], dyn: 1 },   // quái đổi theo cấp người chơi (phuNgocSet)
+  // Vô Luật Thành (olvl.js): mỗi bãi một cấp, cách nhau 5 cấp; thưởng gấp ba, không tính khu
+  ol_voluat: { ...Q('Vô Luật Thành', 17, [5, 10, 15, 20, 25, 30, 35]), vl: 1 }, ol_huyetnhai: { ...Q('Huyết Nhai', 17, [40, 45, 50, 55, 60, 65, 70]), vl: 1 }, ol_tula: { ...Q('Tu La Vực', 17, [75, 80, 85, 90, 95, 100]), vl: 1 },
 };
 // VẠN PHÙ NGỌC UYÊN: vào ở cấp nào thì quái quanh cấp đó; phù và ngọc rơi nhiều hơn, bù lại kinh nghiệm, bạc, trang bị ít hơn
 export const PNU = { id: 'ol_phungoc', lv: 20, exp: 0.6, gold: 0.5, gear: 0.4, phu: 0.022, phuE: 0.2, ngoc: 0.06, ngocE: 0.8, wait: 180 };

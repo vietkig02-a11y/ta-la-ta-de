@@ -8,12 +8,12 @@
 //  · Chuyển cường hóa: chuyển cấp từ món cũ sang món mới cùng ô (mất 1 cấp).
 //  · Chỉ rèn được trong làng (thành, tông môn). Cảnh lò rèn và hiệu ứng đập đồ do AI vẽ (olu_lohen, olu_ren1..3).
 //  · Hào quang theo cấp vũ khí đổi màu và làm chiêu thức sáng hơn (olfx.js): +4 lục · +7 lam · +10 tử · +13 kim · +15 xích diệm.
-import { W, H, bus } from './core.js?v=185343';
-import { ui, button, toast, note, FONT } from './ui.js?v=185343';
-import { save } from './quest.js?v=185343';
-import { art, cover, play, cell } from './olart.js?v=185343';
-import { OL_SAFE } from './oldata.js?v=185343';
-import { olSure, OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=185343';
+import { W, H, bus } from './core.js?v=192797';
+import { ui, button, toast, note, FONT } from './ui.js?v=192797';
+import { save } from './quest.js?v=192797';
+import { art, cover, play, cell } from './olart.js?v=192797';
+import { OL_SAFE } from './oldata.js?v=192797';
+import { olSure, OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=192797';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -61,10 +61,10 @@ bus.on('enemy_dead', ({ e }) => {
   const game = globalThis.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._ofDrop) return; e._ofDrop = true;
   const o = game.state.ol, k = e.olKind || 'mob', take = (id, n) => { o.items[id] = (o.items[id] || 0) + n; note(`Nhặt được ${OF_MATS[id].name} ×${n}`, OF_MATS[id].col); }, give = (id, n) => { if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: OF_MATS[id].col, x: e.x, y: e.y, give: () => take(id, n), icon: (c, x, y, s) => ofMatIcon(c, id, x, y, s) }); else take(id, n); };
   if (k === 'boss') { if (Math.random() < 0.6) give('da_mm', 1 + (Math.random() < 0.4 ? 1 : 0)); }
-  else if (k === 'elite') { if (Math.random() < 0.1) give('da_mm', 1); }
-  else if (Math.random() < 0.006) give('da_mm', 1);
+  else if (k === 'elite') { if (Math.random() < 0.1 * (e._vl ? 3 : 1)) give('da_mm', 1); }
+  else if (Math.random() < 0.006 * (e._vl ? 3 : 1)) give('da_mm', 1);
   // Khu 2: đồng xu may mắn, quẻ bói (chỉ quái thường và tinh anh, boss không tính khu)
-  if (o.khu === 2 && (k === 'mob' || k === 'elite') && !e._dgMob && Math.abs(e.olLv - o.lv) <= 10) { const r = k === 'elite' ? 7 : 1; if (Math.random() < 0.012 * r) give('xu', 1); if (Math.random() < 0.007 * r) give('que', 1); }
+  if (o.khu === 2 && (k === 'mob' || k === 'elite') && !e._dgMob && !e._vl && Math.abs(e.olLv - o.lv) <= 10) { const r = k === 'elite' ? 7 : 1; if (Math.random() < 0.012 * r) give('xu', 1); if (Math.random() < 0.007 * r) give('que', 1); }
 });
 
 // biểu tượng vật liệu: olu_vat.webp (hàng ngang, ô 160)

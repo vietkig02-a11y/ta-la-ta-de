@@ -3,8 +3,8 @@
 //  showFx({ im, cols, rows, dur, x, y, w, ax, ay, at: [mốc từng khung], follow, delay, a, back, rot })
 //   im: mã tờ trong assets/pfx (bản máy tính 1536, điện thoại 1024) · ax, ay: điểm neo trong ô (0–1) · at: thời điểm bắt đầu từng khung (giây)
 // ============================================================
-import { gfx } from './core.js?v=185343';
-import { skImg } from './olskfx.js?v=185343';
+import { gfx } from './core.js?v=192797';
+import { skImg } from './olskfx.js?v=192797';
 
 let L = [];
 export function showFx(o) { skImg(o.im); const q = { cols: 4, rows: 4, dur: 0.9, ax: 0.5, ay: 0.5, a: 1, delay: 0, ...o, t0: performance.now() }; q.n = q.n || q.cols * q.rows; L.push(q); if (L.length > 60) L.shift(); return q; }

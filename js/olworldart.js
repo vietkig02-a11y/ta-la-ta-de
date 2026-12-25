@@ -37,7 +37,7 @@ const NB = {
   ol_lacduong: 'lac', ol_hoangmac: 'sa', ol_ql_sondao: 'sa', ol_quylinh: 'quy', ol_ql_hauson: 'quy',
   ol_quanhung: 'um', ol_umminh: 'um', ol_bangphong: 'tuyet', ol_vd_sondao: 'tuyet', ol_vandao: 'tuyet', ol_vd_hauson: 'tuyet', ol_thienkiem: 'tuyet',
   ol_haigiac: 'dong', ol_kimlang: 'dong', ol_hoadiem: 'viem', ol_hh_sondao: 'lien', ol_honghoa: 'lien', ol_hh_hauson: 'lien',
-  ol_tm_sondao: 'ma', ol_tamma: 'ma', ol_tm_hauson: 'ma', ol_vanyeu: 'yeu',
+  ol_tm_sondao: 'ma', ol_tamma: 'ma', ol_tm_hauson: 'ma', ol_voluat: 'viem', ol_huyetnhai: 'viem', ol_tula: 'ma', ol_vanyeu: 'yeu',
   ol_phudao: 'co', ol_kiemtrung: 'co', ol_diacung: 'co', ol_mavuc: 'co',
   ol_loitrach: 'loi', ol_huyethai: 'loi', ol_thienkiep: 'loi', ol_tienkhu: 'loi',
   ol_duocvien: 'tien', ol_vanhai: 'tien', ol_longuyen: 'tien', ol_loidai: 'tien',

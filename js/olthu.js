@@ -3,13 +3,13 @@
 //  · Thú cưỡi bang hội: Tiên Hạc, Kim Mao Sư Tử, Hỏa Phượng Hoàng. Mở cho cả bang bằng tiên thạch của mình hoặc bạc trong quỹ bang; ở trong bang mới cưỡi được.
 //  · NGƯỜI VÀ THÚ LÀ MỘT MODEL: mỗi nhân vật × mỗi tọa kỵ có một tờ vẽ liền (assets/mounts/cw_<nhân vật>_<tọa kỵ>.webp, Gemini vẽ),
 //    5 hướng vẽ tay + 3 hướng lật gương, mỗi hướng 4 khung đi và 4 khung ra đòn ngay trên lưng thú. Chỉ tải tờ nào đang dùng, lâu không dùng thì trả bộ nhớ.
-import { W, H, bus, input, gfx } from './core.js?v=185343';
-import { addFx } from './combat.js?v=185343';
-import { ui, button, toast, note } from './ui.js?v=185343';
-import { save } from './quest.js?v=185343';
-import { mountAtlas, dropMount } from './pets.js?v=185343';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=185343';
-import { linhIcon } from './olart.js?v=185343';
+import { W, H, bus, input, gfx } from './core.js?v=192797';
+import { addFx } from './combat.js?v=192797';
+import { ui, button, toast, note } from './ui.js?v=192797';
+import { save } from './quest.js?v=192797';
+import { mountAtlas, dropMount } from './pets.js?v=192797';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=192797';
+import { linhIcon } from './olart.js?v=192797';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const THU = [

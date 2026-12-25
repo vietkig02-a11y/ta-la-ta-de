@@ -4,11 +4,11 @@
 //  · askBox({ title, art, lines, btn, fn }): hộp hỏi lại trước khi làm việc không quay lại được
 //  · Yêu Đế thế giới: mỗi con mỗi lần chỉ giáng thế ở MỘT khu, bị hạ thì 12 giờ sau hiện lại ở khu khác; lúc hiện báo toàn server kèm địa điểm và khu
 // ============================================================
-import { W, H, bus } from './core.js?v=185343';
-import { ui, button, FONT } from './ui.js?v=185343';
-import { cell } from './olart.js?v=185343';
-import { OL_BOSSMAP, OL_BOSS_RESPAWN } from './oldata.js?v=185343';
-import { SCENES } from './data.js?v=185343';
+import { W, H, bus } from './core.js?v=192797';
+import { ui, button, FONT } from './ui.js?v=192797';
+import { cell } from './olart.js?v=192797';
+import { OL_BOSSMAP, OL_BOSS_RESPAWN } from './oldata.js?v=192797';
+import { SCENES } from './data.js?v=192797';
 
 // ---------- DẢI THÔNG BÁO ----------
 const Q = []; let cur = null;
@@ -17,7 +17,7 @@ export const newsOn = () => !!cur;
 export function drawNews(ctx, game) {
   const n = performance.now(); if (game._inst) { if (cur) { Q.unshift(cur); cur = null; } return; }   // đang trong trận riêng (luận võ, phó bản, bang chiến): để dành, ra ngoài mới báo
   if (!cur) { if (!Q.length || game.mode !== 'play' || game.cutscene || ui.dialog) return; cur = Q.shift(); cur.t0 = n; bus.emit('sfx', 'soul'); }
-  const pn = !!ui.panel || ui.map, w = pn ? 620 : 640, h = pn ? 26 : 32, x = W / 2 - w / 2, y = pn ? 0 : (game._bossHud || 0) > n - 250 ? 158 : 88, t = (n - cur.t0) / 1000;
+  const pn = !!ui.panel || ui.map, w = pn ? 620 : 640, h = pn ? 26 : 32, x = W / 2 - w / 2, y = pn ? 0 : (game._bossHud || 0) > n - 250 || (game._vlHud || 0) > n - 250 ? 158 : 88, t = (n - cur.t0) / 1000;
   ctx.save(); ctx.font = `bold ${pn ? 15 : 17}px ${FONT}`; const tw = ctx.measureText(cur.msg).width, run = w - 70, sp = 118, T = Math.max(7, (run + tw) / sp + 2.4), a = Math.min(1, t * 3, (T - t) * 2);
   if (t > T) { cur = null; ctx.restore(); return; }
   ctx.globalAlpha = a; const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, 'rgba(120,16,14,0)'); g.addColorStop(0.09, 'rgba(120,16,14,0.92)'); g.addColorStop(0.5, 'rgba(64,10,20,0.94)'); g.addColorStop(0.91, 'rgba(120,16,14,0.92)'); g.addColorStop(1, 'rgba(120,16,14,0)');

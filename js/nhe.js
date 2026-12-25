@@ -5,7 +5,7 @@
 //  · dot(): đốm sáng tròn theo màu (thay cho tạo dải màu mới ở từng hạt, từng khung)
 //  · hudLayer(): cụm giao diện vẽ vào tấm riêng, làm mới vài lần mỗi 1/10 giây chứ không phải mỗi khung
 // ============================================================
-import { gfx } from './core.js?v=185343';
+import { gfx } from './core.js?v=192797';
 
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
 let MC = null; const measure = (font, s) => { if (!MC) MC = mk(4, 4).getContext('2d'); if (MC._f !== font) MC.font = MC._f = font; return MC.measureText(s).width; };

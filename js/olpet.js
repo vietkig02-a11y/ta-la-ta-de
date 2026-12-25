@@ -4,19 +4,19 @@
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; tổng điểm chứa được theo cấp linh thú. Linh châu không khóa, đem bán ở chợ được.
 // · Thôn phệ: cho linh thú ăn trang bị thừa, mỗi món cho năng lượng theo phẩm và bậc; có độ no vơi dần theo giờ và giới hạn mỗi ngày.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import { W, H, bus, input } from './core.js?v=185343';
-import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=185343';
-import { ui, button, toast, note, FONT } from './ui.js?v=185343';
-import { save } from './quest.js?v=185343';
-import { PETS, EGGS, drawPet, addPet } from './pets.js?v=185343';
-import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, procCh, petProc, petBonus, petLuck, eggRoll, eggOdds } from './olpetd.js?v=185343';
-import { olState } from './online.js?v=185343';
-import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=185343';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=185343';
-import { panel, txt, gbar } from './olui.js?v=185343';
-import { linhIcon, cell } from './olart.js?v=185343';
-import { mountTick, mountSpd, toggleMount } from './olthu.js?v=185343';
-import { serverNews, askBox } from './olbao.js?v=185343';
+import { W, H, bus, input } from './core.js?v=192797';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=192797';
+import { ui, button, toast, note, FONT } from './ui.js?v=192797';
+import { save } from './quest.js?v=192797';
+import { PETS, EGGS, drawPet, addPet } from './pets.js?v=192797';
+import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, procCh, petProc, petBonus, petLuck, eggRoll, eggOdds } from './olpetd.js?v=192797';
+import { olState } from './online.js?v=192797';
+import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=192797';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=192797';
+import { panel, txt, gbar } from './olui.js?v=192797';
+import { linhIcon, cell } from './olart.js?v=192797';
+import { mountTick, mountSpd, toggleMount } from './olthu.js?v=192797';
+import { serverNews, askBox } from './olbao.js?v=192797';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
@@ -38,7 +38,8 @@ export const petCap = p => Math.round((10 + 3.33 * p.lv) * 1.25);   // tổng đ
 export const petPts = p => { const e = enOf(p); return { str: e.str / EN_PT | 0, agi: e.agi / EN_PT | 0, vit: e.vit / EN_PT | 0, int: e.int / EN_PT | 0 }; };
 const petNeed = lv => 120 + lv * 65;   // tính theo "số quái": quái thường 1, tinh anh 5, mốc máu boss 40
 const EGG_PRICE = [500, 2000, 6000, 15000];
-const tOk = (o, t) => !!(o.titlesU[t.id] || (t.ok(o) && (o.titlesU[t.id] = 1)));
+const DY = {}; const tDyn = (o, t) => { const n = performance.now(), q = DY[t.id]; if (q && q.o === o && n - q.n < 2500 && n >= q.n) return q.v; const v = !!t.ok(o); DY[t.id] = { o, n, v }; return v; };   // danh hiệu Đệ Nhất: xét lại vài giây một lần
+const tOk = (o, t) => t.dyn ? tDyn(o, t) : !!(o.titlesU[t.id] || (t.ok(o) && (o.titlesU[t.id] = 1)));
 const statTxt = titleStat;
 
 function pstate(st) { const o = olState(st); o.pets = o.pets || { list: [], active: null, eggs: [0, 0, 0, 0], seq: 1 }; o.mounts = o.mounts || {}; o.ach = o.ach || {}; o.titlesU = o.titlesU || {}; if (o.pets.v !== 3) { for (const p of o.pets.list) { if (o.pets.v === 2) p.lv = Math.max(1, Math.ceil(p.lv * 0.3)); p.exp = 0; enOf(p); } o.pets.v = 3; } /* 100 cấp cũ quy về 30 cấp */ const d = today(); if (!o.pets.day || o.pets.day.d !== d) o.pets.day = { d, n: 0 }; return o; }
@@ -105,7 +106,7 @@ const RT = { a: null };
 export function petActors() { return RT.a && !RT.a.hidden ? [RT.a] : []; }
 export function olPetTick(game, dt) {
   const st = game.state, p = game.player; if (!st || !st.online || !p) { RT.a = null; return; } const o = pstate(st);
-  RT.tT = (RT.tT || 0) - dt; if (RT.tT <= 0) { RT.tT = 2; for (const t of TITLES) if (!o.titlesU[t.id] && t.ok(o)) { o.titlesU[t.id] = 1; note(`Mở danh hiệu 「${t.name}」 (Y để đeo)`, [255, 207, 106]); } }
+  RT.tT = (RT.tT || 0) - dt; if (RT.tT <= 0) { RT.tT = 2; for (const t of TITLES) if (t.dyn) { const v = tDyn(o, t); if (v !== !!o.titlesU[t.id]) { o.titlesU[t.id] = v ? 1 : 0; toast(v ? `Đứng đầu Bảng vàng: nhận danh hiệu 「${t.name}」 (mở Danh hiệu để đeo)` : `Có người vượt lên, danh hiệu 「${t.name}」 đã sang tay kẻ khác`, v); if (o.title === t.id || v) refresh(game); } } else if (!o.titlesU[t.id] && t.ok(o)) { o.titlesU[t.id] = 1; note(`Mở danh hiệu 「${t.name}」 (mở Danh hiệu để đeo)`, [255, 207, 106]); } }
   mountTick(game, dt, o);
   const pet = actPet(o); if (!pet || !PB[pet.id]) { RT.a = null; return; }
   let a = RT.a; if (!a || a.pet !== pet) a = RT.a = { isPet: true, pet, x: p.x - 70, y: p.y + 20, cd: 1, t: 0, face: 1, hop: 0, dir: 0, draw(ctx) { drawPet(ctx, this); } };
@@ -196,7 +197,7 @@ export function drawTitlePanel(ctx, game) {
   txt(ctx, `Đã mở ${got}/${TITLES.length} · đeo một danh hiệu để nhận chỉ số và hiện biển tên trên đầu, ẩn đi vẫn nhận đủ chỉ số`, x + w / 2, y + 62, 13, DIM, { align: 'center' });
   TITLES.slice(pg * N, pg * N + N).forEach((t, i) => { const cx = x + 20 + (i % 2) * 488, cy = y + 78 + (i >> 1) * 124, ok = tOk(o, t), on = o.title === t.id;
     ctx.fillStyle = on ? 'rgba(255,220,140,0.14)' : 'rgba(255,255,255,0.045)'; ctx.beginPath(); ctx.roundRect(cx, cy, 482, 116, 10); ctx.fill(); if (on) { ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5; ctx.stroke(); }
-    ctx.save(); if (!ok) ctx.globalAlpha = 0.42; drawPlaque(ctx, t, cx + 128, cy + 58, 0.62, i * 7, !ok); ctx.restore();
+    ctx.save(); if (!ok) ctx.globalAlpha = 0.42; drawPlaque(ctx, t, cx + 128, cy + (t.pl >= 8 ? 66 : 58), t.pl >= 8 ? 0.52 : 0.62, i * 7, !ok); ctx.restore();
     txt(ctx, t.req, cx + 256, cy + 32, 13, ok ? INK : DIM, { max: 218 }); txt(ctx, statTxt(t.b), cx + 256, cy + 54, 12.5, ok ? '#9fe68a' : DIM, { max: 218 });
     if (ok) button(ctx, on ? 'Tháo xuống' : 'Đeo', cx + 256, cy + 70, 118, 34, () => { o.title = on ? '' : t.id; bus.emit('sfx', 'ding'); refresh(game); save(st); }, { size: 14, primary: !on }); else txt(ctx, 'Chưa đạt', cx + 256, cy + 90, 13, '#ff9a7a'); });
   button(ctx, o.noTi ? '○  Của mình: đang ẩn' : '✓  Của mình: đang hiện', x + 20, y + h - 50, 220, 38, () => { o.noTi = o.noTi ? 0 : 1; bus.emit('sfx', 'ding'); save(st); }, { size: 14.5, primary: !o.noTi }); button(ctx, o.noTiA ? '○  Người khác: đang ẩn' : '✓  Người khác: đang hiện', x + w - 240, y + h - 50, 220, 38, () => { o.noTiA = o.noTiA ? 0 : 1; bus.emit('sfx', 'ding'); save(st); }, { size: 14.5, primary: !o.noTiA });

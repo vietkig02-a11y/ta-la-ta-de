@@ -3,14 +3,15 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { W, H, bus, assets, input } from './core.js?v=185343';
-import { addText, pfx } from './combat.js?v=185343';
-import { ui, button, toast, note, FONT } from './ui.js?v=185343';
-import { save } from './quest.js?v=185343';
-import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=185343';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=185343';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=185343';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=185343';
+import { cell } from './olart.js?v=192797';
+import { W, H, bus, assets, input } from './core.js?v=192797';
+import { addText, pfx } from './combat.js?v=192797';
+import { ui, button, toast, note, FONT } from './ui.js?v=192797';
+import { save } from './quest.js?v=192797';
+import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=192797';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=192797';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=192797';
+import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=192797';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -27,8 +28,8 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=185343';
-import { pillOf } from './olvital.js?v=185343';
+import { olBossOf } from './olquai.js?v=192797';
+import { pillOf } from './olvital.js?v=192797';
 // =================== NGỌC ===================
 // v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 70% của trang bị)
 export const GEMS = [
@@ -73,14 +74,14 @@ bus.on('enemy_dead', ({ e }) => {
   if (e._pnG) { for (let i = 0; i < 3; i++) gem(randGem(Math.min(GEM_MAX, (e.olLv >= 60 ? 3 : 2) + (Math.random() < 0.3 ? 1 : 0))), e.x - 40 + i * 40); return; }
   if (e._pn) { if (Math.random() < (kind === 'elite' ? PNU.ngocE : PNU.ngoc) * (globalThis.__olPhuLuck ? globalThis.__olPhuLuck(st) : 1)) gem(randGem(hiL + (e.olLv >= 60 && Math.random() < 0.25 ? 1 : 0)), e.x); return; }
   if (kind === 'boss') { for (let i = 0; i < 2; i++) gem(randGem(Math.random() < 0.4 ? hiL + 1 : hiL), e.x + i * 40); }
-  else if (Math.random() < (kind === 'elite' ? 0.3 : 0.025) * (e._dgMob ? 2.5 : 1) * (globalThis.__olPhuLuck ? globalThis.__olPhuLuck(st) : 1)) gem(randGem(kind === 'elite' && Math.random() < 0.3 ? hiL + 1 : hiL), e.x);
+  else if (Math.random() < (kind === 'elite' ? 0.3 : 0.025) * (e._dgMob ? 2.5 : 1) * (e._vl ? 3 : 1) * (globalThis.__olPhuLuck ? globalThis.__olPhuLuck(st) : 1)) gem(randGem(kind === 'elite' && Math.random() < 0.3 ? hiL + 1 : hiL), e.x);
 });
 
 // đồ lặt vặt rơi thêm: thuốc, đá cường hóa, thỉnh thoảng ngọc (đều được Tự nhặt gom)
 bus.on('enemy_dead', ({ e }) => {
   const game = G(); if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._exDrop) return; e._exDrop = true;
   const kind = e.olKind || 'mob', st = game.state, o = olState(st);
-  if (!globalThis.__olLoot || Math.random() > (kind === 'boss' ? 1 : kind === 'elite' ? 0.35 : 0.16) * (globalThis.__olPhuLuck ? globalThis.__olPhuLuck(st) : 1)) return;
+  if (!globalThis.__olLoot || Math.random() > (kind === 'boss' ? 1 : kind === 'elite' ? 0.35 : 0.16) * (e._vl ? 3 : 1) * (globalThis.__olPhuLuck ? globalThis.__olPhuLuck(st) : 1)) return;
   for (let i = 0, n = kind === 'boss' ? 3 : 1; i < n; i++) {
     const r = Math.random(), x = e.x + (i - (n - 1) / 2) * 46, y = e.y;
     if (r < 0.65) {
@@ -117,13 +118,16 @@ export const DG_ITEMS = {
   ngodao: { name: 'Ngộ Đạo Đan', desc: 'Dùng: nhận ngay 10% kinh nghiệm của cấp hiện tại. Chỉ rơi trong Phó bản.', col: [255, 210, 90], ic: 0 },
   taytuy: { name: 'Tẩy Tủy Đan', desc: 'Dùng: +2 điểm tiềm năng (cả đời tối đa 25 viên). Chỉ rơi trong Phó bản.', col: [150, 230, 240], ic: 1 },
   tllenh: { name: 'Thí Luyện Lệnh', desc: 'Đổi Phượng Vũ, Đá may mắn, Ngộ Đạo Đan hoặc trang bị Địa phẩm ở bảng Phó bản.', col: [225, 175, 95], ic: 2 },
+  bcve: { name: 'Mảnh Bản Đồ Bí Cảnh', desc: 'Hết hai chuyến trong ngày, mỗi mảnh cho thêm một chuyến Thám Hiểm Bí Cảnh. Rơi từ trùm bí cảnh, đổi bằng danh vọng hoặc sát nghiệp.', col: [150, 225, 200], dao: 15 },
+  sdve: { name: 'Mảnh Gương Thiên Cơ', desc: 'Hết ba lượt có thưởng trong ngày, mỗi mảnh cho thêm một lượt Suy Diễn Thiên Cơ có thưởng. Đổi bằng danh vọng hoặc sát nghiệp.', col: [150, 200, 255], dao: 14 },
   phuongvu: { name: 'Phượng Vũ', desc: 'Lông phượng hoàng. Khi gục ngã, đốt một chiếc để hồi sinh tại chỗ mà không tốn bạc. Chỉ rơi trong Phó bản.', col: [255, 140, 70], ic: 3 },
 };
 export function dgItemIcon(ctx, id, x, y, s) {
   const M = DG_ITEMS[id], im = assets.img.ol_dgic, c = M.col.join(',');
   ctx.fillStyle = 'rgba(16,11,8,0.92)'; ctx.beginPath(); ctx.roundRect(x, y, s, s, 7); ctx.fill();
   const gr = ctx.createRadialGradient(x + s / 2, y + s / 2, 1, x + s / 2, y + s / 2, s * 0.55); gr.addColorStop(0, `rgba(${c},0.35)`); gr.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = gr; ctx.fillRect(x, y, s, s);
-  if (im && im.width > M.ic * 128) ctx.drawImage(im, M.ic * 128, 0, 128, 128, x + 2, y + 2, s - 4, s - 4);
+  if (M.dao != null) cell(ctx, 'olu_dao', 4, 4, M.dao, x + s / 2, y + s / 2, s - 4);
+  else if (im && im.width > M.ic * 128) ctx.drawImage(im, M.ic * 128, 0, 128, 128, x + 2, y + 2, s - 4, s - 4);
   else { const cx = x + s / 2, cy = y + s / 2; ctx.fillStyle = `rgb(${c})`; ctx.beginPath(); if (id === 'tllenh') ctx.roundRect(cx - s * 0.18, cy - s * 0.3, s * 0.36, s * 0.6, 4); else ctx.arc(cx, cy, s * 0.26, 0, 7); ctx.fill(); }
   ctx.strokeStyle = `rgba(${c},0.85)`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, s - 2, s - 2, 7); ctx.stroke();
 }
@@ -151,7 +155,7 @@ bus.on('enemy_dead', ({ e }) => {
   else { if (R() < 0.015) dgDrop(st, 'phuongvu', 1, e.x - 46, e.y + 12); if (R() < 0.25) dgDrop(st, 'tllenh', 1, e.x - 24, e.y); if (R() < 0.025) dgDrop(st, 'ngodao', 1, e.x + 24, e.y); if (R() < 0.012) dgDrop(st, 'taytuy', 1, e.x, e.y + 18); if (R() < 0.04) matDrop(st, 'da_mm', e.x + 40, e.y); if (R() < 0.008) matDrop(st, 'bua_bh', e.x - 40, e.y); }
 });
 function dgState(st) { const o = olState(st); if (!o.dg || o.dg.day !== today()) o.dg = { day: today(), left: DG.perDay, best: (o.dg && o.dg.best) || 0, top: (o.dg && o.dg.top) || 0 }; return o.dg; }
-function mapForLv(lv) { const ms = Object.values(OL_MAPS).filter(m => !m.dyn); return ms.find(m => lv >= m.lv[0] && lv <= m.lv[1]) || (lv > 18 ? ms[ms.length - 1] : ms[0]); }
+function mapForLv(lv) { const ms = Object.values(OL_MAPS).filter(m => !m.dyn && !m.vl); return ms.find(m => lv >= m.lv[0] && lv <= m.lv[1]) || (lv > 18 ? ms[ms.length - 1] : ms[0]); }
 export function dgEnter(game) {
   if (game._inst) return toast('Đang trong hoạt động khác.', false);
   const st = game.state, o = olState(st), d = dgState(st);

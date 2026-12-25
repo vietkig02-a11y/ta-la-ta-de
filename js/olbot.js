@@ -5,31 +5,31 @@
 //  · Hero: thực thể biết đánh (đủ 8 chiêu của hệ), dùng cho thách đấu, phó bản tổ đội, bang chiến, Đăng Tiên Lộ
 //  Luôn ghi rõ là "máy": đây không phải người chơi thật.
 // ============================================================
-import { ccOf, ccSet, fleeDir } from './olcc.js?v=185343';
-import { OPET } from './olpetd.js?v=185343';
-import { gfx, dir8, W, H, bus } from './core.js?v=185343';
-import { Actor, atlases } from './entities.js?v=185343';
-import { idlePose } from './sprites.js?v=185343';
-import { addText, addFx, PFX, tickStatus, isStunned } from './combat.js?v=185343';
-import { skBuff, skShot, skPetal } from './olskfx.js?v=185343';
-import { shot, bite } from './olfx.js?v=185343';
-import { ui, button, toast, FONT } from './ui.js?v=185343';
-import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=185343';
-import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=185343';
-import { powerOf } from './olluat.js?v=185343';
-import { dtHeal } from './oldt.js?v=185343';
-import { olStats, castHit } from './online.js?v=185343';
-import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura } from './olvk.js?v=185343';
-import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=185343';
-import { TITLES, drawPlaque } from './oldanh.js?v=185343';
-import { addSpots } from './olnav.js?v=185343';
-import { label } from './nhe.js?v=185343';
-import { ofSetInfo } from './olforge.js?v=185343';
-import { OL_ITEMS } from './oldata.js?v=185343';
-import { extCast } from './olng.js?v=185343';
-import { pillOf } from './olvital.js?v=185343';
-import { healK } from './olpvp.js?v=185343';
-import { sockets, gk } from './olextra.js?v=185343';
+import { ccOf, ccSet, fleeDir } from './olcc.js?v=192797';
+import { OPET } from './olpetd.js?v=192797';
+import { gfx, dir8, W, H, bus } from './core.js?v=192797';
+import { Actor, atlases } from './entities.js?v=192797';
+import { idlePose } from './sprites.js?v=192797';
+import { addText, addFx, PFX, tickStatus, isStunned } from './combat.js?v=192797';
+import { skBuff, skShot, skPetal } from './olskfx.js?v=192797';
+import { shot, bite } from './olfx.js?v=192797';
+import { ui, button, toast, FONT } from './ui.js?v=192797';
+import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=192797';
+import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=192797';
+import { powerOf } from './olluat.js?v=192797';
+import { dtHeal } from './oldt.js?v=192797';
+import { olStats, castHit } from './online.js?v=192797';
+import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura } from './olvk.js?v=192797';
+import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=192797';
+import { TITLES, drawPlaque } from './oldanh.js?v=192797';
+import { addSpots } from './olnav.js?v=192797';
+import { label } from './nhe.js?v=192797';
+import { ofSetInfo } from './olforge.js?v=192797';
+import { OL_ITEMS } from './oldata.js?v=192797';
+import { extCast } from './olng.js?v=192797';
+import { pillOf } from './olvital.js?v=192797';
+import { healK } from './olpvp.js?v=192797';
+import { sockets, gk } from './olextra.js?v=192797';
 
 const WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const FIGHT = { tadiem: 'hf_tadiem', duchongnhan: 'm_dhn1', tantamtu: 'tantamtu2', tadaouan: 'cb_tadaouan', nguykhisuong: 'cb_nguykhisuong', covandao: 'm_cvd' };
@@ -73,6 +73,8 @@ function sheet(cls, br, lv, r, M) {   // trạng thái giống hệt nhân vật
 }
 // tên và hệ của đạo hữu số id (nhẹ, không dựng cả hồ sơ)
 export function nameOf(id) { const r = rng(id * 7919 + 13), cls = OL_CLASS_IDS[Math.floor(r() * 6)]; return { n: HO[Math.floor(r() * HO.length)] + ' ' + (MALE[cls] ? TM : TF)[Math.floor(r() * 18)], cls }; }
+// đạo của đạo hữu số id (từ cấp 10 trở lên)
+export const brOf = id => { const r = rng(id * 7919 + 13); r(); r(); r(); return r() < 0.5 ? 'm' : 'p'; };
 const RC = new Map();
 // M (tùy chọn): { q, e, g, gf, want } — mức đồ và lực chiến cần đạt để ngang tầm người chơi (botFit)
 export function heroOf(id, lv, M) {
@@ -80,7 +82,7 @@ export function heroOf(id, lv, M) {
   const r = rng(id * 7919 + 13), cls = OL_CLASS_IDS[Math.floor(r() * 6)], n = HO[Math.floor(r() * HO.length)] + ' ' + (MALE[cls] ? TM : TF)[Math.floor(r() * 18)], br0 = r(), bg = r() < 0.8 ? BANGS[Math.floor(r() * BANGS.length)] : null, br = lv >= OL_BRLV && br0 < 0.5 ? 'm' : 'p';
   const R0 = Math.random; Math.random = rng(id * 104729 + lv * 31); let st; try { st = sheet(cls, br, lv, Math.random, M); } finally { Math.random = R0; }
   let S = olStats(st, null); if (M) for (let i = 0; i < 3; i++) { const k = M.want / Math.max(1, powerOf(S)); if (Math.abs(k - 1) < 0.01) break; st.ol.bk = clamp((st.ol.bk || 1) * k, 0.55, 4); S = olStats(st, null); }
-  const T = TITLES.filter(t => t.bot && t.bot(st.ol)), ti = T.length && r() < 0.85 ? T[Math.floor(r() * T.length)] : null; if (ti) { st.ol.title = ti.id; st.ol.titlesU[ti.id] = 1; }
+  const T = TITLES.filter(t => t.bot && t.bot(st.ol)), dn = lv >= OL_BRLV && globalThis.__olDeNhat ? globalThis.__olDeNhat(id, br) : null, ti = dn ? TITLES.find(t => t.id === dn) : T.length && r() < 0.85 ? T[Math.floor(r() * T.length)] : null; if (ti) { st.ol.title = ti.id; st.ol.titlesU[ti.id] = 1; }
   h = { id, n, cls, br, lv, st, S, bang: bg, ti, pw: powerOf(S), of: outfitCode(st), vt: vkInfo(st).tier, sa: (ofSetInfo(st) || { q: -1 }).q + 1, bot: true }; RC.set(key, h); if (RC.size > 420) RC.delete(RC.keys().next().value); return h;
 }
 // đạo hữu quanh cấp người chơi: lệch cấp cố định theo người
@@ -182,7 +184,7 @@ export function drawHero(ctx, a) {
   if (V) { drawVk(ctx, a, a.x, a.y, a.dir, a.scale, { ...V, front: 1 }); if (!lite && globalThis.__olOrbit) globalThis.__olOrbit(ctx, h.cls, h.br, a.x, a.y, a.scale, true); }
 }
 const T = (ctx, s, x, y, sz, col, o = {}) => { ctx.font = `${o.bold === false ? '' : 'bold '}${sz}px ${FONT}`; ctx.textAlign = o.align || 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = o.lw || 3.5; ctx.strokeStyle = 'rgba(10,6,4,0.9)'; ctx.strokeText(s, x, y, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); };
-const topOf = a => { const A = heroArt(a.cls, 0), th = A && A.topH ? A.topH() : null; return a.y - (a._up || 0) - (th ? th * a.scale + 8 : 128); };
+export const topOf = a => { const A = heroArt(a.cls, 0), th = A && A.topH ? A.topH() : null; return a.y - (a._up || 0) - (th ? th * a.scale + 8 : 128); };
 function heroBar(ctx, a) {
   const y = topOf(a), k = clamp(a.hp / a.maxHp, 0, 1), foe = a.side === 'foe', col = foe ? '#ff9a8a' : '#9fe6ff', w = 72; ctx.save(); label(ctx, `${a.h.n} · ${a.h.lv}`, a.x, y - 6, { font: `bold 13px ${FONT}`, sz: 13, col, lw: 3.5, align: 'center' }); ctx.fillStyle = 'rgba(8,5,5,0.85)'; ctx.fillRect(a.x - w / 2 - 1.5, y - 1.5, w + 3, 8); ctx.fillStyle = foe ? '#e8483a' : '#46c26a'; ctx.fillRect(a.x - w / 2, y, w * k, 5); ctx.restore();
 }
