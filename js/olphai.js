@@ -4,14 +4,14 @@
 //  · Ba mốc đầu cộng chỉ số (nằm trong trần 70% của bộ đồ), mốc đủ 10 món mở tuyệt kĩ riêng
 //  Chỉ số từng món: olgear.js · phù hiệu: olu_phai.webp (Gemini vẽ)
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=235596';
-import { addText, addFx } from './combat.js?v=235596';
-import { ui, button, toast, FONT } from './ui.js?v=235596';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=235596';
-import { art, cover } from './olart.js?v=235596';
-import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=235596';
-import { OG_SLOTS, PHAI, phaiOf, phaiHang, ogMacPhai, ogState, ogIcon, ogName, phaiBadge } from './olgear.js?v=235596';
-import { HX } from './olx.js?v=235596';
+import { W, H, bus, gfx } from './core.js?v=235876';
+import { addText, addFx } from './combat.js?v=235876';
+import { ui, button, toast, FONT } from './ui.js?v=235876';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=235876';
+import { art, cover } from './olart.js?v=235876';
+import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=235876';
+import { OG_SLOTS, PHAI, phaiOf, phaiHang, ogMacPhai, ogState, ogIcon, ogName, phaiBadge } from './olgear.js?v=235876';
+import { HX } from './olx.js?v=235876';
 
 const now = () => performance.now(), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const MOC = [3, 5, 7, 10];

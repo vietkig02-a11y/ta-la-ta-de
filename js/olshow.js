@@ -3,9 +3,9 @@
 //  showFx({ im, cols, rows, dur, x, y, w, ax, ay, at: [mốc từng khung], follow, delay, a, back, rot })
 //   im: mã tờ trong assets/pfx (bản máy tính 1536, điện thoại 1024) · art: tờ olu_ trong assets · f0, n: chỉ chạy n khung từ khung f0 · rot, fy: xoay theo hướng đòn, lật dọc khi đánh sang trái · ax, ay: điểm neo trong ô (0–1) · at: thời điểm bắt đầu từng khung (giây)
 // ============================================================
-import { gfx } from './core.js?v=235596';
-import { skImg } from './olskfx.js?v=235596';
-import { art } from './olart.js?v=235596';
+import { gfx } from './core.js?v=235876';
+import { skImg } from './olskfx.js?v=235876';
+import { art } from './olart.js?v=235876';
 
 let L = [];
 export function showFx(o) { if (o.art) art(o.art); else skImg(o.im); const q = { cols: 4, rows: 4, dur: 0.9, ax: 0.5, ay: 0.5, a: 1, delay: 0, ...o, t0: performance.now() }; q.n = q.n || q.cols * q.rows; L.push(q); if (L.length > 60) L.shift(); return q; }

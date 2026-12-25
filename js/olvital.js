@@ -4,20 +4,20 @@
 // · Trong thành: hồi mỗi giây 4% · Thiền định (X, đứng yên ngoài giao chiến): hồi mỗi giây 3% và tích lũy một chút kinh nghiệm
 // · Đan dược hồi dần một lượng cố định trong 3 giây (cao nhất 30.000 khí huyết, 10.000 chân khí), mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
-import { W, H, bus, input, assets } from './core.js?v=235596';
-import { addText, addFx } from './combat.js?v=235596';
-import { ui, button, toast, FONT } from './ui.js?v=235596';
-import { save } from './quest.js?v=235596';
-import { dtHeal } from './oldt.js?v=235596';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=235596';
-import { olGainExp } from './online.js?v=235596';
-import { cell } from './olart.js?v=235596';
-import { dressOf } from './olvk.js?v=235596';
-import { veNgoi, ngoiSan } from './olthu.js?v=235596';
-import { phuNoHeal } from './olphu.js?v=235596';
-import { petPot } from './olpetd.js?v=235596';
-import { ncPot } from './olnc.js?v=235596';
-import { healK } from './olpvp.js?v=235596';
+import { W, H, bus, input, assets } from './core.js?v=235876';
+import { addText, addFx } from './combat.js?v=235876';
+import { ui, button, toast, FONT } from './ui.js?v=235876';
+import { save } from './quest.js?v=235876';
+import { dtHeal } from './oldt.js?v=235876';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=235876';
+import { olGainExp } from './online.js?v=235876';
+import { cell } from './olart.js?v=235876';
+import { dressOf } from './olvk.js?v=235876';
+import { veNgoi, ngoiSan } from './olthu.js?v=235876';
+import { phuNoHeal } from './olphu.js?v=235876';
+import { petPot } from './olpetd.js?v=235876';
+import { ncPot } from './olnc.js?v=235876';
+import { healK } from './olpvp.js?v=235876';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;

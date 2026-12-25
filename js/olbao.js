@@ -4,17 +4,17 @@
 //  · askBox({ title, art, lines, btn, fn }): hộp hỏi lại trước khi làm việc không quay lại được
 //  · Yêu Đế thế giới: mỗi con mỗi lần chỉ giáng thế ở MỘT khu, bị hạ thì 12 giờ sau hiện lại ở khu khác; lúc hiện báo toàn server kèm địa điểm và khu
 // ============================================================
-import { W, H, bus } from './core.js?v=235596';
-import { ui, button, FONT } from './ui.js?v=235596';
-import { cell } from './olart.js?v=235596';
-import { OL_BOSSMAP, OL_BOSS_RESPAWN } from './oldata.js?v=235596';
-import { SCENES } from './data.js?v=235596';
+import { W, H, bus } from './core.js?v=235876';
+import { ui, button, FONT } from './ui.js?v=235876';
+import { cell } from './olart.js?v=235876';
+import { OL_BOSSMAP, OL_BOSS_RESPAWN } from './oldata.js?v=235876';
+import { SCENES } from './data.js?v=235876';
 
 // ---------- DẢI THÔNG BÁO ----------
 const Q = []; let cur = null;
 export function serverNews(msg, o = {}) { if (Q.length > 7 || Q.some(q => q.msg === msg) || (cur && cur.msg === msg)) return; Q.push({ msg, col: '#ffe28a', ...o }); }
 export const newsOn = () => !!cur;
-export function drawNews(ctx, game) {
+export function drawNews(ctx, game) { if (ui.olMenu) return;   // đang mở bảng chức năng: không che hàng nút đầu
   const n = performance.now(); if (game._inst) { if (cur) { Q.unshift(cur); cur = null; } return; }   // đang trong trận riêng (luận võ, phó bản, bang chiến): để dành, ra ngoài mới báo
   if (!cur) { if (!Q.length || game.mode !== 'play' || game.cutscene || ui.dialog) return; cur = Q.shift(); cur.t0 = n; bus.emit('sfx', 'soul'); }
   const pn = !!ui.panel || ui.map, w = pn ? 620 : 640, h = pn ? 26 : 32, x = W / 2 - w / 2, y = pn ? 0 : (game._bossHud || 0) > n - 250 || (game._vlHud || 0) > n - 250 ? 158 : 88, t = (n - cur.t0) / 1000;

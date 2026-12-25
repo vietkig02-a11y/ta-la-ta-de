@@ -6,22 +6,22 @@
 //  · Không có người thật thì đạo hữu máy đóng vai cướp và đội xe để chơi được ngay
 //  Chủ xe tính mọi thứ; máy khác nhận vị trí, máu xe và gửi đòn đánh vào xe
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=235596';
-import { addText, addFx, pfx, fx } from './combat.js?v=235596';
-import { ui, button, toast, note, portrait } from './ui.js?v=235596';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=235596';
-import { save } from './quest.js?v=235596';
-import { HX } from './olx.js?v=235596';
-import { art, cell, cover } from './olart.js?v=235596';
-import { SIDE } from './pxside.js?v=235596';
-import { spawnMob } from './online.js?v=235596';
-import { quaiOf } from './olquai.js?v=235596';
-import { Hero, botFit, teamOf, heroOf } from './olbot.js?v=235596';
-import { NET, onNet, toHere, toOne, toFast, isMate, mates, myId, peer, peers, netOn } from './olnet.js?v=235596';
-import { themNpc } from './olnpcm.js?v=235596';
-import { skPreloadFar } from './olskfx.js?v=235596';
-import { serverNews } from './olbao.js?v=235596';
-import { giveNg } from './olng.js?v=235596';
+import { W, H, bus, gfx } from './core.js?v=235876';
+import { addText, addFx, pfx, fx } from './combat.js?v=235876';
+import { ui, button, toast, note, portrait } from './ui.js?v=235876';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=235876';
+import { save } from './quest.js?v=235876';
+import { HX } from './olx.js?v=235876';
+import { art, cell, cover } from './olart.js?v=235876';
+import { SIDE } from './pxside.js?v=235876';
+import { spawnMob } from './online.js?v=235876';
+import { quaiOf } from './olquai.js?v=235876';
+import { Hero, botFit, teamOf, heroOf } from './olbot.js?v=235876';
+import { NET, onNet, toHere, toOne, toFast, isMate, mates, myId, peer, peers, netOn } from './olnet.js?v=235876';
+import { themNpc } from './olnpcm.js?v=235876';
+import { skPreloadFar } from './olskfx.js?v=235876';
+import { serverNews } from './olbao.js?v=235876';
+import { giveNg } from './olng.js?v=235876';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), today = () => new Date().toLocaleDateString('en-CA'), nk = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2);
 export const SID = 'ol_tieulo', LV = 15, LUOT = 5, CUOP = 5, HO = 8;

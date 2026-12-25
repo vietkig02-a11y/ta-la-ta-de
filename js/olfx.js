@@ -3,17 +3,17 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus, assets, gfx } from './core.js?v=235596';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=235596';
-import { dot } from './nhe.js?v=235596';
-import { dtGround, dtTop } from './oldt.js?v=235596';
-import { olSkills } from './oldata.js?v=235596';
-import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skImg, tail, tailRowOf } from './olskfx.js?v=235596';
-import { teleGround, teleTop } from './oltele.js?v=235596';
-import { ngGround } from './olng.js?v=235596';
-import { rezDraw } from './olsinh.js?v=235596';
-import { ccDraw } from './olcc.js?v=235596';
-import { showDraw } from './olshow.js?v=235596';
+import { bus, assets, gfx } from './core.js?v=235876';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=235876';
+import { dot } from './nhe.js?v=235876';
+import { dtGround, dtTop } from './oldt.js?v=235876';
+import { olSkills } from './oldata.js?v=235876';
+import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skImg, tail, tailRowOf } from './olskfx.js?v=235876';
+import { teleGround, teleTop } from './oltele.js?v=235876';
+import { ngGround } from './olng.js?v=235876';
+import { rezDraw } from './olsinh.js?v=235876';
+import { ccDraw } from './olcc.js?v=235876';
+import { showDraw } from './olshow.js?v=235876';
 
 const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], gb: [], ga: [], gs: [], sid: null };
 // CHUỖI HIỆU ỨNG GEMINI (assets/gfx_<hệ>_<chiêu>.webp: 4×4 khung có alpha, vẽ thường không cộng sáng): chiêu tấn công kiểu tranh vẽ, gọn ở tâm; vòng hộ thể (số 8) dạng pixel
