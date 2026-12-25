@@ -7,13 +7,13 @@
 //  · Đồ độc quyền: Hạo Nhiên (chính), Huyết Sát (ma) — nhẫn, dây chuyền, ngọc bội; mang 2 món và 3 món có hiệu ứng bộ.
 //    Bộ pháp Kim Liên / Huyết Liên: bước chân nở hoa sen.
 // ============================================================
-import { bus, gfx } from './core.js?v=236079';
-import { note, toast } from './ui.js?v=236079';
-import { addText, addFx } from './combat.js?v=236079';
-import { save } from './quest.js?v=236079';
-import { art } from './olart.js?v=236079';
-import { HX } from './olx.js?v=236079';
-import { olBranch, OL_BRLV } from './oldata.js?v=236079';
+import { bus, gfx } from './core.js?v=241892';
+import { note, toast } from './ui.js?v=241892';
+import { addText, addFx } from './combat.js?v=241892';
+import { save } from './quest.js?v=241892';
+import { art } from './olart.js?v=241892';
+import { HX } from './olx.js?v=241892';
+import { olBranch, OL_BRLV } from './oldata.js?v=241892';
 
 globalThis.__olBoDao = null;
 const G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -34,7 +34,7 @@ export const bacText = (br, b) => br === 'm' ? (b.x ? `kinh nghiệm, bạc +${p
 
 // ---------- cộng, trừ điểm ----------
 export function addDiem(o, n, why, quiet) {
-  const br = daoCua(o); if (!br || !n) return 0; if (n > 0 && globalThis.__olDiemX) n *= globalThis.__olDiemX(o); n = Math.round(n); const q = ghOf(o)[br], a = bac(o, br).i; q.n = Math.max(0, q.n + n); if (n > 0) q.t += n; const b = bac(o, br);
+  const br = daoCua(o); if (!br || !n) return 0; if (n > 0 && globalThis.__olDiemX) n *= globalThis.__olDiemX(o); if (n > 0 && globalThis.__olThuDong) { const t = globalThis.__olThuDong(o); if (t && t.k === 'danh') n *= 1 + t.v; } n = Math.round(n); const q = ghOf(o)[br], a = bac(o, br).i; q.n = Math.max(0, q.n + n); if (n > 0) q.t += n; const b = bac(o, br);
   if (!quiet) note(`${n > 0 ? '+' : ''}${n} ${PT_NAME[br].toLowerCase()}${why ? ' · ' + why : ''}`, br === 'm' ? [255, 120, 100] : [255, 226, 138]);
   if (b.i > a) { toast(`${PT_NAME[br]} lên bậc ${b.name}: ${bacText(br, b.b)}`, true); bus.emit('sfx', 'upgrade'); } return n;
 }

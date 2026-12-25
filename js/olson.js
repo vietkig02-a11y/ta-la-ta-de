@@ -5,29 +5,29 @@
 //  · Thung lũng ở giữa: ba boss (bị hạ thì một lúc sau có con khác) và các bãi quái, đánh rơi đồ
 //  · Chiến công: hạ một người 2 · hạ boss 5 · hạ quái 1 · phe thắng thêm 10. Đổi quà ở mục Đổi quà (olwdiem.js)
 //  · Sang đất đối phương: gây ra −20%, nhận vào +20%, máy cũng chịu như người. Phá Giới Phù xóa bất lợi đó trong 5 phút
-//  · Quân nhu mua bằng tiên thạch cho cứ điểm phe mình: Kiên Sơn Phù, Thần Nỏ Phù, Tu Bổ Phù
+//  · Quân nhu mua bằng tiên thạch cho cứ điểm phe mình: Kiên Sơn Phù, Thần Nỏ Phù. Cứ điểm mất máu thì không sửa lại được
 //  Người trong trận do máy điều khiển (olquan.js); có máy chủ thật thì chỉ thay nguồn người chơi, luật ở đây giữ nguyên.
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=236079';
-import { addText, addFx, fx } from './combat.js?v=236079';
-import { ui, button, toast, note, FONT } from './ui.js?v=236079';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=236079';
-import { art, cover } from './olart.js?v=236079';
-import { save } from './quest.js?v=236079';
-import { serverNews } from './olbao.js?v=236079';
-import { label } from './nhe.js?v=236079';
-import { OL_MAPS, olMobGold } from './oldata.js?v=236079';
-import { spawnMob, olStats } from './online.js?v=236079';
-import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=236079';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, ogIcon } from './olgear.js?v=236079';
-import { randPhu, givePhu, phuName } from './olphu.js?v=236079';
-import { randGem, giveGem, gemName } from './olextra.js?v=236079';
-import { olBossOf } from './olquai.js?v=236079';
-import { teamOf } from './olbot.js?v=236079';
-import { walkable } from './olnav.js?v=236079';
-import { HX } from './olx.js?v=236079';
-import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=236079';
-import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=236079';
+import { W, H, bus, gfx } from './core.js?v=241892';
+import { addText, addFx, fx } from './combat.js?v=241892';
+import { ui, button, toast, note, FONT } from './ui.js?v=241892';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=241892';
+import { art, cover } from './olart.js?v=241892';
+import { save } from './quest.js?v=241892';
+import { serverNews } from './olbao.js?v=241892';
+import { label } from './nhe.js?v=241892';
+import { OL_MAPS, olMobGold } from './oldata.js?v=241892';
+import { spawnMob, olStats } from './online.js?v=241892';
+import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=241892';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, ogIcon } from './olgear.js?v=241892';
+import { randPhu, givePhu, phuName } from './olphu.js?v=241892';
+import { randGem, giveGem, gemName } from './olextra.js?v=241892';
+import { olBossOf } from './olquai.js?v=241892';
+import { teamOf } from './olbot.js?v=241892';
+import { walkable } from './olnav.js?v=241892';
+import { HX } from './olx.js?v=241892';
+import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=241892';
+import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=241892';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, raise, banner, mark, marksTick, mmss } = K, G = () => globalThis.__tldGame;
 export const SON_LV = 20, SID = 'ol_sonchien'; DAILY.son = 3;
@@ -36,7 +36,7 @@ export const PHE = [{ n: 'Thủ Sơn', col: '#8fd0ff', rgb: '120,200,255', c1: '
 const CU = [[0, 'chinh', 590, 1140, 'Trấn Sơn Thành'], [0, 'bac', 1120, 520, 'Thanh Phong Đài'], [0, 'nam', 1120, 1776, 'Bích Vân Đài'], [1, 'chinh', XW - 590, 1140, 'Phá Sơn Doanh'], [1, 'bac', XW - 1120, 520, 'Xích Viêm Đài'], [1, 'nam', XW - 1120, 1776, 'Hắc Thiết Đài']];
 const NHA = [[290, 1250], [XW - 290, 1250]], BOSS = [[2048, 1152], [2048, 430], [2048, 1874]];
 // Quân nhu: [mã, tên, giá tiên thạch, ô biểu tượng, tác dụng, giây tác dụng]
-export const QN = [['pha', 'Phá Giới Phù', 1, 0, 'Sang đất địch không còn bị giảm 20% sát thương gây ra và nhận thêm 20% nữa', 300], ['kien', 'Kiên Sơn Phù', 2, 1, 'Mọi cứ điểm phe mình nhận ít hơn 40% sát thương', 180], ['no', 'Thần Nỏ Phù', 2, 2, 'Mọi cứ điểm phe mình bắn mạnh hơn 60% và nhanh hơn 35%', 180], ['bo', 'Tu Bổ Phù', 2, 3, 'Sửa ngay 14% máu cho mọi cứ điểm phe mình còn đứng', 0]];
+export const QN = [['pha', 'Phá Giới Phù', 1, 0, 'Sang đất địch không còn bị giảm 20% sát thương gây ra và nhận thêm 20% nữa', 300], ['kien', 'Kiên Sơn Phù', 2, 1, 'Mọi cứ điểm phe mình nhận ít hơn 40% sát thương', 180], ['no', 'Thần Nỏ Phù', 2, 2, 'Mọi cứ điểm phe mình bắn mạnh hơn 60% và nhanh hơn 35%', 180]];
 
 // ---------- ĐƯỜNG TRÊN CHIẾN ĐỊA (nửa trái, nửa phải soi gương) ----------
 const N0 = [[290, 1250], [600, 1356], [600, 940], [930, 1152], [740, 836], [950, 625], [1120, 662], [1330, 476], [1590, 440], [740, 1468], [950, 1682], [1120, 1654], [1330, 1832], [1590, 1866], [1250, 1152], [1600, 1152], [1644, 800], [1644, 1504]];
@@ -153,12 +153,12 @@ function haBoss(game, D, e, l) {   // l: người máy ra đòn cuối; null: ng
 bus.on('enemy_dead', ({ e }) => { const g = G(), D = g && g._inst; if (!D || D.kind !== 'son' || !e || !e._sq || e._foeKill) return; if (e._sq === 'mob') { D.me.q++; diemCong(D, 1, e); } else haBoss(g, D, e, null); });
 
 // ---------- QUÂN NHU ----------
-export function dung(game, D, team, k, ai) { const B = D.bf[team], q = QN.find(z => z[0] === k), t = now(); if (k === 'pha') D.pha = Math.max(t, D.pha || 0) + q[5] * 1000; else if (k === 'bo') { for (const c of D.cu) if (c.team === team && !c.dead) c.hp = Math.min(c.maxHp, c.hp + c.maxHp * 0.14); B.boT = t; } else B[k] = Math.max(t, B[k] || 0) + q[5] * 1000; if (k !== 'pha') feed(D, `${ai || 'Ngươi'} dùng ${q[1]} cho phe ${PHE[team].n}`, PHE[team].col); bus.emit('sfx', 'upgrade'); }
-function muaQN(game, D, q) { const o = game.state.ol, B = D.bf[D.team]; if ((o.tt || 0) < q[2]) return toast(`Cần ${q[2]} tiên thạch.`, false); if (q[0] === 'bo') { if (!D.cu.some(c => c.ban && !c.dead && c.hp < c.maxHp * 0.99)) return toast('Cứ điểm phe mình còn nguyên vẹn, chưa cần sửa.', false); const w = 90 - (now() - (B.boT || -1e9)) / 1000; if (w > 0) return toast(`Thợ còn đang nghỉ tay, ${Math.ceil(w)} giây nữa.`, false); } o.tt -= q[2]; dung(game, D, D.team, q[0]); save(game.state); }
+export function dung(game, D, team, k, ai) { const B = D.bf[team], q = QN.find(z => z[0] === k), t = now(); if (k === 'pha') D.pha = Math.max(t, D.pha || 0) + q[5] * 1000; else B[k] = Math.max(t, B[k] || 0) + q[5] * 1000; if (k !== 'pha') feed(D, `${ai || 'Ngươi'} dùng ${q[1]} cho phe ${PHE[team].n}`, PHE[team].col); bus.emit('sfx', 'upgrade'); }
+function muaQN(game, D, q) { const o = game.state.ol, B = D.bf[D.team]; if ((o.tt || 0) < q[2]) return toast(`Cần ${q[2]} tiên thạch.`, false); void B; o.tt -= q[2]; dung(game, D, D.team, q[0]); save(game.state); }
 export function drawQnPanel(ctx, game) {
-  const D = game._inst, o = game.state.ol; if (!D || D.kind !== 'son' || D.done) { ui.panel = null; return; } const w = 900, h = 372, x = W / 2 - w / 2, y = H / 2 - h / 2; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.96, col: PHE[D.team].col }); txt(ctx, 'Quân nhu', x + 28, y + 42, 25, GOLD, { bold: true }); txt(ctx, 'Trận vẫn đang tiếp diễn.', x + 160, y + 41, 14, DIM); txt(ctx, `Tiên thạch: ${o.tt || 0} ✦`, x + w - 74, y + 40, 17, '#ffd76a', { align: 'right', bold: true }); button(ctx, '✕', x + w - 52, y + 14, 36, 34, () => { ui.panel = null; }, { size: 14 });
-  QN.forEach((q, i) => { const cw = 204, cx = x + 24 + i * (cw + 12), cy = y + 64, t = q[0] === 'pha' ? D.pha : D.bf[D.team][q[0]], left = q[0] === 'bo' ? 0 : ((t || 0) - now()) / 1000, wait = q[0] === 'bo' ? 90 - (now() - (D.bf[D.team].boT || -1e9)) / 1000 : 0; ctx.fillStyle = 'rgba(255,255,255,0.055)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, 286, 12); ctx.fill(); if (left > 0) { ctx.strokeStyle = '#9fe68a'; ctx.lineWidth = 2; ctx.stroke(); } wic(ctx, q[3], cx + cw / 2 - 48, cy + 10, 96); txt(ctx, q[1], cx + cw / 2, cy + 128, 18, '#ffe9b0', { align: 'center', bold: true });
-    ctx.font = `14px ${FONT}`; const L = []; let c = ''; for (const s of q[4].split(' ')) { const z = c ? c + ' ' + s : s; if (ctx.measureText(z).width > cw - 24 && c) { L.push(c); c = s; } else c = z; } L.push(c); L.slice(0, 5).forEach((s, j) => txt(ctx, s, cx + cw / 2, cy + 152 + j * 18, 14, INK, { align: 'center', max: cw - 16 })); txt(ctx, left > 0 ? `còn ${mmss(left)}` : wait > 0 ? `chờ ${Math.ceil(wait)} giây` : q[5] ? `kéo dài ${q[5] / 60} phút` : 'dùng ngay', cx + cw / 2, cy + 238, 13.5, left > 0 ? '#9fe68a' : DIM, { align: 'center', bold: left > 0 }); button(ctx, `${q[2]} tiên thạch`, cx + 20, cy + 246, cw - 40, 34, () => muaQN(game, D, q), { size: 14.5, primary: (o.tt || 0) >= q[2] && !(wait > 0) }); });
+  const D = game._inst, o = game.state.ol; if (!D || D.kind !== 'son' || D.done) { ui.panel = null; return; } const w = 684, h = 372, x = W / 2 - w / 2, y = H / 2 - h / 2; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.96, col: PHE[D.team].col }); txt(ctx, 'Quân nhu', x + 28, y + 42, 25, GOLD, { bold: true }); txt(ctx, 'Trận vẫn đang tiếp diễn.', x + 152, y + 41, 14, DIM, { max: 190 }); txt(ctx, `Tiên thạch: ${o.tt || 0} ✦`, x + w - 74, y + 40, 17, '#ffd76a', { align: 'right', bold: true }); button(ctx, '✕', x + w - 52, y + 14, 36, 34, () => { ui.panel = null; }, { size: 14 });
+  QN.forEach((q, i) => { const cw = 204, cx = x + 24 + i * (cw + 12), cy = y + 64, t = q[0] === 'pha' ? D.pha : D.bf[D.team][q[0]], left = ((t || 0) - now()) / 1000; ctx.fillStyle = 'rgba(255,255,255,0.055)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, 286, 12); ctx.fill(); if (left > 0) { ctx.strokeStyle = '#9fe68a'; ctx.lineWidth = 2; ctx.stroke(); } wic(ctx, q[3], cx + cw / 2 - 48, cy + 10, 96); txt(ctx, q[1], cx + cw / 2, cy + 128, 18, '#ffe9b0', { align: 'center', bold: true });
+    ctx.font = `14px ${FONT}`; const L = []; let c = ''; for (const s of q[4].split(' ')) { const z = c ? c + ' ' + s : s; if (ctx.measureText(z).width > cw - 24 && c) { L.push(c); c = s; } else c = z; } L.push(c); L.slice(0, 5).forEach((s, j) => txt(ctx, s, cx + cw / 2, cy + 152 + j * 18, 14, INK, { align: 'center', max: cw - 16 })); txt(ctx, left > 0 ? `còn ${mmss(left)}` : `kéo dài ${q[5] / 60} phút`, cx + cw / 2, cy + 238, 13.5, left > 0 ? '#9fe68a' : DIM, { align: 'center', bold: left > 0 }); button(ctx, `${q[2]} tiên thạch`, cx + 20, cy + 246, cw - 40, 34, () => muaQN(game, D, q), { size: 14.5, primary: (o.tt || 0) >= q[2] }); });
 }
 
 // ---------- VÀO TRẬN ----------
@@ -180,7 +180,7 @@ const SON = {
     // phút thứ 9: địa mạch cạn, mọi cứ điểm tự nứt vỡ dần, bên yếu hơn nổ trước
     if (D.t < TIME - 540) { if (!D.can) { D.can = 1; banner(D, 'ĐỊA MẠCH CẠN KIỆT', 'Mọi cứ điểm tự nứt vỡ dần, dốc toàn lực đi!', '#ff9a6a', 3); bus.emit('sfx', 'thunder'); feed(D, 'Địa mạch cạn kiệt: cứ điểm hai phe tự nứt vỡ dần', '#ffb08a'); } for (const c of D.cu) if (!c.dead) { c.hp -= c.maxHp * 0.0062 * dt * (D.nhanh ? 2 : 1); if (c.hp <= 0) { c.hp = 0; noCu(D, c); if (D.ket) return; } } }
     // máy hai phe thỉnh thoảng cũng dùng quân nhu
-    for (const s of [0, 1]) if ((D.ai[s] -= dt) <= 0) { D.ai[s] = rand(120, 190) * (D.nhanh ? 0.6 : 1); const L = D.cu.filter(c => c.team === s && !c.dead), dau = L.some(c => c.hp < c.maxHp * 0.65), A = D.T.L.filter(l => l.team === s && !l.st), q = A[Math.floor(Math.random() * A.length)]; dung(game, D, s, dau && !D.bf[s].bo2 && Math.random() < 0.5 ? (D.bf[s].bo2 = 1, 'bo') : Math.random() < 0.4 ? 'kien' : 'no', q ? q.n : PHE[s].n); }
+    for (const s of [0, 1]) if ((D.ai[s] -= dt) <= 0) { D.ai[s] = rand(120, 190) * (D.nhanh ? 0.6 : 1); const A = D.T.L.filter(l => l.team === s && !l.st), q = A[Math.floor(Math.random() * A.length)]; dung(game, D, s, Math.random() < 0.4 ? 'kien' : 'no', q ? q.n : PHE[s].n); }
     // hồi máu ở trận truyền tống nhà mình
     const h = NHA[D.team]; if (!p.dead && Math.hypot(p.x - h[0], (p.y - h[1]) * 1.4) < 190) { p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.14 * dt); p.qi = Math.min(p.maxQi, p.qi + p.maxQi * 0.2 * dt); } const dd = !p.dead && datDich(D.team, p.x); if (dd && !D.dd && !(D.pha > now())) addText(p.x, p.y - 180, 'Đất địch: gây −20%, nhận +20%', '#ff9a7a', 18); D.dd = dd;
     if (p.dead) { if (!D.pd) { D.pd = 5 + Math.min(8, (TIME - D.t) / 75); D.me.d++; D.me.ls = 0; D.kd[1 - D.team]++; const by = p._by; feed(D, `${by && by.l ? by.l.n : by && by.h ? by.h.n : by && by.n ? by.n : 'Quái'} hạ ngươi`, '#ff9a8a'); } D.pd -= dt; if (D.pd <= 0) { D.pd = 0; raise(game, 1); p.x = h[0]; p.y = h[1]; if (game.scene.snap) game.scene.snap(p); } }

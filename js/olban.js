@@ -4,18 +4,18 @@
 //  · Bấm vào người trên bản đồ: xem đồ, mời đội, giao dịch, đạo lữ, nhắn riêng · lời mời hiện giữa màn hình
 //  · Vài dòng trò chuyện mới nhất hiện mờ trên màn hình, tự tắt
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=236079';
-import { ui, button, toast, portrait } from './ui.js?v=236079';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=236079';
-import { NET, netOn, netStop, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=236079';
-import { OL_CLASSES } from './oldata.js?v=236079';
-import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=236079';
-import { openAct } from './olinst.js?v=236079';
-import { askLine } from './olnhap.js?v=236079';
-import { save } from './quest.js?v=236079';
-import { cell } from './olart.js?v=236079';
-import { toi, ketDuyen } from './olyen.js?v=236079';
-import { moGiaoDich } from './olgd.js?v=236079';
+import { W, H, bus, gfx } from './core.js?v=241892';
+import { ui, button, toast, portrait } from './ui.js?v=241892';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=241892';
+import { NET, netOn, netStop, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=241892';
+import { OL_CLASSES } from './oldata.js?v=241892';
+import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=241892';
+import { openAct } from './olinst.js?v=241892';
+import { askLine } from './olnhap.js?v=241892';
+import { save } from './quest.js?v=241892';
+import { cell } from './olart.js?v=241892';
+import { toi, ketDuyen } from './olyen.js?v=241892';
+import { moGiaoDich } from './olgd.js?v=241892';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = c => `rgb(${c.join(',')})`;
 export const CH = { w: ['Thế giới', '#f3e9d2'], c: ['Bang', '#9fe68a'], p: ['Đội', '#9fd8ff'], m: ['Riêng', '#ffb0e0'], s: ['Tin', '#ffe28a'] };

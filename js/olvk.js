@@ -4,17 +4,17 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { phuDraw } from './olphu.js?v=236079';
-import { pbPlayer } from './olphapbao.js?v=236079';
-import { assets, gfx } from './core.js?v=236079';
-import { atlases } from './entities.js?v=236079';
-import { Atlas } from './sprites.js?v=236079';
-import { olBranch } from './oldata.js?v=236079';
-import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=236079';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=236079';
-import { art } from './olart.js?v=236079';
-import { drawAura } from './combat.js?v=236079';
-import { tinyAtlas } from './pets.js?v=236079';
+import { phuDraw } from './olphu.js?v=241892';
+import { pbPlayer } from './olphapbao.js?v=241892';
+import { assets, gfx } from './core.js?v=241892';
+import { atlases } from './entities.js?v=241892';
+import { Atlas } from './sprites.js?v=241892';
+import { olBranch } from './oldata.js?v=241892';
+import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=241892';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=241892';
+import { art } from './olart.js?v=241892';
+import { drawAura } from './combat.js?v=241892';
+import { tinyAtlas, dropTiny } from './pets.js?v=241892';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
@@ -37,14 +37,15 @@ function glow(id, im, sx, sy, cw, ch, col) {   // bóng sáng dựng sẵn theo 
   for (let i = 0; i < 2; i++) g.drawImage(im, sx, sy, cw, ch, 20, 20, cw / 2, ch / 2); g.globalCompositeOperation = 'destination-out'; g.shadowBlur = 0; g.globalAlpha = 0.85; g.drawImage(im, sx, sy, cw, ch, 20, 20, cw / 2, ch / 2);
   GL.set(key, c); if (GL.size > 40) GL.delete(GL.keys().next().value); return c;
 }
-// BINH KHÍ YỂM PHÙ / KHẢM NGỌC: vệt sáng quấn quanh binh khí, vài giây lóe một lần (ol_wphu: phù lửa quấn · ol_wngoc: ngọc quang), 4×4 khung, Gemini vẽ
-const CALM = [11, 12, 13, 14, 15, 0, 1, 2, 3];
-function wpnShine(ctx, name, V, h, t, lite) {   // đang ở hệ tọa độ của binh khí: gốc ở giữa, mũi hướng lên
-  const im = art(name); if (!im) return; const u = t % 3.3, fl = u < 0.75, f = fl ? 4 + Math.min(6, Math.floor(u / 0.75 * 7)) : CALM[Math.min(8, Math.floor((u - 0.75) / 2.55 * 9))]; if (lite && !fl) return; const c = im.width / 4;
-  const put = (dx, dy, rot, s) => { ctx.save(); ctx.translate(dx, dy); if (rot) ctx.rotate(rot); ctx.globalAlpha = 0.95; ctx.drawImage(im, (f % 4) * c, (f >> 2) * c, c, c, -s / 2, -s / 2, s, s); if (fl && !lite) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(im, (f % 4) * c, (f >> 2) * c, c, c, -s / 2, -s / 2, s, s); } ctx.restore(); };
-  if (V.k === 'halo') for (let i = 0; i < 3; i++) { ctx.save(); ctx.rotate(i * Math.PI * 2 / 3); put(0, -h * 0.4, Math.PI / 2, h * 0.74); ctx.restore(); }
-  else if (V.k === 'board') for (const s of [-1, 1]) put(s * h * 0.36, 0, s * 0.08, h * 1.02);
-  else put(0, 0, 0, h * 1.13);
+// BINH KHÍ YỂM PHÙ / KHẢM NGỌC: mỗi phái, mỗi nhánh một bộ ánh sáng vẽ đúng theo dáng binh khí của mình (olu_w_<nhân vật>_<p|m>.webp, 4×4 khung nền đen, vẽ cộng sáng, Gemini vẽ)
+// hàng 1–2: phù quấn quanh, chạy không ngừng · hàng 3–4: ngọc lóe sáng, ba giây một lần. WF: cạnh ô so với chiều cao binh khí [chính, ma]
+const WF = { tadiem: [1.45, 1.45], nguykhisuong: [1.16, 1.22], tantamtu: [1.16, 1.22], covandao: [1.36, 1.42], duchongnhan: [1.16, 1.22], tadaouan: [1.16, 1.22] }, WT = 3.1, WL = 0.85;
+function wpnShine(ctx, o, h, t, lite) {   // đang ở hệ tọa độ của binh khí: gốc ở giữa, mũi hướng lên
+  const m = o.br === 'm' ? 1 : 0, im = art(`olu_w_${o.cls}_${m ? 'm' : 'p'}`); if (!im) return; const c = im.width / 4, s = h * (WF[o.cls] || WF.nguykhisuong)[m], u = t % WT, put = (f, a) => { if (a < 0.04) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(im, (f % 4) * c, (f >> 2) * c, c, c, -s / 2, -s / 2, s, s); };
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (o.ph) { const f = (t * 7) % 8, i = Math.floor(f), k = f - i; if (lite) put(i, 0.9); else { put(i, 1 - k); put((i + 1) % 8, k); } }
+  if (o.gm && u < WL) { const f = u / WL * 7.6, i = Math.floor(f), k = f - i; put(8 + i, lite ? 1 : 1 - k * 0.6); if (!lite && i < 7) put(9 + i, k); }
+  ctx.restore();
 }
 // pháp luân ba tầng: vành ngoài, vành giữa, lõi — xoay ngược chiều, nghiêng nhẹ như đĩa thật, tia sáng tỏa sau vành, đốm sáng chạy quanh mép
 const LUAN = { olu_luan_p: [[0, 0, 560, 1], [562, 0, 392, 0.7], [964, 0, 221, 0.395]], olu_luan_m: [[0, 0, 560, 1], [562, 0, 364, 0.65], [964, 0, 206, 0.368]] }, HALO = new Map();
@@ -54,11 +55,11 @@ function luan(ctx, name, V, h, t, up, col, lite, o) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.22 * pu + 0.3 * up; const H1 = D * 1.32; ctx.drawImage(haloOf(col), -H1 / 2, -H1 / 2, H1, H1);
   if (!lite) { ctx.rotate(t * v * 0.5); for (let i = 0; i < 8; i++) { ctx.rotate(Math.PI / 4); const L = D * (0.6 + 0.09 * Math.sin(t * 1.7 + i * 1.9)) * (1 + 0.25 * up), w = D * 0.05, g = ctx.createLinearGradient(0, -D * 0.3, 0, -L); g.addColorStop(0, `rgba(${hi},0.5)`); g.addColorStop(1, `rgba(${col.join()},0)`); ctx.globalAlpha = 0.5 + 0.3 * up; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-w, -D * 0.3); ctx.lineTo(0, -L); ctx.lineTo(w, -D * 0.3); ctx.fill(); } } ctx.restore();
   const put = ([sx, sy, s, k], rot, z = 1) => { const d = D * k * z; ctx.save(); ctx.rotate(rot); ctx.drawImage(im, sx, sy, s, s, -d / 2, -d / 2, d, d); ctx.restore(); }, r0 = t * v + up * 1.2 * Math.sign(v), r1 = -t * v * 1.9, r2 = t * v * 0.8;
-  put(P[0], r0); put(P[1], r1); put(P[2], r2, 1 + 0.05 * pu); if (lite) return true;
+  put(P[0], r0); put(P[1], r1); put(P[2], r2, 1 + 0.05 * pu); if (lite) { if (o.ph || o.gm) wpnShine(ctx, o, D, t, lite); return true; }
   // ánh sáng quét một vòng trên vành ngoài, lõi rực theo nhịp thở
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.16 + 0.24 * pu + 0.4 * up; put(P[2], r2, 1 + 0.05 * pu); ctx.globalAlpha = 0.12 + 0.3 * up; put(P[0], r0); const sw = t * 1.5; ctx.globalAlpha = 0.9; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { ctx.strokeStyle = `rgba(${hi},${0.55 - i * 0.16})`; ctx.lineWidth = D * (0.02 + 0.016 * i); ctx.beginPath(); ctx.arc(0, 0, D * 0.455, sw - 0.5 - i * 0.16, sw); ctx.stroke(); }
   for (let i = 0; i < 6; i++) { const a = -t * v * 2.4 + i * 1.0472, r = D * (0.5 + 0.02 * Math.sin(t * 3 + i)), s = D * (0.013 + 0.008 * Math.sin(t * 4 + i * 2)); ctx.globalAlpha = 0.9; ctx.fillStyle = `rgb(${hi})`; ctx.beginPath(); ctx.arc(Math.cos(a) * r, Math.sin(a) * r, Math.max(0.6, s), 0, 7); ctx.fill(); } ctx.restore();
-  if (o.gm) wpnShine(ctx, 'ol_wngoc', V, D * 0.86, t + 1.6, lite); if (o.ph) wpnShine(ctx, 'ol_wphu', V, D * 0.86, t, lite); return true;
+  if (o.ph || o.gm) wpnShine(ctx, o, D, t, lite); return true;
 }
 // a: đối tượng giữ nhịp (người chơi / người khác / bảng); o: { cls, br, tier (0–5 hào quang), ph, gm (binh khí đã yểm phù, khảm ngọc), cast 0..1, front, face (đứng yên trong bảng) }
 export function drawVk(ctx, a, x, y, dir, sc, o) {
@@ -71,7 +72,7 @@ export function drawVk(ctx, a, x, y, dir, sc, o) {
   const one = (dx, dy, rot, s0, s1, al = 1, qx = 1) => {   // vẽ một phần ngang [s0,s1] của ô
     ctx.save(); ctx.translate(x + dx * S + lx, y + dy * S + ly + bob - up * 20 * S); ctx.rotate(rot); if (qx !== 1) ctx.scale(qx, 1); const w = cw * k * (s1 - s0), h = ch * k; ctx.imageSmoothingQuality = lite ? 'low' : 'high';
     if (G && !lite) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, pu) * al; const gw = G.width, gh = G.height, f = 2 * k; ctx.drawImage(G, -w / 2 - 20 * f, -h / 2 - 20 * f, gw * f, gh * f); ctx.globalCompositeOperation = 'source-over'; }
-    ctx.globalAlpha = al; ctx.drawImage(im, sx, sy, cw, ch, -w / 2, -h / 2, w, h); if (o.gm) wpnShine(ctx, 'ol_wngoc', V, h, t + 1.6, lite); if (o.ph) wpnShine(ctx, 'ol_wphu', V, h, t, lite); ctx.restore(); };
+    ctx.globalAlpha = al; ctx.drawImage(im, sx, sy, cw, ch, -w / 2, -h / 2, w, h); if (o.ph || o.gm) wpnShine(ctx, o, h, t, lite); ctx.restore(); };
   const sway = Math.sin(t * 1.3) * 0.05, al = 1;
   if (V.k === 'st') one(P[0], -66, P[1] * (1 - up) + sway - up * 0.02, 0, 1, al);
   else if (V.k === 'board') one(P[0] * 0.3, -76 + Math.sin(t * 1.7) * 2, sway * 1.5 * (1 - up) - up * 0.12, 0, 1, al, dir === 2 || dir === 6 ? 0.66 : 1);
@@ -84,7 +85,9 @@ export function drawVk(ctx, a, x, y, dir, sc, o) {
 }
 const wornOf = st => { const g = ogState(st), r = {}; for (const [s, u] of Object.entries(g.on)) { const it = g.bag.find(b => b.uid === u); if (it) r[s] = it; } return r; };
 export function vkInfo(st) { const w = wornOf(st).vukhi; return { cls: st.ol.cls, br: olBranch(st.ol), tier: w ? ofTier(w.lv || 0) : 0, wl: w ? ogLook(w) : 0, ph: w && (w.ph || []).some(Boolean) ? 1 : 0, gm: w && (w.gems || []).some(Boolean) ? 1 : 0 }; }
-export const wlOf = code => { const c = (code || '').slice(2); return +((code || '')[0] === 't' || c[0] === 'c' ? c[(code || '')[0] === 't' ? 0 : 1] : c[6]) || 0; };   // kiểu vũ khí ghi trong mô tả trang phục
+const MA = { tienyi: 't', thuymac: 'm' };   // trang phục → chữ đầu của mã ngoại hình
+export const laCos = code => !!code && (code[0] === 't' || code[0] === 'm');   // đang mặc trang phục (bộ hoạt ảnh vẽ riêng)
+export const wlOf = code => { const c = (code || '').slice(2); return +(laCos(code) || c[0] === 'c' ? c[laCos(code) ? 0 : 1] : c[6]) || 0; };   // kiểu vũ khí ghi trong mô tả trang phục
 export const vkHeld = (cls, br) => !!vkOf(cls, br).w;   // vật lơ lửng chính là vũ khí: ra đòn thì cầm vào tay
 // model gốc: Ngụy Khi Sương rút kiếm khi đánh và thi triển, Dục Hồng Nhan cầm trượng khi đánh thường → vật lơ lửng sau lưng tạm ẩn
 const DHELD = { nguykhisuong: { attack: 1, cast: 1, ult: 1 }, duchongnhan: { attack: 1 } };
@@ -112,13 +115,13 @@ export function setAura(ctx, cls, br, q, x, y, sc, k = 1, off = 0) {
 const AT = { tadiem: ['tadiem', 'hf_tadiem'], nguykhisuong: ['nv_nguykhisuong', 'cb_nguykhisuong'], tantamtu: ['tantamtu', 'tantamtu2'], covandao: ['covandao', 'm_cvd'], duchongnhan: ['duchongnhan', 'm_dhn1'], tadaouan: ['nv_tadaouan', 'cb_tadaouan'] };
 // mô tả trang phục từ đồ đang mặc → "k|" + 6 số (kiểu của mũ, áo, hộ uyển, quần, giày, đai; 7 = bộ đặc thù) + 1 số kiểu vũ khí, gửi được cho người khác.
 // Cả sáu nhân vật đều dựng bằng khung xương: thân người riêng, mỗi món đồ là mảnh rời mặc lên người, đổi món nào thì đúng món đó đổi kiểu dáng.
-// Mặc trang phục (Vạn Hóa Tiên Y) thì "k|c" + kiểu vũ khí. Tắt "Đổi hình theo trang bị" thì trả về hình gốc của nhân vật
+// Mặc trang phục thì "t|" (Vạn Hóa Tiên Y) hoặc "m|" (Thủy Mặc Huyền Y) + kiểu vũ khí. Tắt "Đổi hình theo trang bị" thì trả về hình gốc của nhân vật
 const KS = ['mu', 'ao', 'hoyen', 'quan', 'giay', 'dai'], KP = ['mu', 'ao', 'tay', 'quan', 'giay', 'dai'], KT = it => it ? ogLook(it) : 0;
 const KSET = { tadiem: 'td', nguykhisuong: 'nks', tantamtu: 'ttt', covandao: 'cvd', duchongnhan: 'dhn', tadaouan: 'tdu' };   // tờ mảnh trang phục của từng nhân vật (bộ 0–5)
 export const COSRIG = { tadiem: 'td6', nguykhisuong: 'nks6', tantamtu: 'ttt6', covandao: 'cvd6', duchongnhan: 'dhn6', tadaouan: 'tdu6' };
 // Mặc định hiện MODEL GỐC của nhân vật; bật "Đổi hình theo trang bị" (o.lookG) mới dựng hình theo đồ. Tiên Y có bộ hoạt ảnh vẽ riêng: "t|" + kiểu vũ khí
 export function outfitCode(st) {
-  if (!st || !st.ol) return ''; const o = st.ol, c = o.cos; if (c && c.on && !c.hide && c.own && c.own[c.on]) return 't|' + KT(wornOf(st).vukhi);
+  if (!st || !st.ol) return ''; const o = st.ol, c = o.cos; if (c && c.on && !c.hide && c.own && c.own[c.on]) return (MA[c.on] || 't') + '|' + KT(wornOf(st).vukhi);
   if (!o.lookG) return ''; const w = wornOf(st); return 'k|' + KS.map(s => KT(w[s])).join('') + KT(w.vukhi); }
 const RIG = new Map();
 function rigOf(cls, code) {
@@ -126,26 +129,32 @@ function rigOf(cls, code) {
   if (!e) { const L = {}, c = code.slice(2); KP.forEach((p, i) => { L[p] = c[0] === 'c' ? COSRIG[cls] || 'td6' : (KSET[cls] || 'td') + (+c[i] || 0); }); const R = new RigAtlas(L, atlases[(AT[cls] || AT.tadiem)[0]], { cls, wl: wlOf(code) }); e = { cls, code, walk: R, fight: R, rig: 1, get bake() { return bakeOf(R); } }; RIG.set(key, e); if (RIG.size > 14) for (const [k, v] of RIG) { if (RIG.size <= 14) break; if (v !== e && performance.now() - v.t > 9000) RIG.delete(k); } }
   e.t = performance.now(); return e.walk.ready() ? e : null;
 }
-// VẠN HÓA TIÊN Y: bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny: ty_* đứng, đi · tf_* đánh thường, thi triển)
-const TY = {}, HELD = { nguykhisuong: { attack: 1, cast: 1 }, duchongnhan: { attack: 1, cast: 1 } };   // dáng đã vẽ sẵn binh khí trong tay
+// TRANG PHỤC: bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny) · Vạn Hóa Tiên Y: ty_* đứng, đi, tf_* đánh thường, thi triển · Thủy Mặc Huyền Y: tm_*, tn_*
+const TY = {}, HELD = { t: { nguykhisuong: { attack: 1, cast: 1 }, duchongnhan: { attack: 1, cast: 1 } }, m: { nguykhisuong: { attack: 1, cast: 1 }, duchongnhan: { attack: 1 } } };   // dáng đã vẽ sẵn binh khí trong tay
 class TyAtlas {
-  constructor(cls, A, F) { this.cls = cls; this.A = A; this.F = F; this.img = A.img; this.m = { ...A.m, anims: { ...A.m.anims, ...F.m.anims, ult: F.m.anims.cast } }; }
-  pick(a) { return a === 'ult' ? [this.F, 'cast'] : this.F.m.anims[a] ? [this.F, a] : [this.A, a]; }
+  constructor(cls, A, ma) { this.cls = cls; this.ma = ma; this.A = A; this.F = null; this.img = A.img; this.m = { ...A.m }; }
+  nap() { if (this.F) return true; const F = tinyAtlas(tyFile(this.ma + this.cls)[1]); if (!F) return false; this.F = F; this.m = { ...this.A.m, anims: { ...this.A.m.anims, ...F.m.anims, ult: F.m.anims.cast } }; return true; }   // tờ đánh, thi triển nặng hơn: chỉ tải khi mình mặc hoặc người mặc ra tay
+  pick(a) { if (!this.F && (a === 'ult' || !this.A.m.anims[a])) this.nap(); const F = this.F; return F && a === 'ult' ? [F, 'cast'] : F && F.m.anims[a] ? [F, a] : [this.A, this.A.m.anims[a] ? a : 'walk']; }
   draw(ctx, anim, dir, frame, x, y, scale, opts) { const [S, a] = this.pick(anim); S.draw(ctx, a, dir, frame, x, y, scale, opts); }
   frames(a) { const [S, n] = this.pick(a); return S.frames(n); }
   box(a, d) { return this.A.box(a, d); }
   source(t) { return this.A.source(t); }
   topH() { return this.A.topH(); }
   headBox() { return this.A.headBox(); }
-  weapon(a) { const H = HELD[this.cls]; return H && H[a === 'ult' ? 'cast' : a] ? 1 : null; }
+  weapon(a) { const H = HELD[this.ma][this.cls]; return H && H[a === 'ult' ? 'cast' : a] ? 1 : null; }
   drawIdle() { return false; }
   need() {} ready() { return true; }
 }
-function tyOf(cls) { if (TY[cls]) return TY[cls]; const A = tinyAtlas('ty_' + cls), F = tinyAtlas('tf_' + cls); if (!A || !F) return null; const T = new TyAtlas(cls, A, F); return (TY[cls] = { cls, walk: T, fight: T, bake: T, ty: 1 }); }
+const tyFile = k => k[0] === 'm' ? ['tm_' + k.slice(1), 'tn_' + k.slice(1)] : ['ty_' + k.slice(1), 'tf_' + k.slice(1)];
+function tyOf(cls, ma) {
+  const k = ma + cls, n = performance.now(); if (TY[k]) { TY[k].t = n; return TY[k]; } const A = tinyAtlas(tyFile(k)[0]); if (!A) return null; const T = new TyAtlas(cls, A, ma); TY[k] = { cls, walk: T, fight: T, bake: T, ty: 1, t: n };
+  const g = globalThis.__tldGame, st = g && g.state, mk = st && st.ol ? (outfitCode(st)[0] || '') + st.ol.cls : ''; if (k === mk) T.nap(); const L = Object.entries(TY).filter(e => e[0] !== mk).sort((x, y) => x[1].t - y[1].t);   // bộ của người khác lâu không thấy thì bỏ bớt, giữ bộ mình đang mặc
+  for (const [q, e] of L) { if (Object.keys(TY).length <= (gfx.touch ? 4 : 7) || n - e.t < 15000) break; delete TY[q]; tyFile(q).forEach(dropTiny); } return TY[k];
+}
 globalThis.__olLook = o => { if (!o || !o.cls) return null; let c = ''; try { c = outfitCode({ ol: o }); } catch (e) {} const e = dressOf(o.cls, c); return e ? e.walk : null; };
 // trả bộ hình đang mặc, hoặc null khi tờ mảnh chưa tải xong. Người khác thì dùng bản chụp sẵn (e.bake) cho nhẹ máy
 globalThis.__olRigSit = (cls, code, mine) => { const e = dressOf(cls, code); return e && !e.ty ? (mine ? e.walk : e.bake) : null; };   // người ngồi trên lưng thú mặc đúng trang bị (olthu.js)
-export function dressOf(cls, code) { return !code || !AT[cls] ? null : code[0] === 't' ? tyOf(cls) : code[0] === 'k' ? rigOf(cls, code) : null; }
+export function dressOf(cls, code) { return !code || !AT[cls] ? null : laCos(code) ? tyOf(cls, code[0]) : code[0] === 'k' ? rigOf(cls, code) : null; }
 // gọi mỗi khung: người chơi mặc đúng bộ đồ đang trang bị
 export function outfitTick(game) {
   const p = game.player, st = game.state; if (!p || !st || !st.online || !st.ol || p.form === 'soul') return; const n = performance.now(); if (n - (p._ofT || 0) < 400) return; p._ofT = n;

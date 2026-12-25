@@ -1,14 +1,14 @@
 // Bản Online · BẢNG NHIỆM VỤ: mỗi ngày 6 nhiệm vụ theo cấp người chơi (săn quái từng bãi, tinh anh, boss, thăng cấp, hạ quái bất kỳ).
 // Thưởng: kinh nghiệm, đá cường hóa, trang bị theo bậc của người chơi; xong cả 6 thêm 1 món Địa phẩm.
-import { W, H, bus } from './core.js?v=236079';
-import { ENEMIES, CHARACTERS } from './data.js?v=236079';
+import { W, H, bus } from './core.js?v=241892';
+import { ENEMIES, CHARACTERS } from './data.js?v=241892';
 const eName = t => { const d = ENEMIES[t]; return d ? (d.name || (CHARACTERS[d.char] || {}).name || t) : t; };
-import { ui, button, toast, note, FONT } from './ui.js?v=236079';
-import { save } from './quest.js?v=236079';
-import { OL_MAPS, olMobExp } from './oldata.js?v=236079';
-import { olGainExp } from './online.js?v=236079';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogIcon, ogName, OG_Q } from './olgear.js?v=236079';
-import { daoCua, addDiem, bac, PT_NAME, PT_COL } from './oldv.js?v=236079';
+import { ui, button, toast, note, FONT } from './ui.js?v=241892';
+import { save } from './quest.js?v=241892';
+import { OL_MAPS, olMobExp } from './oldata.js?v=241892';
+import { olGainExp } from './online.js?v=241892';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogIcon, ogName, OG_Q } from './olgear.js?v=241892';
+import { daoCua, addDiem, bac, PT_NAME, PT_COL } from './oldv.js?v=241892';
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const pick = (a, r) => a[Math.floor(r() * a.length)];
@@ -77,7 +77,7 @@ export function drawOqPanel(ctx, game) {
     const icon = { kill: '⚔', elite: '✦', boss: '☠', moc: '☠', any: '∞', dao: '⚔', vl: '☠', tn: '✎' }[q.kind] || '•'; txt(ctx, icon, x + 50, ry + rh / 2 + 9, 25, q.claimed ? '#888' : col || '#ffcf7a', { align: 'center' });
     txt(ctx, q.text, x + 80, ry + 23, 16, q.claimed ? '#999' : '#f3e9d2', { bold: true, max: 560 }); const bw = 190, k = Math.min(1, q.have / q.need), by = ry + rh - 20;
     ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x + 80, by, bw, 10); ctx.fillStyle = done ? '#9fe68a' : '#6fb6ff'; ctx.fillRect(x + 80, by, bw * k, 10); txt(ctx, `${Math.min(q.have, q.need)}/${q.need}`, x + 80 + bw + 8, by + 10, 13, '#f3e9d2'); txt(ctx, thuong, x + 338, by + 10, 13, col || '#ffe9b0', { max: 332 });
-    if (q.claimed) txt(ctx, 'Đã nhận', x + w - 110, ry + rh / 2 + 5, 14, '#999', { align: 'center' }); else button(ctx, done ? 'Nhận thưởng' : 'Đang làm', x + w - 178, ry + (rh - 36) / 2, 140, 36, fn, { size: 14, primary: done, disabled: !done });
+    if (q.claimed) txt(ctx, 'Đã nhận', x + w - 110, ry + rh / 2 + 5, 14, '#999', { align: 'center' }); else { const di = !done && (q.kind === 'kill' ? OL_MAPS[q.map] : q.kind === 'elite' || q.kind === 'any'); button(ctx, done ? 'Nhận thưởng' : di ? '▶ Tự đi tới' : 'Đang làm', x + w - 178, ry + (rh - 36) / 2, 140, 36, di ? () => { if (globalThis.__olTuDi) globalThis.__olTuDi(game, () => q.have >= q.need ? null : q.kind === 'kill' ? { sid: q.map, fight: true, key: q.type } : { sid: globalThis.__olBaiHop(game.state), fight: true, tinh: q.kind === 'elite' ? 1 : 0 }); } : fn, { size: 14, primary: done, disabled: !done && !di }); }
   };
   Q.list.forEach((q, i) => hang(q, y + 68 + i * 58, 53, `${Math.round(q.rew.pts * kT).toLocaleString('vi-VN')} kinh nghiệm · ${q.rew.stone} đá · 1 đồ ${OG_Q[q.rew.gq].name}${br ? ` · +8 ${PT_NAME[br].toLowerCase()}` : ''}`, OG_Q[q.rew.gq].col, () => claim(game, q)));
   const gy = y + 68 + 6 * 58 + 20, GH = ghList(st); txt(ctx, br === 'm' ? 'Việc của ma đạo' : br ? 'Treo thưởng truy sát ma tu' : 'Việc giang hồ', x + 28, gy + 2, 16, br ? PT_COL[br] : '#9fd8ff', { bold: true }); if (!br) txt(ctx, 'Lên cấp 10 chọn Chính Đạo hoặc Ma Đạo rồi mới nhận được: hạ người khác đạo, săn quái Vô Luật Thành, lệnh truy nã.', x + 28, gy + 34, 14, '#c9b48a', { max: w - 60 });

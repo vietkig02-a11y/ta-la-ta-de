@@ -3,21 +3,21 @@
 //  · nhiệm vụ bang mỗi ngày · cửa hàng cống hiến · chiêu mộ đạo hữu · bang chiến (olinst.js)
 //  Chưa nối máy chủ: dữ liệu lưu theo nhân vật, thành viên là đạo hữu do máy điều khiển. Có máy chủ thì danh sách người thật nằm ở bảng cũ (olnet.js).
 // ============================================================
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=236079';
-import { askLine } from './olnhap.js?v=236079';
-import { W, H, bus, input } from './core.js?v=236079';
-import { addText } from './combat.js?v=236079';
-import { ui, button, toast, note, portrait } from './ui.js?v=236079';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=236079';
-import { save } from './quest.js?v=236079';
-import { OL_CLASSES, olExpNeed } from './oldata.js?v=236079';
-import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=236079';
-import { olRefresh } from './online.js?v=236079';
-import { giveMat } from './olbreak.js?v=236079';
-import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=236079';
-import { emblem, openAct, actState, DAILY } from './olinst.js?v=236079';
-import { drawPlaque } from './oldanh.js?v=236079';
-import { randPhu, givePhu, phuName } from './olphu.js?v=236079';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=241892';
+import { askLine } from './olnhap.js?v=241892';
+import { W, H, bus, input } from './core.js?v=241892';
+import { addText } from './combat.js?v=241892';
+import { ui, button, toast, note, portrait } from './ui.js?v=241892';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=241892';
+import { save } from './quest.js?v=241892';
+import { OL_CLASSES, olExpNeed } from './oldata.js?v=241892';
+import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=241892';
+import { olRefresh } from './online.js?v=241892';
+import { giveMat } from './olbreak.js?v=241892';
+import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=241892';
+import { emblem, openAct, actState, DAILY } from './olinst.js?v=241892';
+import { drawPlaque } from './oldanh.js?v=241892';
+import { randPhu, givePhu, phuName } from './olphu.js?v=241892';
 
 const G = () => globalThis.__tldGame, today = () => new Date().toLocaleDateString('en-CA'), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const B_MAX = 10, needExp = lv => Math.round(350 * Math.pow(lv, 1.75)), cap = lv => 14 + lv * 4;

@@ -1,16 +1,16 @@
 // ============================================================
 // BẢNG NGHỀ ẨN · THẾ LỰC · CHẾ TÁC · KHO LINH VẬT (bản Online) — luật ở olng.js, dữ liệu ở olngd.js
 // ============================================================
-import { W, H, bus, input } from './core.js?v=236079';
-import { ui, button, toast } from './ui.js?v=236079';
-import { save } from './quest.js?v=236079';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=236079';
-import { cell } from './olart.js?v=236079';
-import { askBox } from './olbao.js?v=236079';
+import { W, H, bus, input } from './core.js?v=241892';
+import { ui, button, toast } from './ui.js?v=241892';
+import { save } from './quest.js?v=241892';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=241892';
+import { cell } from './olart.js?v=241892';
+import { askBox } from './olbao.js?v=241892';
 
-import { skArt } from './olcity.js?v=236079';
-import * as D from './olngd.js?v=236079';
-import { ngOf, tlOf, ngmOf, ngiOf, ngP, ngIn, tlIn, ngStep, tlStep, stepDone, stepText, ngJoin, tlJoin, upExt, ngNext, tlNext, useNg, extText, extDur, slotIx, slotFits, setSlot, craft, craftP, giaiW, craftCost, craftWhy, useMon, useCd, monIcon, ngmIcon, danOn, qkOf, tlB, qEvent } from './olng.js?v=236079';
+import { skArt } from './olcity.js?v=241892';
+import * as D from './olngd.js?v=241892';
+import { ngOf, tlOf, ngmOf, ngiOf, ngP, ngIn, tlIn, ngStep, tlStep, stepDone, stepText, ngJoin, tlJoin, upExt, ngNext, tlNext, useNg, extText, extDur, slotIx, slotFits, setSlot, craft, craftP, giaiW, craftCost, craftWhy, useMon, useCd, monIcon, ngmIcon, danOn, qkOf, tlB, qEvent } from './olng.js?v=241892';
 const { NGHE, NG_ID, THELUC, TL_ID, NG_MATS, MON, PHAM, GIAI, NG_Q, TL_Q, NG_LV, TL_LV, pc } = D;
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, box = (ctx, x, y, w, h, f = 'rgba(255,255,255,0.05)', s, r = 10) => { ctx.fillStyle = f; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); if (s) { ctx.strokeStyle = s; ctx.lineWidth = 1.6; ctx.stroke(); } };
 function wrap(ctx, s, x, y, w, sz, lh, col, n = 3) { ctx.font = `${sz}px sans-serif`; let l = '', i = 0; for (const k of String(s || '').split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { if (i < n) txt(ctx, l, x, y + i * lh, sz, col); i++; l = k; } else l = q; } if (l && i < n) { txt(ctx, l, x, y + i * lh, sz, col); i++; } return i; }
@@ -34,11 +34,13 @@ function chain(ctx, o, X, x, y, w) {
 function quest(ctx, game, o, X, x, y, w) {   // khung bước đang làm, trả về chiều cao
   const S = X === 'n' ? ngStep(o) : tlStep(o); chain(ctx, o, X, x, y, w); box(ctx, x, y + 68, w, 74, 'rgba(255,214,130,0.09)', 'rgba(255,214,130,0.45)'); txt(ctx, S.t, x + 18, y + 96, 18, '#ffe28a', { bold: true }); txt(ctx, S.d, x + 18, y + 122, 14.5, INK, { max: w - 330 }); txt(ctx, stepText(o, X), x + w - 292, y + 112, 22, stepDone(o, X) ? '#9fe68a' : '#ffd76a', { align: 'right', bold: true }); const B = (s, fn, pr = true) => button(ctx, s, x + w - 278, y + 84, 262, 42, fn, { size: 16, primary: pr });
   const st = X === 'n' ? ngOf(o) : tlOf(o), act = t => () => { ui.actTab = t; ui.panel = 'olact'; };
-  if (S.ev === 'gap') B(toHere(game, 'ol_thuongthanh') ? (X === 'n' ? 'Tìm Vô Danh Ẩn Sĩ quanh đây' : 'Tìm sứ giả thế lực quanh đây') : 'Tới Thượng Thành', () => { if (toHere(game, 'ol_thuongthanh')) { ui.panel = null; toast(X === 'n' ? 'Ẩn sĩ đội nón tre, chống gậy, đứng phía tây quảng trường.' : 'Năm sứ giả đứng quanh quảng trường phía đông.', false); } else go(game, 'ol_thuongthanh'); });
-  else if (S.ev === 'elite') B('Đi săn tinh anh', () => { ui.panel = 'oltele'; }, false); else if (S.ev === 'big') B('Mở bảng Hoạt động', act('tienlo'), false); else if (S.ev === 'boss') B('Tới Boss phòng', act('boss'), false); else if (S.ev === 'tran') B('Khiêu chiến thần minh', act('than'), false);
+  const buoc = st.q, tu = (goal, xong) => () => { const g = () => st.q === buoc ? goal() : null; g.xong = xong; globalThis.__olTuDi(game, g); }, sg = THELUC[ui.tlSel] || THELUC[st.want] || THELUC.cp;   // tự đi tới chỗ của bước đang làm
+  const toi = (sid, npc, xong) => () => { if (!toHere(game, sid)) go(game, sid); tu(() => ({ sid, npc }), xong)(); };   // ở xa thì dịch chuyển tới nơi rồi đi bộ tiếp
+  if (S.ev === 'gap') B(X === 'n' ? '▶ Tự đi gặp Vô Danh Ẩn Sĩ' : `▶ Tự đi gặp ${sg.who}`, toi('ol_thuongthanh', X === 'n' ? 'ng_an' : sg.npc, 'Đã gặp, xem bước kế tiếp.'));
+  else if (S.ev === 'elite') B('▶ Tự đi săn tinh anh', tu(() => ({ sid: globalThis.__olBaiHop(game.state), fight: true, tinh: 1 }), 'Đã đủ số tinh anh.')); else if (S.ev === 'big') B('Mở bảng Hoạt động', act('tienlo'), false); else if (S.ev === 'boss') B('Tới Boss phòng', act('boss'), false); else if (S.ev === 'tran') B('Khiêu chiến thần minh', act('than'), false);
   else if (S.ev === 'lenh' && X === 'n') txt(ctx, 'Chọn ẩn môn bên dưới', x + w - 147, y + 112, 15, '#9fe68a', { align: 'center', bold: true });
   else if (S.ev === 'lenh') B(`Nộp ${S.n} lệnh, ${fmt(S.gold)} bạc`, () => { if (!st.want) return toast('Gặp sứ giả để chọn thế lực trước.', false); if (!stepDone(o, 't')) return toast('Chưa đủ Thế Lực Lệnh hoặc bạc.', false); useNg(o, 'thelenh', S.n); o.gold -= S.gold; tlNext(game); bus.emit('sfx', 'upgrade'); }, stepDone(o, 't'));
-  else if (S.ev === 'thuve') B('Vào đấu thủ vệ', () => globalThis.__olThi && globalThis.__olThi(game, 'n', st.want)); else if (S.ev === 'thi') B('Vào thí luyện', () => globalThis.__olThi && globalThis.__olThi(game, 't', st.want)); else if (S.ev === 'baisu') B(toHere(game, NGHE[st.want].map) ? `Tới gặp ${NGHE[st.want].who}` : `Tới ${NGHE[st.want].sect}`, () => { if (toHere(game, NGHE[st.want].map)) ui.panel = null; else go(game, NGHE[st.want].map); });
+  else if (S.ev === 'thuve') B('Vào đấu thủ vệ', () => globalThis.__olThi && globalThis.__olThi(game, 'n', st.want)); else if (S.ev === 'thi') B('Vào thí luyện', () => globalThis.__olThi && globalThis.__olThi(game, 't', st.want)); else if (S.ev === 'baisu') B(`▶ Tự đi gặp ${NGHE[st.want].who}`, toi(NGHE[st.want].map, NGHE[st.want].npc, 'Đã bái sư.'));
 }
 // hàng chiêu: biểu tượng, tên, tác dụng, cấp, nút nâng, nút đặt ô
 function skRow(ctx, game, o, X, j, q, x, y, w, col, preview) {

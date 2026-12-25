@@ -4,7 +4,7 @@
 //  · Mỗi lần ra đòn / thi triển chỉ phán định MỘT lần cho mỗi mục tiêu: chiêu nhiều nhát cũng né trọn, chí mạng trọn
 //  · Ba lối đánh, mỗi lối một hệ cận chiến + một hệ tầm xa; cận chiến mạnh hơn 15% (sát thương và khí huyết)
 // ============================================================
-import { OL_CLASSES, OL_SKILLS, OL_DP, OL_DP2, OL_CAP1, OL_CAP2, olDp, olMobExp, olMobGold } from './oldata.js?v=236079';
+import { OL_CLASSES, OL_SKILLS, OL_DP, OL_DP2, OL_CAP1, OL_CAP2, olDp, olMobExp, olMobGold } from './oldata.js?v=241892';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ROLE = {
@@ -20,8 +20,8 @@ const BAL0 = [1, 1, 1, 1];
 export const pvpK = (cls, L, br) => 1 + ((BAL[cls] || BAL0)[br === 'm' ? 3 : 2] - 1) * clamp((L - 15) / 35, 0, 1);
 export const MELEE_K = 1.15;
 export const isMelee = cls => !(OL_CLASSES[cls] || {}).ranged;
-// trần tỉ lệ (%)
-export const CAP = { crit: 70, dodge: 45, counter: 65, pen: 50 };
+// trần: né đòn 70%, hồi máu và chân khí đã mất 70%, mọi dòng khác 80%
+export const CAP = { crit: 80, dodge: 70, counter: 80, pen: 80 }, TRAN = 0.8, TRAN_HOI = 0.7, TRAN_SPD = 0.5;
 export const CRIT_K = 2, REFLECT = 0.5;
 
 // ---------- CHỈ SỐ NHÂN VẬT ----------
@@ -42,9 +42,9 @@ export function calc(o, g, B = {}, br = 'p', mount = 1) {
   atk *= (1 + (g.atk || 0)) * (1 + (B.atk || 0)); hp *= (1 + (g.hp || 0)) * (1 + (B.hpP || 0)); mp *= 1 + (g.mpp || 0); def = def * (1 + (g.defp || 0) + (B.def || 0)) + (g.def || 0);
   const r1 = v => Math.round(v * 10) / 10;
   return { atk: Math.round(atk), hp: Math.round(hp), mp: Math.round(mp), def: Math.round(def), crit: r1(Math.min(CAP.crit, crit)), dodge: r1(Math.min(CAP.dodge, dodge)), counter: r1(Math.min(CAP.counter, counter)), pen: r1(Math.min(CAP.pen, pen)),
-    spd: 250 * C.spd * (1 + Math.min(0.3, g.spd || 0)) * mount,
-    hpReg: (24 + L * 11 + A('vit') * 7.5 + A('str') * 2.5 + (g.hpReg || 0)) * (1 + (B.reg || 0)), mpReg: (10 + L * 1.4 + A('int') * 1.1 + (g.mpReg || 0)) * (1 + (B.reg || 0)), lost: Math.min(0.5, g.lost || 0), lostM: Math.min(0.5, g.lostM || 0), rsP: Math.min(0.5, g.rsP || 0), rsM: Math.min(0.5, g.rsM || 0),
-    br, lv: L, red: Math.min(0.4, g.red || 0), cdr: Math.min(0.3, g.cdr || 0), skUp: Math.min(10, g.skUp || 0), skDf: Math.min(10, g.skDf || 0), dmg: (g.dmg || 0) + ((br === 'm' ? g.dmgM : g.dmgP) || 0) };   // % sát thương theo đường tu: chỉ tính khi món đồ đúng đường tu của người mặc
+    spd: 250 * C.spd * (1 + Math.min(TRAN_SPD, g.spd || 0)) * mount,
+    hpReg: (24 + L * 11 + A('vit') * 7.5 + A('str') * 2.5 + (g.hpReg || 0)) * (1 + (B.reg || 0)), mpReg: (10 + L * 1.4 + A('int') * 1.1 + (g.mpReg || 0)) * (1 + (B.reg || 0)), lost: Math.min(TRAN_HOI, g.lost || 0), lostM: Math.min(TRAN_HOI, g.lostM || 0), rsP: Math.min(TRAN, g.rsP || 0), rsM: Math.min(TRAN, g.rsM || 0),
+    br, lv: L, red: Math.min(TRAN, g.red || 0), cdr: Math.min(TRAN, g.cdr || 0), skUp: Math.min(10, g.skUp || 0), skDf: Math.min(10, g.skDf || 0), dmg: (g.dmg || 0) + ((br === 'm' ? g.dmgM : g.dmgP) || 0) };   // % sát thương theo đường tu: chỉ tính khi món đồ đúng đường tu của người mặc
 }
 // LỰC CHIẾN: một con số gộp sức đánh (công lực, chí mạng, xuyên giáp, cấp chiêu) và sức chịu (khí huyết, phòng thủ, né, phản, kháng)
 export const powerOf = S => Math.round(S.atk * 4 * (1 + (S.dmg || 0)) * (1 + (S.crit || 0) / 140) * (1 + (S.pen || 0) / 260) * (1 + 0.035 * (S.skUp || 0)) + (S.hp / 4 + S.def * 3) * (1 + (S.dodge || 0) / 150 + (S.counter || 0) / 220 + (S.red || 0) * 0.8 + ((S.rsP || 0) + (S.rsM || 0)) * 0.35 + (S.skDf || 0) * 0.02 + (S.lost || 0) * 0.8) + (S.mp || 0) * 0.15 + (S.lostM || 0) * 1500);
@@ -65,7 +65,7 @@ export function refOf(L) {
 }
 // ---------- GIÁP: phần sát thương lọt qua ----------
 const armK = lv => refOf(clamp(lv, 1, 110)).def * 1.25;
-export const armOf = (def, lv) => Math.min(0.78, def / (def + armK(lv)));                       // tỉ lệ giáp chặn được
+export const armOf = (def, lv) => Math.min(TRAN, def / (def + armK(lv)));                       // tỉ lệ giáp chặn được
 export const olTaken = (S, atkLv, pen) => (pen ? 1 : 1 - armOf(S.def, atkLv)) * (1 - (S.red || 0));
 export const MOB_ARM = { mob: 0.05, elite: 0.13, boss: 0.13, world: 0.45 };   // quái thường và boss trong phòng giáp mỏng để đánh thấy đã tay; Yêu Đế thế giới giáp dày vì máu tính theo 10 người đánh 5 phút
 
@@ -92,7 +92,8 @@ export const olLvMul = diff => { const d = Math.abs(diff); return d > 10 ? 0.03 
 const ttk = L => 2.6 + 5.4 * Math.min(1, L / 60) + 1.6 * clamp((L - 60) / 40, 0, 1);
 const pct = L => 0.026 + 0.012 * Math.min(1, L / 50);
 export const BIG = lv => lv % 10 === 0;
-// từ cấp 91 trở lên quái mạnh hẳn: khí huyết tới ×1,7, sát thương tới ×1,55 ở cấp 100
+// từ cấp 91 trở lên quái mạnh hẳn: khí huyết tới ×1,7, sát thương tới ×1,55 ở cấp 100 · quái từ cấp 90 dày máu thêm 15% (HP9)
+const HP9 = L => L >= 90 ? 1.15 : 1;
 const up9 = (L, k) => L <= 90 ? 1 : 1 + k * (0.4 + 0.6 * Math.min(1, (L - 91) / 9));
 export function olMobStat(L, kind) {
   const R = refOf(L), base = R.dps * ttk(L) * up9(L, 0.7), hit1 = R.hp * pct(L) / (1 - armOf(R.def, L)) * up9(L, 0.55);
@@ -101,7 +102,7 @@ export function olMobStat(L, kind) {
   // Yêu Đế thế giới: 10 người cùng cấp KHÔNG mặc đồ, cộng hết vào công, đánh liên tục hơn 5 phút mới hạ
   if (kind === 'world') return { hp: Math.round(R.bare * 10 * 300 * 1.35), atk: Math.round(hit1 * 4.6), exp: 0, gold: Math.round(olMobGold(L) * 120) };
   const k = kind === 'lord' ? { hp: 11, atk: 1.9, exp: 0, gold: 14 } : kind === 'elite' ? { hp: 3.2, atk: 1.5, exp: 4, gold: 4 } : { hp: 1, atk: 1, exp: 1, gold: 1 };
-  return { hp: Math.round(base * k.hp), atk: Math.round(hit1 * k.atk), exp: Math.round(olMobExp(L) * k.exp), gold: Math.round(olMobGold(L) * k.gold) };
+  return { hp: Math.round(base * k.hp * HP9(L)), atk: Math.round(hit1 * k.atk), exp: Math.round(olMobExp(L) * k.exp), gold: Math.round(olMobGold(L) * k.gold) };
 }
 // nhịp chiêu: hệ số sát thương mỗi giây (một mục tiêu) khi dùng xoay vòng mọi chiêu đã mở + đánh thường chen giữa
 export function rotK(L, cls = 'tadiem') {

@@ -6,22 +6,22 @@
 //  · Không có người thật thì đạo hữu máy đóng vai cướp và đội xe để chơi được ngay
 //  Chủ xe tính mọi thứ; máy khác nhận vị trí, máu xe và gửi đòn đánh vào xe
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=236079';
-import { addText, addFx, pfx, fx } from './combat.js?v=236079';
-import { ui, button, toast, note, portrait } from './ui.js?v=236079';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=236079';
-import { save } from './quest.js?v=236079';
-import { HX } from './olx.js?v=236079';
-import { art, cell, cover } from './olart.js?v=236079';
-import { SIDE } from './pxside.js?v=236079';
-import { spawnMob } from './online.js?v=236079';
-import { quaiOf } from './olquai.js?v=236079';
-import { Hero, botFit, teamOf, heroOf } from './olbot.js?v=236079';
-import { NET, onNet, toHere, toOne, toFast, isMate, mates, myId, peer, peers, netOn } from './olnet.js?v=236079';
-import { themNpc } from './olnpcm.js?v=236079';
-import { skPreloadFar } from './olskfx.js?v=236079';
-import { serverNews } from './olbao.js?v=236079';
-import { giveNg } from './olng.js?v=236079';
+import { W, H, bus, gfx } from './core.js?v=241892';
+import { addText, addFx, pfx, fx } from './combat.js?v=241892';
+import { ui, button, toast, note, portrait } from './ui.js?v=241892';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=241892';
+import { save } from './quest.js?v=241892';
+import { HX } from './olx.js?v=241892';
+import { art, cell, cover } from './olart.js?v=241892';
+import { SIDE } from './pxside.js?v=241892';
+import { spawnMob } from './online.js?v=241892';
+import { quaiOf } from './olquai.js?v=241892';
+import { Hero, botFit, teamOf, heroOf } from './olbot.js?v=241892';
+import { NET, onNet, toHere, toOne, toFast, isMate, mates, myId, peer, peers, netOn } from './olnet.js?v=241892';
+import { themNpc } from './olnpcm.js?v=241892';
+import { skPreloadFar } from './olskfx.js?v=241892';
+import { serverNews } from './olbao.js?v=241892';
+import { giveNg } from './olng.js?v=241892';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), today = () => new Date().toLocaleDateString('en-CA'), nk = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2);
 export const SID = 'ol_tieulo', LV = 15, LUOT = 5, CUOP = 5, HO = 8;
@@ -59,7 +59,7 @@ globalThis.__olXeDmg = (t, amount, src, o = {}) => t.trung ? t.trung((src && (sr
 // ---------- MỞ CHUYẾN ----------
 export function apTieu(game) {
   const o = game.state.ol, T = st0(o); if (o.lv < LV) return toast(`Áp tiêu mở từ cấp ${LV}.`, false); if (C) return toast('Đang áp một chuyến rồi.', false); if (game.scene.id !== SID) return dich(game, 'ap'); if (T.cuop) return toast('Đang theo nghề cướp, đổi sang áp tiêu ở bảng này trước.', false);
-  const p = game.player, xe = new Xe(T.q, o.lv, o.nm || 'Ngươi'), du = T.n < LUOT; T.n++; C = { xe, q: T.q, du, v: Math.round(giaXe(o, T.q) * (du ? 1 : 0.35)), s: 0, i: 0, st: 'di', t: 0, ho: new Map(), cuop: new Map(), al: [], n: 0, seq: Math.floor(Math.random() * 1e4), xa: 0 }; T.q = quayXe(0); T.doi = 0; game.allies.push(xe); p.x = xe.x + 90; p.y = xe.y + 50; if (game.scene.snap) game.scene.snap(p); ui.panel = null; if (o.mountOn) { o.mountOn = false; }
+  const p = game.player, xe = new Xe(T.q, o.lv, o.nm || 'Ngươi'), du = T.n < LUOT; T.n++; C = { xe, q: T.q, du, v: Math.round(giaXe(o, T.q) * (du ? 1 : 0.35)), s: 0, i: 0, st: 'di', t: 0, ho: new Map(), cuop: new Map(), al: [], n: 0, seq: Math.floor(Math.random() * 1e4), xa: 0 }; T.q = quayXe(0); T.doi = 0; game.allies.push(xe); p.x = xe.x + 90; p.y = xe.y + 50; if (game.scene.snap) game.scene.snap(p); ui.panel = null;
   teamOf(game).slice(0, 2).forEach((h, i) => { const a = new Hero(heroOf(h.id, clamp(h.lv, o.lv - 3, o.lv + 2)), xe.x - 80 - i * 30, xe.y + 60, 'ally'); a.lite = true; a.dmgK = 0.7; a.sight = 420; a.dressed = !gfx.touch; a.tieu = 1; game.allies.push(a); C.al.push(a); }); save(game.state); note(`Xe ${XE[C.q][0]} khởi hành · trị giá ${fmt(C.v)} bạc`, [255, 215, 120]); bus.emit('sfx', 'boss'); for (const m of mates()) if (m.i.s === NET.ph.s) toOne(m.id, 'tm', o.nm || '');
 }
 onNet('tm', ({ d }) => toast(`${String(d).slice(0, 20)} vừa khởi hành xe tiêu: đi gần xe để hộ tống, tới nơi cùng chia bạc.`, true));

@@ -5,16 +5,16 @@
 //  · Bộ khóa theo phái: vũ khí, mũ / áo / quần (mỗi loại có bản Công và bản Thủ), giày, găng, dây, nhẫn, đai, ngọc bội — chỉ số theo lối đánh của phái
 //  · Đồ chung phái nào cũng mặc: găng, giày, nhẫn, ngọc bội, đai hồi phục · đai đơn một tiềm năng · dây tăng cấp chiêu công / thủ · dây bốn tiềm năng · ngọc bội song tuyệt
 //  · Mỗi chỉ số chính của từng món chênh nhau (độ chuẩn 80–100%), dòng phụ ngẫu nhiên: Thiên 3 · Địa, Huyền 2 · Tinh, Lương 1; cường hóa tăng cả chỉ số chính lẫn dòng phụ
-//  · Cộng dồn từ trang bị, mỗi chỉ số phần trăm không vượt quá 70%
+//  · Cộng dồn từ trang bị: hồi máu, hồi chân khí, né đòn không quá 70%, mỗi chỉ số phần trăm khác không quá 80%
 // Ảnh: ol_eqs_<phái>.webp (đồ trường phái khóa nhân vật: 4 cột trường phái × mũ, áo, quần, vũ khí) · ol_eqsp.webp (giày, găng, nhẫn Sát Phạt) · ol_eqs1/2.webp (đồ trường phái chung, bậc thấp / cao)
 //      ol_eqc_<phái>.webp (đồ khóa phái, 10 cột ô × 6 hàng kiểu) · ol_eqd1/2.webp (đồ chung đặc biệt) · ol_eq_icons.webp (đồ chung thường).
-import { W, H, bus, assets } from './core.js?v=236079';
-import { addText } from './combat.js?v=236079';
-import { ui, button, toast, note, FONT } from './ui.js?v=236079';
-import { save } from './quest.js?v=236079';
-import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=236079';
-import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=236079';
-import { art } from './olart.js?v=236079';
+import { W, H, bus, assets } from './core.js?v=241892';
+import { addText } from './combat.js?v=241892';
+import { ui, button, toast, note, FONT } from './ui.js?v=241892';
+import { save } from './quest.js?v=241892';
+import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=241892';
+import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=241892';
+import { art } from './olart.js?v=241892';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
@@ -28,7 +28,7 @@ export const OG_Q = [
   { name: 'Địa', col: '#ffb347', rgb: [255, 179, 71], mul: 0.89, nsub: 2, gr: [0, 14, 38, 36, 12] },
   { name: 'Thiên', col: '#ff5a5a', rgb: [255, 90, 90], mul: 1, nsub: 3, gr: [0, 0, 22, 46, 32] },
 ];
-export const OG_CAP = 0.7;                                                 // trần cộng dồn từ trang bị của mỗi chỉ số phần trăm
+export const OG_CAP = 0.8, OG_CAP2 = { dodge: 0.7, lost: 0.7, lostM: 0.7 };   // trần cộng dồn từ trang bị: hồi máu, hồi chân khí, né đòn 70% · các dòng phần trăm khác 80%
 const STARF = [0.45, 0.6, 0.75, 0.9, 1];                                   // hệ số theo sao của dòng phụ
 const EF = lv => (1 + 0.05 * (lv || 0) + 0.03 * Math.max(0, (lv || 0) - 10)) / 1.9, ES = lv => (1 + 0.02 * (lv || 0)) / 1.3, TF = t => t <= 10 ? 0.4 + 0.6 * (t - 1) / 9 : 1 + 0.01 * (t - 10), RF = r => 0.8 + 0.2 * (r ?? 0.5);
 const TL = t => t <= 10 ? 0.68 + 0.32 * (t - 1) / 9 : 1;   // hồi máu, chân khí đã mất: đồ cấp thấp cũng đủ rõ
@@ -192,7 +192,7 @@ export function ogAllKinds() { const L = []; for (const [sl] of OG_SLOTS) for (c
 export function ogRollSub(n) { const free = Object.keys(SUB), R = {}; for (let i = 0; i < n; i++) { const k = free.splice(pickW(free.map(x => SUBW[x])), 1)[0]; R[k] = pickW(OG_Q[5].gr); } return R; }
 export const ogSubVal = (k, t, g) => PTS[k] ? Math.max(1, Math.round(subBase(k, t, g, 0.5) * 1.3)) : r4(subBase(k, t, g, 0.5) * 1.3);
 export const ogPctTxt = (k, v) => pct(k, v);
-// tổng chỉ số trang bị đang mặc → st.ol.gb (olluat.js calc đọc). Mỗi chỉ số phần trăm cộng dồn tối đa 70%
+// tổng chỉ số trang bị đang mặc → st.ol.gb (olluat.js calc đọc). Mỗi chỉ số phần trăm cộng dồn tối đa 80% (hồi máu, hồi khí, né đòn 70%)
 const PCT = ['atk', 'hp', 'mpp', 'defp', 'red', 'spd', 'dodge', 'pen', 'counter', 'dmgP', 'dmgM', 'rsP', 'rsM', 'attrP', 'cdr', 'nhd'];
 export function ogRecalc(st) {
   const g = ogState(st), b = {}, dao = st.ol.lv ? olBranch(st.ol) : 'p', worn = Object.values(g.on).map(u => g.bag.find(x => x.uid === u)).filter(it => it && (!it.dao || it.dao === dao));   // đồ độc quyền trái đạo: không có tác dụng
@@ -203,7 +203,7 @@ export function ogRecalc(st) {
   if (globalThis.__olGemBonus) globalThis.__olGemBonus(st, worn, b);   // ngọc khảm (olextra.js)
   if (globalThis.__ofSet) globalThis.__ofSet(worn, b);   // hào quang cường hóa toàn thân (olforge.js)
   if (globalThis.__olCosBonus) { const c = globalThis.__olCosBonus(st.ol); for (const k in c) b[k] = (b[k] || 0) + c[k]; }   // Vạn Hóa Tiên Y (olcos.js)
-  for (const k of PCT) if (b[k] > OG_CAP) b[k] = OG_CAP; for (const k of ['skUp', 'skDf']) if (b[k] > SK_GEAR) b[k] = SK_GEAR;
+  for (const k of PCT) if (b[k] > (OG_CAP2[k] || OG_CAP)) b[k] = OG_CAP2[k] || OG_CAP; for (const k of ['lost', 'lostM']) if (b[k] > OG_CAP2[k]) b[k] = OG_CAP2[k]; for (const k of ['skUp', 'skDf']) if (b[k] > SK_GEAR) b[k] = SK_GEAR;
   if (b.crit > OG_CAP * 100) b.crit = OG_CAP * 100;
   if (globalThis.__olPbStat) globalThis.__olPbStat(st, b);   // pháp bảo bản mệnh (olphapbao.js): cộng riêng, không nằm trong trần của bộ đồ
   if (globalThis.__olPhuDirty) globalThis.__olPhuDirty(); st.ol.gb = b; return b;

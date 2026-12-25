@@ -4,16 +4,16 @@
 //  · Quyển hướng dẫn: nút Hướng dẫn trong Chức năng, 21 chương cho ai muốn đọc kỹ
 //  o.hd = { tắt hết: off, xem: { khóa: 1 } } · Nội dung: olhdd.js · Ảnh: olu_dong (Tiểu Linh), olu_hdbg (tàng thư các) — Gemini vẽ
 // ============================================================
-import { W, H, bus, input } from './core.js?v=236079';
-import { ui, button, toast, FONT } from './ui.js?v=236079';
-import { save } from './quest.js?v=236079';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=236079';
-import { cell, cover, art } from './olart.js?v=236079';
-import { CO, CH } from './olhdd.js?v=236079';
+import { W, H, bus, input } from './core.js?v=241892';
+import { ui, button, toast, FONT } from './ui.js?v=241892';
+import { save } from './quest.js?v=241892';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=241892';
+import { cell, cover, art } from './olart.js?v=241892';
+import { CO, CH } from './olhdd.js?v=241892';
 
 const now = () => performance.now(), hdOf = o => { const q = o.hd || (o.hd = {}); q.x = q.x || {}; return q; };
 // khóa của bảng đang mở
-export function khoaHd() { const p = ui.panel; if (!p) return null; if (p === 'olbag') return ui.bagTab === 'attr' ? 'attr' : ui.bagTab === 'cos' ? null : 'bag'; if (p === 'olact') return 'act_' + (ui.actTab || 'wb'); return CO[p] ? p : null; }
+export function khoaHd() { const p = ui.panel; if (!p) return null; if (p === 'olbag') return ui.bagTab === 'attr' ? 'attr' : ui.bagTab === 'cos' ? 'cos' : ui.bagTab === 'sau' ? 'olsau' : 'bag'; if (p === 'olact') return 'act_' + (ui.actTab || 'wb'); return CO[p] ? p : null; }
 let G0 = null;   // { k, i, t0, len: xem lại }
 export const hdOn = () => !!G0;
 function mo(k, xemLai) { if (!CO[k]) return; G0 = { k, i: 0, t0: now(), lai: !!xemLai }; bus.emit('sfx', 'ding'); }
