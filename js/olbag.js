@@ -1,35 +1,35 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, hai bộ trang bị đổi qua lại, 10 ô quanh người, chỉ số.
 // Phải: túi đồ gộp (trang bị, đan dược, ngọc · đá, nguyên liệu đột phá, linh châu, vật phẩm nhiệm vụ), dọn túi bán hoặc phân giải hàng loạt; tab Trang phục; tab Tiềm năng.
-import { askLine } from './olnhap.js?v=192797';
-import { ngEntries, ngmIcon, monIcon, useMon } from './olng.js?v=192797';
-import { NG_MATS, monOf, monName, monV } from './olngd.js?v=192797';
-import { W, H, input, assets, bus } from './core.js?v=192797';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=192797';
-import { save } from './quest.js?v=192797';
-import { atlases } from './entities.js?v=192797';
-import { idlePose } from './sprites.js?v=192797';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=192797';
-import { powerOf } from './olluat.js?v=192797';
+import { askLine } from './olnhap.js?v=210184';
+import { ngEntries, ngmIcon, monIcon, useMon } from './olng.js?v=210184';
+import { NG_MATS, monOf, monName, monV } from './olngd.js?v=210184';
+import { W, H, input, assets, bus } from './core.js?v=210184';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=210184';
+import { save } from './quest.js?v=210184';
+import { atlases } from './entities.js?v=210184';
+import { idlePose } from './sprites.js?v=210184';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=210184';
+import { powerOf } from './olluat.js?v=210184';
 import { OG_SLOTS, OG_Q, OG_BAG, ogBagMax, bagUpCost, BAG_STEP, BAG_UPS, OG_MAXLV, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogSalvage, ogPrice,
-  ogEquip, ogUnequip, ogSalvageIt, ogSell, ogSweep, ogSweepList, ogSwapSet, ogWorn, ogAutoBest, ogIsOn, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=192797';
-import { gemIcon, gemName, gemDesc, sockets, DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=192797';
-import { usePot } from './olvital.js?v=192797';
-import { OF_MATS, ofMatIcon, ofSetInfo } from './olforge.js?v=192797';
-import { OL_MATS, OL_MATS2, matIcon, matsOf } from './olbreak.js?v=192797';
-import { OL_QITEMS } from './olcot.js?v=192797';
-import { qIcon } from './olmain.js?v=192797';
-import { karma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=192797';
-import { ORBS, orbsOf, orbIcon } from './olpet.js?v=192797';
-import { linhIcon } from './olart.js?v=192797';
-import { drawCosTab } from './olcos.js?v=192797';
-import { openStall } from './olcho.js?v=192797';
-import { addAttr } from './online.js?v=192797';
-import { drawVk, vkInfo, setAura } from './olvk.js?v=192797';
-import { askBox } from './olbao.js?v=192797';
-import { art } from './olart.js?v=192797';
-import { askTay } from './olbranch.js?v=192797';
-import { pbEntries, pbCur, pbState, pbIcon, pbmIcon, pbFloat, pbWear, pbName, pbPts, pbDmg, pbDef, pbHp, pbCh, pbTu, pbSkill, pbSkName, PB_MATS, PB_MAX } from './olphapbao.js?v=192797';
+  ogEquip, ogUnequip, ogSalvageIt, ogSell, ogSweep, ogSweepList, ogSwapSet, ogWorn, ogAutoBest, ogIsOn, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=210184';
+import { gemIcon, gemName, gemDesc, sockets, DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=210184';
+import { usePot } from './olvital.js?v=210184';
+import { OF_MATS, ofMatIcon, ofSetInfo } from './olforge.js?v=210184';
+import { OL_MATS, OL_MATS2, matIcon, matsOf } from './olbreak.js?v=210184';
+import { OL_QITEMS } from './olcot.js?v=210184';
+import { qIcon } from './olmain.js?v=210184';
+import { karma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=210184';
+import { ORBS, orbsOf, orbIcon } from './olpet.js?v=210184';
+import { linhIcon } from './olart.js?v=210184';
+import { drawCosTab } from './olcos.js?v=210184';
+import { openStall } from './olcho.js?v=210184';
+import { addAttr } from './online.js?v=210184';
+import { drawVk, vkInfo, setAura } from './olvk.js?v=210184';
+import { askBox } from './olbao.js?v=210184';
+import { art } from './olart.js?v=210184';
+import { askTay } from './olbranch.js?v=210184';
+import { pbEntries, pbCur, pbState, pbIcon, pbmIcon, pbFloat, pbWear, pbName, pbPts, pbDmg, pbDef, pbHp, pbCh, pbTu, pbSkill, pbSkName, PB_MATS, PB_MAX } from './olphapbao.js?v=210184';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', ALLM = [...OL_MATS, ...OL_MATS2];
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;

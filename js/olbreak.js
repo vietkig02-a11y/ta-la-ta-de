@@ -3,26 +3,27 @@
 //  · 4 nguyên liệu: Lôi Tinh (đánh quái) · Yêu Đan (boss) · Thiên Liên (phó bản) · Ngộ Đạo Quả (nhiệm vụ đặc biệt)
 //  · Tỉ lệ vượt kiếp: chính đạo 60%, ma đạo 40%, mỗi lần thất bại lần sau thêm 5% (nhiều nhất 30%). Sét né được hay không là do may mắn
 //  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời (olkiep.js); xong thì bấm Tiếp tục mới quay lại game
+//  · Mã quà "admin8": Chiến công, Vạn Giới Lệnh và tiên thạch để thử hai chiến trường lớn (olwdiem.js)
 //  · Mã quà "admin7": danh vọng / sát nghiệp, đồ độc quyền, lượt bí cảnh và thiên cơ (oltt.js) · "admin6": chắc chắn thành công
 //  · Mã quà "admin4": mọi loại đồ Thiên phẩm cùng cấp (đồ phái và đồ chung) · "admin5": vật phẩm nghề ẩn, thế lực, nội công, bỏ qua nhiệm vụ gia nhập
 //  · Mã quà "admin1": kinh nghiệm, nguyên liệu, 100 tiên thạch · "admin2": bạc và đồ hiếm · "admin3": đủ các thứ mới thêm để thử, mở thêm nút Thử nghiệm. Nhập không giới hạn
 // ============================================================
-import { PHU, givePhu } from './olphu.js?v=192797';
-import { W, H, bus, input, assets } from './core.js?v=192797';
-import { addText } from './combat.js?v=192797';
-import { ui, button, toast, note, FONT } from './ui.js?v=192797';
-import { save } from './quest.js?v=192797';
-import { cell } from './olart.js?v=192797';
-import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate, OL_CLASS_IDS } from './oldata.js?v=192797';
-import { olGainExp, olStats } from './online.js?v=192797';
-import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax, ogAllKinds } from './olgear.js?v=192797';
-import { giftAdmin5 } from './olng.js?v=192797';
-import { OL_CLASSES } from './oldata.js?v=192797';
-import { giveCos } from './olcos.js?v=192797';
-import { pillOf } from './olvital.js?v=192797';
-import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=192797';
-import { K2_MS } from './olcity.js?v=192797';
-import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=192797';
+import { PHU, givePhu } from './olphu.js?v=210184';
+import { W, H, bus, input, assets } from './core.js?v=210184';
+import { addText } from './combat.js?v=210184';
+import { ui, button, toast, note, FONT } from './ui.js?v=210184';
+import { save } from './quest.js?v=210184';
+import { cell } from './olart.js?v=210184';
+import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate, OL_CLASS_IDS } from './oldata.js?v=210184';
+import { olGainExp, olStats } from './online.js?v=210184';
+import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax, ogAllKinds } from './olgear.js?v=210184';
+import { giftAdmin5 } from './olng.js?v=210184';
+import { OL_CLASSES } from './oldata.js?v=210184';
+import { giveCos } from './olcos.js?v=210184';
+import { pillOf } from './olvital.js?v=210184';
+import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=210184';
+import { K2_MS } from './olcity.js?v=210184';
+import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=210184';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
@@ -196,7 +197,7 @@ export function endKiep(game) {
 let boxEl = null;
 export function closeCodeBox() { if (boxEl && boxEl.parentNode) boxEl.parentNode.removeChild(boxEl); boxEl = null; input.keys.clear(); }
 export function redeem(game, code) {
-  const st = game.state, o = st.ol, C = String(code || '').trim().toLowerCase(); if (C === 'admin2') return redeem2(game); if (C === 'admin3') return redeem3(game); if (C === 'admin4') return redeem4(game); if (C === 'admin5') return redeem5(game); if (C === 'admin6') return redeem6(game); if (C === 'admin7') { const s = globalThis.__olGift7 ? globalThis.__olGift7(game) : ''; bus.emit('sfx', 'upgrade'); return s; } if (C !== 'admin1') return null;
+  const st = game.state, o = st.ol, C = String(code || '').trim().toLowerCase(); if (C === 'admin2') return redeem2(game); if (C === 'admin3') return redeem3(game); if (C === 'admin4') return redeem4(game); if (C === 'admin5') return redeem5(game); if (C === 'admin6') return redeem6(game); if (C === 'admin7') { const s = globalThis.__olGift7 ? globalThis.__olGift7(game) : ''; bus.emit('sfx', 'upgrade'); return s; } if (C === 'admin8') { const s = globalThis.__olGift8 ? globalThis.__olGift8(game) : ''; bus.emit('sfx', 'upgrade'); return s; } if (C !== 'admin1') return null;
   // đủ lên khoảng 10 cấp (không vượt trần hiện tại)
   let exp = 0; for (let L = o.lv; L < Math.min(o.lv + 10, olCap(o)); L++) exp += olExpNeed(L);
   exp = Math.max(exp - o.exp, olExpNeed(o.lv));

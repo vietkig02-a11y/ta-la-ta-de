@@ -1,9 +1,9 @@
 // Bản Online · DANH HIỆU CÓ HIỆU ỨNG: danh sách danh hiệu, tấm biển tên (assets/ol_dhk.webp, 8 kiểu) và hiệu ứng chuyển động riêng từng kiểu
 // (ánh quét, sao, long quang, lửa, sét, tuyết, ma khí, lông vũ). Dùng chung cho mình, người chơi khác và đạo hữu do máy điều khiển.
-import { assets, gfx } from './core.js?v=192797';
-import { FONT } from './ui.js?v=192797';
-import { art } from './olart.js?v=192797';
-import { deNhat } from './oldv.js?v=192797';
+import { assets, gfx } from './core.js?v=210184';
+import { FONT } from './ui.js?v=210184';
+import { art } from './olart.js?v=210184';
+import { deNhat } from './oldv.js?v=210184';
 
 const A = (o, k) => (o.ach && o.ach[k]) || 0;
 // pl: kiểu biển (0 đồng · 1 ngân nguyệt · 2 kim long · 3 hỏa phượng · 4 tử lôi · 5 băng liên · 6 ma giác · 7 tiên dực) · b: chỉ số khi đeo · bot: đạo hữu máy đạt được khi nào
@@ -32,6 +32,7 @@ export const TITLES = [
   // hai danh hiệu tranh nhau: chỉ người đang đứng đầu Bảng vàng mới đeo được, bị vượt là mất ngay (dyn)
   { id: 'dnma', name: 'Đệ Nhất Ma Tu', pl: 8, dyn: 1, req: 'Đứng đầu Bảng vàng ma đạo', ok: o => deNhat(o, 'm'), b: { atk: 0.09, crit: 3, hp: 0.05 } },
   { id: 'dnchinh', name: 'Đệ Nhất Chính Đạo', pl: 9, dyn: 1, req: 'Đứng đầu Bảng vàng chính đạo', ok: o => deNhat(o, 'p'), b: { hp: 0.1, red: 0.04, atk: 0.04 } },
+  { id: 'vnvn', name: 'Người Trên Vạn Người', pl: 10, req: 'Sống sót cuối cùng ở Đại Chiến Liên Server', ok: o => A(o, 'vnvn') >= 1, b: { atk: 0.1, hp: 0.1, crit: 3 } },
   { id: 'dongsinh', name: 'Đồng Sinh Cộng Tử', pl: 5, req: 'Hoàn thành 10 phó bản tổ đội', ok: o => A(o, 'team') >= 10, b: { hp: 0.06, red: 0.02 }, bot: o => A(o, 'dg') >= 8 },
 ];
 export const TB = Object.fromEntries(TITLES.map(t => [t.id, t])); const TN = Object.fromEntries(TITLES.map(t => [t.name, t]));
@@ -41,7 +42,7 @@ export const titleStat = b => Object.entries(b).map(([k, v]) => TITLE_ST[k] + ' 
 
 // ---------- TẤM BIỂN ----------
 const CW = 384, CH = 160, IN = [82, 50, 220, 58];   // khung chữ trong ô
-const COL = [['#fff0cf', '#e9b56c', '255,214,150'], ['#ffffff', '#b9cff2', '215,230,255'], ['#fffbe0', '#ffd45a', '255,220,110'], ['#fff2c8', '#ff9a4a', '255,150,60'], ['#ffffff', '#cf9bff', '205,150,255'], ['#ffffff', '#93e6ff', '170,235,255'], ['#ffe0d8', '#ff6a5a', '255,70,60'], ['#ffffff', '#ffe9a8', '255,244,205'], ['#ffe6dc', '#ff5a48', '255,60,46'], ['#fffef2', '#ffd96a', '255,232,150']];
+const COL = [['#fff0cf', '#e9b56c', '255,214,150'], ['#ffffff', '#b9cff2', '215,230,255'], ['#fffbe0', '#ffd45a', '255,220,110'], ['#fff2c8', '#ff9a4a', '255,150,60'], ['#ffffff', '#cf9bff', '205,150,255'], ['#ffffff', '#93e6ff', '170,235,255'], ['#ffe0d8', '#ff6a5a', '255,70,60'], ['#ffffff', '#ffe9a8', '255,244,205'], ['#ffe6dc', '#ff5a48', '255,60,46'], ['#fffef2', '#ffd96a', '255,232,150'], ['#fffaf0', '#ffc94a', '214,170,255']];
 const PC = new Map(), C2 = [448, 232, 224, 128, 208];   // biển Đệ Nhất (ol_dhk2): ô 448 × 232, tâm chữ, bề rộng chữ
 function plate(t) {   // biển + chữ vẽ sẵn một lần
   const sn = (t.pl || 0) >= 8 ? 'ol_dhk2' : 'ol_dhk', im = assets.real ? assets.real(sn) : assets.img[sn]; if (!im || !im.width) { if (assets.lazy) try { const q = assets.lazy(sn); if (q && q.catch) q.catch(() => {}); } catch (e) {} return null; }
@@ -91,4 +92,11 @@ const FX = [
   (g, t, s) => { g.globalCompositeOperation = 'lighter'; const h = Math.pow(Math.max(0, Math.sin(t * 3.4)), 6), e = 0.45 + 0.55 * Math.sin(t * 2.1); for (const sd of [-1, 1]) { const q = g.createRadialGradient(sd * 164, -12, 2, sd * 164, -12, 44 + h * 16); q.addColorStop(0, `rgba(255,90,60,${0.35 + h * 0.6})`); q.addColorStop(1, 'rgba(255,30,20,0)'); g.fillStyle = q; g.fillRect(sd * 164 - 62, -74, 124, 124); star(g, sd * 9, -63, 10 + e * 7, 0.5 + e * 0.5, '255,150,110'); } run(20, i => { const u = (t * (0.4 + H(i, 9) * 0.4) + H(i, s)) % 1, x = -205 + H(i, s + 1) * 410; g.fillStyle = `rgba(255,${(120 - u * 100) | 0},${(60 - u * 50) | 0},${(1 - u) * 0.9})`; g.beginPath(); g.arc(x + Math.sin(u * 8 + i * 2) * 12, 52 - u * 160, (1 - u) * 3.8 + 0.5, 0, 7); g.fill(); }); g.globalCompositeOperation = 'source-over'; },
   // Đệ Nhất Chính Đạo: hào quang sau kiếm xoay chậm, sao vàng chạy quanh khung, lông vũ rơi
   (g, t, s) => { g.globalCompositeOperation = 'lighter'; g.save(); g.translate(0, -76); g.rotate(t * 0.35); run(12, i => { g.rotate(Math.PI / 6); const l = 40 + 12 * Math.sin(t * 2.2 + i * 1.7), q = g.createLinearGradient(0, -16, 0, -l - 16); q.addColorStop(0, 'rgba(255,240,180,0.5)'); q.addColorStop(1, 'rgba(255,220,120,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(-4, -16); g.lineTo(0, -16 - l); g.lineTo(4, -16); g.fill(); }); g.restore(); run(10, i => { const u = ((t * 0.09 + i / 10) % 1) * 2 - 0, side = u < 1 ? -1 : 1, v = u % 1, x = side < 0 ? -196 + v * 392 : 196 - v * 392; star(g, x, side < 0 ? -46 : 40, 8 + 4 * Math.sin(t * 5 + i * 2), 0.55 + 0.45 * Math.sin(t * 4 + i * 1.3), '255,246,205'); }); for (const sd of [-1, 1]) star(g, sd * 167, -14, 15, 0.4 + 0.6 * Math.max(0, Math.sin(t * 2.4 + sd)), '200,235,255'); g.globalCompositeOperation = 'source-over'; run(6, i => { const u = (t * 0.15 + H(i, s)) % 1, x = -190 + H(i, s + 9) * 380 + Math.sin(u * 8 + i) * 16, y = -82 + u * 160; g.save(); g.translate(x, y); g.rotate(Math.sin(u * 7 + i) * 0.9); g.globalAlpha = Math.sin(u * Math.PI) * 0.95; g.fillStyle = '#fffdf2'; g.beginPath(); g.moveTo(-8, 0); g.quadraticCurveTo(0, -5, 9, 0); g.quadraticCurveTo(0, 3.5, -8, 0); g.fill(); g.restore(); }); },
+  // Người Trên Vạn Người: vạn kiếm sau lưng lóe sáng lan từ giữa ra, hai viên tử ngọc phập phồng, hai luồng long khí chạy đuổi quanh khung, bụi sao bay lên
+  (g, t, s) => { g.globalCompositeOperation = 'lighter';
+    run(18, i => { const a = -Math.PI + (i + 0.5) / 18 * Math.PI, w = Math.pow(Math.max(0, Math.sin(t * 2.6 - Math.abs(i - 8.5) * 0.5)), 5); if (w < 0.03) return; const x0 = Math.cos(a) * 96, y0 = -34 + Math.sin(a) * 26, x1 = Math.cos(a) * 200, y1 = -30 + Math.sin(a) * 74, q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, 'rgba(255,220,130,0)'); q.addColorStop(1, `rgba(255,240,190,${w * 0.9})`); g.strokeStyle = q; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); star(g, x1, y1, 3 + 9 * w, w, '255,250,220'); });
+    const h = 0.5 + 0.5 * Math.sin(t * 2.8); for (const sd of [-1, 1]) { const q = g.createRadialGradient(sd * 174, -4, 2, sd * 174, -4, 40 + h * 18); q.addColorStop(0, `rgba(190,110,255,${0.3 + h * 0.5})`); q.addColorStop(1, 'rgba(120,40,255,0)'); g.fillStyle = q; g.fillRect(sd * 174 - 60, -64, 120, 120); star(g, sd * 174, -5, 8 + 8 * h, 0.4 + 0.5 * h, '240,215,255'); }
+    star(g, 0, -62, 15 + 9 * Math.sin(t * 3.1), 0.55 + 0.4 * Math.sin(t * 3.1), '255,246,200');
+    for (let j = 0; j < 2; j++) for (let k = 0; k < 12; k++) { const a = t * 1.25 + j * Math.PI - k * 0.075, u = 1 - k / 12; g.fillStyle = j ? `rgba(200,130,255,${u * 0.6})` : `rgba(255,214,110,${u * 0.62})`; g.beginPath(); g.arc(Math.cos(a) * 204, 4 + Math.sin(a) * 82, 0.8 + 3 * u, 0, 7); g.fill(); }
+    run(12, i => { const u = (t * (0.26 + H(i, 5) * 0.2) + H(i, s)) % 1, x = -186 + H(i, s + 8) * 372; star(g, x + Math.sin(u * 6 + i) * 9, 78 - u * 168, 3 + H(i, 3) * 6, Math.sin(u * Math.PI) * 0.95, i % 3 ? '255,232,160' : '215,170,255'); }); g.globalCompositeOperation = 'source-over'; },
 ];

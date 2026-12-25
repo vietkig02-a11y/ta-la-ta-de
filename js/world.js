@@ -1,8 +1,8 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand, gfx } from './core.js?v=192797';
-import { SCENES } from './data.js?v=192797';
-import { groundFx } from './olgfx.js?v=192797';
-import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=192797';
+import { W, H, assets, clamp, rand, gfx } from './core.js?v=210184';
+import { SCENES } from './data.js?v=210184';
+import { groundFx } from './olgfx.js?v=210184';
+import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=210184';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 

@@ -7,13 +7,13 @@
 //  · Đồ độc quyền: Hạo Nhiên (chính), Huyết Sát (ma) — nhẫn, dây chuyền, ngọc bội; mang 2 món và 3 món có hiệu ứng bộ.
 //    Bộ pháp Kim Liên / Huyết Liên: bước chân nở hoa sen.
 // ============================================================
-import { bus, gfx } from './core.js?v=192797';
-import { note, toast } from './ui.js?v=192797';
-import { addText, addFx } from './combat.js?v=192797';
-import { save } from './quest.js?v=192797';
-import { art } from './olart.js?v=192797';
-import { HX } from './olx.js?v=192797';
-import { olBranch, OL_BRLV } from './oldata.js?v=192797';
+import { bus, gfx } from './core.js?v=210184';
+import { note, toast } from './ui.js?v=210184';
+import { addText, addFx } from './combat.js?v=210184';
+import { save } from './quest.js?v=210184';
+import { art } from './olart.js?v=210184';
+import { HX } from './olx.js?v=210184';
+import { olBranch, OL_BRLV } from './oldata.js?v=210184';
 
 globalThis.__olBoDao = null;
 const G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -42,7 +42,7 @@ export function tieuDiem(o, n) { const br = daoCua(o); if (!br) return false; co
 
 // ---------- ảnh hưởng tới lối chơi ----------
 // phòng thi đấu công bằng thì mọi thứ dưới đây không có tác dụng (olng.js pvpRoom gọi qua biến toàn cục để tránh nạp vòng)
-const fair = g => { const D = g && g._inst; return !!(D && (D.kind === 'duel' || D.kind === 'tamma' || D.kind === 'thi' || D.kind === 'war')); };
+const fair = g => { const D = g && g._inst; return !!(D && (D.kind === 'duel' || D.kind === 'tamma' || D.kind === 'thi' || D.kind === 'war' || D.kind === 'son' || D.kind === 'lien')); };
 let MB = { o: null, t: -1e9, b: null };
 export function snBonus(o) { if (daoCua(o) !== 'm') return null; const t = now(); if (MB.o !== o || t - MB.t > 400 || t < MB.t) MB = { o, t, b: bac(o, 'm').b }; return MB.b; }
 export const vlExp = (e, o) => { const b = snBonus(o); return (e && e._vl ? 3 : 1) * (1 + (b ? b.x : 0)) * (globalThis.__olNpcExp ? globalThis.__olNpcExp(o) : 1); };
@@ -96,14 +96,15 @@ globalThis.__olDeNhat = (id, br) => { const g = G(), o = g && g.state && g.state
 let GD = 0;
 // ---------- BỘ PHÁP: Kim Liên / Huyết Liên nở dưới chân ----------
 const LS = []; let lx = 0, ly = 0, lt = 0, side = 1;
-export const BUOC = { p: { name: 'Kim Liên Bộ', ic: 3, tx: 'mỗi bước chân nở một đóa sen vàng' }, m: { name: 'Huyết Liên Bộ', ic: 7, tx: 'mỗi bước chân nở một đóa huyết liên' } };
+export const BUOC = { p: { name: 'Kim Liên Bộ', ic: 3, tx: 'mỗi bước chân nở một đóa sen vàng' }, m: { name: 'Huyết Liên Bộ', ic: 7, tx: 'mỗi bước chân nở một đóa huyết liên' },
+  son: { name: 'Lôi Vân Bộ', tx: 'mỗi bước chân dậy một đám lôi vân', im: 'olu_buoc2', r: 0 }, lien: { name: 'Tinh Hà Bộ', tx: 'mỗi bước chân mở một dải tinh hà', im: 'olu_buoc2', r: 8 } };   // hai bộ sau đổi bằng Chiến công và Vạn Giới Lệnh (olwdiem.js)
 export function buocTick(game, dt) {
   const p = game.player, o = game.state.ol, b = o && o.gh && o.gh.buoc; for (let i = LS.length - 1; i >= 0; i--) { LS[i].t += dt; if (LS[i].t > 1.05) LS.splice(i, 1); }
   if (!p || p.dead || p.hidden || !b || !b.on || !b.use || !b.own[b.use] || p._lift > 4 || o.mountOn) return; const d = Math.hypot(p.x - lx, p.y - ly); if (d > 400) { lx = p.x; ly = p.y; return; } lt += dt; if (d < 46 || lt < 0.13) return; const a = Math.atan2(p.y - ly, p.x - lx); side = -side; LS.push({ x: p.x - Math.sin(a) * 9 * side, y: p.y + 4 + Math.cos(a) * 5 * side, t: 0, k: b.use }); lx = p.x; ly = p.y; lt = 0; if (LS.length > (gfx.low ? 5 : 9)) LS.shift();
 }
 export function buocDraw(g) {
-  if (!LS.length) return; const im = art('olu_buoc'); if (!im) return; const w = im.width / 4, h = im.height / 4; g.save();
-  for (const q of LS) { const f = Math.min(7.99, q.t / 1.05 * 8), i = Math.floor(f) + (q.k === 'm' ? 8 : 0), z = 86; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.95; g.drawImage(im, (i % 4) * w, (i >> 2) * h, w, h, q.x - z / 2, q.y - z * 0.6, z, z * h / w); if (!gfx.low) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35; g.drawImage(im, (i % 4) * w, (i >> 2) * h, w, h, q.x - z / 2, q.y - z * 0.6, z, z * h / w); } } g.restore();
+  if (!LS.length) return; g.save();
+  for (const q of LS) { const B = BUOC[q.k], im = art(B.im || 'olu_buoc'); if (!im) continue; const w = im.width / 4, h = im.height / 4, f = Math.min(7.99, q.t / 1.05 * 8), i = Math.floor(f) + (B.r ?? (q.k === 'm' ? 8 : 0)), z = B.im ? 94 : 86; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.95; g.drawImage(im, (i % 4) * w, (i >> 2) * h, w, h, q.x - z / 2, q.y - z * 0.6, z, z * h / w); if (!gfx.low) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35; g.drawImage(im, (i % 4) * w, (i >> 2) * h, w, h, q.x - z / 2, q.y - z * 0.6, z, z * h / w); } } g.restore();
 }
 globalThis.__olBuocGround = buocDraw;
 // hào quang bộ độc quyền: hộ thuẫn Hạo Nhiên (hàng 1–2) và Huyết Sát Cuồng Nộ (hàng 3–4), tranh olu_daohq 4 × 4, tám khung lặp

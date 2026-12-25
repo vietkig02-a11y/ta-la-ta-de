@@ -4,10 +4,10 @@
 //  Boss chịu nửa thời gian, Yêu Đế hai phần năm, người chơi ba phần năm; hết trạng thái thì miễn nhiễm vài giây. Hộ Thần Phù chặn tất cả.
 //  Ảnh: olu_cc_ngu, olu_cc_choang (4×2 khung) · olu_cc (3×2 dấu ấn) — Gemini vẽ
 // ============================================================
-import { gfx, bus } from './core.js?v=192797';
-import { addText, addFx } from './combat.js?v=192797';
-import { art, cell } from './olart.js?v=192797';
-import { skImg } from './olskfx.js?v=192797';
+import { gfx, bus } from './core.js?v=210184';
+import { addText, addFx } from './combat.js?v=210184';
+import { art, cell } from './olart.js?v=210184';
+import { skImg } from './olskfx.js?v=210184';
 
 export const CC = {
   ngu: { name: 'Ngủ mê', col: [190, 140, 255], stop: 1, sh: 'olu_cc_ngu', wake: 3, w: 118, up: 26 },
@@ -20,7 +20,7 @@ export const CC = {
 };
 const LIST = new Set(), now = () => performance.now(), big = e => e.olKind === 'boss' || e.olKind === 'world';
 export const ccOf = e => { const s = e && e._cc; if (!s) return null; if (s.end <= now() || e.dead) { e._cc = null; LIST.delete(e); return null; } return CC[s.k]; };
-export function ccSet(t, k, sec, src, full) {   // full: người chơi chịu đủ thời gian (chiêu trói chân cấp 90)
+export function ccSet(t, k, sec, src, full) { if (t && t.tru) return;   // full: người chơi chịu đủ thời gian (chiêu trói chân cấp 90)
   if (!t || t.dead || !CC[k] || t.invuln > 0) return false; const n = now(); if (t._cc && t._cc.end > n) return false; if ((t._ccIm || 0) > n) return false;
   if (t.isPlayer && globalThis.__olPhuImm && globalThis.__olPhuImm(t)) { addText(t.x, t.y - 170, 'Miễn khống chế', '#ffe28a', 16); return false; }
   const man = t.isPlayer || t.isHero, T = sec * (t.olKind === 'world' ? 0.4 : big(t) ? 0.5 : man && !full ? 0.6 : 1); if (big(t) && CC[k].flee) k = 'choang';

@@ -3,15 +3,15 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { cell } from './olart.js?v=192797';
-import { W, H, bus, assets, input } from './core.js?v=192797';
-import { addText, pfx } from './combat.js?v=192797';
-import { ui, button, toast, note, FONT } from './ui.js?v=192797';
-import { save } from './quest.js?v=192797';
-import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=192797';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=192797';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=192797';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=192797';
+import { cell } from './olart.js?v=210184';
+import { W, H, bus, assets, input } from './core.js?v=210184';
+import { addText, pfx } from './combat.js?v=210184';
+import { ui, button, toast, note, FONT } from './ui.js?v=210184';
+import { save } from './quest.js?v=210184';
+import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=210184';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=210184';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=210184';
+import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=210184';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -28,8 +28,8 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=192797';
-import { pillOf } from './olvital.js?v=192797';
+import { olBossOf } from './olquai.js?v=210184';
+import { pillOf } from './olvital.js?v=210184';
 // =================== NGỌC ===================
 // v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 70% của trang bị)
 export const GEMS = [
