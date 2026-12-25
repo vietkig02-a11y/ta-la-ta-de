@@ -4,7 +4,7 @@
 //  · Mỗi lần ra đòn / thi triển chỉ phán định MỘT lần cho mỗi mục tiêu: chiêu nhiều nhát cũng né trọn, chí mạng trọn
 //  · Ba lối đánh, mỗi lối một hệ cận chiến + một hệ tầm xa; cận chiến mạnh hơn 15% (sát thương và khí huyết)
 // ============================================================
-import { OL_CLASSES, OL_SKILLS, OL_DP, OL_DP2, OL_CAP1, OL_CAP2, olDp, olMobExp, olMobGold } from './oldata.js?v=235876';
+import { OL_CLASSES, OL_SKILLS, OL_DP, OL_DP2, OL_CAP1, OL_CAP2, olDp, olMobExp, olMobGold } from './oldata.js?v=236079';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ROLE = {

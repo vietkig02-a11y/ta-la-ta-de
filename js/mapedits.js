@@ -2,8 +2,8 @@
 //  · Bản đang sửa trên máy người chơi: localStorage 'tld_me_<mã bản đồ>' (ưu tiên, game áp dụng ngay khi vào lại bản đồ)
 //  · Bản đã đưa vào game: MAP_EDITS bên dưới (dán từ file xuất của trình sửa)
 //  Mỗi bản: { cw, ch, e: ảnh PNG dataURL cỡ cw×ch (đỏ = chặn, xanh lá = đi được, trong suốt = giữ nguyên), props: [{img,x,y,s,col}], hide: [chỉ số mô hình gốc bị ẩn] }
-import { colReset } from './olcol.js?v=235876';
-import { navReset } from './olnav.js?v=235876';
+import { colReset } from './olcol.js?v=236079';
+import { navReset } from './olnav.js?v=236079';
 
 export const MAP_EDITS = {};   // <<MAPEDITS>>
 

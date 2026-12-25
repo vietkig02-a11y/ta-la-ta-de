@@ -7,22 +7,22 @@
 //  · Vòng Trung Lập quanh chỗ dịch chuyển và chợ: không ai đánh được ai · dưới cấp 10 chưa theo đạo nào nên không dính vào
 //  · Bị hạ mất 3% điểm đang có, không mất kinh nghiệm, không tính điểm đồ sát
 // ============================================================
-import { bus, gfx, W, H } from './core.js?v=235876';
-import { SCENES } from './data.js?v=235876';
-import { addText, addFx } from './combat.js?v=235876';
-import { ui, button, toast, note, FONT } from './ui.js?v=235876';
-import { save } from './quest.js?v=235876';
-import { txt, panel, INK, DIM } from './olui.js?v=235876';
-import { label } from './nhe.js?v=235876';
-import { OL_MAPS, olMobGold, olMobExp } from './oldata.js?v=235876';
-import { olGainExp } from './online.js?v=235876';
-import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState } from './olgear.js?v=235876';
-import { Hero, botFit, heroOf, nameOf, rng, drawHero, topOf, brOf } from './olbot.js?v=235876';
-import { findPath, walkable, los } from './olnav.js?v=235876';
-import { skPreloadFar } from './olskfx.js?v=235876';
-import { teleOut } from './oltele.js?v=235876';
-import { HX } from './olx.js?v=235876';
-import { ghOf, daoCua, diem, bac, addDiem, DV_ATK, PT_NAME, PT_COL, DAO_NAME, daoIcon, dauBang, haGuc } from './oldv.js?v=235876';
+import { bus, gfx, W, H } from './core.js?v=236079';
+import { SCENES } from './data.js?v=236079';
+import { addText, addFx } from './combat.js?v=236079';
+import { ui, button, toast, note, FONT } from './ui.js?v=236079';
+import { save } from './quest.js?v=236079';
+import { txt, panel, INK, DIM } from './olui.js?v=236079';
+import { label } from './nhe.js?v=236079';
+import { OL_MAPS, olMobGold, olMobExp } from './oldata.js?v=236079';
+import { olGainExp } from './online.js?v=236079';
+import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState } from './olgear.js?v=236079';
+import { Hero, botFit, heroOf, nameOf, rng, drawHero, topOf, brOf } from './olbot.js?v=236079';
+import { findPath, walkable, los } from './olnav.js?v=236079';
+import { skPreloadFar } from './olskfx.js?v=236079';
+import { teleOut } from './oltele.js?v=236079';
+import { HX } from './olx.js?v=236079';
+import { ghOf, daoCua, diem, bac, addDiem, DV_ATK, PT_NAME, PT_COL, DAO_NAME, daoIcon, dauBang, haGuc } from './oldv.js?v=236079';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.25);

@@ -5,8 +5,8 @@
 //  · coilDragon : vẽ hai lượt, lượt sau cột cả con, lượt trước cột chỉ các khúc nằm phía trước → cột sáng xuyên giữa các vòng thân
 //  · orbitDragon: uốn cả bức tranh theo vành trụ, bay vòng ra trước rồi khuất ra sau; bốn con nối đuôi nhau thì gọi bốn lần
 // ============================================================
-import { gfx } from './core.js?v=235876';
-import { skImg } from './olskfx.js?v=235876';
+import { gfx } from './core.js?v=236079';
+import { skImg } from './olskfx.js?v=236079';
 
 export const RONG_V = { p: 'kr_v', m: 'kr_vm' }, RONG_B = { p: 'kr_b', m: 'kr_bm' };
 const TAU = Math.PI * 2;

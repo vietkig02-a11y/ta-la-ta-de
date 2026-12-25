@@ -1,6 +1,6 @@
 // Ô nhập chữ dùng chung (đặt tên nhân vật, ghi giá bán…): hộp HTML nổi trên khung game để gõ được trên điện thoại
-import { input } from './core.js?v=235876';
-import { FONT } from './ui.js?v=235876';
+import { input } from './core.js?v=236079';
+import { FONT } from './ui.js?v=236079';
 let box = null;
 export const askOpen = () => !!box;
 export function askLine({ title, note = '', def = '', max = 16, ok = 'Xong', num = false, check }, cb) {

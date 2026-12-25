@@ -2,8 +2,8 @@
 //  · Giết một người chơi ngoài dã ngoại: +1 điểm. Luận võ, bang chiến, phó bản, boss không tính
 //  · Cứ 20 phút (giờ thật) tự giảm 1 điểm
 //  · Từ 5 điểm: đỏ tên, mỗi lần gục ngã mất kinh nghiệm: 1% ở 5 điểm, mỗi điểm thêm 1%, tối đa 10%. Dưới 5 điểm gục ngã không mất kinh nghiệm
-import { bus } from './core.js?v=235876';
-import { note } from './ui.js?v=235876';
+import { bus } from './core.js?v=236079';
+import { note } from './ui.js?v=236079';
 export const PK_RED = 5, PK_EACH = 20 * 60000, PK_TOP = 30;
 export function karma(o) { const k = o && o.ds; if (!k || !(k.n > 0)) return 0; const d = Math.floor((Date.now() - k.t) / PK_EACH); if (d > 0) { k.n = Math.max(0, k.n - d); k.t += d * PK_EACH; } return k.n; }
 export function addKarma(o, n = 1) { const c = karma(o); o.ds = { n: Math.min(PK_TOP, c + n), t: c ? o.ds.t : Date.now() }; return o.ds.n; }

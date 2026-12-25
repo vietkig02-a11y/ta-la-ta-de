@@ -5,17 +5,17 @@
 //    người chỉ một dáng ngồi thiền ghép lên chỗ đệm (ng_<nhân vật>.webp hình gốc · ng_<nhân vật>_t.webp Vạn Hóa Tiên Y · đang hiện trang bị thì dùng bộ khung mặc đồ).
 //  · Cận chiến: đánh thường là đòn của thú, người vẫn ngồi yên, tầm xa hơn một chút (thuDanh). Đánh xa: người phóng đạn từ lưng thú.
 //  · Tung chiêu: người niệm chiêu hoặc vung binh khí trên lưng thú, thú vẫn bay / chạy. Quyền sư thủ quyền ngang hông rồi tung quyền.
-import { W, H, bus, input, gfx } from './core.js?v=235876';
-import { addFx } from './combat.js?v=235876';
-import { ui, button, toast, note } from './ui.js?v=235876';
-import { save } from './quest.js?v=235876';
-import { mountAtlas, dropMount } from './pets.js?v=235876';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=235876';
-import { linhIcon, cell } from './olart.js?v=235876';
-import { askBox } from './olbao.js?v=235876';
-import { HX } from './olx.js?v=235876';
-import { OL_CLASSES } from './oldata.js?v=235876';
-import { showFx } from './olshow.js?v=235876';
+import { W, H, bus, input, gfx } from './core.js?v=236079';
+import { addFx } from './combat.js?v=236079';
+import { ui, button, toast, note } from './ui.js?v=236079';
+import { save } from './quest.js?v=236079';
+import { mountAtlas, dropMount } from './pets.js?v=236079';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=236079';
+import { linhIcon, cell } from './olart.js?v=236079';
+import { askBox } from './olbao.js?v=236079';
+import { HX } from './olx.js?v=236079';
+import { OL_CLASSES } from './oldata.js?v=236079';
+import { showFx } from './olshow.js?v=236079';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const THU = [

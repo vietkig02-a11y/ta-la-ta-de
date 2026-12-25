@@ -9,9 +9,9 @@
 //  Cấp bị động = điểm kỹ năng (tối đa 10) + dòng "Kĩ năng phòng thủ" trên trang bị. Lên boss và Yêu Đế chỉ còn một nửa hiệu lực.
 //  Ảnh: assets/olu_dt.webp (3×2 ô, Gemini vẽ)
 // ============================================================
-import { gfx } from './core.js?v=235876';
-import { addText } from './combat.js?v=235876';
-import { art } from './olart.js?v=235876';
+import { gfx } from './core.js?v=236079';
+import { addText } from './combat.js?v=236079';
+import { art } from './olart.js?v=236079';
 
 // p: tỉ lệ kích hoạt mỗi đòn (chiêu nhiều nhát tính một lần cho mỗi mục tiêu) · t: giây · v(n): mức theo cấp n
 export const DT = {

@@ -5,8 +5,8 @@
 //  dt_manh: 16 vật bay (mũi hướng phải): 0–2 băng · 3 sao · 4–5 quân cờ · 6–8 lửa phượng · 9–11 hoa đào · 12 phù chú · 13 quyền ấn · 14 ma diện · 15 kim cang chử
 //  Tờ trắng thì nhuộm theo màu của từng phái.
 // ============================================================
-import { gfx } from './core.js?v=235876';
-import { skImg } from './olskfx.js?v=235876';
+import { gfx } from './core.js?v=236079';
+import { skImg } from './olskfx.js?v=236079';
 
 export const KPA_ART = ['dt_cot', 'dt_dai', 'dt_manh', 'dt_rach'];
 const TN = new Map();
