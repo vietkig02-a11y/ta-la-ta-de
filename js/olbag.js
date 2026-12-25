@@ -1,35 +1,35 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, hai bộ trang bị đổi qua lại, 10 ô quanh người, chỉ số.
 // Phải: túi đồ gộp (trang bị, đan dược, ngọc · đá, nguyên liệu đột phá, linh châu, vật phẩm nhiệm vụ), dọn túi bán hoặc phân giải hàng loạt; tab Trang phục; tab Tiềm năng.
-import { askLine } from './olnhap.js?v=164042';
-import { ngEntries, ngmIcon, monIcon, useMon } from './olng.js?v=164042';
-import { NG_MATS, monOf, monName, monV } from './olngd.js?v=164042';
-import { W, H, input, assets, bus } from './core.js?v=164042';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=164042';
-import { save } from './quest.js?v=164042';
-import { atlases } from './entities.js?v=164042';
-import { idlePose } from './sprites.js?v=164042';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=164042';
-import { powerOf } from './olluat.js?v=164042';
+import { askLine } from './olnhap.js?v=185343';
+import { ngEntries, ngmIcon, monIcon, useMon } from './olng.js?v=185343';
+import { NG_MATS, monOf, monName, monV } from './olngd.js?v=185343';
+import { W, H, input, assets, bus } from './core.js?v=185343';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=185343';
+import { save } from './quest.js?v=185343';
+import { atlases } from './entities.js?v=185343';
+import { idlePose } from './sprites.js?v=185343';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=185343';
+import { powerOf } from './olluat.js?v=185343';
 import { OG_SLOTS, OG_Q, OG_BAG, ogBagMax, bagUpCost, BAG_STEP, BAG_UPS, OG_MAXLV, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogSalvage, ogPrice,
-  ogEquip, ogUnequip, ogSalvageIt, ogSell, ogSweep, ogSweepList, ogSwapSet, ogWorn, ogAutoBest, ogIsOn, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=164042';
-import { gemIcon, gemName, gemDesc, sockets, DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=164042';
-import { usePot } from './olvital.js?v=164042';
-import { OF_MATS, ofMatIcon, ofSetInfo } from './olforge.js?v=164042';
-import { OL_MATS, OL_MATS2, matIcon, matsOf } from './olbreak.js?v=164042';
-import { OL_QITEMS } from './olcot.js?v=164042';
-import { qIcon } from './olmain.js?v=164042';
-import { karma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=164042';
-import { ORBS, orbsOf, orbIcon } from './olpet.js?v=164042';
-import { linhIcon } from './olart.js?v=164042';
-import { drawCosTab } from './olcos.js?v=164042';
-import { openStall } from './olcho.js?v=164042';
-import { addAttr } from './online.js?v=164042';
-import { drawVk, vkInfo, setAura } from './olvk.js?v=164042';
-import { askBox } from './olbao.js?v=164042';
-import { art } from './olart.js?v=164042';
-import { askTay } from './olbranch.js?v=164042';
-import { pbEntries, pbCur, pbState, pbIcon, pbmIcon, pbFloat, pbWear, pbName, pbPts, pbDmg, pbDef, pbHp, pbCh, PB_MATS, PB_MAX } from './olphapbao.js?v=164042';
+  ogEquip, ogUnequip, ogSalvageIt, ogSell, ogSweep, ogSweepList, ogSwapSet, ogWorn, ogAutoBest, ogIsOn, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=185343';
+import { gemIcon, gemName, gemDesc, sockets, DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=185343';
+import { usePot } from './olvital.js?v=185343';
+import { OF_MATS, ofMatIcon, ofSetInfo } from './olforge.js?v=185343';
+import { OL_MATS, OL_MATS2, matIcon, matsOf } from './olbreak.js?v=185343';
+import { OL_QITEMS } from './olcot.js?v=185343';
+import { qIcon } from './olmain.js?v=185343';
+import { karma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=185343';
+import { ORBS, orbsOf, orbIcon } from './olpet.js?v=185343';
+import { linhIcon } from './olart.js?v=185343';
+import { drawCosTab } from './olcos.js?v=185343';
+import { openStall } from './olcho.js?v=185343';
+import { addAttr } from './online.js?v=185343';
+import { drawVk, vkInfo, setAura } from './olvk.js?v=185343';
+import { askBox } from './olbao.js?v=185343';
+import { art } from './olart.js?v=185343';
+import { askTay } from './olbranch.js?v=185343';
+import { pbEntries, pbCur, pbState, pbIcon, pbmIcon, pbFloat, pbWear, pbName, pbPts, pbDmg, pbDef, pbHp, pbCh, pbTu, pbSkill, pbSkName, PB_MATS, PB_MAX } from './olphapbao.js?v=185343';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', ALLM = [...OL_MATS, ...OL_MATS2];
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -182,7 +182,7 @@ function wrap(ctx, s, x, y, w, sz, lh, col, n = 4) { ctx.font = `${sz}px ${FONT}
 function drawDetail(ctx, game, e, x, y, w, h) {
   const st = game.state, o = st.ol, g = ogState(st), ax = x + w - 204;   // cột nút bên phải
   if (e.pb) {   // pháp bảo đang nằm trong túi
-    const q = e.pb, br = olBranch(o), L = [`Tiềm năng chủ đạo +${pbPts(q)}`, q.lv >= 10 && q.d ? `Sát thương ${q.d === 'P' ? 'Chính đạo' : 'Ma đạo'} +${(pbDmg(q) * 100).toFixed(1).replace('.', ',')}%` : '', q.lv >= 15 ? `Phòng thủ +${(pbDef(q) * 100).toFixed(1).replace('.', ',')}%` : '', q.lv >= 20 ? `Khí huyết +${(pbHp(q) * 100).toFixed(1).replace('.', ',')}%` : '', q.aw ? `Đã thức tỉnh · kích hoạt ${pbCh(q).toFixed(1).replace('.', ',')}%` : 'Chưa thức tỉnh'].filter(Boolean);
+    const q = e.pb, br = olBranch(o), L = [`Tư chất ${pbTu(q)}%`, `Tiềm năng chủ đạo +${pbPts(q)}`, q.lv >= 10 && q.d ? `Sát thương ${q.d === 'P' ? 'Chính đạo' : 'Ma đạo'} +${(pbDmg(q) * 100).toFixed(1).replace('.', ',')}%` : '', q.lv >= 15 ? `Phòng thủ +${(pbDef(q) * 100).toFixed(1).replace('.', ',')}%` : '', q.lv >= 20 ? `Khí huyết +${(pbHp(q) * 100).toFixed(1).replace('.', ',')}%` : '', pbSkill(q) ? `${pbSkName(q)} +1` : '', q.aw ? `Đã thức tỉnh · kích hoạt ${pbCh(q).toFixed(1).replace('.', ',')}%` : 'Chưa thức tỉnh'].filter(Boolean);
     iconOf(ctx, e, x, y, 76); text(ctx, pbName(q, br), x + 92, y + 24, 19, '#ffe28a', { bold: true, max: ax - x - 100 }); text(ctx, `Pháp bảo bản mệnh · cấp ${q.lv}/${PB_MAX}${q.up ? ' · đang nâng cấp' : ''}`, x + 92, y + 50, 14.5, INK, { max: ax - x - 100 }); L.forEach((s, i) => text(ctx, s, x + (i % 2) * 230, y + 102 + Math.floor(i / 2) * 22, 14.5, i === L.length - 1 ? '#ffe9b0' : INK, { max: 222 }));
     button(ctx, 'Lắp vào', ax, y, 204, 38, () => pbWear(game, q), { size: 15, primary: !q.up && q.cls === o.cls }); button(ctx, 'Nâng cấp · thức tỉnh', ax, y + 44, 204, 38, () => { ui.pbSel = q.uid; ui.panel = 'olpb'; }, { size: 15 }); return;
   }

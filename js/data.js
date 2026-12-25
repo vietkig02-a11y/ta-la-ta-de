@@ -1,11 +1,11 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { OL_LOAI } from './olquai.js?v=164042';
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=164042';
-import { SIDE as PXSIDE, applySide } from './pxside.js?v=164042';
-import { applyCity } from './pxcity.js?v=164042';
-import { TREE_SWAP } from './pxnprops.js?v=164042';
+import { OL_LOAI } from './olquai.js?v=185343';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=185343';
+import { SIDE as PXSIDE, applySide } from './pxside.js?v=185343';
+import { applyCity } from './pxcity.js?v=185343';
+import { TREE_SWAP } from './pxnprops.js?v=185343';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },

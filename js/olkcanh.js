@@ -1,15 +1,14 @@
 // ============================================================
 // CẢNH DỰNG THÊM CHO HAI LẦN ĐỘ KIẾP (bản Online, dùng chung cho olkiep.js và oltien.js)
-//  · Tụ linh khí kéo dài: linh mạch dưới đất sáng dần từ khắp nơi dồn về, đá núi nhấc khỏi mặt đất, đại trận mở theo từng phần linh khí
+//  · Tụ linh khí kéo dài: linh mạch dưới đất sáng dần từ khắp nơi dồn về, đại trận mở theo từng phần linh khí
 //  · Bốn chữ lớn lần lượt hiện giữa trời rồi về bốn phía trận, cuối cùng đóng ấn xuống đất: 天地玄黄 · 宇宙洪荒 (chính đạo) — 逆天改命 · 唯我独尊 (ma đạo)
-//  · Thiên lôi nhiều kiểu: tia sét · lôi thương xuyên đất · lôi cầu rơi · bàn tay thiên đạo giáng xuống · lôi long
 //  · Cổng trời (ma đạo: cổng ma) hiện ra trước đạo lôi cuối, vượt kiếp thì hai cánh mở toang
-//  Tranh: pfx_x16_dt_chu_* · dt_da · dt_thuong · dt_cau · dt_chuong · dt_mon_* · olu_troi · olu_tranbk
+//  Tranh: pfx_x16_dt_chu_* · dt_mon_* · olu_troi · olu_tranbk
 // ============================================================
-import { W, H, gfx, bus } from './core.js?v=164042';
-import { fx } from './combat.js?v=164042';
-import { skImg } from './olskfx.js?v=164042';
-import { art, cell } from './olart.js?v=164042';
+import { W, H, gfx, bus } from './core.js?v=185343';
+import { fx } from './combat.js?v=185343';
+import { skImg } from './olskfx.js?v=185343';
+import { art, cell } from './olart.js?v=185343';
 
 const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), outQ = k => 1 - (1 - k) ** 3, ramp = (t, a, d) => clamp01((t - a) / d);
 const win0 = (t, a, b, d = 0.5) => Math.min(ramp(t, a, d), 1 - ramp(t, b - d, d)), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, hash = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
@@ -26,14 +25,12 @@ const isMa = K => K.br === 'm', kk = K => isMa(K) ? 'm' : 'p';
 const U = 0.8, V4 = 0.6, four = (i0, ...n) => n.map((s, i) => [i0 + i, s, i % 2 ? U : -U, i < 2 ? -V4 : V4]);
 const CHU = { p1: four(0, 'Thiên', 'Địa', 'Huyền', 'Hoàng'), p2: four(4, 'Vũ', 'Trụ', 'Hồng', 'Hoang'), m1: four(0, 'Nghịch', 'Thiên', 'Cải', 'Mệnh'), m2: four(4, 'Duy', 'Ngã', 'Độc', 'Tôn') };
 export const chuOf = K => CHU[kk(K) + (K.tien ? 2 : 1)];
-export const CANH_ART = br => ['dt_chu_' + (br === 'm' ? 'm' : 'p'), 'dt_mon_' + (br === 'm' ? 'm' : 'p'), 'dt_thuong', 'dt_cau', 'dt_chuong', 'dt_da'];
+export const CANH_ART = br => ['dt_chu_' + (br === 'm' ? 'm' : 'p'), 'dt_mon_' + (br === 'm' ? 'm' : 'p')];
 
-const SP = new Map(), HUE = new Map(); let VEIL = null, VK0 = '';
+const SP = new Map(); let VEIL = null, VK0 = '';
 function spot(col) { const key = col.join(); let c = SP.get(key); if (c) return c; c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, rgb(col)); r.addColorStop(0.4, rgb(col, 0.42)); r.addColorStop(1, rgb(col, 0)); g.fillStyle = r; g.fillRect(0, 0, 64, 64); SP.set(key, c); return c; }
 const glow = (ctx, x, y, w, h, col, a) => { if (a <= 0.01) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(spot(col), x - w / 2, y - h / 2, w, h); ctx.restore(); };
-export function canhRelease() { SP.clear(); HUE.clear(); VEIL = null; VK0 = ''; delete STN.p; delete STN.m; }
-// ma đạo: đổi sắc tranh lôi kiếp từ tím sang đỏ máu
-function hue(K, key) { const im = skImg(key); if (!im || !isMa(K)) return im; let c = HUE.get(key); if (c) return c; c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'hue'; g.fillStyle = 'rgb(255,34,44)'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.5; g.fillStyle = 'rgb(255,20,30)'; g.fillRect(0, 0, c.width, c.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); HUE.set(key, c); return c; }
+export function canhRelease() { SP.clear(); VEIL = null; VK0 = ''; }
 
 // ---------- MÀN TRỜI SAO mở ra ở nửa trên màn hình (đôi mắt nằm trong đó) ----------
 export function skyVeil(ctx, K, t, a) {
@@ -63,20 +60,6 @@ export function canhGround(g, K, t, sc) {
   g.restore(); g.restore();
 }
 
-// ---------- ĐÁ NÚI NHẤC KHỎI MẶT ĐẤT ----------
-// đá nhuốm màu trời: chính đạo xanh chàm, ma đạo đỏ cháy
-const STN = {};
-function stoneIm(K) { const im = skImg('dt_da'), k = kk(K); if (!im) return null; let c = STN[k]; if (c) return c; c = STN[k] = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = k === 'm' ? 'rgba(66,8,10,0.66)' : 'rgba(34,36,70,0.36)'; g.fillRect(0, 0, c.width, c.height); return c; }
-export function stones(ctx, K, sc, t, front) {
-  const Q = TL(K), im = stoneIm(K); if (!im || t < Q.g0 + 1.2) return; const over = K.phase === 'win' || K.phase === 'lose', w = over ? t - K.tEnd : 0, out = over ? ramp(w, 0.1, 0.9) : 0; if (out >= 1) return; const n = gfx.low ? 8 : 15, s0 = im.width / 5, z = sc.zoom; ctx.save(); ctx.imageSmoothingQuality = 'high';
-  for (let i = 0; i < n; i++) { const h = hash(i * 2.7), up = ease(ramp(t, Q.g0 + 1.4 + i * 0.42, 2.6)); if (up <= 0) continue; const spin = 0.06 + 0.05 * hash(i + 5), an = i / n * TAU + h * 0.5 + spin * Math.max(0, t - Q.g0 - 3), dp = Math.sin(an); if ((dp >= 0) !== front) continue;
-    const R = K.arx * (1.22 + 0.62 * hash(i + 11)), wx = K.cx + Math.cos(an) * R, wy = K.cy + dp * R * 0.6, hv = up * (54 + 150 * h) + Math.sin(t * 1.3 + i * 1.7) * 9 * up + out * 90, [x, y] = sc.toScreen(wx, wy), S = (44 + 62 * hash(i + 21)) * z * 1.1 * (1 - 0.3 * out), jit = K.phase === 'storm' ? Math.min(1, K.flash || 0) * 6 * Math.sin(t * 70 + i) : 0, Y = y - hv * z;
-    ctx.globalAlpha = 0.34 * up * (1 - out); ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.beginPath(); ctx.ellipse(x, y, S * 0.36 * (1 - 0.3 * h), S * 0.12, 0, 0, 7); ctx.fill();
-    glow(ctx, x, Y + S * 0.3, S * 1.5, S * 1.1, K.sk.st[i % K.sk.st.length], 0.42 * up * (1 - out)); ctx.save(); ctx.globalAlpha = Math.min(1, up * 3) * (1 - out); ctx.translate(x + jit, Y); ctx.rotate(Math.sin(t * 0.6 + i * 2) * 0.16 + (h - 0.5) * 0.5); if (i % 2) ctx.scale(-1, 1); ctx.drawImage(im, (i % 5) * s0, 0, s0, im.height, -S / 2, -S / 2, S, S * im.height / s0);
-    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.16 + 0.12 * Math.sin(t * 2 + i); ctx.drawImage(im, (i % 5) * s0, 0, s0, im.height, -S / 2, -S / 2, S, S * im.height / s0); ctx.restore(); }
-  ctx.restore();
-}
-
 // ---------- BỐN CHỮ LỚN ----------
 export function bigChu(ctx, K, sc, t) {
   const Q = TL(K), im = skImg('dt_chu_' + kk(K)); if (!im || t < Q.chu[0] || t > Q.sink + 1.1 || K.phase !== 'intro') return; const s = im.width / 4, z = sc.zoom, [cx, cy] = sc.toScreen(K.cx, K.cy), m = isMa(K), c = m ? [255, 40, 40] : [255, 200, 90];
@@ -87,18 +70,6 @@ export function bigChu(ctx, K, sc, t) {
     put(a); ctx.globalCompositeOperation = 'lighter'; put(a * (0.1 + 0.16 * pu + 0.7 * (1 - inn))); if (d < 0.7) put(a * (1 - d / 0.7) * 0.5, 1 + d * 0.9); ctx.restore();
     const na = win0(d, 0.15, 1.25, 0.25); if (na > 0) { ctx.save(); ctx.globalAlpha = na; ctx.font = 'bold 26px serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(14,6,18,0.9)'; ctx.strokeText(nm, x, y + S * 0.6); ctx.fillStyle = m ? '#ffb0a0' : '#ffeab0'; ctx.fillText(nm, x, y + S * 0.6); ctx.restore(); } });
   if (t > Q.sink + 0.74 && !K.anD) { K.anD = 1; sfx('crash'); sfx('boss'); shake(20); K.flash = Math.max(K.flash || 0, 0.62); K.rings.push({ born: K.t, life: 1.1, x: K.cx, y: K.cy, r: 760, col: c, w: 26 }, { born: K.t + 0.12, life: 0.8, x: K.cx, y: K.cy, r: 420, col: [255, 255, 255], w: 9 }); }
-}
-
-// ---------- THIÊN LÔI NHIỀU KIỂU ----------
-// kiểu (s.kd): thuong · cau · chuong. Vẽ theo mốc trúng đòn s.hitAt nên khung chạm luôn khớp sát thương
-export const KD = { thuong: ['Lôi Thương', 'Huyết Lôi Thương'], cau: ['Huyền Lôi Cầu', 'Ma Lôi Cầu'], chuong: ['Thiên Đạo Chưởng', 'Tu La Ma Chưởng'] };
-export const kdName = (K, s) => KD[s] ? KD[s][isMa(K) ? 1 : 0] : null;
-export function kinds(ctx, K, sc, front) {
-  const t = K.t, z = sc.zoom; for (const s of K.plan) { if (!s.kd || !s.on) continue; const d = t - s.hitAt; if (d > 1 || (s.done && !s.main)) continue; const [ix, iy] = sc.toScreen(s.x, s.y), sz = s.w * (s.main ? 1 : 0.62), c = K.cols[s.c];
-    if (s.kd === 'thuong') { if (front === false) continue; const im = hue(K, 'dt_thuong'); if (!im || d < -1.15) continue; const T = [-1.15, -0.72, -0.34, -0.12, 0, 0.1, 0.26, 0.5], f = T.reduce((a, v, i) => d >= v ? i : a, 0), cw = im.width / 4, ch = im.height / 2, h = (iy + 46) * (f === 0 ? 0.9 : 1), w = h * 0.5 * (0.72 + 0.22 * sz), a = (d > 0.5 ? 1 - (d - 0.5) / 0.4 : Math.min(1, (d + 1.15) * 5)); if (a <= 0) continue; ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = a; const y0 = iy + 26 - h; if (d > -0.7 && d < 0.3) glow(ctx, ix, iy - 60, w * 1.2, 300, c, 0.5); ctx.drawImage(im, (f % 4) * cw, (f >> 2) * ch, cw, ch, ix - w / 2, y0, w, h); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * (d >= 0 && d < 0.2 ? 0.7 : 0.25); ctx.drawImage(im, (f % 4) * cw, (f >> 2) * ch, cw, ch, ix - w / 2, y0, w, h); ctx.restore(); }
-    else if (s.kd === 'cau') { const im = hue(K, 'dt_cau'), A = 2.05; if (!im || d < -A || !s.main) continue; if (front === false) continue; const cw = im.width / 4, q = (d + A) / A, dv = 0.4, fall = clamp01((d + dv) / dv) ** 2.4, X0 = 644 + Math.sin((d + A) * 2.1) * 150, Y0 = 150 + Math.sin((d + A) * 3.3) * 22, x = lerp(X0, ix, fall), y = lerp(Y0, iy - 40, fall), S = (d < 0 ? lerp(70, 210 + 34 * sz, ease(clamp01(q * 1.4))) : (330 + 90 * sz)) * (0.8 + 0.3 * z), f = d < 0 ? Math.floor((d + A) * 13) % 12 : Math.min(14, 12 + Math.floor(d / 0.13)), a = d < 0 ? Math.min(1, q * 6) : 1 - ramp(d, 0.24, 0.3); if (a <= 0) continue; ctx.save(); ctx.imageSmoothingQuality = 'high'; glow(ctx, x, y, S * 1.9, S * 1.8, c, 0.55 * a); if (fall > 0.03 && d < 0) for (let k = 4; k > 0; k--) { const p = clamp01(fall - k * 0.09); ctx.globalAlpha = a * 0.16; const S2 = S * (1 - k * 0.1); ctx.drawImage(im, (f % 4) * cw, (f >> 2) * cw, cw, cw, lerp(X0, ix, p) - S2 / 2, lerp(Y0, iy - 40, p) - S2 / 2, S2, S2); } ctx.globalAlpha = a; ctx.drawImage(im, (f % 4) * cw, (f >> 2) * cw, cw, cw, x - S / 2, y - S / 2, S, S); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * (d < 0 ? 0.24 : 0.8); ctx.drawImage(im, (f % 4) * cw, (f >> 2) * cw, cw, cw, x - S / 2, y - S / 2, S, S); ctx.restore(); }
-    else if (s.kd === 'chuong') { const im = hue(K, 'dt_chuong'), A = 2.5; if (!im || d < -A || !s.main) continue; if (front === false) continue; const cw = im.width / 2, S = 560, fall = d < 0 ? clamp01((d + 0.26) / 0.26) ** 2 : 1, f = d < -1.5 ? 0 : d < 0 ? 1 : d < 0.34 ? 2 : 3, hov = 190 + Math.sin(t * 2.6) * 7, y = lerp(hov, Math.max(hov, iy - S * 0.2), fall), a = d < 0 ? Math.min(1, (d + A) * 1.6) : 1 - ramp(d, 0.55, 0.42), q = S * (1 + 0.1 * fall), X = ix + (d < 0 ? Math.sin(t * 43) * 2 : 0); if (a <= 0) continue; ctx.save(); ctx.imageSmoothingQuality = 'high'; glow(ctx, X, y, q * 1.5, q * 1.3, c, 0.4 * a); ctx.globalAlpha = a; const put = (ff, k = 1) => ctx.drawImage(im, (ff % 2) * cw, (ff >> 1) * cw, cw, cw, X - q * k / 2, y - q * k / 2, q * k, q * k); if (d >= -1.7 && d < -1.3) { const k = (d + 1.7) / 0.4; ctx.globalAlpha = a * (1 - k); put(0); ctx.globalAlpha = a * k; put(1); } else put(f); if (fall > 0 && d < 0) { ctx.globalAlpha = a * 0.25; ctx.drawImage(im, cw, 0, cw, cw, X - q / 2, y - q / 2 - 60 * fall, q, q); } ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * (d >= 0 && d < 0.3 ? 0.75 : 0.18); put(f); ctx.restore(); }
-  }
 }
 
 // ---------- CỔNG TRỜI · CỔNG MA ----------

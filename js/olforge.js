@@ -8,12 +8,12 @@
 //  · Chuyển cường hóa: chuyển cấp từ món cũ sang món mới cùng ô (mất 1 cấp).
 //  · Chỉ rèn được trong làng (thành, tông môn). Cảnh lò rèn và hiệu ứng đập đồ do AI vẽ (olu_lohen, olu_ren1..3).
 //  · Hào quang theo cấp vũ khí đổi màu và làm chiêu thức sáng hơn (olfx.js): +4 lục · +7 lam · +10 tử · +13 kim · +15 xích diệm.
-import { W, H, bus } from './core.js?v=164042';
-import { ui, button, toast, note, FONT } from './ui.js?v=164042';
-import { save } from './quest.js?v=164042';
-import { art, cover, play, cell } from './olart.js?v=164042';
-import { OL_SAFE } from './oldata.js?v=164042';
-import { OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=164042';
+import { W, H, bus } from './core.js?v=185343';
+import { ui, button, toast, note, FONT } from './ui.js?v=185343';
+import { save } from './quest.js?v=185343';
+import { art, cover, play, cell } from './olart.js?v=185343';
+import { OL_SAFE } from './oldata.js?v=185343';
+import { olSure, OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=185343';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -28,7 +28,7 @@ export const ofDrop = lv => lv < 5 ? 0 : lv < 9 ? 1 : 2;
 export const OF_SAFE = [6, 11];
 export const ofFloor = lv => OF_SAFE.reduce((f, s) => lv >= s ? s : f, 0);
 export const ofRisk = lv => Math.min(ofDrop(lv), lv - ofFloor(lv));   // số cấp thật sự có thể tụt
-export const ofChance = (it, luck = 0) => { const b = OF_RATE[it.lv] ?? 0; return b >= 1 ? 1 : Math.min(0.95, b + Math.min(luck, luckCap(it.lv)) * OF_LUCK); };
+export const ofChance = (it, luck = 0) => { const b = OF_RATE[it.lv] ?? 0; return olSure() || b >= 1 ? 1 : Math.min(0.95, b + Math.min(luck, luckCap(it.lv)) * OF_LUCK); };
 // vật giữ cấp khi đập hụt: xác suất giữ nguyên cấp
 export const OF_GUARD = { xu: 0.2, que: 0.3, bua_bh: 1 };
 // vật liệu đập đồ (lưu ở o.items)
@@ -44,7 +44,7 @@ export const OF_SET = [
   [7, { atk: 0.02, hp: 0.02, dodge: 0.005 }, 'Tấn công, khí huyết +2% · né đòn +0,5%'],
   [10, { atk: 0.04, hp: 0.04, dodge: 0.01, crit: 1 }, 'Tấn công, khí huyết +4% · né đòn, chí mạng +1%'],
   [12, { atk: 0.06, hp: 0.06, dodge: 0.01, crit: 2, pen: 0.01 }, 'Tấn công, khí huyết +6% · né đòn, xuyên giáp +1% · chí mạng +2%'],
-  [15, { atk: 0.1, hp: 0.08, dodge: 0.015, crit: 3, pen: 0.02 }, 'Tấn công +10% · khí huyết +8% · né đòn +1,5% · chí mạng +3% · xuyên giáp +2%'],
+  [15, { atk: 0.1, hp: 0.08, dodge: 0.015, crit: 3, pen: 0.02, skUp: 1 }, 'Kĩ năng tấn công +1 · công +10%, máu +8%, né +1,5%, chí mạng +3%, xuyên +2%'],
 ];
 const wornOf = st => { const g = ogState(st); return OG_SLOTS.map(([sl]) => g.bag.find(b => b.uid === g.on[sl])).filter(Boolean); };
 export function ofBodyLv(st) { const w = wornOf(st); return w.length < OG_SLOTS.length ? 0 : Math.min(...w.map(it => it.lv || 0)); }
@@ -224,7 +224,7 @@ export function drawForge(ctx, game) {
     const lk = Math.min(f.luck, luckCap(it.lv)), ch = ofChance(it, lk), base = OF_RATE[it.lv], d = ofRisk(it.lv), GP = f.prot ? OF_GUARD[f.prot] : 0;
     text(ctx, `+${it.lv}  →  +${it.lv + 1}`, cx, iy + 8, 22, '#ffe7a8', { align: 'center', bold: true });
     text(ctx, `Tỉ lệ thành công ${Math.round(ch * 100)}%`, cx, iy + 34, 17, ch >= 0.6 ? '#9fe68a' : ch >= 0.3 ? '#ffd76a' : '#ff9a7a', { align: 'center', bold: true });
-    text(ctx, `gốc ${Math.round(base * 100)}%${lk ? ` · đá may mắn +${lk * 10}%` : ''} · thất bại không cộng dồn tỉ lệ`, cx, iy + 54, 12, DIM, { align: 'center' });
+    text(ctx, olSure() ? 'Mã admin6 đang bật: chắc chắn thành công' : `gốc ${Math.round(base * 100)}%${lk ? ` · đá may mắn +${lk * 10}%` : ''} · thất bại không cộng dồn tỉ lệ`, cx, iy + 54, 12, DIM, { align: 'center' });
     text(ctx, `Tốn ${ogCost(it)} đá cường hóa · ${fmt(ogGoldCost(it))} bạc`, cx, iy + 76, 13, g.stone >= ogCost(it) && o.gold >= ogGoldCost(it) ? INK : '#ff8a7a', { align: 'center' });
     text(ctx, d ? (GP >= 1 ? 'Thất bại: Bùa bảo hộ giữ nguyên cấp' : GP ? `Thất bại: ${GP * 100}% giữ cấp nhờ ${OF_MATS[f.prot].name}, không thì tụt ${d} cấp` : `Thất bại: tụt ${d} cấp`) : ofDrop(it.lv) ? `Thất bại: giữ cấp · đang ở mốc bảo hiểm +${ofFloor(it.lv)}` : 'Thất bại: giữ nguyên cấp', cx, iy + 96, 12.5, d && GP < 1 ? (GP ? '#ffd76a' : '#ff9a7a') : '#9fe68a', { align: 'center', max: mw - 24 });
     // thanh mốc bảo hiểm

@@ -10,27 +10,27 @@
 //  Chính đạo: mây tím, sét lam vàng, rồng vàng phượng lửa · Ma đạo: mây máu, ma lôi đỏ, ma long, oan hồn, quỷ tướng, huyết tế đại trận
 //  Tranh vẽ bằng Gemini: pfx/pfx_x16_kp_* (chính đạo) · dm_* (ma đạo) · kr_* (rồng, olrong.js)
 // ============================================================
-import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=164042';
-import { fx, PFX } from './combat.js?v=164042';
-import { button, FONT, ui } from './ui.js?v=164042';
-import { skImg, skDropFilm } from './olskfx.js?v=164042';
-import { zigzag } from './olforge.js?v=164042';
-import { olBranch } from './oldata.js?v=164042';
-import { KPA_ART, beamArt, ribbonArt } from './olkpa.js?v=164042';
-import { streams3, gl3ok } from './olgl.js?v=164042';
-import { coilDragon, orbitDragon } from './olrong.js?v=164042';
-import { INK_ART, inkArt, inkRelease, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=164042';
-import { TL, T1, T2, gather, CANH_ART, canhRelease, canhGround, skyVeil, stones, bigChu, kinds, kdName, gate } from './olkcanh.js?v=164042';
-import { T_CT, pillarK, TS, RAW2, NAMES2, tienArt, ghosts, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, beasts, giantEyes, eyeArt, bagua, pillars, mainPillar, dragons4, heaven, heavenStage, heavenCoil, finBack, finFront, finDragons } from './oltien.js?v=164042';
+import { W, H, bus, input, assets, gfx, dir8, DIRV } from './core.js?v=185343';
+import { fx, PFX } from './combat.js?v=185343';
+import { button, FONT, ui } from './ui.js?v=185343';
+import { skImg, skDropFilm } from './olskfx.js?v=185343';
+import { zigzag } from './olforge.js?v=185343';
+import { olBranch } from './oldata.js?v=185343';
+import { KPA_ART, beamArt, ribbonArt } from './olkpa.js?v=185343';
+import { streams3, gl3ok } from './olgl.js?v=185343';
+import { coilDragon, orbitDragon } from './olrong.js?v=185343';
+import { INK_ART, inkArt, inkRelease, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=185343';
+import { TL, T1, T2, gather, CANH_ART, canhRelease, canhGround, skyVeil, bigChu, gate } from './olkcanh.js?v=185343';
+import { T_CT, pillarK, TS, RAW2, NAMES2, tienArt, ghosts, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, beasts, giantEyes, eyeArt, bagua, pillars, mainPillar, dragons4, heaven, heavenStage, heavenCoil, finBack, finFront, finDragons } from './oltien.js?v=185343';
 
 const ARX = 250, ARY = 150, SQ = 0.55;        // vòng trận (đơn vị bản đồ) · độ dẹt góc nhìn 2.5D
 const T_BURST = 1.7, T_PT = 7;                   // vượt kiếp: lúc cột sáng bùng nổ · lúc pháp tướng hiện trong cột
 const T_STORM = T1.ts;                        // hết đoạn tụ linh khí, thiên lôi bắt đầu
-// mỗi đạo: giây báo trước · bán kính lõi · % máu nếu trúng lõi · số tia phụ · độ to · cấp · kiểu (olkcanh.js) · nghỉ sau đạo này mấy giây
+// mỗi đạo: giây báo trước · bán kính lõi · % máu nếu trúng lõi · số tia phụ · độ to · cấp · nghỉ sau đạo này mấy giây. Thuần tia sét, càng về sau càng nhiều tia; đạo cuối có lôi long
 const RAW = [
-  [2.0, 46, 0.08, 0, 1.0, 0], [1.8, 52, 0.09, 1, 1.15, 0], [1.8, 58, 0.10, 2, 1.3, 0, '', 1.9],
-  [2.0, 66, 0.12, 1, 1.5, 1, 'thuong'], [1.9, 74, 0.14, 2, 1.7, 1, 'thuong'], [2.4, 82, 0.16, 1, 1.9, 1, 'cau', 1.9],
-  [2.4, 92, 0.19, 2, 2.15, 2, 'cau'], [2.8, 102, 0.23, 2, 2.4, 2, 'chuong', 2.6], [2.9, 132, 0.32, 3, 2.8, 3],
+  [2.0, 46, 0.08, 1, 1.0, 0], [1.8, 52, 0.09, 2, 1.15, 0], [1.8, 58, 0.10, 3, 1.3, 0, 1.9],
+  [1.9, 66, 0.12, 3, 1.5, 1], [1.9, 74, 0.14, 4, 1.7, 1], [2.0, 82, 0.16, 5, 1.9, 1, 1.9],
+  [2.1, 92, 0.19, 5, 2.15, 2], [2.3, 102, 0.23, 7, 2.4, 2, 2.6], [2.9, 132, 0.32, 6, 2.8, 3],
 ];
 // tổng % máu nếu trúng lõi đủ 9 đạo (không tính tia phụ)
 export const KIEP_SUM = RAW.reduce((a, r) => a + r[2], 0);
@@ -87,10 +87,10 @@ export function kiepNew(realm, o = {}) {
 
 function makePlan(K) {
   const plan = []; let s = K.ts;
-  K.raw.forEach(([warn, r, hp, x, w, c, kd, rest], k) => {
-    plan.push({ k, c, kd: kd || '', main: true, warnAt: s, hitAt: s + warn, r, hp, w });
-    for (let e = 1; e <= x; e++) plan.push({ k, c, kd: kd === 'thuong' ? kd : '', warnAt: s + 0.22 * e, hitAt: s + 0.22 * e + warn, r: r * 0.6, hp: hp * 0.4, w: w * 0.6 });
-    s += warn + 0.22 * x + 0.6; if (rest) { (K.rest = K.rest || []).push([s, s + rest, k + 1]); s += rest; } if (k === K.raw.length - 2) K.gateAt = s - (rest || 0);
+  K.raw.forEach(([warn, r, hp, x, w, c, rest], k) => {
+    plan.push({ k, c, main: true, warnAt: s, hitAt: s + warn, r, hp, w });
+    const g = x > 4 ? 0.17 : 0.22; for (let e = 1; e <= x; e++) plan.push({ k, c, warnAt: s + g * e, hitAt: s + g * e + warn, r: r * 0.6, hp: hp * 0.4, w: w * 0.6 });
+    s += warn + g * x + 0.6; if (rest) { (K.rest = K.rest || []).push([s, s + rest, k + 1]); s += rest; } if (k === K.raw.length - 2) K.gateAt = s - (rest || 0);
   });
   return { plan, end: s + 0.8 };
 }
@@ -173,14 +173,14 @@ function strike(game, K, s) {
     [s.x, s.y] = [p.x, p.y]; const dmg = Math.max(1, Math.round(K.max * s.cut)); K.hp = Math.max(0, K.hp - dmg); p.hp = Math.max(1, K.hp); p.flash = 0.3;
     K.nums.push({ born: t, x: p.x + rand(-24, 24), y: p.y - 120, s: '-' + fmt(dmg), c: '#ff5a46', sz: 32 }); sfx('hurt');
   } else if (s.main) { const a = rand(0, 6.28); if (!s.off) [s.x, s.y] = inArena(K, p.x + Math.cos(a) * (s.r + 46), p.y + Math.sin(a) * (s.r + 46) * SQ); K.nums.push({ born: t, x: p.x, y: p.y - 120, s: 'May mắn né được!', c: '#a8ecff', sz: 26 }); sfx('ding'); }
-  if (!s.kd || !s.main) K.bolts.push({ born: t, x: s.x, y: s.y, w: s.w, c: s.c, col: Math.random() * 4 | 0, main: s.main, k: s.k });
+  K.bolts.push({ born: t, x: s.x, y: s.y, w: s.w, c: s.c, col: Math.random() * 4 | 0, main: s.main, k: s.k });
   K.booms.push({ born: t, x: s.x, y: s.y, r: R, c: s.c, main: s.main });
   K.cracks.push({ born: t, x: s.x, y: s.y, n: s.main ? 6 : 3, L: s.r * (s.main ? 1.05 : 0.8), col, seed: Math.floor(rand(1, 1e6)) });
   if (s.main) {
     K.rings.push({ born: t, life: 0.65, x: s.x, y: s.y, r: R * 1.7, col, w: 12 + s.k }, { born: t + 0.08, life: 0.5, x: s.x, y: s.y, r: R, col: [255, 255, 255], w: 7 });
     for (let i = 0; i < 26 + s.k * 6; i++) { const a = -Math.PI / 2 + rand(-1.5, 1.5), v = rand(140, 520);
       K.parts.push({ wx: s.x + rand(-20, 20), wy: s.y - rand(0, 24), x: 0, y: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900, born: t, life: rand(0.35, 0.95), col: Math.random() < 0.3 ? [255, 255, 255] : col, s: rand(2, 4.5) }); }
-    shake(11 + s.k * 2.4); K.flash = Math.max(K.flash, 0.16 + s.k * 0.026); sfx('thunder'); if (s.k >= 6) sfx('crash');
+    shake(11 + s.k * 2.4); K.flash = Math.max(K.flash, Math.min(0.32, 0.16 + s.k * 0.02)); sfx('thunder'); if (s.k >= 6) sfx('crash');
   } else { shake(6); K.flash = Math.max(K.flash, 0.1); sfx('thunder'); }
 }
 function finish(game, K, okay) {
@@ -208,7 +208,7 @@ function step(game, K, dt) {
       if (!s.on && t >= s.warnAt) {
         s.on = true; K.phase = 'storm';
         if (s.main) { [s.x, s.y] = [p.x, p.y]; K.n = s.k + 1; K.cur = s.c; K.tN = t; if (s.k === 0 && K.onStorm) K.onStorm(); if (s.k === 6) { K.tAz = t; sfx('boss'); } sfx(s.k >= K.raw.length - 1 ? 'doom' : 'qi'); if (s.k >= K.raw.length - 1) shake(8); }
-        else { const a = rand(0, 6.28), r = rand(70, 180); [s.x, s.y] = inArena(K, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * SQ); }
+        else { const a = rand(0, 6.28), r = rand(80, 170 + 26 * s.k); [s.x, s.y] = inArena(K, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * SQ); }   // tia phụ càng về sau càng đánh rộng khắp trận
       }
       if (s.on && s.main && !s.done) { const e = 1 - Math.exp(-dt * 9); if (s.luck && t > s.hitAt - 0.75 && !s.off) { const a = rand(0, 6.28); s.off = [Math.cos(a) * (s.r + 50), Math.sin(a) * (s.r + 50) * SQ]; } const [gx, gy] = s.off ? inArena(K, p.x + s.off[0], p.y + s.off[1]) : [p.x, p.y]; s.x += (gx - s.x) * e; s.y += (gy - s.y) * e; }   // vòng sét bám theo người; đạo may mắn thì trượt sang bên
       if (s.on && t >= s.hitAt) { s.done = true; strike(game, K, s); if (K.hp <= 0) return finish(game, K, false); }
@@ -460,10 +460,10 @@ function drawStrikes(ctx, K, sc) {
     const [ix, iy] = sc.toScreen(b.x, b.y), top = -36, hh = iy - top + 8, ww = Math.max(80, hh / 4) * (0.55 + 0.55 * b.w), fl = age < 0.07 ? 1 : (Math.floor(age * 26) % 3 === 1 ? 0.45 : 0.95) * (1 - age / life);
     const col = (b.col + Math.floor(age * 14)) % 4;
     ctx.globalAlpha = fl; ctx.drawImage(im, col * 256, 0, 256, 1024, ix - ww * 0.49, top, ww, hh);
-    if (b.main && b.w >= 1.4) ctx.drawImage(im, ((col + 2) % 4) * 256, 0, 256, 1024, ix - ww * 0.3, top, ww * 0.62, hh);
-    if (b.main && b.w >= 2.1) { ctx.globalAlpha = fl * 0.75; for (const dx of [-1, 1]) { ctx.save(); ctx.translate(ix, iy); ctx.rotate(dx * 0.34); ctx.drawImage(im, ((col + 1) % 4) * 256, 0, 256, 1024, -ww * 0.3, -hh * 1.06, ww * 0.6, hh * 1.06); ctx.restore(); } }
+    if (b.main && b.w >= 1.4) { ctx.globalAlpha = fl * 0.62; ctx.drawImage(im, ((col + 2) % 4) * 256, 0, 256, 1024, ix - ww * 0.3, top, ww * 0.62, hh); }
+    if (b.main && b.w >= 2.1) { ctx.globalAlpha = fl * 0.55; for (const dx of [-1, 1]) { ctx.save(); ctx.translate(ix, iy); ctx.rotate(dx * 0.34); ctx.drawImage(im, ((col + 1) % 4) * 256, 0, 256, 1024, -ww * 0.3, -hh * 1.06, ww * 0.6, hh * 1.06); ctx.restore(); } }
     ctx.globalAlpha = 1;
-    glow(ctx, ix, iy - 16, (90 + 46 * b.w) * (b.main ? 1 : 0.6), K.cols[b.c], 0.55 * fl);
+    glow(ctx, ix, iy - 16, (90 + 40 * b.w) * (b.main ? 1 : 0.6), K.cols[b.c], 0.42 * fl);
   }
   // nổ sét trên mặt đất (4 khung)
   for (const b of K.booms) {
@@ -509,7 +509,7 @@ function hud(ctx, game, K, t) {
   }
   if (K.phase === 'storm') {
     const d = t - (K.tN || K.ts), c = K.cols[K.cur], N = K.raw.length;
-    const kn = kdName(K, K.raw[Math.max(0, K.n - 1)][6]) || K.names[K.cur], R = (K.rest || []).find(q => t > q[0] - 0.1 && t < q[1]); if (R) { const lastG = R[2] === N - 1, a = win0(t, R[0] - 0.1, R[1], 0.35), nx = kdName(K, K.raw[R[2]][6]); big(ctx, lastG ? (K.br === 'm' ? 'MA MÔN HIỆN THẾ' : 'THIÊN MÔN HIỆN THẾ') : 'ĐỢT KẾ TIẾP', TX, 618, 38, '#ffffff', rgb(K.cols[K.raw[R[2]][5]], 1), a, 1 + Math.max(0, 0.3 - (t - R[0])) * 0.9); big(ctx, lastG ? 'Còn một đạo cuối. Qua được là cổng mở.' : `${nx || K.names[K.raw[R[2]][5]]} sắp giáng xuống`, TX, 648, 17, '#ffffff', '#ffe9d8', a); }
+    const kn = K.names[K.cur], R = (K.rest || []).find(q => t > q[0] - 0.1 && t < q[1]); if (R) { const lastG = R[2] === N - 1, a = win0(t, R[0] - 0.1, R[1], 0.35); big(ctx, lastG ? (K.br === 'm' ? 'MA MÔN HIỆN THẾ' : 'THIÊN MÔN HIỆN THẾ') : 'ĐỢT KẾ TIẾP', TX, 618, 38, '#ffffff', rgb(K.cols[K.raw[R[2]][5]], 1), a, 1 + Math.max(0, 0.3 - (t - R[0])) * 0.9); big(ctx, lastG ? 'Còn một đạo cuối. Qua được là cổng mở.' : `${K.names[K.raw[R[2]][5]]} sắp giáng xuống`, TX, 648, 17, '#ffffff', '#ffe9d8', a); }
     big(ctx, `${K.br === 'm' ? 'Ma Lôi' : 'Thiên Lôi'} thứ ${K.n} / ${N} · ${kn}`, TX, 56, 32, '#ffffff', rgb(c, 1), 1, 1 + Math.max(0, 0.25 - d) * 1.3);
     big(ctx, 'Né được hay không là do may mắn · máu mất không hồi được', TX, 84, 15, '#ffffff', '#d8e6ff', 0.95);
     for (let i = 0; i < N; i++) { const on = i < K.n; ctx.beginPath(); ctx.arc(TX - (N - 1) * 12 + i * 24, 104, i === K.n - 1 ? 8 : 5.5, 0, 7); ctx.fillStyle = on ? rgb(K.cols[K.raw[i][5]], 1) : 'rgba(255,255,255,0.22)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.stroke(); }
@@ -587,7 +587,7 @@ export function drawKiepSky(ctx, game) {
   const ribA = K.phase === 'intro' ? win0(t, T1.rong - 0.4, T_STORM + 0.2, 0.9) : win ? ramp(w, 0.3, 0.7) : 0, ptq = win ? ease(ramp(w, T_PT - 0.6, 1.2)) : 0, ribO = { x: sx, y: sy - (win ? lerp(390, 150, ptq) : 300), h: win ? lerp(400, 190, ptq) : 300, R: win ? 176 : C.R, k: win ? 1 : 0.8, t, t0: win ? K.tEnd + 0.3 : 1 };
   const ribC = q > 0.2 ? (K.br === 'm' ? [214, 26, 34] : [255, 214, 128]) : null;   // trên nền đêm, dải mực hóa dải kim quang (ma đạo: dải máu)
   if (win && q > 0) gateNow(ctx, K, t, w, 1);
-  mist(false); stones(ctx, K, sc, t, false); if (ribA > 0) drawInkRibbons(ctx, ribO, false, ribA * (ribC ? 0.6 : 1), 3, ribC);
+  mist(false); if (ribA > 0) drawInkRibbons(ctx, ribO, false, ribA * (ribC ? 0.6 : 1), 3, ribC);
   if (K.phase !== 'storm') creatures(ctx, K, false, dt, sx, sy, z);
   if (!paper && tk > 0) drawSky(ctx, K, tk, storm * (win ? 1 - q : 1), 1);
   if (K.phase === 'storm') creatures(ctx, K, false, dt, sx, sy, z);   // giữa kiếp vân: cả vòng rồng phượng nổi trên mây, lượn quanh cột lôi
@@ -611,7 +611,7 @@ export function drawKiepSky(ctx, game) {
     ctx.restore(); }
   loiLongDark(ctx, K);
   if (!over) aim(ctx, K, sc);
-  drawStrikes(ctx, K, sc); kinds(ctx, K, sc);
+  drawStrikes(ctx, K, sc);
   creatures(ctx, K, true, dt, sx, sy, z);
   if (ribA * (1 - ptq) > 0.01) drawInkRibbons(ctx, ribO, true, ribA * (1 - ptq) * (ribC ? 0.6 : 1), 3, ribC);
   // nhân vật ở đoạn kết
@@ -621,7 +621,7 @@ export function drawKiepSky(ctx, game) {
     if (K.phase === 'lose') { drawHero(ctx, K, 0, sx, sy, hs, 0.14 * ramp(w, 0, 0.5)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, sx, sy - 56 * z, 80 * z, [255, 70, 70], 0.55 * (1 - ramp(w, 0.3, 1.4))); ctx.restore(); }
     else { const f = w < T_BURST ? 4 + (Math.floor(t * 6) % 4) : 8 + (Math.floor(t * 6) % 4); drawHero(ctx, K, f, sx, foot, hs); }
   }
-  if (K.phase === 'intro') again(); stones(ctx, K, sc, t, true); bigChu(ctx, K, sc, t);
+  if (K.phase === 'intro') again(); bigChu(ctx, K, sc, t);
   if (K.phase !== 'storm') mist(true);
   loiLong(ctx, K, sc);
   // tia điện quanh người khi vừa trúng sét
@@ -689,12 +689,12 @@ function drawTien(ctx, game, K, dt) {
     // mưa gió
     const rain = ramp(tk, 1.6, 2); if (rain > 0) { ctx.strokeStyle = `rgba(${K.sk.rain},${0.24 * rain})`; ctx.lineWidth = 1.2; ctx.beginPath(); for (let i = 0; i < (gfx.low ? 70 : 130); i++) { const x = (((i * 197.3 - t * 430) % (W + 160)) + W + 160) % (W + 160) - 80, y = (i * 83.7 + t * (900 + (i % 5) * 95)) % (H + 40) - 20; ctx.moveTo(x, y); ctx.lineTo(x - 10, y + 23); } ctx.stroke(); }
     drawBagua(ctx, K, sc, p); drawStreams(ctx, K, sc, sx, sy);
-    stones(ctx, K, sc, t, false); pillars(ctx, K, t, sx, sy); if (t > TJ && t < TJ + 0.5 && !K.join) { K.join = 1; K.flash = 0.7; shake(18); sfx('crash'); sfx('boss'); K.rings.push({ born: t, life: 1, x: p.x, y: p.y, r: 520, col: K.sp.c, w: 22 }, { born: t + 0.12, life: 0.8, x: p.x, y: p.y, r: 330, col: [255, 255, 255], w: 9 }); }
+    pillars(ctx, K, t, sx, sy); if (t > TJ && t < TJ + 0.5 && !K.join) { K.join = 1; K.flash = 0.7; shake(18); sfx('crash'); sfx('boss'); K.rings.push({ born: t, life: 1, x: p.x, y: p.y, r: 520, col: K.sp.c, w: 22 }, { born: t + 0.12, life: 0.8, x: p.x, y: p.y, r: 330, col: [255, 255, 255], w: 9 }); }
     if (!storm) mainPillar(ctx, K, t, sx, sy, win0(t, TJ, TS + 0.4, 0.5), 104);
     else { const [ax, ay] = sc.toScreen(K.cx, K.cy), q = ramp(t, TS, 1.4); mainPillar(ctx, K, t, lerp(sx, 644, q), lerp(sy, ay, q), 0.36 + 0.08 * Math.sin(t * 5), 62); }
     again();
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, sx, chest, 74 * z, storm ? K.cols[K.cur] : K.sp.c, 0.24 + 0.07 * Math.sin(t * 7)); ctx.restore();
-    stones(ctx, K, sc, t, true); loiLongDark(ctx, K); if (storm || tk > 1) aim(ctx, K, sc); drawStrikes(ctx, K, sc); kinds(ctx, K, sc);
+    loiLongDark(ctx, K); if (storm || tk > 1) aim(ctx, K, sc); drawStrikes(ctx, K, sc);
     dragons4(ctx, K, true, D, dr);
     cranes(ctx, K, t, true, ca, 560, 262, [sx, sy - 60]); hills(ctx, K, t, true); beasts(ctx, K, t, true);
     bigChu(ctx, K, sc, t); loiLong(ctx, K, sc);

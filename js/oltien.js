@@ -7,20 +7,20 @@
 //          · phượng hoàng xé trời · bốn băng long phóng lên cuộn một vòng → tiên giới hiện ra sau vết rách
 //  Ảnh Gemini: pfx/pfx_x16_dt_*
 // ============================================================
-import { W, H, gfx, assets, bus } from './core.js?v=164042';
-import { fx, PFX } from './combat.js?v=164042';
-import { FONT } from './ui.js?v=164042';
-import { skImg } from './olskfx.js?v=164042';
-import { drawInkMist, dyed } from './olink.js?v=164042';
-import { orbitDragons, coilDragon } from './olrong.js?v=164042';
-import { T2, CANH_ART } from './olkcanh.js?v=164042';
-import { drawEyes, EYE_ART } from './olmat.js?v=164042';
-import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt, SET } from './olkpa.js?v=164042';
+import { W, H, gfx, assets, bus } from './core.js?v=185343';
+import { fx, PFX } from './combat.js?v=185343';
+import { FONT } from './ui.js?v=185343';
+import { skImg } from './olskfx.js?v=185343';
+import { drawInkMist, dyed } from './olink.js?v=185343';
+import { orbitDragons, coilDragon } from './olrong.js?v=185343';
+import { T2, CANH_ART } from './olkcanh.js?v=185343';
+import { drawEyes, EYE_ART } from './olmat.js?v=185343';
+import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt, SET } from './olkpa.js?v=185343';
 
 export const TS = T2.ts;                              // hết cảnh mở màn, thiên lôi bắt đầu
-export const RAW2 = [                                // 12 đạo: giây báo trước · bán kính · % máu · tia phụ · độ to · cấp · kiểu (olkcanh.js) · nghỉ sau đạo này
-  [1.9, 50, 0.08, 1, 1.1, 0], [1.7, 56, 0.09, 1, 1.25, 0], [1.7, 62, 0.1, 2, 1.4, 0, '', 1.8], [1.9, 68, 0.11, 1, 1.55, 1, 'thuong'], [1.8, 74, 0.12, 2, 1.7, 1, 'thuong'], [2.3, 80, 0.13, 1, 1.85, 1, 'cau'],
-  [2.3, 88, 0.15, 2, 2.0, 2, 'cau', 1.9], [1.8, 94, 0.16, 2, 2.15, 2, 'thuong'], [2.3, 100, 0.18, 2, 2.3, 2, 'cau'], [1.8, 108, 0.2, 3, 2.45, 2, 'thuong', 1.9], [2.7, 114, 0.22, 2, 2.6, 3, 'chuong', 2.6], [2.9, 140, 0.34, 4, 3, 3]];
+export const RAW2 = [                                // 12 đạo: giây báo trước · bán kính · % máu · tia phụ · độ to · cấp · nghỉ sau đạo này. Thuần tia sét, đạo cuối có lôi long
+  [1.9, 50, 0.08, 2, 1.1, 0], [1.7, 56, 0.09, 2, 1.25, 0], [1.7, 62, 0.1, 3, 1.4, 0, 1.8], [1.8, 68, 0.11, 3, 1.55, 1], [1.8, 74, 0.12, 4, 1.7, 1], [1.9, 80, 0.13, 4, 1.85, 1],
+  [1.9, 88, 0.15, 5, 2.0, 2, 1.9], [1.8, 94, 0.16, 5, 2.15, 2], [2.0, 100, 0.18, 6, 2.3, 2], [1.9, 108, 0.2, 6, 2.45, 2, 1.9], [2.3, 114, 0.22, 8, 2.6, 3, 2.6], [2.9, 140, 0.34, 7, 3, 3]];
 export const KIEP_SUM2 = RAW2.reduce((a, r) => a + r[2], 0);
 export const NAMES2 = ['Cửu Tiêu Thần Lôi', 'Huyền Minh Lôi', 'Thái Ất Kim Lôi', 'Đăng Tiên Lôi Long'];
 const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), outQ = k => 1 - (1 - k) ** 3, ramp = (t, a, d) => clamp01((t - a) / d);

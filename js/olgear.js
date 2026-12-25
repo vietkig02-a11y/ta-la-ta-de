@@ -4,13 +4,13 @@
 //  · Mỗi chỉ số chính của từng món chênh nhau (độ chuẩn 80–100%), dòng phụ ngẫu nhiên: Thiên 3 · Địa, Huyền 2 · Tinh, Lương 1; cường hóa tăng cả chỉ số chính lẫn dòng phụ
 //  · Cộng dồn từ trang bị, mỗi chỉ số phần trăm không vượt quá 70%
 // Ảnh: ol_eqc_<phái>.webp (đồ khóa phái, 10 cột ô × 6 hàng kiểu) · ol_eqd1/2.webp (đồ chung đặc biệt) · ol_eq_icons.webp (đồ chung thường).
-import { W, H, bus, assets } from './core.js?v=164042';
-import { addText } from './combat.js?v=164042';
-import { ui, button, toast, note, FONT } from './ui.js?v=164042';
-import { save } from './quest.js?v=164042';
-import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=164042';
-import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=164042';
-import { art } from './olart.js?v=164042';
+import { W, H, bus, assets } from './core.js?v=185343';
+import { addText } from './combat.js?v=185343';
+import { ui, button, toast, note, FONT } from './ui.js?v=185343';
+import { save } from './quest.js?v=185343';
+import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=185343';
+import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=185343';
+import { art } from './olart.js?v=185343';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
@@ -106,8 +106,11 @@ function mains(it) {
 const mainV = (it, k, m, r) => { const q = OG_Q[it.q].mul * EF(it.lv) * RF(r); return FLAT[k] ? Math.round((m[0] + m[1] * it.t * it.t) * q) : k === 'all' || PTS[k] ? Math.max(1, Math.round(m * it.t * q)) : r4(m * (k === 'lost' || k === 'lostM' ? TL(it.t) : TF(it.t)) * q); };
 const subV = (it, k) => PTS[k] ? Math.max(1, Math.round(it.sub[k] * (1 + 0.02 * (it.lv || 0)))) : r4(it.sub[k] * (1 + 0.02 * (it.lv || 0)));
 const subBase = (k, t, g, x) => (PTS[k] ? SUB[k] * t : SUB[k] * TF(t)) * STARF[g] * (0.93 + 0.07 * x) / 1.3;
-// cấp chiêu từ đồ: +0 được 1 cấp, tới +6 · +9 · +12 · +15 thêm mỗi mốc 1 cấp · vũ khí và dây Ngộ Đạo cộng chiêu công (tổng tới +10) · dây Hộ Đạo cộng gấp đôi cho chiêu thủ, tâm pháp (tới +10) · vũ khí phẩm Thiên thêm 1 cấp
-const SKM = [6, 9, 12, 15], skOf = it => { const n = 1 + SKM.filter(m => (it.lv || 0) >= m).length; return it.slot === 'vukhi' ? ['skUp', n + (it.q >= 5 ? 1 : 0)] : it.slot === 'daychuyen' && it.v === 'skill' ? ['skUp', n] : it.slot === 'daychuyen' && it.v === 'guard' ? ['skDf', n * 2] : null; };
+// cấp chiêu từ đồ · chiêu công (vũ khí, dây Ngộ Đạo): +1 sẵn có, +2 khi cường hóa tới +6, +3 ở +12, sau đó không tăng nữa · chiêu thủ, tâm pháp (dây Hộ Đạo): +2 sẵn có, mỗi mốc +6 · +9 · +12 · +15 thêm 2 (tới +10)
+const SKA = [6, 12], SKG = [6, 9, 12, 15], skN = (M, lv) => 1 + M.filter(m => lv >= m).length;
+const skOf = it => { const lv = it.lv || 0; return it.slot === 'vukhi' || (it.slot === 'daychuyen' && it.v === 'skill') ? ['skUp', skN(SKA, lv)] : it.slot === 'daychuyen' && it.v === 'guard' ? ['skDf', skN(SKG, lv) * 2] : null; };
+// mã admin6: cường hóa, khảm ngọc, yểm phù chắc chắn thành công (bật / tắt bằng cách nhập lại mã)
+export const olSure = () => { const g = globalThis.__tldGame; return !!(g && g.state && g.state.ol && g.state.ol.chac); };
 export const SK_GEAR = 10;   // trần cấp chiêu cộng từ trang bị
 const nSub = it => it.v === 'song' ? 0 : it.slot === 'daychuyen' && (it.v === 'skill' || it.v === 'guard') ? 3 : OG_Q[it.q].nsub;
 export function ogStats(it) {

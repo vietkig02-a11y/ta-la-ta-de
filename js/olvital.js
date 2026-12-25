@@ -4,18 +4,19 @@
 // · Trong thành: hồi mỗi giây 4% · Thiền định (X, đứng yên ngoài giao chiến): hồi mỗi giây 3% và tích lũy một chút kinh nghiệm
 // · Đan dược hồi dần một lượng cố định trong 3 giây (cao nhất 30.000 khí huyết, 10.000 chân khí), mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
-import { W, H, bus, input, assets } from './core.js?v=164042';
-import { addText, addFx } from './combat.js?v=164042';
-import { ui, button, toast, FONT } from './ui.js?v=164042';
-import { save } from './quest.js?v=164042';
-import { dtHeal } from './oldt.js?v=164042';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=164042';
-import { olGainExp } from './online.js?v=164042';
-import { cell } from './olart.js?v=164042';
-import { dressOf } from './olvk.js?v=164042';
-import { phuNoHeal } from './olphu.js?v=164042';
-import { petPot } from './olpetd.js?v=164042';
-import { ncPot } from './olnc.js?v=164042';
+import { W, H, bus, input, assets } from './core.js?v=185343';
+import { addText, addFx } from './combat.js?v=185343';
+import { ui, button, toast, FONT } from './ui.js?v=185343';
+import { save } from './quest.js?v=185343';
+import { dtHeal } from './oldt.js?v=185343';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=185343';
+import { olGainExp } from './online.js?v=185343';
+import { cell } from './olart.js?v=185343';
+import { dressOf } from './olvk.js?v=185343';
+import { phuNoHeal } from './olphu.js?v=185343';
+import { petPot } from './olpetd.js?v=185343';
+import { ncPot } from './olnc.js?v=185343';
+import { healK } from './olpvp.js?v=185343';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -61,7 +62,7 @@ export function vitalUpdate(game, p, dt, S) {
     else if (v.sit) { hp += p.maxHp * V.sitP; mp += p.maxQi * V.sitP; }
     else if (out) { hp += p.maxHp * V.outHp; mp += p.maxQi * V.outMp; }
     mp += Math.max(0, p.maxQi - p.qi) * (S.lostM || 0) * k; if (p._dt) { const q = dtHeal(p); hp *= q; mp *= q; }   // hồi theo phần đã mất (trang bị) · Huyết Mạch Nghịch Lưu làm hồi kém đi
-    if (!safe && phuNoHeal(game.state)) hp = 0;   // Hóa Huyết Phù chưa tinh luyện: mất tự hồi phục
+    hp *= healK(); if (!safe && phuNoHeal(game.state)) hp = 0;   // Hóa Huyết Phù chưa tinh luyện: mất tự hồi phục
     const dh = Math.min(p.maxHp - p.hp, hp), dm = Math.min(p.maxQi - p.qi, mp);
     p.hp += Math.max(0, dh); p.qi += Math.max(0, dm);
     if (!fast || v.sit) { if (dh >= 1) addText(p.x - 26, p.y - 120, '+' + Math.round(dh), '#9ff0b0', 13); if (dm >= 1) addText(p.x + 26, p.y - 120, '+' + Math.round(dm), '#9fc8ff', 13); }
@@ -88,7 +89,7 @@ export function usePot(game, kd, auto) {
   // bậc nhỏ nhất đủ bù ~80% lượng thiếu, không thì bậc lớn nhất đang có
   const id = ids.find(i => potAmt(p, OL_ITEMS[i], kd) >= need * 0.8) || ids[ids.length - 1], I = OL_ITEMS[id];
   o.items[id]--; const n = Math.round(V.potT / 0.5);
-  vs(p).hot[kd] = { id, per: potAmt(p, I, kd) * petPot(o) * (1 + ncPot()) / n, n, t: 0 }; p.cd['pot_' + kd] = V.potCd;
+  vs(p).hot[kd] = { id, per: potAmt(p, I, kd) * petPot(o) * (1 + ncPot()) * (kd === 'hp' ? healK() : 1) / n, n, t: 0 }; p.cd['pot_' + kd] = V.potCd;
   addText(p.x, p.y - 150, I.name, rgb(I.col), 15); bus.emit('sfx', 'ding'); return true;
 }
 // tự dùng thuốc (online.js gọi khi bật o.auto.pot)
