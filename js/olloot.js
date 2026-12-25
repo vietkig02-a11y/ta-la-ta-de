@@ -1,11 +1,11 @@
 // Đồ rơi trên đất (bản Online) + TỰ NHẶT theo phẩm chất.
 // Nơi rơi đồ gọi globalThis.__olLoot({ cat: 'gear'|'other', q, label, x, y, col, give(x, y), icon(ctx, x, y, s) }).
-import { W, H, bus, assets } from './core.js?v=224173';
-import { ui, button, toast, FONT } from './ui.js?v=224173';
-import { save } from './quest.js?v=224173';
-import { cell } from './olart.js?v=224173';
-import { OG_Q } from './olgear.js?v=224173';
-import { panel, txt } from './olui.js?v=224173';
+import { W, H, bus, assets } from './core.js?v=235596';
+import { ui, button, toast, FONT } from './ui.js?v=235596';
+import { save } from './quest.js?v=235596';
+import { cell } from './olart.js?v=235596';
+import { OG_Q } from './olgear.js?v=235596';
+import { panel, txt } from './olui.js?v=235596';
 
 const LIFE = 45;
 let list = [], sid = null;
@@ -48,6 +48,7 @@ function stoneIcon(ctx, cx, cy, r) {   // viên đá cường hóa
   ctx.fillStyle = '#4aa8e8'; ctx.strokeStyle = '#0b2a44'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy - r * 1.25); ctx.lineTo(cx + r * 0.9, cy - r * 0.25); ctx.lineTo(cx + r * 0.55, cy + r); ctx.lineTo(cx - r * 0.55, cy + r); ctx.lineTo(cx - r * 0.9, cy - r * 0.25); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#d5f2ff'; ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r * 0.38, cy - r * 0.25); ctx.lineTo(cx, cy + r * 0.3); ctx.lineTo(cx - r * 0.3, cy - r * 0.25); ctx.closePath(); ctx.fill();
 }
+globalThis.__olStoneIcon = (ctx, x, y, z) => stoneIcon(ctx, x + z / 2, y + z / 2, z * 0.37);
 function drawOne(ctx, d) {
   const t = performance.now() / 1000, pop = Math.min(1, d.t / 0.45), hop = Math.sin(pop * Math.PI) * 46 + Math.sin(t * 3 + d.x) * 2;
   if (d.t > LIFE - 8 && (t * 6 | 0) % 2) return;

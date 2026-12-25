@@ -1,17 +1,17 @@
 // ĐẶT LẠI HOẠT ĐỘNG để thử nghiệm: lượt trong ngày, giờ hồi sinh của boss, nhiệm vụ bang, thôn phệ…
-import { ui, toast } from './ui.js?v=224173';
-import { bus } from './core.js?v=224173';
-import { save } from './quest.js?v=224173';
-import { actState } from './olinst.js?v=224173';
-import { bossForget } from './olboss.js?v=224173';
-import { askBox } from './olbao.js?v=224173';
+import { ui, toast } from './ui.js?v=235596';
+import { bus } from './core.js?v=235596';
+import { save } from './quest.js?v=235596';
+import { actState } from './olinst.js?v=235596';
+import { bossForget } from './olboss.js?v=235596';
+import { askBox } from './olbao.js?v=235596';
 
 // what: 'war' chỉ bang chiến · 'all' mọi hoạt động kể cả boss
 export function resetAct(game, what = 'all') {
   const o = game.state.ol, A = actState(o);
   if (what === 'war') { A.war = 0; if (o.bang) { o.bang.day = null; o.bang.ask = {}; } }
   else {
-    A.duel = A.team = A.war = A.sweep = A.than = A.tamma = A.bc = A.sd = A.son = A.lien = 0; if (o.xs) o.xs = { ruou: o.xs.ruou, moc: o.xs.moc }; if (o.gh) { o.gh.day = null; o.gh.tnx = {}; } if (o.ngh) o.ngh.hai = {}; o.bd3 = null; o.bt = {}; o.wbSay = {}; bossForget(game); if (o.dg) o.dg.day = null; if (o.bang) { o.bang.day = null; o.bang.ask = {}; }
+    A.duel = A.team = A.war = A.sweep = A.than = A.tamma = A.bc = A.sd = A.son = A.lien = 0; if (o.xs) o.xs = { ruou: o.xs.ruou, moc: o.xs.moc }; if (o.gh) { o.gh.day = null; o.gh.tnx = {}; } if (o.ngh) o.ngh.hai = {}; o.bd3 = null; o.bt = {}; o.wbSay = {}; bossForget(game); if (globalThis.__olWbXoa) globalThis.__olWbXoa(); if (o.dg) o.dg.day = null; if (o.bang) { o.bang.day = null; o.bang.ask = {}; }
     if (o.pets) { o.pets.day = null; o.pets.eat = null; for (const p of o.pets.list || []) p.fu = null; } o.q = null; o.tham = null; o.bxhD = null; if (globalThis.__olLm) globalThis.__olLm.datLai();
   }
   bus.emit('sfx', 'upgrade'); save(game.state);

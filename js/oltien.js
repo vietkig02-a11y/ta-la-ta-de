@@ -7,15 +7,15 @@
 //          · phượng hoàng xé trời · bốn băng long phóng lên cuộn một vòng → tiên giới hiện ra sau vết rách
 //  Ảnh Gemini: pfx/pfx_x16_dt_*
 // ============================================================
-import { W, H, gfx, assets, bus } from './core.js?v=224173';
-import { fx, PFX } from './combat.js?v=224173';
-import { FONT } from './ui.js?v=224173';
-import { skImg } from './olskfx.js?v=224173';
-import { drawInkMist, dyed } from './olink.js?v=224173';
-import { orbitDragons, coilDragon } from './olrong.js?v=224173';
-import { T2, CANH_ART } from './olkcanh.js?v=224173';
-import { drawEyes, EYE_ART } from './olmat.js?v=224173';
-import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt, SET } from './olkpa.js?v=224173';
+import { W, H, gfx, assets, bus } from './core.js?v=235596';
+import { fx, PFX } from './combat.js?v=235596';
+import { FONT } from './ui.js?v=235596';
+import { skImg } from './olskfx.js?v=235596';
+import { drawInkMist, dyed } from './olink.js?v=235596';
+import { orbitDragons, coilDragon } from './olrong.js?v=235596';
+import { T2, CANH_ART } from './olkcanh.js?v=235596';
+import { drawEyes, EYE_ART } from './olmat.js?v=235596';
+import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt, SET } from './olkpa.js?v=235596';
 
 export const TS = T2.ts;                              // hết cảnh mở màn, thiên lôi bắt đầu
 export const RAW2 = [                                // 12 đạo: giây báo trước · bán kính · % máu · tia phụ · độ to · cấp · nghỉ sau đạo này. Thuần tia sét, đạo cuối có lôi long

@@ -1,10 +1,10 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { idlePose, drawSeated } from './sprites.js?v=224173';
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=224173';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=224173';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=224173';
-import { ptOn } from './thanthong.js?v=224173';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=224173';
+import { idlePose, drawSeated } from './sprites.js?v=235596';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=235596';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=235596';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=235596';
+import { ptOn } from './thanthong.js?v=235596';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=235596';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -480,7 +480,7 @@ export class Player extends Actor {
 }
 
 Player.prototype.draw = function (ctx) { const lift = globalThis.__mountDraw ? globalThis.__mountDraw(ctx, this) : 0; this._onMount = lift > 0; if (lift) { ctx.save(); ctx.translate(0, -lift); } this.drawMain(ctx); if (lift) ctx.restore(); };
-Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && this.form !== 'soul' && !(this.state && this.state.auraOff) ? Math.max(this.auraA, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) { const b = this.bf || {}; { const au = this.state && this.state.aura, cl = au && AURA_CLS.find(c => c.id === au.cls); drawAura(ctx, this, cl ? cl.col : [255, 190, 220], aa, b.kimchung > 0 ? 'thanh' : b.cuuduong > 0 ? 'long' : (au && au.kind) || 'hoa'); } } const sa = hasSwordAura(this) && this.form !== 'soul'; if (sa) drawSwordAura(ctx, this, 'back', aa > 0 ? 1 : 0.55); const vk = globalThis.__olVk; if (vk && !(this._rider && this._rider.ol)) vk(ctx, this, false); this.drawBody(ctx); if (vk) vk(ctx, this, true); if (sa) drawSwordAura(ctx, this, 'front', aa > 0 ? 1 : 0.55); if (!this.hidden && this.form !== 'soul') drawShield(ctx, this); };
+Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && this.form !== 'soul' && !(this.state && this.state.auraOff) ? Math.max(this.auraA, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) { const b = this.bf || {}; { const au = this.state && this.state.aura, cl = au && AURA_CLS.find(c => c.id === au.cls); drawAura(ctx, this, cl ? cl.col : [255, 190, 220], aa, b.kimchung > 0 ? 'thanh' : b.cuuduong > 0 ? 'long' : (au && au.kind) || 'hoa'); } } const sa = hasSwordAura(this) && this.form !== 'soul' && !(this.state && this.state.online && this.state.ol && (this.state.ol.br !== 'm' || this.state.ol.noQuanh)); if (sa) drawSwordAura(ctx, this, 'back', aa > 0 ? 1 : 0.55); const vk = globalThis.__olVk; if (vk && !(this._rider && this._rider.ol)) vk(ctx, this, false); this.drawBody(ctx); if (vk) vk(ctx, this, true); if (sa) drawSwordAura(ctx, this, 'front', aa > 0 ? 1 : 0.55); if (!this.hidden && this.form !== 'soul') drawShield(ctx, this); };
 // bộ khung đánh tải sau: chưa về kịp thì dùng tạm model đi lại, không để nhân vật biến mất
 function fightAtl(a) { const F = a.fightAtlas; if (F && F.lazyName) { F.need(); return a.atlas; } return F || a.atlas; }
 Player.prototype.drawBody = function (ctx) {
@@ -922,7 +922,7 @@ export class Enemy extends Actor {
     if (this.d.still) { this.kx = this.ky = 0; return; }
     if (this.d.phases) { let i = 0; this.d.phases.forEach((ph, k) => { if (this.hp <= this.maxHp * ph.hp + 0.01) i = k; }); if (!this.phaseInit || i > this.phaseI) { this.phaseInit = true; this.enterPhase(i, game); } this.invuln = Math.max(0, (this.invuln || 0) - dt); }
     else if (this.d.atk && !this.atkName) this.atkName = this.d.atk;
-    const targets = [game.player, ...game.allies].filter(a => !a.dead);
+    const targets = [game.player, ...game.allies, ...(this._ngXa || [])].filter(a => !a.dead);
     let tgt = null, td = 1e9;
     for (const a of targets) { const d = dist(this, a); if (d < td) { td = d; tgt = a; } }
     if (this.d.boss && this.group !== 'ol' && !game.state.flags.boss_started) tgt = null;

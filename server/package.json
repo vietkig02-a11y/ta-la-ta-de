@@ -1,6 +1,7 @@
 {
-  "name": "talatade-online",
+  "name": "ta-la-ta-de-may-chu",
   "private": true,
+  "type": "module",
   "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
-  "devDependencies": { "wrangler": "^4.176.0" }
+  "devDependencies": { "wrangler": "^4.0.0" }
 }

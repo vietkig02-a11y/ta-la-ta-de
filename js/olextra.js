@@ -3,16 +3,17 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { khoaDoi, gemTru, gemGanKhoa } from './olkhoa.js?v=224173';
-import { cell } from './olart.js?v=224173';
-import { W, H, bus, assets, input } from './core.js?v=224173';
-import { addText, pfx } from './combat.js?v=224173';
-import { ui, button, toast, note, FONT } from './ui.js?v=224173';
-import { save } from './quest.js?v=224173';
-import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=224173';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=224173';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=224173';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=224173';
+import { gemTru, gemGanKhoa } from './olkhoa.js?v=235596';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=235596';
+import { cell } from './olart.js?v=235596';
+import { W, H, bus, assets, input } from './core.js?v=235596';
+import { addText, pfx } from './combat.js?v=235596';
+import { ui, button, toast, note, FONT } from './ui.js?v=235596';
+import { save } from './quest.js?v=235596';
+import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=235596';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=235596';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=235596';
+import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=235596';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -29,8 +30,8 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=224173';
-import { pillOf } from './olvital.js?v=224173';
+import { olBossOf } from './olquai.js?v=235596';
+import { pillOf } from './olvital.js?v=235596';
 // =================== NGỌC ===================
 // v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 70% của trang bị)
 export const GEMS = [
@@ -248,12 +249,13 @@ export function dgBody(ctx, game, x, y, w) {
   if (o.lv < DG.minLv) text(ctx, `Cần đạt cấp ${DG.minLv}.`, x, y + 194, 14, '#ff9a7a');
   button(ctx, 'Vào ải', x + w / 2 - 120, y + 200, 240, 50, () => dgEnter(game), { primary: d.left > 0 && o.lv >= DG.minLv, size: 18 });
   text(ctx, `Đổi Thí Luyện Lệnh · đang có ${lenh}`, x, y + 290, 16, '#ffd76a', { bold: true });
+  nutSoLan(ctx, x + w - 160, y + 268, 160, 32); const nl = soLan();
   const cw = (w - 10 * (DG_SHOP.length - 1)) / DG_SHOP.length;
   DG_SHOP.forEach((S, i) => { const cx = x + i * (cw + 10), cy = y + 304;
     ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, 136, 10); ctx.fill();
     if (globalThis.__olIcon) globalThis.__olIcon(ctx, S.ic(o), cx + cw / 2 - 26, cy + 10, 52);
     text(ctx, S.label, cx + cw / 2, cy + 82, 14, INK, { align: 'center', bold: true, max: cw - 10 });
-    button(ctx, `Đổi · ${S.n} lệnh`, cx + 6, cy + 92, cw - 12, 34, () => { if ((o.items.tllenh || 0) < S.n) return toast(`Cần ${S.n} Thí Luyện Lệnh.`, false); o.items.tllenh -= S.n; khoaDoi(game, () => S.give(game, o)); toast(`Đổi được ${S.label}`, true); bus.emit('sfx', 'upgrade'); save(st); }, { size: 13, primary: lenh >= S.n }); });
+    button(ctx, `Đổi · ${fmt(S.n * nl)} lệnh`, cx + 6, cy + 92, cw - 12, 34, () => muaPhan(game, { n: S.label, c: S.n, co: o.items.tllenh || 0, don: 'Thí Luyện Lệnh', gear: /trang bị/i.test(S.label), tru: v => { o.items.tllenh -= v; }, give: S.give }), { size: 13, primary: lenh >= S.n * nl }); });
 }
 export function drawDgPanel(ctx, game) { const [x, y, w] = frame(ctx, 'Phó Bản · Ải Thử Luyện', 780, 560); dgBody(ctx, game, x + 30, y + 66, w - 60); }
 

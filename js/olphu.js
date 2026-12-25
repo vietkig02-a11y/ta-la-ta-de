@@ -8,21 +8,21 @@
 //  · Hiệu ứng nào lên cũng có hào quang riêng (trừ Nghịch Lân, Sát Thần, Liệt Giáp: chỉ cộng số). Cùng lúc nhiều nhất 3 hiệu ứng: đủ 3 thì hiệu ứng khác chờ có chỗ trống mới lên
 //  Ảnh: olu_phu5 … olu_phu1.webp (4×3 biểu tượng, mỗi cấp phù một dáng: giấy vàng → lụa → ngọc bản → kim phù → long tinh lệnh) · olu_phn.webp (ba phù của nhẫn: 5 cột cấp × 3 hàng) · olu_ph_<id>.webp (hào quang 4×2 khung) — Gemini vẽ theo lối hào quang bản cốt truyện
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=224173';
-import { addText, addFx } from './combat.js?v=224173';
-import { ui, button, toast, note, FONT } from './ui.js?v=224173';
-import { snLuck } from './oldv.js?v=224173';
-import { save } from './quest.js?v=224173';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=224173';
-import { art, cell, cover, play } from './olart.js?v=224173';
-import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=224173';
-import { dtClear } from './oldt.js?v=224173';
-import { askBox } from './olbao.js?v=224173';
-import { petLuck } from './olpetd.js?v=224173';
-import { PNU } from './oldata.js?v=224173';
-import { inTown, townOnly } from './olkham.js?v=224173';
-import { HX } from './olx.js?v=224173';
-import { skStrike, skImg } from './olskfx.js?v=224173';
+import { W, H, bus, gfx } from './core.js?v=235596';
+import { addText, addFx } from './combat.js?v=235596';
+import { ui, button, toast, note, FONT } from './ui.js?v=235596';
+import { snLuck } from './oldv.js?v=235596';
+import { save } from './quest.js?v=235596';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=235596';
+import { art, cell, cover, play } from './olart.js?v=235596';
+import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=235596';
+import { dtClear } from './oldt.js?v=235596';
+import { askBox } from './olbao.js?v=235596';
+import { petLuck } from './olpetd.js?v=235596';
+import { PNU } from './oldata.js?v=235596';
+import { inTown, townOnly } from './olkham.js?v=235596';
+import { HX } from './olx.js?v=235596';
+import { skStrike, skImg } from './olskfx.js?v=235596';
 
 const VK = ['vukhi'], TH = ['mu', 'ao', 'quan', 'giay'], CH = ['giay', 'dai', 'hoyen'], TR = ['nhan', 'daychuyen', 'ngocboi'], p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', fmt = n => Math.round(n).toLocaleString('vi-VN');
 // v[cấp − 1] · rf: phải tinh luyện mới hết tác dụng phụ · one: mỗi món chỉ một lá cùng loại · au: có hào quang

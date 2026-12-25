@@ -4,17 +4,17 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { phuDraw } from './olphu.js?v=224173';
-import { pbPlayer } from './olphapbao.js?v=224173';
-import { assets, gfx } from './core.js?v=224173';
-import { atlases } from './entities.js?v=224173';
-import { Atlas } from './sprites.js?v=224173';
-import { olBranch } from './oldata.js?v=224173';
-import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=224173';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=224173';
-import { art } from './olart.js?v=224173';
-import { drawAura } from './combat.js?v=224173';
-import { tinyAtlas } from './pets.js?v=224173';
+import { phuDraw } from './olphu.js?v=235596';
+import { pbPlayer } from './olphapbao.js?v=235596';
+import { assets, gfx } from './core.js?v=235596';
+import { atlases } from './entities.js?v=235596';
+import { Atlas } from './sprites.js?v=235596';
+import { olBranch } from './oldata.js?v=235596';
+import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=235596';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=235596';
+import { art } from './olart.js?v=235596';
+import { drawAura } from './combat.js?v=235596';
+import { tinyAtlas } from './pets.js?v=235596';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
@@ -101,7 +101,7 @@ export function vkPlayer(ctx, p, front) {
 }
 globalThis.__olVk = vkPlayer;
 // HÀO QUANG BỘ ĐỒ (đủ 10 món cùng bậc): dùng lại tranh hào quang của bản truyện, mỗi nhân vật và nhánh tu một kiểu; phẩm càng cao càng rực
-const AUR = { tadiem: ['long', 'tim', [255, 190, 80], [205, 90, 255]], nguykhisuong: ['kiem', 'huyet', [255, 235, 170], [255, 60, 60]], tantamtu: ['hoa', 'hacam', [255, 140, 185], [220, 50, 60]], covandao: ['tinh', 'loi', [130, 150, 255], [150, 100, 255]], duchongnhan: ['phuong', 'ma', [255, 130, 50], [190, 80, 230]], tadaouan: ['bang', 'thuy', [120, 200, 255], [90, 190, 230]] };
+const AUR = { tadiem: ['long', 'tim', [255, 190, 80], [205, 90, 255]], nguykhisuong: ['kvc', 'huyet', [120, 190, 255], [255, 60, 60]], tantamtu: ['hoa', 'hacam', [255, 140, 185], [220, 50, 60]], covandao: ['tinh', 'loi', [130, 150, 255], [150, 100, 255]], duchongnhan: ['phuong', 'ma', [255, 130, 50], [190, 80, 230]], tadaouan: ['bang', 'thuy', [120, 200, 255], [90, 190, 230]] };
 export const SA_T = 3, SA_ON = 1.9;   // cứ 3 giây dâng lên một lần, mỗi lần 8 khung chạy trong 1,9 giây (chậm hơn trước hơn hai lần) rồi tan
 export function setAura(ctx, cls, br, q, x, y, sc, k = 1, off = 0) {
   const A = AUR[cls]; if (!A || !(q > 0)) return; const u = (now() + off) % SA_T; if (u > SA_ON) return; const m = br === 'm' ? 1 : 0, e = Math.min(1, u / 0.35, (SA_ON - u) / 0.55), rise = 1 + 0.06 * Math.sin(u / SA_ON * Math.PI);

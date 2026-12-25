@@ -4,33 +4,34 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { moThe, hangPhu } from './olthe.js?v=224173';
-import { khoaDoi } from './olkhoa.js?v=224173';
-import { W, H, bus, input, assets, gfx } from './core.js?v=224173';
-import { addText, addFx, pfx, PFX } from './combat.js?v=224173';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=224173';
-import { save } from './quest.js?v=224173';
-import { atlases } from './entities.js?v=224173';
-import { idlePose } from './sprites.js?v=224173';
-import { SCENES } from './data.js?v=224173';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=224173';
-import { ogRecalc, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS } from './olgear.js?v=224173';
-import { askBag } from './olbag.js?v=224173';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=224173';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=224173';
-import { skImg, skTrim } from './olskfx.js?v=224173';
-import { cell, art } from './olart.js?v=224173';
-import { OL_MATS, OL_MATS2, matsOf, giveMat } from './olbreak.js?v=224173';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=224173';
-import { TB, titleByName, drawPlaque } from './oldanh.js?v=224173';
-import { olStats } from './online.js?v=224173';
-import { powerOf, teamToggle } from './olbot.js?v=224173';
-import { duelStart, duelAsk } from './olinst.js?v=224173';
-import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=224173';
-import { teleOut, teleBusy } from './oltele.js?v=224173';
-import { ngNpcFn } from './olngui.js?v=224173';
-import { anOpen } from './olng.js?v=224173';
-import { pillOf } from './olvital.js?v=224173';
+import { moThe, hangPhu } from './olthe.js?v=235596';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=235596';
+import { W, H, bus, input, assets, gfx } from './core.js?v=235596';
+import { addText, addFx, pfx, PFX } from './combat.js?v=235596';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=235596';
+import { save } from './quest.js?v=235596';
+import { atlases } from './entities.js?v=235596';
+import { idlePose } from './sprites.js?v=235596';
+import { SCENES } from './data.js?v=235596';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=235596';
+import { ogRecalc, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS, ogWorn } from './olgear.js?v=235596';
+import { askBox } from './olbao.js?v=235596';
+import { askBag } from './olbag.js?v=235596';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=235596';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=235596';
+import { skImg, skTrim } from './olskfx.js?v=235596';
+import { cell, art } from './olart.js?v=235596';
+import { OL_MATS, OL_MATS2, matsOf, giveMat } from './olbreak.js?v=235596';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=235596';
+import { TB, titleByName, drawPlaque } from './oldanh.js?v=235596';
+import { olStats } from './online.js?v=235596';
+import { powerOf, teamToggle } from './olbot.js?v=235596';
+import { duelStart, duelAsk } from './olinst.js?v=235596';
+import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=235596';
+import { teleOut, teleBusy } from './oltele.js?v=235596';
+import { ngNpcFn } from './olngui.js?v=235596';
+import { anOpen } from './olng.js?v=235596';
+import { pillOf } from './olvital.js?v=235596';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -72,12 +73,12 @@ export const khuOf = st => (st && st.ol && st.ol.khu) || 1;
 globalThis.__olKhuExp = st => khuOf(st) === 2 ? 1.5 : 1;
 globalThis.__olKhuRare = st => khuOf(st) === 2 ? 2 : 1;
 
-export function askKhu(game) { if (globalThis.__olNetOn && globalThis.__olNetOn()) globalThis.__olSend({ t: 'khu', s: game.scene.id }); }
+export function askKhu() {}
 // ---------- đổi khu ----------
 // số người trong một khu: có máy chủ thì lấy số của máy chủ, chơi một mình thì chỉ có mình và những người máy đang có mặt ở khu này
 export function khuDem(game, k) {
-  const N = globalThis.__olNET && globalThis.__olNET.khu; if (globalThis.__olNetOn && globalThis.__olNetOn()) return N && N.s === game.scene.id ? N.n[k - 1] : null; if (k !== khuOf(game.state)) return 0;
-  const L = globalThis.__olLm; return L && L.S() ? L.so() : Math.min(KHU_MAX, 1 + globalThis.__olBotActors().length + [...game.enemies, ...game.allies].filter(e => e.isHero && !e.dead).length);
+  const th = globalThis.__olKhuThat ? globalThis.__olKhuThat(game.scene.id)[k] || 0 : 0; if (k !== khuOf(game.state)) return th;   // người chơi thật ở mọi khu
+  const L = globalThis.__olLm; return L && L.S() ? L.so() : Math.min(KHU_MAX, 1 + th + globalThis.__olBotActors().length + [...game.enemies, ...game.allies].filter(e => e.isHero && !e.dead).length);
 }
 // sang bản đồ khác thì về khu 1 · ra vào phòng boss của chính bản đồ ấy hoặc rời hoạt động về lại chỗ cũ thì giữ nguyên khu · game._khuToi: dịch chuyển thẳng tới một khu
 const goc = id => String(id).replace(/_boss$/, '');
@@ -102,7 +103,7 @@ bus.on('ol_daily_all', () => { const g = G(); if (!g || !g.state.ol) return; ost
 
 // ---------- BẢNG CHỌN KHU ----------
 export function drawKhuPanel(ctx, game) {
-  const o = ost(game.state), net = globalThis.__olNetOn && globalThis.__olNetOn(), N = globalThis.__olNET && globalThis.__olNET.khu;
+  const o = ost(game.state);
   const w = 640, h = 430, x = W / 2 - w / 2, y = H / 2 - h / 2;
   ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.96 });
   txt(ctx, `Chọn Khu · ${game.scene.def.name}`, x + w / 2, y + 34, 20, GOLD, { align: 'center', bold: true });
@@ -134,7 +135,7 @@ const KYTRAN = [
   { name: '2 Bùa bảo hộ', tt: 2, ic: () => ({ mat: 'bua_bh' }), give: (g, o) => { o.items.bua_bh = (o.items.bua_bh || 0) + 2; } },
   { name: '2 Ngọc cấp 3 ngẫu nhiên', tt: 2, ic: () => ({ gem: GEMS[Math.floor(performance.now() / 1200) % GEMS.length].id + 3 }), give: (g, o) => { for (let i = 0; i < 2; i++) giveGem(g.state, GEMS[Math.floor(Math.random() * GEMS.length)].id + 3, 1); } },
   { name: 'Trứng linh thú Huyền phẩm', tt: 3, ic: (ctx, x, y, s) => cell(ctx, 'olu_pets', 4, 4, 14, x + s / 2, y + s / 2, s), give: (g, o) => { o.pets = o.pets || { list: [], active: null, eggs: [0, 0, 0, 0], seq: 1 }; o.pets.eggs[2] = (o.pets.eggs[2] || 0) + 1; } },
-  { name: '1 trang bị Huyền phẩm theo cấp', tt: 3, ic: (ctx, x, y, s, o) => { const k = OG_SLOTS[Math.floor(performance.now() / 1200) % OG_SLOTS.length][0]; ogIcon(ctx, { slot: k, t: ogTierOfLv(o.lv), q: 3, lv: 0, cls: o.cls, v: '' }, x, y, s, true); }, give: (g, o) => { const it = ogMake(g.state, null, ogTierOfLv(o.lv), 3); ogState(g.state).bag.push(it); note(`Nhận ${ogName(it)}`, [255, 210, 120]); } },
+  { name: '1 trang bị Huyền phẩm theo cấp', tt: 3, gear: 1, ic: (ctx, x, y, s, o) => { const k = OG_SLOTS[Math.floor(performance.now() / 1200) % OG_SLOTS.length][0]; ogIcon(ctx, { slot: k, t: ogTierOfLv(o.lv), q: 3, lv: 0, cls: o.cls, v: '' }, x, y, s, true); }, give: (g, o) => { const it = ogMake(g.state, null, ogTierOfLv(o.lv), 3); ogState(g.state).bag.push(it); note(`Nhận ${ogName(it)}`, [255, 210, 120]); } },
   ...['tqs1', 'tqs2'].map(id => ({ name: `${PB_MATS[id].name} (−${PB_MATS[id].h} giờ)`, tt: PB_MATS[id].tt, ic: (ctx, x, y, s) => pbmIcon(ctx, id, x, y, s), give: (g, o) => givePbm(o, id, 1) })),
   { name: 'Vạn Bảo Rương', tt: 12, ic: (ctx, x, y, s) => cell(ctx, 'olu_ruong', 4, 2, 1, x + s / 2, y + s / 2, s * 1.3), give: (g, o) => { o.items.vbr = (o.items.vbr || 0) + 1; } },
   { name: 'Tứ Linh · bốn thần thú', go: 1, ic: (ctx, x, y, s) => cell(ctx, 'olu_pets3', 4, 1, Math.floor(performance.now() / 1200) % 4, x + s / 2, y + s / 2, s * 1.15) },
@@ -145,10 +146,11 @@ export function drawKytranPanel(ctx, game) {
   ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.96 });
   txt(ctx, 'Kỳ Trân Các', x + 28, y + 42, 25, GOLD, { bold: true }); button(ctx, '✕', x + w - 52, y + 14, 36, 34, () => { ui.panel = null; }, { size: 14 });
   txt(ctx, `Tiên thạch: ${o.tt} ✦`, x + w - 72, y + 40, 17, '#ffd76a', { align: 'right', bold: true });
-  KYTRAN.forEach((it, i) => { const cx = x + 26 + (i % 6) * (cw + 10), cy = y + 66 + Math.floor(i / 6) * (ch + 9), full = it.bag && (o.bagX || 0) >= BAG_UPS, tt = it.bag ? bagUpCost(game.state) : it.tt, ok = it.go || (!full && o.tt >= tt); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 10); ctx.fill();
+  nutSoLan(ctx, x + 196, y + 18, 160, 34); const nl = soLan();
+  KYTRAN.forEach((it, i) => { const cx = x + 26 + (i % 6) * (cw + 10), cy = y + 66 + Math.floor(i / 6) * (ch + 9), full = it.bag && (o.bagX || 0) >= BAG_UPS, tt = it.bag ? bagUpCost(game.state) : it.tt, ok = it.go || (!full && o.tt >= (it.bag ? tt : tt * nl)); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 10); ctx.fill();
     const e = it.ic(ctx, cx + cw / 2 - 32, cy + 12, 64, o); if (e && e !== true && globalThis.__olIcon) globalThis.__olIcon(ctx, e, cx + cw / 2 - 32, cy + 12, 64);
     txt(ctx, it.name, cx + cw / 2, cy + 102, 15, INK, { bold: true, align: 'center', max: cw - 20 });
-    button(ctx, it.go ? 'Xem' : full ? 'Đã tối đa' : it.bag ? `Mở · ${tt} ✦` : `Đổi · ${it.tt} ✦`, cx + cw / 2 - 65, cy + 116, 130, 38, () => { if (it.go) { ui.petDex = 2; ui.panel = 'olpet'; return; } if (it.bag) return askBag(game); if (o.tt < it.tt) return toast('Không đủ tiên thạch.', false); o.tt -= it.tt; khoaDoi(game, () => it.give(game, o)); toast(`Đổi được: ${it.name}`, true); bus.emit('sfx', 'upgrade'); save(game.state); }, { size: 14, primary: ok }); });
+    button(ctx, it.go ? 'Xem' : full ? 'Đã tối đa' : it.bag ? `Mở · ${tt} ✦` : `Đổi · ${(it.tt * nl).toLocaleString('vi-VN')} ✦`, cx + cw / 2 - 65, cy + 116, 130, 38, () => { if (it.go) { ui.petDex = 2; ui.panel = 'olpet'; return; } if (it.bag) return askBag(game); muaPhan(game, { n: it.name, c: it.tt, co: o.tt, don: 'tiên thạch', gear: it.gear, tru: v => { o.tt -= v; }, give: it.give }); }, { size: 14, primary: ok }); });
   button(ctx, 'Nạp tiên thạch', x + w / 2 - 80, y + h - 46, 160, 34, () => { ui.panel = 'olnap'; }, { size: 13 });
 }
 // ---------- NẠP (chưa mở) ----------
@@ -161,21 +163,23 @@ export function drawNapPanel(ctx, game) {
   button(ctx, 'Mở Bảng nhiệm vụ ngày', x + w / 2 - 110, y + h - 60, 220, 34, () => { ui.panel = 'olquest'; }, { size: 13, primary: true });
 }
 
-// ---------- KHO ĐỒ (thủ kho): gửi / rút trang bị, 60 ô ----------
-export const KHO_MAX = 60;
+// ---------- RƯƠNG ĐỒ (thủ kho hoặc nút Rương trong hành trang): gửi / rút trang bị, nâng cấp thêm chỗ ----------
+export const KHO0 = 100, KHO_STEP = 50, KHO_UPS = 12, khoMax = o => KHO0 + KHO_STEP * Math.min(KHO_UPS, o.khoX || 0), khoGia = o => 100000 * (1 + (o.khoX || 0)) ** 2;
+function nangKho(game) {
+  const o = ost(game.state), n = o.khoX || 0, c = khoGia(o); if (n >= KHO_UPS) return toast(`Rương đã ở mức cao nhất, ${khoMax(o)} ô.`, false);
+  askBox({ title: 'Nâng cấp rương', lines: [[`Thêm ${KHO_STEP} ô: ${khoMax(o)} → ${khoMax(o) + KHO_STEP} ô.`], [`Giá lần này ${c.toLocaleString('vi-VN')} bạc. Còn nâng được ${KHO_UPS - n} lần (tối đa ${KHO0 + KHO_STEP * KHO_UPS} ô).`, '#d8ccb0'], [`Đang có ${Math.round(o.gold).toLocaleString('vi-VN')} bạc.`, o.gold >= c ? '#9fe68a' : '#ff9a8a', true]], btn: 'Nâng cấp', fn: () => { if (o.gold < c) { toast('Không đủ bạc.', false); return false; } o.gold -= c; o.khoX = n + 1; bus.emit('sfx', 'upgrade'); toast(`Rương: ${khoMax(o)} ô`, true); save(game.state); } });
+}
 export function drawKhoPanel(ctx, game) {
-  const st = game.state, o = ost(st), g = ogState(st), w = 1080, h = 560, x = W / 2 - w / 2, y = H / 2 - h / 2;
-  ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.96 });
-  txt(ctx, 'Kho Đồ', x + w / 2, y + 34, 21, GOLD, { align: 'center', bold: true }); button(ctx, '✕', x + w - 44, y + 10, 32, 28, () => { ui.panel = null; }, { size: 13 });
-  txt(ctx, 'Bấm món trong túi để gửi vào kho, bấm món trong kho để rút ra. Đồ đang mặc không gửi được.', x + w / 2, y + 58, 12, DIM, { align: 'center' });
-  const isOn = it => Object.values(g.on).includes(it.uid), bag = g.bag.filter(it => !isOn(it)), S = 54, cols = 9;
-  const grid = (list, gx, title, cap, onPick) => { txt(ctx, `${title} ${title === 'Túi' ? g.bag.length : list.length}/${cap}`, gx, y + 92, 15, GOLD, { bold: true });
-    for (let i = 0; i < 54; i++) { const cx = gx + (i % cols) * (S + 4), cy = y + 104 + Math.floor(i / cols) * (S + 4), it = list[i];
-      if (!it) { ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.beginPath(); ctx.roundRect(cx, cy, S, S, 6); ctx.fill(); continue; }
-      ogIcon(ctx, it, cx, cy, S); ui.buttons.push({ x: cx, y: cy, w: S, h: S, onClick: () => onPick(it) }); } };
-  { const np = Math.max(1, Math.ceil(bag.length / 54)), pg = ui.khoPg = Math.min(ui.khoPg || 0, np - 1); if (np > 1) { button(ctx, '◀', x + 250, y + 74, 40, 26, () => { ui.khoPg = Math.max(0, pg - 1); }, { size: 12 }); txt(ctx, `${pg + 1}/${np}`, x + 312, y + 92, 13, INK, { align: 'center' }); button(ctx, '▶', x + 334, y + 74, 40, 26, () => { ui.khoPg = Math.min(np - 1, pg + 1); }, { size: 12 }); } bag.splice(0, pg * 54); }
-  grid(bag, x + 24, 'Túi', ogBagMax(st), it => { if (o.kho.gear.length >= KHO_MAX) return toast('Kho đầy.', false); g.bag = g.bag.filter(b => b !== it); o.kho.gear.push(it); bus.emit('sfx', 'pop'); save(st); });
-  grid(o.kho.gear, x + w / 2 + 12, 'Kho', KHO_MAX, it => { if (g.bag.length >= ogBagMax(st)) return toast('Túi đầy.', false); o.kho.gear = o.kho.gear.filter(b => b !== it); g.bag.push(it); bus.emit('sfx', 'pop'); save(st); });
+  const st = game.state, o = ost(st), g = ogState(st), w = 1180, h = 640, x = W / 2 - w / 2, y = H / 2 - h / 2, max = khoMax(o); o.kho = o.kho || { gear: [], items: {} }; o.kho.gear = o.kho.gear || [];
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.98 }); cell(ctx, 'olu_icmoi', 4, 4, 8, x + 44, y + 36, 50); txt(ctx, 'Rương đồ', x + 76, y + 43, 24, GOLD, { bold: true }); txt(ctx, 'Bấm món trong túi để cất, bấm món trong rương để lấy ra.', x + 210, y + 42, 14, DIM, { max: 420 });
+  button(ctx, (o.khoX || 0) >= KHO_UPS ? 'Rương đã tối đa' : `Nâng cấp rương · +${KHO_STEP} ô`, x + w - 372, y + 14, 250, 40, () => nangKho(game), { size: 16, primary: (o.khoX || 0) < KHO_UPS }); button(ctx, '✕', x + w - 56, y + 16, 38, 36, () => { ui.panel = null; }, { size: 14 });
+  const F = ui.khoF || 'all', isOn = it => ogWorn(g, it), ok = it => F === 'all' || it.slot === F, bag = g.bag.filter(it => !isOn(it) && ok(it)), kho = o.kho.gear.filter(ok); [['all', 'Tất cả'], ...OG_SLOTS].forEach(([k, nm], i) => button(ctx, nm, x + 24 + i * 103, y + 64, 99, 30, () => { ui.khoF = k; ui.khoPg = ui.khoP2 = 0; }, { size: 12.5, primary: F === k }));
+  const S = 56, cols = 9, rows = 7, per = cols * rows, gw = cols * (S + 5), grid = (list, gx, title, n, cap, pk, onPick) => { txt(ctx, `${title} ${n}/${cap}`, gx, y + 122, 16.5, n >= cap ? '#ff9a7a' : GOLD, { bold: true }); const np = Math.max(1, Math.ceil(list.length / per)), pg = Math.min(ui[pk] || 0, np - 1);
+    if (np > 1) { button(ctx, '◀', gx + gw - 170, y + 102, 48, 28, () => { ui[pk] = Math.max(0, pg - 1); }, { size: 13 }); txt(ctx, `${pg + 1}/${np}`, gx + gw - 92, y + 122, 14, INK, { align: 'center' }); button(ctx, '▶', gx + gw - 62, y + 102, 48, 28, () => { ui[pk] = Math.min(np - 1, pg + 1); }, { size: 13 }); }
+    for (let i = 0; i < per; i++) { const cx = gx + (i % cols) * (S + 5), cy = y + 136 + Math.floor(i / cols) * (S + 5), it = list[pg * per + i]; if (!it) { ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.beginPath(); ctx.roundRect(cx, cy, S, S, 6); ctx.fill(); continue; } ogIcon(ctx, it, cx, cy, S); ui.buttons.push({ x: cx, y: cy, w: S, h: S, onClick: () => onPick(it) }); } };
+  const cat = it => { if (o.kho.gear.length >= khoMax(o)) return toast('Rương đầy. Bấm Nâng cấp rương để thêm chỗ.', false), false; g.bag = g.bag.filter(b => b !== it); o.kho.gear.push(it); return true; }, lay = it => { if (g.bag.length >= ogBagMax(st)) return toast('Hành trang đầy.', false), false; o.kho.gear = o.kho.gear.filter(b => b !== it); g.bag.push(it); return true; }, xong = () => { bus.emit('sfx', 'pop'); save(st); };
+  grid(bag, x + 24, 'Hành trang', g.bag.length, ogBagMax(st), 'khoPg', it => { if (cat(it)) xong(); }); grid(kho, x + w - 24 - gw, 'Trong rương', o.kho.gear.length, max, 'khoP2', it => { if (lay(it)) xong(); });
+  button(ctx, 'Cất hết món đang lọc ▶', x + 24, y + h - 50, 260, 36, () => { let n = 0; for (const it of bag) { if (it.lock) continue; if (!cat(it)) break; n++; } if (n) { xong(); toast(`Đã cất ${n} món`, true); } }, { size: 14.5 }); button(ctx, '◀ Lấy hết món đang lọc', x + w - 24 - gw, y + h - 50, 260, 36, () => { let n = 0; for (const it of kho) { if (!lay(it)) break; n++; } if (n) { xong(); toast(`Đã lấy ${n} món`, true); } }, { size: 14.5 }); txt(ctx, 'Đan, ngọc, phù, nguyên liệu không tốn chỗ,', x + w - 24 - gw + 274, y + h - 36, 13, DIM, { max: 270 }); txt(ctx, 'số lượng không giới hạn.', x + w - 24 - gw + 274, y + h - 18, 13, DIM, { max: 270 });
 }
 
 // ---------- THÁP TRUYỀN TỐNG ----------
@@ -312,8 +316,8 @@ export function drawInspPanel(ctx, game) {
   txt(ctx, 'Chiến tích', rx, y + 463, 15, GOLD, { bold: true }); const ac = d.ach || {}; [['Hạ quái', fmt(d.kills || 0)], ['Hạ boss', ac.boss || 0], ['Thắng tỷ đấu', (ac.pk || 0) + (ac.duel || 0)], ['Phó bản', (ac.dg || 0) + (ac.team || 0)], ['Đăng Tiên Lộ', d.tl ? `tầng ${d.tl.best}` : I.bot && d.lv >= 30 ? `tầng ${Math.max(1, Math.round((d.lv - 28) * 1.18))}` : '–']].forEach(([a, b], i) => { const px = rx + i * (rw / 5); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(px, y + 473, rw / 5 - 8, 56, 8); ctx.fill(); txt(ctx, String(b), px + rw / 10 - 4, y + 499, 16, '#ffe9b0', { align: 'center', bold: true, max: rw / 5 - 14 }); txt(ctx, a, px + rw / 10 - 4, y + 519, 11.5, DIM, { align: 'center' }); });
   hangPhu(ctx, mac, rx, y + 536, rw);
   // nút hành động
-  const net = !!globalThis.__olNetOn && globalThis.__olNetOn(), h0 = I.bot || null, L = []; if (h0) { const inT = (o.team || []).includes(h0.id); L.push(['Thách đấu', () => duelAsk(game, h0), 1], [inT ? 'Rời tổ đội' : 'Mời tổ đội', () => { teamToggle(game, h0); save(game.state); }], ['Mời vào bang', () => globalThis.__olBangMoi && globalThis.__olBangMoi(game, h0)]); } else { L.push(['Đấu phân thân', () => duelStart(game, ghostOf(I, V), { ghost: true }), 1]); if (net) L.push(['Mời tổ đội', () => globalThis.__olSend({ t: 'pinv', to: I.name })], ['Mời vào bang', () => globalThis.__olSend({ t: 'cinv', to: I.name })], ['Nhắn riêng', () => { ui.panel = null; if (globalThis.__olOpenChat) globalThis.__olOpenChat(`/m ${I.name} `); }]); }
-  L.forEach(([nm, fn, pr], i) => button(ctx, nm, rx + i * 150, y + h - 58, 142, 42, fn, { size: 14.5, primary: !!pr }));
+  const net = !!globalThis.__olNetOn && globalThis.__olNetOn(), h0 = I.bot || null, L = []; if (h0) { const inT = (o.team || []).includes(h0.id); L.push(['Thách đấu', () => duelAsk(game, h0), 1], [inT ? 'Rời tổ đội' : 'Mời tổ đội', () => { teamToggle(game, h0); save(game.state); }], ['Mời vào bang', () => globalThis.__olBangMoi && globalThis.__olBangMoi(game, h0)]); if (globalThis.__olBotViec) for (const [nm, f] of globalThis.__olBotViec(game, h0)) L.push([nm, () => { ui.panel = null; ui.olInsp = null; f(); }]); } else { L.push(['Đấu phân thân', () => duelStart(game, ghostOf(I, V), { ghost: true }), 1]); if (net && I.net && globalThis.__olViec) for (const [nm, f] of globalThis.__olViec(game, I.net).slice(1)) L.push([nm, () => { ui.panel = null; ui.olInsp = null; f(); }]); }
+  { const bw = Math.min(150, (rw + 6) / L.length); L.forEach(([nm, fn, pr], i) => button(ctx, nm, rx + i * bw, y + h - 58, bw - 8, 42, fn, { size: L.length > 4 ? 12.5 : 14.5, primary: !!pr })); }
   if (hover) { const { it } = hover, Q = OG_Q[it.q], K = ogLines(it, d.br || 'p'), tx = hover.r ? hover.sx - 290 : hover.sx + 74, ty = Math.min(hover.sy, y + h - 90 - K.length * 19); panel(ctx, tx, ty, 280, 62 + K.length * 19, { r: 8, alpha: 0.98 }); txt(ctx, ogName(it), tx + 12, ty + 23, 14, Q.col, { bold: true, max: 256 }); txt(ctx, `${Q.name} phẩm · ${ogKind(it)} bậc ${it.t} · +${it.lv || 0}`, tx + 12, ty + 42, 11.5, DIM); K.forEach((a, i) => txt(ctx, `${a.sub ? '◆ ' : ''}${a.name} ${a.txt}`, tx + 12, ty + 62 + i * 19, 12.5, a.sub ? '#cbb8ff' : INK)); }
 }
 // phân thân của người chơi thật (dựng từ dữ liệu đang xem) để đấu thử với máy

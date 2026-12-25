@@ -1,9 +1,9 @@
 // Bản Online · DANH HIỆU CÓ HIỆU ỨNG: danh sách danh hiệu, tấm biển tên (assets/ol_dhk.webp, 8 kiểu) và hiệu ứng chuyển động riêng từng kiểu
 // (ánh quét, sao, long quang, lửa, sét, tuyết, ma khí, lông vũ). Dùng chung cho mình, người chơi khác và đạo hữu do máy điều khiển.
-import { assets, gfx } from './core.js?v=224173';
-import { FONT } from './ui.js?v=224173';
-import { art } from './olart.js?v=224173';
-import { deNhat } from './oldv.js?v=224173';
+import { assets, gfx } from './core.js?v=235596';
+import { FONT } from './ui.js?v=235596';
+import { art } from './olart.js?v=235596';
+import { deNhat } from './oldv.js?v=235596';
 
 const A = (o, k) => (o.ach && o.ach[k]) || 0;
 // pl: kiểu biển (0 đồng · 1 ngân nguyệt · 2 kim long · 3 hỏa phượng · 4 tử lôi · 5 băng liên · 6 ma giác · 7 tiên dực) · b: chỉ số khi đeo · bot: đạo hữu máy đạt được khi nào
@@ -33,6 +33,8 @@ export const TITLES = [
   { id: 'dnma', name: 'Đệ Nhất Ma Tu', pl: 8, dyn: 1, req: 'Đứng đầu Bảng vàng ma đạo', ok: o => deNhat(o, 'm'), b: { atk: 0.09, crit: 3, hp: 0.05 } },
   { id: 'dnchinh', name: 'Đệ Nhất Chính Đạo', pl: 9, dyn: 1, req: 'Đứng đầu Bảng vàng chính đạo', ok: o => deNhat(o, 'p'), b: { hp: 0.1, red: 0.04, atk: 0.04 } },
   { id: 'vnvn', name: 'Người Trên Vạn Người', pl: 10, req: 'Sống sót cuối cùng ở Đại Chiến Liên Server', ok: o => A(o, 'vnvn') >= 1, b: { atk: 0.1, hp: 0.1, crit: 3 } },
+  { id: 'quyenlu', name: 'Thần Tiên Quyến Lữ', pl: 11, req: 'Kết thành đạo lữ', ok: o => !!(o.dl && o.dl.ok), b: { hp: 0.06, atk: 0.04, red: 0.02 }, bot: o => o.lv >= 40 && o.lv % 7 === 3 },
+  { id: 'tieudau', name: 'Vạn Lý Tiêu Đầu', pl: 12, req: 'Áp tiêu thành công 20 chuyến', ok: o => A(o, 'tieu') >= 20, b: { hp: 0.05, spd: 0.04, red: 0.02 }, bot: o => o.lv >= 30 && o.lv % 9 === 4 },
   { id: 'dongsinh', name: 'Đồng Sinh Cộng Tử', pl: 5, req: 'Hoàn thành 10 phó bản tổ đội', ok: o => A(o, 'team') >= 10, b: { hp: 0.06, red: 0.02 }, bot: o => A(o, 'dg') >= 8 },
 ];
 export const TB = Object.fromEntries(TITLES.map(t => [t.id, t])); const TN = Object.fromEntries(TITLES.map(t => [t.name, t]));
@@ -42,7 +44,7 @@ export const titleStat = b => Object.entries(b).map(([k, v]) => TITLE_ST[k] + ' 
 
 // ---------- TẤM BIỂN ----------
 const CW = 384, CH = 160, IN = [82, 50, 220, 58];   // khung chữ trong ô
-const COL = [['#fff0cf', '#e9b56c', '255,214,150'], ['#ffffff', '#b9cff2', '215,230,255'], ['#fffbe0', '#ffd45a', '255,220,110'], ['#fff2c8', '#ff9a4a', '255,150,60'], ['#ffffff', '#cf9bff', '205,150,255'], ['#ffffff', '#93e6ff', '170,235,255'], ['#ffe0d8', '#ff6a5a', '255,70,60'], ['#ffffff', '#ffe9a8', '255,244,205'], ['#ffe6dc', '#ff5a48', '255,60,46'], ['#fffef2', '#ffd96a', '255,232,150'], ['#fffaf0', '#ffc94a', '214,170,255']];
+const COL = [['#fff0cf', '#e9b56c', '255,214,150'], ['#ffffff', '#b9cff2', '215,230,255'], ['#fffbe0', '#ffd45a', '255,220,110'], ['#fff2c8', '#ff9a4a', '255,150,60'], ['#ffffff', '#cf9bff', '205,150,255'], ['#ffffff', '#93e6ff', '170,235,255'], ['#ffe0d8', '#ff6a5a', '255,70,60'], ['#ffffff', '#ffe9a8', '255,244,205'], ['#ffe6dc', '#ff5a48', '255,60,46'], ['#fffef2', '#ffd96a', '255,232,150'], ['#fffaf0', '#ffc94a', '214,170,255'], ['#fff2f6', '#ff9ab8', '255,150,185'], ['#fff3dc', '#e8b468', '255,205,130']];
 const PC = new Map(), C2 = [448, 232, 224, 128, 208];   // biển Đệ Nhất (ol_dhk2): ô 448 × 232, tâm chữ, bề rộng chữ
 function plate(t) {   // biển + chữ vẽ sẵn một lần
   const sn = (t.pl || 0) >= 8 ? 'ol_dhk2' : 'ol_dhk', im = assets.real ? assets.real(sn) : assets.img[sn]; if (!im || !im.width) { if (assets.lazy) try { const q = assets.lazy(sn); if (q && q.catch) q.catch(() => {}); } catch (e) {} return null; }
@@ -100,3 +102,6 @@ const FX = [
     for (let j = 0; j < 2; j++) for (let k = 0; k < 12; k++) { const a = t * 1.25 + j * Math.PI - k * 0.075, u = 1 - k / 12; g.fillStyle = j ? `rgba(200,130,255,${u * 0.6})` : `rgba(255,214,110,${u * 0.62})`; g.beginPath(); g.arc(Math.cos(a) * 204, 4 + Math.sin(a) * 82, 0.8 + 3 * u, 0, 7); g.fill(); }
     run(12, i => { const u = (t * (0.26 + H(i, 5) * 0.2) + H(i, s)) % 1, x = -186 + H(i, s + 8) * 372; star(g, x + Math.sin(u * 6 + i) * 9, 78 - u * 168, 3 + H(i, 3) * 6, Math.sin(u * Math.PI) * 0.95, i % 3 ? '255,232,160' : '215,170,255'); }); g.globalCompositeOperation = 'source-over'; },
 ];
+// biển đạo lữ: cánh hoa và đốm hồng bay lượn · biển tiêu đầu: tàn lửa, ánh thép
+FX[11] = (g, t, s) => { run(12, i => { const u = (t * (0.18 + H(i, 3) * 0.14) + H(i, s)) % 1, x = -190 + H(i, s + 4) * 380 + Math.sin(t * 1.3 + i) * 14, y = -84 + u * 160, a = Math.sin(u * Math.PI) * 0.95; g.save(); g.translate(x, y); g.rotate(t * 1.1 + i * 2); g.fillStyle = `rgba(255,${(150 + H(i, 5) * 60) | 0},${(180 + H(i, 6) * 40) | 0},${a})`; g.beginPath(); g.ellipse(0, 0, 6.5, 3.2, 0, 0, 7); g.fill(); g.restore(); }); run(5, i => { const u = (t * 0.6 + H(i, s + 9)) % 1; star(g, -170 + H(i, s + 2) * 340, -56 + H(i, 6) * 112, 9, Math.sin(u * Math.PI) * 0.9, '255,205,220'); }); };
+FX[12] = (g, t, s, c) => { FX[3](g, t * 0.8, s, c); run(4, i => { const u = (t * 0.5 + H(i, s)) % 1; star(g, -176 + H(i, s + 3) * 352, -58 + H(i, s + 5) * 110, 10, Math.sin(u * Math.PI) * 0.9, '255,240,210'); }); };

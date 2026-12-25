@@ -4,13 +4,13 @@
 // Đạo quyết định bộ chiêu và 2 tâm pháp cấp 12 · 22. Lần đầu chọn miễn phí; muốn đổi phải uống Tẩy Kỹ Năng Đan (hoàn điểm rồi chọn lại).
 // Đang theo ma đạo mà tẩy kỹ năng: mất hẳn phần kinh nghiệm +10%, tỉ lệ đột phá vẫn là của ma đạo (o.maTay).
 // ============================================================
-import { tnDaDung, hoanHet } from './olng.js?v=224173';
-import { W, H, bus } from './core.js?v=224173';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=224173';
-import { save } from './quest.js?v=224173';
-import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, TAY_PRICE, olBranch, olBrMain } from './oldata.js?v=224173';
-import { skIcon } from './olcity.js?v=224173';
-import { askBox } from './olbao.js?v=224173';
+import { tnDaDung, hoanHet } from './olng.js?v=235596';
+import { W, H, bus } from './core.js?v=235596';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=235596';
+import { save } from './quest.js?v=235596';
+import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, TAY_PRICE, olBranch, olBrMain } from './oldata.js?v=235596';
+import { skIcon } from './olcity.js?v=235596';
+import { askBox } from './olbao.js?v=235596';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e', GOLD = '#e6c27a';
 const rgb = c => `rgb(${c.join(',')})`;

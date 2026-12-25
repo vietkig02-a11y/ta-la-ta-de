@@ -1,12 +1,12 @@
-# Máy chủ bản Online "Ta Là Tà Đế" — Cloudflare Worker + 1 Durable Object (thế giới chung)
-name = "talatade-online"
+# Máy chủ riêng cho bản Online "Ta Là Tà Đế" · Cloudflare Worker + 1 Durable Object, chạy được trên gói miễn phí
+name = "ta-la-ta-de-may-chu"
 main = "src/index.js"
 compatibility_date = "2026-01-01"
 
 [[durable_objects.bindings]]
-name = "WORLD"
-class_name = "World"
+name = "PHONG"
+class_name = "Phong"
 
 [[migrations]]
 tag = "v1"
-new_sqlite_classes = ["World"]
+new_sqlite_classes = ["Phong"]

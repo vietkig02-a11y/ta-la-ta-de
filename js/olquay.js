@@ -5,14 +5,15 @@
 //  · Rút thăm: mỗi ngày 3 lượt miễn phí + 7 lượt trả phí giá tăng dần, ra số 1–999. Hết ngày, người giữ số cao nhất nhận toàn bộ bạc rút thăm trả phí của mọi người
 //  Chưa có máy chủ: người chơi khác do máy điều khiển, cùng một vòng (cùng một ngày) thì ai mở cũng ra danh sách giống nhau.
 // ============================================================
-import { W, H, bus } from './core.js?v=224173';
-import { ui, button, toast, note } from './ui.js?v=224173';
-import { save } from './quest.js?v=224173';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=224173';
-import { art } from './olart.js?v=224173';
-import { rng, BANGS, nameOf } from './olbot.js?v=224173';
-import { emblem } from './olinst.js?v=224173';
-import { serverNews } from './olbao.js?v=224173';
+import { askLine } from './olnhap.js?v=235596';
+import { W, H, bus } from './core.js?v=235596';
+import { ui, button, toast, note } from './ui.js?v=235596';
+import { save } from './quest.js?v=235596';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=235596';
+import { art } from './olart.js?v=235596';
+import { rng, BANGS, nameOf } from './olbot.js?v=235596';
+import { emblem } from './olinst.js?v=235596';
+import { serverNews } from './olbao.js?v=235596';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), P2 = Math.PI * 2;
 const short = n => n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' triệu' : n >= 1e3 ? fmt(n / 1e3) + 'k' : fmt(n);
@@ -112,7 +113,7 @@ function drawVong(ctx, game, o, k, x, y, w, h) {
   L.slice().sort((a, c) => c.amt - a.amt).slice(0, 7).forEach((g, i) => { const ry = y + 38 + i * 24, on = done && R.w === g; if (on || g.me) { ctx.fillStyle = on ? 'rgba(255,215,106,0.24)' : 'rgba(255,215,106,0.1)'; ctx.fillRect(rx + 8, ry, rw - 16, 23); } ctx.fillStyle = g.col; ctx.beginPath(); ctx.arc(rx + 24, ry + 12, 6, 0, 7); ctx.fill(); txt(ctx, g.me ? 'Ngươi' : g.n, rx + 40, ry + 17, 14, g.me ? '#ffe9a0' : INK, { bold: g.me || on, max: 180 }); txt(ctx, fmt(g.amt), rx + 372, ry + 17, 14, '#ffd76a', { align: 'right' }); txt(ctx, `${(g.amt / T * 100).toFixed(1).replace('.', ',')}%`, rx + rw - 18, ry + 17, 14, '#9fe6ff', { align: 'right', bold: true }); });
   // đặt cược
   const y2 = y + 226; card(ctx, rx, y2, rw, 170); txt(ctx, mine ? `Đã đặt ${fmt(mine)} bạc · bấm để đặt thêm` : 'Đặt cược', rx + 16, y2 + 27, 15.5, mine ? '#ffe9a0' : GOLD, { bold: true }); txt(ctx, `${fmt(K.min)} – ${fmt(K.max)} mỗi vòng`, rx + rw - 16, y2 + 27, 12.5, DIM, { align: 'right' });
-  const open = s < BET, cw = (rw - 32 - 5 * 8) / 6; K.chip.forEach((c, i) => button(ctx, short(c), rx + 16 + i * (cw + 8), y2 + 40, cw, 44, () => bet(game, k, c), { size: 14.5, disabled: !open, primary: open && o.gold >= c && mine + c <= K.max }));
+  const open = s < BET, cw = (rw - 32 - 128 - 6 * 7) / 6; K.chip.forEach((c, i) => button(ctx, short(c), rx + 16 + i * (cw + 7), y2 + 40, cw, 44, () => bet(game, k, c), { size: 13.5, disabled: !open, primary: open && o.gold >= c && mine + c <= K.max })); button(ctx, 'Nhập số tiền', rx + rw - 144, y2 + 40, 128, 44, () => { if (!open) return toast('Vòng này đã khóa sổ, chờ vòng sau.', false); const top = Math.min(K.max - mine, o.gold); askLine({ title: `Cược ${K.name}`, note: `Từ ${fmt(Math.max(1000, K.min - mine))} tới ${fmt(K.max - mine)} bạc · đang có ${fmt(o.gold)}`, def: String(o.quayN || K.min), max: 9, num: 1, ok: 'Đặt cược', check: v => { const n = +String(v).replace(/\D/g, ''); return !(n > 0) ? 'Nhập số bạc muốn cược.' : n + mine < K.min ? `Ít nhất ${fmt(K.min)} bạc.` : n > top ? (n > o.gold ? 'Không đủ bạc.' : `Tối đa ${fmt(K.max - mine)} bạc nữa.`) : ''; } }, v => { const n = +String(v).replace(/\D/g, ''); o.quayN = n; bet(game, k, n); }); }, { size: 14.5, primary: open });
   const est = T ? (mine || 0) / T * 100 : 0; txt(ctx, mine ? `Tỉ lệ thắng của ngươi: ${est.toFixed(1).replace('.', ',')}% · thắng nhận ${fmt(T * 0.95)} bạc` : 'Cược càng nhiều, ô của ngươi càng rộng, càng dễ trúng.', rx + 16, y2 + 108, 14, mine ? '#9fe68a' : INK, { max: rw - 32 });
   const top = bangTop(o); emblem(ctx, top.e, rx + 34, y2 + 142, 40); txt(ctx, `5% phí mỗi vòng vào quỹ bang ${top.n}`, rx + 62, y2 + 138, 13.5, top.mine ? '#9fe68a' : INK, { bold: true, max: rw - 80 }); txt(ctx, `đứng đầu bang chiến toàn server tuần này (${top.pt} điểm)${top.mine ? ' · bang của ngươi!' : ''}`, rx + 62, y2 + 156, 12, DIM, { max: rw - 80 });
   // vòng trước + lịch sử của mình

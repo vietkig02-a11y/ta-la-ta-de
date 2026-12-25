@@ -3,7 +3,7 @@
 // để bản đồ có khối, không giống một tấm ảnh phẳng. Nướng một lần vào nền; mây mù vẽ theo khung hình.
 // (Không dùng ctx.filter: iOS Safari không hỗ trợ — làm mờ bằng cách thu nhỏ rồi kéo giãn.)
 // ============================================================
-import { gfx } from './core.js?v=224173';
+import { gfx } from './core.js?v=235596';
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
 const rng = s => () => ((s = (s * 48271) % 2147483647) / 2147483647);
 function soft(src, k) {

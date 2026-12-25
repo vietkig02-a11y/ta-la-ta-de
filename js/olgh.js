@@ -1,22 +1,22 @@
 // ============================================================
 // BẢNG GIANG HỒ (bản Online): Vô Luật Thành · Treo thưởng · Truy nã · Đổi điểm · Bảng vàng
 // ============================================================
-import { khoaDoi } from './olkhoa.js?v=224173';
-import { bus, W, H } from './core.js?v=224173';
-import { ui, button, toast, note, portrait } from './ui.js?v=224173';
-import { save } from './quest.js?v=224173';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=224173';
-import { art, cell } from './olart.js?v=224173';
-import { OL_CLASSES, OL_ITEMS } from './oldata.js?v=224173';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogReq, ogName, ogIcon, OG_Q } from './olgear.js?v=224173';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=224173';
-import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=224173';
-import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=224173';
-import { heroOf, nameOf, inspectBot, botFit } from './olbot.js?v=224173';
-import { drawPlaque, TB } from './oldanh.js?v=224173';
-import { ghOf, daoCua, diem, tong, bac, bacCua, bacText, tieuDiem, PT_NAME, PT_COL, DAO_NAME, BO_DAO, BUOC, DAN_DAO, uongDan, daoIcon, bangVang, DV_ATK, danCon } from './oldv.js?v=224173';
-import { VL, VL_IDS, vlToi, giaDau, DAU_MIN, batTay } from './olvl.js?v=224173';
-import { GIA, giaTxt, treo, huyLenh, truyTung, phiTung, bangTruyNa, thuongTN, SAO, TN_NGAY, soTN, daXong, nhanTN, traTN, toiTN, xoaDau, xoaDauPhi } from './oltt.js?v=224173';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=235596';
+import { bus, W, H } from './core.js?v=235596';
+import { ui, button, toast, note, portrait } from './ui.js?v=235596';
+import { save } from './quest.js?v=235596';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=235596';
+import { art, cell } from './olart.js?v=235596';
+import { OL_CLASSES, OL_ITEMS } from './oldata.js?v=235596';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogReq, ogName, ogIcon, OG_Q } from './olgear.js?v=235596';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=235596';
+import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=235596';
+import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=235596';
+import { heroOf, nameOf, inspectBot, botFit } from './olbot.js?v=235596';
+import { drawPlaque, TB } from './oldanh.js?v=235596';
+import { ghOf, daoCua, diem, tong, bac, bacCua, bacText, tieuDiem, PT_NAME, PT_COL, DAO_NAME, BO_DAO, BUOC, DAN_DAO, uongDan, daoIcon, bangVang, DV_ATK, danCon } from './oldv.js?v=235596';
+import { VL, VL_IDS, vlToi, giaDau, DAU_MIN, batTay } from './olvl.js?v=235596';
+import { GIA, giaTxt, treo, huyLenh, truyTung, phiTung, bangTruyNa, thuongTN, SAO, TN_NGAY, soTN, daXong, nhanTN, traTN, toiTN, xoaDau, xoaDauPhi } from './oltt.js?v=235596';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), now = () => performance.now();
 const box = (ctx, x, y, w, h, on, col) => { ctx.fillStyle = on ? 'rgba(255,215,120,0.13)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill(); if (on || col) { ctx.strokeStyle = col || '#ffd76a'; ctx.lineWidth = 1.6; ctx.stroke(); } };
@@ -71,7 +71,7 @@ const VIEW = {
   },
   doi(ctx, game, o, g, br, x, y, w) {
     txt(ctx, br ? `Đổi ${PT_NAME[br].toLowerCase()}` : 'Đổi điểm', x, y + 28, 24, br ? PT_COL[br] : '#ffe28a', { bold: true }); if (!br) return txt(ctx, 'Cấp 10 chọn đạo rồi mới có điểm để đổi.', x, y + 70, 16, DIM); txt(ctx, `Đang có ${fmt(diem(o, br))} · tiêu điểm thì bậc tụt theo, hạng trên Bảng vàng và danh hiệu thì không.`, x, y + 54, 14.5, DIM, { max: w - 60 });
-    const st = game.state, B = BO_DAO[br]; hang(o, br).forEach((q, i) => { const cx = x + (i % 5) * 187, cy = y + 70 + Math.floor(i / 5) * 150, ok = diem(o, br) >= q.c && !q.co; box(ctx, cx, cy, 179, 143, false, q.dq ? PT_COL[br] : null); q.ic(ctx, cx + 89 - 31, cy + 8, 62); txt(ctx, q.n, cx + 89, cy + 86, 13.5, q.dq ? PT_COL[br] : INK, { align: 'center', bold: true, max: 169 }); if (q.co) button(ctx, g.buoc.on && g.buoc.use === br ? '✓ Đang hiện' : '○ Đang ẩn', cx + 24, cy + 98, 131, 36, () => { if (g.buoc.use !== br) { g.buoc.use = br; g.buoc.on = 1; } else g.buoc.on = g.buoc.on ? 0 : 1; bus.emit('sfx', 'pop'); save(st); }, { size: 14 }); else button(ctx, `${fmt(q.c)} điểm`, cx + 24, cy + 98, 131, 36, () => { if (!tieuDiem(o, q.c)) return toast(`Chưa đủ ${fmt(q.c)} ${PT_NAME[br].toLowerCase()}.`, false); khoaDoi(game, () => q.give(game)); bus.emit('sfx', 'upgrade'); save(st); }, { size: 14, primary: ok }); });
+    const st = game.state, B = BO_DAO[br], nl = soLan(); nutSoLan(ctx, x + w - 216, y + 6, 160, 34); hang(o, br).forEach((q, i) => { const cx = x + (i % 5) * 187, cy = y + 70 + Math.floor(i / 5) * 150, ok = diem(o, br) >= q.c * (q.mot ? 1 : nl) && !q.co; box(ctx, cx, cy, 179, 143, false, q.dq ? PT_COL[br] : null); q.ic(ctx, cx + 89 - 31, cy + 8, 62); txt(ctx, q.n, cx + 89, cy + 86, 13.5, q.dq ? PT_COL[br] : INK, { align: 'center', bold: true, max: 169 }); if (q.co) button(ctx, g.buoc.on && g.buoc.use === br ? '✓ Đang hiện' : '○ Đang ẩn', cx + 24, cy + 98, 131, 36, () => { if (g.buoc.use !== br) { g.buoc.use = br; g.buoc.on = 1; } else g.buoc.on = g.buoc.on ? 0 : 1; bus.emit('sfx', 'pop'); save(st); }, { size: 14 }); else button(ctx, `${fmt(q.c * (q.mot ? 1 : nl))} điểm`, cx + 24, cy + 98, 131, 36, () => muaPhan(game, { n: q.n, c: q.c, co: diem(o, br), don: PT_NAME[br].toLowerCase(), gear: q.gear, mot: q.mot, im: 1, tru: v => tieuDiem(o, v), give: q.give }), { size: 14, primary: ok }); });
     const y1 = y + 526; box(ctx, x, y1, w, 92, false, PT_COL[br]); txt(ctx, `Bộ ${B.n} · chỉ ${DAO_NAME[br]} mang được`, x + 16, y1 + 26, 15.5, PT_COL[br], { bold: true }); txt(ctx, `Mang 2 món: ${B.t2}.`, x + 16, y1 + 50, 14, INK, { max: w - 32 }); txt(ctx, `Mang 3 món: ${B.t3}.`, x + 16, y1 + 74, 14, INK, { max: w - 32 }); void st;
   },
   bang(ctx, game, o, g, br, x, y, w) {
@@ -84,9 +84,9 @@ const VIEW = {
 let HK = { k: '', L: [] };
 function hang(o, br) {
   const T = ogTierOfLv(o.lv), k = `${br}:${o.lv}:${(ghOf(o).buoc.own || {})[br] ? 1 : 0}`; if (HK.k === k && HK.o === o) return HK.L; const st = globalThis.__tldGame.state, v = br === 'm' ? 'hs' : 'hn', L = [], it = (id, n) => { o.items[id] = (o.items[id] || 0) + n; };
-  for (const [q, c] of [[4, 600], [5, 1500]]) for (const sl of ['nhan', 'daychuyen', 'ngocboi']) { const t = ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1), pv = { slot: sl, t, q, lv: 0, v, dao: br, sub: {}, gr: {}, rl: [0.5, 0.5, 0.5, 0.5], sv: 2, uid: 1 }; L.push({ n: `${ogName(pv).split(' ').slice(-3).join(' ')} · ${OG_Q[q].name}`, c, dq: 1, ic: (x, a, b, s) => ogIcon(x, pv, a, b, s, true), give: g => { const m = ogMake(st, sl, t, q, { v, bd: 1 }); ogGive(g, m); toast(`Đổi được ${ogName(m)} (${OG_Q[q].name} phẩm)`, true); } }); }
-  const B = BUOC[br], b = ghOf(o).buoc; L.push({ n: B.name, c: 800, dq: 1, co: !!b.own[br], ic: (x, a, c, s) => daoIcon(x, B.ic, a, c, s), give: () => { b.own[br] = 1; b.use = br; b.on = 1; HK.k = ''; toast(`${B.name}: ${B.tx}. Muốn ẩn thì bấm lại vào ô này.`, true); } });
-  const D = DAN_DAO[br]; L.push({ n: `${D.name} (30 phút)`, c: 30, dq: 1, ic: (x, a, c, s) => daoIcon(x, D.ic, a, c, s), give: g => uongDan(g, br) });
+  for (const [q, c] of [[4, 600], [5, 1500]]) for (const sl of ['nhan', 'daychuyen', 'ngocboi']) { const t = ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1), pv = { slot: sl, t, q, lv: 0, v, dao: br, sub: {}, gr: {}, rl: [0.5, 0.5, 0.5, 0.5], sv: 2, uid: 1 }; L.push({ n: `${ogName(pv).split(' ').slice(-3).join(' ')} · ${OG_Q[q].name}`, c, dq: 1, gear: 1, ic: (x, a, b, s) => ogIcon(x, pv, a, b, s, true), give: g => { const m = ogMake(st, sl, t, q, { v, bd: 1 }); ogGive(g, m); toast(`Đổi được ${ogName(m)} (${OG_Q[q].name} phẩm)`, true); } }); }
+  const B = BUOC[br], b = ghOf(o).buoc; L.push({ n: B.name, c: 800, dq: 1, mot: 1, co: !!b.own[br], ic: (x, a, c, s) => daoIcon(x, B.ic, a, c, s), give: () => { b.own[br] = 1; b.use = br; b.on = 1; HK.k = ''; toast(`${B.name}: ${B.tx}. Muốn ẩn thì bấm lại vào ô này.`, true); } });
+  const D = DAN_DAO[br]; L.push({ n: `${D.name} (30 phút)`, c: 30, dq: 1, mot: 1, ic: (x, a, c, s) => daoIcon(x, D.ic, a, c, s), give: g => uongDan(g, br) });
   const mat = (id, n, c) => L.push({ n: `${n > 1 ? n + ' ' : ''}${OF_MATS[id].name}`, c, ic: (x, a, b2, s) => ofMatIcon(x, id, a, b2, s), give: () => { it(id, n); toast(`+${n} ${OF_MATS[id].name}`, true); } });
   L.push({ n: '20 Đá cường hóa', c: 20, ic: (x, a, b2, s) => cell(x, 'olu_moi', 4, 3, 0, a + s / 2, b2 + s / 2, s), give: () => { ogState(st).stone += 20; toast('+20 Đá cường hóa', true); } }); mat('da_mm', 2, 30); mat('bua_bh', 1, 40);
   L.push({ n: 'Phượng Vũ', c: 40, ic: (x, a, b2, s) => dgItemIcon(x, 'phuongvu', a, b2, s), give: () => { it('phuongvu', 1); toast('+1 Phượng Vũ', true); } });

@@ -8,13 +8,13 @@
 //  · Cộng dồn từ trang bị, mỗi chỉ số phần trăm không vượt quá 70%
 // Ảnh: ol_eqs_<phái>.webp (đồ trường phái khóa nhân vật: 4 cột trường phái × mũ, áo, quần, vũ khí) · ol_eqsp.webp (giày, găng, nhẫn Sát Phạt) · ol_eqs1/2.webp (đồ trường phái chung, bậc thấp / cao)
 //      ol_eqc_<phái>.webp (đồ khóa phái, 10 cột ô × 6 hàng kiểu) · ol_eqd1/2.webp (đồ chung đặc biệt) · ol_eq_icons.webp (đồ chung thường).
-import { W, H, bus, assets } from './core.js?v=224173';
-import { addText } from './combat.js?v=224173';
-import { ui, button, toast, note, FONT } from './ui.js?v=224173';
-import { save } from './quest.js?v=224173';
-import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=224173';
-import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=224173';
-import { art } from './olart.js?v=224173';
+import { W, H, bus, assets } from './core.js?v=235596';
+import { addText } from './combat.js?v=235596';
+import { ui, button, toast, note, FONT } from './ui.js?v=235596';
+import { save } from './quest.js?v=235596';
+import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=235596';
+import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=235596';
+import { art } from './olart.js?v=235596';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
@@ -38,7 +38,7 @@ const TL = t => t <= 10 ? 0.68 + 0.32 * (t - 1) / 9 : 1;   // hồi máu, chân 
 //  tiềm năng ghi theo mỗi bậc; atkf, def, hpf là số cộng thẳng theo bậc (gốc + hệ số × bậc²) · khóa mới luôn thêm ở CUỐI để độ chuẩn của đồ cũ không lệch dòng
 //  hồi máu đã mất (lost): đủ bộ hồi phục +15 (găng, giày Sinh Cơ, Bất Diệt Giới, Trường Sinh Bội, Hồi Xuân Đới) = 50% mỗi 5 giây
 const CLS = {
-  vukhi: { '': { atkf: [90, 60], dmgE: 0.24 } },
+  vukhi: { '': { atkf: [90, 60], dmgE: 0.24, dmgO: 0.14, sp: 0.62 } },   // mỗi vũ khí có cả hai dòng Chính Đạo, Ma Đạo với mức khác nhau (el = bên mạnh) và một dòng chủ lực của phái
   mu: { c: { H: 0.1, M: 3.6, def: [60, 15], atk: 0.13, hpf: [160, 110] }, t: { H: 0.1, M: 3.6, def: [70, 18], defp: 0.16, hpf: [200, 135] } },
   ao: { c: { hp: 0.13, defp: 0.15, M: 3, rsE: 0.2, hpf: [360, 250], def: [80, 20] }, t: { hp: 0.13, defp: 0.15, vit: 3, rsE: 0.2, hpf: [400, 280], def: [90, 23] } },
   quan: { c: { hp: 0.09, red: 0.07, M: 5.5, rsE: 0.14, hpf: [280, 190], def: [60, 14] }, t: { hp: 0.09, red: 0.07, vit: 5.5, rsE: 0.14, hpf: [320, 220], def: [70, 17] } },
@@ -54,10 +54,11 @@ const ANY = {
 };
 // đồ độc quyền: hn Hạo Nhiên (chính đạo), hs Huyết Sát (ma đạo) — phái nào cũng mặc được nhưng phải đúng đạo; chỉ đổi bằng danh vọng, sát nghiệp hoặc rơi ở Vô Luật Thành, bí cảnh
 export const DAO_V = { hn: 'p', hs: 'm' };
+Object.assign(ANY.nhan, { tn: { atk: 0.15, all: 5, lost: 0.06 } });   // Nhẫn Tình Nhân: chỉ có khi thành thân (olyen.js)
 Object.assign(ANY.nhan, { hn: { dmgP: 0.22, defp: 0.1, rsM: 0.1 }, hs: { dmgM: 0.24, crit: 7, pen: 0.05 } }); Object.assign(ANY.ngocboi, { hn: { hp: 0.13, defp: 0.08, rsM: 0.12, hpf: [180, 120] }, hs: { atk: 0.08, hp: 0.08, pen: 0.06, hpf: [120, 80] } });
 // ---------- BỐN TRƯỜNG PHÁI ----------
 export const PHAI = { ts: { name: 'Trường Sinh', col: [120, 226, 150], ic: 0, d: 'Khí huyết dày, hồi phục không ngừng' }, sf: { name: 'Sát Phạt', col: [255, 96, 84], ic: 1, d: 'Dồn hết vào sát thương, chí mạng, xuyên giáp' }, kc: { name: 'Kim Cương', col: [120, 176, 255], ic: 2, d: 'Giáp dày, giảm sát thương, kháng cả hai đạo' }, th: { name: 'Thái Hòa', col: [232, 226, 206], ic: 3, d: 'Mọi chỉ số tăng đều, công thủ toàn diện' } };
-Object.assign(CLS.vukhi, { ts: { atkf: [84, 56], hp: 0.08, lost: 0.035 }, kc: { atkf: [84, 56], defp: 0.08, red: 0.03 }, th: { atkf: [86, 57], dmgE: 0.08, all: 2, hp: 0.04, defp: 0.04 } });
+Object.assign(CLS.vukhi, { ts: { atkf: [84, 56], hp: 0.08, lost: 0.035, dmgE: 0.08, dmgO: 0.05, sp: 0.4 }, kc: { atkf: [84, 56], defp: 0.08, red: 0.03, dmgE: 0.08, dmgO: 0.05, sp: 0.4 }, th: { atkf: [86, 57], dmgE: 0.08, all: 2, hp: 0.04, defp: 0.04, dmgO: 0.05, sp: 0.35 } });
 Object.assign(CLS.mu, { ts: { hp: 0.11, lost: 0.03, vit: 3, def: [60, 15], hpf: [240, 165] }, sf: { atk: 0.14, crit: 4.5, M: 3.8, def: [40, 10], hpf: [100, 70] }, kc: { defp: 0.1, red: 0.02, vit: 3.6, def: [90, 23], hpf: [190, 130] }, th: { all: 2.1, atk: 0.06, hp: 0.05, defp: 0.05, def: [60, 15], hpf: [160, 110] } });
 Object.assign(CLS.ao, { ts: { hp: 0.14, lost: 0.03, rsE: 0.16, vit: 3, def: [80, 20], hpf: [500, 345] }, sf: { atk: 0.12, pen: 0.045, dmgE: 0.07, M: 3.4, hp: 0.05, def: [70, 17], hpf: [290, 200] }, kc: { defp: 0.11, red: 0.03, rsP: 0.11, rsM: 0.11, vit: 3, def: [120, 30], hpf: [360, 250] }, th: { all: 2.1, atk: 0.04, hp: 0.07, defp: 0.07, rsP: 0.06, rsM: 0.06, def: [80, 20], hpf: [330, 230] } });
 Object.assign(CLS.quan, { ts: { hp: 0.11, lost: 0.03, rsE: 0.12, vit: 5.5, def: [60, 14], hpf: [400, 275] }, sf: { atk: 0.1, crit: 4.5, dmgE: 0.05, M: 5.6, hp: 0.04, def: [55, 13], hpf: [230, 160] }, kc: { defp: 0.08, red: 0.06, rsP: 0.08, rsM: 0.08, vit: 5.5, def: [90, 22], hpf: [290, 200] }, th: { all: 2.8, atk: 0.04, hp: 0.05, defp: 0.04, red: 0.03, def: [60, 14], hpf: [260, 180] } });
@@ -84,7 +85,7 @@ const SUBW = { atk: 5, hp: 5, mpp: 4, defp: 5, str: 4, agi: 4, vit: 4, int: 4, l
 export const OG_STAT = { atkf: 'Tấn công', atk: 'Tấn công %', dmgP: 'Sát thương Chính Đạo', dmgM: 'Sát thương Ma Đạo', skUp: 'Kĩ năng tấn công', skDf: 'Kĩ năng phòng thủ', hp: 'Khí huyết', mpp: 'Chân khí', def: 'Phòng thủ', defp: 'Phòng thủ %', red: 'Giảm sát thương',
   rsP: 'Kháng Chính Đạo', rsM: 'Kháng Ma Đạo', str: 'Sức mạnh', agi: 'Thân pháp', vit: 'Thể chất', int: 'Tinh thần', all: 'Cả bốn tiềm năng', attrP: 'Tiềm năng chủ đạo', crit: 'Chí mạng', pen: 'Xuyên giáp', counter: 'Phản đòn', dodge: 'Né đòn', spd: 'Tốc chạy', lost: 'Hồi máu đã mất', lostM: 'Hồi khí đã mất', cdr: 'Giảm hồi chiêu', nhd: 'Sát thương phản ứng ngũ hành',
   hpf: 'Khí huyết', mpf: 'Chân khí', dmg: 'Tăng sát thương', qi: 'Chân khí', hpReg: 'Hồi khí huyết', mpReg: 'Hồi chân khí' };
-export const OG_MAXLV = 15, OG_BAG = 80, BAG_STEP = 10, BAG_UPS = 12;   // túi 80 ô, mở thêm được 12 lần, mỗi lần 10 ô
+export const OG_MAXLV = 15, OG_BAG = 300, BAG_STEP = 20, BAG_UPS = 10;   // túi 300 ô, mở thêm được 10 lần, mỗi lần 20 ô · đan dược, ngọc, phù, nguyên liệu không giới hạn số lượng
 export const ogBagMax = st => OG_BAG + BAG_STEP * Math.min(BAG_UPS, (st && st.ol && st.ol.bagX) || 0);
 export const bagUpCost = st => 2 + ((st.ol && st.ol.bagX) || 0);   // tiên thạch cho lần mở tiếp theo
 // ĐẬP ĐỒ (olforge.js): tỉ lệ thành công theo cấp hiện tại → cấp sau; cấp sáng (màu hào quang) theo mốc +4 / +7 / +10 / +13 / +15
@@ -113,11 +114,11 @@ const CN = { mu: { c: 'Chiến Quan', t: 'Hộ Quan' }, ao: { c: 'Chiến Bào',
 const AN = { hoyen: { life: 'Sinh Cơ Thủ' }, giay: { life: 'Sinh Cơ Ngoa' }, nhan: { def: 'Bất Diệt Giới' }, ngocboi: { def: 'Trường Sinh Bội', song: 'Song Tuyệt Bội' }, dai: { heal: 'Hồi Xuân Đới', str: 'Phá Quân Đới', agi: 'Truy Phong Đới', vit: 'Bàn Thạch Đới', int: 'Tụ Linh Đới' }, daychuyen: { skill: 'Ngộ Đạo Liên', guard: 'Hộ Đạo Liên', all: 'Tứ Tượng Liên', hn: 'Hạo Nhiên Liên', hs: 'Huyết Sát Liên' } };
 for (const [v, P] of Object.entries(PHAI)) for (const [sl, n] of [['hoyen', 'Hộ Uyển'], ['giay', 'Ngoa'], ['nhan', 'Giới'], ['ngocboi', 'Bội'], ['dai', 'Đới'], ['daychuyen', 'Liên'], ['mu', 'Quan'], ['ao', 'Bào'], ['quan', 'Quần']]) { const T = CLS[sl] && CLS[sl][v] ? CN : AN; if (!((CLS[sl] || {})[v] || (ANY[sl] || {})[v])) continue; if (T === CN && typeof CN[sl] === 'string') CN[sl] = { '': CN[sl] }; T[sl][v] = `${P.name} ${n}`; }
 for (const [sl, n] of [['nhan', 'Giới'], ['ngocboi', 'Bội'], ['daychuyen', 'Liên']]) AN[sl].nh = `Ngũ Hành ${n}`;
-Object.assign(AN.nhan, { hn: 'Hạo Nhiên Giới', hs: 'Huyết Sát Giới' }); Object.assign(AN.ngocboi, { hn: 'Hạo Nhiên Bội', hs: 'Huyết Sát Bội' });
+Object.assign(AN.nhan, { hn: 'Hạo Nhiên Giới', hs: 'Huyết Sát Giới', tn: 'Tình Nhân Giới' }); Object.assign(AN.ngocboi, { hn: 'Hạo Nhiên Bội', hs: 'Huyết Sát Bội' });
 export const ogName = it => { fix(it); const up = it.lv ? ' +' + it.lv : ''; const cn = q => typeof CN[q] === 'string' ? CN[q] : CN[q][it.v] || CN[q][''] || CN[q].c; if (!it.cls) return `${OG_MAT[it.t - 1]} ${(AN[it.slot] || {})[it.v] || cn(it.slot)}${up}`;
   const L = ogLook(it), n = it.slot === 'vukhi' ? WNOUN[it.cls] + (PHAI[it.v] ? ' ' + PHAI[it.v].name : '') : cn(it.slot); return `${it.t % 2 ? '' : 'Chân '}${OG_BO[it.cls][L === 7 ? 5 : L - 1]} ${n}${up}`; };
 // loại món: hiện dưới tên
-export const ogKind = it => { fix(it); if (it.dao) return it.dao === 'm' ? 'Độc quyền Ma Đạo' : 'Độc quyền Chính Đạo'; const p = phaiOf(it); if (p) return `Trường phái ${PHAI[p].name}`; if (it.v === 'nh') return 'Trang sức Ngũ Hành'; if (!it.cls) return 'Đồ chung'; return it.v === 'c' ? 'Đồ công' : it.v === 't' ? 'Đồ thủ' : 'Đồ phái'; };
+export const ogKind = it => { fix(it); if (it.v === 'tn') return 'Nhẫn đạo lữ'; if (it.dao) return it.dao === 'm' ? 'Độc quyền Ma Đạo' : 'Độc quyền Chính Đạo'; const p = phaiOf(it); if (p) return `Trường phái ${PHAI[p].name}`; if (it.v === 'nh') return 'Trang sức Ngũ Hành'; if (!it.cls) return 'Đồ chung'; return it.v === 'c' ? 'Đồ công' : it.v === 't' ? 'Đồ thủ' : 'Đồ phái'; };
 export const ogClsName = it => it.dao ? `${it.dao === 'm' ? 'Ma Đạo' : 'Chính Đạo'}, mọi phái` : it.cls && OL_CLASSES[it.cls] ? `${OL_CLASSES[it.cls].name} (${OL_CLASSES[it.cls].who})` : 'Mọi phái';
 export const ogLocked = (slot, v) => !((ANY[slot] || {})[v]);
 export const ogFits = (st, it) => it.dao ? !!st.ol && olBranch(st.ol) === it.dao : !it.cls || it.cls === (st.ol && st.ol.cls);
@@ -126,7 +127,7 @@ const r4 = v => Math.round(v * 1e4) / 1e4, hash = (a, b) => { const v = Math.sin
 function mains(it) {
   if (it._m) return it._m; const M = it.v === 'song' && it.slot === 'ngocboi' ? Object.fromEntries((it.d2 || SONGS[0]).map(k => [k, SONG[k]])) : (it.cls ? CLS : ANY)[it.slot][it.v || ''] || CLS[it.slot][''], C = OL_CLASSES[it.cls] || {}, R = roleOf(it.cls), out = [];
   for (const k in M) { const m = M[k]; if (k === 'M') out.push([C.main, m, [C.main]]); else if (k === 'all') out.push(['all', m, ['str', 'agi', 'vit', 'int']]); else if (k === 'H') { const h = MANA[it.cls] ? 'mpp' : 'hp'; out.push([h, h === 'mpp' ? m * 1.4 : m, [h]]); }
-    else if (k === 'sp') out.push([R.sp, SPV[R.sp] * m, [R.sp]]); else if (k === 'sp2') { const s = SP2[ROLE_OF[it.cls]] || 'crit'; out.push([s, SPV[s] * m, [s]]); } else if (k === 'dmgE' || k === 'rsE') { const e = (k === 'dmgE' ? 'dmg' : 'rs') + (it.el === 'm' ? 'M' : 'P'); out.push([e, m, [e]]); } else out.push([k, m, [k]]); }
+    else if (k === 'sp') out.push([R.sp, SPV[R.sp] * m, [R.sp]]); else if (k === 'sp2') { const s = SP2[ROLE_OF[it.cls]] || 'crit'; out.push([s, SPV[s] * m, [s]]); } else if (k === 'dmgE' || k === 'rsE' || k === 'dmgO') { const e = (k === 'rsE' ? 'rs' : 'dmg') + ((it.el === 'm') !== (k === 'dmgO') ? 'M' : 'P'); out.push([e, m, [e]]); } else out.push([k, m, [k]]); }
   Object.defineProperty(it, '_m', { value: out, enumerable: false, configurable: true }); return out;
 }
 const mainV = (it, k, m, r) => { const q = OG_Q[it.q].mul * EF(it.lv) * RF(r); return FLAT[k] ? Math.round((m[0] + m[1] * it.t * it.t) * q) : k === 'all' || PTS[k] ? Math.max(1, Math.round(m * it.t * q)) : r4(m * (k === 'lost' || k === 'lostM' ? TL(it.t) : TF(it.t)) * q); };
@@ -153,8 +154,8 @@ const line = (it, k, v, r, br) => ({ k, name: OG_STAT[k], v, txt: pct(k, v), pf:
 // ---------- đồ cũ (trước bản này) chuyển sang hệ chỉ số mới ----------
 const OLDV = { hoyen: { def: 'life' }, giay: { def: 'life' }, nhan: { atk: '' }, ngocboi: { skill: 'song' } }, OLDS = { qi: 'mpp', hpReg: 'lost', mpReg: 'lostM', dmg: 'atk' };
 function fix(it) {
-  if (!it || (it.rl && it.sv === 2)) return it; if (it.rl) { it.sv = 2; for (const k in it.sub || {}) if (SUB[k] && SUB0[k]) it.sub[k] = r4(it.sub[k] * SUB[k] / SUB0[k]); const n = mains(it).length; while (it.rl.length < n) it.rl.push(Math.round((0.35 + 0.65 * hash(it.uid || 1, 90 + it.rl.length)) * 100) / 100); return it; }
-  it.sv = 2; const me = globalThis.__tldGame && globalThis.__tldGame.state && globalThis.__tldGame.state.ol || {}, u = it.uid || 1, h = i => hash(u, i); it.sub = it.sub || {}; it.gr = it.gr || {};
+  if (!it || (it.rl && it.sv === 3)) return it; if (it.rl) { if (it.sv !== 2) for (const k in it.sub || {}) if (SUB[k] && SUB0[k]) it.sub[k] = r4(it.sub[k] * SUB[k] / SUB0[k]); it.sv = 3; if (it.slot === 'vukhi' && !it.el) it.el = Math.random() < 0.5 ? 'p' : 'm'; const n = mains(it).length; while (it.rl.length < n) it.rl.push(Math.round((0.35 + 0.65 * hash(it.uid || 1, 90 + it.rl.length)) * 100) / 100); return it; }
+  it.sv = 3; const me = globalThis.__tldGame && globalThis.__tldGame.state && globalThis.__tldGame.state.ol || {}, u = it.uid || 1, h = i => hash(u, i); it.sub = it.sub || {}; it.gr = it.gr || {};
   let v = it.v || ''; if (OLDV[it.slot] && OLDV[it.slot][v] != null) v = OLDV[it.slot][v]; if ((it.slot === 'mu' || it.slot === 'ao' || it.slot === 'quan') && v !== 'c' && v !== 't') v = h(1) < 0.5 ? 'c' : 't';
   if (v && !(CLS[it.slot][v] || (ANY[it.slot] || {})[v])) v = ''; it.v = v; if (ogLocked(it.slot, v)) { if (!OL_CLASSES[it.cls]) it.cls = me.cls || 'tadiem'; } else delete it.cls;
   if (it.slot === 'vukhi' || it.slot === 'nhan') it.el = it.el || olBranch(me); if (it.slot === 'ao' || it.slot === 'quan') it.el = it.el || (h(2) < 0.5 ? 'p' : 'm'); if (v === 'song' && !it.d2) it.d2 = SONGS[Math.floor(h(3) * SONGS.length)];
@@ -178,7 +179,7 @@ export function ogMake(st, slot, t, q, o = {}) {
   const g = ogState(st), sl = slot || OG_SLOTS[Math.floor(Math.random() * OG_SLOTS.length)][0], me = st.ol || {}, W0 = VW[sl];
   let v = o.v; if (v === undefined || (v === '' && W0 && W0[''] == null)) { const ks = W0 ? Object.keys(W0) : ['']; v = ks[pickW(ks.map(k => W0 ? W0[k] : 1))]; }
   let cls = o.cls || me.cls; if (o.drop) { const w = OL_CLASS_IDS.map(c => c === me.cls ? 1.3 : 1); cls = OL_CLASS_IDS[pickW(w)]; }
-  const it = { uid: g.seq++, slot: sl, t: Math.max(1, Math.min(OG_T, t)), q, lv: 0, sub: {}, gr: {}, v, sv: 2 }; if (ogLocked(sl, v)) it.cls = cls; if (DAO_V[v]) it.dao = DAO_V[v];
+  const it = { uid: g.seq++, slot: sl, t: Math.max(1, Math.min(OG_T, t)), q, lv: 0, sub: {}, gr: {}, v, sv: 3 }; if (ogLocked(sl, v)) it.cls = cls; if (DAO_V[v]) it.dao = DAO_V[v];
   const mine = olBranch(me); if (sl === 'vukhi' || (sl === 'nhan' && !v)) it.el = o.el || (o.drop ? (Math.random() < 0.65 ? mine : mine === 'm' ? 'p' : 'm') : mine); if (sl === 'nhan' && v === 'sf') it.el = o.el || mine; if (sl === 'ao' || sl === 'quan') it.el = o.el || (v === 'sf' ? mine : Math.random() < 0.5 ? 'p' : 'm'); if (v === 'song') it.d2 = SONGS[Math.floor(Math.random() * SONGS.length)];
   it.bd = o.bd != null ? o.bd : o.drop ? (Math.random() < 0.5 ? 1 : 0) : 1;   // đồ rơi: nửa khóa, nửa không khóa (không khóa mới giao dịch, treo bán được) · đồ thưởng: khóa
   it.rl = mains(it).map(() => Math.round(Math.random() * 100) / 100);
