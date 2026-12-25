@@ -1,7 +1,7 @@
 // DỮ LIỆU BẢN ONLINE — game riêng, không dùng bất kỳ chỉ số / công pháp / cảnh giới sức mạnh nào của bản cốt truyện.
 // Thiết kế theo lối Hiệp Sĩ Online: chọn hệ khi tạo nhân vật, đánh quái lấy kinh nghiệm, lên cấp được điểm tiềm năng + điểm kỹ năng,
 // nhiệm vụ chính dẫn đường tới cấp 30, cấp 31–100 luyện ở các vùng trên cao. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
-import { OL_QUAI, OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=216824';
+import { OL_QUAI, OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=224173';
 const NUM = ['nhất', 'nhị', 'tam', 'tứ', 'ngũ', 'lục', 'thất', 'bát', 'cửu'];
 export const OL_MAXLV = 100, OL_CAP1 = 50, OL_CAP2 = 90;   // cấp 50 độ kiếp vào Tiên Thiên (tu tới 90) · cấp 90 Đăng Tiên Kiếp vào Địa Tiên (tu tới 100)
 export const OL_DP = { atk: 1.35, hp: 1.4, mp: 1.3, def: 1.35, crit: 4, pts: 30 };   // thưởng chỉ số cơ bản sau đột phá
@@ -207,13 +207,13 @@ const BAL = [{ k: 1.8, mp: 8, cd: 2, hitT: 0.35 }, { k: 2.0, mp: 14, cd: 5, hitT
   { k: 2.6, mp: 22, cd: 9, hitT: 0.6 }, { mp: 24, cd: 24, dur: 10, v: 12 }, { k: 3.5, mp: 38, cd: 15, hitT: 0.7 }, { k: 4.2, mp: 48, cd: 18, hitT: 0.8 }, { k: 2.4, mp: 55, cd: 28, hitT: 0.55 }];
 export const OL_BUFF_CAST = 0.8;   // mọi chiêu hộ thể thi triển 0,8 giây
 const ALLSK = [...Object.values(OL_SKILLS), ...Object.values(OL_SKILLS_MA)];
-// hộ thể đi theo lối đánh của hệ: cuồng công → chí mạng, xuyên giáp · phản chấn → phản đòn · linh động → né đòn
-// chiêu 3: một dòng chỉ số đúng lối đánh của hệ · chiêu 6: một dòng % phòng thủ
-const BUFFR = { cuong: { p: 'crit', m: 'pen' }, phan: { p: 'counter', m: 'counter' }, linh: { p: 'dodge', m: 'dodge' } }, BUFFV = { crit: 16, pen: 12, counter: 15, dodge: 10, dfp: 20 };
-const ROLEC = { nguykhisuong: 'cuong', duchongnhan: 'cuong', tadiem: 'phan', tadaouan: 'phan', tantamtu: 'linh', covandao: 'linh' }, BNAME = { crit: 'chí mạng', pen: 'xuyên giáp', counter: 'phản đòn', dodge: 'né đòn', dfp: 'phòng thủ' };
-for (const [SET, br] of [[OL_SKILLS, 'p'], [OL_SKILLS_MA, 'm']]) for (const [c, L] of Object.entries(SET)) [2, 5].forEach((i, j) => { const s = L[i], k = j ? 'dfp' : BUFFR[ROLEC[c]][br]; for (const q of ['crit', 'pen', 'counter', 'dodge', 'dfp']) delete s[q]; s.bf = [k]; });
+// hộ thể mỗi chiêu HAI dòng: một dòng theo lối đánh của hệ + phòng thủ bản thân. Chiêu 3 và chiêu 6 khác dòng đầu nhau, ma đạo đảo thứ tự hai chiêu
+//  cuồng công (Huyết Kiếm, Hỏa Pháp): chí mạng + thủ · xuyên giáp + thủ | phản chấn (Quyền Sư, Băng Tâm): phản đòn + thủ · khí huyết tối đa + thủ | linh động (Ảnh Sát, Tinh Xạ): né đòn + thủ · chí mạng + thủ
+const BUFFR = { cuong: ['crit', 'pen'], phan: ['counter', 'hpP'], linh: ['dodge', 'crit'] }, BUFFV = { crit: [13, 15], pen: [9, 11], counter: [12, 14], dodge: [8, 9], hpP: [9, 11], dfp: [11, 13] };   // [ở chiêu 3, ở chiêu 6]
+const ROLEC = { nguykhisuong: 'cuong', duchongnhan: 'cuong', tadiem: 'phan', tadaouan: 'phan', tantamtu: 'linh', covandao: 'linh' }, BNAME = { crit: 'chí mạng', pen: 'xuyên giáp', counter: 'phản đòn', dodge: 'né đòn', hpP: 'khí huyết tối đa', dfp: 'phòng thủ' };
+for (const [SET, br] of [[OL_SKILLS, 'p'], [OL_SKILLS_MA, 'm']]) for (const [c, L] of Object.entries(SET)) [2, 5].forEach((i, j) => { const s = L[i], k = BUFFR[ROLEC[c]][br === 'm' ? 1 - j : j]; for (const q of ['crit', 'pen', 'counter', 'dodge', 'hpP', 'dfp']) delete s[q]; s.bf = [k, 'dfp']; });
 for (const L of ALLSK) L.forEach((s, i) => { const { v, ...B } = BAL[i]; Object.assign(s, B);
-  if (v) { s[s.bf[0]] = BUFFV[s.bf[0]]; s.desc = `${s.desc.split(':')[0]}: ${BNAME[s.bf[0]]} +${BUFFV[s.bf[0]]}% trong ${s.dur} giây.`; } });
+  if (v) { const j = i === 2 ? 0 : 1; for (const q of s.bf) s[q] = BUFFV[q][j]; s.desc = `${s.desc.split(':')[0]}: ${s.bf.map(q => `${BNAME[q]} +${BUFFV[q][j]}%`).join(', ')} trong ${s.dur} giây. Đồng đội đứng gần cũng nhận.`; } });
 for (const L of ALLSK) L.forEach((s, i) => { if (OL_SKM[i]) s.m = OL_SKM[i]; s.fxs = OL_FXS * (i === 7 ? OL_FXLAST : 1) * (s.zk || 1); });
 export const OL_SKMAX = 10, OL_SKTOP = 20;   // cộng điểm tối đa cấp 10; trang bị đưa chiêu lên tới cấp 20
 export const skCdK = lv => 1 - 0.02 * Math.min(14, Math.max(0, lv - 1));   // mỗi cấp hồi nhanh hơn 2%, tới cấp 15 thì thôi (cấp cao hơn chỉ tăng sát thương)

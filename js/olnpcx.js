@@ -4,28 +4,29 @@
 //  · Quyên đồ cho sư môn · thuê săn quái ngay trên bản đồ đó · nghe ngóng tin tức · quyên bạc cứu tế / huyết tế đồ thừa lấy điểm · chợ đen · lái đò
 //  · Thiên Cơ Lão Nhân (Suy Diễn Thiên Cơ), Lục Tiểu Đăng (Thám Hiểm Bí Cảnh), Độc Nhãn Lâu Chủ (treo thưởng) ở các đại thành
 // ============================================================
-import { bus, W, H } from './core.js?v=216824';
-import { SCENES, DIALOGUE } from './data.js?v=216824';
-import { addText, addFx } from './combat.js?v=216824';
-import { ui, button, toast, note } from './ui.js?v=216824';
-import { save } from './quest.js?v=216824';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=216824';
-import { art } from './olart.js?v=216824';
-import { olMobGold, olMobExp, OL_MAPS } from './oldata.js?v=216824';
-import { olGainExp, spawnMob, olRefresh } from './online.js?v=216824';
-import { NPC_FN } from './olcity.js?v=216824';
-import { ogState, ogMake, ogGive, ogTierOfLv, ogIcon, ogName, ogWorn, ogSalvage, OG_Q } from './olgear.js?v=216824';
-import { quaiOf } from './olquai.js?v=216824';
-import { vitalRevive } from './olvital.js?v=216824';
-import { karma } from './olpk.js?v=216824';
-import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=216824';
-import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=216824';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=216824';
-import { pvpRoom } from './olng.js?v=216824';
-import { rng } from './olbot.js?v=216824';
-import { ghOf, daoCua, addDiem, PT_NAME, haGuc } from './oldv.js?v=216824';
-import { HX } from './olx.js?v=216824';
-import { vlToi, VL } from './olvl.js?v=216824';
+import { khoaDoi } from './olkhoa.js?v=224173';
+import { bus, W, H } from './core.js?v=224173';
+import { SCENES, DIALOGUE } from './data.js?v=224173';
+import { addText, addFx } from './combat.js?v=224173';
+import { ui, button, toast, note } from './ui.js?v=224173';
+import { save } from './quest.js?v=224173';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=224173';
+import { art } from './olart.js?v=224173';
+import { olMobGold, olMobExp, OL_MAPS } from './oldata.js?v=224173';
+import { olGainExp, spawnMob, olRefresh } from './online.js?v=224173';
+import { NPC_FN } from './olcity.js?v=224173';
+import { ogState, ogMake, ogGive, ogTierOfLv, ogIcon, ogName, ogWorn, ogSalvage, OG_Q } from './olgear.js?v=224173';
+import { quaiOf } from './olquai.js?v=224173';
+import { vitalRevive } from './olvital.js?v=224173';
+import { karma } from './olpk.js?v=224173';
+import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=224173';
+import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=224173';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=224173';
+import { pvpRoom } from './olng.js?v=224173';
+import { rng } from './olbot.js?v=224173';
+import { ghOf, daoCua, addDiem, PT_NAME, haGuc } from './oldv.js?v=224173';
+import { HX } from './olx.js?v=224173';
+import { vlToi, VL } from './olvl.js?v=224173';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), today = () => new Date().toLocaleDateString('en-CA'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const open = p => g => { void g; ui.panel = p; }, gh = t => () => { ui.ghTab = t; ui.panel = 'olgh'; }, act = t => () => { ui.actTab = t; ui.panel = 'olact'; };
@@ -111,7 +112,7 @@ export function drawDenPanel(ctx, game) {
   const st = game.state, o = st.ol, w = 860, h = 460, x = W / 2 - w / 2, y = H / 2 - h / 2, L = hangDen(o, st), B = (xs(o).den = xs(o).den || {}), left = 144e5 - Date.now() % 144e5; ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.97, col: '#b98aff' });
   txt(ctx, 'Chợ Đen Vô Luật', x + 28, y + 42, 24, '#d9b8ff', { bold: true }); txt(ctx, `Hàng không gốc gác, mỗi món mua một lần · đổi hàng sau ${Math.floor(left / 36e5)} giờ ${Math.floor(left / 6e4) % 60} phút`, x + 28, y + 66, 13, DIM); txt(ctx, `Bạc: ${fmt(o.gold)}`, x + w - 66, y + 42, 17, '#ffd76a', { align: 'right', bold: true }); button(ctx, '✕', x + w - 50, y + 14, 36, 34, () => { ui.panel = null; }, { size: 14 });
   L.forEach((q, i) => { const cx = x + 26 + (i % 3) * 272, cy = y + 88 + Math.floor(i / 3) * 176, ok = !B[q.k]; ctx.fillStyle = 'rgba(180,140,255,0.07)'; ctx.beginPath(); ctx.roundRect(cx, cy, 262, 166, 12); ctx.fill(); ctx.save(); if (!ok) ctx.globalAlpha = 0.4; q.ic(ctx, cx + 14, cy + 16, 76); txt(ctx, q.n, cx + 102, cy + 42, 14.5, INK, { bold: true, max: 150 }); txt(ctx, `${fmt(q.c)} bạc`, cx + 102, cy + 68, 15, o.gold >= q.c ? '#ffd76a' : '#ff9a7a', { bold: true, max: 150 }); ctx.restore();
-    if (ok) button(ctx, 'Mua', cx + 14, cy + 114, 234, 40, () => { if (!tra(game, q.c)) return; B[q.k] = 1; q.give(game); toast(`Mua được ${q.n}`, true); bus.emit('sfx', 'ding'); save(st); }, { size: 16, primary: o.gold >= q.c }); else txt(ctx, 'Đã mua', cx + 131, cy + 140, 15, DIM, { align: 'center' }); });
+    if (ok) button(ctx, 'Mua', cx + 14, cy + 114, 234, 40, () => { if (!tra(game, q.c)) return; B[q.k] = 1; khoaDoi(game, () => q.give(game)); toast(`Mua được ${q.n}`, true); bus.emit('sfx', 'ding'); save(st); }, { size: 16, primary: o.gold >= q.c }); else txt(ctx, 'Đã mua', cx + 131, cy + 140, 15, DIM, { align: 'center' }); });
 }
 
 // ---------- GẮN VIỆC CHO TỪNG NGƯỜI ----------

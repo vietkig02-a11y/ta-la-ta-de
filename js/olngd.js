@@ -10,15 +10,18 @@ export const NG_LV = 50, TL_LV = 60, XK_MAX = 10;   // cấp mở nghề ẩn ·
 // ---------- NGUYÊN LIỆU (o.ngm) ----------
 export const NG_MATS = {
   anlenh: { name: 'Ẩn Môn Lệnh', ic: 0, col: [190, 235, 215], desc: 'Lệnh bài mở cổng ẩn môn. Rơi ở hoạt động lớn: Yêu Đế thế giới, Khiêu chiến thần minh, Tâm ma đại chiến, Đăng Tiên Lộ, phó bản tổ đội, bang chiến.' },
-  thelenh: { name: 'Thế Lực Lệnh', ic: 1, col: [255, 210, 130], desc: 'Sắc lệnh của các thế lực. Rơi ở hoạt động lớn, nộp để gia nhập và để nâng chiêu thế lực.' },
+  thelenh: { name: 'Thế Lực Lệnh', ic: 1, col: [255, 210, 130], desc: 'Sắc lệnh của các thế lực. Rơi ở hoạt động lớn, nộp để gia nhập thế lực.' },
   linhthao: { name: 'Thiên Niên Linh Thảo', ic: 2, col: [150, 235, 130], desc: 'Cỏ thiêng nghìn năm để luyện đan. Quái tinh anh từ cấp 50, vườn thuốc Đan Hà Cốc và hoạt động lớn.' },
   tranthach: { name: 'Trận Văn Thạch', ic: 3, col: [110, 225, 230], desc: 'Đá khắc sẵn trận văn để chế trận bàn. Quái tinh anh từ cấp 50, đài trận Vạn Trận Tông và hoạt động lớn.' },
   phumac: { name: 'Chu Sa Linh Mặc', ic: 4, col: [255, 110, 80], desc: 'Mực chu sa thấm linh khí để vẽ phù. Quái tinh anh từ cấp 50, ao mực Phù Hoa Cảnh và hoạt động lớn.' },
-  tantrang: { name: 'Bí Tịch Tàn Trang', ic: 5, col: [255, 226, 150], desc: 'Trang bí tịch rách, dùng nâng cấp chiêu nghề ẩn và chiêu thế lực. Chỉ có ở hoạt động lớn.' },
+  tantrang: { name: 'Bí Tịch Tàn Trang', ic: 5, col: [255, 226, 150], desc: 'Trang bí tịch rách, dùng tham ngộ Ngũ Hành Công Pháp trong bảng Ngũ hành. Chỉ có ở hoạt động lớn.' },
   tamngo: { name: 'Tâm Ngộ', ic: 6, col: [170, 190, 255], desc: 'Giọt gương trong lòng, có được sau khi thắng tâm ma. Dùng đột phá bình cảnh của Chu Thiên Tâm Pháp.' },
   nguyenchau: { name: 'Ngũ Hành Nguyên Châu', ic: 7, col: [230, 200, 255], desc: 'Châu chứa năm luồng nguyên khí. Mở ra nhận 600 Chân Nguyên cho Chu Thiên Tâm Pháp.' },
   tinhhach: { name: 'Thần Minh Tinh Hạch', ic: 14, col: [130, 180, 255], desc: 'Hạch sao của thần minh, chỉ rơi khi thắng Khiêu chiến thần minh. Cần để chế vật phẩm Địa phẩm, Thiên phẩm.' },
   huyetlien: { name: 'Tà Thần Huyết Liên', ic: 15, col: [255, 90, 110], desc: 'Cánh sen máu của tà thần, rất hiếm, chỉ rơi ở độ khó cao của Khiêu chiến thần minh. Đổi được pháp bảo, bí tịch ở sứ giả.' },
+  nguyenkhi: { name: 'Thiên Địa Nguyên Khí', ic: 10, sh: 'olu_nh', col: [170, 220, 255], desc: 'Khí thuở khai thiên nhốt trong bình lưu ly, dùng tham ngộ Ngũ Hành Công Pháp. Chỉ có ở hoạt động lớn nhất: Đại Chiến Liên Server, Công Sơn · Thủ Sơn, Chiếm Linh Mạch, Yêu Đế thế giới, Khiêu chiến thần minh, bang chiến.' },
+  tinhphach: { name: 'Ngũ Hành Tinh Phách', ic: 11, sh: 'olu_nh', col: [255, 214, 130], desc: 'Tinh thể kết từ đủ năm hành, dùng nâng công pháp ngũ hành và chiêu cấp 100. Hoạt động lớn nhất mới rơi, thắng trận được nhiều hơn.' },
+  hondon: { name: 'Hỗn Độn Châu', ic: 12, sh: 'olu_nh', col: [170, 150, 255], desc: 'Ngọc đen giữ một mảnh trời sao lúc chưa phân trời đất. Rất hiếm: đứng đầu Đại Chiến Liên Server, thắng Công Sơn, hạ Yêu Đế. Dùng lĩnh ngộ Ngũ Hành Quy Nguyên ở cấp 100.' },
 };
 export const NG_MATK = Object.keys(NG_MATS);
 
@@ -129,8 +132,8 @@ export const TL_Q = [
   { t: 'Thí luyện nhập môn', d: 'Đánh thắng cao thủ của thế lực.', ev: 'thi', n: 1 },
 ];
 export const DOI_PHI = 400000;   // bạc khi đổi sang nghề hoặc thế lực khác (đã qua nhập môn thì không phải làm lại nhiệm vụ)
-// nâng chiêu lên cấp n: số Bí Tịch Tàn Trang và bạc
-export const xkCost = n => ({ page: n, gold: 30000 * n * n });
+// nâng chiêu nghề ẩn, thế lực lên cấp n: tốn ĐIỂM TIỀM NĂNG (2 · 3 · 3 · 4 · 4 · 5 · 5 · 6 · 6, đủ cấp 10 là 38 điểm một chiêu). Tẩy tiềm năng hoặc đổi nghề, đổi thế lực thì hoàn lại đủ
+export const xkCost = n => 1 + Math.ceil(n / 2);
 export const ngExpNeed = lv => Math.round(60 * lv ** 1.5);   // tay nghề (tối đa 30 cấp)
 export const NG_LVMAX = 30;
 export { pc, so };

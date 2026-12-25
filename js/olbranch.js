@@ -4,12 +4,13 @@
 // Đạo quyết định bộ chiêu và 2 tâm pháp cấp 12 · 22. Lần đầu chọn miễn phí; muốn đổi phải uống Tẩy Kỹ Năng Đan (hoàn điểm rồi chọn lại).
 // Đang theo ma đạo mà tẩy kỹ năng: mất hẳn phần kinh nghiệm +10%, tỉ lệ đột phá vẫn là của ma đạo (o.maTay).
 // ============================================================
-import { W, H, bus } from './core.js?v=216824';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=216824';
-import { save } from './quest.js?v=216824';
-import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, TAY_PRICE, olBranch, olBrMain } from './oldata.js?v=216824';
-import { skIcon } from './olcity.js?v=216824';
-import { askBox } from './olbao.js?v=216824';
+import { tnDaDung, hoanHet } from './olng.js?v=224173';
+import { W, H, bus } from './core.js?v=224173';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=224173';
+import { save } from './quest.js?v=224173';
+import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, TAY_PRICE, olBranch, olBrMain } from './oldata.js?v=224173';
+import { skIcon } from './olcity.js?v=224173';
+import { askBox } from './olbao.js?v=224173';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e', GOLD = '#e6c27a';
 const rgb = c => `rgb(${c.join(',')})`;
@@ -42,15 +43,15 @@ export function chooseBranch(game, br) {
 const vn = n => Math.round(n).toLocaleString('vi-VN');
 export function askTay(game, k, to) {
   const st = game.state, o = st.ol, I = OL_ITEMS[k], ky = k === 'tayky', has = () => o.items[k] || 0, C = OL_CLASSES[o.cls];
-  const back = ky ? o.sk.reduce((a, v) => a + v, 0) - 1 + Math.max(0, (o.pas || []).reduce((a, v) => a + v, 0) - 1) : Object.values(o.attr || {}).reduce((a, v) => a + (v || 0), 0);
-  if (back <= 0 && !to) return toast(ky ? 'Chưa cộng điểm kỹ năng nào.' : 'Chưa cộng điểm tiềm năng nào.', false);
-  const L = [[ky ? `Hoàn lại ${back} điểm kỹ năng (chiêu và tâm pháp), chỉ giữ chiêu 1 cấp 1.` : `Hoàn lại ${back} điểm tiềm năng đã cộng. Điểm từ linh thú giữ nguyên.`]];
+  const back = ky ? o.sk.reduce((a, v) => a + v, 0) - 1 + Math.max(0, (o.pas || []).reduce((a, v) => a + v, 0) - 1) : Object.values(o.attr || {}).reduce((a, v) => a + (v || 0), 0), ngoai = ky ? 0 : tnDaDung(o);
+  if (back + ngoai <= 0 && !to) return toast(ky ? 'Chưa cộng điểm kỹ năng nào.' : 'Chưa cộng điểm tiềm năng nào.', false);
+  const L = [[ky ? `Hoàn lại ${back} điểm kỹ năng (chiêu và tâm pháp), chỉ giữ chiêu 1 cấp 1.` : `Hoàn lại ${back + ngoai} điểm tiềm năng đã cộng${ngoai ? ` (gồm ${ngoai} điểm nâng chiêu nghề ẩn, thế lực; các chiêu đó tụt về cấp cũ)` : ''}. Điểm từ linh thú giữ nguyên.`]];
   if (ky && o.lv >= OL_BRLV) L.push([to ? `Chuyển sang ${OL_BRANCH[to].name}: ${OL_BRNAME[o.cls][to]}.` : 'Sau đó được chọn lại chính đạo hoặc ma đạo một lần miễn phí.', '#9fe68a']);
   if (ky && olBranch(o) === 'm' && !o.maTay) L.push(['Cái giá của ma đạo: mất hẳn phần kinh nghiệm hưởng thêm 10%, còn tỉ lệ đột phá vẫn tính theo ma đạo (thấp hơn 20%), dù sau này về chính đạo.', '#ff9a8a', true]);
   L.push([has() ? `Đang có ${has()} viên.` : `Chưa có viên nào: mua luôn 1 viên giá ${vn(I.price)} bạc (đang có ${vn(o.gold)} bạc).`, has() || o.gold >= I.price ? '#d8ccb0' : '#ff9a8a']);
   askBox({ title: I.name, art: I.ic, lines: L, btn: has() ? 'Dùng 1 viên' : `Mua và dùng · ${vn(I.price)} bạc`, fn: () => {
     if (has()) o.items[k]--; else { if (o.gold < I.price) { toast(`Cần ${vn(I.price)} bạc.`, false); return false; } o.gold -= I.price; }
-    if (!ky) { for (const a in o.attr) o.attr[a] = 0; o.pts += back; toast(`Đã hoàn ${back} điểm tiềm năng`, true); }
+    if (!ky) { for (const a in o.attr) o.attr[a] = 0; o.pts += back; const x = hoanHet(o); toast(`Đã hoàn ${back + x} điểm tiềm năng`, true); }
     else { if (olBranch(o) === 'm') o.maTay = 1; o.skPts += Math.max(0, back); o.sk = o.sk.map((_, i) => i === 0 ? 1 : 0); o.pas = [0, 0, 0, 1]; toast(`Đã hoàn ${Math.max(0, back)} điểm kỹ năng`, true); if (o.lv >= OL_BRLV && o.br) { o.brFree = 1; if (to) { ui.ask = null; if (globalThis.__olRefresh) globalThis.__olRefresh(); chooseBranch(game, to); return; } ui.panel = 'olbranch'; } }
     if (globalThis.__olRefresh) globalThis.__olRefresh(); bus.emit('sfx', 'upgrade'); save(st); } });
 }

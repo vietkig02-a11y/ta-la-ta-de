@@ -1,17 +1,17 @@
 // BẢNG KỸ NĂNG bản Online: người nửa sáng nửa tối (olu_kinhmach) với 8 huyệt chiêu + 3 huyệt tâm pháp bên trái,
 // danh sách chiêu dạng thẻ lớn bên phải (bấm + để nâng ngay), chi tiết chiêu đang chọn ở dưới. Chữ to, không ô nào che nhau.
-import { W, H } from './core.js?v=216824';
-import { ui, button, toast } from './ui.js?v=216824';
-import { save } from './quest.js?v=216824';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=216824';
-import { art } from './olart.js?v=216824';
-import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_RANGE, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=216824';
-import { dtIcon, dtText } from './oldt.js?v=216824';
-import { olState, olStats, olRefresh, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=216824';
-import { skIcon, skArt } from './olcity.js?v=216824';
-import { askTay } from './olbranch.js?v=216824';
-import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=216824';
-import { extIcon } from './olngui.js?v=216824';
+import { W, H } from './core.js?v=224173';
+import { ui, button, toast } from './ui.js?v=224173';
+import { save } from './quest.js?v=224173';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=224173';
+import { art } from './olart.js?v=224173';
+import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_RANGE, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=224173';
+import { dtIcon, dtText } from './oldt.js?v=224173';
+import { olState, olStats, olRefresh, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=224173';
+import { skIcon, skArt } from './olcity.js?v=224173';
+import { askTay } from './olbranch.js?v=224173';
+import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=224173';
+import { extIcon } from './olngui.js?v=224173';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
 // vị trí huyệt trên tranh (phần trăm ngang, dọc) và tên huyệt

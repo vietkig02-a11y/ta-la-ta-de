@@ -4,19 +4,21 @@
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; tổng điểm chứa được theo cấp linh thú. Linh châu không khóa, đem bán ở chợ được.
 // · Thôn phệ: cho linh thú ăn trang bị thừa, mỗi món cho năng lượng theo phẩm và bậc; có độ no vơi dần theo giờ và giới hạn mỗi ngày.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import { W, H, bus, input } from './core.js?v=216824';
-import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=216824';
-import { ui, button, toast, note, FONT } from './ui.js?v=216824';
-import { save } from './quest.js?v=216824';
-import { PETS, EGGS, drawPet, addPet } from './pets.js?v=216824';
-import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, procCh, petProc, petBonus, petLuck, eggRoll, eggOdds } from './olpetd.js?v=216824';
-import { olState } from './online.js?v=216824';
-import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=216824';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=216824';
-import { panel, txt, gbar } from './olui.js?v=216824';
-import { linhIcon, cell } from './olart.js?v=216824';
-import { mountTick, mountSpd, toggleMount } from './olthu.js?v=216824';
-import { serverNews, askBox } from './olbao.js?v=216824';
+import { OL_CLASSES } from './oldata.js?v=224173';
+import { orbTru } from './olkhoa.js?v=224173';
+import { W, H, bus, input } from './core.js?v=224173';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=224173';
+import { ui, button, toast, note, FONT } from './ui.js?v=224173';
+import { save } from './quest.js?v=224173';
+import { PETS, EGGS, drawPet, addPet } from './pets.js?v=224173';
+import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, procCh, petProc, petBonus, petLuck, eggRoll, eggOdds } from './olpetd.js?v=224173';
+import { olState } from './online.js?v=224173';
+import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=224173';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=224173';
+import { panel, txt, gbar } from './olui.js?v=224173';
+import { linhIcon, cell } from './olart.js?v=224173';
+import { mountTick, mountSpd, toggleMount } from './olthu.js?v=224173';
+import { serverNews, askBox } from './olbao.js?v=224173';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
@@ -65,7 +67,7 @@ function petGain(game, pet, n) { const top = petTop(olState(game.state)); if (pe
 export function absorb(game, id, all) {
   const o = pstate(game.state), pet = actPet(o), B = ORBS[id], inv = orbsOf(o); if (!pet) return toast('Hãy cho một linh thú xuất chiến trước.', false); if (!(inv[id] > 0)) return toast(`Chưa có ${B.name}. Hạ quái, đánh boss hoặc mua ở chợ.`, false);
   const room = petCap(pet) * EN_PT - sumEn(pet), left = ORB_DAY - o.pets.day.n; if (left < B.n) return toast('Hôm nay linh thú đã hấp thụ đủ, mai lại tiếp tục.', false); if (room < B.n) return toast(`${PB[pet.id].name} đã chứa đủ ${petCap(pet)} điểm. Lên cấp thêm để chứa được nhiều hơn.`, false);
-  const k = all ? Math.min(inv[id], Math.floor(left / B.n), Math.floor(room / B.n)) : 1, e = enOf(pet), p0 = e[B.a] / EN_PT | 0; inv[id] -= k; o.pets.day.n += k * B.n; e[B.a] += k * B.n; const up = (e[B.a] / EN_PT | 0) - p0; toast(up ? `Linh thú hấp thụ ${k} viên: +${up} ${AT[B.a][0]} cho chủ` : `Linh thú hấp thụ ${k} viên (+${k * B.n} năng lượng)`, false); ui.petFx = { a: B.a, t: performance.now() }; bus.emit('sfx', up ? 'upgrade' : 'ding'); refresh(); save(game.state);
+  const k = all ? Math.min(inv[id], Math.floor(left / B.n), Math.floor(room / B.n)) : 1, e = enOf(pet), p0 = e[B.a] / EN_PT | 0; orbTru(o, id, k); o.pets.day.n += k * B.n; e[B.a] += k * B.n; const up = (e[B.a] / EN_PT | 0) - p0; toast(up ? `Linh thú hấp thụ ${k} viên: +${up} ${AT[B.a][0]} cho chủ` : `Linh thú hấp thụ ${k} viên (+${k * B.n} năng lượng)`, false); ui.petFx = { a: B.a, t: performance.now() }; bus.emit('sfx', up ? 'upgrade' : 'ding'); refresh(); save(game.state);
 }
 // ---------- THÔN PHỆ TRANG BỊ THỪA ----------
 // mỗi món cho linh thú một lượng năng lượng theo phẩm và bậc, đủ 10 thì chủ được +1 điểm tiềm năng của loại tương ứng.
@@ -88,6 +90,12 @@ export function devour(game, L) {
 globalThis.__olOrbDrop = (game, e, n = 1) => { for (let i = 0; i < n; i++) { const big = e.olLv >= 40 && Math.random() < 0.16, id = ['luc', 'than', 'the', 'khi'][Math.random() * 4 | 0] + (big ? '2' : ''), B = ORBS[id], a = Math.random() * 6.28, give = (x, y) => { const o = olState(G().state), v = orbsOf(o); v[id] = (v[id] || 0) + 1; addText(x, y - 130, `+1 ${B.name}`, rgb(B.col), 15); };
   if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: B.col, x: e.x + Math.cos(a) * 60, y: e.y + 16 + Math.sin(a) * 34, icon: (c, x, y, s) => orbIcon(c, id, x, y, s), give }); else give(e.x, e.y); } };
 // mã admin3: 2 trứng hiếm nhất, linh thú đang theo lên thêm 10 cấp, bụng đói lại để thử thôn phệ
+// mã admin10: mọi linh thú trong chuồng đạt cấp 30, đầy năng lượng (điểm dồn cho thuộc tính chủ đạo và thể chất); chuồng trống thì tặng một con hiếm nhất
+globalThis.__olPetMax = o => {
+  pstate({ ol: o }); let moi = ''; if (!o.pets.list.length) { const id = Object.keys(OPET).sort((a, b) => OPET[a].w - OPET[b].w)[0], pet = { uid: o.pets.seq++, id, lv: 1, exp: 0 }; o.pets.list.push(pet); moi = `Tặng ${PB[id].name}. `; } if (!actPet(o)) o.pets.active = o.pets.list[0].uid;
+  const main = OL_CLASSES[o.cls].main; for (const p of o.pets.list) { p.lv = PET_MAXLV; p.exp = 0; p.fu = null; const top = petCap(p) * EN_PT, a = Math.floor(top * 0.65 / EN_PT) * EN_PT; p.en = { str: 0, agi: 0, vit: 0, int: 0 }; p.en[main] += a; p.en.vit += top - a; }
+  const a = actPet(o) || o.pets.list[0], P = petPts(a); return `${moi}${o.pets.list.length} linh thú đạt cấp ${PET_MAXLV}, đầy năng lượng. ${PB[a.id].name} đang theo chủ cộng ${Object.entries(P).filter(([, v]) => v).map(([k, v]) => `+${v} ${AT[k][0]}`).join(', ')}${o.lv < PET_LV ? ` (chủ đạt cấp ${PET_LV} thì linh thú mới đi theo)` : ''}.`;
+};
 globalThis.__olPetTest = o => { pstate({ ol: o }); o.pets.eggs[3] = (o.pets.eggs[3] || 0) + 2; const a = actPet(o); if (a) { a.lv = Math.min(petTop(o), a.lv + 10); a.exp = 0; a.fu = null; } o.pets.eat = null; return `2 ${EGGS[3].name}, `; };
 function refresh() { if (globalThis.__olRefresh) globalThis.__olRefresh(); }
 bus.on('enemy_dead', ({ e }) => {

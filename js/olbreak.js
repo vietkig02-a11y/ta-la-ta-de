@@ -9,22 +9,22 @@
 //  · Mã quà "admin4": mọi loại đồ Thiên phẩm cùng cấp (đồ phái và đồ chung) · "admin5": vật phẩm nghề ẩn, thế lực, nội công, bỏ qua nhiệm vụ gia nhập
 //  · Mã quà "admin1": kinh nghiệm, nguyên liệu, 100 tiên thạch · "admin2": bạc và đồ hiếm · "admin3": đủ các thứ mới thêm để thử, mở thêm nút Thử nghiệm. Nhập không giới hạn
 // ============================================================
-import { PHU, givePhu } from './olphu.js?v=216824';
-import { W, H, bus, input, assets } from './core.js?v=216824';
-import { addText } from './combat.js?v=216824';
-import { ui, button, toast, note, FONT } from './ui.js?v=216824';
-import { save } from './quest.js?v=216824';
-import { cell } from './olart.js?v=216824';
-import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate, OL_CLASS_IDS } from './oldata.js?v=216824';
-import { olGainExp, olStats } from './online.js?v=216824';
-import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax, ogAllKinds } from './olgear.js?v=216824';
-import { giftAdmin5 } from './olng.js?v=216824';
-import { OL_CLASSES } from './oldata.js?v=216824';
-import { giveCos } from './olcos.js?v=216824';
-import { pillOf } from './olvital.js?v=216824';
-import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=216824';
-import { K2_MS } from './olcity.js?v=216824';
-import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=216824';
+import { PHU, givePhu } from './olphu.js?v=224173';
+import { W, H, bus, input, assets } from './core.js?v=224173';
+import { addText } from './combat.js?v=224173';
+import { ui, button, toast, note, FONT } from './ui.js?v=224173';
+import { save } from './quest.js?v=224173';
+import { cell } from './olart.js?v=224173';
+import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate, OL_CLASS_IDS } from './oldata.js?v=224173';
+import { olGainExp, olStats } from './online.js?v=224173';
+import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax, ogAllKinds } from './olgear.js?v=224173';
+import { giftAdmin5 } from './olng.js?v=224173';
+import { OL_CLASSES } from './oldata.js?v=224173';
+import { giveCos } from './olcos.js?v=224173';
+import { pillOf } from './olvital.js?v=224173';
+import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=224173';
+import { K2_MS } from './olcity.js?v=224173';
+import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=224173';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
@@ -198,7 +198,7 @@ export function endKiep(game) {
 let boxEl = null;
 export function closeCodeBox() { if (boxEl && boxEl.parentNode) boxEl.parentNode.removeChild(boxEl); boxEl = null; input.keys.clear(); }
 export function redeem(game, code) {
-  const st = game.state, o = st.ol, C = String(code || '').trim().toLowerCase(); if (C === 'admin2') return redeem2(game); if (C === 'admin3') return redeem3(game); if (C === 'admin4') return redeem4(game); if (C === 'admin5') return redeem5(game); if (C === 'admin6') return redeem6(game); if (C === 'admin7') { const s = globalThis.__olGift7 ? globalThis.__olGift7(game) : ''; bus.emit('sfx', 'upgrade'); return s; } if (C === 'admin8') { const s = globalThis.__olGift8 ? globalThis.__olGift8(game) : ''; bus.emit('sfx', 'upgrade'); return s; } if (C === 'admin9') { const s = globalThis.__olGift9 ? globalThis.__olGift9(game) : ''; bus.emit('sfx', 'upgrade'); return s; } if (C !== 'admin1') return null;
+  const st = game.state, o = st.ol, C = String(code || '').trim().toLowerCase(); if (C === 'admin2') return redeem2(game); if (C === 'admin3') return redeem3(game); if (C === 'admin4') return redeem4(game); if (C === 'admin5') return redeem5(game); if (C === 'admin6') return redeem6(game); if (C === 'admin7') { const s = globalThis.__olGift7 ? globalThis.__olGift7(game) : ''; bus.emit('sfx', 'upgrade'); return s; } if (C === 'admin8') { const s = globalThis.__olGift8 ? globalThis.__olGift8(game) : ''; bus.emit('sfx', 'upgrade'); return s; } if (C === 'admin10' || C === 'admin11') { const f = globalThis['__olGift' + C.slice(5)], s = f ? f(game) : ''; bus.emit('sfx', 'upgrade'); return s; } if (C === 'admin9') { const s = globalThis.__olGift9 ? globalThis.__olGift9(game) : ''; bus.emit('sfx', 'upgrade'); return s; } if (C !== 'admin1') return null;
   // đủ lên khoảng 10 cấp (không vượt trần hiện tại)
   let exp = 0; for (let L = o.lv; L < Math.min(o.lv + 10, olCap(o)); L++) exp += olExpNeed(L);
   exp = Math.max(exp - o.exp, olExpNeed(o.lv));

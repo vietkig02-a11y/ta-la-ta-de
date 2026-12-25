@@ -1,15 +1,16 @@
 // Bản Online · CHỢ VẠN BẢO PHƯỜNG: mua đồ của người khác và treo bán món không khóa (trang bị, linh châu, ngọc).
 //  · Phải có mặt ở Vạn Bảo Phường mới mua bán được; ở nơi khác chỉ xem và gọi dịch chuyển.
 //  · Chưa có máy chủ: người mua và người bán do máy điều khiển. Giá càng gần giá thị trường càng bán nhanh, đắt quá thì không ai mua. Sạp vẫn bán khi thoát game.
-import { W, H, bus } from './core.js?v=216824';
-import { ui, button, toast, note, FONT } from './ui.js?v=216824';
-import { save } from './quest.js?v=216824';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=216824';
-import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=216824';
-import { OG_SLOTS, OG_Q, ogBagMax, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogPrice, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogWorn, ogTierOfLv } from './olgear.js?v=216824';
-import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, randGem } from './olextra.js?v=216824';
-import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=216824';
-import { botAt } from './olbot.js?v=216824';
+import { gemFree, orbFree } from './olkhoa.js?v=224173';
+import { W, H, bus } from './core.js?v=224173';
+import { ui, button, toast, note, FONT } from './ui.js?v=224173';
+import { save } from './quest.js?v=224173';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=224173';
+import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=224173';
+import { OG_SLOTS, OG_Q, ogBagMax, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogPrice, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogWorn, ogTierOfLv } from './olgear.js?v=224173';
+import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, randGem } from './olextra.js?v=224173';
+import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=224173';
+import { botAt } from './olbot.js?v=224173';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = c => `rgb(${c.join(',')})`, G = () => globalThis.__tldGame, MAXS = 10, FEE = 0.05, SLOT = 30 * 60e3, KEEP = 48 * 3600e3;
 const inCho = g => g.scene && g.scene.id === 'ol_cho';
@@ -36,10 +37,10 @@ function buy(game, e) {
 // ---------- sạp của mình ----------
 const saleT = r => r > 2.4 ? Infinity : (3 + 26 * r ** 3) * 60e3;   // thời gian chờ trung bình theo giá so với thị trường
 export function openStall(game, what) { ui.stall = { ...what, n: 1, k: 1 }; ui.choTab = 'sell'; ui.panel = 'olcho'; }
-function stallGoods(st) { const g = ogState(st), o = st.ol, L = g.bag.filter(it => it.bd === 0 && !ogWorn(g, it) && !it.lock).sort((a, b) => b.q - a.q || b.t - a.t).map(it => ({ it, n: 1, max: 1, key: 'g' + it.uid })); for (const [l, n] of Object.entries(orbsOf(o))) if (n > 0 && ORBS[l]) L.push({ l, max: n, key: 'l' + l }); for (const [m, n] of Object.entries(gemInv(st))) if (n > 0) L.push({ m, max: n, key: 'm' + m }); return L; }
+function stallGoods(st) { const g = ogState(st), o = st.ol, L = g.bag.filter(it => it.bd === 0 && !ogWorn(g, it) && !it.lock).sort((a, b) => b.q - a.q || b.t - a.t).map(it => ({ it, n: 1, max: 1, key: 'g' + it.uid })); for (const l of Object.keys(orbsOf(o))) { const n = orbFree(o, l); if (n > 0 && ORBS[l]) L.push({ l, max: n, key: 'l' + l }); } for (const m of Object.keys(gemInv(st))) { const n = gemFree(o, m); if (n > 0) L.push({ m, max: n, key: 'm' + m }); } return L; }
 function hang(game, e, price) {
   const st = game.state, o = st.ol, c = cho(o), g = ogState(st); if (!inCho(game)) return toast('Phải tới Vạn Bảo Phường mới treo bán được.', false); if (c.sap.length >= MAXS) return toast(`Sạp chỉ bày được ${MAXS} món.`, false);
-  if (e.it) { if (!g.bag.includes(e.it) || ogWorn(g, e.it)) return; g.bag = g.bag.filter(x => x !== e.it); } else { const v = e.l ? orbsOf(o) : gemInv(st), k = e.l || e.m; if (!(v[k] >= e.n)) return; v[k] -= e.n; }
+  if (e.it) { if (!g.bag.includes(e.it) || ogWorn(g, e.it)) return; g.bag = g.bag.filter(x => x !== e.it); } else { const v = e.l ? orbsOf(o) : gemInv(st), k = e.l || e.m; if (!((e.l ? orbFree(o, k) : gemFree(o, k)) >= e.n)) return; v[k] -= e.n; }
   const T = saleT(price / fairOf(e)), s = { ...(e.it ? { it: e.it } : e.l ? { l: e.l } : { m: e.m }), n: e.n || 1, price, t: Date.now(), due: T === Infinity ? 0 : Date.now() + T * (0.5 + Math.random()) }; c.sap.push(s); ui.stall = null; bus.emit('sfx', 'ding'); toast(`Đã treo bán ${nameOf(s)}`, false); save(st);
 }
 function unhang(game, s) { const c = cho(game.state.ol); if (s.it && ogState(game.state).bag.length >= ogBagMax(game.state)) return toast('Túi đồ đã đầy.', false); c.sap = c.sap.filter(q => q !== s); give(game, s); toast(`Đã gỡ ${nameOf(s)} về túi`, false); save(game.state); }
@@ -70,7 +71,7 @@ export function drawChoPanel(ctx, game) {
   txt(ctx, 'Đang bày bán', x + 24, y + 84, 16, INK, { bold: true }); txt(ctx, 'phí chợ 5% khi bán được · 2 ngày không ai mua thì trả về túi', x + 782, y + 84, 13.5, DIM, { align: 'right' });
   for (let i = 0; i < MAXS; i++) { const cx = x + 22 + (i % 5) * 153, cy = y + 94 + Math.floor(i / 5) * 96, s = c.sap[i]; box(ctx, cx, cy, 146, 89); if (!s) { txt(ctx, 'trống', cx + 73, cy + 50, 13, 'rgba(217,181,106,0.4)', { align: 'center' }); continue; } icon(ctx, s, cx + 6, cy + 6, 46); txt(ctx, vn(s.price), cx + 60, cy + 24, 14, '#ffd76a', { bold: true, max: 82 }); const r = s.price / fairOf(s); txt(ctx, r <= 1.05 ? 'dễ bán' : r <= 1.6 ? 'chờ lâu' : r <= 2.4 ? 'khó bán' : 'quá đắt', cx + 60, cy + 44, 13, r <= 1.05 ? '#9fe68a' : r <= 1.6 ? '#ffe28a' : '#ff9a7a'); button(ctx, 'Gỡ xuống', cx + 6, cy + 57, 134, 27, () => unhang(game, s), { size: 13 }); }
   // hàng có thể bán
-  const L = stallGoods(st), y2 = y + 312, per = here ? 48 : 36, S = ui.stall; txt(ctx, 'Món không khóa trong túi', x + 24, y2, 16, INK, { bold: true }); if (!L.length) txt(ctx, 'Chưa có món nào bán được. Trang bị rơi ra có một nửa là không khóa; linh châu và ngọc cũng bán được.', x + 24, y2 + 34, 14.5, DIM, { max: 750 }); const P = Math.max(1, Math.ceil(L.length / per)), pg = Math.min(ui.choPg || 0, P - 1); let sel = S && L.find(e => e.key === S.key || (S.g && e.it && e.it.uid === S.g) || (S.l && e.l === S.l)); if (sel && S && S.key !== sel.key) S.key = sel.key;
+  const L = stallGoods(st), y2 = y + 312, per = here ? 48 : 36, S = ui.stall; txt(ctx, 'Món không khóa trong túi', x + 24, y2, 16, INK, { bold: true }); if (!L.length) txt(ctx, 'Chưa có món nào bán được. Trang bị rơi ra có một nửa là không khóa; linh châu và ngọc nhặt được cũng bán được. Đồ đổi ở cửa hàng đều khóa.', x + 24, y2 + 34, 14.5, DIM, { max: 750 }); const P = Math.max(1, Math.ceil(L.length / per)), pg = Math.min(ui.choPg || 0, P - 1); let sel = S && L.find(e => e.key === S.key || (S.g && e.it && e.it.uid === S.g) || (S.l && e.l === S.l)); if (sel && S && S.key !== sel.key) S.key = sel.key;
   L.slice(pg * per, pg * per + per).forEach((e, i) => { const cx = x + 22 + (i % 12) * 63.6, cy = y2 + 12 + Math.floor(i / 12) * 64, on = sel === e; icon(ctx, { ...e, n: e.max }, cx, cy, 58); if (on) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.strokeRect(cx - 2, cy - 2, 62, 62); } ui.buttons.push({ x: cx, y: cy, w: 58, h: 58, onClick: () => { ui.stall = { key: e.key, n: 1, k: 1 }; } }); }); if (P > 1) { button(ctx, '◀', x + 640, y2 - 22, 44, 28, () => { ui.choPg = Math.max(0, pg - 1); }, { size: 13 }); txt(ctx, `${pg + 1}/${P}`, x + 708, y2 - 2, 14, INK, { align: 'center' }); button(ctx, '▶', x + 732, y2 - 22, 44, 28, () => { ui.choPg = Math.min(P - 1, pg + 1); }, { size: 13 }); }
   box(ctx, rx, y + 66, rw, bot - 66); if (!sel) { txt(ctx, 'Chọn một món bên trái để treo bán.', rx + rw / 2, y + 210, 15.5, INK, { align: 'center', max: rw - 24 }); return; }
   S.n = Math.max(1, Math.min(sel.max, S.n || 1)); const e = { ...sel, n: S.n }, f = fairOf(e), price = round(f * (S.k || 1)), end = info(ctx, game, e, rx + 16, y + 82, rw - 32), by = y + bot - (sel.max > 1 ? 232 : 190); if (sel.max > 1) { [['−10', -10], ['−1', -1], ['+1', 1], ['+10', 10], ['Hết', 1e9]].forEach(([nm, d], i) => button(ctx, nm, rx + 16 + i * ((rw - 32) / 5), by, (rw - 32) / 5 - 6, 34, () => { S.n = Math.max(1, Math.min(sel.max, S.n + d)); }, { size: 14 })); }

@@ -1,9 +1,9 @@
 // CHỌN NHÂN VẬT: đổi người điều khiển (cốt truyện vẫn của Tạ Diệm; Tạ Diệm đi cùng và vẫn có mặt trong các cảnh).
 // Mỗi nàng dùng model đi lại + model chiến đấu riêng, bộ chiêu riêng (tên, hiệu ứng, trạng thái) trên khung phím của Tạ Diệm.
-import { atlases, NPC } from './entities.js?v=216824';
-import { CHARACTERS, heroCls } from './data.js?v=216824';
-import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather, SIG, Projectile } from './combat.js?v=216824';
-import { bus, dir8 } from './core.js?v=216824';
+import { atlases, NPC } from './entities.js?v=224173';
+import { CHARACTERS, heroCls } from './data.js?v=224173';
+import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather, SIG, Projectile } from './combat.js?v=224173';
+import { bus, dir8 } from './core.js?v=224173';
 
 export const HEROES = {
   tadiem: { name: 'Tạ Diệm', sub: 'Ký chủ Hệ thống · đệ tử Ma Tình Tông', walk: 'tadiem', col: [255, 150, 200],

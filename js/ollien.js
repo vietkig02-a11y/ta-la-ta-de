@@ -8,23 +8,23 @@
 //  ĐANG LÀ BẢN GIẢ LẬP: 99 người kia lấy từ nguon() trong olquan.js. Khi có máy chủ thật: thay nguon() bằng danh sách người vào trận,
 //  mỗi dòng l (server, bản đồ, x, y, hp, tf) nhận từ mạng thay cho Tran.buoc(); giai đoạn, vòng thu (pha, vong) và cách tính điểm dưới đây để máy chủ chạy y nguyên.
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=216824';
-import { addText, addFx, fx } from './combat.js?v=216824';
-import { ui, button, toast } from './ui.js?v=216824';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=216824';
-import { art, cover } from './olart.js?v=216824';
-import { save } from './quest.js?v=216824';
-import { serverNews } from './olbao.js?v=216824';
-import { OL_MAPS, olMobGold } from './oldata.js?v=216824';
-import { spawnMob } from './online.js?v=216824';
-import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=216824';
-import { SIDE } from './pxside.js?v=216824';
-import { walkable } from './olnav.js?v=216824';
-import { teamOf } from './olbot.js?v=216824';
-import { HX } from './olx.js?v=216824';
-import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=216824';
-import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=216824';
-import { tabCon, vien } from './olson.js?v=216824';
+import { W, H, bus, gfx } from './core.js?v=224173';
+import { addText, addFx, fx } from './combat.js?v=224173';
+import { ui, button, toast } from './ui.js?v=224173';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=224173';
+import { art, cover } from './olart.js?v=224173';
+import { save } from './quest.js?v=224173';
+import { serverNews } from './olbao.js?v=224173';
+import { OL_MAPS, olMobGold } from './oldata.js?v=224173';
+import { spawnMob } from './online.js?v=224173';
+import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=224173';
+import { SIDE } from './pxside.js?v=224173';
+import { walkable } from './olnav.js?v=224173';
+import { teamOf } from './olbot.js?v=224173';
+import { HX } from './olx.js?v=224173';
+import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=224173';
+import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=224173';
+import { tabCon, vien } from './olson.js?v=224173';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, go, raise, banner, mmss } = K, G = () => globalThis.__tldGame;
 export const LIEN_LV = 30, MAIN = 'ol_vangioi'; DAILY.lien = 2;
@@ -154,7 +154,8 @@ const LIEN = {
     const A = T.L.filter(l => !l.st).map(l => [l, l.pw * he(l) * rand(0.6, 1.5)]).sort((a, b) => b[1] - a[1]); A.forEach(([l], i) => { l.rank = i + 1; const m = Math.max(0, Math.round((A.length - i) * rand(0.1, 0.5))); l.k += m; l.tf = Math.min(TF_MAX, l.tf + m); }); const nhat = win ? null : A.length ? A[0][0] : null;
     const th = r === 1 ? 60 : r === 2 ? 40 : r === 3 ? 30 : r <= 10 ? 20 : r <= 25 ? 12 : r <= 50 ? 8 : 4; diem(D, th); q.k += me.k; q.best = q.best ? Math.min(q.best, r) : r; if (win) { q.w++; o.ach.vnvn = (o.ach.vnvn || 0) + 1; } else q.l++; q.last = nhat ? `${SV[nhat.team][0]}·${nhat.n}` : o.nm || 'Ngươi';
     const L = [[`+${me.pt} Vạn Giới Lệnh (hạng ${r}: +${th})`, DIEM.lien.col]], k = win ? 1.5 : r <= 3 ? 1.2 : r <= 10 ? 1 : r <= 25 ? 0.8 : 0.55;
-    if (D.tinh) L.push(...reward(game, { exp: 0.07 * k, gold: (2000 + olMobGold(o.lv) * 50) * k, stone: 12 * k, cong: Math.round(55 * k), gems: r <= 10 ? 1 : 0, gemL: o.lv >= 60 ? 3 : 2, gear: win ? [4, 3] : r <= 10 ? [3] : [], items: { ...(r <= 25 ? { phuongvu: 1 } : {}), ...(win ? { bua_bh: 1 } : {}) } })); else L.push([`Đã nhận đủ phần thưởng ${DAILY.lien} trận hôm nay, Vạn Giới Lệnh vẫn tính`, DIM]);
+    if (D.tinh) L.push(...reward(game, { exp: 0.07 * k, gold: (2000 + olMobGold(o.lv) * 50) * k, stone: 12 * k, cong: Math.round(55 * k), gems: r <= 10 ? 1 : 0, gemL: o.lv >= 60 ? 3 : 2, gear: win ? [4, 3] : r <= 10 ? [3] : [], items: { ...(r <= 25 ? { phuongvu: 1 } : {}), ...(win ? { bua_bh: 1 } : {}), ...(r <= 10 ? { vbr: r === 1 ? 3 : r <= 3 ? 2 : 1 } : {}) } })); else L.push([`Đã nhận đủ phần thưởng ${DAILY.lien} trận hôm nay, Vạn Giới Lệnh vẫn tính`, DIM]);
+    if (globalThis.__olKhiThuong && D.tinh) L.push(...globalThis.__olKhiThuong(game, 'lien', r)); if (globalThis.__olVoDich) globalThis.__olVoDich(o, nhat || { me: 1 });
     bus.emit('ol_lien', r); serverNews(`【Liên server】 ${nhat ? `${SV[nhat.team][0]} · ${nhat.n}` : `${SV[0][0]} · ${o.nm || 'Một đạo hữu'}`} vượt ${D.tong - 1} cao thủ, trở thành Người Trên Vạn Người!`, { col: '#ffd76a' }); const S = [...T.L, { me: 1, n: o.nm || 'Ngươi', team: 0, k: me.k, tf: T.me.tf, rank: r }].filter(l => l.rank).sort((a, b) => a.rank - b.rank), i = S.findIndex(l => l.me), B = S.slice(0, 11); if (i > 10) B[10] = S[i];
     xongTran(game, { win, bg: win ? 'olu_vnvn' : 'olu_lienbg', bgA: win ? 0.12 : 0.4, col: win ? '#ffd76a' : r <= 10 ? '#cfe0ff' : undefined, plaque: win ? 'vnvn' : null, title: win ? 'ĐỆ NHẤT LIÊN SERVER' : `HẠNG ${r} / ${D.tong}`, sub: `${win ? 'Sống sót cuối cùng, nhận danh hiệu' : `Người Trên Vạn Người trận này: ${q.last}`} · hạ ${me.k} người · Tăng Phúc mạnh ×${he(T.me).toFixed(1).replace('.', ',')} · ngã ${me.d} lần`, lines: L, bang: { title: 'Bảng sống sót', head: ['Tên', 'Server', 'Hạ', 'Tăng Phúc'], w: [0, 330, 415, 505], rows: B.map(l => ({ i: l.rank, me: l.me, col: SV[l.team][2], c: [l.n, SV[l.team][0], l.k, `×${he(l).toFixed(1).replace('.', ',')}`] })) }, again: ['Vào trận nữa', () => { const g = G(), n = D.nhanh; instLeave(g); setTimeout(() => lienStart(G(), n), 80); }] });
   },

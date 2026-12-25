@@ -4,11 +4,11 @@
 //  · askBox({ title, art, lines, btn, fn }): hộp hỏi lại trước khi làm việc không quay lại được
 //  · Yêu Đế thế giới: mỗi con mỗi lần chỉ giáng thế ở MỘT khu, bị hạ thì 12 giờ sau hiện lại ở khu khác; lúc hiện báo toàn server kèm địa điểm và khu
 // ============================================================
-import { W, H, bus } from './core.js?v=216824';
-import { ui, button, FONT } from './ui.js?v=216824';
-import { cell } from './olart.js?v=216824';
-import { OL_BOSSMAP, OL_BOSS_RESPAWN } from './oldata.js?v=216824';
-import { SCENES } from './data.js?v=216824';
+import { W, H, bus } from './core.js?v=224173';
+import { ui, button, FONT } from './ui.js?v=224173';
+import { cell } from './olart.js?v=224173';
+import { OL_BOSSMAP, OL_BOSS_RESPAWN } from './oldata.js?v=224173';
+import { SCENES } from './data.js?v=224173';
 
 // ---------- DẢI THÔNG BÁO ----------
 const Q = []; let cur = null;
@@ -39,7 +39,7 @@ export function drawAsk(ctx, game) {
   ui.buttons.push({ x: 0, y: 0, w: W, h: H, onClick: () => {} });
   text(ctx, A.title, x + w / 2, y + 40, 22, '#e6c27a', { align: 'center', bold: true, max: w - 90 }); const cy = y + 62 + 62; { const g = ctx.createRadialGradient(x + 92, cy, 8, x + 92, cy, 76); g.addColorStop(0, 'rgba(255,220,140,0.28)'); g.addColorStop(1, 'rgba(255,220,140,0)'); ctx.fillStyle = g; ctx.fillRect(x + 14, cy - 78, 156, 156); } if (A.art != null) cell(ctx, 'olu_dan2', 3, 1, A.art, x + 92, cy, 124); if (A.icon) A.icon(ctx, x + 36, cy - 56, 112);
   B.forEach(([s, c, b], i) => text(ctx, s, x + tx, y + 78 + i * 23, 16, c, { bold: b, max: tw + 8 }));
-  const btn = typeof A.btn === 'function' ? A.btn() : A.btn; button(ctx, 'Thôi', x + 30, y + h - 60, 150, 42, () => { ui.ask = null; }, { size: 16 }); button(ctx, btn, x + w - 330, y + h - 60, 300, 42, () => { const f = A.fn; if (f && f() === false) return; if (ui.ask === A) ui.ask = null; }, { size: 16, primary: true });
+  const btn = typeof A.btn === 'function' ? A.btn() : A.btn; button(ctx, A.no || 'Thôi', x + 30, y + h - 60, A.no ? 200 : 150, 42, () => { ui.ask = null; }, { size: 16 }); button(ctx, btn, x + w - (A.no ? 310 : 330), y + h - 60, A.no ? 280 : 300, 42, () => { const f = A.fn; if (f && f() === false) return; if (ui.ask === A) ui.ask = null; }, { size: 16, primary: true });
 }
 
 // ---------- YÊU ĐẾ THẾ GIỚI: khu giáng thế, báo tin ----------

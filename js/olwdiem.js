@@ -4,21 +4,22 @@
 //  · Bảng xếp hạng theo TỔNG điểm đã tích lũy (tiêu điểm không mất hạng). Người khác trên bảng do máy điều khiển, điểm tăng dần theo ngày
 //  · Bảng kết quả cuối trận có danh sách công thần của cả trận
 // ============================================================
-import { bus, W, H, assets, isBmp } from './core.js?v=216824';
-import { ui, button, toast, note, portrait } from './ui.js?v=216824';
-import { save } from './quest.js?v=216824';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=216824';
-import { art, cell, cover } from './olart.js?v=216824';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q, ogRollQ } from './olgear.js?v=216824';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=216824';
-import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=216824';
-import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=216824';
-import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=216824';
-import { nameOf, heroOf, inspectBot, rng } from './olbot.js?v=216824';
-import { drawPlaque, TB } from './oldanh.js?v=216824';
-import { instLeave, actState } from './olinst.js?v=216824';
-import { HX } from './olx.js?v=216824';
-import { BUOC, ghOf } from './oldv.js?v=216824';
+import { khoaDoi } from './olkhoa.js?v=224173';
+import { bus, W, H, assets, isBmp } from './core.js?v=224173';
+import { ui, button, toast, note, portrait } from './ui.js?v=224173';
+import { save } from './quest.js?v=224173';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=224173';
+import { art, cell, cover } from './olart.js?v=224173';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q, ogRollQ } from './olgear.js?v=224173';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=224173';
+import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=224173';
+import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=224173';
+import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=224173';
+import { nameOf, heroOf, inspectBot, rng } from './olbot.js?v=224173';
+import { drawPlaque, TB } from './oldanh.js?v=224173';
+import { instLeave, actState } from './olinst.js?v=224173';
+import { HX } from './olx.js?v=224173';
+import { BUOC, ghOf } from './oldv.js?v=224173';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), now = () => performance.now();
 export const wic = (ctx, i, x, y, s, a = 1) => { const im = art('olu_wic'); if (!im) return false; const w = im.width / 4; ctx.save(); ctx.globalAlpha *= a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (i % 4) * w, (i >> 2) * w, w, w, x, y, s, s); ctx.restore(); return true; };   // tờ biểu tượng olu_wic 4 × 4
@@ -41,6 +42,7 @@ function hang(o, m) {
   L.push({ n: B.name, c: m === 'son' ? 800 : 500, dq: 1, co: !!own, ic: (c, a, y, s) => { const im = art('olu_buoc2'); if (im) { const w = im.width / 4, i = 3 + (D.buoc === 'lien' ? 8 : 0); c.drawImage(im, (i % 4) * w, (i >> 2) * w, w, w, a - s * 0.1, y - s * 0.12, s * 1.2, s * 1.2); } }, give: () => { b.own[D.buoc] = 1; b.use = D.buoc; b.on = 1; HK.k = ''; toast(`${B.name}: ${B.tx}. Muốn ẩn thì bấm lại vào ô này.`, true); } });
   L.push({ n: D.rn, c: m === 'son' ? 120 : 100, dq: 1, ic: (c, a, y, s) => wic(c, D.ruong, a - s * 0.06, y - s * 0.06, s * 1.12), give: g => moRuong(g, m === 'lien') });
   const gear = (q, c) => L.push({ n: `Trang bị ${OG_Q[q].name} phẩm theo cấp`, c, ic: (cc, a, y, s) => cell(cc, 'olu_moi', 4, 3, 1, a + s / 2, y + s / 2, s), give: g => { const i = ogMake(st, null, T, q); ogGive(g, i); toast(`Đổi được ${ogName(i)} (${OG_Q[q].name} phẩm)`, true); } }); gear(4, Math.round(260 * x)); gear(5, Math.round(900 * x));
+  L.push({ n: 'Vạn Bảo Rương', c: Math.round(300 * x), dq: 1, ic: (c, a, y, s) => dgItemIcon(c, 'vbr', a, y, s), give: () => { it('vbr', 1); toast('+1 Vạn Bảo Rương, mở trong hành trang', true); } });
   L.push({ n: '5 Tiên thạch', c: Math.round(110 * x), ic: (c, a, y, s) => cell(c, 'olu_linh', 4, 4, 13, a + s / 2, y + s / 2, s), give: () => { o.tt = (o.tt || 0) + 5; toast('+5 tiên thạch', true); } });
   for (const [k, c0] of [[1, 1], [25, 20]]) L.push({ n: `${k > 1 ? k + ' ' : ''}Đá cường hóa`, c: k > 1 ? Math.round(c0 * x) : 1, ic: (c, a, y, s) => cell(c, 'olu_moi', 4, 3, 0, a + s / 2, y + s / 2, s * (k > 1 ? 1 : 0.78)), give: () => { ogState(st).stone += k; toast(`+${k} Đá cường hóa`, true); } });
   const mat = (id, n, c) => L.push({ n: `${n > 1 ? n + ' ' : ''}${OF_MATS[id].name}`, c: Math.round(c * x), ic: (cc, a, y, s) => ofMatIcon(cc, id, a, y, s), give: () => { it(id, n); toast(`+${n} ${OF_MATS[id].name}`, true); } }); mat('bua_bh', 1, 40); mat('da_mm', 2, 28);
@@ -55,7 +57,7 @@ export function drawDoi(ctx, game, m, x, y, w) {
   hang(o, m).forEach((it, i) => { const cw = Math.floor((w - 40) / 5), cx = x + (i % 5) * (cw + 10), cy = y + 54 + Math.floor(i / 5) * 146, ok = q.n >= it.c && !it.co; ctx.fillStyle = 'rgba(20,14,12,0.72)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, 138, 10); ctx.fill(); if (it.dq) { ctx.strokeStyle = D.col; ctx.lineWidth = 1.8; ctx.stroke(); }
     ctx.save(); it.ic(ctx, cx + cw / 2 - 30, cy + 8, 60); ctx.restore(); txt(ctx, it.n, cx + cw / 2, cy + 86, 13, it.dq ? D.col : INK, { align: 'center', bold: true, max: cw - 12 });
     if (it.co) button(ctx, g.buoc.on && g.buoc.use === D.buoc ? '✓ Đang hiện' : '○ Đang ẩn', cx + 18, cy + 96, cw - 36, 34, () => { if (g.buoc.use !== D.buoc) { g.buoc.use = D.buoc; g.buoc.on = 1; } else g.buoc.on = g.buoc.on ? 0 : 1; bus.emit('sfx', 'pop'); save(st); }, { size: 14 });
-    else button(ctx, `${fmt(it.c)} điểm`, cx + 18, cy + 96, cw - 36, 34, () => { if (q.n < it.c) return toast(`Chưa đủ ${fmt(it.c)} ${D.name.toLowerCase()}.`, false); q.n -= it.c; it.give(game); bus.emit('sfx', 'upgrade'); save(st); }, { size: 14.5, primary: ok }); });
+    else button(ctx, `${fmt(it.c)} điểm`, cx + 18, cy + 96, cw - 36, 34, () => { if (q.n < it.c) return toast(`Chưa đủ ${fmt(it.c)} ${D.name.toLowerCase()}.`, false); q.n -= it.c; khoaDoi(game, () => it.give(game)); bus.emit('sfx', 'upgrade'); save(st); }, { size: 14.5, primary: ok }); });
 }
 
 // ---------- bảng xếp hạng ----------

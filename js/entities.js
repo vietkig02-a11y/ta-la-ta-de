@@ -1,10 +1,10 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { idlePose, drawSeated } from './sprites.js?v=216824';
-import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=216824';
-import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=216824';
-import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=216824';
-import { ptOn } from './thanthong.js?v=216824';
-import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=216824';
+import { idlePose, drawSeated } from './sprites.js?v=224173';
+import { input, bus, dir8, DIRV, dist, rand, clamp, assets } from './core.js?v=224173';
+import { CHARACTERS, SKILLS, ENEMIES, realmHp, SIDE, REALM_RULE, skillBonus, SIDE_MAX, AURA_CLS, eqBonus, daoBonus, auraBonus, sideOk, sideClsName, quyenOf, heroCls } from './data.js?v=224173';
+import { sigTick, drawSwordAura, hasSwordAura, damage, particle, Projectile, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, shieldShatter, pfx, pfxDir, enemyArt, PFX, fitS, DIFF, DIFF_K, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, STATUS, clearDebuffs, drawPhapTuong, lifesteal } from './combat.js?v=224173';
+import { ptOn } from './thanthong.js?v=224173';
+import { heroHitFx, heroOnHit, heroProj, heroCast, heroUlt, heroKeys } from './hero.js?v=224173';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -138,9 +138,9 @@ export class Player extends Actor {
     // lộ quyền đã lắp thay HẲN bộ 5 đòn cơ bản (Quần Hùng dùng kiếm của thân võ lâm)
     const Q0 = this.world !== 'quanhung' ? quyenOf(this.state) : null, list = Q0 && Q0.combo ? Q0.combo : SKILLS['td.basic'].combo;
     const i = this.comboGap > 0 && this.comboSet === list ? (this.comboI + 1) % list.length : 0; this.comboSet = list;
-    let tg = this.autoTarget(game, list[i]);
+    let tg = this.autoTarget(game, list[i]); const gh = !!(this.state && this.state.online && globalThis.__olGhimCan); if (gh) tg = globalThis.__olGhimCan(this, tg, 190 * (this.olXa || 1));   // Online: bám mục tiêu đang ghim
     // Online: cả chuỗi đánh thường bám MỘT mục tiêu (không nhảy sang con khác giữa chuỗi)
-    const lk = this.comboLock; if (this.state && this.state.online && i > 0 && lk && !lk.dead && game.enemies.includes(lk) && Math.hypot(lk.x - this.x, lk.y - this.y) < 185 * (this.olXa || 1)) tg = lk;
+    const lk = this.comboLock; if (this.state && this.state.online && i > 0 && !(gh && this._ghim === tg) && lk && !lk.dead && game.enemies.includes(lk) && Math.hypot(lk.x - this.x, lk.y - this.y) < 185 * (this.olXa || 1)) tg = lk;
     this.comboLock = tg;
     const a = tg ? Math.atan2(tg.y - this.y, tg.x - this.x) : this.aim(game);
     this.combo = { i, t: 0, hit: false, ang: a, step: list[i], queued: false, tg };

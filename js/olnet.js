@@ -1,20 +1,20 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { drawVk, dressOf, vkInfo, outfitCode, wlOf } from './olvk.js?v=216824';
-import { W, H, bus, input, assets, gfx } from './core.js?v=216824';
-import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=216824';
-import { atlases } from './entities.js?v=216824';
-import { idlePose, drawSeated, SIT } from './sprites.js?v=216824';
-import { titleByName, drawPlaque } from './oldanh.js?v=216824';
-import { addText, pfx } from './combat.js?v=216824';
-import { ui, button, toast, note, FONT } from './ui.js?v=216824';
-import { save } from './quest.js?v=216824';
-import { OL_SERVER } from './olcfg.js?v=216824';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=216824';
-import { SCENES } from './data.js?v=216824';
-import { pvpK } from './olluat.js?v=216824';
-import { dtProc, dtTake, dtDeal } from './oldt.js?v=216824';
+import { drawVk, dressOf, vkInfo, outfitCode, wlOf } from './olvk.js?v=224173';
+import { W, H, bus, input, assets, gfx } from './core.js?v=224173';
+import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=224173';
+import { atlases } from './entities.js?v=224173';
+import { idlePose, drawSeated, SIT } from './sprites.js?v=224173';
+import { titleByName, drawPlaque } from './oldanh.js?v=224173';
+import { addText, pfx } from './combat.js?v=224173';
+import { ui, button, toast, note, FONT } from './ui.js?v=224173';
+import { save } from './quest.js?v=224173';
+import { OL_SERVER } from './olcfg.js?v=224173';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=224173';
+import { SCENES } from './data.js?v=224173';
+import { pvpK } from './olluat.js?v=224173';
+import { dtProc, dtTake, dtDeal } from './oldt.js?v=224173';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }

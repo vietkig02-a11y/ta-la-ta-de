@@ -1,8 +1,8 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand, gfx } from './core.js?v=216824';
-import { floatDraw, floatFree, dot } from './nhe.js?v=216824';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=216824';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=216824';
+import { assets, bus, dist, rand, gfx } from './core.js?v=224173';
+import { floatDraw, floatFree, dot } from './nhe.js?v=224173';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=224173';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=224173';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -134,8 +134,9 @@ export class Projectile {
     this.y += Math.sin(this.ang) * this.speed * dt;
     (this.hist = this.hist || []).push([this.x, this.y]); if (this.hist.length > 16) this.hist.shift();
     this.life -= dt;
+    if (this.only) { const t = this.only; if (t.dead || t.hidden) this.only = null; else { const w = Math.atan2(t.y - 40 - this.y, t.x - this.x); let da = w - this.ang; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; if (Math.abs(da) < 1.2) this.ang += Math.max(-5 * dt, Math.min(5 * dt, da)); } }   // Online: đang ghim, đạn lái nhẹ theo mục tiêu
     for (const t of targets) {
-      if (t.dead || this.hitSet.has(t)) continue;
+      if (t.dead || this.hitSet.has(t) || (this.only && t !== this.only)) continue;
       if (Math.hypot(t.x - this.x, t.y - 40 - this.y) < t.r + 18) {
         this.hitSet.add(t);
         damage(t, this.dmg, this.owner, { projectile: true, stagger: 0.25, olExec: this.olExec, olK: this.olK });

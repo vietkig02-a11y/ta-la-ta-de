@@ -6,16 +6,16 @@
 //  · Đời xếp hạng A trở lên giữ được một thiên phú cho đời sau. Cứ bốn kết cục đã thấy thì được thêm một điểm khởi đầu
 //  Sự kiện và kết cục: olsdd.js
 // ============================================================
-import { W, H, bus } from './core.js?v=216824';
-import { ui, button, toast } from './ui.js?v=216824';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=216824';
-import { art } from './olart.js?v=216824';
-import { save } from './quest.js?v=216824';
-import { olMobGold } from './oldata.js?v=216824';
-import { instKit, actState, reward, DAILY } from './olinst.js?v=216824';
-import { askBox } from './olbao.js?v=216824';
-import { daoIcon } from './oldv.js?v=216824';
-import { TT, TT_ID, TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID, HANG, SINH, HO, TEN_N, TEN_G, TONG } from './olsdd.js?v=216824';
+import { W, H, bus } from './core.js?v=224173';
+import { ui, button, toast } from './ui.js?v=224173';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=224173';
+import { art } from './olart.js?v=224173';
+import { save } from './quest.js?v=224173';
+import { olMobGold } from './oldata.js?v=224173';
+import { instKit, actState, reward, DAILY } from './olinst.js?v=224173';
+import { askBox } from './olbao.js?v=224173';
+import { daoIcon } from './oldv.js?v=224173';
+import { TT, TT_ID, TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID, HANG, SINH, HO, TEN_N, TEN_G, TONG } from './olsdd.js?v=224173';
 
 const K = instKit(), { TABS, VIEW, LEFT, head } = K, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), pickR = L => L[Math.floor(Math.random() * L.length)];
 DAILY.sd = 3; export const SD_LV = 10, sdOf = o => o.sd || (o.sd = { n: 0, kc: {}, best: null, kt: null });

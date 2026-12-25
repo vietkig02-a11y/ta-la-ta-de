@@ -1,10 +1,10 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx, bitmap } from './core.js?v=216824';
-import { fx, particle, addFx, PFX } from './combat.js?v=216824';
-import { OL_SKILLS_MA } from './oldata.js?v=216824';
-import { crater } from './olfx.js?v=216824';
+import { assets, bus, gfx, bitmap } from './core.js?v=224173';
+import { fx, particle, addFx, PFX } from './combat.js?v=224173';
+import { OL_SKILLS_MA } from './oldata.js?v=224173';
+import { crater } from './olfx.js?v=224173';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -35,8 +35,10 @@ Object.assign(IC, { ma_td4: 6, ma_td7: 7, ma_nks4: 6, ma_nks8: 8, ma_cvd2: 5, ma
 for (const c of ['td', 'nks', 'ttt', 'cvd', 'dhn', 'tdq']) for (const m of ['', 'm']) { A['tr_' + m + c] = [0.5, 0.8]; IC['tr_' + m + c] = 6; }   // chiêu trói chân cấp 90
 // CHIÊU NGHỀ ẨN · THẾ LỰC · THẦN MINH: tờ 16 khung diễn trọn tại mục tiêu; XPK = khung chạm mạnh nhất (khung gây sát thương)
 const XPK = { tl_cp1: 9, tl_cp2: 7, tl_cp3: 7, tl_td1: 9, tl_td2: 10, tl_td3: 11, tl_dp1: 10, tl_dp2: 10, tl_dp3: 10, tl_tt1: 7, tl_tt2: 9, tl_tt3: 7, tl_gh1: 8, tl_gh2: 12, tl_gh3: 6, ng_dan1: 9, ng_tran1: 12, ng_phu1: 9, tm_yen1: 7, tm_yen2: 8, tm_dao1: 7, tm_dao2: 10, tm_ydt1: 10, tm_ydt2: 8,
-  pb_tdp: 6, pb_tdm: 8, pb_ksp: 8, pb_ksm: 9, pb_asp: 7, pb_asm: 9, pb_txp: 7, pb_txm: 10, pb_hpp: 10, pb_hpm: 8, pb_btp: 6, pb_btm: 7 };   // pb_: chiêu của pháp bảo (olphapbao.js)
+  pb_tdp: 6, pb_tdm: 8, pb_ksp: 8, pb_ksm: 9, pb_asp: 7, pb_asm: 9, pb_txp: 7, pb_txm: 10, pb_hpp: 10, pb_hpm: 8, pb_btp: 6, pb_btm: 7,   // pb_: chiêu của pháp bảo (olphapbao.js)
+  nh_hoa: 6, nh_tho: 6, nh_kim: 6, nh_thuy: 6, nh_moc: 6, nh_khac: 5, nh_quy: 7, nh_hoan: 6 };   // nh_: phản ứng ngũ hành (olhanh.js), nh_hoan: pháo hoa tán thưởng (oltuong.js)
 for (const k of Object.keys(XPK)) { A[k] = k.startsWith('tm_') ? [0.5, 0.74] : [0.5, 0.82]; IC[k] = XPK[k]; }
+Object.assign(A, { nh_hoa: [0.5, 0.86], nh_tho: [0.5, 0.84], nh_kim: [0.5, 0.79], nh_thuy: [0.5, 0.81], nh_moc: [0.5, 0.87], nh_khac: [0.5, 0.8], nh_quy: [0.5, 0.76], nh_hoan: [0.5, 0.81] });
 for (const k of ['tl_cp4', 'tl_td4', 'tl_dp4', 'tl_tt4', 'tl_gh4', 'ng_dan2', 'ng_tran2', 'ng_phu2']) { A[k] = [0.5, 0.86]; IC[k] = 7; }
 const maCls = k => k.slice(3).replace(/\d+$/, '');
 const MA_COL = { td: [255, 60, 80], nks: [255, 55, 85], ttt: [190, 120, 255], cvd: [235, 70, 150], dhn: [205, 110, 255], tdq: [150, 175, 255] };

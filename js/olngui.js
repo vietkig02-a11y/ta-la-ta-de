@@ -1,16 +1,16 @@
 // ============================================================
 // BẢNG NGHỀ ẨN · THẾ LỰC · CHẾ TÁC · KHO LINH VẬT (bản Online) — luật ở olng.js, dữ liệu ở olngd.js
 // ============================================================
-import { W, H, bus, input } from './core.js?v=216824';
-import { ui, button, toast } from './ui.js?v=216824';
-import { save } from './quest.js?v=216824';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=216824';
-import { cell } from './olart.js?v=216824';
-import { askBox } from './olbao.js?v=216824';
+import { W, H, bus, input } from './core.js?v=224173';
+import { ui, button, toast } from './ui.js?v=224173';
+import { save } from './quest.js?v=224173';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=224173';
+import { cell } from './olart.js?v=224173';
+import { askBox } from './olbao.js?v=224173';
 
-import { skArt } from './olcity.js?v=216824';
-import * as D from './olngd.js?v=216824';
-import { ngOf, tlOf, ngmOf, ngiOf, ngP, ngIn, tlIn, ngStep, tlStep, stepDone, stepText, ngJoin, tlJoin, upExt, ngNext, tlNext, useNg, extText, extDur, slotIx, slotFits, setSlot, craft, craftP, giaiW, craftCost, craftWhy, useMon, useCd, monIcon, ngmIcon, danOn, qkOf, tlB, qEvent } from './olng.js?v=216824';
+import { skArt } from './olcity.js?v=224173';
+import * as D from './olngd.js?v=224173';
+import { ngOf, tlOf, ngmOf, ngiOf, ngP, ngIn, tlIn, ngStep, tlStep, stepDone, stepText, ngJoin, tlJoin, upExt, ngNext, tlNext, useNg, extText, extDur, slotIx, slotFits, setSlot, craft, craftP, giaiW, craftCost, craftWhy, useMon, useCd, monIcon, ngmIcon, danOn, qkOf, tlB, qEvent } from './olng.js?v=224173';
 const { NGHE, NG_ID, THELUC, TL_ID, NG_MATS, MON, PHAM, GIAI, NG_Q, TL_Q, NG_LV, TL_LV, pc } = D;
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, box = (ctx, x, y, w, h, f = 'rgba(255,255,255,0.05)', s, r = 10) => { ctx.fillStyle = f; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); if (s) { ctx.strokeStyle = s; ctx.lineWidth = 1.6; ctx.stroke(); } };
 function wrap(ctx, s, x, y, w, sz, lh, col, n = 3) { ctx.font = `${sz}px sans-serif`; let l = '', i = 0; for (const k of String(s || '').split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { if (i < n) txt(ctx, l, x, y + i * lh, sz, col); i++; l = k; } else l = q; } if (l && i < n) { txt(ctx, l, x, y + i * lh, sz, col); i++; } return i; }
@@ -45,11 +45,11 @@ function skRow(ctx, game, o, X, j, q, x, y, w, col, preview) {
   const h = 92, s = q.s, lv = q.lv, sel = ui.ngSk === X + j; box(ctx, x, y, w, h, sel ? 'rgba(255,214,130,0.16)' : 'rgba(255,255,255,0.05)', sel ? '#ffe28a' : null); extIcon(ctx, s, x + 48, y + h / 2, 36); ctx.strokeStyle = rgb(col); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(x + 48, y + h / 2, 37, 0, 7); ctx.stroke(); const bw = preview ? 0 : 214, mw = w - 104 - bw - 12; ui.buttons.push({ x, y, w: w - bw - 8, h, onClick: () => { ui.ngSk = X + j; } });
   txt(ctx, s.name, x + 98, y + 24, 17, rgb(col), { bold: true, max: mw - 90 }); txt(ctx, s.pas ? 'bị động' : s.t === 'buff' ? `cường hóa · ${extDur(s)}` : `${s.m} mục tiêu`, x + 98 + mw, y + 24, 13, '#ffd98a', { align: 'right' }); wrap(ctx, s.desc, x + 98, y + 45, mw, 13.5, 17, INK, 2);
   const c4 = s.pas ? Object.entries(s.b).map(([k, v]) => `${PASN[k]} ${pc(v * lv)}`).join(' · ') : s.t === 'buff' ? extText(s, lv) : `${Math.round((s.k + s.up * (lv - 1)) * 100)}% công · hồi ${s.cd} giây`; txt(ctx, c4, x + 98, y + 82, 13.5, '#9fe68a', { bold: true, max: mw });
-  if (preview) return; const rx = x + w - bw; txt(ctx, `Cấp ${lv}/${D.XK_MAX}`, rx, y + 25, 15, '#fff1c8', { bold: true }); if (lv < D.XK_MAX) button(ctx, 'Nâng cấp', rx + 92, y + 8, 112, 32, () => { ui.ngSk = X + j; upExt(game, X, j); }, { size: 14 });
+  if (preview) return; const rx = x + w - bw; txt(ctx, `Cấp ${lv}/${D.XK_MAX}`, rx, y + 25, 15, '#fff1c8', { bold: true }); if (lv < D.XK_MAX) button(ctx, `Nâng · ${D.xkCost(lv + 1)} điểm`, rx + 80, y + 8, 124, 32, () => { ui.ngSk = X + j; upExt(game, X, j); }, { size: 13.5, primary: o.pts >= D.xkCost(lv + 1) });
   if (!s.pas) { const code = X + j, at = slotIx(o, code), S = [2, 3, 4, 5, 6].filter(i => slotFits(code, i)); if (S.length === 1) button(ctx, at >= 0 ? `Đang ở ${slotName(at)} · gỡ` : `Đặt vào ${slotName(S[0])}`, rx, y + 48, 204, 34, () => setSlot(game, S[0], at >= 0 ? null : code), { size: 14, primary: at < 0 }); else S.forEach((i, k) => button(ctx, at === i ? `✓ Ô ${i + 1}` : `Ô ${i + 1}`, rx + k * (206 / S.length), y + 48, 206 / S.length - 6, 34, () => setSlot(game, i, at === i ? null : code), { size: 14, primary: at === i })); } else txt(ctx, 'Ô bị động riêng, luôn có tác dụng', rx, y + 70, 12.5, DIM, { max: 206 });
 }
 const PASN = { pot: 'thuốc hồi phục +', danT: 'thời gian đan lực +', red: 'giảm sát thương nhận', tranT: 'thời gian trận bàn +', dmg: 'sát thương +', phuK: 'linh phù mạnh +' };
-const costLine = (o, X, P, j) => { const n = (P.sk[j] || 1) + 1; if (n > D.XK_MAX) return 'Đã đạt cấp tối đa'; const c = D.xkCost(n), tk = X === 'n' ? 'anlenh' : 'thelenh'; return `Lên cấp ${n}: ${c.page} Bí Tịch Tàn Trang (có ${ngmOf(o).tantrang || 0}) · ${Math.ceil(n / 3)} ${NG_MATS[tk].name} (có ${ngmOf(o)[tk] || 0}) · ${fmt(c.gold)} bạc${X === 'n' ? ` · tay nghề cấp ${(n - 1) * 2}` : ''}`; };
+const costLine = (o, X, P, j) => { const n = (P.sk[j] || 1) + 1; if (n > D.XK_MAX) return 'Đã đạt cấp tối đa'; void X; return `Lên cấp ${n}: ${D.xkCost(n)} điểm tiềm năng (đang có ${o.pts}). Tẩy tiềm năng hoặc đổi sang nơi khác thì hoàn lại đủ.`; };
 
 // ---------- NGHỀ ẨN ----------
 function tabNghe(ctx, game, o, x, y, w, h) {

@@ -1,17 +1,18 @@
 // KHẢM NGỌC (chỉ làm được trong làng): chọn trang bị → chọn lỗ → chọn viên ngọc → khảm có tỉ lệ
 //  · Lỗ 1 dễ (90%), lỗ 2 vừa (60%), lỗ 3 khó (30%). Mỗi Đá may mắn +10% (tối đa 3 viên một lần).
 //  · Thất bại: viên ngọc tụt 1 cấp, ngọc cấp 1 thì vỡ. Trang bị không bao giờ hỏng. Tháo ngọc miễn phí.
-import { W, H, bus, input } from './core.js?v=216824';
-import { ui, button, toast, note } from './ui.js?v=216824';
-import { save } from './quest.js?v=216824';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=216824';
-import { art, cover, play } from './olart.js?v=216824';
-import { OL_SAFE } from './oldata.js?v=216824';
-import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=216824';
-import { olRefresh, olState } from './online.js?v=216824';
-import { GEMS, GEM_MAX, gemIcon, gemName, gemDesc, sockets, gemInv, giveGem, gk, gparse, fuseGem, fuseGear } from './olextra.js?v=216824';
-import { ofMatIcon } from './olforge.js?v=216824';
-import { tabNgocPhu } from './olphu.js?v=216824';
+import { gemTru, gemGanKhoa } from './olkhoa.js?v=224173';
+import { W, H, bus, input } from './core.js?v=224173';
+import { ui, button, toast, note } from './ui.js?v=224173';
+import { save } from './quest.js?v=224173';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=224173';
+import { art, cover, play } from './olart.js?v=224173';
+import { OL_SAFE } from './oldata.js?v=224173';
+import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=224173';
+import { olRefresh, olState } from './online.js?v=224173';
+import { GEMS, GEM_MAX, gemIcon, gemName, gemDesc, sockets, gemInv, giveGem, gk, gparse, fuseGem, fuseGear } from './olextra.js?v=224173';
+import { ofMatIcon } from './olforge.js?v=224173';
+import { tabNgocPhu } from './olphu.js?v=224173';
 
 export const KHAM_RATE = [0.9, 0.6, 0.3];
 export const khamChance = (i, luck) => olSure() ? 1 : Math.min(0.98, (KHAM_RATE[i] || 0.3) + 0.1 * luck);
@@ -28,8 +29,8 @@ function go(game) {
 }
 function resolve(game, A) {
   const st = game.state, o = olState(st), inv = gemInv(st), it = ogState(st).bag.find(b => b.uid === A.uid); if (!it || !(inv[A.gem] > 0)) { S().an = null; return; }
-  inv[A.gem]--; if (A.luck) o.items.da_mm -= A.luck; const ok = Math.random() < khamChance(A.hole, A.luck), { id, L } = gparse(A.gem);
-  if (ok) { it.gems[A.hole] = A.gem; bus.emit('sfx', 'upgrade'); bus.emit('ol_gem', it); } else { if (L > 1) giveGem(st, gk(id, L - 1)); bus.emit('sfx', 'hurt'); }
+  const kh = gemTru(o, A.gem); if (A.luck) o.items.da_mm -= A.luck; const ok = Math.random() < khamChance(A.hole, A.luck), { id, L } = gparse(A.gem);
+  if (ok) { it.gems[A.hole] = A.gem; (it.gk = it.gk || [])[A.hole] = kh ? 1 : 0; bus.emit('sfx', 'upgrade'); bus.emit('ol_gem', it); } else { if (L > 1) { giveGem(st, gk(id, L - 1)); if (kh) gemGanKhoa(o, gk(id, L - 1)); } bus.emit('sfx', 'hurt'); }
   A.res = { ok, txt: ok ? `Khảm thành công ${gemName(A.gem)}` : L > 1 ? `Thất bại · ngọc tụt xuống cấp ${L - 1}` : 'Thất bại · viên ngọc cấp 1 đã vỡ' }; A.rt = 0; if (!(inv[A.gem] > 0)) S().gem = null; S().luck = Math.min(S().luck, o.items.da_mm || 0); olRefresh(game); save(st);
 }
 const worn = st => { const g = ogState(st); return OG_SLOTS.map(([sl]) => g.bag.find(x => x.uid === g.on[sl]) || null); };
@@ -57,7 +58,7 @@ export function drawGemPanel(ctx, game) {
       txt(ctx, gm ? gemDesc(gm) : `Lỗ ${s + 1} · ${Math.round(khamChance(s, on ? k.luck : 0) * 100)}%`, sx, sy + 60, 13.5, gm ? '#bfe6ff' : s === 0 ? '#9fe68a' : s === 1 ? '#ffe28a' : '#ffab8a', { align: 'center', bold: true, max: 116 }); ui.buttons.push({ x: sx - 40, y: sy - 40, w: 80, h: 80, onClick: () => { if (!A) k.hole = s; } }); }
     const by = my + 396, gm = it.gems[k.hole]; txt(ctx, `Đá may mắn (+10% mỗi viên)`, mx + 24, by + 24, 14.5, '#9fffc0', { bold: true }); ofMatIcon(ctx, 'da_mm', mx + 232, by + 2, 34); for (let n = 0; n <= 3; n++) button(ctx, n ? `+${n}` : '0', mx + 284 + n * 50, by + 2, 46, 34, () => { if (!A) k.luck = Math.min(n, o.items.da_mm || 0); }, { size: 14, primary: k.luck === n });
     txt(ctx, olSure() ? 'Mã admin6 đang bật: khảm chắc chắn thành công.' : 'Thất bại: ngọc tụt 1 cấp, ngọc cấp 1 thì vỡ. Trang bị luôn an toàn.', cx, by + 62, 13.5, '#d8c9a8', { align: 'center' });
-    if (gm) button(ctx, `Tháo ${gemName(gm)} (miễn phí)`, cx - 150, by + 80, 300, 46, () => { if (A || !townOnly(game, 'Tháo ngọc')) return; giveGem(st, gm); it.gems[k.hole] = null; bus.emit('sfx', 'ding'); olRefresh(game); save(st); }, { size: 15 });
+    if (gm) button(ctx, `Tháo ${gemName(gm)} (miễn phí)`, cx - 150, by + 80, 300, 46, () => { if (A || !townOnly(game, 'Tháo ngọc')) return; giveGem(st, gm); if ((it.gk || [])[k.hole]) { gemGanKhoa(o, gm); it.gk[k.hole] = 0; } it.gems[k.hole] = null; bus.emit('sfx', 'ding'); olRefresh(game); save(st); }, { size: 15 });
     else button(ctx, A ? 'Đang khảm…' : k.gem ? `Khảm ${gemName(k.gem)} · ${Math.round(khamChance(k.hole, k.luck) * 100)}%` : 'Chọn ngọc ở túi bên phải', cx - 170, by + 80, 340, 48, () => go(game), { size: 17, primary: !!k.gem && !A && !!ns });
     if (!inTown(game)) txt(ctx, 'Phải về làng mới khảm được', cx, by + 150, 14, '#ff9a7a', { align: 'center', bold: true });
     if (A) { A.t += dt; if (!A.res) { const q = Math.min(1, A.t / 0.7); ctx.save(); ctx.globalAlpha = q; gemIcon(ctx, A.gem, cx - 26, cy - 26 - (1 - q) * 150, 52); ctx.restore(); if (A.t >= 0.7) resolve(game, A); }
