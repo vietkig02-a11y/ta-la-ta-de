@@ -4,19 +4,20 @@
 // · Trong thành: hồi mỗi giây 4% · Thiền định (X, đứng yên ngoài giao chiến): hồi mỗi giây 3% và tích lũy một chút kinh nghiệm
 // · Đan dược hồi dần một lượng cố định trong 3 giây (cao nhất 30.000 khí huyết, 10.000 chân khí), mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
-import { W, H, bus, input, assets } from './core.js?v=210184';
-import { addText, addFx } from './combat.js?v=210184';
-import { ui, button, toast, FONT } from './ui.js?v=210184';
-import { save } from './quest.js?v=210184';
-import { dtHeal } from './oldt.js?v=210184';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=210184';
-import { olGainExp } from './online.js?v=210184';
-import { cell } from './olart.js?v=210184';
-import { dressOf } from './olvk.js?v=210184';
-import { phuNoHeal } from './olphu.js?v=210184';
-import { petPot } from './olpetd.js?v=210184';
-import { ncPot } from './olnc.js?v=210184';
-import { healK } from './olpvp.js?v=210184';
+import { W, H, bus, input, assets } from './core.js?v=216824';
+import { addText, addFx } from './combat.js?v=216824';
+import { ui, button, toast, FONT } from './ui.js?v=216824';
+import { save } from './quest.js?v=216824';
+import { dtHeal } from './oldt.js?v=216824';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=216824';
+import { olGainExp } from './online.js?v=216824';
+import { cell } from './olart.js?v=216824';
+import { dressOf } from './olvk.js?v=216824';
+import { veNgoi, ngoiSan } from './olthu.js?v=216824';
+import { phuNoHeal } from './olphu.js?v=216824';
+import { petPot } from './olpetd.js?v=216824';
+import { ncPot } from './olnc.js?v=216824';
+import { healK } from './olpvp.js?v=216824';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -137,9 +138,9 @@ export function drawVitalHud(ctx, game, x, y, noChips) {
 }
 // người đang thiền: ngồi kiết già lơ lửng trên đài sen linh khí (assets/olu_sen.webp, 4 × 4 khung, tâm đài ở 50% / 77%). Trả về true khi đã vẽ thay hình thường
 export function drawThien(ctx, p) {
-  const v = p && p._v; if (!v || !v.sit || p.hidden || p.dead || !p.state || !p.state.ol) return false; const o = p.state.ol, n = performance.now(), t = n / 1000, k = Math.min(1, (n - (v.st || 0)) / 450), e = k * (2 - k), D = dressOf(o.cls, p._of ? (p._of[0] === 't' ? 'k|c' + (p._of[2] || 0) : p._of) : 'k|0000000'), R = D && D.walk; if (!R || !R.thien) return false;
+  const v = p && p._v; if (!v || !v.sit || p.hidden || p.dead || !p.state || !p.state.ol) return false; const o = p.state.ol, n = performance.now(), t = n / 1000, k = Math.min(1, (n - (v.st || 0)) / 450), e = k * (2 - k), tr = !p._of || p._of[0] === 't'; if (tr && !ngoiSan(o.cls, p._of)) return false; const D = tr ? null : dressOf(o.cls, p._of), R = D && D.walk; if (!tr && (!R || !R.thien)) return false;   // hình gốc và Tiên Y: tờ ngồi thiền vẽ riêng; đang hiện trang bị: bộ khung mặc đồ
   const sc = p.scale || 0.85, h = (16 + Math.sin(t * 1.5) * 3) * e, x = p.x, y = p.y; ctx.save(); { const g = ctx.createRadialGradient(x, y / 0.42, 6, x, y / 0.42, 84); g.addColorStop(0, 'rgba(6,16,38,0.62)'); g.addColorStop(0.6, 'rgba(6,16,38,0.34)'); g.addColorStop(1, 'rgba(6,16,38,0)'); ctx.scale(1, 0.42); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y / 0.42, 84, 0, 7); ctx.fill(); } ctx.restore();
-  cell(ctx, 'olu_sen', 4, 4, Math.floor(t * 11) % 16, x, y - h, 214 * sc * (0.55 + 0.45 * e), { py: 0.77, a: e }); const ok = R.thien(ctx, x, y - h - 7, sc, t); return ok;
+  cell(ctx, 'olu_sen', 4, 4, Math.floor(t * 11) % 16, x, y - h, 214 * sc * (0.55 + 0.45 * e), { py: 0.77, a: e }); return tr ? veNgoi(ctx, o.cls, p._of, x, y - h - 5, sc) : R.thien(ctx, x, y - h - 7, sc, t);
 }
 
 // ---------- BẢNG HỒI PHỤC (nút trên HUD) ----------

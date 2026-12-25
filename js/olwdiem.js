@@ -4,21 +4,21 @@
 //  · Bảng xếp hạng theo TỔNG điểm đã tích lũy (tiêu điểm không mất hạng). Người khác trên bảng do máy điều khiển, điểm tăng dần theo ngày
 //  · Bảng kết quả cuối trận có danh sách công thần của cả trận
 // ============================================================
-import { bus, W, H, assets, isBmp } from './core.js?v=210184';
-import { ui, button, toast, note, portrait } from './ui.js?v=210184';
-import { save } from './quest.js?v=210184';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=210184';
-import { art, cell, cover } from './olart.js?v=210184';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q, ogRollQ } from './olgear.js?v=210184';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=210184';
-import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=210184';
-import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=210184';
-import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=210184';
-import { nameOf, heroOf, inspectBot, rng } from './olbot.js?v=210184';
-import { drawPlaque, TB } from './oldanh.js?v=210184';
-import { instLeave, actState } from './olinst.js?v=210184';
-import { HX } from './olx.js?v=210184';
-import { BUOC, ghOf } from './oldv.js?v=210184';
+import { bus, W, H, assets, isBmp } from './core.js?v=216824';
+import { ui, button, toast, note, portrait } from './ui.js?v=216824';
+import { save } from './quest.js?v=216824';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=216824';
+import { art, cell, cover } from './olart.js?v=216824';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q, ogRollQ } from './olgear.js?v=216824';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=216824';
+import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=216824';
+import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=216824';
+import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=216824';
+import { nameOf, heroOf, inspectBot, rng } from './olbot.js?v=216824';
+import { drawPlaque, TB } from './oldanh.js?v=216824';
+import { instLeave, actState } from './olinst.js?v=216824';
+import { HX } from './olx.js?v=216824';
+import { BUOC, ghOf } from './oldv.js?v=216824';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), now = () => performance.now();
 export const wic = (ctx, i, x, y, s, a = 1) => { const im = art('olu_wic'); if (!im) return false; const w = im.width / 4; ctx.save(); ctx.globalAlpha *= a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (i % 4) * w, (i >> 2) * w, w, w, x, y, s, s); ctx.restore(); return true; };   // tờ biểu tượng olu_wic 4 × 4

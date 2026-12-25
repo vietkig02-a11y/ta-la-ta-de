@@ -6,19 +6,19 @@
 //  · Hiệu ứng nào lên cũng có hào quang riêng (trừ Nghịch Lân, Sát Thần, Liệt Giáp: chỉ cộng số). Cùng lúc nhiều nhất 3 hiệu ứng: đủ 3 thì hiệu ứng khác chờ có chỗ trống mới lên
 //  Ảnh: olu_phu5 … olu_phu1.webp (4×3 biểu tượng, mỗi cấp phù một dáng: giấy vàng → lụa → ngọc bản → kim phù → long tinh lệnh) · olu_ph_<id>.webp (hào quang 4×2 khung) — Gemini vẽ theo lối hào quang bản cốt truyện
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=210184';
-import { addText, addFx } from './combat.js?v=210184';
-import { ui, button, toast, note, FONT } from './ui.js?v=210184';
-import { snLuck } from './oldv.js?v=210184';
-import { save } from './quest.js?v=210184';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=210184';
-import { art, cell, cover, play } from './olart.js?v=210184';
-import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=210184';
-import { dtClear } from './oldt.js?v=210184';
-import { askBox } from './olbao.js?v=210184';
-import { petLuck } from './olpetd.js?v=210184';
-import { PNU } from './oldata.js?v=210184';
-import { inTown, townOnly } from './olkham.js?v=210184';
+import { W, H, bus, gfx } from './core.js?v=216824';
+import { addText, addFx } from './combat.js?v=216824';
+import { ui, button, toast, note, FONT } from './ui.js?v=216824';
+import { snLuck } from './oldv.js?v=216824';
+import { save } from './quest.js?v=216824';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=216824';
+import { art, cell, cover, play } from './olart.js?v=216824';
+import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=216824';
+import { dtClear } from './oldt.js?v=216824';
+import { askBox } from './olbao.js?v=216824';
+import { petLuck } from './olpetd.js?v=216824';
+import { PNU } from './oldata.js?v=216824';
+import { inTown, townOnly } from './olkham.js?v=216824';
 
 const VK = ['vukhi'], TH = ['mu', 'ao', 'quan', 'giay'], CH = ['giay', 'dai', 'hoyen'], TR = ['nhan', 'daychuyen', 'ngocboi'], p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', fmt = n => Math.round(n).toLocaleString('vi-VN');
 // v[cấp − 1] · rf: phải tinh luyện mới hết tác dụng phụ · one: mỗi món chỉ một lá cùng loại · au: có hào quang

@@ -1,12 +1,12 @@
 // THÚ CƯỠI (có Ngự Kiếm) và LINH THÚ (nở ngẫu nhiên từ trứng, thăng cấp, theo chủ đánh địch).
 // Ảnh do Gemini vẽ theo nét truyện (gửi kèm ảnh mẫu): assets/mounts.webp (4×2 ô, nhìn ngang quay phải) · assets/pets.webp (4×4: 12 linh thú + 4 trứng).
 // Linh thú lấy từ các linh vật trong truyện: năm Diễm quỷ, Thanh Nhi hóa cú, Thanh Nga, Ma Xà, Thiên Kình, Thanh Giao, Hỏa Long Lân, Phượng Hoàng, Nguyên Linh.
-import { W, H, assets, bus, input, bitmap } from './core.js?v=210184';
-import { realmAtk } from './data.js?v=210184';
-import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=210184';
-import { ui, button, toast, note, FONT } from './ui.js?v=210184';
-import { save } from './quest.js?v=210184';
-import { Atlas, SIT } from './sprites.js?v=210184';
+import { W, H, assets, bus, input, bitmap } from './core.js?v=216824';
+import { realmAtk } from './data.js?v=216824';
+import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=216824';
+import { ui, button, toast, note, FONT } from './ui.js?v=216824';
+import { save } from './quest.js?v=216824';
+import { Atlas, SIT } from './sprites.js?v=216824';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -31,7 +31,7 @@ const MB = Object.fromEntries(MOUNTS.map((m, i) => [m.id, { ...m, i }]));
 // độ cao chỗ ngồi/đứng khi vừa cưỡi vừa ra đòn (model thú không người cưỡi + Tạ Diệm ra chiêu phía trên)
 const SEAT = { ngukiem: 16, tuanma: 50, xetrau: 46, xengua: 50, thuyenrong: 34, hongquang: 30, thaitang: 36, moto: 30 };
 // model tọa kỵ 8 hướng: mr_* = có người cưỡi · mo_* = thú không người cưỡi (assets/mounts, tải khi cần)
-const LZV = '9';   // đổi khi cập nhật ảnh trong assets/mounts, assets/pets
+const LZV = '10';   // đổi khi cập nhật ảnh trong assets/mounts, assets/pets
 const LZ = { mounts: { at: {}, meta: null, p: null }, pets: { at: {}, meta: null, p: null }, tiny: { at: {}, meta: null, p: null } };
 function lazyAtlas(dir, n) {
   const L = LZ[dir]; if (L.at[n]) return L.at[n] === 1 ? null : L.at[n];

@@ -4,19 +4,19 @@
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; tổng điểm chứa được theo cấp linh thú. Linh châu không khóa, đem bán ở chợ được.
 // · Thôn phệ: cho linh thú ăn trang bị thừa, mỗi món cho năng lượng theo phẩm và bậc; có độ no vơi dần theo giờ và giới hạn mỗi ngày.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import { W, H, bus, input } from './core.js?v=210184';
-import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=210184';
-import { ui, button, toast, note, FONT } from './ui.js?v=210184';
-import { save } from './quest.js?v=210184';
-import { PETS, EGGS, drawPet, addPet } from './pets.js?v=210184';
-import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, procCh, petProc, petBonus, petLuck, eggRoll, eggOdds } from './olpetd.js?v=210184';
-import { olState } from './online.js?v=210184';
-import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=210184';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=210184';
-import { panel, txt, gbar } from './olui.js?v=210184';
-import { linhIcon, cell } from './olart.js?v=210184';
-import { mountTick, mountSpd, toggleMount } from './olthu.js?v=210184';
-import { serverNews, askBox } from './olbao.js?v=210184';
+import { W, H, bus, input } from './core.js?v=216824';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=216824';
+import { ui, button, toast, note, FONT } from './ui.js?v=216824';
+import { save } from './quest.js?v=216824';
+import { PETS, EGGS, drawPet, addPet } from './pets.js?v=216824';
+import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, procCh, petProc, petBonus, petLuck, eggRoll, eggOdds } from './olpetd.js?v=216824';
+import { olState } from './online.js?v=216824';
+import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=216824';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=216824';
+import { panel, txt, gbar } from './olui.js?v=216824';
+import { linhIcon, cell } from './olart.js?v=216824';
+import { mountTick, mountSpd, toggleMount } from './olthu.js?v=216824';
+import { serverNews, askBox } from './olbao.js?v=216824';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');

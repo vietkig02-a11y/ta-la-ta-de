@@ -1,8 +1,8 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand, gfx } from './core.js?v=210184';
-import { SCENES } from './data.js?v=210184';
-import { groundFx } from './olgfx.js?v=210184';
-import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=210184';
+import { W, H, assets, clamp, rand, gfx } from './core.js?v=216824';
+import { SCENES } from './data.js?v=216824';
+import { groundFx } from './olgfx.js?v=216824';
+import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=216824';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -227,7 +227,7 @@ export class Scene {
     under(ctx);
     const list = [];
     for (const p of this.props) {
-      if (p.x + p.pw / 2 < cx || p.x - p.pw / 2 > cx + vw || p.y - p.ph > cy + vh || p.y < cy) continue;
+      if (p._an || p.x + p.pw / 2 < cx || p.x - p.pw / 2 > cx + vw || p.y - p.ph > cy + vh || p.y < cy) continue;
       list.push({ y: p.y, draw: () => {
         // nhân vật đứng sau nhà/cây thì làm mờ vật che
         let a = 1;

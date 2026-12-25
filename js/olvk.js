@@ -4,17 +4,17 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { phuDraw } from './olphu.js?v=210184';
-import { pbPlayer } from './olphapbao.js?v=210184';
-import { assets, gfx } from './core.js?v=210184';
-import { atlases } from './entities.js?v=210184';
-import { Atlas } from './sprites.js?v=210184';
-import { olBranch } from './oldata.js?v=210184';
-import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=210184';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=210184';
-import { art } from './olart.js?v=210184';
-import { drawAura } from './combat.js?v=210184';
-import { tinyAtlas } from './pets.js?v=210184';
+import { phuDraw } from './olphu.js?v=216824';
+import { pbPlayer } from './olphapbao.js?v=216824';
+import { assets, gfx } from './core.js?v=216824';
+import { atlases } from './entities.js?v=216824';
+import { Atlas } from './sprites.js?v=216824';
+import { olBranch } from './oldata.js?v=216824';
+import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=216824';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=216824';
+import { art } from './olart.js?v=216824';
+import { drawAura } from './combat.js?v=216824';
+import { tinyAtlas } from './pets.js?v=216824';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
@@ -144,6 +144,7 @@ class TyAtlas {
 function tyOf(cls) { if (TY[cls]) return TY[cls]; const A = tinyAtlas('ty_' + cls), F = tinyAtlas('tf_' + cls); if (!A || !F) return null; const T = new TyAtlas(cls, A, F); return (TY[cls] = { cls, walk: T, fight: T, bake: T, ty: 1 }); }
 globalThis.__olLook = o => { if (!o || !o.cls) return null; let c = ''; try { c = outfitCode({ ol: o }); } catch (e) {} const e = dressOf(o.cls, c); return e ? e.walk : null; };
 // trả bộ hình đang mặc, hoặc null khi tờ mảnh chưa tải xong. Người khác thì dùng bản chụp sẵn (e.bake) cho nhẹ máy
+globalThis.__olRigSit = (cls, code, mine) => { const e = dressOf(cls, code); return e && !e.ty ? (mine ? e.walk : e.bake) : null; };   // người ngồi trên lưng thú mặc đúng trang bị (olthu.js)
 export function dressOf(cls, code) { return !code || !AT[cls] ? null : code[0] === 't' ? tyOf(cls) : code[0] === 'k' ? rigOf(cls, code) : null; }
 // gọi mỗi khung: người chơi mặc đúng bộ đồ đang trang bị
 export function outfitTick(game) {

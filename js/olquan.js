@@ -5,12 +5,12 @@
 //  · Luật của từng chế độ nằm ở đối tượng R: thu(a, b) có là địch không · dich(l) muốn đi đâu · he(l) hệ số sức mạnh · ha(l, by) có người gục · hoi(l) hồi sinh …
 //  · "Người chơi từ đâu tới" nằm riêng ở nguon(): giờ là máy giả lập. Sau này nối máy chủ thật thì thay nguon() và nhận vị trí, khí huyết từ mạng, phần luật giữ nguyên.
 // ============================================================
-import { gfx } from './core.js?v=210184';
-import { FONT } from './ui.js?v=210184';
-import { Hero, botFit, nameOf, rng, drawHero, topOf } from './olbot.js?v=210184';
-import { label } from './nhe.js?v=210184';
-import { findPath, walkable, los } from './olnav.js?v=210184';
-import { skPreloadFar } from './olskfx.js?v=210184';
+import { gfx, bus } from './core.js?v=216824';
+import { FONT } from './ui.js?v=216824';
+import { Hero, botFit, nameOf, rng, drawHero, topOf } from './olbot.js?v=216824';
+import { label } from './nhe.js?v=216824';
+import { findPath, walkable, los } from './olnav.js?v=216824';
+import { skPreloadFar } from './olskfx.js?v=216824';
 
 export const now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2);
@@ -87,7 +87,7 @@ export class Tran {
   cat(l, game) { const e = l.e; if (!e) return; l.x = e.x; l.y = e.y; l.hp = e.hp / e.maxHp; l.e = null; l.path = null; for (const k of ['enemies', 'allies']) { const i = game[k].indexOf(e); if (i >= 0) game[k].splice(i, 1); } }
   doiPhe(game) { for (const l of this.L) if (l.e && !l.e.dead) { const e = l.e, side = this.R.thu(l, this.me) ? 'foe' : 'ally'; if (e.side === side) continue; e.side = side; for (const k of ['enemies', 'allies']) { const i = game[k].indexOf(e); if (i >= 0) game[k].splice(i, 1); } (side === 'foe' ? game.enemies : game.allies).push(e); } }
   // người thật gục ngã
-  nga(e, src) { const l = e.l; if (!l || l.st) return; let by = src && src.isPlayer ? this.me : src && src.l ? src.l : null; if (by !== this.me && e.mineD > e.maxHp * 0.45) by = this.me; l.x = e.x; l.y = e.y; e.l = { ...l, st: 9 }; l.e = null; this.guc(l, by, src); }
+  nga(e, src) { const l = e.l; if (!l || l.st) return; let by = src && src.isPlayer ? this.me : src && src.l ? src.l : null; if (by !== this.me && e.mineD > e.maxHp * 0.45) by = this.me; l.x = e.x; l.y = e.y; e.l = { ...l, st: 9 }; l.e = null; if (by === this.me) bus.emit('ol_ha', e); this.guc(l, by, src); }
   guc(l, by, src) { l.hp = 0; l.st = 1; l.d++; l.vs = null; l.path = null; if (by) by.k++; this.R.ha(l, by, src); }
 
   tick(game, dt) {

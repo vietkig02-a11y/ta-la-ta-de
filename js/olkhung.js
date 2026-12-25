@@ -4,9 +4,9 @@
 // chứ không chạy khung hình sẵn. Tờ mảnh: assets/olr_<bộ>.webp + assets/olr.json (tools: /rig)
 //   đơn vị: 90 = cao từ chân tới cổ, 3 px / đơn vị; 5 hướng vẽ S SW W NW N (nhìn trái), 3 hướng còn lại lật gương
 // ============================================================
-import { assets, gfx } from './core.js?v=210184';
-import { Atlas } from './sprites.js?v=210184';
-import { art } from './olart.js?v=210184';
+import { assets, gfx } from './core.js?v=216824';
+import { Atlas } from './sprites.js?v=216824';
+import { art } from './olart.js?v=216824';
 
 // tỉ lệ người trong game (đầu to hơn, thân gọn hơn bản vẽ mẫu) cho cùng nét với các nhân vật khác
 export const PROP = { x: 1.15, y: 0.82, h: 1.4 };
@@ -102,6 +102,13 @@ const dirV = (s, a, side) => [side * Math.sin(a), -Math.cos(a) * Math.cos(s), Ma
 //   kiểu: '' một tay · 'two' song nhận hai tay · 'fan' quạt · 'cam' cổ cầm lơ lửng trước người. Tạ Diệm: quyền sáo đeo sẵn trên hai tay (ô 120×216)
 const WP = { nguykhisuong: [100, 316, 0.188, '', '150,220,255', '255,70,70'], tantamtu: [100, 312, 0.138, 'two', '255,170,205', '255,60,90'], covandao: [100, 300, 0.24, 'fan', '150,190,255', '185,110,255', 136], duchongnhan: [100, 236, 0.2, '', '255,170,70', '200,110,255'], tadaouan: [100, 180, 0.158, 'cam', '170,235,255', '140,215,240'] };
 export const wlCol = w => w === 7 ? 5 : Math.max(0, Math.min(4, (w || 1) - 1));   // kiểu dáng (ogLook) → cột trong tờ
+// KHOANH CHÂN theo hướng nhìn (S, SW, W, NW, N): [mảnh đùi 0 / ống 1, số mảnh, khớp đầu x, y, khớp cuối x, y, bề dày, tối]; y tính từ gót, chỗ ngồi ở khoảng 46
+const KIET = [
+  [[0, 1, 2, 60, 7, 51, 1.25], [0, 0, -2, 60, -7, 51, 1.25], [0, 1, 4, 55, 20, 49.5, 1.15], [0, 0, -4, 55, -20, 49.5, 1.15], [1, 0, -19.5, 48.5, 5, 45.5, 1.05], [1, 1, 19.5, 47.5, -6, 44, 1.05]],
+  [[0, 0, -1, 60, -5, 51, 1.25], [0, 0, -3, 55, -20, 51.5, 1.1, 1], [1, 0, -19, 50, 2, 46.5, 1, 1], [0, 1, 3, 57, 13, 48.5, 1.25], [1, 1, 13, 47.5, -10, 44, 1.05]],
+  [[0, 0, 0, 55, -17, 53, 1.05, 1], [1, 0, -16, 51.5, 0, 48, 0.95, 1], [1, 0, -17.5, 47.5, 1, 46.5, 1.05], [0, 0, 1, 60, -3, 51, 1.3], [0, 0, 1, 54, -18, 49, 1.25]],
+  [[0, 0, -2, 56, -18, 52.5, 1.1, 1], [0, 1, 2, 60, 4, 50, 1.35], [0, 1, 2, 55, 15, 49.5, 1.2]],
+  [[0, 0, -3, 55, -18.5, 50.5, 1.15], [0, 1, 3, 55, 18.5, 50.5, 1.15], [0, 0, -2, 60, -5, 49.5, 1.35], [0, 1, 2, 60, 5, 49.5, 1.35]]];
 const UNDER = { td0: 1, td1: 1 };   // giày nằm dưới ống quần
 const L1 = 26.5, L2 = 21.3;
 // vẽ một dáng vào g (gốc = điểm chân, đơn vị → k px); look: { mu, ao, tay, quan, giay, dai } = mã bộ
@@ -157,7 +164,8 @@ function paint(g, v, P, look, t, k, low, wp, gl = null) {
   const wid = u => wid0(u) * (1 + (hw - 1) * u), offS = u => { const q = off(u); return [q[0] + hd0 * u, q[1]]; };
   const wx = [0, MA.bt[1]];
   const noTh = !S.quan.J[v].p.th0, hs = P.fix && noTh ? 0.66 : P.hs || 1; if (MA.p.sb && !P.fix) strips(A.im, MA.p.sb, NS, wx, MA.p.sb[5], off, wid);
-  if (P.fix) { if (MA.p.sk) strips(A.im, MA.p.sk, NS, wx, MA.p.sk[5], offS, wid, hs); if (!noTh) for (const s of nLeg) if (v === 0 || v === 4 || s > 0) leg(s); } else for (const s of nLeg) leg(s);
+  if (P.kg) { if (MA.p.sk) strips(A.im, MA.p.sk, NS, wx, MA.p.sk[5], offS, wid, hs); if (!noTh) for (const [q0, i, ax, ay, bx, by, wk, dk] of KIET[v]) { const Z = q0 ? S.giay : S.quan, p = Z.J[v].p[(q0 ? 'bo' : 'th') + i] || Z.J[v].p[(q0 ? 'bo' : 'th') + (1 - i)]; if (p) bone(dk ? Z.dk : Z.im, p, ax, ay, bx - ax, by - ay, wk, 0.3); } }
+  else if (P.fix) { if (MA.p.sk) strips(A.im, MA.p.sk, NS, wx, MA.p.sk[5], offS, wid, hs); if (!noTh) for (const s of nLeg) if (v === 0 || v === 4 || s > 0) leg(s); } else for (const s of nLeg) leg(s);
   if (MA.p.sk && !P.fix) strips(A.im, MA.p.sk, NS, wx, MA.p.sk[5], offS, wid, hs);
   // thân + đai
   const body = f => { const [ox, oy] = X(0, waist); g.save(); g.translate(ox, oy); g.rotate(ln); g.scale(1 - Math.abs(st) * 0.06, sq); f(); g.restore(); };
@@ -231,9 +239,18 @@ export class RigAtlas extends Atlas {
     this.size(gfx.touch && scale <= 1.15 && gfx.view ? LO : 1, !!(act && this.weapon(an)));
     this.k = ''; this._sit = this.seat(dir, moving, act); this._act = act; const ok = this.compose(an, dir, act ? act.f : 0); this._sit = null; this._act = null; this.k = ''; if (!ok) return false; ctx.save(); ctx.globalAlpha *= alpha; const z = this.res0 / this.z * scale; ctx.drawImage(this.img, x - this.ax * z, y - (this.ay - 55 * PROP.y * Q * this.z) * z, this.img.width * z, this.img.height * z); ctx.restore(); return true;
   }
+  // NGỒI KIẾT GIÀ trên lưng thú, đủ năm hướng, (x, y) là chỗ ngồi: hai tay kết ấn; act = { anim, f } khi niệm chiêu: chân vẫn khoanh, tay vung binh khí hoặc kết pháp quyết
+  kietP(dir, moving, act, t = performance.now() / 1000) {
+    const s = Math.sin(t * 1.5) * 0.5 + 0.5, a = [0.34, 0.3 + 0.02 * s, 1.12, -0.62], l = [1.32, 1.12, 1.42, -1.3]; let P = P_({ lean: 0.01 - 0.015 * s + (moving ? 0.05 : 0), nod: 0.03, aL: a, aR: a, lL: l, lR: l, kg: 1, hair: moving ? 0.55 : 0.06 + 0.05 * s, sk: 0.05, sp: 1.36, fix: 1, hs: 0.4 });
+    if (act) { const A = this.at(act.anim, act.f); P = { ...P, aL: A.aL, aR: A.aR, w: A.w, wl: A.wl, tw: A.tw * 0.7, lean: Math.max(-0.1, Math.min(0.24, A.lean * 0.7)), hair: Math.max(A.hair, P.hair * 0.6), nod: A.nod }; } return P;
+  }
+  kiet(ctx, dir, x, y, scale, alpha = 1, moving = false, act = null) {
+    if (act && act.f < this._f) { this.side ^= 1; this.vi++; } if (act) this._f = act.f; const an = act ? act.anim : 'sit'; this.size(gfx.touch && scale <= 1.15 && gfx.view ? LO : 1, !!(act && this.weapon(an)));
+    this.k = ''; this._sit = this.kietP(dir, moving, act); const ok = this.compose(an, dir, act ? act.f : 0); this._sit = null; this.k = ''; if (!ok) return false; ctx.save(); ctx.globalAlpha *= alpha; const z = this.res0 / this.z * scale; ctx.drawImage(this.img, x - this.ax * z, y - (this.ay - 50 * PROP.y * Q * this.z) * z, this.img.width * z, this.img.height * z); ctx.restore(); return true;
+  }
   // ngồi kiết già thiền định, (x, y) là chỗ ngồi
   thien(ctx, x, y, scale, t = performance.now() / 1000) {
-    const s = Math.sin(t * 1.5) * 0.5 + 0.5, a = [0.34, 0.3 + 0.02 * s, 1.12, -0.62], l = [1.32, 1.12, 1.42, -1.3], P = P_({ lean: 0.01 - 0.015 * s, nod: 0.03, aL: a, aR: a, lL: l, lR: l, hair: 0.06 + 0.05 * s, sk: 0.05, sp: 1.36, fix: 1, hs: 0.4 });
+    const s = Math.sin(t * 1.5) * 0.5 + 0.5, a = [0.34, 0.3 + 0.02 * s, 1.12, -0.62], l = [1.32, 1.12, 1.42, -1.3], P = P_({ lean: 0.01 - 0.015 * s, nod: 0.03, aL: a, aR: a, lL: l, lR: l, kg: 1, hair: 0.06 + 0.05 * s, sk: 0.05, sp: 1.36, fix: 1, hs: 0.4 });
     this.size(gfx.touch && scale <= 1.15 && gfx.view ? LO : 1); this.k = ''; this._sit = P; const ok = this.compose('sit', 0, 0); this._sit = null; this.k = ''; if (!ok) return false; const z = this.res0 / this.z * scale; ctx.drawImage(this.img, x - this.ax * z, y - (this.ay - 50 * PROP.y * Q * this.z) * z, this.img.width * z, this.img.height * z); return true;
   }
   still(dir = 0) { this.size(1); this.k = ''; this.compose('idle', dir, 0); }
@@ -262,6 +279,10 @@ export class BakeAtlas extends Atlas {
   sit(ctx, dir, x, y, scale, alpha = 1, moving = false, act = null) {
     if (act) return this.R.sit(ctx, dir, x, y, scale, alpha, moving, act); const d5 = dir > 4 ? 8 - dir : dir, f = moving ? Math.floor(performance.now() / 121) & 3 : 0, e = this.snap(`s${moving ? 1 : 0}|${d5}|${f}`, gfx.touch ? 0.5 : LO, false, r => { r._sit = r.seat(d5, moving, null, f * 0.121); const ok = r.compose('sit', d5, 0); r._sit = null; return ok; }, -72, 72, -132, 14); if (!e) return !!this.last; this.last = e;
     ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); if (dir > 4) ctx.scale(-1, 1); const z = e.res * scale; ctx.drawImage(e.c, -e.ax * z, -(e.ay - 55 * PROP.y * RES / e.res * Q) * z, e.c.width * z, e.c.height * z); ctx.restore(); return true;
+  }
+  kiet(ctx, dir, x, y, scale, alpha = 1, moving = false, act = null) {   // người khác ngồi trên lưng thú: chụp sẵn, ra chiêu mới ghép trực tiếp
+    if (act) return this.R.kiet(ctx, dir, x, y, scale, alpha, moving, act); const d5 = dir > 4 ? 8 - dir : dir, e = this.snap(`q${moving ? 1 : 0}|${d5}`, gfx.touch ? 0.5 : LO, false, r => { r._sit = r.kietP(d5, moving, null, 0.4); const ok = r.compose('sit', d5, 0); r._sit = null; return ok; }, -72, 72, -132, 14); if (!e) return !!this.last; this.last = e;
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); if (dir > 4) ctx.scale(-1, 1); const z = e.res * scale; ctx.drawImage(e.c, -e.ax * z, -(e.ay - 50 * PROP.y * RES / e.res * Q) * z, e.c.width * z, e.c.height * z); ctx.restore(); return true;
   }
   topH() { return this.R.topH(); }
 }

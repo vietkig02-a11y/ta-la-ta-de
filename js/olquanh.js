@@ -1,9 +1,9 @@
 // Bản Online · LINH VẬT BAY QUANH NGƯỜI (như loạt tiểu kiếm của Ngụy Khi Sương), mỗi nhân vật mỗi nhánh một loại, và hàm vẽ dáng đứng dùng chung cho các bảng.
 // Tờ olu_orb.webp: 4 khung × 8 hàng ô 160: kim long · hỏa phượng · hồ điệp đào hoa · băng hoa · tinh thần · ma long · huyết điệp · tử nguyệt luân (đầu quay trái)
-import { gfx } from './core.js?v=210184';
-import { art } from './olart.js?v=210184';
-import { atlases } from './entities.js?v=210184';
-import { idlePose } from './sprites.js?v=210184';
+import { gfx } from './core.js?v=216824';
+import { art } from './olart.js?v=216824';
+import { atlases } from './entities.js?v=216824';
+import { idlePose } from './sprites.js?v=216824';
 
 // r: hàng ảnh · n: số con · w: cỡ (px ở tỉ lệ 1) · R: bán kính · v: tốc độ vòng · f: nhuộm màu · spin: tự xoay thay vì quay đầu theo hướng bay
 const K = {
