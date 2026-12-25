@@ -46,6 +46,8 @@ export const OL_WBOSS = {
 };
 export const olBossOf = L => OL_BOSS[L] || OL_BOSS[Math.max(5, Math.min(100, Math.round(L / 5) * 5))];
 const ALL = {}; for (const [L, A] of Object.entries(OL_QUAI)) for (const q of A) ALL[q[0]] = { id: q[0], name: q[1], atk: q[2], spd: q[3], body: q[4], lv: +L };
+// THẦN MINH: chỉ có trong Khiêu chiến thần minh (olthan.js)
+for (const q of [['ol_tm_yen', 'Thượng Quan Yến', P(150, 215, 255), 178, 'b', '120,205,255'], ['ol_tm_dao', 'Thượng Quan Dao', K(255, 120, 100), 172, 'b', '255,96,80'], ['ol_tm_ydt', 'Ý Đạo Trì', F(200, 90, 255), 168, 'b', '190,90,255']]) ALL[q[0]] = { id: q[0], name: q[1], atk: q[2], spd: q[3], body: q[4], col: q[5], lv: 60, boss: 1 };
 for (const [L, q] of [...Object.entries(OL_BOSS), ...Object.entries(OL_WBOSS)]) ALL[q[0]] = { id: q[0], name: q[1], atk: q[2], spd: q[3], body: q[4], col: q[5], lv: +L, boss: 1 };
 // ĐƯỜNG TU CỦA QUÁI: đòn của yêu ma tính là Ma Đạo; chính phái, linh thú, thiên binh, cơ quan cổ trận tính là Chính Đạo (áo, quần có dòng kháng tương ứng)
 const CHINH = new Set(['ol_n2', 'ol_n22b', 'ol_n25', 'ol_n31', 'ol_n32', 'ol_n33', 'ol_n34', 'ol_n35', 'ol_loi_co', 'ol_thien_binh', 'ol_n53', 'ol_n55', 'ol_n56', 'ol_n59', 'ol_n60', 'ol_bv_loc', 'ol_n72', 'ol_n73', 'ol_tc_khoi', 'ol_tc_su', 'ol_n78', 'ol_tc_tran', 'ol_n80', 'ol_n86', 'ol_dt_lucsi', 'ol_n88', 'ol_n90', 'ol_n92', 'ol_n93', 'ol_n94', 'ol_n95', 'ol_n96', 'ol_n97', 'ol_n98', 'ol_n99',

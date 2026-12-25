@@ -3,16 +3,17 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { bus, assets, gfx } from './core.js?v=150556';
-import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=150556';
-import { dot } from './nhe.js?v=150556';
-import { dtGround, dtTop } from './oldt.js?v=150556';
-import { olSkills } from './oldata.js?v=150556';
-import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skImg, tail, tailRowOf } from './olskfx.js?v=150556';
-import { teleGround, teleTop } from './oltele.js?v=150556';
-import { rezDraw } from './olsinh.js?v=150556';
-import { ccDraw } from './olcc.js?v=150556';
-import { showDraw } from './olshow.js?v=150556';
+import { bus, assets, gfx } from './core.js?v=164042';
+import { pfx, fitS, PFX, addFx, particle, fx } from './combat.js?v=164042';
+import { dot } from './nhe.js?v=164042';
+import { dtGround, dtTop } from './oldt.js?v=164042';
+import { olSkills } from './oldata.js?v=164042';
+import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skImg, tail, tailRowOf } from './olskfx.js?v=164042';
+import { teleGround, teleTop } from './oltele.js?v=164042';
+import { ngGround } from './olng.js?v=164042';
+import { rezDraw } from './olsinh.js?v=164042';
+import { ccDraw } from './olcc.js?v=164042';
+import { showDraw } from './olshow.js?v=164042';
 
 const L = { craters: [], shots: [], pins: [], drops: [], bites: [], rings: [], sp: [], pillars: [], motes: [], gb: [], ga: [], gs: [], sid: null };
 // CHUỖI HIỆU ỨNG GEMINI (assets/gfx_<hệ>_<chiêu>.webp: 4×4 khung có alpha, vẽ thường không cộng sáng): chiêu tấn công kiểu tranh vẽ, gọn ở tâm; vòng hộ thể (số 8) dạng pixel
@@ -155,7 +156,7 @@ export function olFxUpdate(dt, game) {
 
 // ---------- vẽ: dưới chân (vết lõm) ----------
 export function olFxGround(g) {
-  dtGround(g); teleGround(g);
+  dtGround(g); teleGround(g); if (globalThis.__tldGame) ngGround(g, globalThis.__tldGame);
   const now = performance.now() / 1000, gm = globalThis.__tldGame, p = gm && gm.player, T = tierNow();
   // hào quang dưới chân theo cấp cường hóa (toàn thân, hoặc vũ khí nếu chưa đủ bộ)
   const at = Math.max(T.b, T.w >= 1 ? T.w - 1 : 0);

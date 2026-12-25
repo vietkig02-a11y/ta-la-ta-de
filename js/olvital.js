@@ -4,17 +4,18 @@
 // · Trong thành: hồi mỗi giây 4% · Thiền định (X, đứng yên ngoài giao chiến): hồi mỗi giây 3% và tích lũy một chút kinh nghiệm
 // · Đan dược hồi dần một lượng cố định trong 3 giây (cao nhất 30.000 khí huyết, 10.000 chân khí), mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
-import { W, H, bus, input, assets } from './core.js?v=150556';
-import { addText, addFx } from './combat.js?v=150556';
-import { ui, button, toast, FONT } from './ui.js?v=150556';
-import { save } from './quest.js?v=150556';
-import { dtHeal } from './oldt.js?v=150556';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=150556';
-import { olGainExp } from './online.js?v=150556';
-import { cell } from './olart.js?v=150556';
-import { dressOf } from './olvk.js?v=150556';
-import { phuNoHeal } from './olphu.js?v=150556';
-import { petPot } from './olpetd.js?v=150556';
+import { W, H, bus, input, assets } from './core.js?v=164042';
+import { addText, addFx } from './combat.js?v=164042';
+import { ui, button, toast, FONT } from './ui.js?v=164042';
+import { save } from './quest.js?v=164042';
+import { dtHeal } from './oldt.js?v=164042';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=164042';
+import { olGainExp } from './online.js?v=164042';
+import { cell } from './olart.js?v=164042';
+import { dressOf } from './olvk.js?v=164042';
+import { phuNoHeal } from './olphu.js?v=164042';
+import { petPot } from './olpetd.js?v=164042';
+import { ncPot } from './olnc.js?v=164042';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -87,7 +88,7 @@ export function usePot(game, kd, auto) {
   // bậc nhỏ nhất đủ bù ~80% lượng thiếu, không thì bậc lớn nhất đang có
   const id = ids.find(i => potAmt(p, OL_ITEMS[i], kd) >= need * 0.8) || ids[ids.length - 1], I = OL_ITEMS[id];
   o.items[id]--; const n = Math.round(V.potT / 0.5);
-  vs(p).hot[kd] = { id, per: potAmt(p, I, kd) * petPot(o) / n, n, t: 0 }; p.cd['pot_' + kd] = V.potCd;
+  vs(p).hot[kd] = { id, per: potAmt(p, I, kd) * petPot(o) * (1 + ncPot()) / n, n, t: 0 }; p.cd['pot_' + kd] = V.potCd;
   addText(p.x, p.y - 150, I.name, rgb(I.col), 15); bus.emit('sfx', 'ding'); return true;
 }
 // tự dùng thuốc (online.js gọi khi bật o.auto.pot)

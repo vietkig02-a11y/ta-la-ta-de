@@ -3,14 +3,14 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { W, H, bus, assets, input } from './core.js?v=150556';
-import { addText, pfx } from './combat.js?v=150556';
-import { ui, button, toast, note, FONT } from './ui.js?v=150556';
-import { save } from './quest.js?v=150556';
-import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=150556';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=150556';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=150556';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=150556';
+import { W, H, bus, assets, input } from './core.js?v=164042';
+import { addText, pfx } from './combat.js?v=164042';
+import { ui, button, toast, note, FONT } from './ui.js?v=164042';
+import { save } from './quest.js?v=164042';
+import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=164042';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=164042';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=164042';
+import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=164042';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -27,8 +27,8 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=150556';
-import { pillOf } from './olvital.js?v=150556';
+import { olBossOf } from './olquai.js?v=164042';
+import { pillOf } from './olvital.js?v=164042';
 // =================== NGỌC ===================
 // v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 70% của trang bị)
 export const GEMS = [

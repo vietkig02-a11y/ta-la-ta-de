@@ -1,7 +1,7 @@
 // LINH THÚ (bản Online): không có phẩm cấp, mỗi con một hiệu ứng riêng
 //  a: khi linh thú ra đòn có tỉ lệ gây hiệu ứng (tỉ lệ nhích dần theo cấp) · p: bị động, luôn có tác dụng khi theo chủ
 //  w: độ thường gặp khi ấp trứng (Tỳ Hưu hiếm nhất) · tt: Tứ Linh, không nở từ trứng, chỉ mua bằng tiên thạch
-import { CC, ccSet } from './olcc.js?v=150556';
+import { CC, ccSet } from './olcc.js?v=164042';
 const pc = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%';
 const A = (cc, t, extra) => ({ ty: 'a', cc, t, say: ch => `Khi ra đòn, ${pc(ch)} khiến mục tiêu ${extra}` });
 export const OPET = {
@@ -47,7 +47,9 @@ export function eggRoll(tier) { const O = eggOdds(tier); let r = Math.random(); 
 export const PET_LV = 30;   // cấp của chủ để linh thú đi theo
 export const actId = o => { const L = o && o.pets && o.pets.list; if (!L || o.lv < PET_LV) return ''; const a = L.find(x => x.uid === o.pets.active); return a && OPET[a.id] ? a.id : ''; };
 const eff = o => OPET[actId(o)] || null;
-export const petGold = o => { const E = eff(o); return 1 + ((E && E.gold) || 0); }, petExp = o => { const E = eff(o); return 1 + ((E && E.exp) || 0); }, petPot = o => { const E = eff(o); return 1 + ((E && E.pot) || 0); }, petLuck = o => { const E = eff(o); return (E && E.luck) || 0; };
+// kèm hệ số của chiêu phò trợ thế lực, đan lực, bị động nghề ẩn (olng.js: globalThis.__olX)
+const X = (k, o) => globalThis.__olX ? globalThis.__olX(k, o) : 1;
+export const petGold = o => { const E = eff(o); return (1 + ((E && E.gold) || 0)) * X('gold', o); }, petExp = o => { const E = eff(o); return (1 + ((E && E.exp) || 0)) * X('exp', o); }, petPot = o => { const E = eff(o); return (1 + ((E && E.pot) || 0)) * X('pot', o); }, petLuck = o => { const E = eff(o); return ((E && E.luck) || 0) + X('luck', o) - 1; };
 export const petBonus = o => { const E = eff(o); return (E && E.b) || {}; };
 globalThis.__olPetGold = petGold;
 // linh thú vừa đánh trúng mục tiêu

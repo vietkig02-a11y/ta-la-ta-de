@@ -1,5 +1,5 @@
 // Atlas nhân vật: 5 hướng gốc (S, SW, W, NW, N), 3 hướng còn lại lật gương.
-import { assets, isBmp } from './core.js?v=150556';
+import { assets, isBmp } from './core.js?v=164042';
 const ROWDIR = [0, 1, 2, 3, 4, 3, 2, 1];
 const LV = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]];
 const FLIP = [false, false, false, false, false, true, true, true];
@@ -97,7 +97,7 @@ export class Atlas {
     const full = this.m.full8; // atlas đủ 8 hướng thì không lật gương
     const info = a[String(full ? dir : ROWDIR[dir])] || a['0'];
     scale *= this.m.res || 1;
-    const f = Math.floor(frame) % info.n;
+    const f = this.m.atkn && anim === 'attack' ? Math.min(info.n - 1, Math.floor(Math.min(7.99, Math.max(0, frame)) / 8 * info.n)) : Math.floor(frame) % info.n;   // atkn: 8 nhịp đánh trải đều trên số khung thật
     // hàng có ô riêng (atlas nhân vật chính bản mới xếp ôm sát hình) thì dùng ô của hàng, còn lại dùng ô chung
     const cw = info.w || this.m.cellW, chh = info.h || this.m.cellH, ax = info.ax ?? this.m.ax, ay = info.ay ?? this.m.ay, sy0 = info.y ?? info.row * chh;
     const src = this.source(opts.tint);

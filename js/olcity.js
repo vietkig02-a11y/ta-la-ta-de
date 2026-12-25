@@ -4,29 +4,31 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { W, H, bus, input, assets } from './core.js?v=150556';
-import { addText, addFx, pfx, PFX } from './combat.js?v=150556';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=150556';
-import { save } from './quest.js?v=150556';
-import { atlases } from './entities.js?v=150556';
-import { idlePose } from './sprites.js?v=150556';
-import { SCENES } from './data.js?v=150556';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=150556';
-import { ogRecalc, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS } from './olgear.js?v=150556';
-import { askBag } from './olbag.js?v=150556';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=150556';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=150556';
-import { skImg, skTrim } from './olskfx.js?v=150556';
-import { cell, art } from './olart.js?v=150556';
-import { OL_MATS, OL_MATS2, matsOf, giveMat } from './olbreak.js?v=150556';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=150556';
-import { TB, titleByName, drawPlaque } from './oldanh.js?v=150556';
-import { olStats } from './online.js?v=150556';
-import { powerOf, teamToggle } from './olbot.js?v=150556';
-import { duelStart, duelAsk } from './olinst.js?v=150556';
-import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=150556';
-import { teleOut, teleBusy } from './oltele.js?v=150556';
-import { pillOf } from './olvital.js?v=150556';
+import { W, H, bus, input, assets } from './core.js?v=164042';
+import { addText, addFx, pfx, PFX } from './combat.js?v=164042';
+import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=164042';
+import { save } from './quest.js?v=164042';
+import { atlases } from './entities.js?v=164042';
+import { idlePose } from './sprites.js?v=164042';
+import { SCENES } from './data.js?v=164042';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=164042';
+import { ogRecalc, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS } from './olgear.js?v=164042';
+import { askBag } from './olbag.js?v=164042';
+import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=164042';
+import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=164042';
+import { skImg, skTrim } from './olskfx.js?v=164042';
+import { cell, art } from './olart.js?v=164042';
+import { OL_MATS, OL_MATS2, matsOf, giveMat } from './olbreak.js?v=164042';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=164042';
+import { TB, titleByName, drawPlaque } from './oldanh.js?v=164042';
+import { olStats } from './online.js?v=164042';
+import { powerOf, teamToggle } from './olbot.js?v=164042';
+import { duelStart, duelAsk } from './olinst.js?v=164042';
+import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=164042';
+import { teleOut, teleBusy } from './oltele.js?v=164042';
+import { ngNpcFn } from './olngui.js?v=164042';
+import { anOpen } from './olng.js?v=164042';
+import { pillOf } from './olvital.js?v=164042';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -197,13 +199,17 @@ export const TELE = [
   { id: 'ol_cho', name: 'Vạn Bảo Phường · chợ giao dịch', lv: 5, cost: 100, at: 'start', city: true },
   { id: 'ol_thuongthanh', name: 'Thượng Thành · tiên giới', lv: 50, cost: 1500, at: 'start', city: true },
   { id: 'ol_tiencung', name: 'Cửu Trọng Tiên Cung · tiên cảnh', lv: 90, cost: 3000, at: 'start', city: true, dp: 2 },
+  // ba ẩn môn: chỉ hiện khi đã có lệnh vào
+  { id: 'ol_danha', name: 'Đan Hà Cốc · ẩn môn luyện đan', lv: 50, cost: 500, at: 'start', city: true, an: 'dan' },
+  { id: 'ol_vantran', name: 'Vạn Trận Tông · ẩn môn trận pháp', lv: 50, cost: 500, at: 'start', city: true, an: 'tran' },
+  { id: 'ol_phuhoa', name: 'Phù Hoa Cảnh · ẩn môn phù đạo', lv: 50, cost: 500, at: 'start', city: true, an: 'phu' },
 ];
 // cấp ghi trên bảng lấy theo đúng quái đang có ở bản đồ
 for (const t of TELE) if (t.hunt && OL_MAPS[t.id]) { const [a, b] = OL_MAPS[t.id].lv; if (OL_MAPS[t.id].dyn) { t.name = `${OL_MAPS[t.id].name} · phù, ngọc`; continue; } t.name = `${OL_MAPS[t.id].name} · cấp ${a}–${b}`; t.lv = Math.max(t.dp ? 90 : 1, a - 3); }
 // tông môn nào cũng dịch chuyển qua lại được
 const SECT_TELE = Object.entries(OL_SECT).map(([id, [nm, sq]]) => ({ id, name: `${nm} · ${sq}`, lv: 1, cost: 150, at: 'start', sect: true }));
 globalThis.__olTELE = [...TELE, ...SECT_TELE.filter(s => !TELE.some(t => t.id === s.id))];   // cho lối chỉ đường (olmain) tính cả truyền tống
-const teleList = game => { const h = olHome(game.state.ol), S = OL_SECT[h] || OL_SECT.ol_matinh; return [{ ...TELE[0], id: h, name: `${S[0]} · ${S[1]} (tông môn)` }, ...SECT_TELE.filter(s => s.id !== h), ...TELE.slice(1).filter(t => !OL_SECT[t.id])]; };
+const teleList = game => { const h = olHome(game.state.ol), S = OL_SECT[h] || OL_SECT.ol_matinh; return [{ ...TELE[0], id: h, name: `${S[0]} · ${S[1]} (tông môn)` }, ...SECT_TELE.filter(s => s.id !== h), ...TELE.slice(1).filter(t => !OL_SECT[t.id] && (!t.an || anOpen(game.state.ol, t.an)))]; };
 export function drawTelePanel(ctx, game) {
   const o = game.state.ol, TL = teleList(game), rows = Math.ceil(TL.length / 3), RH = Math.min(58, (H - 110) / rows), w = 1240, h = 92 + rows * RH, x = W / 2 - w / 2, y = H / 2 - h / 2, cw = (w - 56) / 3, SC = SCENES;
   ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.96 });
@@ -218,7 +224,7 @@ export function drawTelePanel(ctx, game) {
 globalThis.__olTeleTo = (game, d) => teleport(game, d);
 export function teleport(game, d) {
   const o = game.state.ol, SC = SCENES; if (!SC[d.id]) return toast('Thành này đang xây dựng.', false);
-  if (o.lv < d.lv) return toast(`Cần cấp ${d.lv}.`, false); if (d.dp && (+o.dp || 0) < d.dp) return toast('Tiên cảnh chỉ mở cho người đã vượt Đăng Tiên Kiếp (cấp 90).', false); if (o.gold < d.cost) return toast('Không đủ bạc.', false);
+  if (o.lv < d.lv) return toast(`Cần cấp ${d.lv}.`, false); if (d.an && !anOpen(o, d.an)) return toast('Ẩn môn chưa mở cửa với ngươi: xem bảng Nghề ẩn.', false); if (d.dp && (+o.dp || 0) < d.dp) return toast('Tiên cảnh chỉ mở cho người đã vượt Đăng Tiên Kiếp (cấp 90).', false); if (o.gold < d.cost) return toast('Không đủ bạc.', false);
   if (teleBusy()) return; o.gold -= d.cost; ui.panel = null; const sp = SC[d.id].spawn || {}; teleOut(game, () => globalThis.__tldLoadScene(d.id, sp[d.at] ? d.at : Object.keys(sp)[0]));
 }
 
@@ -251,6 +257,7 @@ export const NPC_FN = {
   ol_dai: { greet: 'Lên đài thì điểm tới là dừng, nhưng thắng thua phải phân cho rõ. Ngươi muốn thử sức với ai?', opts: [['Luận võ · thách đấu', act('duel')], ['Ải Thử Luyện · 10 tầng', open('oldg')], ['Bang chiến', act('war')], ['Danh hiệu', open('oltitle')]] },
   ol_phoBan: { greet: 'Tiên lộ trăm tầng, ma cung ba điện… Ngươi muốn thử sức ở đâu?', opts: [['Đăng Tiên Lộ · 100 tầng', act('tienlo')], ['Phó bản tổ đội', act('team')], ['Ải Thử Luyện · một mình', open('oldg')], ['Thăng cấp · quà mốc', open('ollevel')], ['Danh hiệu', open('oltitle')]] },
 };
+queueMicrotask(() => ngNpcFn(NPC_FN));   // ẩn sĩ, sư tôn, sứ giả thế lực (olngui.js)
 export function npcMenu(game, n) { const id = n.def && n.def.id, F = NPC_FN[(n.def && n.def.fn) || id]; if (!F) return false; ui.olNpc = { id, name: n.label || (n.def && n.def.label) || '', F, greet: n.def.greet }; ui.panel = 'olnpc'; return true; }
 export function drawNpcPanel(ctx, game) {
   const N = ui.olNpc; if (!N) { ui.panel = null; return; } const F = N.F, w = 640, h = 150 + F.opts.length * 46, x = W / 2 - w / 2, y = H - h - 30;

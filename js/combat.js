@@ -1,8 +1,8 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand, gfx } from './core.js?v=150556';
-import { floatDraw, floatFree, dot } from './nhe.js?v=150556';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=150556';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=150556';
+import { assets, bus, dist, rand, gfx } from './core.js?v=164042';
+import { floatDraw, floatFree, dot } from './nhe.js?v=164042';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=164042';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=164042';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -728,7 +728,7 @@ export function auraKindOf(col) {
   if (h < 12 || h >= 345) return 'huyet'; if (h < 38) return 'lua'; if (h < 62) return 'long'; if (h < 150) return 'gio';
   if (h < 195) return 'bang'; if (h < 235) return 'thuy'; if (h < 265) return 'set'; if (h < 320) return 'ma'; return 'huyet';
 }
-export function drawAura(ctx, a, col, alpha = 0.5, kind = null) {
+export function drawAura(ctx, a, col, alpha = 0.5, kind = null, fr = null) {   // fr: khung hình do nơi gọi tự tính (hào quang bộ đồ chạy chậm)
   if (!a || alpha <= 0) return;
   const t = performance.now() / 1000 + (a.x * 0.003), s = (a.scale || 0.85) * (a.dk || 1), kim = kind && assets.img['pfx/aura_' + kind], sh = kim || tintedAura(col);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -737,7 +737,7 @@ export function drawAura(ctx, a, col, alpha = 0.5, kind = null) {
     g.addColorStop(0, `rgba(${col.join(',')},${0.28 * alpha})`); g.addColorStop(1, `rgba(${col.join(',')},0)`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(a.x, a.y - 4, 90 * s, 34 * s, 0, 0, 7); ctx.fill(); }
   if (sh) {
-    const fw = sh.width / 4, fh = sh.height / 2, f = Math.floor(t * 10) % 8, sx = (f % 4) * fw, sy = Math.floor(f / 4) * fh;
+    const fw = sh.width / 4, fh = sh.height / 2, f = fr == null ? Math.floor(t * 10) % 8 : Math.floor(fr) % 8, sx = (f % 4) * fw, sy = Math.floor(f / 4) * fh;
     const H = 230 * s, Wd = H * fw / fh;
     const pa = Math.min(1, alpha * (0.8 + Math.sin(t * 3) * 0.15));
     if (kim) {

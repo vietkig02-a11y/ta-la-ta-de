@@ -9,16 +9,16 @@
 //    Tách thức tỉnh nhận lại 20% nguyên liệu, thức tỉnh lại sẽ gieo tỉ lệ mới.
 //  Ảnh: ol_pb.webp (6 phái × chính / ma) · pfx_x16_pb_on*, pb_lan* · olu_moi (nguyên liệu) — Gemini vẽ
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=150556';
-import { addText, addFx, fx } from './combat.js?v=150556';
-import { ui, button, toast, note, FONT } from './ui.js?v=150556';
-import { save } from './quest.js?v=150556';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=150556';
-import { art, cell, cover } from './olart.js?v=150556';
-import { OL_CLASSES, OL_CLASS_IDS, OL_ATTR, olBranch } from './oldata.js?v=150556';
-import { askBox } from './olbao.js?v=150556';
-import { showFx } from './olshow.js?v=150556';
-import { skImg } from './olskfx.js?v=150556';
+import { W, H, bus, gfx } from './core.js?v=164042';
+import { addText, addFx, fx } from './combat.js?v=164042';
+import { ui, button, toast, note, FONT } from './ui.js?v=164042';
+import { save } from './quest.js?v=164042';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=164042';
+import { art, cell, cover } from './olart.js?v=164042';
+import { OL_CLASSES, OL_CLASS_IDS, OL_ATTR, olBranch } from './oldata.js?v=164042';
+import { askBox } from './olbao.js?v=164042';
+import { showFx } from './olshow.js?v=164042';
+import { skImg } from './olskfx.js?v=164042';
 
 export const PB_MAX = 30, PB_AWLV = 60, PB_BUFF = 0.3, PB_R = 330, PB_SWAP = 20;
 // tên theo phái: [chính đạo, ma đạo]

@@ -1,24 +1,25 @@
 // ============================================================
 // RỒNG CỦA CẢNH ĐỘT PHÁ (bản Online): mỗi con là một bức vẽ trọn vẹn — đầu, thân, bốn chân, đuôi liền nhau — cử động lấy từ phim do Gemini dựng
-//  kr_v / kr_vm : rồng vàng / ma long đang cuốn quanh cột sáng, 6×4 khung, một vòng gồm cả lúc ngẩng đầu gầm
-//  kr_b (4×5) / kr_bm (2×2): rồng vàng / ma long đang bay, nhìn nghiêng, mặt hướng phải
+//  kr_v / kr_vm : rồng vàng / ma long đang cuốn quanh cột sáng, 8×6 = 48 khung, một vòng gồm cả lúc ngẩng đầu gầm
+//  kr_b / kr_bm : rồng vàng / ma long đang bay, nhìn nghiêng, mặt hướng phải, 5×8 = 40 khung
 //  · coilDragon : vẽ hai lượt, lượt sau cột cả con, lượt trước cột chỉ các khúc nằm phía trước → cột sáng xuyên giữa các vòng thân
 //  · orbitDragon: uốn cả bức tranh theo vành trụ, bay vòng ra trước rồi khuất ra sau; bốn con nối đuôi nhau thì gọi bốn lần
 // ============================================================
-import { gfx } from './core.js?v=150556';
-import { skImg } from './olskfx.js?v=150556';
+import { gfx } from './core.js?v=164042';
+import { skImg } from './olskfx.js?v=164042';
 
 export const RONG_V = { p: 'kr_v', m: 'kr_vm' }, RONG_B = { p: 'kr_b', m: 'kr_bm' };
-const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const TAU = Math.PI * 2;
 // T: lúc bắt đầu của từng khung trong một vòng (0..1), khung dày ở đoạn cử động nhanh · d: số giây một vòng · ax: trục cột nằm ở đâu theo bề ngang · back: các khúc nằm sau cột (phần của khung)
 const Q = (L, w, h) => L.map(P => P.map(([x, y]) => [x / w, y / h]));
+// tờ 48 khung dựng xen giữa 24 mốc cũ: mỗi mốc thêm một khung ở chính giữa
+const TT = (L, n) => L.flatMap((a, i) => [a, (a + (L[i + 1] ?? n)) / 2]).map(v => v / n), EV = n => Array.from({ length: n }, (_, i) => i / n);
 const S = {
-  kr_v: { c: 6, r: 4, d: 4.4, ax: 0.53, T: [0, 6.31, 13.18, 19.03, 22.71, 25.88, 28.57, 31.2, 33.87, 36.45, 39.26, 42.63, 47.02, 52.58, 58.41, 63.64, 68.22, 72.39, 76.31, 80.15, 83.89, 87.75, 92.06, 97.28].map(v => v / 104),
+  kr_v: { c: 8, r: 6, d: 4.4, ax: 0.53, T: TT([0, 6.31, 13.18, 19.03, 22.71, 25.88, 28.57, 31.2, 33.87, 36.45, 39.26, 42.63, 47.02, 52.58, 58.41, 63.64, 68.22, 72.39, 76.31, 80.15, 83.89, 87.75, 92.06, 97.28], 104),
     back: Q([[[150, 466], [205, 458], [262, 449], [312, 432], [352, 414], [395, 440], [405, 500], [372, 532], [300, 562], [200, 585], [150, 590]], [[75, 165], [185, 165], [215, 205], [235, 222], [190, 222], [120, 214], [75, 205]], [[285, 285], [300, 225], [395, 235], [400, 300], [340, 300]]], 448, 710) },
-  kr_vm: { c: 6, r: 4, d: 5.6, ax: 0.5, T: [0, 12.63, 21.51, 29.53, 37.36, 44.11, 48.95, 53.11, 56.87, 60.6, 64.51, 69.36, 75.97, 84.1, 89.73, 94.32, 98.29, 102.07, 105.68, 109.38, 113.39, 117.96, 124.09, 133.92].map(v => v / 144),
+  kr_vm: { c: 8, r: 6, d: 5.6, ax: 0.5, T: TT([0, 12.63, 21.51, 29.53, 37.36, 44.11, 48.95, 53.11, 56.87, 60.6, 64.51, 69.36, 75.97, 84.1, 89.73, 94.32, 98.29, 102.07, 105.68, 109.38, 113.39, 117.96, 124.09, 133.92], 144),
     back: Q([[[150, 476], [200, 474], [290, 460], [345, 436], [395, 405], [425, 450], [420, 520], [380, 560], [300, 590], [200, 610], [150, 615]], [[20, 165], [150, 165], [170, 205], [60, 215], [20, 205]], [[210, 292], [300, 268], [345, 262], [350, 330], [335, 352], [215, 352]]], 448, 766) },
-  kr_b: { c: 4, r: 5, d: 1.9, T: [0, 3.24, 6.41, 8.54, 10.9, 13.12, 15.36, 17.55, 19.93, 22.6, 25.75, 28.79, 31.28, 33.14, 35.32, 37.46, 39.68, 42.05, 44.6, 47.66].map(v => v / 51), wv: 0.02 },
-  kr_bm: { c: 2, r: 2, d: 0.95, T: [0, 0.25, 0.5, 0.75], wv: 0.05 },
+  kr_b: { c: 5, r: 8, d: 2, T: EV(40), wv: 0.02 }, kr_bm: { c: 5, r: 8, d: 2.1, T: EV(40), wv: 0.022 },
 };
 // khung đang hiện và khung kế, k: đã sang khung kế bao nhiêu
 function frame(M, t) { const u = ((t / M.d) % 1 + 1) % 1, T = M.T, n = T.length; let i = 0; while (i < n - 1 && T[i + 1] <= u) i++; const b = i + 1 < n ? T[i + 1] : 1, k = (u - T[i]) / Math.max(1e-4, b - T[i]); return [i, (i + 1) % n, k * k * (3 - 2 * k)]; }
@@ -60,4 +61,3 @@ export function orbitDragon(ctx, br, o, front, a = 1) {
 // n con nối đuôi nhau quanh cột. o: x, y, R, tilt, th, t, dy (lệch cao thấp), fill (phần vòng mỗi con chiếm), dye
 export function orbitDragons(ctx, br, n, o, front, a = 1) { const L = []; for (let i = 0; i < n; i++) L.push([Math.sin(o.th + i * TAU / n - 0.4), i]); L.sort((p, q) => p[0] - q[0]); for (const [, i] of L) orbitDragon(ctx, br, { ...o, y: o.y + (i % 2 ? 1 : -1) * (o.dy ?? 26), R: o.R * (1 + 0.07 * (i % 2)), th: o.th + i * TAU / n, len: o.R * TAU / n * (o.fill ?? 0.9), t: o.t + i * 0.53 }, front, a); }
 export const rongReady = br => !!(skImg(RONG_V[br] || RONG_V.p) && skImg(RONG_B[br] || RONG_B.p));
-void clamp01;

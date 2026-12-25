@@ -4,13 +4,13 @@
 //  · Mỗi chỉ số chính của từng món chênh nhau (độ chuẩn 80–100%), dòng phụ ngẫu nhiên: Thiên 3 · Địa, Huyền 2 · Tinh, Lương 1; cường hóa tăng cả chỉ số chính lẫn dòng phụ
 //  · Cộng dồn từ trang bị, mỗi chỉ số phần trăm không vượt quá 70%
 // Ảnh: ol_eqc_<phái>.webp (đồ khóa phái, 10 cột ô × 6 hàng kiểu) · ol_eqd1/2.webp (đồ chung đặc biệt) · ol_eq_icons.webp (đồ chung thường).
-import { W, H, bus, assets } from './core.js?v=150556';
-import { addText } from './combat.js?v=150556';
-import { ui, button, toast, note, FONT } from './ui.js?v=150556';
-import { save } from './quest.js?v=150556';
-import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=150556';
-import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=150556';
-import { art } from './olart.js?v=150556';
+import { W, H, bus, assets } from './core.js?v=164042';
+import { addText } from './combat.js?v=164042';
+import { ui, button, toast, note, FONT } from './ui.js?v=164042';
+import { save } from './quest.js?v=164042';
+import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=164042';
+import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=164042';
+import { art } from './olart.js?v=164042';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
@@ -156,6 +156,8 @@ export function ogMake(st, slot, t, q, o = {}) {
   const free = Object.keys(SUB); for (let i = nSub(it); i > 0 && free.length; i--) { const k = free.splice(pickW(free.map(x => SUBW[x])), 1)[0], gr = pickW(OG_Q[q].gr); it.gr[k] = gr; it.sub[k] = r4(subBase(k, it.t, gr, Math.random())); }
   return it;
 }
+// mọi loại đồ: [ô, kiểu, { el: đường tu hoặc loại kháng, d2: cặp chỉ số của Song Tuyệt Bội }] — mã quà admin4
+export function ogAllKinds() { const L = []; for (const [sl] of OG_SLOTS) for (const v of VW[sl] ? Object.keys(VW[sl]) : ['']) { if (sl === 'ao' || sl === 'quan') for (const el of ['p', 'm']) L.push([sl, v, { el }]); else if (v === 'song') for (const d2 of SONGS) L.push([sl, v, { d2 }]); else L.push([sl, v, {}]); } return L; }
 // dòng ẩn của trang phục (olcos.js): bốc n dòng khác nhau theo phẩm Thiên, trị số lớn dần theo cấp nhân vật
 export function ogRollSub(n) { const free = Object.keys(SUB), R = {}; for (let i = 0; i < n; i++) { const k = free.splice(pickW(free.map(x => SUBW[x])), 1)[0]; R[k] = pickW(OG_Q[5].gr); } return R; }
 export const ogSubVal = (k, t, g) => PTS[k] ? Math.max(1, Math.round(subBase(k, t, g, 0.5) * 1.3)) : r4(subBase(k, t, g, 0.5) * 1.3);
@@ -170,7 +172,8 @@ export function ogRecalc(st) {
   if (globalThis.__ofSet) globalThis.__ofSet(worn, b);   // hào quang cường hóa toàn thân (olforge.js)
   if (globalThis.__olCosBonus) { const c = globalThis.__olCosBonus(st.ol); for (const k in c) b[k] = (b[k] || 0) + c[k]; }   // Vạn Hóa Tiên Y (olcos.js)
   for (const k of PCT) if (b[k] > OG_CAP) b[k] = OG_CAP; for (const k of ['skUp', 'skDf']) if (b[k] > SK_GEAR) b[k] = SK_GEAR;
-  if (globalThis.__olPbStat) globalThis.__olPbStat(st, b);   // pháp bảo bản mệnh (olphapbao.js): cộng riêng, không nằm trong trần của bộ đồ if (b.crit > OG_CAP * 100) b.crit = OG_CAP * 100;
+  if (b.crit > OG_CAP * 100) b.crit = OG_CAP * 100;
+  if (globalThis.__olPbStat) globalThis.__olPbStat(st, b);   // pháp bảo bản mệnh (olphapbao.js): cộng riêng, không nằm trong trần của bộ đồ
   if (globalThis.__olPhuDirty) globalThis.__olPhuDirty(); st.ol.gb = b; return b;
 }
 function refresh(game) { ogRecalc(game.state); const p = game.player; if (p) { const k = p.maxHp ? p.hp / p.maxHp : 1; p.applySoul(false); p.hp = p.maxHp * k; } save(game.state); }

@@ -4,12 +4,12 @@
 //  · CHIÊU KẾT LIỄU: kl_b (người) · kl_q (thú) · kl_f (loài bay) · kl_w (Yêu Đế). Vòng rất rộng đặt đúng chỗ người chơi đang đứng, đếm ngược 3,2 giây;
 //    còn đứng trong vòng khi hết giờ là gục ngay, máu nhiều tới đâu, né đòn hay giáp dày cũng không đỡ được. Tự đánh không tự né: phải tự tay chạy ra.
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=150556';
-import { addText, addFx, fx } from './combat.js?v=150556';
-import { txt } from './olui.js?v=150556';
-import { art } from './olart.js?v=150556';
-import { skImg } from './olskfx.js?v=150556';
-import { showFx } from './olshow.js?v=150556';
+import { W, H, bus, gfx } from './core.js?v=164042';
+import { addText, addFx, fx } from './combat.js?v=164042';
+import { txt } from './olui.js?v=164042';
+import { art } from './olart.js?v=164042';
+import { skImg } from './olskfx.js?v=164042';
+import { showFx } from './olshow.js?v=164042';
 
 export const KL_T = 3.2;
 const NAME = { b: 'Huyết Kiếm Đoạn Hồn', q: 'Cuồng Long Thôn Thiên', f: 'Cửu Thiên Phong Lôi', w: 'Huyết Nguyệt Diệt Thế' };
@@ -29,11 +29,17 @@ export function klBlast(game, m) {
 }
 // ---------- vẽ vòng báo trước trên mặt đất ----------
 export function drawMark(g, m, col) {
+  if (m.t < 0) return;   // còn chờ tới lượt
   const k = Math.min(1, m.t / m.T), c = m.col || col, t = performance.now() / 1000, im = art('olb_vong'); g.save(); g.translate(m.x, m.y);
   if (m.line) {   // dải xé gió: nền sẫm dần, mũi nhọn chạy dọc dải
     g.rotate(m.a); const G1 = g.createLinearGradient(0, -m.w / 2, 0, m.w / 2); G1.addColorStop(0, `rgba(${c},0.5)`); G1.addColorStop(0.2, `rgba(${c},0.12)`); G1.addColorStop(0.8, `rgba(${c},0.12)`); G1.addColorStop(1, `rgba(${c},0.5)`); g.fillStyle = G1; g.fillRect(-620, -m.w / 2, 1240, m.w); g.fillStyle = `rgba(${c},0.36)`; g.fillRect(-620, -m.w / 2 * k, 1240, m.w * k);
     g.strokeStyle = `rgba(${c},0.95)`; g.lineWidth = 2.5; g.strokeRect(-620, -m.w / 2, 1240, m.w); g.strokeStyle = `rgba(255,225,205,${0.35 + 0.45 * k})`; g.lineWidth = 5; g.lineJoin = 'round'; for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const x = s * (((i * 72 + t * 260) % 620)), h = m.w * 0.26; g.beginPath(); g.moveTo(x - s * h, -h); g.lineTo(x, 0); g.lineTo(x - s * h, h); g.stroke(); } g.restore(); return; }
-  g.scale(1, 0.625); const pu = m.kl ? 0.5 + 0.5 * Math.sin(t * (7 + 11 * k)) : 0;
+  g.scale(1, 0.625);
+  if (m.inner) {   // vành khăn: chỗ an toàn ở giữa
+    const ring = (a, b) => { g.beginPath(); g.arc(0, 0, a, 0, 7); g.arc(0, 0, b, 7, 0, true); }; g.fillStyle = `rgba(${c},0.17)`; ring(m.r, m.inner); g.fill('evenodd'); g.fillStyle = `rgba(${c},0.3)`; ring(m.inner + (m.r - m.inner) * k, m.inner); g.fill('evenodd'); g.fillStyle = 'rgba(150,255,190,0.12)'; g.beginPath(); g.arc(0, 0, m.inner, 0, 7); g.fill();
+    if (im) { g.save(); ring(m.r, m.inner); g.clip('evenodd'); g.rotate(-t * 0.7); g.globalAlpha = Math.min(1, m.t * 5) * (0.7 + 0.25 * k); const s = m.r * 2.04; g.drawImage(im, -s / 2, -s / 2, s, s); g.restore(); }
+    g.strokeStyle = `rgba(${c},0.95)`; g.lineWidth = 3.5; g.beginPath(); g.arc(0, 0, m.r, 0, 7); g.stroke(); g.strokeStyle = 'rgba(150,255,190,0.95)'; g.setLineDash([14, 9]); g.beginPath(); g.arc(0, 0, m.inner, 0, 7); g.stroke(); g.setLineDash([]); g.restore(); return; }
+  const pu = m.kl ? 0.5 + 0.5 * Math.sin(t * (7 + 11 * k)) : 0;
   if (m.kl) { const R = g.createRadialGradient(0, 0, m.r * 0.2, 0, 0, m.r); R.addColorStop(0, 'rgba(60,0,4,0.62)'); R.addColorStop(0.8, `rgba(150,6,10,${0.34 + 0.16 * pu})`); R.addColorStop(1, `rgba(255,40,30,${0.5 + 0.2 * pu})`); g.fillStyle = R; } else g.fillStyle = `rgba(${c},0.15)`; g.beginPath(); g.arc(0, 0, m.r, 0, 7); g.fill();
   g.fillStyle = m.kl ? `rgba(255,60,40,${0.2 + 0.12 * pu})` : `rgba(${c},0.32)`; g.beginPath(); g.arc(0, 0, m.r * k, 0, 7); g.fill();
   if (im) { g.save(); g.rotate(t * (m.kl ? 0.5 : 0.9) * (m.kl ? 1 : -1)); g.globalAlpha = Math.min(1, m.t * 5) * (m.kl ? 0.82 + 0.18 * pu : 0.72 + 0.2 * k); const s = m.r * 2.04; g.drawImage(im, -s / 2, -s / 2, s, s); g.restore(); }

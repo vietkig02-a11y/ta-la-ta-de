@@ -1,11 +1,11 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { OL_LOAI } from './olquai.js?v=150556';
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=150556';
-import { SIDE as PXSIDE, applySide } from './pxside.js?v=150556';
-import { applyCity } from './pxcity.js?v=150556';
-import { TREE_SWAP } from './pxnprops.js?v=150556';
+import { OL_LOAI } from './olquai.js?v=164042';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=164042';
+import { SIDE as PXSIDE, applySide } from './pxside.js?v=164042';
+import { applyCity } from './pxcity.js?v=164042';
+import { TREE_SWAP } from './pxnprops.js?v=164042';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -3057,6 +3057,8 @@ for (const [id, name, weather, weatherK, portals] of [
   ['ol_tienlo', 'Đăng Tiên Lộ', 'sparkle', 0.35, []],
   ['ol_bangchien', 'Bang Chiến · Lưỡng Nghi Chiến Trường', 'sparkle', 0.25, []],
   ['ol_phungoc', 'Vạn Phù Ngọc Uyên', 'sparkle', 0.4, [['s', 'ol_vanson', 'start', 'Thành Vân Sơn'], ['w', 'ol_lacduong', 'start', 'Lạc Dương Đế Thành'], ['e', 'ol_kimlang', 'start', 'Kim Lăng Thương Thành']]],
+  ['ol_danha', 'Đan Hà Cốc', 'embers', 0.22, []], ['ol_vantran', 'Vạn Trận Tông', 'sparkle', 0.35, []], ['ol_phuhoa', 'Phù Hoa Cảnh', 'petals', 0.3, []],   // ba ẩn môn: chỉ truyền tống tới được
+  ['ol_thanminh', 'Thần Minh Đài', 'sparkle', 0.4, []], ['ol_tamkinh', 'Tâm Kính Hư Không', 'none', 0, []],   // phòng riêng: khiêu chiến thần minh, tâm ma đại chiến
   ['ol_cho', 'Vạn Bảo Phường · Chợ Giao Dịch', 'petals', 0.3, []]])
   SCENES[id] = { name, chapter: 'Bản Online', w: 2, h: 2, ground: '#222', online: true, tileMap: id, paths: [], decals: [], props: [], chests: [], enemies: [], npcs: [], weather, weatherK, minY: 1, blocks: [], spawn: {},
     portals: portals.map(([pid, to, at, label]) => ({ id: pid, to, at, label })) };
@@ -3093,6 +3095,22 @@ for (const [id, name, weather, weatherK, portals] of [
     N('ol_bangHoi', 1236, 690, 'Tiên minh chủ sự', 'ol_bangHoi', 'Bang hội các cõi đều ghi danh ở đây. Lập bang, nhập bang hay khiêu chiến?'),
     N('ol_phoBan', 1836, 690, 'Tiên lộ hộ pháp', 'ol_phoBan', 'Đăng Tiên Lộ trăm tầng, mỗi tầng một cửa ải. Dám bước lên thử không?')];
   SCENES.ol_tiencung.npcs = L; for (const n of L) DIALOGUE[n.talk] = [[n.id, n.greet]]; }
+// ba ẩn môn: sư tôn đứng ở chính điện, bốn điểm hái nguyên liệu (olng.js haiNg), cho sẵn lối truyền tống
+{ const L = { ol_danha: ['ng_dan', 'Xích Hà Đan Tôn · Đan Hà Cốc', 'Lò của ta đỏ lửa ba trăm năm chưa tắt. Ngươi tới vì đan, hay vì lửa?', 'linhthao', 'Hái Thiên Niên Linh Thảo', [[322, 372], [1214, 372], [302, 716], [1182, 696]]],
+    ol_vantran: ['ng_tran', 'Tinh Bàn Trận Chủ · Vạn Trận Tông', 'Mỗi bước chân ngươi vừa đi đều nằm trong trận. Còn đứng vững tới đây, khá lắm.', 'tranthach', 'Lấy Trận Văn Thạch', [[300, 300], [1236, 300], [300, 822], [1236, 822]]],
+    ol_phuhoa: ['ng_phu', 'Mặc Hoa Phù Sĩ · Phù Hoa Cảnh', 'Khẽ chân thôi, mực còn ướt. Ngươi muốn cầu phù hay học vẽ phù?', 'phumac', 'Múc Chu Sa Linh Mặc', [[380, 340], [660, 492], [1150, 700], [1262, 748]]] };
+  for (const [sid, [nid, label, greet, mat, act, P]] of Object.entries(L)) { const S = SCENES[sid]; S.anMon = 1; S.npcs = [{ id: nid, x: 0, y: 0, dir: 0, label, talk: 'olc_an_' + nid, fn: nid, greet }]; DIALOGUE['olc_an_' + nid] = [[nid, greet]];
+    S.spots2 = P.map(([x, y], i) => ({ id: `hai_${sid}_${i}`, kind: 'hai', sid, i, mat, x: x * 2, y: y * 2, r: 96, label: act })); } }
+// ẩn sĩ dẫn đường và năm sứ giả thế lực ở Thượng Thành
+{ const N = (id, label, greet) => ({ id, x: 0, y: 0, dir: 0, label, talk: 'olc_tt_' + id, fn: id, greet });
+  const L = [N('ng_an', 'Vô Danh Ẩn Sĩ · nghề ẩn', 'Người ta gọi lão là kẻ nhàn. Kẻ nhàn thì hay để ý ai có căn cơ.'),
+    N('tl_cp', 'Thiết Diện Chấp Pháp · thế lực', 'Phép nước không có chỗ cho nước mắt.'), N('tl_td', 'Kim Vũ Thiên Sứ · thế lực', 'Thiên Đình đang thiếu người biết phân phải trái.'), N('tl_dp', 'Dạ Du Minh Sứ · thế lực', 'Đèn này chỉ sáng khi có kẻ sắp chết. Ngươi yên tâm, nó chưa sáng.'),
+    N('tl_tt', 'Kim Nguyên Tài Sứ · thế lực', 'Có tiền mua tiên cũng được, mà theo ta thì có tiền!'), N('tl_gh', 'Hồng Khăn Đao Khách · thế lực', 'Muốn uống rượu thì ngồi, muốn đánh nhau thì đứng.')];
+  SCENES.ol_thuongthanh.npcs.push(...L); for (const n of L) DIALOGUE[n.talk] = [[n.id, n.greet]]; }
+Object.assign(CHARACTERS, { ng_an: { name: 'Vô Danh Ẩn Sĩ', atlas: 'ol_ng_an' }, ng_dan: { name: 'Xích Hà Đan Tôn', atlas: 'ol_ng_dan', aura: 0.35, auraCol: [255, 150, 80] }, ng_tran: { name: 'Tinh Bàn Trận Chủ', atlas: 'ol_ng_tran', aura: 0.35, auraCol: [110, 225, 235] }, ng_phu: { name: 'Mặc Hoa Phù Sĩ', atlas: 'ol_ng_phu', aura: 0.35, auraCol: [255, 130, 90] },
+  tl_cp: { name: 'Thiết Diện Chấp Pháp', atlas: 'ol_tl_cp' }, tl_td: { name: 'Kim Vũ Thiên Sứ', atlas: 'ol_tl_td' }, tl_dp: { name: 'Dạ Du Minh Sứ', atlas: 'ol_tl_dp' }, tl_tt: { name: 'Kim Nguyên Tài Sứ', atlas: 'ol_tl_tt' }, tl_gh: { name: 'Hồng Khăn Đao Khách', atlas: 'ol_tl_gh' },
+  ol_tm_yen: { name: 'Thượng Quan Yến', atlas: 'ol_tm_yen' }, ol_tm_dao: { name: 'Thượng Quan Dao', atlas: 'ol_tm_dao' }, ol_tm_ydt: { name: 'Ý Đạo Trì', atlas: 'ol_tm_ydt' } });
+NPC_ATLASES.push('ol_ng_an', 'ol_ng_dan', 'ol_ng_tran', 'ol_ng_phu', 'ol_tl_cp', 'ol_tl_td', 'ol_tl_dp', 'ol_tl_tt', 'ol_tl_gh');
 // <</OL40>>
 
 // phòng boss: mỗi bản đồ quái một phòng riêng, chỉ vào được từ cổng ở ngõ cụt (pxside.js: BOSSGATE)

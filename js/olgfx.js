@@ -1,9 +1,9 @@
 // Hiệu ứng động trên mặt sàn bản đồ Online (dữ liệu: olgfxdata.js).
 //  floor(): sát nền, dưới nhân vật — bóng mây, sương, vết nứt/dung nham/nước tự sáng và chảy, trận pháp, linh quang, bọt khí, tia điện, vết sét.
 //  prop(): ánh đèn, lửa chậu, khói lư hương, tinh thể phát sáng.   air(): tàn lửa, hồn hỏa, đom đóm, bụi cát, sét.   screen(): chớp, tia nắng.
-import { W, H, gfx, assets } from './core.js?v=150556';
-import { solidAt } from './olcol.js?v=150556';
-import { GFX, BOSSFX, ROOMFX, PROPFX } from './olgfxdata.js?v=150556';
+import { W, H, gfx, assets } from './core.js?v=164042';
+import { solidAt } from './olcol.js?v=164042';
+import { GFX, BOSSFX, ROOMFX, PROPFX } from './olgfxdata.js?v=164042';
 
 const TAU = Math.PI * 2, R = Math.random, rr = (a, b) => a + R() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -253,7 +253,7 @@ class GroundFx {
     for (const p of this.parts) {
       if (p.type === 'vapor') { if (!this.seen(p.x, p.y, p.size)) continue; ctx.globalAlpha = 0.34 * Math.sin(Math.PI * p.age / p.life); ctx.drawImage(halo(p.col), p.x - p.size / 2, p.y - p.size * 0.7, p.size, p.size * 1.4); }
       else if (p.type === 'bubble' && p.size) {
-        const k = p.age / p.life, r = p.size * Math.min(1, k / 0.8); ctx.strokeStyle = `rgb(${p.col})`;
+        const k = Math.max(0, p.age / p.life), r = p.size * Math.min(1, k / 0.8); ctx.strokeStyle = `rgb(${p.col})`;
         if (k < 0.8) { ctx.globalAlpha = 0.9; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(p.x, p.y - r * 0.4, r, r * 0.82, 0, 0, TAU); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.7; ctx.fillRect(p.x - r * 0.45, p.y - r * 0.85, 2.5, 2.5); ctx.globalAlpha = 0.4; ctx.drawImage(halo(p.col), p.x - r * 2, p.y - r * 1.6, r * 4, r * 3); }
         else { const e = (k - 0.8) / 0.2; ctx.globalAlpha = 1 - e; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y, r * (1 + e), r * (1 + e) * 0.45, 0, 0, TAU); ctx.stroke(); for (let i = 0; i < 4; i++) { const a = p.ph + i * TAU / 4; ctx.fillStyle = `rgb(${p.col})`; ctx.fillRect(p.x + Math.cos(a) * r * (1 + e), p.y - r * 0.4 - Math.sin(Math.PI * e) * 10 + Math.sin(a) * r * 0.4, 3, 3); } }
       }

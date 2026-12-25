@@ -1,10 +1,10 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx, bitmap } from './core.js?v=150556';
-import { fx, particle, addFx, PFX } from './combat.js?v=150556';
-import { OL_SKILLS_MA } from './oldata.js?v=150556';
-import { crater } from './olfx.js?v=150556';
+import { assets, bus, gfx, bitmap } from './core.js?v=164042';
+import { fx, particle, addFx, PFX } from './combat.js?v=164042';
+import { OL_SKILLS_MA } from './oldata.js?v=164042';
+import { crater } from './olfx.js?v=164042';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -33,6 +33,10 @@ Object.assign(A, { ma_td4: [0.5, 0.86], ma_td7: [0.5, 0.5], ma_nks4: [0.5, 0.81]
   ma_cvd4b: [0.5, 0.5], ma_cvd8b: [0.5, 0.86], tdq5c: [0.5, 0.85], tdq7c: [0.7, 0.88], cvd3c: [0.5, 0.86], cvd6e: [0.5, 0.85] });
 Object.assign(IC, { ma_td4: 6, ma_td7: 7, ma_nks4: 6, ma_nks8: 8, ma_cvd2: 5, ma_cvd4: 6, ma_cvd7: 6, ma_cvd8: 7, ma_tdq2: 4, ma_tdq5: 5, ma_tdq7: 6, ma_dhn7: 8, ma_ttt5: 6, ma_ttt7: 5, ma_cvd4b: 6, ma_cvd8b: 4, tdq5c: 7, tdq7c: 8, cvd3c: 6, cvd6e: 6 });
 for (const c of ['td', 'nks', 'ttt', 'cvd', 'dhn', 'tdq']) for (const m of ['', 'm']) { A['tr_' + m + c] = [0.5, 0.8]; IC['tr_' + m + c] = 6; }   // chiêu trói chân cấp 90
+// CHIÊU NGHỀ ẨN · THẾ LỰC · THẦN MINH: tờ 16 khung diễn trọn tại mục tiêu; XPK = khung chạm mạnh nhất (khung gây sát thương)
+const XPK = { tl_cp1: 9, tl_cp2: 7, tl_cp3: 7, tl_td1: 9, tl_td2: 10, tl_td3: 11, tl_dp1: 10, tl_dp2: 10, tl_dp3: 10, tl_tt1: 7, tl_tt2: 9, tl_tt3: 7, tl_gh1: 8, tl_gh2: 12, tl_gh3: 6, ng_dan1: 9, ng_tran1: 12, ng_phu1: 9, tm_yen1: 7, tm_yen2: 8, tm_dao1: 7, tm_dao2: 10, tm_ydt1: 10, tm_ydt2: 8 };
+for (const k of Object.keys(XPK)) { A[k] = k.startsWith('tm_') ? [0.5, 0.74] : [0.5, 0.82]; IC[k] = XPK[k]; }
+for (const k of ['tl_cp4', 'tl_td4', 'tl_dp4', 'tl_tt4', 'tl_gh4', 'ng_dan2', 'ng_tran2', 'ng_phu2']) { A[k] = [0.5, 0.86]; IC[k] = 7; }
 const maCls = k => k.slice(3).replace(/\d+$/, '');
 const MA_COL = { td: [255, 60, 80], nks: [255, 55, 85], ttt: [190, 120, 255], cvd: [235, 70, 150], dhn: [205, 110, 255], tdq: [150, 175, 255] };
 const MA_TAIL = { td: 1, nks: 1, ttt: 3, cvd: 1, dhn: 3, tdq: 5 };
@@ -307,6 +311,16 @@ export function skBuff(k, who, secs, size) {
     draw(g, e) { if (LITE) return; cell(g, k, e.frame(e), who.x, who.y + 4, size * big, { alpha: (e.t < 2 ? Math.max(0.42, front) : front), glow: big > 1 ? 0.3 : 0 }); } });
   shake(4); return e;
 }
+
+// chiêu diễn tại chỗ: khung 0…chạm vừa đúng HT giây, phần còn lại tan dần
+export function skStrike(k, o) {   // o: p (người ra chiêu), tg hoặc x,y, size, HT, delay, onHit, shake, tail (giây phần sau)
+  const pk = XPK[k] ?? 8, HT = o.HT || 0.6, tg = o.tg, hit = () => { shake(o.shake ?? 5); bus.emit('sfx', o.snd || 'crash'); if (tg) crater(tg.x, tg.y + 4, o.cr || 30, o.col); if (o.onHit) o.onHit(tg); };
+  skImg(k); if (!tg && o.x == null) return null;
+  return stamp(k, { tg, x: tg ? tg.x : o.x, y: tg ? tg.y : o.y, delay: o.delay || 0, size: o.size || 170, far: !!(o.p && !o.p.isPlayer), list: [...run(0, pk - 1, HT / pk), ...run(pk, 15, (o.tail || 0.5) / (16 - pk))], hitAt: HT, onHit: hit });
+}
+// chiêu cường hóa: hiện ra quanh người, xoay hai vòng rồi nhập vào thân
+export function skAround(k, who, size) { skImg(k); const L = [...run(0, 3, 0.075), ...run(4, 11, 0.07), ...run(4, 11, 0.07), ...run(12, 15, 0.09)], T = dur(L);
+  return add({ far: !(who && who.isPlayer), upd: e => e.t < T && who && !who.dead, draw(g, e) { const s = at(L, e.t); if (s) cell(g, k, s.f, who.x, who.y + 6, size || 180, { alpha: Math.min(1, e.t * 10 + 0.2) }); } }); }
 
 // ---- LONG TRẢO (ảnh g_rong của bản offline) ----
 function rongCell(g, i, x, y, size, rot, flip, al) {
@@ -646,7 +660,7 @@ export function skUpdate(dt) { if (!E.length) return; for (const e of E) { e.t +
 // rời phòng có nhiều hệ khác: bỏ các tờ chiêu không thuộc hệ đang chơi cho nhẹ bộ nhớ
 // xong cảnh đột phá: thả bộ tranh của cảnh đó khỏi bộ nhớ
 export function skDropFilm() { for (const key of Object.keys(REQ)) if (key.startsWith('pfx/pfx_x16_') && /^(bt|kp|dt|dm|tm|kf|kq|kr)_/.test(key.slice(12))) { REQ[key] = 0; try { delete assets.img[key]; } catch (e) {} } }
-export function skTrim(cls, br) { const keep = new Set([...(SETS[cls] || []).filter(k => br !== 'm' || /j$|^tdk/.test(k)), ...(br === 'm' ? SETS_MA[cls] || [] : [])].map(k => 'pfx/pfx_x16_' + k));
+export function skTrim(cls, br) { const keep = new Set([...(globalThis.__olExtArt ? globalThis.__olExtArt() : []), ...(SETS[cls] || []).filter(k => br !== 'm' || /j$|^tdk/.test(k)), ...(br === 'm' ? SETS_MA[cls] || [] : [])].map(k => 'pfx/pfx_x16_' + k));
   for (const key of Object.keys(REQ)) if (key.startsWith('pfx/pfx_x16_') && !keep.has(key)) { REQ[key] = 0; try { delete assets.img[key]; } catch (e) {} }
   SM.clear(); for (const k in SMR) SMR[k] = 0; }
 // chiêu của người khác khi đông: tờ nhỏ, không chồng lớp phát sáng

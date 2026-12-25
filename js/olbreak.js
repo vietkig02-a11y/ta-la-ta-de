@@ -3,22 +3,25 @@
 //  · 4 nguyên liệu: Lôi Tinh (đánh quái) · Yêu Đan (boss) · Thiên Liên (phó bản) · Ngộ Đạo Quả (nhiệm vụ đặc biệt)
 //  · Tỉ lệ vượt kiếp: chính đạo 60%, ma đạo 40%, mỗi lần thất bại lần sau thêm 5% (nhiều nhất 30%). Sét né được hay không là do may mắn
 //  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời (olkiep.js); xong thì bấm Tiếp tục mới quay lại game
+//  · Mã quà "admin4": mọi loại đồ Thiên phẩm cùng cấp (đồ phái và đồ chung) · "admin5": vật phẩm nghề ẩn, thế lực, nội công, bỏ qua nhiệm vụ gia nhập
 //  · Mã quà "admin1": kinh nghiệm, nguyên liệu, 100 tiên thạch · "admin2": bạc và đồ hiếm · "admin3": đủ các thứ mới thêm để thử, mở thêm nút Thử nghiệm. Nhập không giới hạn
 // ============================================================
-import { PHU, givePhu } from './olphu.js?v=150556';
-import { W, H, bus, input, assets } from './core.js?v=150556';
-import { addText } from './combat.js?v=150556';
-import { ui, button, toast, note, FONT } from './ui.js?v=150556';
-import { save } from './quest.js?v=150556';
-import { cell } from './olart.js?v=150556';
-import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate, OL_CLASS_IDS } from './oldata.js?v=150556';
-import { olGainExp, olStats } from './online.js?v=150556';
-import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax } from './olgear.js?v=150556';
-import { giveCos } from './olcos.js?v=150556';
-import { pillOf } from './olvital.js?v=150556';
-import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=150556';
-import { K2_MS } from './olcity.js?v=150556';
-import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=150556';
+import { PHU, givePhu } from './olphu.js?v=164042';
+import { W, H, bus, input, assets } from './core.js?v=164042';
+import { addText } from './combat.js?v=164042';
+import { ui, button, toast, note, FONT } from './ui.js?v=164042';
+import { save } from './quest.js?v=164042';
+import { cell } from './olart.js?v=164042';
+import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate, OL_CLASS_IDS } from './oldata.js?v=164042';
+import { olGainExp, olStats } from './online.js?v=164042';
+import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax, ogAllKinds } from './olgear.js?v=164042';
+import { giftAdmin5 } from './olng.js?v=164042';
+import { OL_CLASSES } from './oldata.js?v=164042';
+import { giveCos } from './olcos.js?v=164042';
+import { pillOf } from './olvital.js?v=164042';
+import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=164042';
+import { K2_MS } from './olcity.js?v=164042';
+import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=164042';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
@@ -192,7 +195,7 @@ export function endKiep(game) {
 let boxEl = null;
 export function closeCodeBox() { if (boxEl && boxEl.parentNode) boxEl.parentNode.removeChild(boxEl); boxEl = null; input.keys.clear(); }
 export function redeem(game, code) {
-  const st = game.state, o = st.ol, C = String(code || '').trim().toLowerCase(); if (C === 'admin2') return redeem2(game); if (C === 'admin3') return redeem3(game); if (C !== 'admin1') return null;
+  const st = game.state, o = st.ol, C = String(code || '').trim().toLowerCase(); if (C === 'admin2') return redeem2(game); if (C === 'admin3') return redeem3(game); if (C === 'admin4') return redeem4(game); if (C === 'admin5') return redeem5(game); if (C !== 'admin1') return null;
   // đủ lên khoảng 10 cấp (không vượt trần hiện tại)
   let exp = 0; for (let L = o.lv; L < Math.min(o.lv + 10, olCap(o)); L++) exp += olExpNeed(L);
   exp = Math.max(exp - o.exp, olExpNeed(o.lv));
@@ -213,11 +216,22 @@ function redeem2(game) {
 function redeem3(game) {
   const st = game.state, o = st.ol, g = ogState(st), T = ogTierOfLv(o.lv), add = (k, n) => { o.items[k] = (o.items[k] || 0) + n; }, room = Math.max(0, ogBagMax(st) - g.bag.length), n = Math.min(20, room);
   for (let i = 1; i <= 6; i++) { add('hp' + i, 10); add('mp' + i, 10); } add('da_mm', 30); add('xu', 20); add('que', 20); add('bua_bh', 10);
-  for (let c = 1; c <= 5; c++) givePhu(st, 'hc' + c, c === 1 ? 10 : 4); givePhu(st, 'hc1r', 1); givePhu(st, 'hc5r', 1);
+  for (let c = 1; c <= 5; c++) { givePhu(st, 'hc' + c, c === 1 ? 10 : 4); givePhu(st, 'xg' + c, c === 1 ? 10 : 4); } givePhu(st, 'hc1r', 1); givePhu(st, 'hc5r', 1);
   o.gold += 200000000; g.stone += 1000; o.tt = (o.tt || 0) + 100; o.k2Ms = (o.k2Ms || 0) + K2_MS; o.xem = 1;
   for (let i = 0; i < n; i++) g.bag.push(ogMake(st, OG_SLOTS[i % OG_SLOTS.length][0], Math.max(1, T - 1 - i % 2), i % 4, { cls: OL_CLASS_IDS[Math.floor(Math.random() * OL_CLASS_IDS.length)], bd: i % 2 }));
   const pb = globalThis.__olPbTest ? globalThis.__olPbTest(o) + ', ' : ''; o.tt += 2400; const pet = globalThis.__olPetTest ? globalThis.__olPetTest(o) : ''; for (const k of Object.keys(o.bt || {})) if (k.includes('~w#')) delete o.bt[k]; o.bd3 = null; save(st); bus.emit('sfx', 'upgrade');
   return `Nhận 10 viên mỗi cấp Huyết Đan và Tụ Khí Đan, 30 Đá may mắn, 20 Đồng xu may mắn, 20 Quẻ bói, 10 Bùa bảo hộ, 28 Huyết Chiến Phù (2 lá đã tinh luyện), ${n} món đồ thừa để linh thú ăn${n < 20 ? ' (túi gần đầy)' : ''}, ${pet}200.000.000 bạc, 1.000 đá cường hóa, 2.500 tiên thạch (đủ thỉnh Tứ Linh), 60 phút Khu 2. Nguyên liệu pháp bảo: ${pb.replace(/, $/, '')}. Năm Yêu Đế và lượt đánh boss được làm mới. Bảng Đột phá có thêm nút Thử nghiệm để xem cảnh độ kiếp.`;
+}
+// admin4: mỗi loại đồ Thiên phẩm đúng cấp một món: đồ khóa phái (đồ công, đồ thủ, đủ hai loại kháng) và mọi loại đồ chung
+function redeem4(game) {
+  const st = game.state, o = st.ol, g = ogState(st), T = ogTierOfLv(o.lv), br = olBranch(o); let n = 0, own = 0;
+  for (const [sl, v, x] of ogAllKinds()) { const t = ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1), it = ogMake(st, sl, t, 5, { cls: o.cls, v, el: x.el || br, bd: 0 }); if (x.d2) it.d2 = x.d2; delete it._m; g.bag.push(it); n++; if (it.cls) own++; }
+  save(st); bus.emit('sfx', 'upgrade'); return `Nhận ${n} món Thiên phẩm cấp ${ogReq(T, 'vukhi')} trở lên: ${own} món của phái ${OL_CLASSES[o.cls].name} (đồ công, đồ thủ, kháng chính và kháng ma) và ${n - own} món đồ chung đủ loại. Túi có thể vượt số ô, đồ vẫn giữ nguyên.`;
+}
+// admin5: vật phẩm để nhập nghề ẩn, thế lực, luyện nội công; bỏ qua luôn hai chuỗi nhiệm vụ gia nhập
+function redeem5(game) {
+  const o = game.state.ol; if (o.lv < 50) return 'Nghề ẩn mở ở cấp 50, thế lực ở cấp 60. Lên cấp 50 rồi nhập lại mã (mã admin1 cho kinh nghiệm).'; const s = giftAdmin5(game); bus.emit('sfx', 'upgrade');
+  return `Nhận 60 Ẩn Môn Lệnh, 60 Thế Lực Lệnh, 200 mỗi loại Linh Thảo, Trận Thạch, Phù Mặc, 300 Bí Tịch Tàn Trang, 40 Tâm Ngộ, 60 Ngũ Hành Nguyên Châu, 60 Thần Minh Tinh Hạch, 5 Tà Thần Huyết Liên và 20.000.000 bạc. ${s ? s + '.' : 'Đã nhập môn từ trước.'}`;
 }
 export function openCodeBox(game) {
   if (boxEl) return; ui.olMenu = false;

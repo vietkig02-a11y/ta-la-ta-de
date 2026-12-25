@@ -4,7 +4,7 @@
 //  · Mỗi lần ra đòn / thi triển chỉ phán định MỘT lần cho mỗi mục tiêu: chiêu nhiều nhát cũng né trọn, chí mạng trọn
 //  · Ba lối đánh, mỗi lối một hệ cận chiến + một hệ tầm xa; cận chiến mạnh hơn 15% (sát thương và khí huyết)
 // ============================================================
-import { OL_CLASSES, OL_SKILLS, OL_DP, OL_DP2, OL_CAP1, OL_CAP2, olDp, olMobExp, olMobGold } from './oldata.js?v=150556';
+import { OL_CLASSES, OL_SKILLS, OL_DP, OL_DP2, OL_CAP1, OL_CAP2, olDp, olMobExp, olMobGold } from './oldata.js?v=164042';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ROLE = {
@@ -14,10 +14,10 @@ export const ROLE = {
 };
 export const ROLE_OF = { nguykhisuong: 'cuong', duchongnhan: 'cuong', tadiem: 'phan', tadaouan: 'phan', tantamtu: 'linh', covandao: 'linh' };
 export const roleOf = cls => ROLE[ROLE_OF[cls]] || ROLE.linh;
-// tinh chỉnh từng hệ [công lực, khí huyết, lực đánh người]: dò bằng mô phỏng thách đấu 6×6 (cùng cấp, cùng đồ, có bị động, hộ thể, phản đòn) cho tới khi không hệ nào áp đảo hệ nào
-export const BAL = { tadiem: [0.98, 0.8, 1], nguykhisuong: [1, 1.14, 1.32], tantamtu: [1.03, 1.2, 1], covandao: [1.14, 1.29, 1], duchongnhan: [1.1, 1.24, 1.26], tadaouan: [1.06, 1.1, 1] };
-const BAL0 = [1, 1, 1];
-export const pvpK = (cls, L) => 1 + ((BAL[cls] || BAL0)[2] - 1) * clamp((L - 15) / 35, 0, 1);
+// tinh chỉnh từng hệ [công lực, khí huyết, lực đánh người khi theo chính đạo, khi theo ma đạo]: dò bằng mô phỏng thách đấu 6×6 (cùng cấp, cùng đồ, có bị động, hộ thể, phản đòn) cho tới khi không hệ nào áp đảo hệ nào
+export const BAL = { tadiem: [0.98, 0.8, 1.05, 1], nguykhisuong: [1, 1.14, 1.12, 1.15], tantamtu: [1.03, 1.2, 1.07, 1.09], covandao: [1.14, 1.29, 1.2, 1.16], duchongnhan: [1.1, 1.24, 1.07, 1.22], tadaouan: [1.06, 1.1, 1.05, 1.01] };
+const BAL0 = [1, 1, 1, 1];
+export const pvpK = (cls, L, br) => 1 + ((BAL[cls] || BAL0)[br === 'm' ? 3 : 2] - 1) * clamp((L - 15) / 35, 0, 1);
 export const MELEE_K = 1.15;
 export const isMelee = cls => !(OL_CLASSES[cls] || {}).ranged;
 // trần tỉ lệ (%)
@@ -39,7 +39,7 @@ export function calc(o, g, B = {}, br = 'p', mount = 1) {
   const dp = olDp(o);
   if (dp) { atk *= OL_DP.atk; hp *= OL_DP.hp; mp *= OL_DP.mp; def *= OL_DP.def; crit += OL_DP.crit; }
   if (dp >= 2) { atk *= OL_DP2.atk; hp *= OL_DP2.hp; mp *= OL_DP2.mp; def *= OL_DP2.def; crit += OL_DP2.crit; }
-  atk *= (1 + (g.atk || 0)) * (1 + (B.atk || 0)); hp *= 1 + (g.hp || 0); mp *= 1 + (g.mpp || 0); def = def * (1 + (g.defp || 0) + (B.def || 0)) + (g.def || 0);
+  atk *= (1 + (g.atk || 0)) * (1 + (B.atk || 0)); hp *= (1 + (g.hp || 0)) * (1 + (B.hpP || 0)); mp *= 1 + (g.mpp || 0); def = def * (1 + (g.defp || 0) + (B.def || 0)) + (g.def || 0);
   const r1 = v => Math.round(v * 10) / 10;
   return { atk: Math.round(atk), hp: Math.round(hp), mp: Math.round(mp), def: Math.round(def), crit: r1(Math.min(CAP.crit, crit)), dodge: r1(Math.min(CAP.dodge, dodge)), counter: r1(Math.min(CAP.counter, counter)), pen: r1(Math.min(CAP.pen, pen)),
     spd: 250 * C.spd * (1 + Math.min(0.3, g.spd || 0)) * mount,

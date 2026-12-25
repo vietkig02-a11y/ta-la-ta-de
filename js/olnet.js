@@ -1,20 +1,20 @@
 // Bản Online · MẠNG: kết nối máy chủ (olserver/), tài khoản, lưu nhân vật lên máy chủ, thấy người chơi khác,
 // chat (thế giới / bang / đội / riêng), tổ đội chia kinh nghiệm, bang hội, PK.
 // Địa chỉ máy chủ: OL_SERVER trong js/olcfg.js (có thể thử bằng ?olserver=ws://… trên thanh địa chỉ).
-import { drawVk, dressOf, vkInfo, outfitCode, wlOf } from './olvk.js?v=150556';
-import { W, H, bus, input, assets, gfx } from './core.js?v=150556';
-import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=150556';
-import { atlases } from './entities.js?v=150556';
-import { idlePose, drawSeated, SIT } from './sprites.js?v=150556';
-import { titleByName, drawPlaque } from './oldanh.js?v=150556';
-import { addText, pfx } from './combat.js?v=150556';
-import { ui, button, toast, note, FONT } from './ui.js?v=150556';
-import { save } from './quest.js?v=150556';
-import { OL_SERVER } from './olcfg.js?v=150556';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=150556';
-import { SCENES } from './data.js?v=150556';
-import { pvpK } from './olluat.js?v=150556';
-import { dtProc, dtTake, dtDeal } from './oldt.js?v=150556';
+import { drawVk, dressOf, vkInfo, outfitCode, wlOf } from './olvk.js?v=164042';
+import { W, H, bus, input, assets, gfx } from './core.js?v=164042';
+import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=164042';
+import { atlases } from './entities.js?v=164042';
+import { idlePose, drawSeated, SIT } from './sprites.js?v=164042';
+import { titleByName, drawPlaque } from './oldanh.js?v=164042';
+import { addText, pfx } from './combat.js?v=164042';
+import { ui, button, toast, note, FONT } from './ui.js?v=164042';
+import { save } from './quest.js?v=164042';
+import { OL_SERVER } from './olcfg.js?v=164042';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=164042';
+import { SCENES } from './data.js?v=164042';
+import { pvpK } from './olluat.js?v=164042';
+import { dtProc, dtTake, dtDeal } from './oldt.js?v=164042';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -101,7 +101,7 @@ class Remote {
       globalThis.__olDrawPet(ctx, P); }
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(this.x, this.y, 24, 8, 0, 0, 7); ctx.fill(); ctx.restore();
     let lift = 0, rode = false; const MO = this.mt && !this.dead ? thuOf(this.mt) : null;
-    if (MO && thuReady(this.c, MO.id)) { rode = drawMounted(ctx, MO, this.c, this.x, this.y, this.dir || 0, this.scale, { moving: this.moving }) < 0; lift = UP.v; }
+    if (MO && thuReady(this.c, MO.id)) { rode = drawMounted(ctx, MO, this.c, this.x, this.y, this.dir || 0, this.scale, { who: this, moving: this.moving }) < 0; lift = UP.v; }
     const an = this.dead ? 'fall' : this.moving && !lift && A.m.anims.run ? 'run' : 'walk';
     const V = this.vt == null || this.dead ? null : { cls: this.c, br: this.br, tier: this.vt, wl: wlOf(this.of) }; if (V) { if (!gfx.low && globalThis.__olOrbit) globalThis.__olOrbit(ctx, this.c, this.br, this.x, this.y - lift, this.scale, false); drawVk(ctx, this, this.x, this.y - lift, this.dir || 0, this.scale, V); }
     if (rode) { /* người ngồi đã vẽ cùng thú */ }
@@ -145,7 +145,7 @@ function pvpFlush(game, dt) { for (const [n, q] of PQ) { q.t -= dt; if (q.t > 0)
 // máy chủ chỉ chuyển { from, dmg, crit, x, y }: hai cờ xuyên giáp và phản đòn gửi kèm trong 2 bit cuối của số sát thương
 const pack = (d, pen, back) => (Math.max(1, Math.round(d / 4)) << 2) | (pen ? 1 : 0) | (back ? 2 : 0);
 function pvpHit(game, r, k) {
-  const S = globalThis.__olStats(game.state, game.player), o = game.state.ol; let d = S.atk * k * (1 + (S.dmg || 0)) * pvpK(o.cls, o.lv) * dtDeal(game.player); const crit = Math.random() * 100 < S.crit, pen = Math.random() * 100 < S.pen; if (crit) d *= 2;
+  const S = globalThis.__olStats(game.state, game.player), o = game.state.ol; let d = S.atk * k * (1 + (S.dmg || 0)) * pvpK(o.cls, o.lv, S.br) * dtDeal(game.player); const crit = Math.random() * 100 < S.crit, pen = Math.random() * 100 < S.pen; if (crit) d *= 2;
   d = Math.round(d * (0.94 + Math.random() * 0.12)); send({ t: 'hit', to: r.n, dmg: pack(d, pen, false), crit, pen, lv: o.lv });
   addText(r.x, r.y - 140, (crit ? 'Chí mạng! ' : pen ? 'Xuyên giáp! ' : '') + d, '#ffb0e0', crit ? 20 : 17);
 }
@@ -174,7 +174,7 @@ export function drawNetLabels(ctx, game) {
   if (!netOn()) return; const sc = game.scene;
   for (const r of netActors(game)) {
     const A = atlases[WALK[r.c]], th = A && A.topH ? A.topH() : null, [sx, sy] = sc.toScreen(r.x, r.y - (th ? th * r.scale + 8 : 128) * sc.scaleAt(r.y) - (r.lift || 0)), C = OL_CLASSES[r.c];
-    const T = r.ti && titleByName(r.ti); if (T) drawPlaque(ctx, T, sx, sy - 50, 0.5, r.n.length * 7); else if (r.ti) text(ctx, `「${r.ti}」`, sx, sy - 34, 12, '#ffcf6a', { align: 'center', bold: true });
+    const hideT = game.state.ol && game.state.ol.noTiA, T = !hideT && r.ti && titleByName(r.ti); if (T) drawPlaque(ctx, T, sx, sy - 50, 0.5, r.n.length * 7); else if (r.ti && !hideT) text(ctx, `「${r.ti}」`, sx, sy - 34, 12, '#ffcf6a', { align: 'center', bold: true });
     text(ctx, `${r.cl ? `[${r.cl}] ` : ''}${r.n} · Cấp ${r.lv}`, sx, sy - 18, 13, r.pk ? '#ff8a7a' : NET.party.mem.some(m => m.n === r.n) ? '#9fe68a' : '#bfe3ff', { align: 'center', bold: true });
     if (r.mh) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(sx - 30, sy - 12, 60, 5); ctx.fillStyle = '#ff6a5a'; ctx.fillRect(sx - 30, sy - 12, 60 * Math.max(0, Math.min(1, r.hp / r.mh)), 5); }
     const [bx, by] = sc.toScreen(r.x, r.y); ui.buttons.push({ x: bx - 34, y: sy - 30, w: 68, h: by - sy + 30, onClick: () => { ui.olCtx = { n: r.n, x: bx, y: by - 60 }; } });

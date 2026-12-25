@@ -4,23 +4,23 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { phuDraw } from './olphu.js?v=150556';
-import { pbPlayer } from './olphapbao.js?v=150556';
-import { assets, gfx } from './core.js?v=150556';
-import { atlases } from './entities.js?v=150556';
-import { Atlas } from './sprites.js?v=150556';
-import { olBranch } from './oldata.js?v=150556';
-import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=150556';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=150556';
-import { art } from './olart.js?v=150556';
-import { drawAura } from './combat.js?v=150556';
-import { tinyAtlas } from './pets.js?v=150556';
+import { phuDraw } from './olphu.js?v=164042';
+import { pbPlayer } from './olphapbao.js?v=164042';
+import { assets, gfx } from './core.js?v=164042';
+import { atlases } from './entities.js?v=164042';
+import { Atlas } from './sprites.js?v=164042';
+import { olBranch } from './oldata.js?v=164042';
+import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=164042';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=164042';
+import { art } from './olart.js?v=164042';
+import { drawAura } from './combat.js?v=164042';
+import { tinyAtlas } from './pets.js?v=164042';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
 // kiểu: st = dựng nghiêng sau vai · pair = hai chiếc hai bên · halo = vầng sau đầu · float = lơ lửng cạnh vai; h = cao trên màn hình
 export const VK = {
-  tadiem: { p: { n: 'Kim Long Hoàn', k: 'halo', h: 128, y: -66, v: 0.45, col: [255, 205, 90] }, m: { n: 'Ma Long Cốt Hoàn', k: 'halo', h: 128, y: -66, v: -0.45, col: [170, 90, 255] } },
+  tadiem: { p: { n: 'Cửu Long Pháp Luân', k: 'halo', luan: 'olu_luan_p', h: 141, y: -70, v: 0.32, col: [255, 205, 90] }, m: { n: 'Ma Long Pháp Luân', k: 'halo', luan: 'olu_luan_m', h: 141, y: -70, v: -0.32, col: [190, 90, 255] } },
   nguykhisuong: { p: { n: 'Kiếm đang mặc', k: 'st', h: 126, w: 1, col: [120, 205, 255] }, m: { n: 'Huyết Ma Cự Kiếm', k: 'st', h: 122, col: [255, 60, 60] } },
   tantamtu: { p: { n: 'Song nhận đang mặc', k: 'float', h: 88, w: 1, col: [255, 160, 200] }, m: { n: 'Bỉ Ngạn Liêm', k: 'st', h: 124, col: [235, 40, 70] } },
   covandao: { p: { n: 'Tinh La Kỳ Bàn', k: 'board', h: 98, col: [130, 170, 255] }, m: { n: 'Hắc Tinh Luân', k: 'halo', h: 84, col: [160, 80, 255] } },
@@ -46,6 +46,20 @@ function wpnShine(ctx, name, V, h, t, lite) {   // đang ở hệ tọa độ c�
   else if (V.k === 'board') for (const s of [-1, 1]) put(s * h * 0.36, 0, s * 0.08, h * 1.02);
   else put(0, 0, 0, h * 1.13);
 }
+// pháp luân ba tầng: vành ngoài, vành giữa, lõi — xoay ngược chiều, nghiêng nhẹ như đĩa thật, tia sáng tỏa sau vành, đốm sáng chạy quanh mép
+const LUAN = { olu_luan_p: [[0, 0, 560, 1], [562, 0, 392, 0.7], [964, 0, 221, 0.395]], olu_luan_m: [[0, 0, 560, 1], [562, 0, 364, 0.65], [964, 0, 206, 0.368]] }, HALO = new Map();
+function haloOf(col) { const key = col.join(); let c = HALO.get(key); if (c) return c; c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d'), r = g.createRadialGradient(80, 80, 8, 80, 80, 80), q = a => `rgba(${key},${a})`; r.addColorStop(0, q(0.5)); r.addColorStop(0.42, q(0.16)); r.addColorStop(0.72, q(0.5)); r.addColorStop(0.8, q(0.34)); r.addColorStop(1, q(0)); g.fillStyle = r; g.fillRect(0, 0, 160, 160); HALO.set(key, c); return c; }
+function luan(ctx, name, V, h, t, up, col, lite, o) {
+  const im = art(name), P = LUAN[name]; if (!im) return false; const v = V.v, D = h * (1 + 0.16 * up), pu = 0.5 + 0.5 * Math.sin(t * 2.2), tilt = 0.965 + 0.035 * Math.sin(t * 0.7), hi = [col[0] * 0.4 + 153, col[1] * 0.4 + 153, col[2] * 0.4 + 153].map(Math.round).join(); ctx.scale(tilt, 1);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.22 * pu + 0.3 * up; const H1 = D * 1.32; ctx.drawImage(haloOf(col), -H1 / 2, -H1 / 2, H1, H1);
+  if (!lite) { ctx.rotate(t * v * 0.5); for (let i = 0; i < 8; i++) { ctx.rotate(Math.PI / 4); const L = D * (0.6 + 0.09 * Math.sin(t * 1.7 + i * 1.9)) * (1 + 0.25 * up), w = D * 0.05, g = ctx.createLinearGradient(0, -D * 0.3, 0, -L); g.addColorStop(0, `rgba(${hi},0.5)`); g.addColorStop(1, `rgba(${col.join()},0)`); ctx.globalAlpha = 0.5 + 0.3 * up; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-w, -D * 0.3); ctx.lineTo(0, -L); ctx.lineTo(w, -D * 0.3); ctx.fill(); } } ctx.restore();
+  const put = ([sx, sy, s, k], rot, z = 1) => { const d = D * k * z; ctx.save(); ctx.rotate(rot); ctx.drawImage(im, sx, sy, s, s, -d / 2, -d / 2, d, d); ctx.restore(); }, r0 = t * v + up * 1.2 * Math.sign(v), r1 = -t * v * 1.9, r2 = t * v * 0.8;
+  put(P[0], r0); put(P[1], r1); put(P[2], r2, 1 + 0.05 * pu); if (lite) return true;
+  // ánh sáng quét một vòng trên vành ngoài, lõi rực theo nhịp thở
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.16 + 0.24 * pu + 0.4 * up; put(P[2], r2, 1 + 0.05 * pu); ctx.globalAlpha = 0.12 + 0.3 * up; put(P[0], r0); const sw = t * 1.5; ctx.globalAlpha = 0.9; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { ctx.strokeStyle = `rgba(${hi},${0.55 - i * 0.16})`; ctx.lineWidth = D * (0.02 + 0.016 * i); ctx.beginPath(); ctx.arc(0, 0, D * 0.455, sw - 0.5 - i * 0.16, sw); ctx.stroke(); }
+  for (let i = 0; i < 6; i++) { const a = -t * v * 2.4 + i * 1.0472, r = D * (0.5 + 0.02 * Math.sin(t * 3 + i)), s = D * (0.013 + 0.008 * Math.sin(t * 4 + i * 2)); ctx.globalAlpha = 0.9; ctx.fillStyle = `rgb(${hi})`; ctx.beginPath(); ctx.arc(Math.cos(a) * r, Math.sin(a) * r, Math.max(0.6, s), 0, 7); ctx.fill(); } ctx.restore();
+  if (o.gm) wpnShine(ctx, 'ol_wngoc', V, D * 0.86, t + 1.6, lite); if (o.ph) wpnShine(ctx, 'ol_wphu', V, D * 0.86, t, lite); return true;
+}
 // a: đối tượng giữ nhịp (người chơi / người khác / bảng); o: { cls, br, tier (0–5 hào quang), ph, gm (binh khí đã yểm phù, khảm ngọc), cast 0..1, front, face (đứng yên trong bảng) }
 export function drawVk(ctx, a, x, y, dir, sc, o) {
   const V = vkOf(o.cls, o.br), P = POSE[dir & 7], im = art(V.w ? 'ol_wpn_' + o.cls : 'ol_vk'), cw = V.w ? 200 : CW, ch = V.w ? 360 : CH; if (!im) return; const fr = V.k === 'halo' ? P[2] : P[2]; if (!!fr !== !!o.front) return;
@@ -61,6 +75,7 @@ export function drawVk(ctx, a, x, y, dir, sc, o) {
   const sway = Math.sin(t * 1.3) * 0.05, al = 1;
   if (V.k === 'st') one(P[0], -66, P[1] * (1 - up) + sway - up * 0.02, 0, 1, al);
   else if (V.k === 'board') one(P[0] * 0.3, -76 + Math.sin(t * 1.7) * 2, sway * 1.5 * (1 - up) - up * 0.12, 0, 1, al, dir === 2 || dir === 6 ? 0.66 : 1);
+  else if (V.luan && (() => { ctx.save(); ctx.translate(x + P[0] * 0.5 * S + lx, y + V.y * S + ly + bob * 0.6 - up * 14 * S); ctx.imageSmoothingQuality = lite ? 'low' : 'high'; const ok = luan(ctx, V.luan, V, V.h * S, t, up, col, lite, o); ctx.restore(); return ok; })()) { /* đã vẽ pháp luân */ }
   else if (V.k === 'halo') { ctx.save(); one(P[0] * 0.5, V.y ?? -88, t * (V.v ?? 0.7), 0, 1); ctx.restore(); }
   else { const s = dir >= 1 && dir <= 3 ? 1 : dir >= 5 ? -1 : 1, d = (dir === 0 || dir === 4 ? 36 : 31) * s; if (V.w) { one(d, -82, 0.55 + sway * 2, 0, 1); one(d, -82, -0.55 + sway * 2, 0, 1); } else one(d, -84, sway * 2, 0, 1); }
   // tinh điểm bay quanh (tính theo thời gian, không cấp phát)
@@ -87,7 +102,11 @@ export function vkPlayer(ctx, p, front) {
 globalThis.__olVk = vkPlayer;
 // HÀO QUANG BỘ ĐỒ (đủ 10 món cùng bậc): dùng lại tranh hào quang của bản truyện, mỗi nhân vật và nhánh tu một kiểu; phẩm càng cao càng rực
 const AUR = { tadiem: ['long', 'tim', [255, 190, 80], [205, 90, 255]], nguykhisuong: ['kiem', 'huyet', [255, 235, 170], [255, 60, 60]], tantamtu: ['hoa', 'hacam', [255, 140, 185], [220, 50, 60]], covandao: ['tinh', 'loi', [130, 150, 255], [150, 100, 255]], duchongnhan: ['phuong', 'ma', [255, 130, 50], [190, 80, 230]], tadaouan: ['bang', 'thuy', [120, 200, 255], [90, 190, 230]] };
-export function setAura(ctx, cls, br, q, x, y, sc, k = 1) { const A = AUR[cls]; if (!A || !(q > 0)) return; const m = br === 'm' ? 1 : 0; drawAura(ctx, { x, y, scale: sc, dk: 0.92 + q * 0.035 }, A[2 + m], (0.42 + q * 0.11) * k, A[m]); }
+export const SA_T = 3, SA_ON = 1.9;   // cứ 3 giây dâng lên một lần, mỗi lần 8 khung chạy trong 1,9 giây (chậm hơn trước hơn hai lần) rồi tan
+export function setAura(ctx, cls, br, q, x, y, sc, k = 1, off = 0) {
+  const A = AUR[cls]; if (!A || !(q > 0)) return; const u = (now() + off) % SA_T; if (u > SA_ON) return; const m = br === 'm' ? 1 : 0, e = Math.min(1, u / 0.35, (SA_ON - u) / 0.55), rise = 1 + 0.06 * Math.sin(u / SA_ON * Math.PI);
+  drawAura(ctx, { x, y, scale: sc * rise, dk: 0.92 + q * 0.035 }, A[2 + m], (0.5 + q * 0.12) * k * e, A[m], u / SA_ON * 7.99);
+}
 
 // ---------- TRANG PHỤC THEO ĐỒ ----------
 const AT = { tadiem: ['tadiem', 'hf_tadiem'], nguykhisuong: ['nv_nguykhisuong', 'cb_nguykhisuong'], tantamtu: ['tantamtu', 'tantamtu2'], covandao: ['covandao', 'm_cvd'], duchongnhan: ['duchongnhan', 'm_dhn1'], tadaouan: ['nv_tadaouan', 'cb_tadaouan'] };

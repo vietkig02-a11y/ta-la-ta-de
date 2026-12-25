@@ -1,8 +1,8 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand, gfx } from './core.js?v=150556';
-import { SCENES } from './data.js?v=150556';
-import { groundFx } from './olgfx.js?v=150556';
-import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=150556';
+import { W, H, assets, clamp, rand, gfx } from './core.js?v=164042';
+import { SCENES } from './data.js?v=164042';
+import { groundFx } from './olgfx.js?v=164042';
+import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=164042';
 
 function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -175,8 +175,9 @@ export class Scene {
 
   follow(t, dt) {
     const vw = W / this.zoom, vh = H / this.zoom;
+    const O = this.camOut || 0; if (O) { const k = 1 - Math.pow(0.001, dt), tx = clamp(t.x - vw / 2, -O, this.w - vw + O), ty = clamp(t.y - vh / 2 - 40, -O, this.h - vh + O * 0.4); this.cam.x += (tx - this.cam.x) * k; this.cam.y += (ty - this.cam.y) * k; return; }   // cảnh độ kiếp: máy quay được lấn ra ngoài mép bản đồ để nhân vật luôn ở giữa
     const tx = vw >= this.w ? (this.w - vw) / 2 : clamp(t.x - vw / 2, 0, this.w - vw);
-    const ty = vh >= this.h ? (this.h - vh) / 2 : clamp(t.y - vh / 2 - 40, 0, this.h - vh);
+    const cy = this.def.camY, ty = cy ? clamp(t.y - vh / 2 - 40, cy[0], cy[1]) : vh >= this.h ? (this.h - vh) / 2 : clamp(t.y - vh / 2 - 40, 0, this.h - vh);   // camY: bản đồ giữ máy quay trong một dải dọc
     const k = 1 - Math.pow(0.001, dt);
     this.cam.x += (tx - this.cam.x) * k; this.cam.y += (ty - this.cam.y) * k;
   }
