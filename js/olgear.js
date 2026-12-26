@@ -8,13 +8,13 @@
 //  · Cộng dồn từ trang bị: hồi máu, hồi chân khí, né đòn không quá 70%, mỗi chỉ số phần trăm khác không quá 80%
 // Ảnh: ol_eqs_<phái>.webp (đồ trường phái khóa nhân vật: 4 cột trường phái × mũ, áo, quần, vũ khí) · ol_eqsp.webp (giày, găng, nhẫn Sát Phạt) · ol_eqs1/2.webp (đồ trường phái chung, bậc thấp / cao)
 //      ol_eqc_<phái>.webp (đồ khóa phái, 10 cột ô × 6 hàng kiểu) · ol_eqd1/2.webp (đồ chung đặc biệt) · ol_eq_icons.webp (đồ chung thường).
-import { W, H, bus, assets } from './core.js?v=290176';
-import { addText } from './combat.js?v=290176';
-import { ui, button, toast, note, FONT } from './ui.js?v=290176';
-import { save } from './quest.js?v=290176';
-import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=290176';
-import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=290176';
-import { art } from './olart.js?v=290176';
+import { W, H, bus, assets } from './core.js?v=294766';
+import { addText } from './combat.js?v=294766';
+import { ui, button, toast, note, FONT } from './ui.js?v=294766';
+import { save } from './quest.js?v=294766';
+import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=294766';
+import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=294766';
+import { art } from './olart.js?v=294766';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];

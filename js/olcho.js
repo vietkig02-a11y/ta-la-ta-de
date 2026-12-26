@@ -2,19 +2,19 @@
 //  · Phải có mặt ở Vạn Bảo Phường mới mua bán được; ở nơi khác chỉ xem và gọi dịch chuyển.
 //  · Thẻ Người chơi: sạp của người thật đang trên mạng, mua là trừ thẳng món trên sạp họ. Thẻ Hàng trong chợ: đạo hữu máy bán, đổi mỗi 30 phút.
 //  · Sạp của mình: đạo hữu máy cũng mua, giá càng gần giá thị trường càng bán nhanh, đắt quá thì không ai mua. Sạp vẫn bán khi thoát game.
-import { W, H, bus } from './core.js?v=290176';
-import { ui, button, toast, note, FONT } from './ui.js?v=290176';
-import { save } from './quest.js?v=290176';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=290176';
-import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=290176';
-import { OG_Q, ogState, ogLines, ogKind, ogReq, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogTierOfLv } from './olgear.js?v=290176';
-import { randGem } from './olextra.js?v=290176';
-import { randPhu } from './olphu.js?v=290176';
-import { botAt } from './olbot.js?v=290176';
-import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=290176';
-import { askLine } from './olnhap.js?v=290176';
-import { onNet, toOne, toFast, toAll, peer, netOn } from './olnet.js?v=290176';
-import { tach } from './olngu.js?v=290176';
+import { W, H, bus } from './core.js?v=294766';
+import { ui, button, toast, note, FONT } from './ui.js?v=294766';
+import { save } from './quest.js?v=294766';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=294766';
+import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=294766';
+import { OG_Q, ogState, ogLines, ogKind, ogReq, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogTierOfLv } from './olgear.js?v=294766';
+import { randGem } from './olextra.js?v=294766';
+import { randPhu } from './olphu.js?v=294766';
+import { botAt } from './olbot.js?v=294766';
+import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=294766';
+import { askLine } from './olnhap.js?v=294766';
+import { onNet, toOne, toFast, toAll, peer, netOn } from './olnet.js?v=294766';
+import { tach } from './olngu.js?v=294766';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), G = () => globalThis.__tldGame, MAXS = 30, FEE = 0.05, SLOT = 30 * 60e3, KEEP = 72 * 3600e3, rid = () => Math.random().toString(36).slice(2, 9);
 const inCho = g => g.scene && g.scene.id === 'ol_cho', round = v => { const p = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, v))) - 2); return Math.max(1, Math.round(v / p) * p); };

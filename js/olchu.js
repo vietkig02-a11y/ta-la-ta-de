@@ -4,10 +4,10 @@
 //  · Quanh chữ là tranh động Gemini vẽ: t dải kim quang bảy sắc, sen vàng nở khép, lông vũ · m hai làn mực trôi, tiên hạc bay ngang · h lụa huyết mặc, bỉ ngạn nở khép, cánh hoa bay
 //  Tranh: olu_tc_t, olu_tc_h (4 × 4 khung 336 × 189, bông hoa ở 100 px bên trái, cánh rơi ở 80 px bên phải, giữa là dải lụa kéo giãn theo bề ngang chữ) · olu_tc_m (làn mực 672 × 378, tiên hạc bên phải) · olu_hhoa (cánh bỉ ngạn)
 // ============================================================
-import { gfx } from './core.js?v=290176';
-import { FONT } from './ui.js?v=290176';
-import { art } from './olart.js?v=290176';
-import { dich, NGU } from './olngu.js?v=290176';
+import { gfx } from './core.js?v=294766';
+import { FONT } from './ui.js?v=294766';
+import { art } from './olart.js?v=294766';
+import { dich, NGU } from './olngu.js?v=294766';
 
 const TAU = Math.PI * 2, SZ = 46, CH = 92, N = 16, DEM = 22, CF = new Map(), now = () => performance.now() / 1000;
 const PH = `"Charm",${NGU === 'zh' ? '"STKaiti","KaiTi","Kaiti SC","DFKai-SB",' : ''}${FONT}`, thoS = s => NGU === 'vi' ? s : '\u2060' + s;   // \u2060: chữ đã dịch rồi, khỏi tra lại từng chữ cái

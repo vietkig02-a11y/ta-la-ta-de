@@ -1,17 +1,17 @@
 // ============================================================
 // BẢNG NGHỀ ẨN · THẾ LỰC · CHẾ TÁC · KHO LINH VẬT (bản Online) — luật ở olng.js, dữ liệu ở olngd.js
 // ============================================================
-import { W, H, bus, input } from './core.js?v=290176';
-import { ui, button, toast } from './ui.js?v=290176';
-import { save } from './quest.js?v=290176';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=290176';
-import { cell } from './olart.js?v=290176';
-import { askBox } from './olbao.js?v=290176';
+import { W, H, bus, input } from './core.js?v=294766';
+import { ui, button, toast } from './ui.js?v=294766';
+import { save } from './quest.js?v=294766';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=294766';
+import { cell } from './olart.js?v=294766';
+import { askBox } from './olbao.js?v=294766';
 
-import { skArt } from './olcity.js?v=290176';
-import * as D from './olngd.js?v=290176';
-import { ngOf, tlOf, ngmOf, ngiOf, ngP, ngIn, tlIn, ngStep, tlStep, stepDone, stepText, ngJoin, tlJoin, upExt, ngNext, tlNext, useNg, extText, extDur, slotIx, slotFits, setSlot, craft, craftP, giaiW, craftCost, craftWhy, useMon, useCd, monIcon, ngmIcon, danOn, qkOf, tlB, qEvent } from './olng.js?v=290176';
-import { tach } from './olngu.js?v=290176';
+import { skArt } from './olcity.js?v=294766';
+import * as D from './olngd.js?v=294766';
+import { ngOf, tlOf, ngmOf, ngiOf, ngP, ngIn, tlIn, ngStep, tlStep, stepDone, stepText, ngJoin, tlJoin, upExt, ngNext, tlNext, useNg, extText, extDur, slotIx, slotFits, setSlot, craft, craftP, giaiW, craftCost, craftWhy, useMon, useCd, monIcon, ngmIcon, danOn, qkOf, tlB, qEvent } from './olng.js?v=294766';
+import { tach } from './olngu.js?v=294766';
 const { NGHE, NG_ID, THELUC, TL_ID, NG_MATS, MON, PHAM, GIAI, NG_Q, TL_Q, NG_LV, TL_LV, pc } = D;
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, box = (ctx, x, y, w, h, f = 'rgba(255,255,255,0.05)', s, r = 10) => { ctx.fillStyle = f; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); if (s) { ctx.strokeStyle = s; ctx.lineWidth = 1.6; ctx.stroke(); } };
 function wrap(ctx, s, x, y, w, sz, lh, col, n = 3) { ctx.font = `${sz}px sans-serif`; let l = '', i = 0; for (const k of tach(s || '')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { if (i < n) txt(ctx, l, x, y + i * lh, sz, col); i++; l = k; } else l = q; } if (l && i < n) { txt(ctx, l, x, y + i * lh, sz, col); i++; } return i; }

@@ -2,18 +2,18 @@
 //  1) Thủ Hộ Trận Nhãn   · thủ thành theo đợt (kiểu Wave Defense / Dungeon Defenders): giữ Linh Thạch Trận Nhãn qua 10 đợt, cứ 3 đợt một boss.
 //  2) Chiến Trường Đoạt Ấn · chiếm cứ điểm (kiểu Arathi Basin / Dynasty Warriors chiếm doanh trại): 3 trận ấn, đứng gần để chiếm, ấn đang giữ cộng điểm, ai đủ 300 điểm thắng.
 //  3) Luân Hồi Ảo Cảnh   · roguelike (kiểu Hades / Soulstone Survivors): ải nối ải, xong mỗi ải chọn 1 trong 3 phúc lành, quái mạnh dần, chết là hết lượt.
-import { W, H, assets, bus } from './core.js?v=290176';
-import { ENEMIES, ARENA, makeEquip, EQ_Q, eqName } from './data.js?v=290176';
-import { Enemy, Player } from './entities.js?v=290176';
-import { Scene } from './world.js?v=290176';
-import { addText, addFx, pfx, fx, clearLoops, setBaseWeather, STATUS, applyStatus } from './combat.js?v=290176';
-import { ui, button, toast, note, FONT } from './ui.js?v=290176';
-import { save } from './quest.js?v=290176';
-import { makeFoe, leaveArena, drawEqIcon } from './arena.js?v=290176';
-import { initTDC, updateTDC, drawTDCHud, finishTDC } from './dienkich.js?v=290176';
+import { W, H, assets, bus } from './core.js?v=294766';
+import { ENEMIES, ARENA, makeEquip, EQ_Q, eqName } from './data.js?v=294766';
+import { Enemy, Player } from './entities.js?v=294766';
+import { Scene } from './world.js?v=294766';
+import { addText, addFx, pfx, fx, clearLoops, setBaseWeather, STATUS, applyStatus } from './combat.js?v=294766';
+import { ui, button, toast, note, FONT } from './ui.js?v=294766';
+import { save } from './quest.js?v=294766';
+import { makeFoe, leaveArena, drawEqIcon } from './arena.js?v=294766';
+import { initTDC, updateTDC, drawTDCHud, finishTDC } from './dienkich.js?v=294766';
 const TDC_M = { id: 'tdc', name: 'Thiên Diện Diễn Cục', scene: 'cd_tdc', col: [255, 150, 200] };
-import { dqMode, initDQ, tickDQ, drawDQHud, finishDQ } from './doiquyet.js?v=290176';
-import { tach } from './olngu.js?v=290176';
+import { dqMode, initDQ, tickDQ, drawDQHud, finishDQ } from './doiquyet.js?v=294766';
+import { tach } from './olngu.js?v=294766';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }

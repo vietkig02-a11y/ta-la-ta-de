@@ -1,12 +1,12 @@
 // THÚ CƯỠI (có Ngự Kiếm) và LINH THÚ (nở ngẫu nhiên từ trứng, thăng cấp, theo chủ đánh địch).
 // Ảnh do Gemini vẽ theo nét truyện (gửi kèm ảnh mẫu): assets/mounts.webp (4×2 ô, nhìn ngang quay phải) · assets/pets.webp (4×4: 12 linh thú + 4 trứng).
 // Linh thú lấy từ các linh vật trong truyện: năm Diễm quỷ, Thanh Nhi hóa cú, Thanh Nga, Ma Xà, Thiên Kình, Thanh Giao, Hỏa Long Lân, Phượng Hoàng, Nguyên Linh.
-import { W, H, assets, bus, input, bitmap, lay } from './core.js?v=290176';
-import { realmAtk } from './data.js?v=290176';
-import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=290176';
-import { ui, button, toast, note, FONT } from './ui.js?v=290176';
-import { save } from './quest.js?v=290176';
-import { Atlas, SIT } from './sprites.js?v=290176';
+import { W, H, assets, bus, input, bitmap, lay } from './core.js?v=294766';
+import { realmAtk } from './data.js?v=294766';
+import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=294766';
+import { ui, button, toast, note, FONT } from './ui.js?v=294766';
+import { save } from './quest.js?v=294766';
+import { Atlas, SIT } from './sprites.js?v=294766';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -31,13 +31,13 @@ const MB = Object.fromEntries(MOUNTS.map((m, i) => [m.id, { ...m, i }]));
 // độ cao chỗ ngồi/đứng khi vừa cưỡi vừa ra đòn (model thú không người cưỡi + Tạ Diệm ra chiêu phía trên)
 const SEAT = { ngukiem: 16, tuanma: 50, xetrau: 46, xengua: 50, thuyenrong: 34, hongquang: 30, thaitang: 36, moto: 30 };
 // model tọa kỵ 8 hướng: mr_* = có người cưỡi · mo_* = thú không người cưỡi (assets/mounts, tải khi cần)
-const LZV = '11';   // đổi khi cập nhật ảnh trong assets/mounts, assets/pets
+const LZV = new URL(import.meta.url).searchParams.get('v') || '0';   // bảng khung đi theo phiên bản game; mỗi tờ ảnh đi theo mã băm của chính nó (hv, công cụ đăng ghi) nên ảnh mới hiện ngay, ảnh cũ khỏi tải lại
 const LZ = { mounts: { at: {}, meta: null, p: null }, pets: { at: {}, meta: null, p: null }, tiny: { at: {}, meta: null, p: null } };
 function lazyAtlas(dir, n) {
   const L = LZ[dir]; if (L.at[n]) return L.at[n] === 1 ? null : L.at[n];
   if (!L.meta) { if (!L.p) L.p = lay('assets/' + dir + '/meta.json?v=' + LZV).then(r => r.json()).then(j => { L.meta = j; }).catch(() => { L.meta = {}; }); return null; }
   const m = L.meta[n]; if (!m) { L.at[n] = 1; return null; }
-  L.at[n] = 1; const u = 'assets/' + dir + '/' + n + '.webp?v=' + LZV, plain = () => assets.loadImage('__' + dir + n, u).then(im => { delete assets.img['__' + dir + n]; L.at[n] = new Atlas(im, m); }, () => {});
+  L.at[n] = 1; const u = 'assets/' + dir + '/' + n + '.webp?v=' + (m.hv || 'n' + LZV), plain = () => assets.loadImage('__' + dir + n, u).then(im => { delete assets.img['__' + dir + n]; L.at[n] = new Atlas(im, m); }, () => {});
   if (globalThis.__OL_ONLY) bitmap(u).then(b => { L.at[n] = new Atlas(b, m); }, plain); else plain();
   return null;
 }

@@ -11,9 +11,9 @@
 //  Tranh Gemini: olu_hlinh (huyết long) · olu_hnet (lụa máu, vệt mực, dây gai) · olu_hvong · olu_hgon (4×4) · olu_hhoa (4×2 cánh hoa)
 //  Đông người thì người khác chỉ còn vòng mực, của mình luôn vẽ đủ
 // ============================================================
-import { gfx } from './core.js?v=290176';
-import { art } from './olart.js?v=290176';
-import { HX } from './olx.js?v=290176';
+import { gfx } from './core.js?v=294766';
+import { art } from './olart.js?v=294766';
+import { HX } from './olx.js?v=294766';
 
 const now = () => performance.now(), SQ = 0.27, TAU = Math.PI * 2;
 const GL = {}, SG = { m: ['238,232,250,0.85', '214,204,240,0.4', '200,190,235,0'], h: ['255,120,104,0.7', '214,26,40,0.34', '120,0,14,0'] }, sang = (k = 'm') => { if (GL[k]) return GL[k]; const c = GL[k] = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 4, 64, 64, 64); [0, 0.45, 1].forEach((v, i) => r.addColorStop(v, `rgba(${SG[k][i]})`)); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; };

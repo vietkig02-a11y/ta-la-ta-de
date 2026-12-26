@@ -4,7 +4,7 @@
 //  Hồng Hoa: thủy cung giữa hồ sen · Tâm Ma: đoạn nhai nứt đôi, cầu qua vực
 //  Toạ độ: chấm bản đồ (1 chấm = 2 điểm thế giới). Ma Tình Tông giữ bố cục cũ trong pxmap.js
 // ============================================================
-import { PAL, hex, rngOf, hsh, noiseOf, buf, px, rect, tone, mix, outline, trim } from './pxkit.js?v=290176';
+import { PAL, hex, rngOf, hsh, noiseOf, buf, px, rect, tone, mix, outline, trim } from './pxkit.js?v=294766';
 
 // ---------- đá tảng tròn: nhiều khối elip chồng nhau, sáng từ trên trái, vân nứt, rêu phủ đỉnh ----------
 export function boulder(seed, w, h, pal = PAL.rock, moss = 0.4) {

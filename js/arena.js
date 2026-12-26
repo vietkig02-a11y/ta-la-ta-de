@@ -1,13 +1,13 @@
 // Đấu trường Thiên Kiêu: khiêu chiến lại các boss và cao thủ đã gặp, độ khó 1–10, thắng nhận trang bị.
-import { W, H, assets, bus } from './core.js?v=290176';
-import { ENEMIES, ARENA, AR_LV, arLv, AR_MAX, CHARACTERS, makeEquip, eqName, EQ_Q, realmName, AURA_CLS, EX_BY, REALM_RULE } from './data.js?v=290176';
-import { Enemy, Player, HELL_SKILLS, atlases, bossEvolve, BOSS_HP } from './entities.js?v=290176';
-import { Scene } from './world.js?v=290176';
-import { DIFF, DIFF_K, addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=290176';
-import { ui, button, toast, note, FONT } from './ui.js?v=290176';
-import { save } from './quest.js?v=290176';
-import { updateCD, drawCDHud } from './chedo.js?v=290176';
-import { updateVG, drawVGHud } from './vangioi.js?v=290176';
+import { W, H, assets, bus } from './core.js?v=294766';
+import { ENEMIES, ARENA, AR_LV, arLv, AR_MAX, CHARACTERS, makeEquip, eqName, EQ_Q, realmName, AURA_CLS, EX_BY, REALM_RULE } from './data.js?v=294766';
+import { Enemy, Player, HELL_SKILLS, atlases, bossEvolve, BOSS_HP } from './entities.js?v=294766';
+import { Scene } from './world.js?v=294766';
+import { DIFF, DIFF_K, addText, pfx, fx, clearLoops, setBaseWeather } from './combat.js?v=294766';
+import { ui, button, toast, note, FONT } from './ui.js?v=294766';
+import { save } from './quest.js?v=294766';
+import { updateCD, drawCDHud } from './chedo.js?v=294766';
+import { updateVG, drawVGHud } from './vangioi.js?v=294766';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const LV_NAME = ['Sơ Nhập', 'Luyện Thủ', 'Tiểu Thành', 'Tinh Anh', 'Đại Thành', 'Tông Sư', 'Thiên Kiêu', 'Tuyệt Thế', 'Vô Song', 'Thiên Đạo'];

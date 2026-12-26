@@ -9,22 +9,22 @@
 //  · Mã quà "admin4": mọi loại đồ Thiên phẩm cùng cấp (đồ phái và đồ chung) · "admin5": vật phẩm nghề ẩn, thế lực, nội công, bỏ qua nhiệm vụ gia nhập
 //  · Mã quà "admin1": kinh nghiệm, nguyên liệu, 100 tiên thạch · "admin2": bạc và đồ hiếm · "admin3": đủ các thứ mới thêm để thử, mở thêm nút Thử nghiệm. Nhập không giới hạn
 // ============================================================
-import { PHU, givePhu } from './olphu.js?v=290176';
-import { W, H, bus, input, assets } from './core.js?v=290176';
-import { addText } from './combat.js?v=290176';
-import { ui, button, toast, note, FONT } from './ui.js?v=290176';
-import { save } from './quest.js?v=290176';
-import { cell } from './olart.js?v=290176';
-import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate, OL_CLASS_IDS } from './oldata.js?v=290176';
-import { olGainExp, olStats } from './online.js?v=290176';
-import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax, ogAllKinds } from './olgear.js?v=290176';
-import { giftAdmin5 } from './olng.js?v=290176';
-import { OL_CLASSES } from './oldata.js?v=290176';
-import { giveCos, COS } from './olcos.js?v=290176';
-import { pillOf } from './olvital.js?v=290176';
-import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=290176';
-import { K2_MS } from './olcity.js?v=290176';
-import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=290176';
+import { PHU, givePhu } from './olphu.js?v=294766';
+import { W, H, bus, input, assets } from './core.js?v=294766';
+import { addText } from './combat.js?v=294766';
+import { ui, button, toast, note, FONT } from './ui.js?v=294766';
+import { save } from './quest.js?v=294766';
+import { cell } from './olart.js?v=294766';
+import { OL_CAP1, OL_CAP2, OL_MAXLV, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_DP, OL_DP2, olDp, maRate, OL_CLASS_IDS } from './oldata.js?v=294766';
+import { olGainExp, olStats } from './online.js?v=294766';
+import { ogState, ogMake, ogReq, ogTierOfLv, OG_SLOTS, ogBagMax, ogAllKinds } from './olgear.js?v=294766';
+import { giftAdmin5 } from './olng.js?v=294766';
+import { OL_CLASSES } from './oldata.js?v=294766';
+import { giveCos, COS } from './olcos.js?v=294766';
+import { pillOf } from './olvital.js?v=294766';
+import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=294766';
+import { K2_MS } from './olcity.js?v=294766';
+import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=294766';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
