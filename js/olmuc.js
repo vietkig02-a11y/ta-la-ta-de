@@ -2,14 +2,14 @@
 // HIỆU ỨNG RIÊNG CỦA TRANG PHỤC (bản Online): hào quang quanh thân · vòng dưới chân · dấu theo bước chân
 //  m THỦY MẶC HUYỀN Y: vòng thái cực mực dưới chân · trên thân là mực xoay thành vòng và lá trúc mực bay quanh · mỗi bước một giọt mực loang vòng nước
 //  h HUYẾT MẶC TÀ Y: huyết long tà ảnh vươn sau lưng, ba dải lụa huyết cuốn quanh, cánh bỉ ngạn · rồng ngậm đuôi thành vòng · mỗi bước một dấu vuốt rồng rực lửa
-//  q QUỐC SẮC KỲ BÀO: dải lụa hồng kim và bươm bướm lượn quanh, cánh mẫu đơn · đài song phượng mẫu đơn · mỗi bước nở một đóa mẫu đơn
+//  q QUỐC SẮC KỲ BÀO: dải lụa dài bay phấp phới sau lưng như tiên nữ, mỗi người một màu lụa, bướm lượn quanh, cánh hoa · đài song phượng mẫu đơn · mỗi bước nở một đóa mẫu đơn
 //  v VẠN MA TƯỚNG KHẢI: xích hồn hỏa sọ quỷ chạy quanh, ma khí và tàn lửa · ma trận đầu lâu chiến phủ · mỗi bước đất nứt, quỷ hỏa bùng lên
-//  Tranh Gemini, đều nền trong: olu_mtc, olu_mxoay (4×4), olu_mtruc (4×4 lá), olu_mgon · olu_hvong, olu_hlinh, olu_hnet (3 dải), olu_hgon, olu_hhoa · olu_qvong, olu_qhq (4×4), olu_qgon · olu_vvong, olu_vhq (4×4), olu_vgon
+//  Tranh Gemini, đều nền trong: olu_mtc, olu_mxoay (4×4), olu_mtruc (4×4 lá), olu_mgon · olu_hvong, olu_hlinh, olu_hnet (3 dải), olu_hgon, olu_hhoa · olu_qvong, olu_lua_<phái>_f|s (4×4 khung: chính diện, nghiêng trái), olu_qbuom (8 nhịp × 4 người), olu_qgon · olu_vvong, olu_vhq (4×4), olu_vgon
 //  Đông người thì người khác chỉ còn vòng dưới chân, của mình luôn vẽ đủ
 // ============================================================
-import { gfx } from './core.js?v=317196';
-import { art } from './olart.js?v=317196';
-import { HX } from './olx.js?v=317196';
+import { gfx } from './core.js?v=327681';
+import { art } from './olart.js?v=327681';
+import { HX } from './olx.js?v=327681';
 
 const now = () => performance.now(), SQ = 0.27;
 const GL = {}, SG = { m: ['238,232,250,0.85', '214,204,240,0.4', '200,190,235,0'], h: ['255,120,104,0.7', '214,26,40,0.34', '120,0,14,0'], q: ['255,226,190,0.75', '255,150,160,0.34', '255,120,150,0'], v: ['255,90,70,0.62', '130,30,170,0.36', '60,0,90,0'], kh: ['26,6,38,0.9', '34,8,48,0.45', '20,0,34,0'] };
@@ -53,6 +53,7 @@ function huyetLong(ctx, t, S, dir, ld) {
   for (let i = 0; i < n; i++) { const y0 = Math.round(i * ch / n), y1 = Math.round((i + 1) * ch / n), u = 1 - i / n, dx = (Math.sin(t * 1.5 + i * 0.3) * 7.5 + Math.sin(t * 2.7 + i * 0.66) * 1.6) * u * S; g.drawImage(im, 0, y0 * im.height / ch, im.width, (y1 - y0) * im.height / ch, (m + dx) * Q, y0, w * Q, y1 - y0); }
   const ve = (al, z) => { ctx.globalAlpha = al; ctx.drawImage(KL, 0, 0, cw, ch, (-w / 2 - m) * z, -h * z, (w + m * 2) * z, h * z); }; ctx.save(); ctx.translate(6 * S * fl, -4 * S); ctx.scale(fl, 1); if (!ld) { ctx.save(); ctx.translate(0, 4 * S); ctx.globalCompositeOperation = 'lighter'; ve(0.16 + 0.07 * Math.sin(t * 2.3), 1.06); ctx.restore(); } ve((ld ? 0.6 : 0.78) + 0.07 * Math.sin(t * 2.1), 1); ctx.restore();
 }
+const LUA = { nguykhisuong: 0, tantamtu: 1, duchongnhan: 2, tadaouan: 3 }, CANH = ['#ff9db0', '#ffc2d4', '#ffb27a', '#a9d8ff'];   // hàng bướm, màu cánh hoa của từng người mặc kỳ bào
 const HQ = {
   m(ctx, S, t, front, ld) {
     if (!front) { ctx.globalAlpha = 0.3 + 0.07 * Math.sin(t * 2.2); ctx.drawImage(sang('m'), -92 * S, -150 * S, 184 * S, 176 * S); } const X = art('olu_mxoay'), L = art('olu_mtruc');
@@ -64,10 +65,12 @@ const HQ = {
     if (!ld) { quan(ctx, L, 128, 128, 18, th * 0.8 + 2.2, 2.9, 66 * S, 58 * S, 0, 20 * S, 21 * S, front, 0.9); quan(ctx, L, 256, 128, 26, -th * 0.7 + 1.2, 4.2, 46 * S, 56 * S, 24 * S, 50 * S, 17 * S, front, 1); }
     quan(ctx, L, 0, 128, ld ? 18 : 30, th + 3.3, 4.6, 62 * S, 44 * S, 8 * S, 116 * S, 25 * S, front, 0.97); if (P && !ld) xoay(ctx, P, 11, [0, 1, 6, 2, 0, 3, 6, 1, 0, 6, 5], 11, 3, S, t, front, 1.12);
   },
-  q(ctx, S, t, front, ld) {
-    if (!front) { ctx.globalAlpha = 0.36 + 0.1 * Math.sin(t * 2); ctx.drawImage(sang('q'), -96 * S, -160 * S, 192 * S, 186 * S); } const X = art('olu_qhq');
-    if (X) { const n = Math.sin(t * 0.8) * 0.09; vongDong(ctx, X, t * 11, front, 0, 40 * S, 152 * S, 0.9, 0.97, n); if (!ld) vongDong(ctx, X, t * 9 + 8, front, 0, 92 * S, 108 * S, 0.84, 0.86, -n * 1.4 - 0.05, -1); }
-    if (!ld) { for (let i = 0; i < 9; i++) { const u = (t * (0.14 + i % 3 * 0.03) + H(i, 3)) % 1, a = i * 2.4 + t * (0.7 + i % 3 * 0.2), z = Math.sin(a); if ((z >= 0) !== front) continue; const r = (46 + i % 4 * 9) * S; ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * 0.95; ctx.translate(Math.cos(a) * r, (-136 + u * 142) * S + z * r * SQ); ctx.rotate(t * (1 + i % 3 * 0.4) + i * 2); ctx.scale(S * 1.15, S * 1.15 * (0.4 + 0.6 * Math.abs(Math.sin(t * 1.8 + i)))); ctx.fillStyle = i % 3 ? '#ff9db0' : '#ffd9a0'; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(-1, -5.6, 6.4, -1); ctx.quadraticCurveTo(1, 4.8, -6, 0); ctx.fill(); ctx.restore(); } if (front) hat(ctx, 6, S, t, 'rgb(255,226,160)', 0.9, 126, true); }
+  // dải lụa tiên nữ buộc sau vai, bay phấp phới sau lưng: nhìn mặt thì ở sau người, nhìn lưng thì ở trước · vài con bướm và cánh hoa quanh người
+  q(ctx, S, t, front, ld, dir, cls, mov) {
+    if (!front) { ctx.globalAlpha = 0.3 + 0.08 * Math.sin(t * 2); ctx.drawImage(sang('q'), -96 * S, -160 * S, 192 * S, 186 * S); } const hang = LUA[cls] ?? 0, thang = dir === 0 || dir === 4, im = front === (dir >= 3 && dir <= 5) && art(`olu_lua_${LUA[cls] == null ? 'nguykhisuong' : cls}_${thang ? 'f' : 's'}`), B = ld > 1 ? null : art('olu_qbuom'), bw = B ? B.width / 8 : 0;
+    if (im) { const cw = im.width / 4, ch = im.height / 4, i = Math.floor(t * 13) & 15, Z = 0.76 * S, ox = thang ? cw / 2 : 46; ctx.save(); ctx.globalAlpha = 1; ctx.translate(0, 19 * S); if (dir >= 5) ctx.scale(-1, 1); if (!thang) ctx.scale((dir & 1 ? 0.92 : 1) * (mov ? 1.12 : 1), 1); ctx.drawImage(im, (i & 3) * cw, (i >> 2) * ch, cw, ch, -ox * Z, -(ch - 8) * Z, cw * Z, ch * Z); if (thang && front && B) ctx.drawImage(B, 0, hang * bw, bw, bw, -13 * S, -97 * S, 26 * S, 26 * S); ctx.restore(); }
+    if (B) for (let i = 0, n = ld ? 2 : 4; i < n; i++) { const a = t * (0.72 + i * 0.13) + i * 1.9, z = Math.sin(a); if ((z >= 0) !== front) continue; const r = (60 + i % 3 * 15) * S, w = (24 + i % 2 * 5) * S * (1 + 0.16 * z); ctx.save(); ctx.globalAlpha = 0.97; ctx.translate(Math.cos(a) * r, (-30 - i * 33 + Math.sin(t * 1.9 + i * 2) * 10) * S + z * r * SQ); if (z < 0) ctx.scale(-1, 1); ctx.rotate(Math.sin(t * 2.3 + i) * 0.22); ctx.drawImage(B, (Math.floor(t * 13 + i * 3) & 7) * bw, hang * bw, bw, bw, -w / 2, -w / 2, w, w); ctx.restore(); }
+    if (!ld) { for (let i = 0; i < 9; i++) { const u = (t * (0.14 + i % 3 * 0.03) + H(i, 3)) % 1, a = i * 2.4 + t * (0.7 + i % 3 * 0.2), z = Math.sin(a); if ((z >= 0) !== front) continue; const r = (46 + i % 4 * 9) * S; ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * 0.95; ctx.translate(Math.cos(a) * r, (-136 + u * 142) * S + z * r * SQ); ctx.rotate(t * (1 + i % 3 * 0.4) + i * 2); ctx.scale(S * 1.15, S * 1.15 * (0.4 + 0.6 * Math.abs(Math.sin(t * 1.8 + i)))); ctx.fillStyle = i % 3 ? CANH[hang] : '#ffd9a0'; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(-1, -5.6, 6.4, -1); ctx.quadraticCurveTo(1, 4.8, -6, 0); ctx.fill(); ctx.restore(); } if (front) hat(ctx, 6, S, t, 'rgb(255,226,160)', 0.9, 126, true); }
   },
   v(ctx, S, t, front, ld) {
     if (!front) { ctx.globalAlpha = 0.46 + 0.14 * Math.sin(t * 2.4); ctx.drawImage(sang('v'), -106 * S, -176 * S, 212 * S, 204 * S); if (!ld) for (let i = 0; i < 7; i++) { const u = (t * 0.3 + H(i, 5)) % 1, x = (H(i, 7) - 0.5) * 96 * S; const r = (24 + 20 * u) * S; ctx.globalAlpha = Math.sin(u * Math.PI) * 0.62; ctx.drawImage(sang('kh'), x + Math.sin(u * 5 + i) * 12 * S - r, (-6 - u * 138) * S - r * 0.8, r * 2, r * 1.6); } } const X = art('olu_vhq');
@@ -75,9 +78,9 @@ const HQ = {
     if (!ld && front) { hat(ctx, 8, S, t, 'rgb(255,104,60)', 1, 130, true); hat(ctx, 5, S, t * 0.8 + 3, 'rgb(186,90,255)', 1.1, 118, true); }
   },
 };
-// ld: 0 đủ · 1 chỉ phần chính (người khác, máy yếu) · kieu: chữ kiểu hiệu ứng
-export function mucAura(ctx, x, y, sc, front, ld = 0, ph = 0, kieu = 'm', dir = 0) {
-  const t = now() / 1000 + ph, S = sc / 0.85; ctx.save(); ctx.translate(x, y + Math.sin(t * 1.9) * 2 * S); ctx.imageSmoothingQuality = ld ? 'low' : 'high'; (HQ[kieu] || HQ.m)(ctx, S, t, front, ld, dir); ctx.restore();
+// ld: 0 đủ · 1 chỉ phần chính (người khác, máy yếu) · kieu: chữ kiểu hiệu ứng · cls: nhân vật đang mặc · mov: đang chạy
+export function mucAura(ctx, x, y, sc, front, ld = 0, ph = 0, kieu = 'm', dir = 0, cls = '', mov = false) {
+  const t = now() / 1000 + ph, S = sc / 0.85; ctx.save(); ctx.translate(x, y + Math.sin(t * 1.9) * 2 * S); ctx.imageSmoothingQuality = ld ? 'low' : 'high'; (HQ[kieu] || HQ.m)(ctx, S, t, front, ld, dir, cls, mov); ctx.restore();
 }
 globalThis.__olMucAura = mucAura; globalThis.__olMucVong = mucVong;
 

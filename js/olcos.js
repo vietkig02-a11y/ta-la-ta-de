@@ -1,14 +1,14 @@
 // Bản Online · TRANG PHỤC: mặc lên thì thay hẳn hình hiển thị của nhân vật (không ảnh hưởng chỉ số trang bị), kèm một chút chỉ số.
 // Năm bộ: Vạn Hóa Tiên Y, Thủy Mặc Huyền Y, Huyết Mặc Tà Y (ai cũng mặc được), Quốc Sắc Kỳ Bào (bốn nữ), Vạn Ma Tướng Khải (hai nam). Bốn bộ sau thêm giảm 8% sát thương phải nhận và hiệu ứng riêng (olmuc.js). Mỗi nhân vật một kiểu riêng. Bộ nào cũng đổi màu đánh thường (olnhuom.js) và có danh hiệu chữ đi kèm (olchu.js). Hình trong trận là bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny, js/olvk.js).
-import { bus } from './core.js?v=317196';
-import { ui, button, toast, note } from './ui.js?v=317196';
-import { save } from './quest.js?v=317196';
-import { txt, GOLD, INK, DIM } from './olui.js?v=317196';
-import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=317196';
-import { cell } from './olart.js?v=317196';
-import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=317196';
-import { tach } from './olngu.js?v=317196';
-import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=317196';
+import { bus } from './core.js?v=327681';
+import { ui, button, toast, note } from './ui.js?v=327681';
+import { save } from './quest.js?v=327681';
+import { txt, GOLD, INK, DIM } from './olui.js?v=327681';
+import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=327681';
+import { cell } from './olart.js?v=327681';
+import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=327681';
+import { tach } from './olngu.js?v=327681';
+import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=327681';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 // ma: chữ đầu trong mã ngoại hình gửi cho người khác (olvk.js) · art: tờ hình lớn 6 nhân vật · nm: tên riêng của từng nhân vật
@@ -21,7 +21,7 @@ export const COS = {
     nm: { tadiem: 'Huyết Long Cuồng Quyền', nguykhisuong: 'Huyết Kiếm Vô Quy', tantamtu: 'Bỉ Ngạn Hồng Ảnh', covandao: 'Huyết Nguyệt Tinh Quân', duchongnhan: 'Huyết Phượng Phần Thiên', tadaouan: 'Huyết Liên Hàn Tâm' },
     d: { tadiem: 'Chiến bào đen hở ngực, huyết long vẽ trên tay, khăn đỏ rách bay sau lưng.', nguykhisuong: 'Hắc bào chém ngang mấy nét máu, giáp vai hàm rồng, tóc đen ngả đỏ.', tantamtu: 'Váy đen loang dần sang máu, bỉ ngạn nở khắp tà váy.', covandao: 'Hắc bào vẽ huyết nguyệt trên núi đen, tay cầm quạt trăng máu.', duchongnhan: 'Váy đỏ vẽ hắc phượng, vai choàng lông đen, mũ phượng đỏ.', tadaouan: 'Váy tuyết loang máu rồi hóa mực, sen đỏ nở quanh vạt.' } },
   // cls: chỉ những nhân vật này mặc được, tờ hình lớn cũng xếp đúng thứ tự này
-  kybao: { name: 'Quốc Sắc Kỳ Bào', l: ['Quốc Sắc', 'Kỳ Bào'], ma: 'q', art: 'olu_kybao', cls: ['nguykhisuong', 'tantamtu', 'duchongnhan', 'tadaouan'], col: '#ffb0b8', tt: 300, gold: 1200000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: dải lụa hồng kim và bươm bướm lượn quanh, đài song phượng mẫu đơn dưới chân, mỗi bước nở một đóa mẫu đơn.',
+  kybao: { name: 'Quốc Sắc Kỳ Bào', l: ['Quốc Sắc', 'Kỳ Bào'], ma: 'q', art: 'olu_kybao', cls: ['nguykhisuong', 'tantamtu', 'duchongnhan', 'tadaouan'], col: '#ffb0b8', tt: 300, gold: 1200000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: dải lụa dài bay phấp phới sau lưng như tiên nữ, bươm bướm lượn quanh, đài song phượng mẫu đơn dưới chân, mỗi bước nở một đóa mẫu đơn.',
     nm: { nguykhisuong: 'Hồng Liên Kiếm Vũ', tantamtu: 'Đào Hoa Tiểu Khúc', duchongnhan: 'Kim Phượng Dạ Yến', tadaouan: 'Thanh Hoa Điệp Mộng' },
     d: { nguykhisuong: 'Sườn xám lụa đỏ thêu sen vàng, áo choàng ngắn tua kim, trâm sen và dải lụa đỏ.', tantamtu: 'Sườn xám trắng ngà loang hồng vẽ cành đào, khăn tua ngọc trai, chuỗi ngọc đôi.', duchongnhan: 'Sườn xám rượu vang thêu phượng hoàng, khăn lông trắng, găng đen, trâm phượng.', tadaouan: 'Sườn xám trắng sứ vẽ hoa lan bướm lam, dải lụa trời, trâm bướm bạc.' } },
   matuong: { name: 'Vạn Ma Tướng Khải', l: ['Vạn Ma', 'Tướng Khải'], ma: 'v', art: 'olu_matuong', cls: ['tadiem', 'covandao'], col: '#d79bff', tt: 300, gold: 1200000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: xích hồn hỏa sọ quỷ chạy quanh thân, ma trận chiến phủ dưới chân, mỗi bước đất nứt, quỷ hỏa bùng lên.',

@@ -1,18 +1,19 @@
 // ============================================================
-// ÂM THANH VÀ NHẠC (bản Online): toàn bộ là tiếng thật dựng bằng ElevenLabs, không còn âm tổng hợp bằng code.
-//  · Hiệu ứng nằm trong bốn bó (assets/am/bo_*.bin): "co" giao diện, bước chân, nhặt đồ, lò rèn · "chien" ra đòn, trúng đòn · "chieu" chiêu lớn, boss · "lon" lên cấp, đột phá, thú cưỡi, đi buôn
+// ÂM THANH VÀ NHẠC (bản Online): nhạc, âm nền, hiệu ứng chung dựng bằng ElevenLabs; tiếng đánh thường và tung chiêu của từng phái do ChatGPT viết chương trình tổng hợp.
+//  · Tiếng riêng của phái: mỗi phái mỗi đạo một bó (bo_<phái>_<p|m>.bin), chỉ tải phái đang có mặt; tên tiếng "<phái>_<p|m>:<v|t|1–9>"
+//  · Hiệu ứng chung nằm trong bốn bó (assets/am/bo_*.bin): "co" giao diện, bước chân, nhặt đồ, lò rèn · "chien" ra đòn, trúng đòn · "chieu" chiêu lớn, boss · "lon" lên cấp, đột phá, thú cưỡi, đi buôn
 //    Bó nào cần trước thì tải trước, tiếng nào được gọi mới giải nén. Mỗi tiếng có vài bản, lần nào cũng đổi bản và lệch cao độ một chút cho khỏi lặp.
 //  · Nhạc nền và âm nền của từng vùng: mỗi bài một tệp, nối vòng không hở, đổi bài thì chuyển dần.
 //  · Nơi khác chỉ phát sự kiện: bus.emit('sfx', tên | { n: tên, x, y, v, p, d }) · bus.emit('music', bài | cảnh) · bus.emit('am_nen', mã | '')
 //    x, y: chỗ phát tiếng trong bản đồ, càng xa càng nhỏ, lệch trái phải theo chỗ đứng · v: độ to · p: cao độ · d: chờ mấy giây
 //  · Bảng dịch tên sự kiện sang tiếng, chọn bài theo bản đồ: olam.js
 // ============================================================
-import { bus, gfx } from './core.js?v=317196';
-import { AM } from './olamd.js?v=317196';
+import { bus, gfx } from './core.js?v=327681';
+import { AM } from './olamd.js?v=327681';
 
 let ac = null, master, B = {};
 const doc = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, ghi = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* bỏ qua */ } };
-export const audio = { muted: doc('talatade_mute', '0') === '1', started: false, vS: +doc('tld_am_s', 1), vM: +doc('tld_am_m', 1) };   // vS: độ to hiệu ứng, vM: độ to nhạc (0–1)
+export const audio = { bo: doc('tld_am_bo', 'moi') === 'cu' ? 'cu' : 'moi', muted: doc('talatade_mute', '0') === '1', started: false, vS: +doc('tld_am_s', 1), vM: +doc('tld_am_m', 1) };   // vS: độ to hiệu ứng, vM: độ to nhạc (0–1)
 for (const k of ['vS', 'vM']) if (!(audio[k] >= 0 && audio[k] <= 1)) audio[k] = 1;
 const NEN = { sfx: 0.95, ui: 0.85, nhac: 0.62, nen: 0.8 };
 function init() {
@@ -24,13 +25,14 @@ const ng = () => ac && ac.state === 'running' && !audio.muted;
 export function unlock() { init(); if (!ac) return; if (ac.state !== 'running') ac.resume().catch(() => {}); if (!audio.started) { audio.started = true; taiBo('co'); if (muonNhac) doiNhac(muonNhac); if (muonNen) doiNen(muonNen); } }
 for (const e of ['keydown', 'mousedown', 'touchstart', 'touchend', 'pointerup']) addEventListener(e, unlock, { passive: true });
 export function toggleMute() { audio.muted = !audio.muted; ghi('talatade_mute', audio.muted ? '1' : '0'); if (master) master.gain.setTargetAtTime(audio.muted ? 0 : 0.9, ac.currentTime, 0.05); if (!audio.muted) { if (muonNhac) doiNhac(muonNhac); if (muonNen) doiNen(muonNen); } }
+export function doiBo(b) { audio.bo = b; ghi('tld_am_bo', b); if (b === 'cu') taiBo('cu'); }   // tiếng đánh và tung chiêu: bộ mới · bộ trước
 export function datAm(k, v) { audio[k] = Math.max(0, Math.min(1, Math.round(v * 10) / 10)); ghi(k === 'vS' ? 'tld_am_s' : 'tld_am_m', String(audio[k])); if (!ac) return; for (const q in NEN) if ((q === 'nhac' || q === 'nen') === (k === 'vM')) B[q].gain.setTargetAtTime(NEN[q] * audio[k], ac.currentTime, 0.06); }
 // máy khóa màn hình, chuyển sang ứng dụng khác thì im hẳn, quay lại thì chạy tiếp
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else if (audio.started) ac.resume().catch(() => {}); });
 
 // ---------- HIỆU ỨNG ----------
 const url = f => `assets/am/${f}?h=${AM.h[f] || 0}`, KHO = {}, O = {};   // KHO: bó đã tải · O: tên tiếng → bó
-for (const b in AM.bo) for (const n in AM.bo[b]) O[n] = b;
+for (const b in AM.ph) { AM.bo[b] = {}; for (const n in AM.ph[b]) AM.bo[b][`${b}:${n}`] = AM.ph[b][n]; } for (const b in AM.bo) for (const n in AM.bo[b]) O[n] = b;
 export function taiBo(b) { const K = KHO[b]; if (K) return K.w; const q = KHO[b] = { d: null, w: null }; q.w = fetch(url(`bo_${b}.bin`)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(d => { q.d = d; }).catch(() => { setTimeout(() => { delete KHO[b]; }, 15000); }); return q.w; }
 const GIAI = new Map();   // "tên:bản" → { buf, t } đã giải nén, lâu không dùng thì bỏ
 function giai(n, i) { const k = n + ':' + i, G = GIAI.get(k); if (G) { G.t = performance.now(); return G; } const K = KHO[O[n]]; if (!K || !K.d) { taiBo(O[n]); return null; } const [o, l] = AM.bo[O[n]][n][i], q = { buf: null, t: performance.now() }; GIAI.set(k, q);
@@ -38,14 +40,14 @@ function giai(n, i) { const k = n + ':' + i, G = GIAI.get(k); if (G) { G.t = per
   if (GIAI.size > (gfx.touch ? 90 : 150)) { const L = [...GIAI.entries()].sort((x, y) => x[1].t - y[1].t).slice(0, 25); for (const [z, v] of L) if (performance.now() - v.t > 20000) GIAI.delete(z); } return q; }
 const CUOI = {}, BAN = {}; let DANG = [];   // lần phát cuối, bản vừa phát của mỗi tiếng, các tiếng đang kêu
 const RIENG = /^(ui_|nv_|bac$|tien_thach$|nhat|mac_do$|cuong_|ngoc_ok$|phu_ok$|hoc_chieu$|len_cap$|dot_pha|thang$|thua$|bua$|ruong$)/;   // tiếng của giao diện và việc riêng: không lệch cao độ, không tính xa gần
-// phát một tiếng. o: { x, y, v, p, d, gap }
+// phát một tiếng. o: { x, y, v, p, d, gap, giu (giữ gần đúng nhịp: tiếng chiêu khớp với hình) }
 export function phat(n, o = {}) {
   if (!ng() || !O[n]) { if (O[n]) taiBo(O[n]); return false; } const t0 = performance.now(), rg = RIENG.test(n); let v = o.v ?? 1, pan = 0;
   if (o.x != null) { const P = globalThis.__olTai ? globalThis.__olTai() : null; if (P) { const dx = o.x - P.x, dy = o.y - P.y, d = Math.hypot(dx, dy * 1.2); if (d > 1250) return false; v *= 1 / (1 + (d / 420) ** 2); pan = Math.max(-0.75, Math.min(0.75, dx / 820)); } }
   if (v < 0.035 || t0 - (CUOI[n] ?? -1e9) < (o.gap ?? (gfx.war ? 90 : 46))) return false; const L = AM.bo[O[n]][n], i = L.length < 2 ? 0 : (BAN[n] = ((BAN[n] ?? Math.floor(Math.random() * L.length)) + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length), G = giai(n, i); if (!G) return false; CUOI[n] = t0; if (globalThis.__amLog) globalThis.__amLog.push(n);
   // đông người: chừa chỗ cho tiếng của mình và tiếng to
   DANG = DANG.filter(q => q.het > ac.currentTime); const cap = gfx.touch ? (gfx.war ? 12 : 18) : gfx.war ? 20 : 30; if (DANG.length >= cap) { const y = DANG.reduce((a, b) => b.v < a.v ? b : a); if (y.v >= v && !rg) return false; try { y.s.stop(ac.currentTime + 0.03); } catch (e) { /* bỏ qua */ } DANG.splice(DANG.indexOf(y), 1); }
-  const chay = () => { if (!ng() || !G.buf) return; const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + (o.d || 0); s.buffer = G.buf; s.playbackRate.value = (o.p || 1) * (rg ? 1 : 0.955 + Math.random() * 0.09); g.gain.value = Math.min(1.5, v) * (rg ? 1 : 0.92 + Math.random() * 0.16); s.connect(g);
+  const chay = () => { if (!ng() || !G.buf) return; const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + (o.d || 0); s.buffer = G.buf; s.playbackRate.value = (o.p || 1) * (rg ? 1 : o.giu ? 0.985 + Math.random() * 0.03 : 0.955 + Math.random() * 0.09); g.gain.value = Math.min(1.5, v) * (rg ? 1 : 0.92 + Math.random() * 0.16); s.connect(g);
     if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(B[rg ? 'ui' : 'sfx']); } else g.connect(B[rg ? 'ui' : 'sfx']); s.start(t); DANG.push({ s, v, het: t + G.buf.duration / s.playbackRate.value }); };
   if (G.buf) chay(); else { const han = t0 + 260 + (o.d || 0) * 1000, cho = () => { if (G.buf) { if (performance.now() < han) chay(); } else if (performance.now() < han) setTimeout(cho, 16); }; setTimeout(cho, 12); } return true;
 }

@@ -7,25 +7,25 @@
 //  · Mỗi ngày nhận thưởng một lần theo hạng cao nhất đang có trên các bảng
 //  Người khác trên bảng do máy điều khiển, chỉ số tăng dần theo ngày (nền ngày SAN). Có máy chủ thật thì thay nguoi() bằng danh sách của máy chủ.
 // ============================================================
-import { W, H, bus } from './core.js?v=317196';
-import { ui, button, toast, note, portrait } from './ui.js?v=317196';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=317196';
-import { save } from './quest.js?v=317196';
-import { art, cell } from './olart.js?v=317196';
-import { atlases } from './entities.js?v=317196';
-import { idlePose } from './sprites.js?v=317196';
-import { OL_CLASSES, olExpNeed } from './oldata.js?v=317196';
-import { olStats } from './online.js?v=317196';
-import { powerOf } from './olluat.js?v=317196';
-import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=317196';
-import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=317196';
-import { emblem, ladder, rankOf, actState } from './olinst.js?v=317196';
-import { bangRank } from './olquay.js?v=317196';
-import { bangXH } from './olwdiem.js?v=317196';
-import { ogState } from './olgear.js?v=317196';
-import { OPET } from './olpetd.js?v=317196';
-import { AO, MOC, aoIc, maAo } from './olnghe.js?v=317196';
-import { dressOf } from './olvk.js?v=317196';
+import { W, H, bus } from './core.js?v=327681';
+import { ui, button, toast, note, portrait } from './ui.js?v=327681';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=327681';
+import { save } from './quest.js?v=327681';
+import { art, cell } from './olart.js?v=327681';
+import { atlases } from './entities.js?v=327681';
+import { idlePose } from './sprites.js?v=327681';
+import { OL_CLASSES, olExpNeed } from './oldata.js?v=327681';
+import { olStats } from './online.js?v=327681';
+import { powerOf } from './olluat.js?v=327681';
+import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=327681';
+import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=327681';
+import { emblem, ladder, rankOf, actState } from './olinst.js?v=327681';
+import { bangRank } from './olquay.js?v=327681';
+import { bangXH } from './olwdiem.js?v=327681';
+import { ogState } from './olgear.js?v=327681';
+import { OPET } from './olpetd.js?v=327681';
+import { AO, MOC, aoIc, gonBac, maAo, tongNghe } from './olnghe.js?v=327681';
+import { dressOf } from './olvk.js?v=327681';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const today = () => new Date().toLocaleDateString('en-CA'), SAN = 20812, ngay = () => Math.floor(Date.now() / 864e5), tuoi = () => Math.max(0, ngay() - SAN);
@@ -67,18 +67,18 @@ function bangHoi(o) {
   const L = BANGS.map(b => { const mine = !!(B && B.n === b.n), r = rng(b.id * 911 + 5), lv = mine ? B.lv : clamp(2 + b.id % 5 + Math.floor(d * (0.03 + 0.05 * r())), 1, 10), ng = mine ? (B.mem || []).length + 1 : 12 + lv * 4 - b.id % 4, m = lm[mine ? 'me' : b.id] || 0; return { bang: 1, me: mine, n: b.n, e: mine ? B.em : b.e, lv, ng, m, v: Math.round(lv * 900 + ng * 42 + (R[b.n] || 0) * 2 + m * 600) }; });
   if (B && !BANGS.some(b => b.n === B.n)) { const m = lm.me || 0, ng = (B.mem || []).length + 1; L.push({ bang: 1, me: 1, n: B.n, e: B.em || 0, lv: B.lv, ng, m, v: Math.round(B.lv * 900 + ng * 42 + (R[B.n] || 0) * 2 + m * 600) }); } return xep(L);
 }
-// ba nghề trên đường buôn: xếp theo điểm nghề tích lũy
+// ba nghề trên đường buôn: xếp theo tổng bạc làm được bằng nghề
 const capDiem = v => v >= MOC[2] ? 3 : v >= MOC[1] ? 2 : 1;
-const nghe = (o, v, s) => xep([...nguoi().map(q => { const r = rng(q.id * 313 + s); return r() < 0.55 && q.lv >= 20 ? { id: q.id, n: q.n, cls: q.cls, lv: q.lv, v: Math.round(6 + r() ** 2.2 * 460 + tuoi() * (1 + 6 * r())), ao: v } : null; }).filter(Boolean), me(o, ((o.buon || {}).diem || {})[v] || 0, { ao: v })]);
-const ngheTx = v => `${fmt(v)} điểm · giáp ${capDiem(v)}`;
+const nghe = (o, v, s) => xep([...nguoi().map(q => { const r = rng(q.id * 313 + s); return r() < 0.55 && q.lv >= 20 ? { id: q.id, n: q.n, cls: q.cls, lv: q.lv, v: Math.round(300 + r() ** 2.2 * 160000 + tuoi() * (400 + 2400 * r())) * 1000, ao: v } : null; }).filter(Boolean), me(o, tongNghe(o, v), { ao: v })]);
+const ngheTx = v => `${gonBac(v)} · giáp ${capDiem(v)}`;
 const DV = {   // mã: [tên, ô biểu tượng trong olu_bxic (hoặc hàm vẽ), màu số, cách ghi điểm, dữ liệu, cách tính]
   dv: ['Danh vọng', 5, '#ffe28a', v => `${fmt(v)} điểm`, o => { const p = bangVang(o, 'p', nameOf).filter(q => !q.me), co = new Set(p.map(q => q.id)); return xep([...p.map(q => ({ ...q, lv: cap(q.id) })), ...nguoi().filter(q => q.br === 'm' && !co.has(q.id)).slice(0, 26).map(q => ({ id: q.id, n: q.n, cls: q.cls, lv: q.lv, v: Math.round(60 + q.a ** 3 * 1300 + tuoi() * (8 + 34 * q.g)) })), me(o, ghOf(o).p.t)]); }, 'Hạ quái quanh cấp: 10 quái được 1 điểm, tinh anh 1, boss 5, Yêu Đế 30. Trừ ma tu và làm nhiệm vụ giang hồ cũng được danh vọng.'],
   lv: ['Cấp độ', 6, '#9fe6ff', (v, q) => `cấp ${q.lv} · ${q.xp}%`, o => xep([...nguoi().map(q => ({ id: q.id, n: q.n, cls: q.cls, lv: q.lv, v: q.lv * 100 + q.xp, xp: q.xp })), me(o, o.lv * 100 + Math.min(99, Math.floor(o.exp / olExpNeed(o.lv) * 100)), { xp: Math.min(99, Math.floor(o.exp / olExpNeed(o.lv) * 100)) })]), 'Xếp theo cấp, cùng cấp thì xét phần trăm kinh nghiệm.'],
   lc: ['Lực chiến', 8, '#ffb46a', v => gon(v), lucChien, 'Tính từ cấp, tiềm năng, trang bị, pháp bảo, linh thú, bang hội và mọi thứ đang mang trên người.'],
   bang: ['Bang hội', 7, '#9fe68a', v => `uy thế ${fmt(v)}`, bangHoi, 'Uy thế = cấp bang, số thành viên, điểm bang chiến trong tuần và số linh mạch đang giữ.'],
-  cuop: ['Cướp', -201, AO.cuop.col, ngheTx, o => nghe(o, 'cuop', 11), 'Điểm nghề Cướp: cướp đoàn buôn ở Khu 6 rồi đem hàng bán ở Hắc Thị.'],
-  thuong: ['Thương Nhân', -202, AO.thuong.col, ngheTx, o => nghe(o, 'thuong', 23), 'Điểm nghề Thương Nhân: dắt thú chở ngọc về Thương Hội bán.'],
-  hiep: ['Bảo Tiêu', -203, AO.hiep.col, ngheTx, o => nghe(o, 'hiep', 37), 'Điểm nghề Bảo Tiêu: hộ tống đoàn buôn tới cổng, diệt cướp dọc đường.'],
+  cuop: ['Cướp', -201, AO.cuop.col, ngheTx, o => nghe(o, 'cuop', 11), 'Tổng bạc bán hàng cướp được ở Hắc Thị. Đủ 10 triệu giáp lên cấp 2, đủ 100 triệu lên cấp 3.'],
+  thuong: ['Thương Nhân', -202, AO.thuong.col, ngheTx, o => nghe(o, 'thuong', 23), 'Tổng bạc lời từ các chuyến buôn về Thương Hội. Đủ 10 triệu giáp lên cấp 2, đủ 100 triệu lên cấp 3.'],
+  hiep: ['Bảo Tiêu', -203, AO.hiep.col, ngheTx, o => nghe(o, 'hiep', 37), 'Tổng giá trị hàng đã hộ tống tới nơi và tiền diệt cướp. Đủ 10 triệu giáp lên cấp 2, đủ 100 triệu lên cấp 3.'],
   pk: ['Hạ người (PK)', 9, '#ff8a7a', v => `${fmt(v)} người`, o => tu(o, q => Math.round(6 + q.pk ** 2.4 * 340 + tuoi() * (1 + 5 * q.pk)), haNguoi(o)), 'Số người đã hạ ở mọi nơi: luận võ, Vô Luật Thành, bang chiến, công sơn, liên server, linh mạch.'],
   sn: ['Sát nghiệp', 10, '#ff7a6a', v => `${fmt(v)} điểm`, o => bangVang(o, 'm', nameOf).map(q => ({ ...q, lv: q.me ? o.lv : cap(q.id) })), 'Tổng sát nghiệp của ma tu. Chính đạo không có tên ở bảng này.', o => daoCua(o) === 'm' ? '' : 'Chỉ dành cho ma tu'],
   lvd: ['Luận võ', 11, '#ffd76a', v => `${fmt(v)} · ${rankOf(v)[1]}`, o => tu(o, q => Math.round(980 + q.pk * 420 + q.a * 520 + tuoi() * 3 * q.g), o.lvd || 1000), 'Điểm luận võ một chọi một.'],

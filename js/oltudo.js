@@ -2,14 +2,14 @@
 // PHÂN LOẠI TRANG BỊ (bản Online): mỗi loại một ngăn (vũ khí, mũ, áo…), xếp món mạnh lên trước, bấm Mặc là đổi ngay
 //  · Mở từ hành trang (bấm món đang mặc hoặc nút Phân loại) · số ▲▼ = lực chiến tăng giảm nếu mặc món đó thay món hiện tại
 // ============================================================
-import { W, H, gfx } from './core.js?v=317196';
-import { ui, button } from './ui.js?v=317196';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=317196';
-import { OG_ALL, OG_Q, ogState, ogIcon, ogName, ogKind, ogLines, ogReq, ogFits, ogWorn, ogEquip, ogUnequip, ogRecalc, phaiOf, PHAI, ogStars, OG_STAR_COL, ogClsName } from './olgear.js?v=317196';
-import { olBranch } from './oldata.js?v=317196';
-import { powerOf } from './olluat.js?v=317196';
-import { moThe } from './olthe.js?v=317196';
-import { cell } from './olart.js?v=317196';
+import { W, H, gfx } from './core.js?v=327681';
+import { ui, button } from './ui.js?v=327681';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=327681';
+import { OG_ALL, laThem, OG_Q, ogState, ogIcon, ogName, ogKind, ogLines, ogReq, ogFits, ogWorn, ogEquip, ogUnequip, ogRecalc, phaiOf, PHAI, ogStars, OG_STAR_COL, ogClsName } from './olgear.js?v=327681';
+import { olBranch } from './oldata.js?v=327681';
+import { powerOf } from './olluat.js?v=327681';
+import { moThe } from './olthe.js?v=327681';
+import { cell } from './olart.js?v=327681';
 
 // lực chiến chênh lệch khi thay món đang mặc bằng món này (nhớ lại, chỉ tính khi đồ đang mặc đổi)
 let KEY = '', M = new Map();
@@ -29,7 +29,7 @@ export function drawTu(ctx, game) {
   const st = game.state, o = st.ol, g = ogState(st), br = olBranch(o), w = 1200, h = 672, x = W / 2 - w / 2, y = H / 2 - h / 2, sl = ui.tuO || 'vukhi', f = ui.tuF || 'all', cur = g.bag.find(b => b.uid === g.on[sl]); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.98 });
   cell(ctx, 'olu_icmoi', 4, 4, 15, x + 38, y + 32, 40); txt(ctx, 'Phân loại trang bị', x + 66, y + 41, 24, GOLD, { bold: true }); txt(ctx, `${g.bag.length} món trong túi`, x + 300, y + 40, 14, DIM); button(ctx, 'Hành trang', x + w - 184, y + 14, 118, 34, () => { ui.bagTab = 'bag'; ui.panel = 'olbag'; }, { size: 14 }); button(ctx, '✕', x + w - 54, y + 14, 36, 34, () => { ui.panel = null; }, { size: 14 });
   // mười ngăn chính và bốn ngăn mặc thêm
-  OG_ALL.forEach(([k, nm], i) => { const ry = y + 60 + i * 43.2, on = k === sl, it = g.bag.find(b => b.uid === g.on[k]), n = g.bag.filter(b => b.slot === k).length; box(ctx, x + 20, ry, 196, 40, on, i > 9 ? 'rgba(150,200,255,0.4)' : null); if (it) ogIcon(ctx, it, x + 24, ry + 3, 34); else { ctx.strokeStyle = 'rgba(217,181,106,0.4)'; ctx.setLineDash([4, 4]); ctx.strokeRect(x + 25, ry + 4, 32, 32); ctx.setLineDash([]); } txt(ctx, nm, x + 66, ry + 26, 15, on ? '#ffe9b0' : INK, { bold: true, max: 98 }); txt(ctx, `${n} món`, x + 208, ry + 26, 12.5, DIM, { align: 'right' }); ui.buttons.push({ x: x + 20, y: ry, w: 196, h: 40, onClick: () => { ui.tuO = k; ui.tuPg = 0; } }); });
+  OG_ALL.filter(([k]) => !laThem({ slot: k }) || g.bag.some(b => b.slot === k)).forEach(([k, nm], i) => { const ry = y + 60 + i * 43.2, on = k === sl, it = g.bag.find(b => b.uid === g.on[k]), n = g.bag.filter(b => b.slot === k).length; box(ctx, x + 20, ry, 196, 40, on, i > 9 ? 'rgba(150,200,255,0.4)' : null); if (it) ogIcon(ctx, it, x + 24, ry + 3, 34); else { ctx.strokeStyle = 'rgba(217,181,106,0.4)'; ctx.setLineDash([4, 4]); ctx.strokeRect(x + 25, ry + 4, 32, 32); ctx.setLineDash([]); } txt(ctx, nm, x + 66, ry + 26, 15, on ? '#ffe9b0' : INK, { bold: true, max: 98 }); txt(ctx, `${n} món`, x + 208, ry + 26, 12.5, DIM, { align: 'right' }); ui.buttons.push({ x: x + 20, y: ry, w: 196, h: 40, onClick: () => { ui.tuO = k; ui.tuPg = 0; } }); });
   // lọc
   LOC.forEach(([k, nm], i) => button(ctx, nm, x + 232 + i * 91.5, y + 62, 88, 32, () => { ui.tuF = k; ui.tuPg = 0; }, { size: 12.5, primary: f === k, tron: true }));
   const L = cungO(st, sl).filter(it => f === 'all' || (f === 'ta' ? ogFits(st, it) && o.lv >= ogReq(it.t, it.slot) : f === 'kx' ? it.bd === 0 : phaiOf(it) === f)), per = 6, np = Math.max(1, Math.ceil(L.length / per)), pg = Math.min(ui.tuPg || 0, np - 1), rx = x + 232, rw = 640;

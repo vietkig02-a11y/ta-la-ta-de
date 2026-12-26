@@ -4,16 +4,16 @@
 //  Có từ: đứng đầu và top 10 Đại Chiến Liên Server, thắng Công Sơn · Thủ Sơn, đánh nổ linh mạch, hạ Yêu Đế, Khiêu chiến thần minh, thắng bang chiến, tán thưởng, Kỳ Trân Các, cửa hàng điểm
 //  Ảnh: olu_ruong.webp (8 khung mở nắp) — Gemini vẽ
 // ============================================================
-import { W, H, bus } from './core.js?v=317196';
-import { ui, button, toast, note } from './ui.js?v=317196';
-import { save } from './quest.js?v=317196';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=317196';
-import { cell } from './olart.js?v=317196';
-import { OL_CLASS_IDS, olBranch } from './oldata.js?v=317196';
-import { ogState, ogMake, ogTierOfLv, ogBagMax, ogIcon, ogName, ogKind, ogClsName, ogLines, ogReq, ogFits, ogEquip, OG_Q, OG_ALL } from './olgear.js?v=317196';
-import { serverNews } from './olbao.js?v=317196';
-import { moThe } from './olthe.js?v=317196';
-import { wornNow } from './olphai.js?v=317196';
+import { W, H, bus } from './core.js?v=327681';
+import { ui, button, toast, note } from './ui.js?v=327681';
+import { save } from './quest.js?v=327681';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=327681';
+import { cell } from './olart.js?v=327681';
+import { OL_CLASS_IDS, olBranch } from './oldata.js?v=327681';
+import { ogState, ogMake, ogTierOfLv, ogBagMax, ogIcon, ogName, ogKind, ogClsName, ogLines, ogReq, ogFits, ogEquip, OG_Q, OG_SLOTS } from './olgear.js?v=327681';
+import { serverNews } from './olbao.js?v=327681';
+import { moThe } from './olthe.js?v=327681';
+import { wornNow } from './olphai.js?v=327681';
 
 export const TI_LE = [[3, 0.5], [4, 0.33], [5, 0.17]], MO_KHOA = 0.4;
 const now = () => performance.now(), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -21,7 +21,7 @@ export const themRuong = (o, n = 1) => { o.items.vbr = (o.items.vbr || 0) + n; r
 globalThis.__olThemRuong = themRuong;
 function mot(st) {
   const o = st.ol; let r = Math.random(), q = 5; for (const [k, p] of TI_LE) if ((r -= p) < 0) { q = k; break; }
-  const sl = OG_ALL[Math.floor(Math.random() * OG_ALL.length)][0], T = ogTierOfLv(o.lv), t = ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1); return ogMake(st, sl, t, q, { cls: Math.random() < 0.7 ? o.cls : OL_CLASS_IDS[Math.floor(Math.random() * OL_CLASS_IDS.length)], bd: Math.random() < MO_KHOA ? 0 : 1 });
+  const sl = OG_SLOTS[Math.floor(Math.random() * OG_SLOTS.length)][0], T = ogTierOfLv(o.lv), t = ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1); return ogMake(st, sl, t, q, { cls: Math.random() < 0.7 ? o.cls : OL_CLASS_IDS[Math.floor(Math.random() * OL_CLASS_IDS.length)], bd: Math.random() < MO_KHOA ? 0 : 1 });
 }
 export function moRuong(game, n = 1) {
   const st = game.state, o = st.ol, g = ogState(st), co = o.items.vbr || 0, trong = ogBagMax(st) - g.bag.length; if (co < 1) return toast('Không còn Vạn Bảo Rương.', false); n = Math.min(n, co); if (trong < n) { if (trong < 1) return toast('Túi đồ đã đầy, dọn bớt rồi mở.', false); n = trong; }

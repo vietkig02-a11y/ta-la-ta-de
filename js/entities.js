@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { idlePose, drawSeated } from './sprites.js?v=317196';
-import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=317196';
-import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=317196';
-import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons } from './combat.js?v=317196';
-import { heroHitFx } from './hero.js?v=317196';
+import { idlePose, drawSeated } from './sprites.js?v=327681';
+import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=327681';
+import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=327681';
+import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons } from './combat.js?v=327681';
+import { heroHitFx } from './hero.js?v=327681';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -99,7 +99,7 @@ export class Actor {
     if (anim === 'attack' && this.st === 'cast' && this.cast) { const c = this.cast; anim = (c.ult || c.big || c.type === 'ult') && A.m.anims.ult ? 'ult' : (c.type === 'wave' || c.type === 'multi') && A.m.anims.cast2 ? 'cast2' : A.m.anims.cast ? 'cast' : 'attack'; }
     const has = A.m.anims[anim];
     const still = !this.dead && (anim === 'walk' || anim === 'idle') && Math.floor(fr) === 0 && Math.abs(this.vx || 0) + Math.abs(this.vy || 0) < 12;
-    const opts = { breath: still && !(this instanceof NPC) && !A.m.anims.idle ? performance.now() / 420 + ((this.x * 0.013 + this.y * 0.007) % 6.28) : null, wave: null, tint: this.tint || this.ch.tint || (this.d && this.d.tint) || null, flash: this.flash > 0, alpha: this.dead ? Math.max(0, 1 - Math.max(0, this.deadT - 1.2)) : (this.invuln > 0 && this.isPlayer && !this._solid ? 0.55 : 1) };
+    const opts = { breath: still && !(this instanceof NPC) && !A.m.anims.idle ? performance.now() / 420 + ((this.x * 0.013 + this.y * 0.007) % 6.28) : null, wave: null, tint: this.tint || this.ch.tint || (this.d && this.d.tint) || null, flash: this.flash > 0, alpha: this.dead ? Math.max(0, 1 - Math.max(0, this.deadT - (this.isPlayer ? 0.65 : 1.2)) * (this.isPlayer ? 2 : 1)) : (this.invuln > 0 && this.isPlayer && !this._solid ? 0.55 : 1) };
     // NPC đứng trên bản đồ Online: chạy hoạt ảnh nghỉ (thở, tóc áo lay, thỉnh thoảng làm một động tác riêng)
     if (still && this instanceof NPC && !this.down && this.dir === 0 && A.m.idle && idleMix(this, A.m.idle.n, opts) && A.drawIdle(ctx, this.x, this.y - (this._lift || 0), this.scale, opts.f0, opts)) return;
     // model nhân vật chính bản mới: có hàng đứng thở riêng (đứng là chạy vòng thở, tóc áo lay theo gió)

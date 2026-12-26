@@ -8,16 +8,17 @@
 //  · Cộng dồn từ trang bị: hồi máu, hồi chân khí, né đòn không quá 70%, mỗi chỉ số phần trăm khác không quá 80%
 // Ảnh: ol_eqs_<phái>.webp (đồ trường phái khóa nhân vật: 4 cột trường phái × mũ, áo, quần, vũ khí) · ol_eqsp.webp (giày, găng, nhẫn Sát Phạt) · ol_eqs1/2.webp (đồ trường phái chung, bậc thấp / cao)
 //      ol_eqc_<phái>.webp (đồ khóa phái, 10 cột ô × 6 hàng kiểu) · ol_eqd1/2.webp (đồ chung đặc biệt) · ol_eq_icons.webp (đồ chung thường).
-import { bus, assets } from './core.js?v=317196';
-import { addText } from './combat.js?v=317196';
-import { ui, toast, note, FONT } from './ui.js?v=317196';
-import { save } from './quest.js?v=317196';
-import { OL_CLASSES, OL_CLASS_IDS, olBranch } from './oldata.js?v=317196';
-import { roleOf, ROLE_OF, powerOf } from './olluat.js?v=317196';
-import { art } from './olart.js?v=317196';
+import { bus, assets } from './core.js?v=327681';
+import { addText } from './combat.js?v=327681';
+import { ui, toast, note, FONT } from './ui.js?v=327681';
+import { save } from './quest.js?v=327681';
+import { OL_CLASSES, OL_CLASS_IDS, olBranch } from './oldata.js?v=327681';
+import { roleOf, ROLE_OF, powerOf } from './olluat.js?v=327681';
+import { art } from './olart.js?v=327681';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 // TRANG BỊ 2: bốn món mặc THÊM ngoài 10 món chính, lúc nào cũng có tác dụng, đổi bộ 1 ⇄ bộ 2 vẫn giữ nguyên, không tính vào các bộ 10 món, không khảm ngọc, không yếm phù (tranh: ol_eqt2.webp, 4 cột món × 4 hàng bậc)
+// Hiện KHÔNG còn chỗ nào cho bốn món này: không rơi, không đổi, không mở rương ra, không mua bán. Món ai đang có thì vẫn mặc được, đều khóa theo người
 export const OG_SLOTS2 = [['phong', 'Phi phong'], ['tai', 'Nhĩ hoàn'], ['lenh', 'Lệnh bài'], ['chau', 'Thiên châu']], OG_ALL = [...OG_SLOTS, ...OG_SLOTS2], EX = { phong: 0, tai: 1, lenh: 2, chau: 3 }, laThem = it => it.slot in EX;
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
 export const OG_T = OG_MAT.length;   // 19 bậc
@@ -52,7 +53,7 @@ const ANY = {
   hoyen: { life: { def: [45, 11], hp: 0.09, mpp: 0.12, lost: 0.11, lostM: 0.12, hpf: [160, 110] } }, giay: { life: { def: [45, 11], hp: 0.09, mpp: 0.12, lost: 0.11, lostM: 0.12, hpf: [160, 110] } },
   nhan: { def: { defp: 0.14, hp: 0.09, lost: 0.09, hpf: [160, 110] } }, ngocboi: { def: { defp: 0.14, hp: 0.09, lost: 0.11, hpf: [180, 120] }, song: {} },
   dai: { heal: { defp: 0.14, all: 2.5, lost: 0.08, hpf: [220, 150] }, str: { str: 9, pen: 0.09 }, agi: { agi: 9, dodge: 0.065 }, vit: { vit: 9, counter: 0.12 }, int: { int: 9, crit: 9 } },
-  daychuyen: { skill: { mpp: 0.2 }, guard: { defp: 0.18 }, all: { all: 4.6 }, hn: { all: 4.2, red: 0.05, lost: 0.06 }, hs: { all: 4.2, atk: 0.09, crit: 5 } },
+  daychuyen: { skill: { mpp: 0.2 }, guard: { hp: 0.3 }, all: { all: 4.6 }, hn: { all: 4.2, red: 0.05, lost: 0.06 }, hs: { all: 4.2, atk: 0.09, crit: 5 } },
 };
 // đồ độc quyền: hn Hạo Nhiên (chính đạo), hs Huyết Sát (ma đạo) — phái nào cũng mặc được nhưng phải đúng đạo; chỉ đổi bằng danh vọng, sát nghiệp hoặc rơi ở Vô Luật Thành, bí cảnh
 export const DAO_V = { hn: 'p', hs: 'm' };
@@ -137,8 +138,9 @@ const mainV = (it, k, m, r) => { const q = OG_Q[it.q].mul * EF(it.lv) * RF(r); r
 const subV = (it, k) => PTS[k] ? Math.max(1, Math.round(it.sub[k] * (1 + 0.02 * (it.lv || 0)))) : r4(it.sub[k] * (1 + 0.02 * (it.lv || 0)));
 const subBase = (k, t, g, x) => (PTS[k] ? SUB[k] * t : SUB[k] * TF(t)) * STARF[g] * (0.93 + 0.07 * x) / 1.3;
 // cấp chiêu từ đồ · chiêu công (vũ khí, dây Ngộ Đạo): +1 sẵn có, +2 khi cường hóa tới +6, +3 ở +12, sau đó không tăng nữa · chiêu thủ, tâm pháp (dây Hộ Đạo): +2 sẵn có, mỗi mốc +6 · +9 · +12 · +15 thêm 2 (tới +10)
-const SKA = [6, 12], SKG = [6, 9, 12, 15], skN = (M, lv) => 1 + M.filter(m => lv >= m).length;
-const skOf = it => { const lv = it.lv || 0; return it.slot === 'vukhi' || (it.slot === 'daychuyen' && it.v === 'skill') ? ['skUp', skN(SKA, lv)] : it.slot === 'daychuyen' && it.v === 'guard' ? ['skDf', skN(SKG, lv) * 2] : null; };
+// cấp chiêu cộng thêm: +1, cường hóa +6 thành +2, +12 thành +3 (cao nhất) · vũ khí, dây Ngộ Đạo: chiêu tấn công · dây Hộ Đạo: chiêu phòng thủ
+const skN = lv => 1 + (lv >= 6) + (lv >= 12);
+const skOf = it => { const lv = it.lv || 0; return it.slot === 'vukhi' || (it.slot === 'daychuyen' && it.v === 'skill') ? ['skUp', skN(lv)] : it.slot === 'daychuyen' && it.v === 'guard' ? ['skDf', skN(lv)] : null; };
 // mã admin6: cường hóa, khảm ngọc, yểm phù chắc chắn thành công (bật / tắt bằng cách nhập lại mã)
 export const olSure = () => { const g = globalThis.__tldGame; return !!(g && g.state && g.state.ol && g.state.ol.chac); };
 export const SK_GEAR = 10;   // trần cấp chiêu cộng từ trang bị
@@ -171,6 +173,7 @@ export function ogState(st) {
   const o = st.ol = st.ol || {}; const g = o.gear = o.gear || { bag: [], on: {}, seq: 1, stone: 0, autoSalv: -1 };
   g.bag = g.bag || []; g.on = g.on || {}; g.on2 = g.on2 || {}; g.set = g.set || 0;
   if (g._v4 !== 1 && o.cls) { g._v4 = 1; for (const it of g.bag) { if (it.bd == null) it.bd = it.uid % 2; if (ogLocked(it.slot, it.v) && !OL_CLASSES[it.cls]) it.cls = o.cls; if ((it.slot === 'vukhi' || it.slot === 'nhan') && !it.el) it.el = olBranch(o); fix(it); } }
+  if (g._v18 !== 1) { g._v18 = 1; for (const it of [...g.bag, ...((o.kho && o.kho.gear) || [])]) if (laThem(it)) it.bd = 1; }   // đồ mặc thêm: khóa hết
   return g;
 }
 export const ogWorn = (g, it) => g.on[it.slot] === it.uid || g.on2[it.slot] === it.uid;   // đang mặc ở bộ 1 hoặc bộ 2
@@ -178,7 +181,7 @@ export function ogSwapSet(game) { const g = ogState(game.state), a = g.on; g.on 
 const pickW = w => { let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return 0; };
 // o.drop: đồ rơi từ quái → hệ ngẫu nhiên (hệ đang chơi nhỉnh hơn chút), nhánh ngẫu nhiên; còn lại (thưởng, cửa hàng) → đúng hệ + nhánh người chơi
 export function ogMake(st, slot, t, q, o = {}) {
-  const g = ogState(st), sl = slot || OG_ALL[pickW(OG_ALL.map(([k]) => k in EX ? 0.5 : 1))][0], me = st.ol || {}, W0 = VW[sl];
+  const g = ogState(st), sl = slot || OG_SLOTS[Math.floor(Math.random() * OG_SLOTS.length)][0], me = st.ol || {}, W0 = VW[sl];
   let v = o.v; if (v === undefined || (v === '' && W0 && W0[''] == null)) { const ks = W0 ? Object.keys(W0) : ['']; v = ks[pickW(ks.map(k => W0 ? W0[k] : 1))]; }
   let cls = o.cls || me.cls; if (o.drop) { const w = OL_CLASS_IDS.map(c => c === me.cls ? 1.3 : 1); cls = OL_CLASS_IDS[pickW(w)]; }
   const it = { uid: g.seq++, slot: sl, t: Math.max(1, Math.min(OG_T, t)), q, lv: 0, sub: {}, gr: {}, v, sv: 3 }; if (ogLocked(sl, v)) it.cls = cls; if (DAO_V[v]) it.dao = DAO_V[v];
@@ -189,7 +192,7 @@ export function ogMake(st, slot, t, q, o = {}) {
   return it;
 }
 // mọi loại đồ: [ô, kiểu, { el: đường tu hoặc loại kháng, d2: cặp chỉ số của Song Tuyệt Bội }] — mã quà admin4
-export function ogAllKinds() { const L = []; for (const [sl] of OG_ALL) for (const v of VW[sl] ? Object.keys(VW[sl]) : ['']) { if ((sl === 'ao' || sl === 'quan') && v !== 'sf' && v !== 'kc' && v !== 'th') for (const el of ['p', 'm']) L.push([sl, v, { el }]); else if (v === 'song') for (const d2 of SONGS) L.push([sl, v, { d2 }]); else L.push([sl, v, {}]); } return L; }
+export function ogAllKinds() { const L = []; for (const [sl] of OG_SLOTS) for (const v of VW[sl] ? Object.keys(VW[sl]) : ['']) { if ((sl === 'ao' || sl === 'quan') && v !== 'sf' && v !== 'kc' && v !== 'th') for (const el of ['p', 'm']) L.push([sl, v, { el }]); else if (v === 'song') for (const d2 of SONGS) L.push([sl, v, { d2 }]); else L.push([sl, v, {}]); } return L; }
 // dòng ẩn của trang phục (olcos.js): bốc n dòng khác nhau theo phẩm Thiên, trị số lớn dần theo cấp nhân vật
 export function ogRollSub(n) { const free = Object.keys(SUB), R = {}; for (let i = 0; i < n; i++) { const k = free.splice(pickW(free.map(x => SUBW[x])), 1)[0]; R[k] = pickW(OG_Q[5].gr); } return R; }
 export const ogSubVal = (k, t, g) => PTS[k] ? Math.max(1, Math.round(subBase(k, t, g, 0.5) * 1.3)) : r4(subBase(k, t, g, 0.5) * 1.3);
