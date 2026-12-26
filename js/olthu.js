@@ -2,21 +2,22 @@
 //  · Phi kiếm: thứ duy nhất mua được bằng bạc của mình (cấp 30).
 //  · Thú cưỡi bang hội: Tiên Hạc, Kim Mao Sư Tử, Hỏa Phượng Hoàng. Mở cho cả bang bằng tiên thạch của mình hoặc bạc trong quỹ bang; ở trong bang mới cưỡi được.
 //  · THÚ và NGƯỜI là hai lớp tranh: thú có hoạt ảnh bay / chạy và ra đòn riêng (assets/mounts/tk_<thú>.webp, 5 hướng vẽ + 3 hướng lật gương),
-//    người chỉ một dáng ngồi thiền ghép lên chỗ đệm (ng_<nhân vật>.webp hình gốc · _t Vạn Hóa Tiên Y · _m Thủy Mặc Huyền Y · _h Huyết Mặc Tà Y · đang hiện trang bị thì dùng bộ khung mặc đồ).
+//    người chỉ một dáng ngồi thiền ghép lên chỗ đệm (ng_<nhân vật>.webp hình gốc · _t Vạn Hóa Tiên Y · _m Thủy Mặc Huyền Y · _h Huyết Mặc Tà Y · _x hình ma tu · đang hiện trang bị thì dùng bộ khung mặc đồ).
 //  · Cận chiến: đánh thường là đòn của thú, người vẫn ngồi yên, tầm xa hơn một chút (thuDanh). Đánh xa: người phóng đạn từ lưng thú.
 //  · Tung chiêu: người niệm chiêu hoặc vung binh khí trên lưng thú, thú vẫn bay / chạy. Quyền sư thủ quyền ngang hông rồi tung quyền.
-import { W, H, bus, input, gfx } from './core.js?v=294766';
-import { addFx } from './combat.js?v=294766';
-import { ui, button, toast, note } from './ui.js?v=294766';
-import { save } from './quest.js?v=294766';
-import { mountAtlas, dropMount } from './pets.js?v=294766';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=294766';
-import { linhIcon, cell, art } from './olart.js?v=294766';
-import { tach } from './olngu.js?v=294766';
-import { askBox } from './olbao.js?v=294766';
-import { OL_CLASSES } from './oldata.js?v=294766';
-import { showFx } from './olshow.js?v=294766';
-import { nhMa } from './olnhuom.js?v=294766';
+import { W, H, bus, input, gfx } from './core.js?v=302278';
+import { addFx } from './combat.js?v=302278';
+import { ui, button, toast, note } from './ui.js?v=302278';
+import { save } from './quest.js?v=302278';
+import { mountAtlas, dropMount } from './pets.js?v=302278';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=302278';
+import { linhIcon, cell, art } from './olart.js?v=302278';
+import { tach } from './olngu.js?v=302278';
+import { askBox } from './olbao.js?v=302278';
+import { OL_CLASSES } from './oldata.js?v=302278';
+import { showFx } from './olshow.js?v=302278';
+import { nhMa } from './olnhuom.js?v=302278';
+import { dressOf } from './olvk.js?v=302278';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const THU = [
@@ -26,7 +27,7 @@ export const THU = [
   { id: 'phuong', name: 'Hỏa Phượng Hoàng', ic: 'phuong', spd: 1.8, fly: 42, blv: 6, tt: 700, fund: 3000000, col: [255, 130, 70], d: 'Phượng hoàng lửa, cánh quạt đến đâu tàn lửa rơi đến đó.' },
   { id: 'rong', name: 'Thủy Mặc Long', ic: 'rong', spd: 1.95, fly: 46, blv: 8, tt: 1000, fund: 5000000, col: [186, 176, 255], hz: [0.95, 0.5], rg: 440, wd: 124, xem: 0.66, d: 'Rồng mực bước ra từ tranh thủy mặc, uốn mình lướt mây, vảy đen ánh tím.' },
 ];
-const veThuIc = (c, M, x, y, s) => { if (M.ic !== 'rong') return linhIcon(c, M.ic, x, y, s); const im = art('olu_ic_rong'); if (im) c.drawImage(im, x, y, s, s); };
+export const veThuIc = (c, M, x, y, s) => { if (M.ic !== 'rong') return linhIcon(c, M.ic, x, y, s); const im = art('olu_ic_rong'); if (im) c.drawImage(im, x, y, s, s); };
 const TB = Object.fromEntries(THU.map(t => [t.id, t]));
 export const MOUNT_LV = 30;   // dưới cấp này chưa cưỡi được con nào
 export const thuOf = id => TB[id] || null;
@@ -34,6 +35,7 @@ const has = (o, id) => id === 'ngukiem' ? !!(o.mounts && o.mounts.ngukiem) : !!(
 // tọa kỵ của bản trước (trâu, ngựa, xe, thuyền, mô tô): đổi lại thành bạc đúng giá đã mua
 const OLD = { xetrau: 1500, tuanma: 4000, xengua: 8000, moto: 15000, thuyenrong: 25000 };
 function migrate(o) { if (o.thuV) return; o.thuV = 1; let v = 0; for (const k of Object.keys(o.mounts || {})) if (OLD[k]) { v += OLD[k]; delete o.mounts[k]; } if (v) { o.gold += v; note(`Tọa kỵ cũ đã đổi lại thành ${vn(v)} bạc`, [255, 226, 138]); } if (!has(o, o.mount)) { o.mount = o.mounts && o.mounts.ngukiem ? 'ngukiem' : null; o.mountOn = false; } }
+export const thuNow = o => o.lv >= MOUNT_LV && has(o, o.mount) ? o.mount : null;   // tọa kỵ đang chọn, dù đang cưỡi hay không
 export const curThu = o => o.lv >= MOUNT_LV && o.mountOn && TB[o.mount] && has(o, o.mount) ? TB[o.mount] : null;
 // DÒNG PHỤ: mỗi tọa kỵ một dòng, bốc ngẫu nhiên khi nhận chủ, đổi dòng bằng bạc. Con nào đang được chọn thì dòng của nó có tác dụng, cưỡi hay đi bộ đều tính (tốc chạy chỉ tính lúc cưỡi)
 // Không có dòng nào liên quan tới chiến đấu: chỉ kinh nghiệm, bạc, tỉ lệ rơi, kinh nghiệm linh thú, tốc chạy, danh vọng
@@ -76,7 +78,8 @@ const thuTo = (id, mine) => { const A = to('tk_' + id, 0, mine); return A && A.m
 // người ngồi: { A } tờ vẽ sẵn, hoặc { R } bộ khung đang mặc đúng trang bị
 function nguoiNgoi(cls, of, mine) {
   if (of && of[0] === 'k' && globalThis.__olRigSit) { const R = globalThis.__olRigSit(cls, of, mine); if (R && R.kiet) return { R, top: 82 }; }
-  const n = 'ng_' + cls, t = of && (of[0] === 't' || of[0] === 'm' || of[0] === 'h') ? to(n + '_' + of[0], 1, mine) : null, A = t || to(n, 1, mine); return A && A.m && A.m.anims.sit ? { A, top: A.m.top } : null;
+  if (of && of[0] === 'j') { const e = dressOf(cls, of); return e && e.walk.A.m.anims.sit ? { A: e.walk.A, top: e.walk.A.m.top || 82, mot: 1 } : null; }   // áo nghề: dáng ngồi nằm sẵn trong tờ áo
+  const n = 'ng_' + cls, t = of && 'tmhx'.includes(of[0]) ? to(n + '_' + of[0], 1, mine) : null, A = t || to(n, 1, mine); return A && A.m && A.m.anims.sit ? { A, top: A.m.top } : null;
 }
 export const thuReady = (cls, id, mine, of) => { const a = thuTo(id, mine), b = nguoiNgoi(cls, of, mine); return !!(a && b); };
 export const ngoiSan = (cls, of) => !!nguoiNgoi(cls, of, true);
@@ -90,7 +93,7 @@ const manh = (g, T, r, ox, oy, X, Y, s, fl) => { g.save(); g.translate(X, Y); if
 // một khung hoàn chỉnh: thú, người ngồi trên đệm, mảnh đầu thú đứng trước người. v = { fr: khung thú, ng: khung người 0–3, act: chiêu cho bộ khung mặc đồ, moving, tho }
 function veBo(g, T, N, dir, X, Y, sc, alpha, v) {
   const fl = dir > 4, D = T.m.d[fl ? 8 - dir : dir], e = D.f[v.fr], res = T.m.res, s = res * sc, k = fl ? -1 : 1, sx = X + e[3] * s * k, sy = Y + e[4] * s + (v.tho || 0); g.imageSmoothingQuality = 'high'; if (alpha < 1) { g.save(); g.globalAlpha *= alpha; }
-  const nguoi = () => { const r = e[5] * k * Math.PI / 180; if (r) { g.save(); g.translate(sx, sy); g.rotate(r); g.translate(-sx, -sy); } if (N.R) N.R.kiet(g, dir, sx, sy, sc * 1.15, 1, v.moving, v.act); else N.A.draw(g, 'sit', dir, v.ng, sx, sy, sc, v.ng || v.moving ? {} : { breath: v.t * 1.6 }); if (r) g.restore(); };
+  const nguoi = () => { const r = e[5] * k * Math.PI / 180; if (r) { g.save(); g.translate(sx, sy); g.rotate(r); g.translate(-sx, -sy); } if (N.R) N.R.kiet(g, dir, sx, sy, sc * 1.15, 1, v.moving, v.act); else N.A.draw(g, 'sit', dir, N.mot ? 0 : v.ng, sx, sy, sc, v.ng || v.moving ? {} : { breath: v.t * 1.6 }); if (r) g.restore(); };
   if (e[6]) nguoi(); const im = T.img; if (im && im.width) { if (v.tho0) { g.save(); g.translate(X, Y); g.scale(1 - 0.006 * v.tho0, 1 + 0.014 * v.tho0); g.translate(-X, -Y); } manh(g, T, e[0], e[1], e[2], X, Y, s, fl); if (v.tho0) g.restore(); } if (!e[6]) nguoi(); if (e[7]) manh(g, T, e[7], e[8], e[9], X, Y, s, fl); if (alpha < 1) g.restore();
 }
 // TÀN ẢNH: khi chạy, cứ 62 phần nghìn giây chụp lại bóng người và thú (nhuộm màu của thú), để lại phía sau rồi tan trong nửa giây

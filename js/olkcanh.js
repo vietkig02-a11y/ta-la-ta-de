@@ -5,10 +5,10 @@
 //  · Cổng trời (ma đạo: cổng ma) hiện ra trước đạo lôi cuối, vượt kiếp thì hai cánh mở toang
 //  Tranh: pfx_x16_dt_chu_* · dt_mon_* · olu_troi · olu_tranbk
 // ============================================================
-import { W, H, gfx, bus } from './core.js?v=294766';
-import { fx } from './combat.js?v=294766';
-import { skImg } from './olskfx.js?v=294766';
-import { art, cell } from './olart.js?v=294766';
+import { W, H, gfx, bus } from './core.js?v=302278';
+import { fx } from './combat.js?v=302278';
+import { skImg } from './olskfx.js?v=302278';
+import { art, cell } from './olart.js?v=302278';
 
 const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), outQ = k => 1 - (1 - k) ** 3, ramp = (t, a, d) => clamp01((t - a) / d);
 const win0 = (t, a, b, d = 0.5) => Math.min(ramp(t, a, d), 1 - ramp(t, b - d, d)), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, hash = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };

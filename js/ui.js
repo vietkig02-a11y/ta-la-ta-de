@@ -1,23 +1,23 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { drawSectPanel } from './sect.js?v=294766';
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=294766';
-import { audio, toggleMute } from './sfx.js?v=294766';
-import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=294766';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=294766';
-import { atlases } from './entities.js?v=294766';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=294766';
-import { drawEquip } from './equip.js?v=294766';
-import { drawArenaPanel } from './arena.js?v=294766';
-import { drawPvpPanel } from './pvp.js?v=294766';
-import { drawBCPanel } from './bicanh.js?v=294766';
-import { drawCDPanel } from './chedo.js?v=294766';
-import { drawTDCPanel } from './dienkich.js?v=294766';
-import { drawDQPanel } from './doiquyet.js?v=294766';
-import { drawVGPanel } from './vangioi.js?v=294766';
-import { drawDaoPanel, drawSheetUI } from './dao.js?v=294766';
-import { drawPetPanel } from './pets.js?v=294766';
-import { label as stamp } from './nhe.js?v=294766';
-import { tach, PHONG, NGU, dich } from './olngu.js?v=294766';
+import { drawSectPanel } from './sect.js?v=302278';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=302278';
+import { audio, toggleMute } from './sfx.js?v=302278';
+import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=302278';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=302278';
+import { atlases } from './entities.js?v=302278';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=302278';
+import { drawEquip } from './equip.js?v=302278';
+import { drawArenaPanel } from './arena.js?v=302278';
+import { drawPvpPanel } from './pvp.js?v=302278';
+import { drawBCPanel } from './bicanh.js?v=302278';
+import { drawCDPanel } from './chedo.js?v=302278';
+import { drawTDCPanel } from './dienkich.js?v=302278';
+import { drawDQPanel } from './doiquyet.js?v=302278';
+import { drawVGPanel } from './vangioi.js?v=302278';
+import { drawDaoPanel, drawSheetUI } from './dao.js?v=302278';
+import { drawPetPanel } from './pets.js?v=302278';
+import { label as stamp } from './nhe.js?v=302278';
+import { tach, PHONG, NGU, dich } from './olngu.js?v=302278';
 
 export const FONT = PHONG + '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -92,7 +92,7 @@ export function button(ctx, label, x, y, w, h, onClick, opts = {}) {
   const hov = input.mouse.x > x && input.mouse.x < x + w && input.mouse.y > y && input.mouse.y < y + h;
   const skin = opts.tab ? UK(opts.primary ? 'tab_on' : 'tab') : UK(opts.primary ? 'btn_on' : 'btn');
   // chữ dài hơn phần lòng nút: dùng khung trơn để hoa văn hai đầu không đè lên chữ
-  let flat = false; if (skin && window.__OL_ONLY && !opts.tab && h >= 16) { ctx.font = `bold ${opts.size || 17}px ${FONT}`; flat = ctx.measureText(label).width > w - h * 1.2; }
+  let flat = !!opts.tron; if (!flat && skin && window.__OL_ONLY && !opts.tab && h >= 16) { ctx.font = `bold ${opts.size || 17}px ${FONT}`; flat = ctx.measureText(label).width > w - h * 1.2; }
   if (flat) {
     ctx.save(); if (opts.disabled) ctx.globalAlpha = 0.55; const g = ctx.createLinearGradient(0, y, 0, y + h), P = opts.primary; g.addColorStop(0, P ? (hov ? '#c8392a' : '#ab2a1e') : hov ? '#6b4526' : '#4f321b'); g.addColorStop(1, P ? '#5c0f0a' : '#23150b'); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, w - 2, h - 2, Math.min(9, h * 0.3)); ctx.fill(); ctx.strokeStyle = opts.danger ? '#e65a50' : '#c99a45'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.strokeStyle = 'rgba(255,232,170,0.22)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x + 3.5, y + 3.5, w - 7, h - 7, Math.min(7, h * 0.24)); ctx.stroke(); ctx.restore();
   } else if (skin && h >= 16) {

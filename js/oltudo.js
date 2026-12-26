@@ -2,14 +2,14 @@
 // PHÂN LOẠI TRANG BỊ (bản Online): mỗi loại một ngăn (vũ khí, mũ, áo…), xếp món mạnh lên trước, bấm Mặc là đổi ngay
 //  · Mở từ hành trang (bấm món đang mặc hoặc nút Phân loại) · số ▲▼ = lực chiến tăng giảm nếu mặc món đó thay món hiện tại
 // ============================================================
-import { W, H, gfx } from './core.js?v=294766';
-import { ui, button } from './ui.js?v=294766';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=294766';
-import { OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogKind, ogLines, ogReq, ogFits, ogWorn, ogEquip, ogUnequip, ogRecalc, phaiOf, PHAI, ogStars, OG_STAR_COL, ogClsName } from './olgear.js?v=294766';
-import { olBranch } from './oldata.js?v=294766';
-import { powerOf } from './olluat.js?v=294766';
-import { moThe } from './olthe.js?v=294766';
-import { cell } from './olart.js?v=294766';
+import { W, H, gfx } from './core.js?v=302278';
+import { ui, button } from './ui.js?v=302278';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=302278';
+import { OG_ALL, OG_Q, ogState, ogIcon, ogName, ogKind, ogLines, ogReq, ogFits, ogWorn, ogEquip, ogUnequip, ogRecalc, phaiOf, PHAI, ogStars, OG_STAR_COL, ogClsName } from './olgear.js?v=302278';
+import { olBranch } from './oldata.js?v=302278';
+import { powerOf } from './olluat.js?v=302278';
+import { moThe } from './olthe.js?v=302278';
+import { cell } from './olart.js?v=302278';
 
 // lực chiến chênh lệch khi thay món đang mặc bằng món này (nhớ lại, chỉ tính khi đồ đang mặc đổi)
 let KEY = '', M = new Map();
@@ -28,10 +28,10 @@ const box = (ctx, x, y, w, h, on, col) => { ctx.fillStyle = on ? 'rgba(255,215,1
 export function drawTu(ctx, game) {
   const st = game.state, o = st.ol, g = ogState(st), br = olBranch(o), w = 1200, h = 672, x = W / 2 - w / 2, y = H / 2 - h / 2, sl = ui.tuO || 'vukhi', f = ui.tuF || 'all', cur = g.bag.find(b => b.uid === g.on[sl]); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.98 });
   cell(ctx, 'olu_icmoi', 4, 4, 15, x + 38, y + 32, 40); txt(ctx, 'Phân loại trang bị', x + 66, y + 41, 24, GOLD, { bold: true }); txt(ctx, `${g.bag.length} món trong túi`, x + 300, y + 40, 14, DIM); button(ctx, 'Hành trang', x + w - 184, y + 14, 118, 34, () => { ui.bagTab = 'bag'; ui.panel = 'olbag'; }, { size: 14 }); button(ctx, '✕', x + w - 54, y + 14, 36, 34, () => { ui.panel = null; }, { size: 14 });
-  // mười ngăn
-  OG_SLOTS.forEach(([k, nm], i) => { const ry = y + 62 + i * 59, on = k === sl, it = g.bag.find(b => b.uid === g.on[k]), n = g.bag.filter(b => b.slot === k).length; box(ctx, x + 20, ry, 196, 54, on); if (it) ogIcon(ctx, it, x + 25, ry + 4, 46); else { ctx.strokeStyle = 'rgba(217,181,106,0.4)'; ctx.setLineDash([4, 4]); ctx.strokeRect(x + 26, ry + 5, 44, 44); ctx.setLineDash([]); } txt(ctx, nm, x + 80, ry + 24, 16, on ? '#ffe9b0' : INK, { bold: true, max: 128 }); txt(ctx, `${n} món`, x + 80, ry + 43, 13, DIM); ui.buttons.push({ x: x + 20, y: ry, w: 196, h: 54, onClick: () => { ui.tuO = k; ui.tuPg = 0; } }); });
+  // mười ngăn chính và bốn ngăn mặc thêm
+  OG_ALL.forEach(([k, nm], i) => { const ry = y + 60 + i * 43.2, on = k === sl, it = g.bag.find(b => b.uid === g.on[k]), n = g.bag.filter(b => b.slot === k).length; box(ctx, x + 20, ry, 196, 40, on, i > 9 ? 'rgba(150,200,255,0.4)' : null); if (it) ogIcon(ctx, it, x + 24, ry + 3, 34); else { ctx.strokeStyle = 'rgba(217,181,106,0.4)'; ctx.setLineDash([4, 4]); ctx.strokeRect(x + 25, ry + 4, 32, 32); ctx.setLineDash([]); } txt(ctx, nm, x + 66, ry + 26, 15, on ? '#ffe9b0' : INK, { bold: true, max: 98 }); txt(ctx, `${n} món`, x + 208, ry + 26, 12.5, DIM, { align: 'right' }); ui.buttons.push({ x: x + 20, y: ry, w: 196, h: 40, onClick: () => { ui.tuO = k; ui.tuPg = 0; } }); });
   // lọc
-  LOC.forEach(([k, nm], i) => button(ctx, nm, x + 232 + i * 91.5, y + 62, 88, 32, () => { ui.tuF = k; ui.tuPg = 0; }, { size: 12.5, primary: f === k }));
+  LOC.forEach(([k, nm], i) => button(ctx, nm, x + 232 + i * 91.5, y + 62, 88, 32, () => { ui.tuF = k; ui.tuPg = 0; }, { size: 12.5, primary: f === k, tron: true }));
   const L = cungO(st, sl).filter(it => f === 'all' || (f === 'ta' ? ogFits(st, it) && o.lv >= ogReq(it.t, it.slot) : f === 'kx' ? it.bd === 0 : phaiOf(it) === f)), per = 6, np = Math.max(1, Math.ceil(L.length / per)), pg = Math.min(ui.tuPg || 0, np - 1), rx = x + 232, rw = 640;
   if (!L.length) txt(ctx, 'Không có món nào khác thuộc ngăn này.', rx + rw / 2, y + 320, 16, DIM, { align: 'center' });
   L.slice(pg * per, pg * per + per).forEach((it, i) => { const cx = rx, cy = y + 104 + i * 86, Q = OG_Q[it.q], req = ogReq(it.t, it.slot), ok = ogFits(st, it) && o.lv >= req, d = lech(st, it), [ds, dc] = chenh(d); box(ctx, cx, cy, rw, 80, 0, ok && d > 0 ? 'rgba(130,235,150,0.55)' : null); ogIcon(ctx, it, cx + 8, cy + 8, 64); ui.buttons.push({ x: cx + 8, y: cy + 8, w: 64, h: 64, onClick: () => moThe(it, { br, worn: [] }) }); txt(ctx, ogName(it), cx + 84, cy + 24, 16, Q.col, { bold: true, max: 300 }); txt(ctx, `${Q.name} · ${ogKind(it)} · cấp ${req}`, cx + 84, cy + 45, 13, ok ? '#d8c49a' : '#ff9a7a', { max: 300 }); const ln = ogLines(it, br).filter(a => !a.off); txt(ctx, ln.slice(0, 3).map(a => `${a.name} ${a.txt}`).join(' · '), cx + 84, cy + 66, 12.5, INK, { max: 400 });

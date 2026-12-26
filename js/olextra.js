@@ -3,17 +3,17 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { gemTru, gemGanKhoa } from './olkhoa.js?v=294766';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=294766';
-import { cell } from './olart.js?v=294766';
-import { W, H, bus, assets, input } from './core.js?v=294766';
-import { addText, pfx } from './combat.js?v=294766';
-import { ui, button, toast, note, FONT } from './ui.js?v=294766';
-import { save } from './quest.js?v=294766';
-import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=294766';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=294766';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=294766';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS } from './olgear.js?v=294766';
+import { gemTru, gemGanKhoa } from './olkhoa.js?v=302278';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=302278';
+import { cell } from './olart.js?v=302278';
+import { W, H, bus, assets, input } from './core.js?v=302278';
+import { addText, pfx } from './combat.js?v=302278';
+import { ui, button, toast, note, FONT } from './ui.js?v=302278';
+import { save } from './quest.js?v=302278';
+import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=302278';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=302278';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=302278';
+import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS, laThem } from './olgear.js?v=302278';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -30,8 +30,8 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=294766';
-import { pillOf } from './olvital.js?v=294766';
+import { olBossOf } from './olquai.js?v=302278';
+import { pillOf } from './olvital.js?v=302278';
 // =================== NGỌC ===================
 // v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 80% của trang bị)
 export const GEMS = [
@@ -49,7 +49,7 @@ export const gparse = k => ({ id: k.slice(0, -1), L: +k.slice(-1) });
 export const gemName = k => { const { id, L } = gparse(k); return `${GEM[id].name} cấp ${L}`; };
 const gemVal = k => { const { id, L } = gparse(k); return GEM[id].v[Math.max(0, Math.min(4, L - 1))]; };
 export const gemDesc = k => { const g = GEM[gparse(k).id], v = gemVal(k); return `${g.stat} +${g.u ? (v * g.u).toFixed(g.u > 1 ? 2 : 1).replace(/0$/, '').replace('.', ',') + '%' : v.toLocaleString('vi-VN')}`; };
-export const sockets = it => [0, 1, 1, 2, 2, 3][it.q] || 0;
+export const sockets = it => laThem(it) ? 0 : [0, 1, 1, 2, 2, 3][it.q] || 0;
 export function gemInv(st) { const o = olState(st), G5 = o.gems = o.gems || {}; if (o.gemV !== 1) { o.gemV = 1; const fix = k => { const q = k && gparse(k); return q && q.L > GEM_MAX ? gk(q.id, GEM_MAX) : k; }; for (const k of Object.keys(G5)) { const f = fix(k); if (f !== k) { G5[f] = (G5[f] || 0) + G5[k]; delete G5[k]; } } for (const it of ogState(st).bag) if (it.gems) it.gems = it.gems.map(fix); } return G5; }   // ngọc cao nhất cấp 5: viên cấp 6 của quà cũ quy về cấp 5
 export function giveGem(st, k, n = 1, x, y) { const inv = gemInv(st); { const q = gparse(k); if (q.L > GEM_MAX) k = gk(q.id, GEM_MAX); } inv[k] = (inv[k] || 0) + n; if (x != null) addText(x, y - 135, `+${n} ${gemName(k)}`, `rgb(${GEM[gparse(k).id].col.join(',')})`, 15); }
 export const randGem = L => gk(GEMS[Math.floor(Math.random() * GEMS.length)].id, L);

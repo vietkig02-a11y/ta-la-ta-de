@@ -1,11 +1,11 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx, bitmap } from './core.js?v=294766';
-import { fx, particle, addFx, PFX } from './combat.js?v=294766';
-import { OL_SKILLS_MA } from './oldata.js?v=294766';
-import { crater } from './olfx.js?v=294766';
-import { nhuom, nhMa } from './olnhuom.js?v=294766';
+import { assets, bus, gfx, bitmap } from './core.js?v=302278';
+import { fx, particle, addFx, PFX } from './combat.js?v=302278';
+import { OL_SKILLS_MA } from './oldata.js?v=302278';
+import { crater } from './olfx.js?v=302278';
+import { nhuom, nhMa } from './olnhuom.js?v=302278';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -357,7 +357,7 @@ function rong(o) {
 const JAB = [[0, 0.025], [1, 0.03], [2, 0.04], [3, 0.05], [4, 0.05], [5, 0.045], ...run(6, 8, 0.035), ...run(9, 12, 0.03)];
 const ARC = [[0, 0.02], [1, 0.025], [2, 0.025], [3, 0.03], [4, 0.03], [5, 0.035], [6, 0.045], [7, 0.04], ...run(8, 11, 0.032), [12, 0.03], [13, 0.03]];
 const clsOf = p => p && p.state && p.state.ol ? p.state.ol.cls : p && p.h && p.h.cls;
-const mauCua = p => p ? nhMa(p.h ? p.h.of : p._of, clsOf(p)) : '';   // màu đánh thường theo trang phục đang mặc
+const mauCua = p => p && !(p.h && (p.h.of || '')[0] === 'x') ? nhMa(p.h ? p.h.of : p._of, clsOf(p)) : '';   // màu đánh thường theo trang phục đang mặc
 export function hasBasic(p) { const c = clsOf(p); return c === 'tadiem' || c === 'tantamtu'; }
 // Tần Tâm Từ: vầng trăng cánh đào vung ra phía trước, lồi về phía mục tiêu, đổi chiều nghiêng mỗi đòn (0–1 vung · 2–8 lướt tới · 9–13 tan thành cánh hoa)
 const SLASH = [[0, 0.022], [1, 0.026], ...run(2, 5, 0.03), ...run(6, 8, 0.034), ...run(9, 13, 0.034)];

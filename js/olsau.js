@@ -4,16 +4,16 @@
 //  · Chạm một dòng: dòng đó nghĩa là gì, trần bao nhiêu, và từng nguồn góp bao nhiêu (tính bằng cách bỏ thử nguồn đó ra rồi so lại)
 //  Số lấy từ đúng những hàm mà trận đấu dùng (olluat.calc, olphu, olnc, olpetd), không tính lại công thức riêng
 // ============================================================
-import { W, H } from './core.js?v=294766';
-import { ui, button, FONT } from './ui.js?v=294766';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=294766';
-import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=294766';
-import { olStats } from './online.js?v=294766';
-import { powerOf, armOf, CAP, TRAN, TRAN_HOI, TRAN_SPD, CRIT_K, REFLECT, roleOf } from './olluat.js?v=294766';
-import { phuVal, phuOf, phuHeal } from './olphu.js?v=294766';
-import { ncCrit, ncPot } from './olnc.js?v=294766';
-import { petExp, petGold, petPot, petLuck } from './olpetd.js?v=294766';
-import { tach } from './olngu.js?v=294766';
+import { W, H } from './core.js?v=302278';
+import { ui, button, FONT } from './ui.js?v=302278';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=302278';
+import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=302278';
+import { olStats } from './online.js?v=302278';
+import { powerOf, armOf, CAP, TRAN, TRAN_HOI, TRAN_SPD, CRIT_K, REFLECT, roleOf } from './olluat.js?v=302278';
+import { phuVal, phuOf, phuHeal } from './olphu.js?v=302278';
+import { ncCrit, ncPot } from './olnc.js?v=302278';
+import { petExp, petGold, petPot, petLuck } from './olpetd.js?v=302278';
+import { tach } from './olngu.js?v=302278';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', now = () => performance.now();
 const cong = v => (v >= 0 ? '+' : '') + p1(v), n1 = v => (Math.round(v * 10) / 10).toLocaleString('vi-VN');
@@ -62,7 +62,7 @@ export function dongSau(st, p) {
   ] };
 }
 // từng nguồn góp bao nhiêu cho một dòng: bỏ thử nguồn đó rồi tính lại
-const NGUON = [['Tiềm năng đã cộng', o => ({ ...o, attr: { str: 0, agi: 0, vit: 0, int: 0 } })], ['Trang bị, ngọc, pháp bảo', o => ({ ...o, gb: {} })], ['Linh thú', o => ({ ...o, pets: o.pets ? { ...o.pets, active: null } : o.pets })], ['Danh hiệu', o => ({ ...o, title: null })], ['Tâm pháp', o => ({ ...o, pas: [0, 0, 0, 0] })], ['Bang hội', o => ({ ...o, bang: null })]];
+const NGUON = [['Tiềm năng đã cộng', o => ({ ...o, attr: { str: 0, agi: 0, vit: 0, int: 0 } })], ['Trang bị, ngọc, pháp bảo', o => ({ ...o, gb: {} })], ['Linh thú', o => ({ ...o, pets: o.pets ? { ...o.pets, active: null } : o.pets })], ['Danh hiệu', o => ({ ...o, title: null })], ['Tâm pháp', o => ({ ...o, pas: [0, 0, 0, 0] })], ['Bang hội', o => ({ ...o, bang: null })], ['Áo nghề', o => ({ ...o, buon: null })]];
 let NC = { k: '', t: 0, L: [] };
 // những dòng không đi qua công thức chung: kể thẳng nguồn
 const RIENG = {

@@ -8,12 +8,12 @@
 //  · Chuyển cường hóa: chuyển cấp từ món cũ sang món mới cùng ô (mất 1 cấp).
 //  · Chỉ rèn được trong làng (thành, tông môn). Cảnh lò rèn và hiệu ứng đập đồ do AI vẽ (olu_lohen, olu_ren1..3).
 //  · Hào quang theo cấp vũ khí đổi màu và làm chiêu thức sáng hơn (olfx.js): +4 lục · +7 lam · +10 tử · +13 kim · +15 xích diệm.
-import { W, H, bus } from './core.js?v=294766';
-import { ui, button, toast, note, FONT } from './ui.js?v=294766';
-import { save } from './quest.js?v=294766';
-import { art, cover, play, cell } from './olart.js?v=294766';
-import { OL_SAFE } from './oldata.js?v=294766';
-import { olSure, OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=294766';
+import { W, H, bus } from './core.js?v=302278';
+import { ui, button, toast, note, FONT } from './ui.js?v=302278';
+import { save } from './quest.js?v=302278';
+import { art, cover, play, cell } from './olart.js?v=302278';
+import { OL_SAFE } from './oldata.js?v=302278';
+import { olSure, OG_ALL, OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=302278';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -183,7 +183,7 @@ export function drawForge(ctx, game) {
   const lx = x + 18, ly = y + 56, lw = 290;
   button(ctx, 'Đang mặc', lx, ly, 140, 28, () => { f.tab = 'on'; f.page = 0; }, { tab: true, primary: f.tab === 'on', size: 12 });
   button(ctx, 'Hành trang', lx + 146, ly, 140, 28, () => { f.tab = 'bag'; f.page = 0; }, { tab: true, primary: f.tab === 'bag', size: 12 });
-  const list = f.tab === 'on' ? OG_SLOTS.map(([sl]) => g.bag.find(b => b.uid === g.on[sl])).filter(Boolean)
+  const list = f.tab === 'on' ? OG_ALL.map(([sl]) => g.bag.find(b => b.uid === g.on[sl])).filter(Boolean)
     : g.bag.filter(b => g.on[b.slot] !== b.uid).sort((a, b) => (b.lv || 0) - (a.lv || 0) || b.q - a.q || b.t - a.t);
   const CS = 62, cols = 4, rows = 7, per = cols * rows, pages = Math.max(1, Math.ceil(list.length / per)), pg = Math.min(f.page, pages - 1);
   if (!ui.forgeSel || !g.bag.find(b => b.uid === ui.forgeSel)) ui.forgeSel = list[0] && list[0].uid;
@@ -210,7 +210,7 @@ export function drawForge(ctx, game) {
   const Q = OG_Q[it.q], tr = ofTier(it.lv || 0);
   { const g9 = ctx.createLinearGradient(0, y + 56, 0, y + 122); g9.addColorStop(0, 'rgba(12,7,4,0.85)'); g9.addColorStop(1, 'rgba(12,7,4,0)'); ctx.fillStyle = g9; ctx.beginPath(); ctx.roundRect(mx, y + 56, mw, 66, [12, 12, 0, 0]); ctx.fill(); }
   text(ctx, ogName(it), cx, y + 82, 18, Q.col, { align: 'center', bold: true, max: mw - 20 });
-  text(ctx, `${Q.name} phẩm · ${OG_SLOTS.find(a => a[0] === it.slot)[1]}${tr ? ' · ' + OF_TNAME[tr] : ''}`, cx, y + 102, 12, tr ? rgb(OF_TCOL[tr]) : DIM, { align: 'center' });
+  text(ctx, `${Q.name} phẩm · ${OG_ALL.find(a => a[0] === it.slot)[1]}${tr ? ' · ' + OF_TNAME[tr] : ''}`, cx, y + 102, 12, tr ? rgb(OF_TCOL[tr]) : DIM, { align: 'center' });
   // kết quả
   const A = f.anim;
   if (A && A.res) { const k = Math.min(1, A.rt * 5), sc = 1 + (1 - k) * 0.6; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(mx + 10, cy - 12, mw - 20, 52); ctx.translate(cx, cy + 26); ctx.scale(sc, sc);

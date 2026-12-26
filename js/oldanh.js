@@ -1,10 +1,10 @@
 // Bản Online · DANH HIỆU CÓ HIỆU ỨNG: danh sách danh hiệu, tấm biển tên (assets/ol_dhk.webp, 8 kiểu) và hiệu ứng chuyển động riêng từng kiểu
 // (ánh quét, sao, long quang, lửa, sét, tuyết, ma khí, lông vũ). Dùng chung cho mình, người chơi khác và đạo hữu do máy điều khiển.
-import { assets, gfx } from './core.js?v=294766';
-import { FONT } from './ui.js?v=294766';
-import { art } from './olart.js?v=294766';
-import { deNhat } from './oldv.js?v=294766';
-import { drawChu } from './olchu.js?v=294766';
+import { assets, gfx } from './core.js?v=302278';
+import { FONT } from './ui.js?v=302278';
+import { art } from './olart.js?v=302278';
+import { deNhat } from './oldv.js?v=302278';
+import { drawChu } from './olchu.js?v=302278';
 
 const A = (o, k) => (o.ach && o.ach[k]) || 0, coCos = (o, id) => !!(o.cos && o.cos.own && o.cos.own[id]);
 // pl: kiểu biển (0 đồng · 1 ngân nguyệt · 2 kim long · 3 hỏa phượng · 4 tử lôi · 5 băng liên · 6 ma giác · 7 tiên dực) · b: chỉ số khi đeo · bot: đạo hữu máy đạt được khi nào

@@ -2,18 +2,18 @@
 // HÀNG HÓA (bản Online): mọi món không khóa có thể treo chợ hoặc giao dịch thẳng với người khác
 //  h = { k, id, n } hoặc { k: 'g', it, n: 1 } · k: g trang bị · p phù · m ngọc · l linh châu · d nguyên liệu độ kiếp · n nguyên liệu ẩn môn, thế lực, ngũ hành · v vật phẩm, nguyên liệu pháp bảo · s đá cường hóa
 // ============================================================
-import { gemFree, orbFree, conLai, layRa, khoaNhip } from './olkhoa.js?v=294766';
-import { ogState, ogWorn, ogName, ogIcon, ogPrice, ogBagMax, OG_Q, OG_SLOTS } from './olgear.js?v=294766';
-import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, DG_ITEMS, dgItemIcon } from './olextra.js?v=294766';
-import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=294766';
-import { PHU, PH, PH_REFINE, phuName, phuSay, phuIcon, pparse, phuInv } from './olphu.js?v=294766';
-import { OL_MATS, OL_MATS2, matIcon, matsOf } from './olbreak.js?v=294766';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=294766';
-import { PB_MATS, pbmIcon } from './olphapbao.js?v=294766';
-import { NG_MATS } from './olngd.js?v=294766';
-import { ngmIcon } from './olng.js?v=294766';
-import { txt } from './olui.js?v=294766';
-import { HX } from './olx.js?v=294766';
+import { gemFree, orbFree, conLai, layRa, khoaNhip } from './olkhoa.js?v=302278';
+import { ogState, ogWorn, ogName, ogIcon, ogPrice, ogBagMax, OG_Q, OG_ALL } from './olgear.js?v=302278';
+import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, DG_ITEMS, dgItemIcon } from './olextra.js?v=302278';
+import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=302278';
+import { PHU, PH, PH_REFINE, phuName, phuSay, phuIcon, pparse, phuInv } from './olphu.js?v=302278';
+import { OL_MATS, OL_MATS2, matIcon, matsOf } from './olbreak.js?v=302278';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=302278';
+import { PB_MATS, pbmIcon } from './olphapbao.js?v=302278';
+import { NG_MATS } from './olngd.js?v=302278';
+import { ngmIcon } from './olng.js?v=302278';
+import { txt } from './olui.js?v=302278';
+import { HX } from './olx.js?v=302278';
 
 const rgb = c => Array.isArray(c) ? `rgb(${c.join(',')})` : c, MD = Object.fromEntries([...OL_MATS, ...OL_MATS2].map(m => [m.id, m]));
 export const NHOM = [['all', 'Tất cả'], ['g', 'Trang bị'], ['p', 'Phù'], ['m', 'Ngọc'], ['d', 'Độ kiếp'], ['n', 'Ẩn môn'], ['v', 'Vật phẩm'], ['l', 'Linh châu']];
@@ -60,7 +60,7 @@ export const choTrong = st => ogBagMax(st) - ogState(st).bag.length;
 export function hSach(h) {
   try {
     if (!h || typeof h !== 'object') return null; const n = Math.floor(+h.n || 1); if (!(n >= 1) || n > 1e9) return null;
-    if (h.k === 'g') { const q = h.it; if (!q || !OG_SLOTS.some(([s]) => s === q.slot) || !OG_Q[q.q] || !(q.t >= 1 && q.t <= 10)) return null; const it = JSON.parse(JSON.stringify(q)); it.lv = Math.max(0, Math.min(15, it.lv | 0)); it.bd = 0; it.uid = it.uid | 0; ogName(it); ogPrice(it); return { k: 'g', it, n: 1 }; }
+    if (h.k === 'g') { const q = h.it; if (!q || !OG_ALL.some(([s]) => s === q.slot) || !OG_Q[q.q] || !(q.t >= 1 && q.t <= 10)) return null; const it = JSON.parse(JSON.stringify(q)); it.lv = Math.max(0, Math.min(15, it.lv | 0)); it.bd = 0; it.uid = it.uid | 0; ogName(it); ogPrice(it); return { k: 'g', it, n: 1 }; }
     const id = String(h.id), ok = h.k === 'p' ? !!PH[id.slice(0, 2)] && /^[a-z]{2}[1-5]r?$/.test(id) : h.k === 'm' ? !!gemName(id) : h.k === 'l' ? !!ORBS[id] : h.k === 'd' ? !!MD[id] : h.k === 'n' ? !!NG_MATS[id] : h.k === 'v' ? VP.includes(id) : h.k === 's'; return ok ? { k: h.k, id, n } : null;
   } catch (e) { return null; }
 }

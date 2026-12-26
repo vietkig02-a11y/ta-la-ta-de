@@ -3,14 +3,14 @@
 //  Mở được ở hành trang (chạm hình món đồ) và khi xem thông tin người khác (chạm ô trang bị)
 //  ui.the = { it, br, worn, own }
 // ============================================================
-import { W, H } from './core.js?v=294766';
-import { ui, button, FONT } from './ui.js?v=294766';
-import { panel, txt, INK, DIM, GOLD } from './olui.js?v=294766';
-import { ogLines, ogIcon, ogName, ogKind, ogClsName, ogReq, ogStars, OG_STAR_COL, OG_Q, OG_SLOTS, PHAI, phaiOf, phaiBadge } from './olgear.js?v=294766';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=294766';
-import { PH, pparse, phuIcon, phuName, phuSay, phuCalc } from './olphu.js?v=294766';
-import { demPhai, MOC, CONG } from './olphai.js?v=294766';
-import { tach } from './olngu.js?v=294766';
+import { W, H } from './core.js?v=302278';
+import { ui, button, FONT } from './ui.js?v=302278';
+import { panel, txt, INK, DIM, GOLD } from './olui.js?v=302278';
+import { laThem, ogLines, ogIcon, ogName, ogKind, ogClsName, ogReq, ogStars, OG_STAR_COL, OG_Q, OG_SLOTS, PHAI, phaiOf, phaiBadge } from './olgear.js?v=302278';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=302278';
+import { PH, pparse, phuIcon, phuName, phuSay, phuCalc } from './olphu.js?v=302278';
+import { demPhai, MOC, CONG } from './olphai.js?v=302278';
+import { tach } from './olngu.js?v=302278';
 
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const moThe = (it, o = {}) => { ui.the = { it, ...o }; };
@@ -29,7 +29,7 @@ export function drawThe(ctx) {
   for (const f of F) { const c = PH[pparse(f.k).id].col, hh = Math.max(44, 22 + f.a.length * 17 + f.b.length * 16); ctx.fillStyle = rgb(c, 0.09); ctx.beginPath(); ctx.roundRect(X, yy - 4, iw, hh, 8); ctx.fill(); phuIcon(ctx, f.k, X + 6, yy - 2, 42); txt(ctx, phuName(f.k), X + 58, yy + 12, 14.5, rgb(c), { bold: true, max: iw - 66 }); let q = yy + 29; for (const s of f.a) { txt(ctx, s, X + 58, q, 13.5, INK, { max: iw - 62 }); q += 17; } for (const s of f.b) { txt(ctx, s, X + 58, q, 12.5, '#ff9a8a', { max: iw - 62 }); q += 16; } yy += hh + 6; }
   if (P) { yy += 6; tieu(`Trường phái ${P.name}`, worn.length ? `đang mặc ${n}/10 món` : ''); phaiBadge(ctx, p, X, yy - 2, 56); CONG[p].forEach((m, i) => { const ok = n >= MOC[i]; txt(ctx, `${MOC[i]} món`, X + 70, yy + 10 + i * 17, 12.5, ok ? rgb(P.col) : '#8a7e69', { bold: true }); txt(ctx, m.u ? `${m.u}: ${m.s}` : m.s, X + 120, yy + 10 + i * 17, 12.5, ok ? '#e9ffe2' : '#a99c84', { max: iw - 124 }); }); yy += 76; }
   if (B) { const m = worn.filter(q => q.dao === it.dao).length; txt(ctx, `Bộ ${B.n} (mặc ${m}/3) · đủ hai: ${B.t2}`, X, yy + 8, 13, m >= 2 ? B.col : '#b9ab8e', { max: iw }); txt(ctx, `Đủ ba: ${B.t3s}`, X, yy + 27, 13, m >= 3 ? B.col : '#b9ab8e', { max: iw }); }
-  if (T.own) { button(ctx, 'Yếm phù', x + w / 2 - 214, y + h - 54, 136, 40, () => { ui.the = null; ui.phu = { it: OG_SLOTS.findIndex(a => a[0] === it.slot), hole: 0, sel: null, an: null }; ui.panel = 'olphu'; }, { size: 15 }); button(ctx, 'Khảm ngọc', x + w / 2 - 68, y + h - 54, 136, 40, () => { ui.the = null; ui.kham = { it: OG_SLOTS.findIndex(a => a[0] === it.slot), hole: 0, gem: null, luck: 0, an: null }; ui.panel = 'olgem'; }, { size: 15 }); button(ctx, 'Đóng', x + w / 2 + 78, y + h - 54, 136, 40, () => { ui.the = null; }, { size: 15, primary: true }); } else button(ctx, 'Đóng', x + w / 2 - 80, y + h - 54, 160, 40, () => { ui.the = null; }, { size: 16, primary: true });
+  if (T.own && !laThem(it)) { button(ctx, 'Yếm phù', x + w / 2 - 214, y + h - 54, 136, 40, () => { ui.the = null; ui.phu = { it: OG_SLOTS.findIndex(a => a[0] === it.slot), hole: 0, sel: null, an: null }; ui.panel = 'olphu'; }, { size: 15 }); button(ctx, 'Khảm ngọc', x + w / 2 - 68, y + h - 54, 136, 40, () => { ui.the = null; ui.kham = { it: OG_SLOTS.findIndex(a => a[0] === it.slot), hole: 0, gem: null, luck: 0, an: null }; ui.panel = 'olgem'; }, { size: 15 }); button(ctx, 'Đóng', x + w / 2 + 78, y + h - 54, 136, 40, () => { ui.the = null; }, { size: 15, primary: true }); } else button(ctx, 'Đóng', x + w / 2 - 80, y + h - 54, 160, 40, () => { ui.the = null; }, { size: 16, primary: true });
 }
 // hàng yếm phù của cả bộ đồ (bảng xem thông tin): gộp theo loại, chạm vào để đọc công dụng
 export function hangPhu(ctx, worn, x, y, w, none = 'chưa yếm lá nào') {

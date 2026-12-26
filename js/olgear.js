@@ -8,15 +8,17 @@
 //  · Cộng dồn từ trang bị: hồi máu, hồi chân khí, né đòn không quá 70%, mỗi chỉ số phần trăm khác không quá 80%
 // Ảnh: ol_eqs_<phái>.webp (đồ trường phái khóa nhân vật: 4 cột trường phái × mũ, áo, quần, vũ khí) · ol_eqsp.webp (giày, găng, nhẫn Sát Phạt) · ol_eqs1/2.webp (đồ trường phái chung, bậc thấp / cao)
 //      ol_eqc_<phái>.webp (đồ khóa phái, 10 cột ô × 6 hàng kiểu) · ol_eqd1/2.webp (đồ chung đặc biệt) · ol_eq_icons.webp (đồ chung thường).
-import { W, H, bus, assets } from './core.js?v=294766';
-import { addText } from './combat.js?v=294766';
-import { ui, button, toast, note, FONT } from './ui.js?v=294766';
-import { save } from './quest.js?v=294766';
-import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=294766';
-import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=294766';
-import { art } from './olart.js?v=294766';
+import { W, H, bus, assets } from './core.js?v=302278';
+import { addText } from './combat.js?v=302278';
+import { ui, button, toast, note, FONT } from './ui.js?v=302278';
+import { save } from './quest.js?v=302278';
+import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=302278';
+import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=302278';
+import { art } from './olart.js?v=302278';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
+// TRANG BỊ 2: bốn món mặc THÊM ngoài 10 món chính, lúc nào cũng có tác dụng, đổi bộ 1 ⇄ bộ 2 vẫn giữ nguyên, không tính vào các bộ 10 món, không khảm ngọc, không yếm phù (tranh: ol_eqt2.webp, 4 cột món × 4 hàng bậc)
+export const OG_SLOTS2 = [['phong', 'Phi phong'], ['tai', 'Nhĩ hoàn'], ['lenh', 'Lệnh bài'], ['chau', 'Thiên châu']], OG_ALL = [...OG_SLOTS, ...OG_SLOTS2], EX = { phong: 0, tai: 1, lenh: 2, chau: 3 }, laThem = it => it.slot in EX;
 export const OG_MAT = ['Mộc', 'Thô Thiết', 'Thanh Đồng', 'Hàn Thiết', 'Tinh Cương', 'Bích Ngọc', 'Huyền Băng', 'Xích Viêm', 'Tử Lôi', 'Kim Lân', 'Long Cốt', 'Phượng Vũ', 'Thiên Tinh', 'Huyền Vũ', 'Chu Tước', 'Bạch Hổ', 'Thanh Long', 'Thái Cực', 'Hỗn Độn'];
 export const OG_T = OG_MAT.length;   // 19 bậc
 // ---------- PHẨM: phẩm càng cao chỉ số chính càng lớn, càng nhiều dòng phụ, dòng phụ càng nhiều sao ----------
@@ -56,6 +58,8 @@ const ANY = {
 export const DAO_V = { hn: 'p', hs: 'm' };
 Object.assign(ANY.nhan, { tn: { atk: 0.15, all: 5, lost: 0.06 } });   // Nhẫn Tình Nhân: chỉ có khi thành thân (olyen.js)
 Object.assign(ANY.nhan, { hn: { dmgP: 0.22, defp: 0.1, rsM: 0.1 }, hs: { dmgM: 0.24, crit: 7, pen: 0.05 } }); Object.assign(ANY.ngocboi, { hn: { hp: 0.13, defp: 0.08, rsM: 0.12, hpf: [180, 120] }, hs: { atk: 0.08, hp: 0.08, pen: 0.06, hpf: [120, 80] } });
+// Trang bị 2: Phi Phong giữ thân · Nhĩ Hoàn hồi phục · Lệnh Bài tấn công · Thiên Châu nâng đều
+for (const [k, m] of Object.entries({ phong: { hp: 0.06, red: 0.03, def: [50, 12], hpf: [200, 140] }, tai: { mpp: 0.1, lost: 0.03, lostM: 0.04, hpf: [120, 80] }, lenh: { atkf: [24, 16], atk: 0.07, crit: 3.5 }, chau: { all: 1.8, dmg: 0.03 } })) { ANY[k] = { '': m }; CLS[k] = { '': m }; }
 // ---------- BỐN TRƯỜNG PHÁI ----------
 export const PHAI = { ts: { name: 'Trường Sinh', col: [120, 226, 150], ic: 0, d: 'Khí huyết dày, hồi phục không ngừng' }, sf: { name: 'Sát Phạt', col: [255, 96, 84], ic: 1, d: 'Dồn hết vào sát thương, chí mạng, xuyên giáp' }, kc: { name: 'Kim Cương', col: [120, 176, 255], ic: 2, d: 'Giáp dày, giảm sát thương, kháng cả hai đạo' }, th: { name: 'Thái Hòa', col: [232, 226, 206], ic: 3, d: 'Mọi chỉ số tăng đều, công thủ toàn diện' } };
 Object.assign(CLS.vukhi, { ts: { atkf: [84, 56], hp: 0.08, lost: 0.035, dmgE: 0.08, dmgO: 0.05, sp: 0.4 }, kc: { atkf: [84, 56], defp: 0.08, red: 0.03, dmgE: 0.08, dmgO: 0.05, sp: 0.4 }, th: { atkf: [86, 57], dmgE: 0.08, all: 2, hp: 0.04, defp: 0.04, dmgO: 0.05, sp: 0.35 } });
@@ -94,15 +98,15 @@ export const ofTier = lv => lv >= 15 ? 5 : lv >= 13 ? 4 : lv >= 10 ? 3 : lv >= 7
 export const OF_TCOL = [[255, 255, 255], [120, 255, 140], [90, 170, 255], [200, 110, 255], [255, 205, 70], [255, 90, 60]];
 export const OF_TNAME = ['', 'Lục quang', 'Lam quang', 'Tử quang', 'Kim quang', 'Xích diệm'];
 // cấp mặc được: mỗi ô lệch nhau một chút (bậc 6: vũ khí 50 · hộ uyển 51 · mũ 52 · giày 53 · áo 54 · nhẫn, đai 55 · quần 56 · dây chuyền 57 · ngọc bội 58)
-export const REQ_OFF = { vukhi: 0, hoyen: 1, mu: 2, giay: 3, ao: 4, nhan: 5, dai: 5, quan: 6, daychuyen: 7, ngocboi: 8 };
+export const REQ_OFF = { phong: 4, tai: 3, lenh: 2, chau: 8, vukhi: 0, hoyen: 1, mu: 2, giay: 3, ao: 4, nhan: 5, dai: 5, quan: 6, daychuyen: 7, ngocboi: 8 };
 export const ogReq = (t, slot) => t <= 1 ? 1 : (t - 1) * 10 + (REQ_OFF[slot] || 0);
 export const ogTierOfLv = L => Math.max(1, Math.min(OG_T, Math.floor((L - 1) / 10) + 1));
 export const ogChance = lv => OF_RATE[lv] ?? 0;
 export const ogCost = it => Math.ceil((1 + it.lv) * (1 + it.t / 4) * (it.lv >= 9 ? 1.6 : 1));
 export const ogGoldCost = it => Math.round(40 * (it.lv + 1) * (it.lv + 2) * (1 + it.t * 0.12));
 // bán cho cửa hàng: bạc theo bậc, phẩm, cấp cường hóa
-export const ogPrice = it => Math.round((12 + 9 * it.t ** 1.7) * [1, 2.2, 5, 14, 45, 160][it.q] * (1 + 0.25 * (it.lv || 0)));
-export const ogSalvage = it => (it.q + 1) * (1 + Math.floor(it.t / 3)) + (it.lv || 0);
+export const ogPrice = it => it.x2 ? 10 : Math.round((12 + 9 * it.t ** 1.7) * [1, 2.2, 5, 14, 45, 160][it.q] * (1 + 0.25 * (it.lv || 0)));
+export const ogSalvage = it => it.x2 ? 1 + (it.lv || 0) : (it.q + 1) * (1 + Math.floor(it.t / 3)) + (it.lv || 0);
 // ---------- kiểu dáng và tên ----------
 // mặc lên người: bậc 1–2 kiểu 1 · 3–4 kiểu 2 · 5–6 kiểu 3 · 7–8 kiểu 4 · 9 trở lên kiểu 5 · đồ khóa phái phẩm Thiên: kiểu riêng của bộ đặc thù (kiểu 7)
 export const ogLook = it => it.cls && it.q >= 5 ? 7 : it.t > 8 ? 5 : it.t > 6 ? 4 : it.t > 4 ? 3 : it.t > 2 ? 2 : 1;
@@ -111,14 +115,14 @@ export const OG_BO = { tadiem: ['Thảo Mãng', 'Huyền Thiết', 'Hàn Tinh', 
   duchongnhan: ['Hỏa Công', 'Kim Diễm', 'Phượng Vũ', 'Dung Nham', 'Nhật Phượng', 'Nghiệp Hỏa'], tadaouan: ['Tuyết Cừu', 'Băng Giáp', 'Tuyết Liên', 'Hàn Uyên', 'Lưu Ly', 'Băng Kính'] };
 const WNOUN = { tadiem: 'Quyền Sáo', nguykhisuong: 'Kiếm', tantamtu: 'Song Nhận', covandao: 'Phiến', duchongnhan: 'Pháp Trượng', tadaouan: 'Cầm' };
 const CN = { mu: { c: 'Chiến Quan', t: 'Hộ Quan' }, ao: { c: 'Chiến Bào', t: 'Hộ Bào' }, quan: { c: 'Chiến Quần', t: 'Hộ Quần' }, hoyen: 'Hộ Uyển', giay: 'Ngoa', dai: 'Yêu Đới', daychuyen: 'Hạng Liên', nhan: 'Giới Chỉ', ngocboi: 'Ngọc Bội' };
-const AN = { hoyen: { life: 'Sinh Cơ Thủ' }, giay: { life: 'Sinh Cơ Ngoa' }, nhan: { def: 'Bất Diệt Giới' }, ngocboi: { def: 'Trường Sinh Bội', song: 'Song Tuyệt Bội' }, dai: { heal: 'Hồi Xuân Đới', str: 'Phá Quân Đới', agi: 'Truy Phong Đới', vit: 'Bàn Thạch Đới', int: 'Tụ Linh Đới' }, daychuyen: { skill: 'Ngộ Đạo Liên', guard: 'Hộ Đạo Liên', all: 'Tứ Tượng Liên', hn: 'Hạo Nhiên Liên', hs: 'Huyết Sát Liên' } };
+const AN = { phong: { '': 'Phi Phong' }, tai: { '': 'Nhĩ Hoàn' }, lenh: { '': 'Lệnh Bài' }, chau: { '': 'Thiên Châu' }, hoyen: { life: 'Sinh Cơ Thủ' }, giay: { life: 'Sinh Cơ Ngoa' }, nhan: { def: 'Bất Diệt Giới' }, ngocboi: { def: 'Trường Sinh Bội', song: 'Song Tuyệt Bội' }, dai: { heal: 'Hồi Xuân Đới', str: 'Phá Quân Đới', agi: 'Truy Phong Đới', vit: 'Bàn Thạch Đới', int: 'Tụ Linh Đới' }, daychuyen: { skill: 'Ngộ Đạo Liên', guard: 'Hộ Đạo Liên', all: 'Tứ Tượng Liên', hn: 'Hạo Nhiên Liên', hs: 'Huyết Sát Liên' } };
 for (const [v, P] of Object.entries(PHAI)) for (const [sl, n] of [['hoyen', 'Hộ Uyển'], ['giay', 'Ngoa'], ['nhan', 'Giới'], ['ngocboi', 'Bội'], ['dai', 'Đới'], ['daychuyen', 'Liên'], ['mu', 'Quan'], ['ao', 'Bào'], ['quan', 'Quần']]) { const T = CLS[sl] && CLS[sl][v] ? CN : AN; if (!((CLS[sl] || {})[v] || (ANY[sl] || {})[v])) continue; if (T === CN && typeof CN[sl] === 'string') CN[sl] = { '': CN[sl] }; T[sl][v] = `${P.name} ${n}`; }
 for (const [sl, n] of [['nhan', 'Giới'], ['ngocboi', 'Bội'], ['daychuyen', 'Liên']]) AN[sl].nh = `Ngũ Hành ${n}`;
 Object.assign(AN.nhan, { hn: 'Hạo Nhiên Giới', hs: 'Huyết Sát Giới', tn: 'Tình Nhân Giới' }); Object.assign(AN.ngocboi, { hn: 'Hạo Nhiên Bội', hs: 'Huyết Sát Bội' });
 export const ogName = it => { fix(it); const up = it.lv ? ' +' + it.lv : ''; const cn = q => typeof CN[q] === 'string' ? CN[q] : CN[q][it.v] || CN[q][''] || CN[q].c; if (!it.cls) return `${OG_MAT[it.t - 1]} ${(AN[it.slot] || {})[it.v] || cn(it.slot)}${up}`;
   const L = ogLook(it), n = it.slot === 'vukhi' ? WNOUN[it.cls] + (PHAI[it.v] ? ' ' + PHAI[it.v].name : '') : cn(it.slot); return `${it.t % 2 ? '' : 'Chân '}${OG_BO[it.cls][L === 7 ? 5 : L - 1]} ${n}${up}`; };
 // loại món: hiện dưới tên
-export const ogKind = it => { fix(it); if (it.v === 'tn') return 'Nhẫn đạo lữ'; if (it.dao) return it.dao === 'm' ? 'Độc quyền Ma Đạo' : 'Độc quyền Chính Đạo'; const p = phaiOf(it); if (p) return `Trường phái ${PHAI[p].name}`; if (it.v === 'nh') return 'Trang sức Ngũ Hành'; if (!it.cls) return 'Đồ chung'; return it.v === 'c' ? 'Đồ công' : it.v === 't' ? 'Đồ thủ' : 'Đồ phái'; };
+export const ogKind = it => { fix(it); if (laThem(it)) return 'Đồ mặc thêm (Trang bị 2)'; if (it.v === 'tn') return 'Nhẫn đạo lữ'; if (it.dao) return it.dao === 'm' ? 'Độc quyền Ma Đạo' : 'Độc quyền Chính Đạo'; const p = phaiOf(it); if (p) return `Trường phái ${PHAI[p].name}`; if (it.v === 'nh') return 'Trang sức Ngũ Hành'; if (!it.cls) return 'Đồ chung'; return it.v === 'c' ? 'Đồ công' : it.v === 't' ? 'Đồ thủ' : 'Đồ phái'; };
 export const ogClsName = it => it.dao ? `${it.dao === 'm' ? 'Ma Đạo' : 'Chính Đạo'}, mọi phái` : it.cls && OL_CLASSES[it.cls] ? `${OL_CLASSES[it.cls].name} (${OL_CLASSES[it.cls].who})` : 'Mọi phái';
 export const ogLocked = (slot, v) => !((ANY[slot] || {})[v]);
 export const ogFits = (st, it) => it.dao ? !!st.ol && olBranch(st.ol) === it.dao : !it.cls || it.cls === (st.ol && st.ol.cls);
@@ -172,11 +176,11 @@ export function ogState(st) {
   return g;
 }
 export const ogWorn = (g, it) => g.on[it.slot] === it.uid || g.on2[it.slot] === it.uid;   // đang mặc ở bộ 1 hoặc bộ 2
-export function ogSwapSet(game) { const g = ogState(game.state), a = g.on; g.on = g.on2; g.on2 = a; g.set = g.set ? 0 : 1; refresh(game); bus.emit('sfx', 'ding'); toast(`Đổi sang Trang bị ${g.set + 1}`, false); }
+export function ogSwapSet(game) { const g = ogState(game.state), a = g.on; g.on = g.on2; g.on2 = a; for (const k in EX) if (a[k]) { g.on[k] = a[k]; delete a[k]; } g.set = g.set ? 0 : 1; refresh(game); bus.emit('sfx', 'ding'); toast(`Đổi sang bộ ${g.set + 1}`, false); }
 const pickW = w => { let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return 0; };
 // o.drop: đồ rơi từ quái → hệ ngẫu nhiên (hệ đang chơi nhỉnh hơn chút), nhánh ngẫu nhiên; còn lại (thưởng, cửa hàng) → đúng hệ + nhánh người chơi
 export function ogMake(st, slot, t, q, o = {}) {
-  const g = ogState(st), sl = slot || OG_SLOTS[Math.floor(Math.random() * OG_SLOTS.length)][0], me = st.ol || {}, W0 = VW[sl];
+  const g = ogState(st), sl = slot || OG_ALL[pickW(OG_ALL.map(([k]) => k in EX ? 0.5 : 1))][0], me = st.ol || {}, W0 = VW[sl];
   let v = o.v; if (v === undefined || (v === '' && W0 && W0[''] == null)) { const ks = W0 ? Object.keys(W0) : ['']; v = ks[pickW(ks.map(k => W0 ? W0[k] : 1))]; }
   let cls = o.cls || me.cls; if (o.drop) { const w = OL_CLASS_IDS.map(c => c === me.cls ? 1.3 : 1); cls = OL_CLASS_IDS[pickW(w)]; }
   const it = { uid: g.seq++, slot: sl, t: Math.max(1, Math.min(OG_T, t)), q, lv: 0, sub: {}, gr: {}, v, sv: 3 }; if (ogLocked(sl, v)) it.cls = cls; if (DAO_V[v]) it.dao = DAO_V[v];
@@ -187,7 +191,7 @@ export function ogMake(st, slot, t, q, o = {}) {
   return it;
 }
 // mọi loại đồ: [ô, kiểu, { el: đường tu hoặc loại kháng, d2: cặp chỉ số của Song Tuyệt Bội }] — mã quà admin4
-export function ogAllKinds() { const L = []; for (const [sl] of OG_SLOTS) for (const v of VW[sl] ? Object.keys(VW[sl]) : ['']) { if ((sl === 'ao' || sl === 'quan') && v !== 'sf' && v !== 'kc' && v !== 'th') for (const el of ['p', 'm']) L.push([sl, v, { el }]); else if (v === 'song') for (const d2 of SONGS) L.push([sl, v, { d2 }]); else L.push([sl, v, {}]); } return L; }
+export function ogAllKinds() { const L = []; for (const [sl] of OG_ALL) for (const v of VW[sl] ? Object.keys(VW[sl]) : ['']) { if ((sl === 'ao' || sl === 'quan') && v !== 'sf' && v !== 'kc' && v !== 'th') for (const el of ['p', 'm']) L.push([sl, v, { el }]); else if (v === 'song') for (const d2 of SONGS) L.push([sl, v, { d2 }]); else L.push([sl, v, {}]); } return L; }
 // dòng ẩn của trang phục (olcos.js): bốc n dòng khác nhau theo phẩm Thiên, trị số lớn dần theo cấp nhân vật
 export function ogRollSub(n) { const free = Object.keys(SUB), R = {}; for (let i = 0; i < n; i++) { const k = free.splice(pickW(free.map(x => SUBW[x])), 1)[0]; R[k] = pickW(OG_Q[5].gr); } return R; }
 export const ogSubVal = (k, t, g) => PTS[k] ? Math.max(1, Math.round(subBase(k, t, g, 0.5) * 1.3)) : r4(subBase(k, t, g, 0.5) * 1.3);
@@ -197,11 +201,11 @@ const PCT = ['atk', 'hp', 'mpp', 'defp', 'red', 'spd', 'dodge', 'pen', 'counter'
 export function ogRecalc(st) {
   const g = ogState(st), b = {}, dao = st.ol.lv ? olBranch(st.ol) : 'p', worn = Object.values(g.on).map(u => g.bag.find(x => x.uid === u)).filter(it => it && (!it.dao || it.dao === dao));   // đồ độc quyền trái đạo: không có tác dụng
   for (const it of worn) { const s = ogStats(it); for (const k in s) b[k] = (b[k] || 0) + s[k]; }
-  if (worn.length === OG_SLOTS.length && worn.every(it => it.t === worn[0].t)) for (const k of ['atk', 'hp']) b[k] = (b[k] || 0) + 0.005 * worn[0].t;   // đủ 10 món cùng bậc: tấn công, khí huyết +0,5% mỗi bậc
+  const w10 = worn.filter(it => !laThem(it)); if (w10.length === OG_SLOTS.length && w10.every(it => it.t === w10[0].t)) for (const k of ['atk', 'hp']) b[k] = (b[k] || 0) + 0.005 * w10[0].t;   // đủ 10 món cùng bậc: tấn công, khí huyết +0,5% mỗi bậc
   { const n = worn.filter(it => it.dao).length, T = n >= 2 && globalThis.__olBoDao && globalThis.__olBoDao[dao]; if (T) for (const k in T.two) b[k] = (b[k] || 0) + T.two[k]; }   // bộ Hạo Nhiên / Huyết Sát từ 2 món (oldv.js)
-  if (globalThis.__olPhaiSet) globalThis.__olPhaiSet(st, worn, b);   // cộng hưởng trường phái (olphai.js)
-  if (globalThis.__olGemBonus) globalThis.__olGemBonus(st, worn, b);   // ngọc khảm (olextra.js)
-  if (globalThis.__ofSet) globalThis.__ofSet(worn, b);   // hào quang cường hóa toàn thân (olforge.js)
+  if (globalThis.__olPhaiSet) globalThis.__olPhaiSet(st, w10, b);   // cộng hưởng trường phái (olphai.js)
+  if (globalThis.__olGemBonus) globalThis.__olGemBonus(st, w10, b);   // ngọc khảm (olextra.js)
+  if (globalThis.__ofSet) globalThis.__ofSet(w10, b);   // hào quang cường hóa toàn thân (olforge.js)
   if (globalThis.__olCosBonus) { const c = globalThis.__olCosBonus(st.ol); for (const k in c) b[k] = (b[k] || 0) + c[k]; }   // Vạn Hóa Tiên Y (olcos.js)
   for (const k of PCT) if (b[k] > (OG_CAP2[k] || OG_CAP)) b[k] = OG_CAP2[k] || OG_CAP; for (const k of ['lost', 'lostM']) if (b[k] > OG_CAP2[k]) b[k] = OG_CAP2[k]; for (const k of ['skUp', 'skDf']) if (b[k] > SK_GEAR) b[k] = SK_GEAR;
   if (b.crit > OG_CAP * 100) b.crit = OG_CAP * 100;
@@ -263,12 +267,13 @@ export function ogIcon(ctx, it, x, y, s, view) {   // view: đang xem đồ củ
   const g = ctx.createRadialGradient(x + s / 2, y + s / 2, 2, x + s / 2, y + s / 2, s * 0.7); g.addColorStop(0, `rgba(${Q.rgb.join(',')},${0.32 + 0.06 * it.q})`); g.addColorStop(1, `rgba(${Q.rgb.join(',')},0.04)`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x, y, s, s, 7); ctx.fill();
   let im2 = null, cx0 = 0, cy0 = 0, cw = 128, ch = 128; const PA = phaiArt(it);
-  if (PA) { im2 = PA[0]; cw = ch = im2.width / PA[3]; cx0 = PA[1] * cw; cy0 = PA[2] * ch; }
+  if (laThem(it)) { im2 = art('ol_eqt2'); if (im2) { cw = ch = im2.width / 4; cx0 = EX[it.slot] * cw; cy0 = Math.min(3, Math.floor((it.t - 1) / 3)) * ch; } }
+  else if (PA) { im2 = PA[0]; cw = ch = im2.width / PA[3]; cx0 = PA[1] * cw; cy0 = PA[2] * ch; }
   else if (it.dao) { im2 = art('olu_dao'); if (im2) { cw = ch = im2.width / 4; cx0 = ['nhan', 'daychuyen', 'ngocboi'].indexOf(it.slot) * cw; cy0 = it.dao === 'm' ? ch : 0; } }
   else if (it.cls) { im2 = art('ol_eqc_' + it.cls); cx0 = row * 128; cy0 = (ogLook(it) === 7 ? 5 : ogLook(it) - 1) * 128; }
   else { const D = EQD[it.slot + '.' + it.v]; if (D) { im2 = art(D[0]); cx0 = (it.v === 'song' && (it.d2 || [])[0] === 'dodge' ? D[1] + 1 : D[1]) * 128; cy0 = Math.min(3, Math.floor((it.t - 1) / 3)) * 128; } }
   ctx.save(); ctx.imageSmoothingQuality = 'high';
-  if (im2) ctx.drawImage(im2, cx0, cy0, cw, ch, x + 2, y + 2, s - 4, s - 4); else if (im && !it.cls) ctx.drawImage(im, (it.t - 1) * 128, row * 128, 128, 128, x + 2, y + 2, s - 4, s - 4); ctx.restore();
+  if (im2) ctx.drawImage(im2, cx0, cy0, cw, ch, x + 2, y + 2, s - 4, s - 4); else if (im && !it.cls && row >= 0) ctx.drawImage(im, (it.t - 1) * 128, row * 128, 128, 128, x + 2, y + 2, s - 4, s - 4); ctx.restore();
   ctx.strokeStyle = Q.col; ctx.lineWidth = it.q >= 3 ? 3 : 2; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, s - 2, s - 2, 7); ctx.stroke();
   if (it.q >= 4) { const k = 0.5 + 0.5 * Math.sin(performance.now() / 260 + x); ctx.strokeStyle = `rgba(${Q.rgb.join(',')},${0.4 + 0.5 * k})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x - 2, y - 2, s + 4, s + 4, 9); ctx.stroke(); }
   if (s >= 34) { txt(ctx, 'C' + ogReq(it.t, it.slot), x + 4, y + 13, 11, '#ffe9b0', { bold: true }); }
@@ -314,7 +319,7 @@ export function ogSweep(game, f, how) {   // how: 'bac' bán lấy bạc · 'da'
 // mặc đồ tốt nhất: từng ô thử mọi món mặc được, giữ món cho lực chiến cao nhất
 function autoBest(game) {
   const st = game.state, g = ogState(st), lv = (st.ol && st.ol.lv) || 1, pw = () => { ogRecalc(st); return powerOf(globalThis.__olStats(st, null)); };
-  for (let round = 0; round < 2; round++) for (const [sl] of OG_SLOTS) { let best = g.on[sl], bp = pw(); const L = g.bag.filter(it => it.slot === sl && lv >= ogReq(it.t, it.slot) && ogFits(st, it) && g.on2[sl] !== it.uid).sort((a, b) => b.t * 2 + b.q * 1.6 + b.lv * 0.3 - (a.t * 2 + a.q * 1.6 + a.lv * 0.3)).slice(0, 14); for (const it of L) { g.on[sl] = it.uid; const p = pw(); if (p > bp) { bp = p; best = it.uid; } } if (best) g.on[sl] = best; else delete g.on[sl]; }
+  for (let round = 0; round < 2; round++) for (const [sl] of OG_ALL) { let best = g.on[sl], bp = pw(); const L = g.bag.filter(it => it.slot === sl && lv >= ogReq(it.t, it.slot) && ogFits(st, it) && g.on2[sl] !== it.uid).sort((a, b) => b.t * 2 + b.q * 1.6 + b.lv * 0.3 - (a.t * 2 + a.q * 1.6 + a.lv * 0.3)).slice(0, 14); for (const it of L) { g.on[sl] = it.uid; const p = pw(); if (p > bp) { bp = p; best = it.uid; } } if (best) g.on[sl] = best; else delete g.on[sl]; }
   refresh(game); toast('Đã mặc trang bị cho lực chiến cao nhất.', false);
 }
 // mặc theo trường phái: mỗi ô lấy món tốt nhất của phái đó; ô nào chưa có thì giữ món đang mặc

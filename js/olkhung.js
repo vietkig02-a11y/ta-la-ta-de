@@ -4,9 +4,9 @@
 // chứ không chạy khung hình sẵn. Tờ mảnh: assets/olr_<bộ>.webp + assets/olr.json (tools: /rig)
 //   đơn vị: 90 = cao từ chân tới cổ, 3 px / đơn vị; 5 hướng vẽ S SW W NW N (nhìn trái), 3 hướng còn lại lật gương
 // ============================================================
-import { assets, gfx } from './core.js?v=294766';
-import { Atlas } from './sprites.js?v=294766';
-import { art } from './olart.js?v=294766';
+import { assets, gfx } from './core.js?v=302278';
+import { Atlas } from './sprites.js?v=302278';
+import { art } from './olart.js?v=302278';
 
 // tỉ lệ người trong game (đầu to hơn, thân gọn hơn bản vẽ mẫu) cho cùng nét với các nhân vật khác
 export const PROP = { x: 1.15, y: 0.82, h: 1.4 };
@@ -100,7 +100,7 @@ function key(anim, k, flip, FR) {
 const dirV = (s, a, side) => [side * Math.sin(a), -Math.cos(a) * Math.cos(s), Math.cos(a) * Math.sin(s)];   // [ngang (trái +), lên, trước]
 // BINH KHÍ CẦM TAY = vũ khí đang mặc (assets/ol_wpn_<nhân vật>.webp, 6 ô 200×360, mũi hướng lên; ô = kiểu dáng của món đồ): [chuôi x, chuôi y, đơn vị / điểm ảnh, kiểu, màu vệt chính đạo, màu vệt ma đạo, tầm vệt]
 //   kiểu: '' một tay · 'two' song nhận hai tay · 'fan' quạt · 'cam' cổ cầm lơ lửng trước người. Tạ Diệm: quyền sáo đeo sẵn trên hai tay (ô 120×216)
-const WP = { nguykhisuong: [100, 316, 0.188, '', '150,220,255', '255,70,70'], tantamtu: [100, 312, 0.138, 'two', '255,170,205', '255,60,90'], covandao: [100, 300, 0.24, 'fan', '150,190,255', '185,110,255', 136], duchongnhan: [100, 236, 0.2, '', '255,170,70', '200,110,255'], tadaouan: [100, 180, 0.158, 'cam', '170,235,255', '140,215,240'] };
+const WP = { nguykhisuong: [100, 304, 0.188, '', '150,220,255', '255,70,70'], tantamtu: [100, 312, 0.138, 'two', '255,170,205', '255,60,90'], covandao: [100, 300, 0.24, 'fan', '150,190,255', '185,110,255', 136], duchongnhan: [100, 236, 0.2, '', '255,170,70', '200,110,255'], tadaouan: [100, 180, 0.158, 'cam', '170,235,255', '140,215,240'] };
 export const wlCol = w => w === 7 ? 5 : Math.max(0, Math.min(4, (w || 1) - 1));   // kiểu dáng (ogLook) → cột trong tờ
 // KHOANH CHÂN theo hướng nhìn (S, SW, W, NW, N): [mảnh đùi 0 / ống 1, số mảnh, khớp đầu x, y, khớp cuối x, y, bề dày, tối]; y tính từ gót, chỗ ngồi ở khoảng 46
 const KIET = [

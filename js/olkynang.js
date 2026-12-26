@@ -1,18 +1,18 @@
 // BẢNG KỸ NĂNG bản Online: người nửa sáng nửa tối (olu_kinhmach) với 8 huyệt chiêu + 3 huyệt tâm pháp bên trái,
 // danh sách chiêu dạng thẻ lớn bên phải (bấm + để nâng ngay), chi tiết chiêu đang chọn ở dưới. Chữ to, không ô nào che nhau.
-import { W, H } from './core.js?v=294766';
-import { ui, button, toast } from './ui.js?v=294766';
-import { save } from './quest.js?v=294766';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=294766';
-import { art } from './olart.js?v=294766';
-import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_RANGE, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=294766';
-import { dtIcon, dtText } from './oldt.js?v=294766';
-import { olState, olStats, olRefresh, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=294766';
-import { skIcon, skArt } from './olcity.js?v=294766';
-import { askTay } from './olbranch.js?v=294766';
-import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=294766';
-import { extIcon } from './olngui.js?v=294766';
-import { tach } from './olngu.js?v=294766';
+import { W, H } from './core.js?v=302278';
+import { ui, button, toast } from './ui.js?v=302278';
+import { save } from './quest.js?v=302278';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=302278';
+import { art } from './olart.js?v=302278';
+import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_RANGE, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=302278';
+import { dtIcon, dtText } from './oldt.js?v=302278';
+import { olState, olStats, olRefresh, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=302278';
+import { skIcon, skArt } from './olcity.js?v=302278';
+import { askTay } from './olbranch.js?v=302278';
+import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=302278';
+import { extIcon } from './olngui.js?v=302278';
+import { tach } from './olngu.js?v=302278';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
 // vị trí huyệt trên tranh (phần trăm ngang, dọc) và tên huyệt

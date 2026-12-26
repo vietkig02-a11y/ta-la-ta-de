@@ -4,20 +4,20 @@
 // · Trong thành: hồi mỗi giây 4% · Thiền định (X, đứng yên ngoài giao chiến): hồi mỗi giây 3% và tích lũy một chút kinh nghiệm
 // · Đan dược hồi dần một lượng cố định trong 3 giây (cao nhất 30.000 khí huyết, 10.000 chân khí), mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
-import { W, H, bus, input, assets } from './core.js?v=294766';
-import { addText, addFx } from './combat.js?v=294766';
-import { ui, button, toast, FONT } from './ui.js?v=294766';
-import { save } from './quest.js?v=294766';
-import { dtHeal } from './oldt.js?v=294766';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=294766';
-import { olGainExp } from './online.js?v=294766';
-import { cell } from './olart.js?v=294766';
-import { dressOf, laCos } from './olvk.js?v=294766';
-import { veNgoi, ngoiSan } from './olthu.js?v=294766';
-import { phuNoHeal, phuHeal, phuHoi } from './olphu.js?v=294766';
-import { petPot } from './olpetd.js?v=294766';
-import { ncPot } from './olnc.js?v=294766';
-import { healK } from './olpvp.js?v=294766';
+import { W, H, bus, input, assets } from './core.js?v=302278';
+import { addText, addFx } from './combat.js?v=302278';
+import { ui, button, toast, FONT } from './ui.js?v=302278';
+import { save } from './quest.js?v=302278';
+import { dtHeal } from './oldt.js?v=302278';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=302278';
+import { olGainExp } from './online.js?v=302278';
+import { cell } from './olart.js?v=302278';
+import { dressOf, laCos } from './olvk.js?v=302278';
+import { veNgoi, ngoiSan } from './olthu.js?v=302278';
+import { phuNoHeal, phuHeal, phuHoi } from './olphu.js?v=302278';
+import { petPot } from './olpetd.js?v=302278';
+import { ncPot } from './olnc.js?v=302278';
+import { healK } from './olpvp.js?v=302278';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
