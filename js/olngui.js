@@ -1,17 +1,17 @@
 // ============================================================
 // BẢNG NGHỀ ẨN · THẾ LỰC · CHẾ TÁC · KHO LINH VẬT (bản Online) — luật ở olng.js, dữ liệu ở olngd.js
 // ============================================================
-import { W, H, bus, input } from './core.js?v=302278';
-import { ui, button, toast } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=302278';
-import { cell } from './olart.js?v=302278';
-import { askBox } from './olbao.js?v=302278';
+import { W, H, bus, input } from './core.js?v=317196';
+import { ui, button, toast } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { panel, txt, gbar, INK, DIM } from './olui.js?v=317196';
+import { cell } from './olart.js?v=317196';
+import { askBox } from './olbao.js?v=317196';
 
-import { skArt } from './olcity.js?v=302278';
-import * as D from './olngd.js?v=302278';
-import { ngOf, tlOf, ngmOf, ngiOf, ngP, ngIn, tlIn, ngStep, tlStep, stepDone, stepText, ngJoin, tlJoin, upExt, ngNext, tlNext, useNg, extText, extDur, slotIx, slotFits, setSlot, craft, craftP, giaiW, craftCost, craftWhy, useMon, useCd, monIcon, ngmIcon, danOn, qkOf, tlB, qEvent } from './olng.js?v=302278';
-import { tach } from './olngu.js?v=302278';
+import { skArt } from './olcity.js?v=317196';
+import * as D from './olngd.js?v=317196';
+import { ngOf, tlOf, ngmOf, ngiOf, ngP, ngIn, tlIn, ngStep, tlStep, stepDone, stepText, ngJoin, tlJoin, upExt, ngNext, tlNext, useNg, extText, extDur, slotIx, slotFits, setSlot, craft, craftP, giaiW, craftCost, craftWhy, useMon, useCd, monIcon, ngmIcon, danOn, qkOf, tlB, qEvent } from './olng.js?v=317196';
+import { tach } from './olngu.js?v=317196';
 const { NGHE, NG_ID, THELUC, TL_ID, NG_MATS, MON, PHAM, GIAI, NG_Q, TL_Q, NG_LV, TL_LV, pc } = D;
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, box = (ctx, x, y, w, h, f = 'rgba(255,255,255,0.05)', s, r = 10) => { ctx.fillStyle = f; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); if (s) { ctx.strokeStyle = s; ctx.lineWidth = 1.6; ctx.stroke(); } };
 function wrap(ctx, s, x, y, w, sz, lh, col, n = 3) { ctx.font = `${sz}px sans-serif`; let l = '', i = 0; for (const k of tach(s || '')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { if (i < n) txt(ctx, l, x, y + i * lh, sz, col); i++; l = k; } else l = q; } if (l && i < n) { txt(ctx, l, x, y + i * lh, sz, col); i++; } return i; }
@@ -64,7 +64,7 @@ function tabNghe(ctx, game, o, x, y, w, h) {
   [...M.sk, { ...M.pas, pas: 1 }].forEach((s, j) => skRow(ctx, game, o, 'n', j, { s, lv: P.sk[j] || 1 }, rx, ry + j * 98, rw, M.col, !own)); ry += 3 * 98 + 4; const J = ui.ngSk && ui.ngSk[0] === 'n' ? +ui.ngSk[1] : 0;
   if (own) { txt(ctx, costLine(o, 'n', P, J), rx, ry + 18, 14, '#ffe9b0', { max: rw }); const sk = J < 2 ? M.sk[J] : null; if (sk && h - (ry - y) > 130) { skArt(ctx, sk.art, rx, ry + 30, 178, h - (ry - y) - 34, M.col); wrap(ctx, 'Chiêu nghề ẩn thế chỗ chiêu của môn phái ở ô bạn chọn: chiêu đánh vào ô 4, 5 hoặc 7, chiêu cường hóa vào ô 3 hoặc 6. Gỡ ra thì chiêu cũ trở lại. Lúc thi đấu không đổi được.', rx + 194, ry + 52, rw - 200, 14, 20, DIM, 5); } }
   else if (ngIn(o)) button(ctx, N.free || !N.id ? `Bái nhập ${M.sect}` : `Đổi sang ${M.name} · ${fmt(D.DOI_PHI)} bạc`, rx, ry + 10, 340, 46, () => { if (!N.id || N.free) { N.free = 0; return ngJoin(game, sel, true); } askBox({ title: `Đổi sang ${M.name}?`, art: 2, lines: [[`Rời ${NGHE[N.id].sect}, bái nhập ${M.sect}. Tay nghề và cấp chiêu cũ được giữ nguyên, quay lại là dùng tiếp.`], [`Phí ${fmt(D.DOI_PHI)} bạc.`, '#ffd76a', true]], btn: 'Đổi nghề', fn: () => ngJoin(game, sel) }); }, { size: 17, primary: true });
-  else { const S = ngStep(o), can = S && S.ev === 'lenh'; button(ctx, can ? `Chọn ${M.sect} · 5 Ẩn Môn Lệnh` : N.want ? `Đã chọn ${NGHE[N.want].sect}` : 'Hoàn thành các bước trên để bái nhập', rx, ry + 8, 380, 42, () => { if (!can) return; if (!useNg(o, 'anlenh', 5)) return toast(`Chưa đủ Ẩn Môn Lệnh (có ${ngmOf(o).anlenh || 0}/5).`, false); N.want = sel; ngNext(game); bus.emit('sfx', 'soul'); save(game.state); }, { size: 16, primary: can && stepDone(o, 'n') }); }
+  else { const S = ngStep(o), can = S && S.ev === 'lenh'; button(ctx, can ? `Chọn ${M.sect} · 5 Ẩn Môn Lệnh` : N.want ? `Đã chọn ${NGHE[N.want].sect}` : 'Hoàn thành các bước trên để bái nhập', rx, ry + 8, 380, 42, () => { if (!can) return; if (!useNg(o, 'anlenh', 5)) return toast(`Chưa đủ Ẩn Môn Lệnh (có ${ngmOf(o).anlenh || 0}/5).`, false); N.want = sel; ngNext(game); bus.emit('sfx', 'nv_nhan'); save(game.state); }, { size: 16, primary: can && stepDone(o, 'n') }); }
 }
 // ---------- THẾ LỰC ----------
 function tabTl(ctx, game, o, x, y, w, h) {

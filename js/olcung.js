@@ -4,17 +4,17 @@
 //  Không có đạo hữu máy đi kèm; máu quái tăng theo số người. Ai ngã được đồng đội cứu, mỗi người 2 lần. Mỗi người nhận thưởng riêng, trừ lượt của chính mình; hết lượt vẫn vào giúp được, chỉ nhận cống hiến và chút bạc
 //  Tin: fm mời { ph, id, df, lv } · fa trả lời (1 vào, 0 không) · fs chủ báo { r phòng, w đợt, e: 1 thắng 2 thua }
 // ============================================================
-import { W, H, bus } from './core.js?v=302278';
-import { ui, button, toast } from './ui.js?v=302278';
-import { txt, panel } from './olui.js?v=302278';
-import { HX } from './olx.js?v=302278';
-import { walkable } from './olnav.js?v=302278';
-import { olBossOf } from './olquai.js?v=302278';
-import { OL_MAPS } from './oldata.js?v=302278';
-import { pfx, addFx } from './combat.js?v=302278';
-import { instKit, actState, reward, PB, DIFF, DAILY } from './olinst.js?v=302278';
-import { NET, netActors, onNet, toOne, toHere, mates, moi, myId, peer } from './olnet.js?v=302278';
-import { skImg } from './olskfx.js?v=302278';
+import { W, H, bus } from './core.js?v=317196';
+import { ui, button, toast } from './ui.js?v=317196';
+import { txt, panel } from './olui.js?v=317196';
+import { HX } from './olx.js?v=317196';
+import { walkable } from './olnav.js?v=317196';
+import { olBossOf } from './olquai.js?v=317196';
+import { OL_MAPS } from './oldata.js?v=317196';
+import { pfx, addFx } from './combat.js?v=317196';
+import { instKit, actState, reward, PB, DIFF, DAILY } from './olinst.js?v=317196';
+import { NET, netActors, onNet, toOne, toHere, mates, moi, myId, peer } from './olnet.js?v=317196';
+import { skImg } from './olskfx.js?v=317196';
 
 const { MODE, begin, go, finish, raise, banner, foes, spot, mob, bossTick } = instKit(), T0 = MODE.team, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CHO = 20, MAT = 14000;
 export const banThat = () => mates().filter(p => p.id !== myId());
@@ -60,7 +60,7 @@ MODE.team = { ...T0,
     if (D.w >= 2) { if (D.r === 2) return this.end(game, D, true); if (!D.next) { D.next = 3.4; if (!p.dead) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.35); banner(D, 'CỬA ẢI ĐÃ PHÁ', 'Tiến vào phòng kế tiếp…', '#9fe68a', 2.6); return; } D.next -= dt; if (D.next <= 0) { D.next = null; D.r++; D.boss = null; if (p.dead) raise(game, 0.6); bao(D); go(game, D.P.rooms[D.r]); } return; }
     D.w++; D.gap = 1.6; D.used = [[p.x, p.y]]; const lv = D.lvA, [, kh, ka] = DIFF[D.df], n = Math.max(1, L.length), hp = kh * (0.8 + 0.5 * n), m = OL_MAPS[D.P.rooms[D.r].replace(/_boss$/, '')], S = game.scene.def, tam = song && p.dead ? L.find(r => !r.dead) : p;
     const put = (q, kind) => { const [x, y] = kind === 'boss' ? S.bossAt || spot(game, tam, 260, 620) : spot(game, tam, 260, 620), e = mob(game, q[0], q[1], lv + (kind === 'boss' ? 1 : 0), x, y, kind, hp * (kind === 'boss' ? 1.4 : kind === 'elite' ? 1.05 : 0.9), ka); if (e) e._nk = 'i' + (D.nk = (D.nk || 0) + 1); return e; }, mb = () => m.mobs[Math.floor(Math.random() * m.mobs.length)];
-    if (D.r === 2 && D.w === 2) { const B = D.P.boss || m.boss || olBossOf(lv), b = put(B, 'boss'); if (b) { D.boss = b; b.spT = 5; b.sm = []; pfx('g_rong', b.x, b.y - 40, { s: 1.3, world: true }); bus.emit('sfx', 'boss'); banner(D, B[1].toUpperCase(), 'Vòng sáng dưới đất sắp nổ: chạy ra ngoài!', '#ff8a6a', 3); } for (let i = 0; i < 2 + n; i++) put(mb(), 'mob'); return bao(D); }
+    if (D.r === 2 && D.w === 2) { const B = D.P.boss || m.boss || olBossOf(lv), b = put(B, 'boss'); if (b) { D.boss = b; b.spT = 5; b.sm = []; pfx('g_rong', b.x, b.y - 40, { s: 1.3, world: true }); bus.emit('sfx', 'boss_gam'); banner(D, B[1].toUpperCase(), 'Vòng sáng dưới đất sắp nổ: chạy ra ngoài!', '#ff8a6a', 3); } for (let i = 0; i < 2 + n; i++) put(mb(), 'mob'); return bao(D); }
     const N = 5 + D.r + D.w + n; for (let i = 0; i < N; i++) put(mb(), 'mob'); if (D.w === 2) { for (let i = 0; i < 1 + (D.r > 0 ? 1 : 0); i++) put(m.elite, 'elite'); toast('Đợt cuối của cửa ải: có tinh anh', true); } bao(D);
   },
   end(game, D, win) {

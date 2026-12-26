@@ -3,17 +3,17 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { gemTru, gemGanKhoa } from './olkhoa.js?v=302278';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=302278';
-import { cell } from './olart.js?v=302278';
-import { W, H, bus, assets, input } from './core.js?v=302278';
-import { addText, pfx } from './combat.js?v=302278';
-import { ui, button, toast, note, FONT } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=302278';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=302278';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=302278';
-import { ogState, ogMake, ogGive, ogIcon, ogName, ogTierOfLv, OG_Q, OG_SLOTS, laThem } from './olgear.js?v=302278';
+import { gemTru, gemGanKhoa } from './olkhoa.js?v=317196';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=317196';
+import { cell } from './olart.js?v=317196';
+import { W, H, bus, assets } from './core.js?v=317196';
+import { addText, pfx } from './combat.js?v=317196';
+import { ui, button, toast, note, FONT } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=317196';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=317196';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=317196';
+import { ogState, ogMake, ogGive, ogName, ogTierOfLv, OG_Q, OG_SLOTS, laThem } from './olgear.js?v=317196';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -30,8 +30,8 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=302278';
-import { pillOf } from './olvital.js?v=302278';
+import { olBossOf } from './olquai.js?v=317196';
+import { pillOf } from './olvital.js?v=317196';
 // =================== NGỌC ===================
 // v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 80% của trang bị)
 export const GEMS = [
@@ -66,7 +66,7 @@ export function fuseGem(game, k, all) {
   let made = 0; const cost = 30 * L;
   while ((inv[k] || 0) >= 3 && o.gold >= cost) { const kh = gemTru(o, k, 3); o.gold -= cost; giveGem(st, gk(id, L + 1)); if (kh) gemGanKhoa(o, gk(id, L + 1)); made++; if (!all) break; }   // có viên khóa trong đó thì viên mới cũng khóa
   if (!made) { toast((inv[k] || 0) < 3 ? 'Cần 3 viên cùng loại cùng cấp.' : `Cần ${cost} bạc.`, false); return; }
-  toast(`Ghép thành công ${made} viên ${gemName(gk(id, L + 1))}`, true); bus.emit('sfx', 'upgrade'); save(st);
+  toast(`Ghép thành công ${made} viên ${gemName(gk(id, L + 1))}`, true); bus.emit('sfx', 'ngoc_ok'); save(st);
 }
 // rơi ngọc
 bus.on('enemy_dead', ({ e }) => {
@@ -107,7 +107,7 @@ export function fuseGear(game) {
     for (const x of use) { (x.gems || []).forEach((k, i) => { if (!k) return; giveGem(st, k); if ((x.gk || [])[i]) gemGanKhoa(o, k); }); for (const k of x.ph || []) if (k) { o.phu = o.phu || {}; o.phu[k] = (o.phu[k] || 0) + 1; } }   // ngọc, phù trả về túi
     const pk = use[Math.floor(Math.random() * 3)], it = ogMake(st, pk.slot, use[0].t, use[0].q + 1, { cls: pk.cls, v: pk.v || '', bd: use.every(x => x.bd === 0) ? 0 : 1 }); it.lv = Math.max(...use.map(x => x.lv || 0)) >> 1; g.bag.push(it); made++;
   }
-  if (made) { toast(`Hợp thành ${made} món phẩm cao hơn`, true); bus.emit('sfx', 'upgrade'); save(st); } else toast('Cần 3 món cùng bậc, cùng phẩm (không mặc, không khóa) và đủ bạc.', false);
+  if (made) { toast(`Hợp thành ${made} món phẩm cao hơn`, true); bus.emit('sfx', 'cuong_ok'); save(st); } else toast('Cần 3 món cùng bậc, cùng phẩm (không mặc, không khóa) và đủ bạc.', false);
 }
 
 // =================== PHÓ BẢN ===================
@@ -117,6 +117,9 @@ const dgGold = L => 200 + olMobGold(L) * 25;
 const DG = { scene: 'ol_luanvo', floors: 10, time: 600, perDay: 2, minLv: 5, expPct: 0.015 };
 export const DG_SCALE = f => ({ hp: 1 + 0.15 * (f - 1), atk: 1 + 0.08 * (f - 1), def: 1 + 0.06 * (f - 1) });
 export const DG_ITEMS = {
+  thu_lua: { name: 'Lừa thồ', desc: 'Chở 6 viên ngọc, đi nhanh nhất trong ba loài. Dùng: thú hiện ra ngay bên cạnh. Dùng lần nữa: cất đi, đang chở hàng thì hàng rơi ra đất. Trúng 150 đòn thì gục, mất con thú.', col: [236, 196, 120], th: 0 },
+  thu_lacda: { name: 'Lạc đà thồ', desc: 'Chở 12 viên ngọc. Dùng: thú hiện ra ngay bên cạnh. Dùng lần nữa: cất đi, đang chở hàng thì hàng rơi ra đất. Trúng 150 đòn thì gục, mất con thú.', col: [240, 180, 90], th: 1 },
+  thu_bo: { name: 'Bò rừng thồ', desc: 'Chở 24 viên ngọc, đi chậm nhất. Dùng: thú hiện ra ngay bên cạnh. Dùng lần nữa: cất đi, đang chở hàng thì hàng rơi ra đất. Trúng 150 đòn thì gục, mất con thú.', col: [226, 150, 80], th: 2 },
   vbr: { name: 'Vạn Bảo Rương', desc: 'Mở ra một món trang bị đúng cấp: 50% Huyền phẩm, 33% Địa phẩm, 17% Thiên phẩm, 40% không khóa. Nhận từ các hoạt động lớn, Yêu Đế, tán thưởng, Kỳ Trân Các và cửa hàng điểm.', col: [255, 205, 100], sh: 'olu_ruong', c: 1 },
   ngodao: { name: 'Ngộ Đạo Đan', desc: 'Dùng: nhận ngay 10% kinh nghiệm của cấp hiện tại. Chỉ rơi trong Phó bản.', col: [255, 210, 90], ic: 0 },
   taytuy: { name: 'Tẩy Tủy Đan', desc: 'Dùng: +2 điểm tiềm năng (cả đời tối đa 25 viên). Chỉ rơi trong Phó bản.', col: [150, 230, 240], ic: 1 },
@@ -129,16 +132,17 @@ export function dgItemIcon(ctx, id, x, y, s) {
   const M = DG_ITEMS[id], im = assets.img.ol_dgic, c = M.col.join(',');
   ctx.fillStyle = 'rgba(16,11,8,0.92)'; ctx.beginPath(); ctx.roundRect(x, y, s, s, 7); ctx.fill();
   const gr = ctx.createRadialGradient(x + s / 2, y + s / 2, 1, x + s / 2, y + s / 2, s * 0.55); gr.addColorStop(0, `rgba(${c},0.35)`); gr.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = gr; ctx.fillRect(x, y, s, s);
-  if (M.sh) cell(ctx, M.sh, 4, 2, M.c, x + s / 2, y + s / 2, s * 1.22);
+  if (M.th != null) cell(ctx, 'olu_thule', 3, 2, M.th, x + s / 2, y + s / 2, s - 2);
+  else if (M.sh) cell(ctx, M.sh, 4, 2, M.c, x + s / 2, y + s / 2, s * 1.22);
   else if (M.dao != null) cell(ctx, 'olu_dao', 4, 4, M.dao, x + s / 2, y + s / 2, s - 4);
   else if (im && im.width > M.ic * 128) ctx.drawImage(im, M.ic * 128, 0, 128, 128, x + 2, y + 2, s - 4, s - 4);
   else { const cx = x + s / 2, cy = y + s / 2; ctx.fillStyle = `rgb(${c})`; ctx.beginPath(); if (id === 'tllenh') ctx.roundRect(cx - s * 0.18, cy - s * 0.3, s * 0.36, s * 0.6, 4); else ctx.arc(cx, cy, s * 0.26, 0, 7); ctx.fill(); }
   ctx.strokeStyle = `rgba(${c},0.85)`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, s - 2, s - 2, 7); ctx.stroke();
 }
 export function useDgItem(game, id) {
-  const st = game.state, o = olState(st); if (!(o.items[id] > 0)) return;
-  if (id === 'ngodao') { if (o.lv >= olCap(o) && o.exp >= olExpNeed(o.lv)) { toast('Kinh nghiệm đã đầy, hãy đột phá trước.', false); return; } o.items[id]--; olGainExp(game, Math.round(olExpNeed(o.lv) * 0.1)); bus.emit('sfx', 'upgrade'); }
-  else if (id === 'taytuy') { if ((o.tayTuy || 0) >= 25) { toast('Đã dùng đủ 25 viên Tẩy Tủy Đan.', false); return; } o.items[id]--; o.tayTuy = (o.tayTuy || 0) + 1; o.pts += 2; olRefresh(game); toast(`+2 điểm tiềm năng (${o.tayTuy}/25)`, true); bus.emit('sfx', 'upgrade'); }
+  const st = game.state, o = olState(st); if (id.startsWith('thu_')) return globalThis.__olDungThu(game, id.slice(4)); if (!(o.items[id] > 0)) return;
+  if (id === 'ngodao') { if (o.lv >= olCap(o) && o.exp >= olExpNeed(o.lv)) { toast('Kinh nghiệm đã đầy, hãy đột phá trước.', false); return; } o.items[id]--; olGainExp(game, Math.round(olExpNeed(o.lv) * 0.1)); bus.emit('sfx', 'hoc_chieu'); }
+  else if (id === 'taytuy') { if ((o.tayTuy || 0) >= 25) { toast('Đã dùng đủ 25 viên Tẩy Tủy Đan.', false); return; } o.items[id]--; o.tayTuy = (o.tayTuy || 0) + 1; o.pts += 2; olRefresh(game); toast(`+2 điểm tiềm năng (${o.tayTuy}/25)`, true); bus.emit('sfx', 'hoc_chieu'); }
   save(st);
 }
 // rơi một vật phẩm phó bản (bay ra đất như đồ rơi khác để Tự nhặt gom)
@@ -191,7 +195,7 @@ function dgEnd(game, win) {
     const it = ogMake(st, null, ogTierOfLv(o.lv), Math.random() < 0.25 ? 4 : 3); ogGive(game, it, p.x, p.y); o.items.tllenh = (o.items.tllenh || 0) + 10; o.items.phuongvu = (o.items.phuongvu || 0) + 1; o.items.thanmoc = (o.items.thanmoc || 0) + 6;
     olGainExp(game, exp); const used = Math.round(DG.time - D.t); dg.best = dg.best ? Math.min(dg.best, used) : used;
     note(`Vượt đủ 10 tầng! +${fmt(exp)} kinh nghiệm · +${fmt(gold)} bạc · +${stone} đá · +10 Thí Luyện Lệnh · +1 Phượng Vũ · +6 Thần Mộc Tâm · ${gems.map(gemName).join(', ')} · ${ogName(it)} (${OG_Q[it.q].name})`, [255, 226, 138]);
-    pfx('g_rong', p.x, p.y - 40, { s: 1.4, world: true }); bus.emit('sfx', 'upgrade');
+    pfx('g_rong', p.x, p.y - 40, { s: 1.4, world: true }); bus.emit('sfx', 'dot_pha_ok');
   } else toast(`Rời Ải Thử Luyện · đã vượt ${floor}/${DG.floors} tầng.`, false);
   save(st);
   if (!win && p.dead) { setTimeout(() => { game._dg = null; }, 300); return; }

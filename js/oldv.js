@@ -7,16 +7,16 @@
 //  · Đồ độc quyền: Hạo Nhiên (chính), Huyết Sát (ma) — nhẫn, dây chuyền, ngọc bội; mang 2 món và 3 món có hiệu ứng bộ.
 //    Bộ pháp Kim Liên / Huyết Liên: bước chân nở hoa sen.
 // ============================================================
-import { bus, gfx } from './core.js?v=302278';
-import { note, toast } from './ui.js?v=302278';
-import { addText, addFx } from './combat.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { art } from './olart.js?v=302278';
-import { HX } from './olx.js?v=302278';
-import { olBranch, OL_BRLV } from './oldata.js?v=302278';
+import { bus, gfx } from './core.js?v=317196';
+import { note, toast } from './ui.js?v=317196';
+import { addText, addFx } from './combat.js?v=317196';
+import './quest.js?v=317196';
+import { art } from './olart.js?v=317196';
+import { HX } from './olx.js?v=317196';
+import { olBranch, OL_BRLV } from './oldata.js?v=317196';
 
 globalThis.__olBoDao = null;
-const G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN');
+const G = () => globalThis.__tldGame, now = () => performance.now();
 export const DV_ATK = 100;   // danh vọng cần có để chính đạo ra tay trước với ma tu
 // ---------- trạng thái ----------
 // o.gh: { p: { n: đang có, t: tổng tích lũy }, m: { n, t }, cn: cừu nhân, lenh: lệnh treo của mình, hd: lệnh truy nã đã nhận, dau: giá đầu của mình, day: lượt trong ngày, buoc: bộ pháp }
@@ -36,7 +36,7 @@ export const bacText = (br, b) => br === 'm' ? (b.x ? `kinh nghiệm, bạc +${p
 export function addDiem(o, n, why, quiet) {
   const br = daoCua(o); if (!br || !n) return 0; if (n > 0 && globalThis.__olDiemX) n *= globalThis.__olDiemX(o); if (n > 0 && globalThis.__olThuDong) { const t = globalThis.__olThuDong(o); if (t && t.k === 'danh') n *= 1 + t.v; } n = Math.round(n); const q = ghOf(o)[br], a = bac(o, br).i; q.n = Math.max(0, q.n + n); if (n > 0) q.t += n; const b = bac(o, br);
   if (!quiet) note(`${n > 0 ? '+' : ''}${n} ${PT_NAME[br].toLowerCase()}${why ? ' · ' + why : ''}`, br === 'm' ? [255, 120, 100] : [255, 226, 138]);
-  if (b.i > a) { toast(`${PT_NAME[br]} lên bậc ${b.name}: ${bacText(br, b.b)}`, true); bus.emit('sfx', 'upgrade'); } return n;
+  if (b.i > a) { toast(`${PT_NAME[br]} lên bậc ${b.name}: ${bacText(br, b.b)}`, true); bus.emit('sfx', 'hoc_chieu'); } return n;
 }
 export function tieuDiem(o, n) { const br = daoCua(o); if (!br) return false; const q = ghOf(o)[br]; if (q.n < n) return false; q.n -= n; return true; }
 
@@ -47,7 +47,6 @@ let MB = { o: null, t: -1e9, b: null };
 export function snBonus(o) { if (daoCua(o) !== 'm') return null; const t = now(); if (MB.o !== o || t - MB.t > 400 || t < MB.t) MB = { o, t, b: bac(o, 'm').b }; return MB.b; }
 export const vlExp = (e, o) => { const b = snBonus(o); return (e && e._vl ? 3 : 1) * (1 + (b ? b.x : 0)) * (globalThis.__olNpcExp ? globalThis.__olNpcExp(o) : 1); };
 export const vlGold = (e, o) => { const b = snBonus(o); return (e && e._vl ? 3 : 1) * (1 + (b ? b.g : 0)); };
-export const vlDrop = e => e && e._vl ? 3 : 1;                 // Vô Luật Thành: số lần rơi gấp ba, tỉ lệ phẩm hiếm vẫn như thường
 export const snLuck = o => { const b = snBonus(o); return b ? b.d : 0; };
 // sát thương mình gây ra (Sát nghiệp; đánh người chỉ tính một nửa) · man: mục tiêu là người
 export function dvDeal(game, man) {
@@ -67,7 +66,6 @@ export const BO_DAO = {
   p: { n: 'Hạo Nhiên', two: { red: 0.03, hp: 0.05 }, t2: 'giảm sát thương 3%, khí huyết 5%', t3: 'Hạo Nhiên Chính Khí: khí huyết xuống dưới 35% thì tự hiện hộ thuẫn bằng 20% khí huyết tối đa, 40 giây một lần', t3s: 'dưới 35% máu tự hiện hộ thuẫn 20% máu (40 giây/lần)', col: '#ffe28a' },
   m: { n: 'Huyết Sát', two: { atk: 0.05, crit: 3 }, t2: 'tấn công 5%, chí mạng 3%', t3: 'Huyết Sát Cuồng Nộ: hạ gục một kẻ thì sát thương +12% (với người +6%) trong 8 giây', t3s: 'hạ gục một kẻ thì sát thương +12% trong 8 giây', col: '#ff7a6a' } };
 globalThis.__olBoDao = BO_DAO;
-export const demBo = (worn, br) => worn.filter(it => it.dao === br).length;
 let SET3 = null, SETT = -1e9;
 function du3(game) { const t = now(); if (t - SETT < 500 && t >= SETT) return SET3; SETT = t; const st = game.state, g = st.ol.gear, br = daoCua(st.ol); let n = 0; if (g && br) for (const k in g.on) { const it = g.bag.find(x => x.uid === g.on[k]); if (it && it.dao === br) n++; } return SET3 = n >= 3 ? br : null; }
 // Hạo Nhiên Chính Khí: trả về sát thương còn lại sau khi hộ thuẫn đỡ
@@ -100,7 +98,7 @@ export const BUOC = { p: { name: 'Kim Liên Bộ', ic: 3, tx: 'mỗi bước ch�
   son: { name: 'Lôi Vân Bộ', tx: 'mỗi bước chân dậy một đám lôi vân', im: 'olu_buoc2', r: 0 }, lien: { name: 'Tinh Hà Bộ', tx: 'mỗi bước chân mở một dải tinh hà', im: 'olu_buoc2', r: 8 } };   // hai bộ sau đổi bằng Chiến công và Vạn Giới Lệnh (olwdiem.js)
 export function buocTick(game, dt) {
   const p = game.player, o = game.state.ol, b = o && o.gh && o.gh.buoc; for (let i = LS.length - 1; i >= 0; i--) { LS[i].t += dt; if (LS[i].t > 1.05) LS.splice(i, 1); }
-  if (!p || p.dead || p.hidden || !b || !b.on || !b.use || !b.own[b.use] || p._lift > 4 || o.mountOn) return; const d = Math.hypot(p.x - lx, p.y - ly); if (d > 400) { lx = p.x; ly = p.y; return; } lt += dt; if (d < 46 || lt < 0.13) return; const a = Math.atan2(p.y - ly, p.x - lx); side = -side; LS.push({ x: p.x - Math.sin(a) * 9 * side, y: p.y + 4 + Math.cos(a) * 5 * side, t: 0, k: b.use }); lx = p.x; ly = p.y; lt = 0; if (LS.length > (gfx.low ? 5 : 9)) LS.shift();
+  if (!p || p.dead || p.hidden || !b || !b.on || !b.use || !b.own[b.use] || p._lift > 4 || o.mountOn || (globalThis.__olMucOn && globalThis.__olMucOn(o))) return; const d = Math.hypot(p.x - lx, p.y - ly); if (d > 400) { lx = p.x; ly = p.y; return; } lt += dt; if (d < 46 || lt < 0.13) return; const a = Math.atan2(p.y - ly, p.x - lx); side = -side; LS.push({ x: p.x - Math.sin(a) * 9 * side, y: p.y + 4 + Math.cos(a) * 5 * side, t: 0, k: b.use }); lx = p.x; ly = p.y; lt = 0; if (LS.length > (gfx.low ? 5 : 9)) LS.shift();
 }
 export function buocDraw(g) {
   if (!LS.length) return; g.save();
@@ -114,4 +112,3 @@ export function boDraw(g, p) {
 }
 HX.over.push(boDraw);
 export const daoIcon = (ctx, i, x, y, s, a = 1) => { const im = art('olu_dao'); if (!im) return false; const w = im.width / 4; ctx.save(); ctx.globalAlpha *= a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (i % 4) * w, (i >> 2) * w, w, w, x, y, s, s); ctx.restore(); return true; };
-export { fmt as fmtV, save as luuV };

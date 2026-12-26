@@ -4,34 +4,34 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { moThe, hangPhu } from './olthe.js?v=302278';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=302278';
-import { W, H, bus, input, assets, gfx } from './core.js?v=302278';
-import { addText, addFx, pfx, PFX } from './combat.js?v=302278';
-import { ui, button, toast, note, FONT, startDialog, portrait } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { atlases } from './entities.js?v=302278';
-import { idlePose } from './sprites.js?v=302278';
-import { SCENES } from './data.js?v=302278';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=302278';
-import { ogRecalc, OG_ALL, OG_SLOTS2, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS, ogWorn } from './olgear.js?v=302278';
-import { askBox } from './olbao.js?v=302278';
-import { askBag } from './olbag.js?v=302278';
-import { giveGem, GEMS, gemIcon, gemName } from './olextra.js?v=302278';
-import { panel, gbar, orb, badge, txt, GOLD, INK, DIM, rgb } from './olui.js?v=302278';
-import { skImg, skTrim } from './olskfx.js?v=302278';
-import { cell, art } from './olart.js?v=302278';
-import { OL_MATS, OL_MATS2, matsOf, giveMat } from './olbreak.js?v=302278';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=302278';
-import { TB, titleByName, drawPlaque } from './oldanh.js?v=302278';
-import { olStats } from './online.js?v=302278';
-import { powerOf, teamToggle } from './olbot.js?v=302278';
-import { duelStart, duelAsk } from './olinst.js?v=302278';
-import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=302278';
-import { teleOut, teleBusy } from './oltele.js?v=302278';
-import { ngNpcFn } from './olngui.js?v=302278';
-import { anOpen } from './olng.js?v=302278';
-import { pillOf } from './olvital.js?v=302278';
+import { moThe, hangPhu } from './olthe.js?v=317196';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=317196';
+import { W, H, bus, input, assets, gfx } from './core.js?v=317196';
+import { addText, addFx, pfx, PFX } from './combat.js?v=317196';
+import { ui, button, toast, note } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { atlases } from './entities.js?v=317196';
+import { idlePose } from './sprites.js?v=317196';
+import { SCENES } from './data.js?v=317196';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=317196';
+import { ogRecalc, OG_ALL, OG_SLOTS2, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS, ogWorn } from './olgear.js?v=317196';
+import { askBox } from './olbao.js?v=317196';
+import { askBag } from './olbag.js?v=317196';
+import { giveGem, GEMS } from './olextra.js?v=317196';
+import { panel, txt, GOLD, INK, DIM, rgb } from './olui.js?v=317196';
+import { skImg, skTrim } from './olskfx.js?v=317196';
+import { cell, art } from './olart.js?v=317196';
+import { allMats, matsOf, giveMat } from './olbreak.js?v=317196';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=317196';
+import { TB, titleByName, drawPlaque } from './oldanh.js?v=317196';
+import { olStats } from './online.js?v=317196';
+import { powerOf, teamToggle } from './olbot.js?v=317196';
+import { duelStart, duelAsk } from './olinst.js?v=317196';
+import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=317196';
+import { teleOut, teleBusy } from './oltele.js?v=317196';
+import { ngNpcFn } from './olngui.js?v=317196';
+import { anOpen } from './olng.js?v=317196';
+import { pillOf } from './olvital.js?v=317196';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -173,7 +173,7 @@ export function drawNapPanel(ctx, game) {
 export const KHO0 = 100, KHO_STEP = 50, KHO_UPS = 12, khoMax = o => KHO0 + KHO_STEP * Math.min(KHO_UPS, o.khoX || 0), khoGia = o => 100000 * (1 + (o.khoX || 0)) ** 2;
 function nangKho(game) {
   const o = ost(game.state), n = o.khoX || 0, c = khoGia(o); if (n >= KHO_UPS) return toast(`Rương đã ở mức cao nhất, ${khoMax(o)} ô.`, false);
-  askBox({ title: 'Nâng cấp rương', lines: [[`Thêm ${KHO_STEP} ô: ${khoMax(o)} → ${khoMax(o) + KHO_STEP} ô.`], [`Giá lần này ${c.toLocaleString('vi-VN')} bạc. Còn nâng được ${KHO_UPS - n} lần (tối đa ${KHO0 + KHO_STEP * KHO_UPS} ô).`, '#d8ccb0'], [`Đang có ${Math.round(o.gold).toLocaleString('vi-VN')} bạc.`, o.gold >= c ? '#9fe68a' : '#ff9a8a', true]], btn: 'Nâng cấp', fn: () => { if (o.gold < c) { toast('Không đủ bạc.', false); return false; } o.gold -= c; o.khoX = n + 1; bus.emit('sfx', 'upgrade'); toast(`Rương: ${khoMax(o)} ô`, true); save(game.state); } });
+  askBox({ title: 'Nâng cấp rương', lines: [[`Thêm ${KHO_STEP} ô: ${khoMax(o)} → ${khoMax(o) + KHO_STEP} ô.`], [`Giá lần này ${c.toLocaleString('vi-VN')} bạc. Còn nâng được ${KHO_UPS - n} lần (tối đa ${KHO0 + KHO_STEP * KHO_UPS} ô).`, '#d8ccb0'], [`Đang có ${Math.round(o.gold).toLocaleString('vi-VN')} bạc.`, o.gold >= c ? '#9fe68a' : '#ff9a8a', true]], btn: 'Nâng cấp', fn: () => { if (o.gold < c) { toast('Không đủ bạc.', false); return false; } o.gold -= c; o.khoX = n + 1; bus.emit('sfx', 'ruong'); toast(`Rương: ${khoMax(o)} ô`, true); save(game.state); } });
 }
 export function drawKhoPanel(ctx, game) {
   const st = game.state, o = ost(st), g = ogState(st), w = 1180, h = 640, x = W / 2 - w / 2, y = H / 2 - h / 2, max = khoMax(o); o.kho = o.kho || { gear: [], items: {} }; o.kho.gear = o.kho.gear || [];
@@ -183,7 +183,7 @@ export function drawKhoPanel(ctx, game) {
   const S = 56, cols = 9, rows = 7, per = cols * rows, gw = cols * (S + 5), grid = (list, gx, title, n, cap, pk, onPick) => { txt(ctx, `${title} ${n}/${cap}`, gx, y + 122, 16.5, n >= cap ? '#ff9a7a' : GOLD, { bold: true }); const np = Math.max(1, Math.ceil(list.length / per)), pg = Math.min(ui[pk] || 0, np - 1);
     if (np > 1) { button(ctx, '◀', gx + gw - 170, y + 102, 48, 28, () => { ui[pk] = Math.max(0, pg - 1); }, { size: 13 }); txt(ctx, `${pg + 1}/${np}`, gx + gw - 92, y + 122, 14, INK, { align: 'center' }); button(ctx, '▶', gx + gw - 62, y + 102, 48, 28, () => { ui[pk] = Math.min(np - 1, pg + 1); }, { size: 13 }); }
     for (let i = 0; i < per; i++) { const cx = gx + (i % cols) * (S + 5), cy = y + 136 + Math.floor(i / cols) * (S + 5), it = list[pg * per + i]; if (!it) { ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.beginPath(); ctx.roundRect(cx, cy, S, S, 6); ctx.fill(); continue; } ogIcon(ctx, it, cx, cy, S); ui.buttons.push({ x: cx, y: cy, w: S, h: S, onClick: () => onPick(it) }); } };
-  const cat = it => { if (o.kho.gear.length >= khoMax(o)) return toast('Rương đầy. Bấm Nâng cấp rương để thêm chỗ.', false), false; g.bag = g.bag.filter(b => b !== it); o.kho.gear.push(it); return true; }, lay = it => { if (g.bag.length >= ogBagMax(st)) return toast('Hành trang đầy.', false), false; o.kho.gear = o.kho.gear.filter(b => b !== it); g.bag.push(it); return true; }, xong = () => { bus.emit('sfx', 'pop'); save(st); };
+  const cat = it => { if (o.kho.gear.length >= khoMax(o)) return toast('Rương đầy. Bấm Nâng cấp rương để thêm chỗ.', false), false; g.bag = g.bag.filter(b => b !== it); o.kho.gear.push(it); return true; }, lay = it => { if (g.bag.length >= ogBagMax(st)) return toast('Hành trang đầy.', false), false; o.kho.gear = o.kho.gear.filter(b => b !== it); g.bag.push(it); return true; }, xong = () => { bus.emit('sfx', 'nhat'); save(st); };
   grid(bag, x + 24, 'Hành trang', g.bag.length, ogBagMax(st), 'khoPg', it => { if (cat(it)) xong(); }); grid(kho, x + w - 24 - gw, 'Trong rương', o.kho.gear.length, max, 'khoP2', it => { if (lay(it)) xong(); });
   button(ctx, 'Cất hết món đang lọc ▶', x + 24, y + h - 50, 260, 36, () => { let n = 0; for (const it of bag) { if (it.lock) continue; if (!cat(it)) break; n++; } if (n) { xong(); toast(`Đã cất ${n} món`, true); } }, { size: 14.5 }); button(ctx, '◀ Lấy hết món đang lọc', x + w - 24 - gw, y + h - 50, 260, 36, () => { let n = 0; for (const it of kho) { if (!lay(it)) break; n++; } if (n) { xong(); toast(`Đã lấy ${n} món`, true); } }, { size: 14.5 }); txt(ctx, 'Đan, ngọc, phù, nguyên liệu không tốn chỗ,', x + w - 24 - gw + 274, y + h - 36, 13, DIM, { max: 270 }); txt(ctx, 'số lượng không giới hạn.', x + w - 24 - gw + 274, y + h - 18, 13, DIM, { max: 270 });
 }
@@ -256,7 +256,7 @@ export function teleport(game, d) {
 // mỗi NPC: lời chào + các nút chức năng (mở bảng tương ứng)
 const open = p => g => { ui.panel = p; };
 // thương hội Vạn Bảo: đổi nguyên liệu đột phá, bán nguyên liệu dư, mua đá rèn
-const matName = id => ([...OL_MATS, ...OL_MATS2].find(m => m.id === id) || { name: id }).name;
+const matName = id => (allMats().find(m => m.id === id) || { name: id }).name;
 const trade = (from, n, to, k) => game => { const o = game.state.ol, M = matsOf(o); if ((M[from] || 0) < n) return toast(`Chưa đủ ${matName(from)} (đang có ${M[from] || 0}/${n}).`, false);
   M[from] -= n; giveMat(game, to, k); bus.emit('sfx', 'ding'); save(game.state); };
 const act = t => () => { ui.actTab = t; ui.panel = 'olact'; };
@@ -265,10 +265,10 @@ export const NPC_FN = {
     ['Vào chợ · mua hàng, treo bán', open('olcho')],
     ['Đổi 10 Lôi Tinh → 1 Yêu Đan', trade('loitinh', 10, 'yeudan', 1)],
     ['Đổi 3 Yêu Đan → 1 Thiên Liên', trade('yeudan', 3, 'thienlien', 1)],
-    ['Bán 5 Lôi Tinh · nhận 4.000 bạc', game => { const o = game.state.ol, M = matsOf(o); if ((M.loitinh || 0) < 5) return toast(`Chưa đủ Lôi Tinh (đang có ${M.loitinh || 0}/5).`, false); M.loitinh -= 5; o.gold += 4000; bus.emit('sfx', 'ding'); toast('+4.000 bạc'); save(game.state); }],
+    ['Bán 5 Lôi Tinh · nhận 4.000 bạc', game => { const o = game.state.ol, M = matsOf(o); if ((M.loitinh || 0) < 5) return toast(`Chưa đủ Lôi Tinh (đang có ${M.loitinh || 0}/5).`, false); M.loitinh -= 5; o.gold += 4000; bus.emit('sfx', 'bac'); toast('+4.000 bạc'); save(game.state); }],
     ['Đổi 12 Huyền Tinh → 2 Ngọc Tủy (đăng tiên)', trade('huyentinh', 12, 'ngoctuy', 2)],
     ['Đổi 4 Ngọc Tủy → 1 Long Châu (đăng tiên)', trade('ngoctuy', 4, 'longchau', 1)],
-    ['Mua 10 Đá cường hóa · 8.000 bạc', game => { const o = game.state.ol; if (o.gold < 8000) return toast('Không đủ bạc.', false); o.gold -= 8000; ogState(game.state).stone += 10; bus.emit('sfx', 'ding'); toast('+10 Đá cường hóa'); save(game.state); }],
+    ['Mua 10 Đá cường hóa · 8.000 bạc', game => { const o = game.state.ol; if (o.gold < 8000) return toast('Không đủ bạc.', false); o.gold -= 8000; ogState(game.state).stone += 10; bus.emit('sfx', 'bac'); toast('+10 Đá cường hóa'); save(game.state); }],
     ['Xem bảng Đột phá', open('olbreak')]] },
   ol_thoren: { greet: 'Binh khí, giáp trụ cần rèn luyện mới bền. Ngươi muốn làm gì?', opts: [['⚒ Đập đồ · cường hóa +15', open('olforge')], ['Mua 1 Đá may mắn · 3.000 bạc', g => { const o = g.state.ol; if (o.gold < 3000) return toast('Không đủ bạc.', false); o.gold -= 3000; o.items.da_mm = (o.items.da_mm || 0) + 1; toast('Mua được 1 Đá may mắn.', true); }], ['Hành trang · phân giải', g => { ui.bagTab = 'bag'; ui.panel = 'olbag'; }], ['Khảm ngọc · hợp ngọc', open('olgem')], ['Kho đồ', open('olkho')]] },
   ol_thuongnhan: { greet: 'Hàng tốt giá phải chăng, khách quan xem qua!', opts: [['Mua đan dược', g => { ui.olShop = 'ol_thuongnhan'; ui.panel = 'olshop'; }], ['Bán đồ hàng loạt', g => { ui.bagTab = 'bag'; ui.bagSweep = true; ui.panel = 'olbag'; }], ['Chợ · mua bán với người khác', open('olcho')]] },

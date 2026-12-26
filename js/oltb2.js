@@ -2,20 +2,20 @@
 // BẢNG TRANG BỊ 2 (bản Online): những thứ mặc THÊM bên cạnh 10 món chính, mọi ô có tác dụng cùng lúc
 //  trái: Áo nghề · Trang phục · Thú cưỡi · Linh thú · Dấu chân      phải: Phi phong · Nhĩ hoàn · Lệnh bài · Thiên châu · Pháp bảo      trên cùng: Danh hiệu
 // ============================================================
-import { W } from './core.js?v=302278';
-import { ui, toast } from './ui.js?v=302278';
-import { txt, GOLD, INK } from './olui.js?v=302278';
-import { art } from './olart.js?v=302278';
-import { ogState, ogIcon, OG_SLOTS2, OG_Q } from './olgear.js?v=302278';
-import { moTu } from './oltudo.js?v=302278';
-import { AO, vaiCua, capAo, aoIc } from './olnghe.js?v=302278';
-import { cosOn, cosArt, COS } from './olcos.js?v=302278';
-import { thuOf, veThuIc, thuNow } from './olthu.js?v=302278';
-import { petNow, petHinh } from './olpet.js?v=302278';
-import { ghOf, BUOC } from './oldv.js?v=302278';
-import { pbCur, pbState, pbIcon } from './olphapbao.js?v=302278';
-import { olBranch } from './oldata.js?v=302278';
-import { TB, drawPlaque } from './oldanh.js?v=302278';
+import { W } from './core.js?v=317196';
+import { ui, toast } from './ui.js?v=317196';
+import { txt, GOLD, INK } from './olui.js?v=317196';
+import { art } from './olart.js?v=317196';
+import { ogState, ogIcon, OG_SLOTS2, OG_Q } from './olgear.js?v=317196';
+import { moTu } from './oltudo.js?v=317196';
+import { AO, vaiCua, capAo, aoIc } from './olnghe.js?v=317196';
+import { cosOn, cosArt, COS } from './olcos.js?v=317196';
+import { thuOf, veThuIc, thuNow } from './olthu.js?v=317196';
+import { petNow, petHinh } from './olpet.js?v=317196';
+import { ghOf, BUOC } from './oldv.js?v=317196';
+import { pbCur, pbState, pbIcon } from './olphapbao.js?v=317196';
+import { olBranch } from './oldata.js?v=317196';
+import { TB, drawPlaque } from './oldanh.js?v=317196';
 
 const SS = 62, mo = f => () => { f(); };
 function o_(ctx, x, y, w, h, col, nm) {   // khung một ô

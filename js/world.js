@@ -1,11 +1,10 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, rand, gfx } from './core.js?v=302278';
-import { SCENES } from './data.js?v=302278';
-import { groundFx } from './olgfx.js?v=302278';
-import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=302278';
+import { W, H, assets, clamp, gfx } from './core.js?v=317196';
+import { SCENES } from './data.js?v=317196';
+import { groundFx } from './olgfx.js?v=317196';
+import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=317196';
 
-function seeded(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
-
+const RONG = (() => { const c = document.createElement('canvas'); c.width = c.height = 1; return c; })();
 export class Scene {
   constructor(id) {
     this.id = id;
@@ -13,29 +12,32 @@ export class Scene {
     if ((this.def.codeMap || this.def.tileMap) && globalThis.__cgBuild) globalThis.__cgBuild(this.def, id);   // bản đồ vẽ bằng code pixel (olpxmap.js)
     this.w = this.def.w; this.h = this.def.h;
     // bản đồ Online: mô hình thêm/ẩn bằng trình sửa bản đồ (mapedits.js)
+    if (this.def.online && globalThis.__mapEditPre) globalThis.__mapEditPre(id);
     let ME = this.def.online && globalThis.__mapEditProps ? globalThis.__mapEditProps(id) : null;
     if (ME && this.def.tileMap && ME.tm !== this.def.tileMap) ME = null;   // chỉnh sửa cũ của bản vẽ tay
     if (ME && ME.np != null && ME.np !== this.def.props.length) ME = { ...ME, hide: [] };
-    const src = ME ? [...this.def.props.filter((p, i) => !(ME.hide || []).includes(i)), ...(ME.props || []).filter(p => assets.img[p.img])] : this.def.props;
+    const src = ME ? [...this.def.props.filter((p, i) => !(ME.hide || []).includes(i)), ...(ME.props || []).filter(p => assets.khung(p.img))] : this.def.props;
     // viền: mặc định không tô — bật trong trình sửa bản đồ (đường, đá, mép đất, nét vẽ tay, từng mô hình)
     const OL = this.olEdit = this.def.online && globalThis.__mapEditOl ? globalThis.__mapEditOl(id) : null;
-    this.props = src.map(p => {
-      let im = assets.img[p.img];
-      if (this.def.online && im && OL && (p.ol || (OL.rock && isRock(p.img)) || (OL.objs && OL.objs.includes(this.def.props.indexOf(p))))) { const t = Math.max(1, Math.round(3 / p.s)), k = p.img + '#v' + t; im = assets.img[k] || (assets.img[k] = outlined(im, t)); }   // mô hình được chọn viền
-      return { ...p, im, fr: p.frames ? p.frames.map(k => assets.img[k]).filter(Boolean) : null, pw: im.width * p.s, ph: im.height * p.s, sway: !this.def.pixel && /sakura|pine|oak|willow|cypress|bamboo|bush|maple|juniper|broadleaf|grass|fern|reed|iris|lily|azalea|hydrangea/.test(p.img) };
-    });
+    const gan = p => {
+      let im = assets.khung(p.img); if (!im) return { im: RONG, fr: null, pw: 0, ph: 0 };   // ảnh không còn trong kho: bỏ qua, không làm hỏng bản đồ
+      if (this.def.online && im && !im._ph && OL && (p.ol || (OL.rock && isRock(p.img)) || (OL.objs && OL.objs.includes(this.def.props.indexOf(p))))) { const t = Math.max(1, Math.round(3 / p.s)), k = p.img + '#v' + t; im = assets.real(k) || (assets.img[k] = outlined(im, t)); }   // mô hình được chọn viền
+      return { im, fr: p.frames ? p.frames.map(k => assets.khung(k)).filter(Boolean) : null, pw: im.width * p.s, ph: im.height * p.s };
+    };
+    this.props = src.map(p => ({ ...p, ...gan(p) }));
+    // mô hình nào ảnh còn đang tải: chờ đủ rồi thế ảnh thật vào (màn tải vẫn che bản đồ)
+    const cho = new Set(); for (const p of this.props) for (const c of [p.im, ...(p.fr || [])]) if (c && c._ph) cho.add(c._ph);
+    const theAnh = () => { if (!cho.size) return; src.forEach((p, i) => { for (const k of [p.img, ...(p.frames || [])]) assets.that(k); Object.assign(this.props[i], gan(p)); }); };
     this.water = [];
     this.indoor = !!this.def.interior;
     this.zoom = this.def.zoom || 1;
-    const need = this.def.art || this.def.groundArt, make = () => this.def.art ? this.artGround() : this.buildGround(), late = need && !assets.img[need] && assets.lazyUrl && assets.lazyUrl[need];
-    // bản Online đang chờ tranh nền (màn tải che kín): khỏi dựng nền tạm cả bản đồ rồi bỏ, vào bản đồ nhanh gần gấp đôi
-    if (late && this.def.online) { const c = document.createElement('canvas'); c.width = c.height = 8; c._tmp = 1; this.ground = c; } else this.ground = make();
-    // ảnh nền tải sau: dựng tạm bằng nền dự phòng, tải xong thì dựng lại
-    { assets.keepGround?.(need); const fall = () => { if (this.ground._tmp && !this.dead) { this.ground = make(); this.mini = this.buildMini(); } };
-      if (late) { this.loading = true; const t0 = performance.now();
-        const T = setTimeout(() => { fall(); this.loading = false; }, 15000);
-        assets.lazy(need).then(() => { clearTimeout(T); if (this.dead) return; this.ground = make(); this.mini = this.buildMini(); this._dark = null; this.loading = false; })
-          .catch(() => { clearTimeout(T); fall(); this.loading = false; }); } }
+    const need = this.def.art || this.def.groundArt, make = () => this.def.art ? this.artGround() : this.buildGround(), late = need && !assets.real(need) && assets.lazyUrl[need];
+    // đang chờ tranh nền hoặc mô hình (màn tải che kín): khỏi dựng nền tạm cả bản đồ rồi bỏ, vào bản đồ nhanh gần gấp đôi
+    if (late || cho.size) { const c = document.createElement('canvas'); c.width = c.height = 8; c._tmp = 1; this.ground = c; } else this.ground = make();
+    assets.keepGround(need);
+    if (late || cho.size) { this.loading = true; let xong = false;
+      const dung = () => { if (xong || this.dead) return; xong = true; theAnh(); this.ground = make(); this.mini = this.buildMini(); this._dark = null; this.loading = false; }, T = setTimeout(dung, 15000);
+      Promise.all([late ? assets.lazy(need).catch(() => null) : null, assets.doi([...cho])]).then(() => { clearTimeout(T); dung(); }); }
     this.mini = this.buildMini();
     this.initAmbient();
     this.cam = { x: 0, y: 0 };
@@ -66,7 +68,7 @@ export class Scene {
     const out = lay ? lay.getContext('2d') : g;
     const tg = sc || out; if (sc) { sc.scale(1 / PX, 1 / PX); sc.imageSmoothingEnabled = !!d.paint; }
     for (const p of this.props) {
-      if (p.noshadow) continue;   // vật tách từ ảnh nền đã có bóng vẽ sẵn
+      if (p.noshadow || !p.im || p.im._ph) continue;   // vật tách từ ảnh nền đã có bóng vẽ sẵn
       sh.width = p.im.width; sh.height = p.im.height;
       sg.globalCompositeOperation = 'source-over'; sg.drawImage(p.im, 0, 0);
       sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#0c1406'; sg.fillRect(0, 0, sh.width, sh.height);

@@ -8,22 +8,22 @@
 //  · Hiệu ứng nào lên cũng có hào quang riêng (trừ Nghịch Lân, Sát Thần, Liệt Giáp: chỉ cộng số). Cùng lúc nhiều nhất 3 hiệu ứng: đủ 3 thì hiệu ứng khác chờ có chỗ trống mới lên
 //  Ảnh: olu_phu5 … olu_phu1.webp (4×3 biểu tượng, mỗi cấp phù một dáng: giấy vàng → lụa → ngọc bản → kim phù → long tinh lệnh) · olu_phn.webp (ba phù của nhẫn và Hồi Xuân Phù: 5 cột cấp × 4 hàng) · olu_ph_<id>.webp (hào quang 4×2 khung) — Gemini vẽ theo lối hào quang bản cốt truyện
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=302278';
-import { addText, addFx } from './combat.js?v=302278';
-import { ui, button, toast, note, FONT } from './ui.js?v=302278';
-import { snLuck } from './oldv.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=302278';
-import { art, cell, cover, play } from './olart.js?v=302278';
-import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=302278';
-import { dtClear } from './oldt.js?v=302278';
-import { askBox } from './olbao.js?v=302278';
-import { petLuck } from './olpetd.js?v=302278';
-import { PNU } from './oldata.js?v=302278';
-import { inTown, townOnly } from './olkham.js?v=302278';
-import { HX } from './olx.js?v=302278';
-import { skStrike, skImg } from './olskfx.js?v=302278';
-import { tach } from './olngu.js?v=302278';
+import { W, H, bus, gfx } from './core.js?v=317196';
+import { addText, addFx } from './combat.js?v=317196';
+import { ui, button, toast, note, FONT } from './ui.js?v=317196';
+import { snLuck } from './oldv.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=317196';
+import { art, cell, cover, play } from './olart.js?v=317196';
+import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=317196';
+import { dtClear } from './oldt.js?v=317196';
+import { askBox } from './olbao.js?v=317196';
+import { petLuck } from './olpetd.js?v=317196';
+import { PNU } from './oldata.js?v=317196';
+import { inTown, townOnly } from './olkham.js?v=317196';
+import { HX } from './olx.js?v=317196';
+import { skStrike, skImg } from './olskfx.js?v=317196';
+import { tach } from './olngu.js?v=317196';
 
 const VK = ['vukhi'], TH = ['mu', 'ao', 'quan', 'giay'], CH = ['giay', 'dai', 'hoyen'], TR = ['nhan', 'daychuyen', 'ngocboi'], p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', fmt = n => Math.round(n).toLocaleString('vi-VN');
 const HX_S = 6;   // Hồi Xuân Phù kéo dài mấy giây
@@ -56,7 +56,7 @@ export const phuInv = st => st.ol.phu || (st.ol.phu = {});
 export function givePhu(st, k, n = 1) { const I = phuInv(st); I[k] = (I[k] || 0) + n; if (I[k] <= 0) delete I[k]; }
 const GW = [0.004, 0.03, 0.12, 0.3, 1];   // cấp 5 thường gặp, cấp 1 cực hiếm
 export function randPhu(top = 4, boost = 1) { const w = GW.map((v, i) => i + 1 < top ? 0 : i === 4 ? v : v * boost); let r = Math.random() * w.reduce((a, b) => a + b, 0), g = 5; for (let i = 0; i < 5; i++) { r -= w[i]; if (r < 0) { g = i + 1; break; } } return pkey(PHU[Math.floor(Math.random() * PHU.length)].id, g); }
-const GC = ['#ffcf5a', '#d49cff', '#7fc4ff', '#9fe68a', '#d8d2c4'], ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+const GC = ['#ffcf5a', '#d49cff', '#7fc4ff', '#9fe68a', '#d8d2c4'];
 // hình một lá: ba phù của nhẫn và Hồi Xuân Phù nằm ở tờ riêng (cột = cấp 5 → 1, hàng = loại)
 export const phuCell = (ctx, P, g, cx, cy, s) => P.sh ? cell(ctx, 'olu_phn', 5, 4, P.ic * 5 + 5 - g, cx, cy, s) : cell(ctx, 'olu_phu' + g, 4, 3, P.ic, cx, cy, s);
 export function phuIcon(ctx, k, x, y, s) { const { id, g, r } = pparse(k), P = PH[id]; if (!phuCell(ctx, P, g, x + s / 2, y + s / 2, s)) { ctx.fillStyle = `rgb(${P.col.join(',')})`; ctx.beginPath(); ctx.roundRect(x + s * 0.26, y + s * 0.08, s * 0.48, s * 0.84, 4); ctx.fill(); }
@@ -84,7 +84,7 @@ export const phuVal = (st, id) => { const S = phuOf(st); return S && S[id] ? S[i
 // Hồi Xuân Phù: mỗi lần tự hồi hoặc uống đan có tỉ lệ kích hoạt; đang kích hoạt thì mọi lượng hồi của bản thân được nhân thêm
 export const phuHeal = st => { const S = phuOf(st), p = S && S.hx && G() && G().player; return p && p.state === st && phuOn(p, 'hx') ? 1 + S.hx.k : 1; };
 export function phuHoi(p) { const S = p && !p.dead && phuOf(p.state); if (!S || !S.hx) return; const r = run(p), n = now(); if (!(r.on.hx > n) && !full(r, n) && Math.random() < S.hx.ch) fire(p, 'hx', HX_S * 1000); }
-function fire(p, id, ms = 3000) { const r = run(p), n = now(); if (!(r.on[id] > n)) { const P = PH[id]; addText(p.x, p.y - 176, P.name.replace(' Phù', ''), `rgb(${P.col.join(',')})`, 17); art('olu_ph_' + id); if (!(r.sf > n)) { r.sf = n + 400; bus.emit('sfx', 'soul'); } } r.on[id] = n + ms; (r.at || (r.at = {}))[id] = r.at[id] && r.on[id] - r.at[id] < 60000 ? r.at[id] : n; r.at[id] = n; }
+function fire(p, id, ms = 3000) { const r = run(p), n = now(); if (!(r.on[id] > n)) { const P = PH[id]; addText(p.x, p.y - 176, P.name.replace(' Phù', ''), `rgb(${P.col.join(',')})`, 17); art('olu_ph_' + id); if (!(r.sf > n)) { r.sf = n + 400; bus.emit('sfx', { n: 'buff_chinh', v: 0.4 }); } } r.on[id] = n + ms; (r.at || (r.at = {}))[id] = r.at[id] && r.on[id] - r.at[id] < 60000 ? r.at[id] : n; r.at[id] = n; }
 function heal(p, v) { if (!(v >= 1) || p.dead) return; const d = Math.min(p.maxHp - p.hp, v * phuHeal(p.state)); if (d < 1) return; p.hp += d; addText(p.x + (Math.random() - 0.5) * 30, p.y - 140, '+' + fmt(d), '#8dffa6', 15); }
 // bên đánh là người chơi: trả hệ số nhân sát thương · D: hồ sơ bên đỡ (sideOf) · roll: bảng phán định chung của một lần ra chiêu
 export function phuAtk(p, D, roll) {
@@ -146,16 +146,16 @@ export const fits = (it, k) => !!it && PH[pparse(k).id].sl.includes(it.slot);
 function yem(game) {
   const st = game.state, k = K(), it = worn(st)[k.it], I = phuInv(st); if (k.an || !it) return; if (!townOnly(game, 'Yểm phù')) return; it.ph = it.ph || [null, null, null]; if (it.ph[k.hole]) return toast('Ô này đã có phù. Tháo trước hoặc chọn ô khác.', false); if (!k.sel || !(I[k.sel] > 0)) return toast('Chọn một lá phù trong túi bên phải.', false);
   const P = PH[pparse(k.sel).id]; if (!fits(it, k.sel)) return toast(`${P.name} chỉ yểm lên ${P.sl.map(s => OG_SLOTS.find(q => q[0] === s)[1]).join(', ')}.`, false); if (P.one && it.ph.some(q => q && pparse(q).id === P.id)) return toast('Mỗi món chỉ yểm một lá loại này.', false); if (!pay(game, PH_SLOT[k.hole])) return;
-  k.an = { t: 0, uid: it.uid, hole: k.hole, key: k.sel, res: null }; bus.emit('sfx', 'soul'); save(st);
+  k.an = { t: 0, uid: it.uid, hole: k.hole, key: k.sel, res: null }; bus.emit('sfx', 'bua'); save(st);
 }
-function done(game, A) { const st = game.state, it = ogState(st).bag.find(b => b.uid === A.uid), I = phuInv(st), { g } = pparse(A.key); if (!it || !(I[A.key] > 0)) { K().an = null; return; } const ok = Math.random() < phRate(g); givePhu(st, A.key, -1); if (!(I[A.key] > 0)) K().sel = null; if (ok) { it.ph[A.hole] = A.key; globalThis.__olPhuDirty(); bus.emit('sfx', 'upgrade'); } else bus.emit('sfx', 'hurt'); A.res = { ok, txt: ok ? `Yểm thành công ${PH[pparse(A.key).id].name} cấp ${g}` : 'Yểm hỏng · lá phù cháy thành tro' }; A.rt = 0; save(st); }
+function done(game, A) { const st = game.state, it = ogState(st).bag.find(b => b.uid === A.uid), I = phuInv(st), { g } = pparse(A.key); if (!it || !(I[A.key] > 0)) { K().an = null; return; } const ok = Math.random() < phRate(g); givePhu(st, A.key, -1); if (!(I[A.key] > 0)) K().sel = null; if (ok) { it.ph[A.hole] = A.key; globalThis.__olPhuDirty(); bus.emit('sfx', 'phu_ok'); } else bus.emit('sfx', 'cuong_hong'); A.res = { ok, txt: ok ? `Yểm thành công ${PH[pparse(A.key).id].name} cấp ${g}` : 'Yểm hỏng · lá phù cháy thành tro' }; A.rt = 0; save(st); }
 // tháo phù: hỏi lại một lần để không lỡ tay
 export function phuOff(game, it, i) { if (!it.ph || !it.ph[i]) return; if (!townOnly(game, 'Tháo phù')) return; const k = it.ph[i]; askBox({ title: 'Tháo phù?', icon: (c, x, y, s) => phuIcon(c, k, x, y, s), lines: [[phuName(k), '#ffe28a'], [`Đang yểm ở ô ${i + 1} của ${ogName(it)}.`], ['Phù trả về túi, không mất. Muốn yểm lại phải tốn bạc và thử vận từ đầu.', '#ffb890']], btn: 'Đồng ý tháo', fn: () => phuOff1(game, it, i) }); }
-function phuOff1(game, it, i) { const st = game.state; if (!it.ph || !it.ph[i]) return; givePhu(st, it.ph[i]); it.ph[i] = null; globalThis.__olPhuDirty(); bus.emit('sfx', 'ding'); save(st); }
+function phuOff1(game, it, i) { const st = game.state; if (!it.ph || !it.ph[i]) return; givePhu(st, it.ph[i]); it.ph[i] = null; globalThis.__olPhuDirty(); bus.emit('sfx', 'mac_do'); save(st); }
 // ưu tiên lấy lá chưa tinh luyện; đủ 5 lá đã tinh luyện thì lá mới cũng đã tinh luyện
 const have = (I, id, g) => (I[pkey(id, g)] || 0) + (I[pkey(id, g, 1)] || 0);
-function merge(game, id, g, all) { const st = game.state, I = phuInv(st), c = PH_MERGE[g - 2]; if (g <= 1) return; if (have(I, id, g) < 5) return toast(`Cần 5 lá ${PH[id].name} cấp ${g}.`, false); let made = 0; while (have(I, id, g) >= 5) { if (st.ol.gold < c) { if (!made) toast(`Cần ${fmt(c)} bạc.`, false); break; } st.ol.gold -= c; const r = (I[pkey(id, g, 1)] || 0) >= 5 && (I[pkey(id, g)] || 0) === 0; let left = 5; for (const k of [pkey(id, g), pkey(id, g, 1)]) { const n = Math.min(left, I[k] || 0); if (n) { givePhu(st, k, -n); left -= n; } } givePhu(st, pkey(id, g - 1, r)); made++; K().sel = pkey(id, g - 1, r); if (!all) break; } if (made) { toast(`Hợp thành ${made} lá ${PH[id].name} cấp ${g - 1}`, true); bus.emit('sfx', 'upgrade'); save(st); } }
-function refine(game, k, it, i) { const st = game.state, { id, g } = pparse(k), c = PH_REFINE[g - 1]; if (!needRf(k)) return; if (!pay(game, c)) return; if (it) { it.ph[i] = pkey(id, g, 1); globalThis.__olPhuDirty(); } else { givePhu(st, k, -1); givePhu(st, pkey(id, g, 1)); K().sel = pkey(id, g, 1); } toast(`Tinh luyện xong ${PH[id].name} cấp ${g}: hết tác dụng phụ`, true); bus.emit('sfx', 'upgrade'); save(st); }
+function merge(game, id, g, all) { const st = game.state, I = phuInv(st), c = PH_MERGE[g - 2]; if (g <= 1) return; if (have(I, id, g) < 5) return toast(`Cần 5 lá ${PH[id].name} cấp ${g}.`, false); let made = 0; while (have(I, id, g) >= 5) { if (st.ol.gold < c) { if (!made) toast(`Cần ${fmt(c)} bạc.`, false); break; } st.ol.gold -= c; const r = (I[pkey(id, g, 1)] || 0) >= 5 && (I[pkey(id, g)] || 0) === 0; let left = 5; for (const k of [pkey(id, g), pkey(id, g, 1)]) { const n = Math.min(left, I[k] || 0); if (n) { givePhu(st, k, -n); left -= n; } } givePhu(st, pkey(id, g - 1, r)); made++; K().sel = pkey(id, g - 1, r); if (!all) break; } if (made) { toast(`Hợp thành ${made} lá ${PH[id].name} cấp ${g - 1}`, true); bus.emit('sfx', 'phu_ok'); save(st); } }
+function refine(game, k, it, i) { const st = game.state, { id, g } = pparse(k), c = PH_REFINE[g - 1]; if (!needRf(k)) return; if (!pay(game, c)) return; if (it) { it.ph[i] = pkey(id, g, 1); globalThis.__olPhuDirty(); } else { givePhu(st, k, -1); givePhu(st, pkey(id, g, 1)); K().sel = pkey(id, g, 1); } toast(`Tinh luyện xong ${PH[id].name} cấp ${g}: hết tác dụng phụ`, true); bus.emit('sfx', 'phu_ok'); save(st); }
 function wrap(ctx, s, x, y, w, sz, lh, col, max = 9) { ctx.font = `${sz}px ${FONT}`; const L = []; let l = ''; for (const q of tach(s)) { const t = l ? l + ' ' + q : q; if (ctx.measureText(t).width > w && l) { L.push(l); l = q; } else l = t; } if (l) L.push(l); L.slice(0, max).forEach((t, i) => txt(ctx, t, x, y + i * lh, sz, col)); return Math.min(max, L.length) * lh; }
 let lt = 0;
 export const tabNgocPhu = (ctx, x, y, on) => { button(ctx, 'Khảm ngọc', x, y, 132, 34, () => { ui.panel = 'olgem'; }, { size: 14.5, primary: on === 0 }); button(ctx, 'Yếm phù', x + 138, y, 132, 34, () => { ui.panel = 'olphu'; }, { size: 14.5, primary: on === 1 }); };

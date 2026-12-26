@@ -1,18 +1,19 @@
 // TRÌNH SỬA BẢN ĐỒ ONLINE (mapedit.html)
 //  · Vật cản: tô từng ô 4px — "Chặn" (đỏ đậm), "Mở đường" (xanh lá), "Tẩy" (bỏ chỉnh tay, trả về như gốc)
 //  · Mô hình: đặt cây cối, nhà cửa, đồ vật (20 mô hình pixel + mô hình có sẵn của bản đồ), kéo để dời, ẩn/xóa
-//  · Lưu ngay vào trình duyệt (localStorage) → mở game trên cùng trình duyệt là thấy; "Xuất file" để gửi đưa vào game cho mọi người
-import { assets } from './core.js?v=302278';
-import { SCENES, NPC_SPOTS } from './data.js?v=302278';
-import { colGrid, colReset, CS } from './olcol.js?v=302278';
-import { MAP_EDITS, ME_KEY, decodeEdit, encodeEdit } from './mapedits.js?v=302278';
-import { PXN } from './pxnprops.js?v=302278';
-import { LIBSZ } from './pxmap.js?v=302278';
-import './olpxmap.js?v=302278';
-import { drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=302278';
+//  · Lưu ngay vào trình duyệt (localStorage) → mở game trên cùng trình duyệt là thấy; bật "Tự lưu vào game" thì sửa tới đâu đăng tới đó cho mọi người (medang.js)
+import { assets } from './core.js?v=317196';
+import { SCENES, NPC_SPOTS } from './data.js?v=317196';
+import { colGrid, colReset, CS } from './olcol.js?v=317196';
+import { ME_KEY, mapEdit, decodeEdit, encodeEdit, goi, meSan, taiDang, danhMuc } from './mapedits.js?v=317196';
+import { TAO, coKhoa, boKhoa, thuKhoa, xepDang, cho } from './medang.js?v=317196';
+import { PXN } from './pxnprops.js?v=317196';
+import { LIBSZ } from './pxmap.js?v=317196';
+import './olpxmap.js?v=317196';
+import { drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=317196';
 
 const $ = (t, a = {}, ...ch) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (k === 'style') e.style.cssText = v; else if (k in e) e[k] = v; else e.setAttribute(k, v); } for (const c of ch) e.append(c); return e; };
-const NAMES = { ol_tinhcoc: 'Uyên Ương Tình Cốc (đạo lữ)', ol_tieulo: 'Vạn Lý Tiêu Lộ (áp tiêu)', ol_sonchien: 'Song Sơn Chiến Địa (công thủ sơn)', ol_vangioi: 'Vạn Giới Chiến Trường (liên server)', ol_vg_thanh: 'Thanh Long Vực', ol_vg_bach: 'Bạch Hổ Vực', ol_vg_chu: 'Chu Tước Vực', ol_vg_huyen: 'Huyền Vũ Vực', ol_vg_ky: 'Kỳ Lân Vực', ol_voluat: 'Vô Luật Thành (5–35)', ol_huyetnhai: 'Huyết Nhai (40–70)', ol_tula: 'Tu La Vực (75–100)', ol_danha: 'Đan Hà Cốc (ẩn môn)', ol_vantran: 'Vạn Trận Tông (ẩn môn)', ol_phuhoa: 'Phù Hoa Cảnh (ẩn môn)', ol_thanminh: 'Thần Minh Đài', ol_tamkinh: 'Tâm Kính Hư Không', ol_phungoc: 'Vạn Phù Ngọc Uyên (phù, ngọc)', ol_manhoang: 'Man Hoang (61–65)', ol_hoangtuyen: 'Hoàng Tuyền (66–70)', ol_bangviem: 'Băng Hỏa (71–75)', ol_thienco: 'Thiên Cơ (76–80)', ol_tinhha: 'Tinh Hà (81–85)', ol_dangtien: 'Đăng Tiên Đài (86–90)', ol_tiencung: 'Tiên Cung (tiên thành)', ol_bonglai: 'Bồng Lai (91–95)', ol_daotri: 'Dao Trì (96–100)', ol_tienlo: 'Đăng Tiên Lộ', ol_loitrach: 'Lôi Trạch (41–44)', ol_huyethai: 'Huyết Hải (45–47)', ol_thienkiep: 'Chiến Trường (48–50)', ol_tienkhu: 'Tiên Khư (51–60)', ol_thuongthanh: 'Thượng Thành (tiên giới)', ol_duocvien: 'Dược Viên (51–53)', ol_vanhai: 'Vân Hải (54–55)', ol_longuyen: 'Long Uyên (56–57)', ol_loidai: 'Lôi Đài (58–60)', ol_cho: 'Chợ giao dịch', ol_phudao: 'Phù Đảo (31–34)', ol_kiemtrung: 'Kiếm Trủng (33–36)', ol_diacung: 'Địa Cung (35–38)', ol_mavuc: 'Ma Vực (37–40)', ol_matinh: 'Ma Tình Tông', ol_vanson: 'Vân Sơn Thành', ol_hauson: 'Hậu Sơn', ol_quanhung: 'Quần Hùng', ol_haigiac: 'Hải Giác', ol_luanvo: 'Luận Võ Đài', ol_vanthu: 'Vạn Thú Lâm', ol_umminh: 'U Minh Trạch', ol_hoadiem: 'Hỏa Diệm', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng', ol_thienkiem: 'Thiên Kiếm Sơn Thành', ol_vanyeu: 'Vạn Yêu Cốc', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_truclam: 'Vạn Trúc Lâm', ol_bangphong: 'Băng Phong Cốc', ol_hoangmac: 'Hoang Mạc Cổ Thành' };
+const NAMES = { ol_tinhcoc: 'Uyên Ương Tình Cốc (đạo lữ)', ol_sonchien: 'Song Sơn Chiến Địa (công thủ sơn)', ol_vangioi: 'Vạn Giới Chiến Trường (liên server)', ol_vg_thanh: 'Thanh Long Vực', ol_vg_bach: 'Bạch Hổ Vực', ol_vg_chu: 'Chu Tước Vực', ol_vg_huyen: 'Huyền Vũ Vực', ol_vg_ky: 'Kỳ Lân Vực', ol_voluat: 'Vô Luật Thành (5–35)', ol_huyetnhai: 'Huyết Nhai (40–70)', ol_tula: 'Tu La Vực (75–100)', ol_danha: 'Đan Hà Cốc (ẩn môn)', ol_vantran: 'Vạn Trận Tông (ẩn môn)', ol_phuhoa: 'Phù Hoa Cảnh (ẩn môn)', ol_thanminh: 'Thần Minh Đài', ol_tamkinh: 'Tâm Kính Hư Không', ol_phungoc: 'Vạn Phù Ngọc Uyên (phù, ngọc)', ol_manhoang: 'Man Hoang (61–65)', ol_hoangtuyen: 'Hoàng Tuyền (66–70)', ol_bangviem: 'Băng Hỏa (71–75)', ol_thienco: 'Thiên Cơ (76–80)', ol_tinhha: 'Tinh Hà (81–85)', ol_dangtien: 'Đăng Tiên Đài (86–90)', ol_tiencung: 'Tiên Cung (tiên thành)', ol_bonglai: 'Bồng Lai (91–95)', ol_daotri: 'Dao Trì (96–100)', ol_tienlo: 'Đăng Tiên Lộ', ol_loitrach: 'Lôi Trạch (41–44)', ol_huyethai: 'Huyết Hải (45–47)', ol_thienkiep: 'Chiến Trường (48–50)', ol_tienkhu: 'Tiên Khư (51–60)', ol_thuongthanh: 'Thượng Thành (tiên giới)', ol_duocvien: 'Dược Viên (51–53)', ol_vanhai: 'Vân Hải (54–55)', ol_longuyen: 'Long Uyên (56–57)', ol_loidai: 'Lôi Đài (58–60)', ol_cho: 'Chợ giao dịch', ol_phudao: 'Phù Đảo (31–34)', ol_kiemtrung: 'Kiếm Trủng (33–36)', ol_diacung: 'Địa Cung (35–38)', ol_mavuc: 'Ma Vực (37–40)', ol_matinh: 'Ma Tình Tông', ol_vanson: 'Vân Sơn Thành', ol_hauson: 'Hậu Sơn', ol_quanhung: 'Quần Hùng', ol_haigiac: 'Hải Giác', ol_luanvo: 'Luận Võ Đài', ol_vanthu: 'Vạn Thú Lâm', ol_umminh: 'U Minh Trạch', ol_hoadiem: 'Hỏa Diệm', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng', ol_thienkiem: 'Thiên Kiếm Sơn Thành', ol_vanyeu: 'Vạn Yêu Cốc', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_truclam: 'Vạn Trúc Lâm', ol_bangphong: 'Băng Phong Cốc', ol_hoangmac: 'Hoang Mạc Cổ Thành' };
 const IDS = Object.keys(SCENES).filter(k => SCENES[k].online);
 
 // ---------- tải ảnh theo manifest (chỉ gói cần dùng) ----------
@@ -66,15 +67,17 @@ function rebuild() {
 globalThis.__mapEditGrid = (sc, cw, ch) => (st.sc && sc.id === st.id && cw === st.cw && ch === st.ch ? st.E : null);
 
 // ---------- lưu / xuất ----------
-function snapshot() { const has = st.E.some(v => v); return { ...(hasOl(st.ol) ? { ol: st.ol } : {}), v: 1, np: st.def.props.length, ...(st.def.tileMap ? { tm: st.def.tileMap } : {}), cw: st.cw, ch: st.ch, e: has ? encodeEdit(st.E, st.cw, st.ch) : null, props: st.add.map(p => ({ img: p.img, x: Math.round(p.x), y: Math.round(p.y), s: p.s, ...(p.col ? { col: p.col } : {}), ...(p.nofade ? { nofade: true } : {}) })), hide: [...st.hide].sort((a, b) => a - b) }; }
+function snapshot() { const has = st.E.some(v => v); return { ...(hasOl(st.ol) ? { ol: st.ol } : {}), v: 1, t: Date.now(), np: st.def.props.length, ...(st.def.tileMap ? { tm: st.def.tileMap } : {}), cw: st.cw, ch: st.ch, e: has ? encodeEdit(st.E, st.cw, st.ch) : null, props: st.add.map(p => ({ img: p.img, x: Math.round(p.x), y: Math.round(p.y), s: p.s, ...(p.col ? { col: p.col } : {}), ...(p.nofade ? { nofade: true } : {}) })), hide: [...st.hide].sort((a, b) => a - b) }; }
 let saveT = 0;
-function save() { st.dirty = true; clearTimeout(saveT); saveT = setTimeout(() => { const S = snapshot(); try { if (!S.e && !S.props.length && !S.hide.length && !S.ol) localStorage.removeItem(ME_KEY(st.id)); else localStorage.setItem(ME_KEY(st.id), JSON.stringify(S)); msg('Đã lưu vào trình duyệt · mở game trên trình duyệt này sẽ thấy ngay'); } catch (e) { msg('Không lưu được: ' + e.message, true); } st.dirty = false; }, 400); }
+function save() { st.dirty = true; clearTimeout(saveT); saveT = setTimeout(() => { const S = snapshot(); try { if (!S.e && !S.props.length && !S.hide.length && !S.ol && !(danhMuc() || {})[st.id]) localStorage.removeItem(ME_KEY(st.id)); else localStorage.setItem(ME_KEY(st.id), JSON.stringify(S)); msg(coKhoa() ? 'Đã lưu trong máy' : 'Đã lưu trong máy này · bật "Tự lưu vào game" để mọi người cùng thấy'); xepDang(st.id, layBan, baoDang); } catch (e) { msg('Không lưu được: ' + e.message, true); } st.dirty = false; }, 400); }
+// bản đóng gói để đăng của một bản đồ (null: đã xóa hết chỉnh sửa)
+async function layBan(id) { let S = null; try { S = JSON.parse(localStorage.getItem(ME_KEY(id)) || 'null'); } catch (e) {} if (!S || !(S.e || (S.props || []).length || (S.hide || []).length || S.ol)) return null; const G = await decodeEdit(S); return goi(S, G && G.a); }
 function download(name, obj) { const a = $('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: 'application/json' })), download: name }); document.body.append(a); a.click(); a.remove(); }
 function exportOne() { download(`mapedit_${st.id}.json`, { maps: { [st.id]: snapshot() } }); }
 function exportAll() { const maps = {}; for (const id of IDS) { try { const s = localStorage.getItem(ME_KEY(id)); if (s) maps[id] = JSON.parse(s); } catch (e) {} } if (st.id) maps[st.id] = snapshot(); download('mapedit_tat_ca.json', { maps }); }
 async function importFile(f) {
   try { const J = JSON.parse(await f.text()), maps = J.maps || (J.cw ? { [st.id]: J } : {}); let n = 0;
-    for (const [id, S] of Object.entries(maps)) if (SCENES[id]) { localStorage.setItem(ME_KEY(id), JSON.stringify(S)); n++; }
+    for (const [id, S] of Object.entries(maps)) if (SCENES[id]) { localStorage.setItem(ME_KEY(id), JSON.stringify({ ...S, t: Date.now() })); xepDang(id, layBan, baoDang); n++; }
     msg(`Đã nhập ${n} bản đồ`); await openMap(st.id); } catch (e) { msg('File không hợp lệ: ' + e.message, true); }
 }
 
@@ -84,7 +87,7 @@ async function openMap(id) {
   if ((def.tileMap || def.codeMap) && !def._cg && globalThis.__cgBuild) { await need(Object.keys(LIBSZ)); globalThis.__cgBuild(def, id); }   // bản đồ ghép ô: dựng nền + thả mô hình kho trước khi mở
   await need([def.groundArt, def.colMask, def.roadMask, ...def.props.map(p => p.img), ...PXN.map(p => p.k)]);
   st.cw = Math.ceil(def.w / CS); st.ch = Math.ceil(def.h / CS); st.E = new Uint8Array(st.cw * st.ch); st.add = []; st.hide = new Set(); st.sel = null; st.undo = []; st.redo = []; st.ol = newOl(); st.line = null;
-  let S = null; try { const s = localStorage.getItem(ME_KEY(id)); if (s) S = JSON.parse(s); } catch (e) {} if (!S) S = MAP_EDITS[id] || null;
+  await meSan; await taiDang(id); let S = mapEdit(id);
   if (S && def.tileMap && S.tm !== def.tileMap) S = null;   // chỉnh sửa cũ của bản vẽ tay: không áp lên bản ghép ô
   if (S && S.np != null && S.np !== def.props.length) S.hide = [];   // bố cục đã đổi: chỉ số mô hình ẩn không còn đúng
   if (S) { const D = await decodeEdit(S); if (D && D.cw === st.cw && D.ch === st.ch) st.E = D.a; st.add = (S.props || []).map(p => ({ ...p })); st.hide = new Set(S.hide || []); st.ol = newOl(S.ol); await need(st.add.map(p => p.img)); }
@@ -233,6 +236,16 @@ const sizeIn = $('input', { type: 'range', min: 1, max: 24, value: 3, style: 'wi
 const bRect = btn('▭ Tô hình chữ nhật', () => { st.rect = !st.rect; bRect.classList.toggle('on', st.rect); });
 const bHand = btn('✋ Kéo bản đồ', () => { st.hand = !st.hand; bHand.classList.toggle('on', st.hand); cv.style.cursor = st.hand ? 'grab' : 'crosshair'; });
 const tg = (t, key) => { const b = btn(t, () => { st[key] = !st[key]; b.classList.toggle('on', st[key]); draw(); }); b.classList.toggle('on', st[key]); return b; };
+// ---------- tự lưu vào game ----------
+const dangEl = $('span', { style: 'font-size:12.5px;color:#9fe08a' }), bDang = btn('', () => coKhoa() ? hopDang(true) : hopDang());
+function baoDang(t, err) { const n = cho().length; bDang.textContent = coKhoa() ? '☁ Tự lưu vào game: bật' : '☁ Bật tự lưu vào game'; bDang.classList.toggle('on', coKhoa()); dangEl.textContent = t || (coKhoa() ? (n ? `${n} bản đồ chờ đăng` : 'Mọi bản sửa đã ở trong game') : ''); dangEl.style.color = err ? '#ff8a7a' : '#9fe08a'; }
+function hopDang(co) {
+  const nen = $('div', { style: 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9;padding:14px' }), dong = () => nen.remove(), loi = $('div', { style: 'color:#ff8a7a;min-height:20px;margin:6px 0' }), o = $('input', { type: 'password', autocomplete: 'off', spellcheck: false, placeholder: 'github_pat_…', style: 'width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:1px solid #7a5a33;background:#120e0a;color:#f6e7c8;font:inherit' });
+  const hop = $('div', { style: 'max-width:520px;background:#241a12;border:1px solid #a6742c;border-radius:12px;padding:18px 20px;line-height:1.5' }, $('div', { style: 'font-size:18px;font-weight:700;color:#ffd27a;margin-bottom:6px', textContent: 'Tự lưu vào game' })); nen.append(hop);
+  if (co) { hop.append($('div', { textContent: 'Đang bật. Sửa xong, dừng tay 12 giây là bản đồ tự lên game cho mọi người.' }), $('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;margin-top:14px' }, btn('Đăng ngay', () => { xepDang(st.id, layBan, baoDang, true); dong(); }), btn('Tắt và xóa khóa khỏi máy này', () => { boKhoa(); baoDang(); dong(); }), btn('Đóng', dong))); }
+  else { hop.append($('div', { textContent: 'Bật một lần trên máy này, sau đó bạn sửa tới đâu game cập nhật tới đó cho mọi người, không phải gửi file nữa.' }), $('ol', { style: 'padding-left:20px;margin:10px 0', innerHTML: '<li>Bấm <b>Tạo khóa</b>, đăng nhập GitHub bằng tài khoản chủ kho game.</li><li>Ở mục <b>Repository access</b> chọn <b>Only select repositories</b> rồi chọn <b>ta-la-ta-de</b>. Quyền Contents đã điền sẵn. Kéo xuống bấm <b>Generate token</b> rồi chép khóa.</li><li>Dán khóa vào ô dưới và bấm <b>Bật</b>.</li>' }), $('div', { className: 'hint', textContent: 'Khóa chỉ nằm trong trình duyệt này. Ai cầm khóa là sửa được kho game, đừng gửi cho người khác.' }), $('div', { style: 'margin:10px 0 0' }, o), loi, $('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' }, btn('Tạo khóa', () => window.open(TAO, '_blank', 'noopener')), btn('Bật', async e => { e.target.disabled = true; loi.textContent = ''; try { await thuKhoa(o.value); o.value = ''; dong(); baoDang('Đã bật'); xepDang(null, layBan, baoDang, true); } catch (x) { loi.textContent = x.message; } e.target.disabled = false; }), btn('Để sau', dong))); }
+  document.body.append(nen); if (!co) o.focus();
+}
 const fileIn = $('input', { type: 'file', accept: '.json,application/json', style: 'display:none', on: { change: e => e.target.files[0] && importFile(e.target.files[0]) } });
 const top = $('div', { id: 'top' }, $('b', { textContent: 'Sửa bản đồ', style: 'color:#ffd27a' }), sel, $('span', { className: 'sep' }), bMode.col, bMode.props, bMode.ol, $('span', { className: 'sep' }),
   ...bTool, $('span', {}, 'Cỡ bút '), sizeIn, sizeLb, bRect, $('span', { className: 'sep' }), bHand, btn('＋', () => zoomBy(1.25)), btn('－', () => zoomBy(0.8)), btn('Vừa khung', () => { fit(); draw(); }),
@@ -240,7 +253,7 @@ const top = $('div', { id: 'top' }, $('b', { textContent: 'Sửa bản đồ', s
   btn('↶ Hoàn tác', undo, 'Ctrl+Z'), btn('↷ Làm lại', redoF, 'Ctrl+Y'), $('span', { className: 'sep' }),
   btn('⬇ Xuất file bản này', exportOne), btn('⬇ Xuất tất cả', exportAll), btn('⬆ Nhập file', () => fileIn.click()), fileIn,
   btn('Xóa chỉnh sửa bản này', () => { if (!confirm('Xóa hết ô tô tay, mô hình thêm và viền của bản đồ này?')) return; pushUndo(); st.E.fill(0); st.add = []; st.hide.clear(); st.ol = newOl(); st.line = null; st.sel = null; rebuild(); save(); }),
-  $('a', { href: 'index.html', target: '_blank', textContent: '▶ Mở game', style: 'color:#ffd27a;margin-left:6px' }));
+  $('a', { href: 'index.html', target: '_blank', textContent: '▶ Mở game', style: 'color:#ffd27a;margin-left:6px' }), $('span', { className: 'sep' }), bDang, dangEl);
 const side = $('div', { id: 'side' });
 const msgEl = $('span', { id: 'msg' }), statEl = $('span', {});
 document.body.append(top, side, cv, $('div', { id: 'bot' }, statEl, msgEl));
@@ -277,7 +290,7 @@ function buildPalette() {
   if (st.mode === 'col') {
     side.append($('h3', { textContent: 'Tô vật cản' }), $('div', { className: 'hint', innerHTML: `Mỗi ô = ${CS}px trong game. <b style="color:#ff6a6a">Đỏ nhạt</b>: đang chặn (tự tính từ ảnh nền, mặt nạ, chân mô hình). <b style="color:#ff3040">Đỏ đậm</b>: chặn do bạn tô. <b style="color:#4dff80">Xanh</b>: mở đường do bạn tô (đi qua được dù bên dưới có vật cản).<br><br>
       • Kéo chuột trái để tô · chuột phải / giữ Space / nút ✋ để kéo bản đồ · lăn chuột để phóng to (phóng đủ to sẽ hiện lưới từng ô).<br>• B = chặn, N = mở đường, E = tẩy, [ ] = đổi cỡ bút, Ctrl+Z = hoàn tác.<br>• Chấm tím: cổng · xanh dương: điểm xuất hiện · vàng: NPC — nên để trống quanh các điểm này.<br><br>
-      Mọi thay đổi tự lưu vào trình duyệt; mở game (cùng trình duyệt) và vào lại bản đồ là thấy. Bấm "Xuất file" để gửi bản sửa, đưa vào game cho mọi người.` }));
+      Mọi thay đổi tự lưu trong máy này. Bật "Tự lưu vào game" ở thanh trên thì mọi người cũng thấy, không phải xuất file nữa.` }));
   } else {
     side.append($('h3', { textContent: 'Đặt mô hình' }), $('div', { className: 'hint', innerHTML: 'Chọn mô hình rồi bấm lên bản đồ để đặt (điểm bấm = chân mô hình). Bấm Esc để thôi. Không chọn mô hình: bấm vào mô hình trên bản đồ để chọn, kéo để dời, Delete để xóa/ẩn.' }), infoEl);
     const groups = new Map(); for (const p of PXN) { if (!groups.has(p.g)) groups.set(p.g, []); groups.get(p.g).push(p); }
@@ -290,6 +303,6 @@ function buildPalette() {
 }
 
 (async () => {
-  msg('Đang tải dữ liệu…'); await loadManifest(); setMode('col'); setTool(1);
+  baoDang(); xepDang(null, layBan, baoDang); msg('Đang tải dữ liệu…'); await loadManifest(); setMode('col'); setTool(1);
   const q = new URLSearchParams(location.search).get('map'); const id = IDS.includes(q) ? q : IDS.includes('ol_vanson') ? 'ol_vanson' : IDS[0]; sel.value = id; await openMap(id);
 })().catch(e => msg('Lỗi: ' + e.message, true));

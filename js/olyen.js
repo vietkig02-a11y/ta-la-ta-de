@@ -5,26 +5,26 @@
 //  · Người thật: mỗi máy giữ một bản, gặp nhau thì lấy số lớn hơn. Rương đôi: danh sách món có mã riêng, món đã lấy được ghi lại nên không thể lấy hai lần
 //  o.dl = { id, b: số đạo hữu máy, n, cls, br, lv, t: giây bên nhau, pb: lần vượt, nhan: đã có cặp nhẫn, ok: giờ thành thân, di: đang đi cùng, kho, xk }
 // ============================================================
-import { W, H, bus, gfx, input } from './core.js?v=302278';
-import { addText, addFx, drawAura } from './combat.js?v=302278';
-import { ui, button, toast, note, portrait } from './ui.js?v=302278';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { HX } from './olx.js?v=302278';
-import { cell, art, cover } from './olart.js?v=302278';
-import { OL_CLASSES, OL_CLASS_IDS, OL_MAPS, OL_SAFE } from './oldata.js?v=302278';
-import { ogState, ogMake, ogIcon, ogName, ogTierOfLv, ogReq, ogBagMax } from './olgear.js?v=302278';
-import { Hero, botAt, botFit, botLv, nameOf, teamOf, teamToggle, laNam } from './olbot.js?v=302278';
-import { NET, onNet, toOne, toFast, toAll, moi, peer, peers, isMate, phong, myId, netOn, noiO } from './olnet.js?v=302278';
-import { hangCua, hKey, hTen, hCol, hIcon, hLay, hNhan, hSach, choTrong, NHOM } from './olhang.js?v=302278';
-import { askLine } from './olnhap.js?v=302278';
-import { askBox, serverNews } from './olbao.js?v=302278';
-import { walkable } from './olnav.js?v=302278';
-import { skBuff } from './olskfx.js?v=302278';
-import { olRefresh } from './online.js?v=302278';
-import { themNpc } from './olnpcm.js?v=302278';
-import { moThe } from './olthe.js?v=302278';
-import { setKhu } from './olcity.js?v=302278';
+import { W, H, bus, gfx, input } from './core.js?v=317196';
+import { addText, addFx, drawAura } from './combat.js?v=317196';
+import { ui, button, toast, note, portrait } from './ui.js?v=317196';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { HX } from './olx.js?v=317196';
+import { cell, art, cover } from './olart.js?v=317196';
+import { OL_CLASSES, OL_CLASS_IDS, OL_MAPS, OL_SAFE } from './oldata.js?v=317196';
+import { ogState, ogMake, ogIcon, ogName, ogTierOfLv, ogReq, ogBagMax } from './olgear.js?v=317196';
+import { Hero, botAt, botFit, botLv, nameOf, teamOf, teamToggle, laNam } from './olbot.js?v=317196';
+import { NET, onNet, toOne, toFast, toAll, moi, peer, peers, isMate, phong, myId, netOn, noiO } from './olnet.js?v=317196';
+import { hangCua, hKey, hTen, hCol, hIcon, hLay, hNhan, hSach, choTrong, NHOM } from './olhang.js?v=317196';
+import { askLine } from './olnhap.js?v=317196';
+import { askBox, serverNews } from './olbao.js?v=317196';
+import { walkable } from './olnav.js?v=317196';
+import { skBuff } from './olskfx.js?v=317196';
+import { olRefresh } from './online.js?v=317196';
+import { themNpc } from './olnpcm.js?v=317196';
+import { moThe } from './olthe.js?v=317196';
+import { setKhu } from './olcity.js?v=317196';
 
 const sang = c => c.map(v => Math.round(v + (255 - v) * 0.5)), G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = c => `rgb(${c.join(',')})`, rid = () => Math.random().toString(36).slice(2, 9);
 export const YEN = { gio: 48 * 3600, pb: 3, nhan: 299, exp: 0.1, o: 60, lv: 20 };
@@ -64,7 +64,7 @@ onNet('yw', ({ from, game, p }) => { art(HYA()); const d = dlOf(game.state.ol); 
 onNet('yv', ({ from, game }) => { const d = dlOf(game.state.ol); if (d && d.id === from && !d.ok) cuoi(game); });
 export function nhanTinh(st) { const o = st.ol, t = Math.max(1, Math.min(10, ogTierOfLv(o.lv))), it = ogMake(st, 'nhan', ogReq(t, 'nhan') <= o.lv ? t : Math.max(1, t - 1), 5, { cls: o.cls, v: 'tn', bd: 1 }); it.bd = 1; it.lock = 1; it.tn = o.dl ? o.dl.n : ''; return it; }
 function cuoi(game) {
-  const st = game.state, o = st.ol, d = o.dl; if (!d || d.ok) return; d.ok = Date.now(); const it = nhanTinh(st), g = ogState(st); it.uid = g.seq++; g.bag.push(it); o.ach.cuoi = (o.ach.cuoi || 0) + 1; olRefresh(game); LE.t = 0; LE.n = d.n; ui.panel = null; bus.emit('sfx', 'upgrade'); note(`Nhận ${ogName(it)} · Thiên phẩm, cấp ${ogReq(it.t, 'nhan')}`, [255, 120, 150]);
+  const st = game.state, o = st.ol, d = o.dl; if (!d || d.ok) return; d.ok = Date.now(); const it = nhanTinh(st), g = ogState(st); it.uid = g.seq++; g.bag.push(it); o.ach.cuoi = (o.ach.cuoi || 0) + 1; olRefresh(game); LE.t = 0; LE.n = d.n; ui.panel = null; bus.emit('sfx', 'thang'); note(`Nhận ${ogName(it)} · Thiên phẩm, cấp ${ogReq(it.t, 'nhan')}`, [255, 120, 150]);
   const s = `Chúc mừng ${o.nm || 'một đạo hữu'} và ${d.n} kết thành đạo lữ!`; serverNews(s, { col: '#ffb0c8' }); if (!d.b && myId() < d.id || d.b) toAll('n', { s, col: '#ffb0c8' }); save(st);
 }
 const LE = { t: 9, n: '' }, HYA = () => gfx.touch || gfx.low ? 'pfx/m16_hy' : 'pfx/pfx_x16_hy';
@@ -97,7 +97,7 @@ export function toi(game) {
 onNet('yp', ({ from, game }) => { const d = dlOf(game.state.ol), p = game.player; if (!d || d.id !== from) return; const no = !d.ok || game._inst || game._dg || game._kiep || !p; toOne(from, 'yq', no ? 0 : [game.scene.id, game.state.ol.khu || 1, Math.round(p.x), Math.round(p.y)]); });
 onNet('yq', ({ from, game, d: v }) => {
   const d = dlOf(game.state.ol), p = game.player; if (!d || d.id !== from || !p) return; if (!Array.isArray(v)) return toast(`${d.n} đang ở phòng riêng, chưa tới được.`, false); if (!OL_MAPS[String(v[0]).replace('_boss', '')] && !OL_SAFE[v[0]] && !/^ol_/.test(v[0])) return; toiT = now(); ui.panel = null; addFx('mist', p.x, p.y - 40, { life: 0.6 });
-  const den = () => { const g = G(), q = g.player, x = v[2] + 56, y = v[3] + 8; if (v[1] > 1 && (g.state.ol.khu || 1) !== v[1] && v[1] !== 2) setKhu(g, v[1]); q.x = walkable(g.scene, x, y) ? x : v[2]; q.y = walkable(g.scene, x, y) ? y : v[3]; if (g.scene.snap) g.scene.snap(q); q.invuln = 2; addFx('shock', q.x, q.y, { life: 0.6, R: 150, col: [255, 150, 190], world: true }); bus.emit('sfx', 'soul'); };
+  const den = () => { const g = G(), q = g.player, x = v[2] + 56, y = v[3] + 8; if (v[1] > 1 && (g.state.ol.khu || 1) !== v[1] && v[1] !== 2) setKhu(g, v[1]); q.x = walkable(g.scene, x, y) ? x : v[2]; q.y = walkable(g.scene, x, y) ? y : v[3]; if (g.scene.snap) g.scene.snap(q); q.invuln = 2; addFx('shock', q.x, q.y, { life: 0.6, R: 150, col: [255, 150, 190], world: true }); bus.emit('sfx', 'hoc_chieu'); };
   if (game.scene.id === v[0]) return den(); if (v[1] !== 2) game._khuToi = v[1]; globalThis.__tldLoadScene(v[0], 'start'); let n = 0; const iv = setInterval(() => { const g = G(); if (++n > 80) return clearInterval(iv); if (g.scene && g.scene.id === v[0] && !g.scene.loading && g.mode === 'play') { clearInterval(iv); setTimeout(den, 200); } }, 200);
 });
 

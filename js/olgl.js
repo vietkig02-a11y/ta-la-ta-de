@@ -4,8 +4,8 @@
 //  · Đuôi phượng và các dòng linh khí: dải lụa 3D xoắn, có sáng tối theo mặt nghiêng
 //  Máy không có WebGL (hoặc bật đồ họa thấp): trả false để olink.js vẽ kiểu cũ
 // ============================================================
-import { W, H, gfx } from './core.js?v=302278';
-import { skImg } from './olskfx.js?v=302278';
+import { W, H, gfx } from './core.js?v=317196';
+import { skImg } from './olskfx.js?v=317196';
 
 const VS = `attribute vec3 p;attribute vec3 n;attribute vec3 g;attribute vec2 u;attribute vec3 w;uniform vec2 sz;varying vec2 v;varying vec3 vn,vg,vw;void main(){v=u;vn=n;vg=g;vw=w;gl_Position=vec4(p.x/sz.x*2.-1.,1.-p.y/sz.y*2.,-p.z,1.);}`;
 const FS = `precision highp float;varying vec2 v;varying vec3 vn,vg,vw;uniform sampler2D tx;uniform vec2 px;uniform vec3 pl,tint;uniform float side,tk,al,dk,flat_,amb;
@@ -20,9 +20,7 @@ void main(){ if(side*(vw.z+.0001)<0.)discard; vec4 c=texture2D(tx,v); if(c.a<.04
  float far=clamp((-vw.z+.25)*.5,0.,.6); o=mix(o,vec3(.17,.15,.33)*(.35+l0*1.1),far*.74); float mx=max(o.r,max(o.g,o.b)); o/=max(1.,.62+.38*mx); o*=1.-dk; gl_FragColor=vec4(o*c.a,c.a)*al; }`;
 const VR = `attribute vec2 p;attribute vec2 u;attribute float a;uniform vec2 sz;varying vec2 v;varying float va;void main(){v=u;va=a;gl_Position=vec4(p.x/sz.x*2.-1.,1.-p.y/sz.y*2.,0.,1.);}`;
 const FR = `precision mediump float;varying vec2 v;varying float va;uniform sampler2D tx;uniform float ink,tk;uniform vec3 tn;void main(){vec4 c=texture2D(tx,v);if(tk>.5){float m=max(c.r,max(c.g,c.b)),w=min(c.r,min(c.g,c.b));c.rgb=tn*m+vec3(w*.55);}if(ink>.5){float l=c.a;gl_FragColor=vec4(vec3(.07,.06,.09)*l,l)*va;}else gl_FragColor=vec4(c.rgb*1.15*va,c.a*va*.0);}`;
-let G = null, BAD = false; const PACE = { n: 0, t: 0 };
-function pace(t0) { if (globalThis.__gl3 && globalThis.__gl3.force) return; PACE.n++; PACE.t += performance.now() - t0; if (PACE.n >= 90) { if (PACE.t / PACE.n > 9 || gfx.ft > 60) { BAD = true; glRelease(); } PACE.n = PACE.t = 0; } }
-let PROBE = false;   // chỉ dò WebGL một lần, không tạo lại mỗi khung hình
+let G = null, BAD = false; let PROBE = false;   // chỉ dò WebGL một lần, không tạo lại mỗi khung hình
 export const gl3ok = () => { if (BAD || gfx.mode === 'low') return false; if (G || PROBE) return true; try { const c = document.createElement('canvas'), g = c.getContext('webgl'); if (!g) { BAD = true; return false; } const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); return PROBE = true; } catch (e) { BAD = true; return false; } };
 function make(gl, vs, fs) { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link'); return p; }
 function init(q) {

@@ -6,29 +6,29 @@
 //    Người ra đòn kết liễu nhận cả đống đồ: chắc chắn 1 món tím trở lên, 20% ra đồ đỏ. Khu 2 không tăng gì cho boss
 //    Chưa có máy chủ nên đạo hữu do máy điều khiển sẽ chạy tới trợ chiến (tối đa 9 người), luôn nhường đòn cuối cho người chơi
 // ============================================================
-import { ccOf } from './olcc.js?v=302278';
-import { W, H, bus, gfx } from './core.js?v=302278';
-import { SCENES } from './data.js?v=302278';
-import { addText, addFx, pfx, fx } from './combat.js?v=302278';
-import { ui, button, toast, note } from './ui.js?v=302278';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { OL_MAPS, OL_BOSSMAP, OL_BOSS_RESPAWN, OL_BOSS_DAY, olBase, olRoom, olDp } from './oldata.js?v=302278';
-import { OL_BOSS, OL_WBOSS, OL_LOAI } from './olquai.js?v=302278';
-import { refOf, BIG, MOB_ARM, judge } from './olluat.js?v=302278';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogRollQ, ogName, OG_Q, ogIcon } from './olgear.js?v=302278';
-import { spawnMob, statsNow } from './online.js?v=302278';
-import { giveGem, randGem, gemName } from './olextra.js?v=302278';
-import { giveMat, matSet } from './olbreak.js?v=302278';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=302278';
-import { walkable } from './olnav.js?v=302278';
-import { skCast, skImg, skPreloadFar } from './olskfx.js?v=302278';
-import { Hero, heroOf } from './olbot.js?v=302278';
-import { serverNews, wbKey, wbKhu, wbSide, wbList } from './olbao.js?v=302278';
-import { setKhu } from './olcity.js?v=302278';
-import { ENEMIES } from './data.js?v=302278';
-import { atlases } from './entities.js?v=302278';
-import { drawMark, boomMark, klMark, klTick, klBlast, klPreload, KL_T } from './olketlieu.js?v=302278';
+import { ccOf } from './olcc.js?v=317196';
+import { bus, gfx } from './core.js?v=317196';
+import { SCENES } from './data.js?v=317196';
+import { addText, addFx, pfx, fx } from './combat.js?v=317196';
+import { ui, button, toast, note } from './ui.js?v=317196';
+import { panel, txt, INK, DIM } from './olui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { OL_MAPS, OL_BOSSMAP, OL_BOSS_RESPAWN, OL_BOSS_DAY, olBase, olRoom } from './oldata.js?v=317196';
+import { OL_LOAI } from './olquai.js?v=317196';
+import { refOf, BIG, MOB_ARM, judge } from './olluat.js?v=317196';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogRollQ, ogName, ogIcon } from './olgear.js?v=317196';
+import { spawnMob, statsNow } from './online.js?v=317196';
+import { giveGem, randGem, gemName } from './olextra.js?v=317196';
+import { giveMat, matSet } from './olbreak.js?v=317196';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=317196';
+import { walkable } from './olnav.js?v=317196';
+import { skCast, skImg, skPreloadFar } from './olskfx.js?v=317196';
+import { Hero, heroOf } from './olbot.js?v=317196';
+import { serverNews, wbKey, wbKhu, wbSide, wbList } from './olbao.js?v=317196';
+import { setKhu } from './olcity.js?v=317196';
+import { ENEMIES } from './data.js?v=317196';
+import { atlases } from './entities.js?v=317196';
+import { drawMark, boomMark, klMark, klTick, klBlast, klPreload, KL_T } from './olketlieu.js?v=317196';
 
 const G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const MOC = [0.8, 0.6, 0.4, 0.2, 0.05], WIN_T = 18, WIN_MAX = 8, HIT_N = 3;
@@ -99,7 +99,7 @@ function fight(game, R, e, dt) {
 function tickMarks(game, R, dt) {
   if (!R.marks.length) return; for (const m of R.marks) { m.t += dt; if (m.kl) klTick(m); if (m.done || m.t < m.T) continue; m.done = true; if (m.e.dead) continue; if (m.kl) { klBlast(game, m); continue; } const p = game.player;
     for (const u of [p, ...game.allies]) { if (!u || u.dead || u.invuln > 0) continue; if (!(m.line ? Math.abs((u.x - m.x) * Math.sin(m.a) - (u.y - m.y) * Math.cos(m.a)) < m.w / 2 && Math.hypot(u.x - m.x, u.y - m.y) < 640 : Math.hypot(u.x - m.x, (u.y - m.y) * 1.6) < m.r)) continue;
-      const S = u.isPlayer ? statsNow(game, u) : u.S || {}, r = judge({}, S); if (r.dodge) { addText(u.x, u.y - 120, 'Né', '#9fd8ff', 18); continue; } u.hurt(Math.round(u.maxHp * m.k * (1 - (S.red || 0))), m.e, { stagger: 0.2 }); if (u === p) bus.emit('sfx', 'hurt'); }
+      const S = u.isPlayer ? statsNow(game, u) : u.S || {}, r = judge({}, S); if (r.dodge) { addText(u.x, u.y - 120, 'Né', '#9fd8ff', 18); continue; } u.hurt(Math.round(u.maxHp * m.k * (1 - (S.red || 0))), m.e, { stagger: 0.2 }); if (u === p) bus.emit('sfx', { n: 'bidanh', by: m.e }); }
     fx.shake = Math.max(fx.shake, 7); if (m.line) { boomMark(m); bus.emit('sfx', 'thunder'); } else if (m.boom) { boomMark(m); bus.emit('sfx', 'crash'); } }
   R.marks = R.marks.filter(m => m.t < m.T + 0.12);
 }
@@ -117,7 +117,7 @@ globalThis.__olBossHit = (game, e, src, o) => {   // gọi trước khi trừ m�
 function checkMoc(game, e) {
   if (e.olKind !== 'world') return;   // boss trong phòng không có mốc máu: hạ xong rơi đồ một lượt
   let m = e._moc || 0; const k = e.hp / e.maxHp; let hit = false; while (m < MOC.length && k <= MOC[m]) { m++; hit = true; } if (!hit) return; e._moc = m; bus.emit('ol_moc', { e, m }); if (e.dead) return;
-  e._win = { t: WIN_T, n: 0, got: 0 }; const nm = e.olName.replace(/^【.*?】| · Cấp.*$/g, ''); toast(`${nm} rơi bảo vật! Cứ ${HIT_N} đòn nhận 1 món · ${WIN_T} giây`, true); addFx('shock', e.x, e.y, { life: 0.7, R: 260, col: [255, 215, 110], world: true }); pfx('g_rong', e.x, e.y - 60, { s: 1, world: true }); bus.emit('sfx', 'upgrade');
+  e._win = { t: WIN_T, n: 0, got: 0 }; const nm = e.olName.replace(/^【.*?】| · Cấp.*$/g, ''); toast(`${nm} rơi bảo vật! Cứ ${HIT_N} đòn nhận 1 món · ${WIN_T} giây`, true); addFx('shock', e.x, e.y, { life: 0.7, R: 260, col: [255, 215, 110], world: true }); pfx('g_rong', e.x, e.y - 60, { s: 1, world: true }); bus.emit('sfx', 'roi_do');
 }
 // quái máu lớn không được chết bởi đòn của đạo hữu máy: luôn chừa phần cuối cho người chơi
 { const h0 = Hero.prototype.hitOne; Hero.prototype.hitOne = function (e, ...a) { if (e && e._key && !e._lord && e.hp < e.maxHp * 0.012) return; return h0.call(this, e, ...a); }; }
@@ -125,7 +125,7 @@ const put = (e, d, give, i, n) => { const a = n > 1 ? i / n * Math.PI * 2 : Math
 function gearDrop(game, e, q, i = 0, n = 1, bd) { const it = ogMake(game.state, null, ogTierOfLv(e.olLv), q, { drop: true, ...(bd == null ? {} : { bd }) }); put(e, { cat: 'gear', q: it.q, label: ogName(it), icon: (c, x, y, s) => ogIcon(c, it, x, y, s) }, (x, y) => ogGive(game, it, x, y), i, n); return it; }
 function treasure(game, e) {
   const st = game.state, o = st.ol, r = Math.random(), L = e.olLv, wd = e.olKind === 'world' ? 1.6 : 1, item = (id, n) => put(e, { cat: 'other', col: OF_MATS[id].col, icon: (c, x, y, s) => ofMatIcon(c, id, x, y, s) }, (x, y) => { o.items[id] = (o.items[id] || 0) + n; note(`Nhặt được ${OF_MATS[id].name} ×${n}`, OF_MATS[id].col); });
-  addText(e.x, e.y - 215, 'Bảo vật!', '#ffe28a', 20); bus.emit('sfx', 'ding');
+  addText(e.x, e.y - 215, 'Bảo vật!', '#ffe28a', 20); bus.emit('sfx', 'nhat_hiem'); if (L >= 35 && Math.random() < 0.25) giveMat(game, 'diamach', 1, e.x, e.y);
   if (r < 0.32) { const n = Math.round((2 + L / 18) * wd); put(e, { cat: 'other', col: [160, 220, 255], stone: true }, (x, y) => { ogState(st).stone += n; addText(x, y - 100, `+${n} đá cường hóa`, '#bfe3ff', 14); }); }
   else if (r < 0.47) item('da_mm', 1);
   else if (r < 0.6) { const k = randGem(L >= 60 ? 3 : L >= 25 ? 2 : 1); put(e, { cat: 'other', col: [220, 170, 255] }, (x, y) => { giveGem(st, k, 1, x, y); note(`Nhặt được ${gemName(k)}`, [220, 170, 255]); }); }
@@ -141,7 +141,7 @@ function roomLoot(game, e, big, nm) {
   const ns = Math.round((big ? 12 : 7) * (1 + L / 60)), item = (id, n) => put(e, { cat: 'other', col: OF_MATS[id].col, icon: (c, x, y, s) => ofMatIcon(c, id, x, y, s) }, (x, y) => { o.items[id] = (o.items[id] || 0) + n; note(`Nhặt được ${OF_MATS[id].name} ×${n}`, OF_MATS[id].col); });
   put(e, { cat: 'other', col: [160, 220, 255], stone: true }, (x, y) => { ogState(st).stone += ns; addText(x, y - 100, `+${ns} đá cường hóa`, '#bfe3ff', 15); });
   if (Math.random() < (big ? 0.5 : 0.25)) item('da_mm', 1); if (Math.random() < (big ? 0.4 : 0.2)) { const k = randGem(L >= 60 ? 3 : L >= 25 ? 2 : 1); put(e, { cat: 'other', col: [220, 170, 255] }, (x, y) => { giveGem(st, k, 1, x, y); note(`Nhặt được ${gemName(k)}`, [220, 170, 255]); }); }
-  if (globalThis.__olOrbDrop) globalThis.__olOrbDrop(game, e, big ? 2 : 1); if (L >= 66) giveMat(game, 'longchau', big ? 2 : 1, e.x, e.y); else if (L >= 30) giveMat(game, 'yeudan', big ? 2 : 1, e.x, e.y);
+  if (globalThis.__olOrbDrop) globalThis.__olOrbDrop(game, e, big ? 2 : 1); if (L >= 66) giveMat(game, 'longchau', big ? 2 : 1, e.x, e.y); else if (L >= 30) giveMat(game, 'yeudan', big ? 2 : 1, e.x, e.y); if (L >= 35 && Math.random() < 0.6) giveMat(game, 'diamach', big ? 2 : 1, e.x, e.y);
   const left = bossTries(o, sid); note(`${red ? 'Đồ đỏ xuất thế! ' : ''}Đã hạ ${nm} (cấp ${L}) · hôm nay còn ${left} lượt${left ? ', 15 giây nữa nó hiện lại' : ''}`, [255, 215, 120]);
   pfx('g_rong', e.x, e.y - 40, { s: 1.3, world: true }); fx.shake = 12; bus.emit('ol_boss', { e, wd: false }); bus.emit('ol_moc', { e, m: 0, room: 1 }); save(st);
 }

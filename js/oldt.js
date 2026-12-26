@@ -9,9 +9,9 @@
 //  Cấp bị động = điểm kỹ năng (tối đa 10) + dòng "Kĩ năng phòng thủ" trên trang bị. Lên boss và Yêu Đế chỉ còn một nửa hiệu lực.
 //  Ảnh: assets/olu_dt.webp (3×2 ô, Gemini vẽ)
 // ============================================================
-import { gfx } from './core.js?v=302278';
-import { addText } from './combat.js?v=302278';
-import { art } from './olart.js?v=302278';
+import { gfx } from './core.js?v=317196';
+import { addText } from './combat.js?v=317196';
+import { art } from './olart.js?v=317196';
 
 // p: tỉ lệ kích hoạt mỗi đòn (chiêu nhiều nhát tính một lần cho mỗi mục tiêu) · t: giây · v(n): mức theo cấp n
 export const DT = {
@@ -70,5 +70,4 @@ export function dtTop(g) {
   if (!LIST.size) return; const V = gfx.view0;
   for (const e of LIST) { if (e.dead || !e._dt || e.isPlayer || (V && (e.x < V[0] || e.x > V[2] || e.y < V[1] || e.y > V[3] + 160))) continue; const ids = Object.keys(e._dt), y = e.y - (e.isHero ? 172 : 150) * (e.scale || 1) - 26; ids.forEach((id, i) => { const x = e.x + (i - (ids.length - 1) / 2) * 25, s = e._dt[id]; g.save(); g.globalAlpha = Math.min(1, s.t * 1.6); g.fillStyle = 'rgba(8,5,10,0.8)'; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); cellOf(g, BYID[id].ic, x, y, 27, 27); g.strokeStyle = `rgba(${BYID[id].col.join(',')},0.95)`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 12.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, s.t / s.t0)); g.stroke(); g.restore(); }); }
 }
-export const dtReset = () => { for (const e of LIST) if (e._dt) dtClear(e); LIST.clear(); };
 globalThis.__olDt = { DT, LIST, dtProc, dtClear };

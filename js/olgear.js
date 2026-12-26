@@ -8,13 +8,13 @@
 //  · Cộng dồn từ trang bị: hồi máu, hồi chân khí, né đòn không quá 70%, mỗi chỉ số phần trăm khác không quá 80%
 // Ảnh: ol_eqs_<phái>.webp (đồ trường phái khóa nhân vật: 4 cột trường phái × mũ, áo, quần, vũ khí) · ol_eqsp.webp (giày, găng, nhẫn Sát Phạt) · ol_eqs1/2.webp (đồ trường phái chung, bậc thấp / cao)
 //      ol_eqc_<phái>.webp (đồ khóa phái, 10 cột ô × 6 hàng kiểu) · ol_eqd1/2.webp (đồ chung đặc biệt) · ol_eq_icons.webp (đồ chung thường).
-import { W, H, bus, assets } from './core.js?v=302278';
-import { addText } from './combat.js?v=302278';
-import { ui, button, toast, note, FONT } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { OL_CLASSES, OL_CLASS_IDS, OL_BRANCH, olBranch } from './oldata.js?v=302278';
-import { roleOf, ROLE, ROLE_OF, powerOf } from './olluat.js?v=302278';
-import { art } from './olart.js?v=302278';
+import { bus, assets } from './core.js?v=317196';
+import { addText } from './combat.js?v=317196';
+import { ui, toast, note, FONT } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { OL_CLASSES, OL_CLASS_IDS, olBranch } from './oldata.js?v=317196';
+import { roleOf, ROLE_OF, powerOf } from './olluat.js?v=317196';
+import { art } from './olart.js?v=317196';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 // TRANG BỊ 2: bốn món mặc THÊM ngoài 10 món chính, lúc nào cũng có tác dụng, đổi bộ 1 ⇄ bộ 2 vẫn giữ nguyên, không tính vào các bộ 10 món, không khảm ngọc, không yếm phù (tranh: ol_eqt2.webp, 4 cột món × 4 hàng bậc)
@@ -32,7 +32,7 @@ export const OG_Q = [
 ];
 export const OG_CAP = 0.8, OG_CAP2 = { dodge: 0.7, lost: 0.7, lostM: 0.7 };   // trần cộng dồn từ trang bị: hồi máu, hồi chân khí, né đòn 70% · các dòng phần trăm khác 80%
 const STARF = [0.45, 0.6, 0.75, 0.9, 1];                                   // hệ số theo sao của dòng phụ
-const EF = lv => (1 + 0.05 * (lv || 0) + 0.03 * Math.max(0, (lv || 0) - 10)) / 1.9, ES = lv => (1 + 0.02 * (lv || 0)) / 1.3, TF = t => t <= 10 ? 0.4 + 0.6 * (t - 1) / 9 : 1 + 0.01 * (t - 10), RF = r => 0.8 + 0.2 * (r ?? 0.5);
+const EF = lv => (1 + 0.05 * (lv || 0) + 0.03 * Math.max(0, (lv || 0) - 10)) / 1.9, TF = t => t <= 10 ? 0.4 + 0.6 * (t - 1) / 9 : 1 + 0.01 * (t - 10), RF = r => 0.8 + 0.2 * (r ?? 0.5);
 const TL = t => t <= 10 ? 0.68 + 0.32 * (t - 1) / 9 : 1;   // hồi máu, chân khí đã mất: đồ cấp thấp cũng đủ rõ
 // giá trị lớn nhất của mỗi chỉ số chính: bậc 10, phẩm Thiên, +15, độ chuẩn 100%
 //  M: tiềm năng chủ đạo của phái · all: cộng đều 4 tiềm năng · H: khí huyết hoặc chân khí tùy phái · sp: dòng chủ lực (chí mạng / phản đòn / né đòn)
@@ -101,7 +101,6 @@ export const OF_TNAME = ['', 'Lục quang', 'Lam quang', 'Tử quang', 'Kim quan
 export const REQ_OFF = { phong: 4, tai: 3, lenh: 2, chau: 8, vukhi: 0, hoyen: 1, mu: 2, giay: 3, ao: 4, nhan: 5, dai: 5, quan: 6, daychuyen: 7, ngocboi: 8 };
 export const ogReq = (t, slot) => t <= 1 ? 1 : (t - 1) * 10 + (REQ_OFF[slot] || 0);
 export const ogTierOfLv = L => Math.max(1, Math.min(OG_T, Math.floor((L - 1) / 10) + 1));
-export const ogChance = lv => OF_RATE[lv] ?? 0;
 export const ogCost = it => Math.ceil((1 + it.lv) * (1 + it.t / 4) * (it.lv >= 9 ? 1.6 : 1));
 export const ogGoldCost = it => Math.round(40 * (it.lv + 1) * (it.lv + 2) * (1 + it.t * 0.12));
 // bán cho cửa hàng: bạc theo bậc, phẩm, cấp cường hóa
@@ -168,7 +167,6 @@ function fix(it) {
   const F = Object.keys(SUB).filter(k => sub[k] == null); for (let i = 0; Object.keys(sub).length < N && F.length; i++) { const k = F.splice(Math.floor(h(50 + i) * F.length), 1)[0], g = Math.min(4, 1 + Math.floor(h(70 + i) * 3)); sub[k] = r4(subBase(k, it.t, g, 0.5)); gr[k] = g; }
   it.sub = sub; it.gr = gr; return it;
 }
-export const ogFix = fix;
 export function ogState(st) {
   const o = st.ol = st.ol || {}; const g = o.gear = o.gear || { bag: [], on: {}, seq: 1, stone: 0, autoSalv: -1 };
   g.bag = g.bag || []; g.on = g.on || {}; g.on2 = g.on2 || {}; g.set = g.set || 0;
@@ -176,7 +174,7 @@ export function ogState(st) {
   return g;
 }
 export const ogWorn = (g, it) => g.on[it.slot] === it.uid || g.on2[it.slot] === it.uid;   // đang mặc ở bộ 1 hoặc bộ 2
-export function ogSwapSet(game) { const g = ogState(game.state), a = g.on; g.on = g.on2; g.on2 = a; for (const k in EX) if (a[k]) { g.on[k] = a[k]; delete a[k]; } g.set = g.set ? 0 : 1; refresh(game); bus.emit('sfx', 'ding'); toast(`Đổi sang bộ ${g.set + 1}`, false); }
+export function ogSwapSet(game) { const g = ogState(game.state), a = g.on; g.on = g.on2; g.on2 = a; for (const k in EX) if (a[k]) { g.on[k] = a[k]; delete a[k]; } g.set = g.set ? 0 : 1; refresh(game); bus.emit('sfx', 'mac_do'); toast(`Đổi sang bộ ${g.set + 1}`, false); }
 const pickW = w => { let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return 0; };
 // o.drop: đồ rơi từ quái → hệ ngẫu nhiên (hệ đang chơi nhỉnh hơn chút), nhánh ngẫu nhiên; còn lại (thưởng, cửa hàng) → đúng hệ + nhánh người chơi
 export function ogMake(st, slot, t, q, o = {}) {
@@ -212,7 +210,11 @@ export function ogRecalc(st) {
   if (globalThis.__olPbStat) globalThis.__olPbStat(st, b);   // pháp bảo bản mệnh (olphapbao.js): cộng riêng, không nằm trong trần của bộ đồ
   if (globalThis.__olPhuDirty) globalThis.__olPhuDirty(); st.ol.gb = b; return b;
 }
-function refresh(game) { ogRecalc(game.state); const p = game.player; if (p) { const k = p.maxHp ? p.hp / p.maxHp : 1; p.applySoul(false); p.hp = p.maxHp * k; } save(game.state); }
+// món đã mặc lên người (cả bộ 2) thì khóa theo người, không giao dịch hay treo chợ được nữa
+const khoaMac = g => { let n = 0; for (const S of [g.on, g.on2]) for (const k in S) { const it = S[k] && g.bag.find(q => q.uid === S[k]); if (it && it.bd === 0) { it.bd = 1; n++; } } return n; };
+// hỏi trước khi mặc món còn giao dịch được: L các món sắp mặc, f làm tiếp
+const hoiKhoa = (L, f) => { L = L.filter(it => it && it.bd === 0 && it.q >= 2); if (!L.length) return f(); ui.ask = { t0: performance.now(), title: 'Mặc vào sẽ khóa theo người', lines: [[L.length === 1 ? `${ogName(L[0])} đang giao dịch được.` : `${L.length} món sắp mặc đang giao dịch được.`, '#ffe28a', true], ['Mặc lên người rồi thì không giao dịch, không treo chợ được nữa, kể cả khi tháo ra.']], btn: 'Vẫn mặc', fn: f }; };
+function refresh(game) { khoaMac(ogState(game.state)); ogRecalc(game.state); const p = game.player; if (p) { const k = p.maxHp ? p.hp / p.maxHp : 1; p.applySoul(false); p.hp = p.maxHp * k; } save(game.state); }
 const isOn = (g, it) => g.on[it.slot] === it.uid;
 export function ogGive(game, it, x, y) {
   const g = ogState(game.state);
@@ -298,35 +300,34 @@ function equip(game, it) {
   const st = game.state, g = ogState(st), lv = (st.ol && st.ol.lv) || 1;
   if (!ogFits(st, it)) { toast(it.dao ? `Đồ độc quyền của ${it.dao === 'm' ? 'Ma Đạo' : 'Chính Đạo'}, trái đạo không mang được.` : `Đồ của ${ogClsName(it)}, hệ khác không mặc được.`, false); return; }
   if (lv < ogReq(it.t, it.slot)) { toast(`Cần cấp ${ogReq(it.t, it.slot)} mới mặc được.`, false); return; }
-  g.on[it.slot] = it.uid; bus.emit('sfx', 'ding'); refresh(game);
+  hoiKhoa([it], () => { g.on[it.slot] = it.uid; bus.emit('sfx', 'mac_do'); refresh(game); });
 }
 function unequip(game, it) { const g = ogState(game.state); if (isOn(g, it)) { delete g.on[it.slot]; refresh(game); } }
-function enhance(game, it) { ui.forgeSel = it.uid; ui.panel = 'olforge'; }   // đập đồ ở Lò Rèn (olforge.js)
 function salvage(game, it) { const g = ogState(game.state); if (ogWorn(g, it)) { toast('Đang mặc (bộ 1 hoặc bộ 2): tháo ra trước khi phân giải.', false); return; } if (it.lock) { toast('Món này đang được giữ lại: bỏ giữ rồi mới phân giải.', false); return; } g.bag = g.bag.filter(x => x !== it); backGems(game.state.ol, it); g.stone += ogSalvage(it); ui.ogSel = null; save(game.state); }
-function salvageBelow(game, q) { ogSweep(game, { q: OG_Q.map((_, i) => i <= q) }, 'da'); }
 // bán cho cửa hàng / dọn túi hàng loạt: ngọc đang khảm được trả lại túi, món đang mặc (cả bộ 2) và món đánh dấu giữ không bao giờ bị đụng tới
 const backGems = (o, it) => { for (const k of it.ph || []) if (k) { o.phu = o.phu || {}; o.phu[k] = (o.phu[k] || 0) + 1; } (it.gems || []).forEach((k, i) => { if (!k) return; o.gems = o.gems || {}; o.gems[k] = (o.gems[k] || 0) + 1; if ((it.gk || [])[i]) { o.gemL = o.gemL || {}; o.gemL[k] = (o.gemL[k] || 0) + 1; } }); };
 export function ogSell(game, it) {
   const st = game.state, g = ogState(st); if (ogWorn(g, it)) { toast('Đang mặc (bộ 1 hoặc bộ 2): tháo ra trước khi bán.', false); return false; } if (it.lock) { toast('Món này đang được giữ lại: bỏ giữ rồi mới bán.', false); return false; }
-  const v = ogPrice(it); g.bag = g.bag.filter(x => x !== it); backGems(st.ol, it); st.ol.gold += v; bus.emit('sfx', 'ding'); toast(`Bán ${ogName(it)} · +${v.toLocaleString('vi-VN')} bạc`, false); save(st); return true;
+  const v = ogPrice(it); g.bag = g.bag.filter(x => x !== it); backGems(st.ol, it); st.ol.gold += v; bus.emit('sfx', 'bac'); toast(`Bán ${ogName(it)} · +${v.toLocaleString('vi-VN')} bạc`, false); save(st); return true;
 }
 // f: { q: [bật theo phẩm], other: chỉ món hệ khác, open: chừa món không khóa, enh: chừa món đã cường hóa }
 export const ogSweepList = (st, f) => { const g = ogState(st); return g.bag.filter(it => !ogWorn(g, it) && !it.lock && f.q[it.q] && !(f.other && ogFits(st, it)) && !(f.open && it.bd === 0) && !(f.enh && it.lv > 0)); };
 export function ogSweep(game, f, how) {   // how: 'bac' bán lấy bạc · 'da' phân giải lấy đá
   const st = game.state, g = ogState(st), L = new Set(ogSweepList(st, f)); if (!L.size) { toast('Không có món nào hợp điều kiện.', false); return 0; } let v = 0; for (const it of L) { v += how === 'bac' ? ogPrice(it) : ogSalvage(it); backGems(st.ol, it); }
-  g.bag = g.bag.filter(it => !L.has(it)); if (how === 'bac') st.ol.gold += v; else g.stone += v; ui.ogSel = null; bus.emit('sfx', 'ding'); toast(how === 'bac' ? `Đã bán ${L.size} món · +${v.toLocaleString('vi-VN')} bạc` : `Đã phân giải ${L.size} món · +${v} đá cường hóa`, false); save(st); return L.size;
+  g.bag = g.bag.filter(it => !L.has(it)); if (how === 'bac') st.ol.gold += v; else g.stone += v; ui.ogSel = null; bus.emit('sfx', 'bac'); toast(how === 'bac' ? `Đã bán ${L.size} món · +${v.toLocaleString('vi-VN')} bạc` : `Đã phân giải ${L.size} món · +${v} đá cường hóa`, false); save(st); return L.size;
 }
 // mặc đồ tốt nhất: từng ô thử mọi món mặc được, giữ món cho lực chiến cao nhất
 function autoBest(game) {
-  const st = game.state, g = ogState(st), lv = (st.ol && st.ol.lv) || 1, pw = () => { ogRecalc(st); return powerOf(globalThis.__olStats(st, null)); };
+  const st = game.state, g = ogState(st), cu = { ...g.on }, lv = (st.ol && st.ol.lv) || 1, pw = () => { ogRecalc(st); return powerOf(globalThis.__olStats(st, null)); };
   for (let round = 0; round < 2; round++) for (const [sl] of OG_ALL) { let best = g.on[sl], bp = pw(); const L = g.bag.filter(it => it.slot === sl && lv >= ogReq(it.t, it.slot) && ogFits(st, it) && g.on2[sl] !== it.uid).sort((a, b) => b.t * 2 + b.q * 1.6 + b.lv * 0.3 - (a.t * 2 + a.q * 1.6 + a.lv * 0.3)).slice(0, 14); for (const it of L) { g.on[sl] = it.uid; const p = pw(); if (p > bp) { bp = p; best = it.uid; } } if (best) g.on[sl] = best; else delete g.on[sl]; }
-  refresh(game); toast('Đã mặc trang bị cho lực chiến cao nhất.', false);
+  const T = { ...g.on }, moi = OG_ALL.map(([s]) => T[s] !== cu[s] && g.bag.find(q => q.uid === T[s])).filter(Boolean); g.on = cu; ogRecalc(st);
+  hoiKhoa(moi, () => { g.on = T; bus.emit('sfx', 'mac_do'); refresh(game); toast('Đã mặc trang bị cho lực chiến cao nhất.', false); });
 }
 // mặc theo trường phái: mỗi ô lấy món tốt nhất của phái đó; ô nào chưa có thì giữ món đang mặc
 export const phaiHang = (st, p) => { const g = ogState(st), lv = (st.ol && st.ol.lv) || 1, sc = it => it.q * 3 + it.t * 2.2 + (it.lv || 0) * 0.55 + (it.rl || []).reduce((a, b) => a + b, 0) / Math.max(1, (it.rl || []).length); return OG_SLOTS.map(([sl]) => g.bag.filter(it => it.slot === sl && phaiOf(it) === p && lv >= ogReq(it.t, it.slot) && ogFits(st, it)).sort((a, b) => sc(b) - sc(a))[0] || null); };
 export function ogMacPhai(game, p) {
-  const st = game.state, g = ogState(st), L = phaiHang(st, p); let n = 0; L.forEach((it, i) => { if (!it) return; const sl = OG_SLOTS[i][0]; if (g.on2[sl] === it.uid) return; g.on[sl] = it.uid; n++; }); if (!n) return toast(`Chưa có món nào của trường phái ${PHAI[p].name} mặc được.`, false);
-  bus.emit('sfx', 'ding'); refresh(game); toast(`Mặc ${n} món ${PHAI[p].name}`, true);
+  const st = game.state, g = ogState(st), L = phaiHang(st, p), M = L.map((it, i) => it && g.on2[OG_SLOTS[i][0]] !== it.uid ? [OG_SLOTS[i][0], it] : null).filter(Boolean); if (!M.length) return toast(`Chưa có món nào của trường phái ${PHAI[p].name} mặc được.`, false);
+  hoiKhoa(M.map(q => q[1]), () => { for (const [sl, it] of M) g.on[sl] = it.uid; bus.emit('sfx', 'mac_do'); refresh(game); toast(`Mặc ${M.length} món ${PHAI[p].name}`, true); });
 }
 export function drawOgPanel() { ui.panel = 'olbag'; ui.bagTab = 'bag'; }   // bảng cũ: chuyển sang Hành trang
-export { equip as ogEquip, unequip as ogUnequip, enhance as ogEnhance, salvage as ogSalvageIt, salvageBelow as ogSalvageBelow, autoBest as ogAutoBest, isOn as ogIsOn, pct as ogPct, backGems as ogBackGems };
+export { equip as ogEquip, unequip as ogUnequip, salvage as ogSalvageIt, autoBest as ogAutoBest, isOn as ogIsOn, backGems as ogBackGems };

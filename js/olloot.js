@@ -1,11 +1,11 @@
 // Đồ rơi trên đất (bản Online) + TỰ NHẶT theo phẩm chất.
 // Nơi rơi đồ gọi globalThis.__olLoot({ cat: 'gear'|'other', q, label, x, y, col, give(x, y), icon(ctx, x, y, s) }).
-import { W, H, bus, assets } from './core.js?v=302278';
-import { ui, button, toast, FONT } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { cell } from './olart.js?v=302278';
-import { OG_Q } from './olgear.js?v=302278';
-import { panel, txt } from './olui.js?v=302278';
+import { W, H, bus } from './core.js?v=317196';
+import { ui, button, toast, FONT } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { cell } from './olart.js?v=317196';
+import { OG_Q } from './olgear.js?v=317196';
+import { panel, txt } from './olui.js?v=317196';
 
 const LIFE = 45;
 let list = [], sid = null;
@@ -20,7 +20,7 @@ globalThis.__olLoot = d => {
   if (list.length > 80) { const old = list.shift(), g = G(); if (!old.gone && g && g.player && g.state.ol) { const C = lootCfg(g.state); if (C.on && passes(C, old)) take(old, g.player); } }   // quá nhiều: gom luôn món cũ nhất
 };
 
-function take(d, p) { d.gone = true; d.give(p.x + (Math.random() - 0.5) * 60, p.y); bus.emit('sfx', d.q >= 3 ? 'ding' : 'step'); }
+function take(d, p) { d.gone = true; d.give(p.x + (Math.random() - 0.5) * 60, p.y); bus.emit('sfx', d.q >= 3 ? 'nhat_hiem' : 'nhat'); }
 
 // rời phòng riêng: gom hết đồ còn trên đất (tắt Tự nhặt cũng không mất)
 export function lootAll(game) { const p = game.player, C = lootCfg(game.state); if (!p) return; for (const d of list) if (!d.gone && (!C.on || passes(C, d))) { d.gone = true; d.give(p.x + (Math.random() - 0.5) * 60, p.y); } list = []; }

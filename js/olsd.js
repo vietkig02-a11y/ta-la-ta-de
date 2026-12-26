@@ -6,17 +6,17 @@
 //  · Đời xếp hạng A trở lên giữ được một thiên phú cho đời sau. Cứ bốn kết cục đã thấy thì được thêm một điểm khởi đầu
 //  Sự kiện và kết cục: olsdd.js
 // ============================================================
-import { W, H, bus } from './core.js?v=302278';
-import { ui, button, toast } from './ui.js?v=302278';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=302278';
-import { art } from './olart.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { olMobGold } from './oldata.js?v=302278';
-import { instKit, actState, reward, DAILY } from './olinst.js?v=302278';
-import { askBox } from './olbao.js?v=302278';
-import { daoIcon } from './oldv.js?v=302278';
-import { TT, TT_ID, TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID, HANG, SINH, HO, TEN_N, TEN_G, TONG } from './olsdd.js?v=302278';
-import { tach } from './olngu.js?v=302278';
+import { W, H, bus } from './core.js?v=317196';
+import { ui, button, toast } from './ui.js?v=317196';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=317196';
+import { art } from './olart.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { olMobGold } from './oldata.js?v=317196';
+import { instKit, actState, reward, DAILY } from './olinst.js?v=317196';
+import { askBox } from './olbao.js?v=317196';
+import { daoIcon } from './oldv.js?v=317196';
+import { TT, TT_ID, TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID, HANG, SINH, HO, TEN_N, TEN_G, TONG } from './olsdd.js?v=317196';
+import { tach } from './olngu.js?v=317196';
 
 const K = instKit(), { TABS, VIEW, LEFT, head } = K, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), pickR = L => L[Math.floor(Math.random() * L.length)];
 DAILY.sd = 3; export const SD_LV = 10, sdOf = o => o.sd || (o.sd = { n: 0, kc: {}, best: null, kt: null });
@@ -87,7 +87,7 @@ function ketDoi(game, k) {
 }
 
 // ============================================================ GIAO DIỆN
-const SP = { auto: 1, t: 0, sc: 0 }, CX = 340, CY = 341, RX = 131, RY = 140, KV = [0, 'rgba(185,174,150,1)', INK, '#ffb0a0', '#ffd76a'];
+const SP = { auto: 1, t: 0, sc: 0 }, CX = 340, CY = 341, RX = 131, RY = 140;
 const dongs = (ctx, s, w, sz) => { ctx.font = `${sz}px sans-serif`; const L = []; let c = ''; for (const q of tach(s)) { const t = c ? c + ' ' + q : q; if (ctx.measureText(t).width * 1.03 > w && c) { L.push(c); c = q; } else c = t; } if (c) L.push(c); return L; };
 function guong(ctx, i, t) {   // tranh hiện trong lòng gương
   if (i == null) return; const n = i < 12 ? 'olu_sd1' : 'olu_sd2', im = art(n), j = i % 12; if (SP.im !== i) { SP.im = i; SP.it = now(); } const k = clamp((now() - SP.it) / 700, 0, 1); if (!im) return; const sw = im.width / 4, sh = im.height / 3, z = Math.max(RX * 2 / sw, RY * 2 / sh) * (1.1 - 0.08 * k); ctx.save(); ctx.beginPath(); ctx.ellipse(CX, CY, RX, RY, 0, 0, 7); ctx.clip(); ctx.globalAlpha = k; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (j % 4) * sw, Math.floor(j / 4) * sh, sw, sh, CX - sw * z / 2 + Math.sin(t * 0.5) * 3, CY - sh * z / 2, sw * z, sh * z); ctx.globalAlpha = 1; const g = ctx.createRadialGradient(CX, CY, RX * 0.55, CX, CY, RY * 1.02); g.addColorStop(0, 'rgba(10,16,40,0)'); g.addColorStop(1, 'rgba(10,16,40,0.75)'); ctx.fillStyle = g; ctx.fillRect(CX - RX, CY - RY, RX * 2, RY * 2);
@@ -147,4 +147,3 @@ VIEW.sd = (ctx, game, o, A, x, y, w, h) => {
   const rx = x + 480, rw = w - 500; txt(ctx, S.best ? `Đời hay nhất: ${KC[S.best.k].n}` : 'Chưa soi gương lần nào', rx, y + 96, 18, '#ffe9a0', { bold: true, max: rw }); txt(ctx, S.best ? `hạng ${S.best.h} · ${S.best.p} điểm · sống ${fmt(S.best.t)} năm · đã sống ${S.n} đời` : 'Mỗi đời chừng ba tới năm phút, dừng lúc nào cũng được', rx, y + 120, 14, INK, { max: rw }); txt(ctx, `Hôm nay còn ${n}/${DAILY.sd} lượt có thưởng${ve ? ` · ${ve} Mảnh Gương` : ''}`, rx, y + 146, 14.5, n || ve ? '#9fe68a' : '#ffb890', { bold: true, max: rw }); if (S.kt) txt(ctx, `Mang theo từ kiếp trước: ${TB[S.kt].n}`, rx, y + 170, 14, TL_COL[TB[S.kt].r], { max: rw }); button(ctx, R ? (R.st === 'song' ? `Sống tiếp · ${fmt(R.t)} tuổi` : 'Mở gương') : 'Mở gương', rx, y + 194, 240, 52, () => sdStart(game), { size: 18, primary: true });
   const y1 = y + 278, N = Object.keys(S.kc).length; ctx.fillStyle = 'rgba(255,255,255,0.045)'; ctx.beginPath(); ctx.roundRect(x, y1, w, h - 278, 12); ctx.fill(); txt(ctx, `Kết cục đã thấy ${N}/${KC_ID.length}`, x + 16, y1 + 28, 16, GOLD, { bold: true }); txt(ctx, `điểm khởi đầu ${P0(o)} · cứ bốn kết cục thì +1`, x + w - 16, y1 + 28, 13.5, DIM, { align: 'right' }); const c = 4, cw = (w - 32 - 24) / c, ch = Math.floor((h - 278 - 46) / Math.ceil(KC_ID.length / c)); [...KC_ID].sort((a, b) => KC[a].p - KC[b].p).forEach((k, i) => { const E = KC[k], co = S.kc[k], cx = x + 16 + (i % c) * (cw + 8), cy = y1 + 40 + Math.floor(i / c) * ch; ctx.fillStyle = co ? 'rgba(160,195,255,0.12)' : 'rgba(255,255,255,0.03)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch - 5, 8); ctx.fill(); txt(ctx, co ? E.n : '? ? ?', cx + 12, cy + ch / 2 + 2, 14, co ? E.c : 'rgba(190,180,160,0.45)', { bold: !!co, max: cw - 46 }); if (co) { txt(ctx, `×${co}`, cx + cw - 10, cy + ch / 2 + 2, 12.5, DIM, { align: 'right' }); ui.buttons.push({ x: cx, y: cy, w: cw, h: ch - 5, onClick: () => toast(`${E.n}: ${E.d}`, true) }); } }); void daoIcon;
 };
-export const thuSD = { nhip, chon, vaoDoi, rut, dpO };   // dùng cho kiểm thử

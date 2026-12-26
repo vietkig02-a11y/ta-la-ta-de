@@ -6,24 +6,25 @@
 //  · Mỗi ngày 2 chuyến (Mảnh Bản Đồ Bí Cảnh cho thêm chuyến). Rút lui mang về đủ, ngã xuống mang về một nửa. Đang đi dở thì thoát ra vào lại vẫn còn
 //  Dữ liệu: olbcd.js · phòng đánh dựng trên bộ công cụ của olinst.js
 // ============================================================
-import { W, H, bus } from './core.js?v=302278';
-import { addText, addFx, fx } from './combat.js?v=302278';
-import { ui, button, toast } from './ui.js?v=302278';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=302278';
-import { art, cell, cover } from './olart.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { atlases } from './entities.js?v=302278';
-import { olMobGold, olBranch, OL_BRLV } from './oldata.js?v=302278';
-import { olRefresh } from './online.js?v=302278';
-import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=302278';
-import { klMark } from './olketlieu.js?v=302278';
-import { skImg, skStrike } from './olskfx.js?v=302278';
-import { ccSet } from './olcc.js?v=302278';
-import { askBox } from './olbao.js?v=302278';
-import { HX } from './olx.js?v=302278';
-import { addDiem, daoIcon, PT_NAME } from './oldv.js?v=302278';
-import { CB, CB_COL, CB_R, NG, BC, AFX, EV, EV_ID, NH, NH_ID, SINH, KHAC, QUAI, QUAI_N } from './olbcd.js?v=302278';
-import { tach } from './olngu.js?v=302278';
+import { W, H, bus } from './core.js?v=317196';
+import { addText, addFx, fx } from './combat.js?v=317196';
+import { ui, button, toast } from './ui.js?v=317196';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=317196';
+import { art, cell, cover } from './olart.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { atlases } from './entities.js?v=317196';
+import { olMobGold, olBranch, OL_BRLV } from './oldata.js?v=317196';
+import { olRefresh } from './online.js?v=317196';
+import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=317196';
+import { klMark } from './olketlieu.js?v=317196';
+import { skImg, skStrike } from './olskfx.js?v=317196';
+import { ccSet } from './olcc.js?v=317196';
+import { askBox } from './olbao.js?v=317196';
+import { HX } from './olx.js?v=317196';
+import { addDiem, daoIcon, PT_NAME } from './oldv.js?v=317196';
+import { hiemThuong } from './olpham.js?v=317196';
+import { CB, CB_COL, CB_R, NG, BC, AFX, EV, EV_ID, NH, NH_ID, SINH, KHAC, QUAI, QUAI_N } from './olbcd.js?v=317196';
+import { tach } from './olngu.js?v=317196';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, go, finish, raise, banner, foes, spot, mob, marksTick, head } = K;
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), TAU = Math.PI * 2, pc = v => Math.round(v * 100) + '%';
@@ -161,7 +162,7 @@ MODE.bc = {
     const o = game.state.ol, R = run(o); if (!R) return; if (D.ph === 'map') { p.hp = Math.max(1, R.hp * p.maxHp); p.qi = R.qi * p.maxQi; if (D.op > 0 && (D.op -= dt) <= 0) ui.panel = 'olbc'; return; }
     marksTick(game, D, dt); for (const m of D.marks) if (m.fol && m.t < m.T - 0.5) { m.x = p.x; m.y = p.y; }
     if (D.safe) { const S = D.safe; S.t += dt; if (S.t >= S.T) { D.safe = null; fx.shake = Math.max(fx.shake, 14); bus.emit('sfx', 'crash'); addFx('shock', 960, 660, { life: 0.9, R: 700, col: [255, 90, 160], world: true }); if (!p.dead && !S.L.some(q => Math.hypot(p.x - q[0], (p.y - q[1]) * 1.6) < q[2] + 8)) { p.hurt(Math.round(p.maxHp * S.k), S.e, { projectile: true }); addText(p.x, p.y - 170, 'Bị nước Vong Xuyên cuốn', '#ff9ac0', 20); } else if (!p.dead) addText(p.x, p.y - 170, 'Đứng vững!', '#9fffb0', 20); } }
-    if (p.dead) { if (hc(R, 7)) { if ((D.rz = (D.rz ?? 1.4) - dt) <= 0) { D.rz = null; R.cb = R.cb.filter(i => i !== 7); raise(game, 0.45); D.marks = []; addFx('shock', p.x, p.y, { life: 0.8, R: 260, col: [255, 150, 60], world: true }); toast('Bất Tử Điểu Vũ cháy hết, ngươi đứng dậy từ tro tàn!', true); bus.emit('sfx', 'upgrade'); } return; } if (p.deadT > 1.3) ketThuc(game, 'chet'); return; }
+    if (p.dead) { if (hc(R, 7)) { if ((D.rz = (D.rz ?? 1.4) - dt) <= 0) { D.rz = null; R.cb = R.cb.filter(i => i !== 7); raise(game, 0.45); D.marks = []; addFx('shock', p.x, p.y, { life: 0.8, R: 260, col: [255, 150, 60], world: true }); toast('Bất Tử Điểu Vũ cháy hết, ngươi đứng dậy từ tro tàn!', true); bus.emit('sfx', 'hoi_sinh'); } return; } if (p.deadT > 1.3) ketThuc(game, 'chet'); return; }
     D.tf += dt; const F = foes(game); D.kill = D.kill || 0; for (const e of game.enemies) if (e._bc && e.dead && !e._dm) { e._dm = 1; D.kill++; if (e._af === 'bao') zone(D, null, { x: e.x, y: e.y, r: 175, T: 1.25, k: 0.24, col: '255,110,50', big: 1 }); }
     for (const e of F) if (e._af === 'phan' && e.hp < e.maxHp * 0.5) { e._af = ''; for (const s of [-1, 1]) { const c = mob(game, e.olType || theme(R).tinh[0][0], 'Bóng ' + (R.fight.name || theme(R).tinh[0][1]), R.lv, e.x + s * 110, e.y + 20, 'mob', 1.5, 1, true); if (c) { c._bc = 1; c.scale = (c.scale || 1) * 0.95; } } addText(e.x, e.y - 190, 'Phân thân!', '#ffb08a', 20); }
     // bạn đồng hành: kiếm linh, ấu long
@@ -196,6 +197,7 @@ function ketThuc(game, kq, lan) {
   const it = {}; for (const i in B.items) { const n = Math.floor(B.items[i] * k + 1e-6); if (n) it[i] = n; } if (kq === 'thang' && lan) { o.tt = (o.tt || 0) + 10; L.push([`Lần đầu phá giải ${T.n}: +10 tiên thạch`, '#7fd8ff']); }
   if (B.exp > 0 || B.gold > 0) L.push(...reward(game, { exp: B.exp * k, gold: (B.gold + R.chau * olMobGold(R.lv) * 0.5) * k, stone: Math.round(B.stone * k), gems: Math.floor(B.gems * k), gemL: o.lv >= 60 ? 3 : 2, gear: B.gear.slice(0, Math.ceil(B.gear.length * k)), items: it })); if (R.ap) L.push(['Ấu long phá vỏ, để lại viên long châu rồi bay đi', '#ffb46a']);
   if (kq === 'thang') { const br = o.lv >= OL_BRLV ? olBranch(o) : null; if (br) { addDiem(o, 20, 'phá giải bí cảnh', true); L.push([`+20 ${PT_NAME[br].toLowerCase()}`, br === 'm' ? '#ff9a8a' : '#ffe28a']); } }
+  if (kq !== 'chet' && sau >= 5) L.push(...hiemThuong(game, 'bicanh', kq === 'thang' ? 2 : 0));
   S.run = null; BK = null; const D = game._inst; if (!D) { save(game.state); toast('Đã khép lại chuyến thám hiểm.', true); return; } D.ph = 'end';
   finish(game, kq !== 'chet', kq === 'thang' ? 'PHÁ GIẢI BÍ CẢNH' : kq === 'rut' ? 'RÚT LUI AN TOÀN' : 'NGÃ XUỐNG TRONG BÍ CẢNH', kq === 'thang' ? `${T.n} · mang ra ${R.cb.length} cổ bảo thì tan thành cát, chỉ kinh nghiệm là còn lại` : kq === 'rut' ? `Tới tầng ${sau}/8 rồi quay về, mang theo tất cả những gì nhặt được` : `Tới tầng ${sau}/8 · có người kéo ngươi ra, chỉ còn một nửa hành lý`, L, ['Đi chuyến nữa', () => { instLeave(G()); setTimeout(() => { ui.actTab = 'bc'; ui.panel = 'olact'; }, 80); }]); save(game.state);
 }
@@ -248,7 +250,7 @@ const LOP = {
   },
   buon(ctx, game, R, T) {
     const [x, y, w, h] = khung(ctx, T, 1120, 520), S = R.shop, X = ctxR(game, R), k = 1; cell(ctx, 'olu_bcnut', 4, 2, 5, x + 72, y + 66, 96); txt(ctx, 'Thương nhân đèn lồng', x + 134, y + 54, 25, '#ffcf8a', { bold: true }); txt(ctx, '“Hàng thật giá thật. Người chết không khiếu nại, người sống thì tiện tay mua thêm.”', x + 134, y + 82, 15, DIM, { max: w - 420 }); ngoc(ctx, x + w - 210, y + 46, 12); txt(ctx, `${R.chau} linh châu`, x + w - 190, y + 53, 18, '#bff0ff', { bold: true });
-    S.L.forEach((q, j) => { const cx = x + 30 + j * 236, C = CB[q.k], c = q.c, du2 = R.chau >= c, ban = hc(R, q.k); the(ctx, cx, y + 116, 224, 300, () => { if (!du2) return toast('Không đủ linh châu.', false); X.chau(-c); X.cho(q.k); olRefresh(game); bus.emit('sfx', 'upgrade'); save(game.state); }, { off: ban, col: CB_COL[C.r] }); ctx.save(); if (ban) ctx.globalAlpha = 0.4; cell(ctx, 'olu_cobao', 5, 4, q.k, cx + 112, y + 178, 104); txt(ctx, C.n, cx + 112, y + 254, 17.5, CB_COL[C.r], { align: 'center', bold: true, max: 208 }); wrap(ctx, C.d, cx + 12, y + 280, 200, 14, 19, INK, 4, 'center'); ctx.restore(); txt(ctx, ban ? 'Đã mua' : `${c} linh châu`, cx + 112, y + 400, 17, ban ? '#9fe68a' : du2 ? '#bff0ff' : '#ff9a7a', { align: 'center', bold: true }); });
+    S.L.forEach((q, j) => { const cx = x + 30 + j * 236, C = CB[q.k], c = q.c, du2 = R.chau >= c, ban = hc(R, q.k); the(ctx, cx, y + 116, 224, 300, () => { if (!du2) return toast('Không đủ linh châu.', false); X.chau(-c); X.cho(q.k); olRefresh(game); bus.emit('sfx', 'bac'); save(game.state); }, { off: ban, col: CB_COL[C.r] }); ctx.save(); if (ban) ctx.globalAlpha = 0.4; cell(ctx, 'olu_cobao', 5, 4, q.k, cx + 112, y + 178, 104); txt(ctx, C.n, cx + 112, y + 254, 17.5, CB_COL[C.r], { align: 'center', bold: true, max: 208 }); wrap(ctx, C.d, cx + 12, y + 280, 200, 14, 19, INK, 4, 'center'); ctx.restore(); txt(ctx, ban ? 'Đã mua' : `${c} linh châu`, cx + 112, y + 400, 17, ban ? '#9fe68a' : du2 ? '#bff0ff' : '#ff9a7a', { align: 'center', bold: true }); });
     const A = [['hp', 'Bát canh nóng', '+30% khí huyết', 45, () => X.hp(0.3)], ['lo', 'Mua tin', 'biết trước các kỳ ngộ', 25, () => X.lo()], ['ng', 'Bùa giải nguyền', R.ng.length ? 'giải hết lời nguyền' : 'ngươi không bị nguyền', 35, () => X.giai()]]; A.forEach(([id, a, b, c, f], i) => { const oy = y + 116 + i * 102, off = !S[id] || (id === 'ng' && !R.ng.length) || (id === 'lo' && R.lo); the(ctx, x + 742, oy, w - 772, 92, () => { if (R.chau < c * k) return toast('Không đủ linh châu.', false); X.chau(-c); f(); S[id] = 0; bus.emit('sfx', 'ding'); save(game.state); }, { off }); txt(ctx, a, x + 762, oy + 36, 18, off ? DIM : '#fff3d8', { bold: true, max: 220 }); txt(ctx, b, x + 762, oy + 62, 14, off ? DIM : '#bfe8c0', { max: 230 }); txt(ctx, S[id] ? `${c}` : 'xong', x + w - 56, oy + 54, 20, off ? DIM : R.chau >= c ? '#bff0ff' : '#ff9a7a', { align: 'right', bold: true }); });
     button(ctx, 'Đi tiếp', x + w - 262, y + h - 74, 232, 50, () => { R.step = 'map'; R.shop = null; save(game.state); }, { size: 18, primary: true });
   },

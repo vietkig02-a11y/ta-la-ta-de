@@ -1,18 +1,18 @@
 // BẢNG KỸ NĂNG bản Online: người nửa sáng nửa tối (olu_kinhmach) với 8 huyệt chiêu + 3 huyệt tâm pháp bên trái,
 // danh sách chiêu dạng thẻ lớn bên phải (bấm + để nâng ngay), chi tiết chiêu đang chọn ở dưới. Chữ to, không ô nào che nhau.
-import { W, H } from './core.js?v=302278';
-import { ui, button, toast } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=302278';
-import { art } from './olart.js?v=302278';
-import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_RANGE, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=302278';
-import { dtIcon, dtText } from './oldt.js?v=302278';
-import { olState, olStats, olRefresh, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=302278';
-import { skIcon, skArt } from './olcity.js?v=302278';
-import { askTay } from './olbranch.js?v=302278';
-import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=302278';
-import { extIcon } from './olngui.js?v=302278';
-import { tach } from './olngu.js?v=302278';
+import { W, H } from './core.js?v=317196';
+import { ui, button, toast } from './ui.js?v=317196';
+import './quest.js?v=317196';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=317196';
+import { art } from './olart.js?v=317196';
+import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=317196';
+import { dtIcon, dtText } from './oldt.js?v=317196';
+import { olState, olStats, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=317196';
+import { skIcon, skArt } from './olcity.js?v=317196';
+import { askTay } from './olbranch.js?v=317196';
+import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=317196';
+import { extIcon } from './olngui.js?v=317196';
+import { tach } from './olngu.js?v=317196';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
 // vị trí huyệt trên tranh (phần trăm ngang, dọc) và tên huyệt
@@ -27,7 +27,7 @@ export function drawOlSkill(ctx, game) {
   const N = SK.length + PS.length; if (ui.skSel == null || !(ui.skSel < N)) ui.skSel = 0;
   const info = k => { const act = k < SK.length, i = act ? k : k - SK.length, s = act ? SK[i] : PS[i], lv = (act ? o.sk[i] : o.pas[i]) || 0, n = lv + 1, need = act ? olSkNeed(s, n) : olPasNeed(s, n), cost = act ? olSkGold(s, n) : olSkGold(s, n) * 2, eff = act ? skLvOf(s, lv, S2) : lv ? Math.min(OL_SKTOP, lv + (S2.skDf || 0)) : 0; return { act, i, k, s, lv, n, need, cost, eff, can: lv < OL_SKMAX && o.lv >= need && o.skPts > 0 && o.gold >= cost }; };
   const XT = SK.map((s, i) => olSlot(o, i));   // chiêu nghề ẩn, thế lực đang thế chỗ
-  const icon = (I, cx, cy, r, own) => { const dim = !I.lv; if (I.act && XT[I.i] && !own) extIcon(ctx, XT[I.i].s, cx, cy, r); else if (I.act) { if (I.s.t === 'pbuff' || !skIcon(ctx, o.cls, I.i, cx, cy, r, dim, I.s.oart && I.s.art)) { ctx.fillStyle = '#1a1220'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); txt(ctx, I.s.t === 'pbuff' ? '✧' : String(I.i + 1), cx, cy + r * 0.4, r * 1.1, dim ? '#8a8278' : rgb(C.col), { align: 'center', bold: true }); } } else if (I.s.dt) { ctx.fillStyle = '#120a14'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.save(); if (dim) ctx.globalAlpha = 0.45; dtIcon(ctx, I.s.dt, cx, cy, r * 2.15); ctx.restore(); } else if (!skIcon(ctx, o.cls, 7 + I.i, cx, cy, r, dim)) txt(ctx, '☯', cx, cy + r * 0.4, r * 1.2, dim ? '#8a8278' : rgb(C.col), { align: 'center' }); };
+  const icon = (I, cx, cy, r, own) => { const dim = !I.lv; if (I.act && XT[I.i] && !own) extIcon(ctx, XT[I.i].s, cx, cy, r); else if (I.act) { if (!skIcon(ctx, o.cls, I.i, cx, cy, r, dim, I.s.oart && I.s.art)) { ctx.fillStyle = '#1a1220'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); txt(ctx, String(I.i + 1), cx, cy + r * 0.4, r * 1.1, dim ? '#8a8278' : rgb(C.col), { align: 'center', bold: true }); } } else if (I.s.dt) { ctx.fillStyle = '#120a14'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.save(); if (dim) ctx.globalAlpha = 0.45; dtIcon(ctx, I.s.dt, cx, cy, r * 2.15); ctx.restore(); } else if (!skIcon(ctx, o.cls, 7 + I.i, cx, cy, r, dim)) txt(ctx, '☯', cx, cy + r * 0.4, r * 1.2, dim ? '#8a8278' : rgb(C.col), { align: 'center' }); };
   txt(ctx, `Kỹ Năng · ${C.name}`, x + 28, y + 40, 25, GOLD, { bold: true }); txt(ctx, `${OL_BRNAME[o.cls] ? OL_BRNAME[o.cls][br] : ''}${o.br ? ` (${OL_BRANCH[br].name})` : ''}`, x + 290, y + 40, 16, br === 'm' ? '#d9a8ff' : '#ffe28a', { bold: true, max: 170 });
   button(ctx, '✕', x + w - 54, y + 12, 40, 36, () => { ui.panel = null; }, { size: 17 });
 

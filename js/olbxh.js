@@ -7,25 +7,25 @@
 //  · Mỗi ngày nhận thưởng một lần theo hạng cao nhất đang có trên các bảng
 //  Người khác trên bảng do máy điều khiển, chỉ số tăng dần theo ngày (nền ngày SAN). Có máy chủ thật thì thay nguoi() bằng danh sách của máy chủ.
 // ============================================================
-import { W, H, bus } from './core.js?v=302278';
-import { ui, button, toast, note, portrait } from './ui.js?v=302278';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { art, cell, cover } from './olart.js?v=302278';
-import { atlases } from './entities.js?v=302278';
-import { idlePose } from './sprites.js?v=302278';
-import { OL_CLASSES, olExpNeed } from './oldata.js?v=302278';
-import { olStats } from './online.js?v=302278';
-import { powerOf } from './olluat.js?v=302278';
-import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=302278';
-import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=302278';
-import { emblem, ladder, rankOf, actState } from './olinst.js?v=302278';
-import { bangRank } from './olquay.js?v=302278';
-import { bangXH } from './olwdiem.js?v=302278';
-import { ogState } from './olgear.js?v=302278';
-import { OPET } from './olpetd.js?v=302278';
-import { AO, MOC, aoIc, maAo } from './olnghe.js?v=302278';
-import { dressOf } from './olvk.js?v=302278';
+import { W, H, bus } from './core.js?v=317196';
+import { ui, button, toast, note, portrait } from './ui.js?v=317196';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { art, cell } from './olart.js?v=317196';
+import { atlases } from './entities.js?v=317196';
+import { idlePose } from './sprites.js?v=317196';
+import { OL_CLASSES, olExpNeed } from './oldata.js?v=317196';
+import { olStats } from './online.js?v=317196';
+import { powerOf } from './olluat.js?v=317196';
+import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=317196';
+import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=317196';
+import { emblem, ladder, rankOf, actState } from './olinst.js?v=317196';
+import { bangRank } from './olquay.js?v=317196';
+import { bangXH } from './olwdiem.js?v=317196';
+import { ogState } from './olgear.js?v=317196';
+import { OPET } from './olpetd.js?v=317196';
+import { AO, MOC, aoIc, maAo } from './olnghe.js?v=317196';
+import { dressOf } from './olvk.js?v=317196';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const today = () => new Date().toLocaleDateString('en-CA'), SAN = 20812, ngay = () => Math.floor(Date.now() / 864e5), tuoi = () => Math.max(0, ngay() - SAN);
@@ -95,7 +95,6 @@ const cap = id => { const q = nguoi().find(p => p.id === id); return q ? q.lv : 
 export const BXH = Object.keys(DV);
 let KQ = {};   // đệm mỗi bảng 1,5 giây
 export function bangCua(o, k) { const c = KQ[k], t = now(); if (c && c.o === o && t - c.t < 1500 && !(k === 'lc' && LC.i < 26)) return c.L; const L = DV[k][4](o); KQ[k] = { o, t, L }; return L; }
-export const hangCua = (o, k) => bangCua(o, k).findIndex(q => q.me) + 1;
 // hạng cao nhất trên năm bảng chính và các bảng phụ có tên mình với số điểm khác 0
 export function hangTot(o) { let b = { h: 999, k: 'lv' }; for (const k of BXH) { const L = bangCua(o, k), i = L.findIndex(q => q.me); if (i >= 0 && L[i].v > 0 && i + 1 < b.h) b = { h: i + 1, k }; } return b; }
 export const bic = (ctx, i, x, y, s, a = 1) => {   // olu_bxic: 5 cột × 4 dòng; số âm: tờ olu_wic (ô −i − 1), từ −100: huy hiệu bang
@@ -107,7 +106,7 @@ export const bic = (ctx, i, x, y, s, a = 1) => {   // olu_bxic: 5 cột × 4 dò
 // ---------- THƯỞNG HẠNG MỖI NGÀY ----------
 const THUONG = [[1, 8, 25], [3, 5, 18], [10, 3, 12], [30, 1, 8], [999, 0, 5]];   // tới hạng · tiên thạch · đá cường hóa
 const thuong = h => THUONG.find(q => h <= q[0]) || THUONG[4];
-function nhan(game) { const o = game.state.ol, b = hangTot(o), q = thuong(b.h); if (o.bxhD === today()) return toast('Hôm nay đã nhận thưởng hạng.', false); o.bxhD = today(); o.tt = (o.tt || 0) + q[1]; ogState(game.state).stone += q[2]; toast(`Thưởng hạng ${b.h} bảng ${DV[b.k][0]}: ${q[1] ? `+${q[1]} tiên thạch · ` : ''}+${q[2]} đá cường hóa`, true); bus.emit('sfx', 'upgrade'); save(game.state); }
+function nhan(game) { const o = game.state.ol, b = hangTot(o), q = thuong(b.h); if (o.bxhD === today()) return toast('Hôm nay đã nhận thưởng hạng.', false); o.bxhD = today(); o.tt = (o.tt || 0) + q[1]; ogState(game.state).stone += q[2]; toast(`Thưởng hạng ${b.h} bảng ${DV[b.k][0]}: ${q[1] ? `+${q[1]} tiên thạch · ` : ''}+${q[2]} đá cường hóa`, true); bus.emit('sfx', 'bac'); save(game.state); }
 globalThis.__olBxhHot = o => o.lv >= 10 && o.bxhD !== today();
 
 // ---------- GIAO DIỆN ----------
@@ -123,7 +122,7 @@ export function drawBxh(ctx, game) {
   ctx.save(); ctx.beginPath(); ctx.roundRect(x + 6, y + 6, w - 12, h - 12, 10); ctx.clip(); { const im = art('olu_bxbg'), dw = w - 12, dh = dw * 0.5625, g = ctx.createLinearGradient(0, y + h * 0.6, 0, y + h * 0.8); if (im) ctx.drawImage(im, x + 6, y + 6 - dh * NHAC, dw, dh); g.addColorStop(0, 'rgba(12,10,16,0.12)'); g.addColorStop(1, 'rgba(12,10,16,0.97)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); } ctx.restore();
   txt(ctx, 'Bảng Xếp Hạng', x + 26, y + 40, 26, GOLD, { bold: true, stroke: 4 }); button(ctx, '✕', x + w - 52, y + 12, 38, 36, () => { ui.panel = null; }, { size: 16 });
   // danh sách bảng: hai cột
-  const n = BXH.length, rh = n > 16 ? 56 : 71, is = n > 16 ? 34 : 44; BXH.forEach((id, i) => { const c = i % 2, cx = x + 18 + c * 134, cy = y + 58 + Math.floor(i / 2) * (rh + 5), on = id === k, Q = DV[id]; ctx.fillStyle = on ? 'rgba(120,78,24,0.92)' : 'rgba(18,12,14,0.78)'; ctx.beginPath(); ctx.roundRect(cx, cy, 128, rh, 9); ctx.fill(); ctx.strokeStyle = on ? '#ffd76a' : 'rgba(217,181,106,0.3)'; ctx.lineWidth = on ? 2.2 : 1; ctx.stroke(); bic(ctx, Q[1], cx + 64 - is / 2, cy + 2, is, on ? 1 : 0.85); txt(ctx, Q[0], cx + 64, cy + rh - 9, 12.5, on ? '#ffe9a0' : INK, { align: 'center', bold: true, max: 120 }); ui.buttons.push({ x: cx, y: cy, w: 128, h: rh, onClick: () => { if (ui.bxh !== id) { ui.bxh = id; ui.bxhP = 0; bus.emit('sfx', 'pop'); } } }); }); void n;
+  const n = BXH.length, rh = n > 16 ? 56 : 71, is = n > 16 ? 34 : 44; BXH.forEach((id, i) => { const c = i % 2, cx = x + 18 + c * 134, cy = y + 58 + Math.floor(i / 2) * (rh + 5), on = id === k, Q = DV[id]; ctx.fillStyle = on ? 'rgba(120,78,24,0.92)' : 'rgba(18,12,14,0.78)'; ctx.beginPath(); ctx.roundRect(cx, cy, 128, rh, 9); ctx.fill(); ctx.strokeStyle = on ? '#ffd76a' : 'rgba(217,181,106,0.3)'; ctx.lineWidth = on ? 2.2 : 1; ctx.stroke(); bic(ctx, Q[1], cx + 64 - is / 2, cy + 2, is, on ? 1 : 0.85); txt(ctx, Q[0], cx + 64, cy + rh - 9, 12.5, on ? '#ffe9a0' : INK, { align: 'center', bold: true, max: 120 }); ui.buttons.push({ x: cx, y: cy, w: 128, h: rh, onClick: () => { if (ui.bxh !== id) { ui.bxh = id; ui.bxhP = 0; bus.emit('sfx', 'click'); } } }); }); void n;
   const L = bangCua(o, k), mi = L.findIndex(q => q.me), cho = k === 'lc' && LC.i < 26, rx = x + 292, rw = w - 310;
   txt(ctx, D[0], rx + 8, y + 40, 24, D[2], { bold: true, stroke: 4 }); txt(ctx, cho ? 'Đang tính lực chiến của các cao thủ…' : D[5], rx + 8, y + 62, 13.5, '#e9dcc4', { stroke: 3, max: rw - 80 });
   // ba bệ
@@ -137,5 +136,4 @@ export function drawBxh(ctx, game) {
   if (pages > 1) { button(ctx, '‹', rx + 372, by - 2, 42, 38, () => { ui.bxhP = Math.max(0, pg - 1); }, { size: 20 }); txt(ctx, `${4 + pg * P}–${Math.min(L.length, 51, 3 + (pg + 1) * P)}`, rx + 446, by + 23, 15, INK, { align: 'center', bold: true, stroke: 3 }); button(ctx, '›', rx + 478, by - 2, 42, 38, () => { ui.bxhP = Math.min(pages - 1, pg + 1); }, { size: 20 }); }
   if (o.bxhD === today()) txt(ctx, 'Hôm nay đã nhận thưởng hạng', x + w - 24, by + 23, 14, '#9fe68a', { align: 'right', bold: true, stroke: 3 }); else { const b = hangTot(o), q = thuong(b.h); button(ctx, `Thưởng hạng ${b.h > 99 ? '99+' : b.h}: ${q[1] ? `${q[1]} tiên thạch · ` : ''}${q[2]} đá`, x + w - 344, by - 3, 322, 40, () => nhan(game), { size: 15, primary: true }); }
 }
-export const moBxh = k => () => { ui.bxh = k || ui.bxh || 'dv'; ui.bxhP = 0; ui.panel = 'olbxh'; };
 void tong; void cell;

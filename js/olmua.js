@@ -1,10 +1,10 @@
 // Bản Online · MUA, ĐỔI NHIỀU PHẦN MỘT LẦN: nút "Số lượng ×N" dùng chung cho mọi cửa hàng. Rời bảng thì số lượng về 1.
-import { bus } from './core.js?v=302278';
-import { ui, button, toast } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { askLine } from './olnhap.js?v=302278';
-import { khoaDoi } from './olkhoa.js?v=302278';
-import { choTrong } from './olhang.js?v=302278';
+import { bus } from './core.js?v=317196';
+import { ui, button, toast } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { askLine } from './olnhap.js?v=317196';
+import { khoaDoi } from './olkhoa.js?v=317196';
+import { choTrong } from './olhang.js?v=317196';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), MAX = 9999;
 export const soLan = () => { if (ui.muaP !== ui.panel) { ui.muaP = ui.panel; ui.muaN = 1; } return ui.muaN || 1; };
@@ -20,5 +20,5 @@ export function muaPhan(game, S) {
   S.tru(S.c * k); const N0 = [...ui.notes], T0 = [...ui.toasts], E = bus.emit; if (k > 1) bus.emit = function (a, ...b) { return a === 'sfx' ? undefined : E.call(bus, a, ...b); };
   try { khoaDoi(game, () => { for (let i = 0; i < k; i++) S.give(game, o); }); } finally { bus.emit = E; }
   if (k > 1) { ui.notes = [...N0, ...ui.notes.filter(q => !N0.includes(q)).slice(-3)].slice(-6); ui.toasts = T0; toast(`${S.v || 'Đổi'} được ${fmt(k)} phần: ${S.n}`, true); } else if (!S.im) toast(`${S.v || 'Đổi'} được ${S.n}`, true);
-  bus.emit('sfx', 'upgrade'); save(st); return k;
+  bus.emit('sfx', 'nhat_hiem'); save(st); return k;
 }

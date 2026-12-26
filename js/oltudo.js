@@ -2,14 +2,14 @@
 // PHÂN LOẠI TRANG BỊ (bản Online): mỗi loại một ngăn (vũ khí, mũ, áo…), xếp món mạnh lên trước, bấm Mặc là đổi ngay
 //  · Mở từ hành trang (bấm món đang mặc hoặc nút Phân loại) · số ▲▼ = lực chiến tăng giảm nếu mặc món đó thay món hiện tại
 // ============================================================
-import { W, H, gfx } from './core.js?v=302278';
-import { ui, button } from './ui.js?v=302278';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=302278';
-import { OG_ALL, OG_Q, ogState, ogIcon, ogName, ogKind, ogLines, ogReq, ogFits, ogWorn, ogEquip, ogUnequip, ogRecalc, phaiOf, PHAI, ogStars, OG_STAR_COL, ogClsName } from './olgear.js?v=302278';
-import { olBranch } from './oldata.js?v=302278';
-import { powerOf } from './olluat.js?v=302278';
-import { moThe } from './olthe.js?v=302278';
-import { cell } from './olart.js?v=302278';
+import { W, H, gfx } from './core.js?v=317196';
+import { ui, button } from './ui.js?v=317196';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=317196';
+import { OG_ALL, OG_Q, ogState, ogIcon, ogName, ogKind, ogLines, ogReq, ogFits, ogWorn, ogEquip, ogUnequip, ogRecalc, phaiOf, PHAI, ogStars, OG_STAR_COL, ogClsName } from './olgear.js?v=317196';
+import { olBranch } from './oldata.js?v=317196';
+import { powerOf } from './olluat.js?v=317196';
+import { moThe } from './olthe.js?v=317196';
+import { cell } from './olart.js?v=317196';
 
 // lực chiến chênh lệch khi thay món đang mặc bằng món này (nhớ lại, chỉ tính khi đồ đang mặc đổi)
 let KEY = '', M = new Map();

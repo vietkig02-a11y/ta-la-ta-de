@@ -9,7 +9,6 @@ export const bus = {
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-export const lerp = (a, b, t) => a + (b - a) * t;
 export const rand = (a, b) => a + Math.random() * (b - a);
 
 // 0=S 1=SW 2=W 3=NW 4=N 5=NE 6=E 7=SE (trục y hướng xuống)
@@ -72,10 +71,9 @@ export const input = {
 // ẢNH GIẢI MÃ SẴN: vẽ <img> lên canvas lần đầu (hoặc sau khi trình duyệt dọn bộ đệm) là giải mã ngay giữa khung hình — tờ lớn mất 0,1–0,4 giây, máy khựng.
 // ImageBitmap giải mã ở luồng phụ rồi nằm yên trong bộ nhớ, lúc đánh nhau chỉ còn việc dán.
 const CIB = typeof createImageBitmap === 'function' && typeof fetch === 'function';
-// HAI TRANG RIÊNG (bản Online và bản cốt truyện): trang này thiếu tệp nào thì lấy ở trang kia
-const LA_OFF = /-off\//.test(location.pathname), GH = /github\.io$/.test(location.hostname);
-export const LINK = { on: GH ? (LA_OFF ? '../ta-la-ta-de/' : './') : './', off: GH ? (LA_OFF ? './' : '../ta-la-ta-de-off/') : 'offline.html' };
-const kia = u => typeof u === 'string' && u.startsWith('assets/') ? (LA_OFF ? '../ta-la-ta-de/' : '../ta-la-ta-de-off/') + u : null;
+// bản cốt truyện nằm ở trang riêng; trang này thiếu tệp nào (thẻ cũ còn mở lúc cập nhật) thì thử lấy ở trang đó
+const OFF = '../ta-la-ta-de-off/', kia = u => typeof u === 'string' && u.startsWith('assets/') ? OFF + u : null;
+export const LINK = { off: OFF };
 export const lay = async (u, o) => { let r = await fetch(u, o); if (r.status === 404 && kia(u)) r = await fetch(kia(u), o); return r; };
 export async function bitmap(url) { if (!CIB) throw new Error('no bitmap'); const r = await lay(url); if (!r.ok) throw new Error('HTTP ' + r.status); return createImageBitmap(await r.blob()); }
 export const isBmp = im => typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap;
@@ -98,14 +96,20 @@ export const assets = {
     });
   },
   async loadJSON(name, src) { const r = await lay(src); this.json[name] = await r.json(); },
-  // ảnh tải sau: lazy(name) tải ngay khi cần; bgLoad() tải ngầm từng ảnh một
-  _lz: {},
+  // ẢNH TẢI KHI CẦN. lazyUrl: tên → đường dẫn; lazy(name) xin tải (chỉ một lần dù nhiều nơi cùng gọi)
+  _lz: {}, lazyUrl: {}, co: {},
   lazy(name) {
-    if (this.img[name]) return Promise.resolve(this.img[name]);
+    const v = this.real(name); if (v) return Promise.resolve(v);
     if (this._lz[name]) return this._lz[name];
-    const u = this.lazyUrl && this.lazyUrl[name]; if (!u) return Promise.reject(new Error('không có ' + name));
-    return (this._lz[name] = (this.noBmp && this.noBmp(name) ? this.loadImage(name, u) : this.loadBmp(name, u)).catch(e => { delete this._lz[name]; throw e; }));
+    const u = this.lazyUrl[name] || (this.skUrl || {})[name]; if (!u) return Promise.reject(new Error('không có ' + name));
+    return (this._lz[name] = (this.noBmp && this.noBmp(name) ? this.loadImage(name, u) : this.loadBmp(name, u)).catch(e => { setTimeout(() => { delete this._lz[name]; }, 4000); throw e; }));
   },
+  // biểu tượng, chân dung, mô hình bản đồ: nơi nào đọc tới assets.img[tên] thì ảnh tự tải, chưa về thì là undefined
+  khiCan(list) { for (const [k, u] of list) { this.lazyUrl[k] = u; this.stub(k, () => { if (!this._lz[k]) this.lazy(k).catch(() => {}); return undefined; }); } },
+  // mô hình bản đồ chưa về kịp: khung trống đúng cỡ (co) để dựng bản đồ trước, về tới thì world.js thế ảnh thật vào
+  khung(k) { const v = this.img[k]; if (v || !this.co[k] || !this.lazyUrl[k]) return v; const c = document.createElement('canvas'); [c.width, c.height] = this.co[k]; c._ph = k; return c; },
+  that(k) { const v = this.img[k]; if (!v || !v._ph) return v; const n = v._lam && v._lam(); if (!n || n._ph) return undefined; this.img[k] = n; return n; },
+  doi(L) { return Promise.all(L.map(k => this.lazy(k).catch(() => null))); },
   // cắt một ô từ ảnh trang; trả undefined nếu trình duyệt hết bộ nhớ canvas (không được làm hỏng khung vẽ)
   cut(im, [x, y, w, h]) {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
@@ -114,30 +118,9 @@ export const assets = {
   },
   // ảnh trang đã tải: chỉ đăng ký ô, tới lần dùng đầu mới cắt ra canvas — điện thoại chỉ cho vài trăm MB canvas,
   // cắt sẵn tất cả lúc mở game làm hành trang / đột phá đen màn hình
-  slicePack(pk, im) { for (const [k, r] of Object.entries(pk.items)) { delete this.img[k]; this._od[k] = this._od[k] || (() => {}); this.stub(k, () => this.cut(im, r)); } },
-  sliceLazyPack(pk) {
-    const tmp = '__lz' + pk.src; return this.loadImage(tmp, pk.src.startsWith('assets/') ? pk.src : 'assets/' + pk.src + (pk.h ? '?h=' + pk.h : '')).then(im => {
-      delete this.img[tmp]; this.slicePack(pk, im);
-    });
-  },
-  // ẢNH THEO YÊU CẦU: trang hiệu ứng chỉ tải khi một ảnh trong trang được dùng; từng ảnh chỉ cắt ra ở lần dùng đầu
-  _od: {},
-  onDemand(packs, after) {
-    for (const pk of packs) {
-      const S = { im: null, req: null }, url = 'assets/' + pk.src + (pk.h ? '?h=' + pk.h : ''), tmp = '__od' + pk.src;
-      // trang Online: giải mã cả trang ở luồng phụ, cắt xong 20 giây thì trả bộ nhớ
-      const page = () => this.bmpPages ? bitmap(url).then(b => { setTimeout(() => { if (S.im === b) { S.im = null; S.req = null; } b.close(); }, 20000); return b; }, () => this.loadImage(tmp, url)) : this.loadImage(tmp, url);
-      const load = () => S.req || (S.req = page().then(im => { S.im = im; delete this.img[tmp]; after && after(); }).catch(() => { setTimeout(() => { S.req = null; }, 4000); }));
-      for (const [k, [x, y, w, h]] of Object.entries(pk.items)) {
-        this._od[k] = load; let ph = null;
-        // ảnh của bản cốt truyện lỡ được gọi tới ở trang Online: trong lúc tải trả tấm trống đúng cỡ
-        const blank = () => { if (!ph) { ph = document.createElement('canvas'); ph.width = w; ph.height = h; ph._ph = 1; if (globalThis.__odLog) globalThis.__odLog.push(k); } return ph; };
-        this.stub(k, () => { if (!S.im) { load(); return pk.story ? blank() : undefined; } ph = null; return this.cut(S.im, [x, y, w, h]); });
-      }
-    }
-  },
+  slicePack(pk, im) { for (const [k, r] of Object.entries(pk.items)) { delete this.img[k]; this.stub(k, () => this.cut(im, r)); } },
   onDemandFiles(list) {
-    for (const [k, url] of list) { let req = null; const load = () => { if (!req) req = this.loadBmp(k, url).then(im => this.keepBmp(k, im, () => { req = null; set(); })).catch(() => { req = null; }); }, set = () => this.stub(k, () => { load(); return undefined; }); this._od[k] = load; set(); }
+    for (const [k, url] of list) { let req = null; const load = () => { if (!req) req = this.loadBmp(k, url).then(im => this.keepBmp(k, im, () => { req = null; set(); })).catch(() => { req = null; }); }, set = () => this.stub(k, () => { load(); return undefined; }); set(); }
   },
   // ô ảnh "ảo": lần đọc đầu mới tạo (make trả undefined khi còn đang tải)
   stub(k, make) {
@@ -152,18 +135,10 @@ export const assets = {
   },
   // ảnh đã có sẵn trong bộ nhớ (không kích hoạt tải)
   real(k) { const d = Object.getOwnPropertyDescriptor(this.img, k); return (d && d.value) || null; },
-  // gói tải lười cần có trước khi vào một chế độ (vd. x_pxo: ảnh pixel bản đồ Online)
-  packReady(re) { return !(this.lazyPacks || []).some(pk => re.test(pk.src) && !pk._done); },
-  needPack(re) { return Promise.all((this.lazyPacks || []).filter(pk => re.test(pk.src)).map(pk => pk._p || (pk._p = this.sliceLazyPack(pk).then(() => { pk._done = true; }, e => { pk._p = null; throw e; })))); },
-  async bgLoad() {
-    if (this._bg) return; this._bg = true;
-    // TẢI NHẸ: chỉ tải trước gói mô hình bản đồ; ảnh nền, nhân vật phụ, bộ binh khí đều tải đúng lúc cần
-    try { await this.needPack(/x_pxo/); } catch (e) {}
-  },
   // giải phóng ảnh nền các bản đồ đã rời đi (mỗi ảnh chiếm hàng chục MB bộ nhớ)
   _gr: [],
   keepGround(k) {
-    if (!k || !this.lazyUrl || !this.lazyUrl[k]) return;
+    if (!k || !this.lazyUrl[k]) return;
     this._gr = this._gr.filter(x => x !== k); this._gr.push(k);
     while (this._gr.length > 2) { const old = this._gr.shift(); delete this.img[old]; delete this._lz[old]; }
   },

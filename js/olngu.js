@@ -4,7 +4,7 @@
 //  Đo chữ và ngắt dòng cũng dùng câu đã dịch (tach: tiếng Trung ngắt từng chữ, tiếng Thái ngắt theo từ). Tiếng Việt: không cài gì, không tốn thêm nhịp nào.
 export const TIENG = [['vi', 'Tiếng Việt', 'VI'], ['en', 'English', 'EN'], ['zh', '简体中文', '中'], ['th', 'ภาษาไทย', 'ไทย']];
 const KEY = 'tld_lang', G = globalThis;
-export const NGU = (() => { if (!G.__OL_ONLY) return 'vi'; try { const v = localStorage.getItem(KEY); return TIENG.some(t => t[0] === v) ? v : 'vi'; } catch (e) { return 'vi'; } })();
+export const NGU = (() => { try { const v = localStorage.getItem(KEY); return TIENG.some(t => t[0] === v) ? v : 'vi'; } catch (e) { return 'vi'; } })();
 G.__NGU = NGU;
 export function doiTieng(m) { if (m === NGU || !TIENG.some(t => t[0] === m)) return false; try { localStorage.setItem(KEY, m); } catch (e) { return false; } setTimeout(() => location.reload(), 60); return true; }
 // phông chữ có đủ mặt chữ Trung, Thái (đặt trước phông của game)

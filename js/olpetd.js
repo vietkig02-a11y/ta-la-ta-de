@@ -1,13 +1,13 @@
 // LINH THÚ (bản Online): không có phẩm cấp, mỗi con một hiệu ứng riêng
 //  a: khi linh thú ra đòn có tỉ lệ gây hiệu ứng (tỉ lệ nhích dần theo cấp) · p: bị động, luôn có tác dụng khi theo chủ
 //  w: độ thường gặp khi ấp trứng (Tỳ Hưu hiếm nhất) · tt: Tứ Linh, không nở từ trứng, chỉ mua bằng tiên thạch
-import { CC, ccSet } from './olcc.js?v=302278';
+import { ccSet } from './olcc.js?v=317196';
 const pc = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%';
 const A = (cc, t, extra) => ({ ty: 'a', cc, t, say: ch => `Khi ra đòn, ${pc(ch)} khiến mục tiêu ${extra}` });
 export const OPET = {
-  tunhi: { w: 10, col: [200, 140, 255], el: 'g_tim', ...A('ngu', 3, 'ngủ mê 3 giây (trúng 3 đòn thì tỉnh)'), tag: 'Ru ngủ' },
+  tunhi: { w: 10, col: [200, 140, 255], el: 'g_tim', ...A('ngu', 1.6, 'ngủ mê 1,6 giây (trúng 3 đòn thì tỉnh)'), ch: [0.04, 0.001], tag: 'Ru ngủ' },
   hongnhi: { w: 12, col: [255, 120, 130], el: 'kientamma', ...A('troi', 2.6, 'bị trói chân 2,6 giây'), tag: 'Trói chân' },
-  hoangnhi: { w: 12, col: [220, 215, 110], el: 'g_doc', ...A('cam', 3.5, 'câm lặng 3,5 giây, không ra được chiêu'), tag: 'Câm lặng' },
+  hoangnhi: { w: 12, col: [220, 215, 110], el: 'g_doc', ...A('cam', 1.8, 'câm lặng 1,8 giây, không ra được chiêu'), ch: [0.04, 0.001], tag: 'Câm lặng' },
   maxa: { w: 10, col: [170, 230, 120], el: 'xaanh', ...A('da', 2, 'hóa đá 2 giây, lúc đó nhận thêm 10% sát thương'), tag: 'Hóa đá' },
   hoalonglan: { w: 8, col: [255, 150, 80], el: 'g_fire', ...A('so', 2, 'khiếp sợ bỏ chạy 2 giây'), tag: 'Khiếp sợ' },
   loilan: { w: 5, col: [130, 170, 255], el: 'g_tim', ...A('choang', 1.6, 'choáng 1,6 giây'), tag: 'Choáng', nw: 1 },

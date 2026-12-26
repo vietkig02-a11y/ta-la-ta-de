@@ -11,6 +11,10 @@ async function trim(c, v) {
     if (/^\d{6}$/.test(w)) { if (w !== v) await c.delete(k); }
     else if (w || q.has('h')) { const o = last.get(u.pathname); if (o) await c.delete(o); last.set(u.pathname, k); }
   }
+  // ảnh, âm thanh của bản cũ mà bản này không còn dùng: xóa cho nhẹ máy
+  const r = await fetch('assets/manifest.json?v=' + v).catch(() => null), m = r && r.ok ? await r.json().catch(() => null) : null; if (!m || !m.images || !m.packs) return;
+  const con = new Set([...m.images, ...m.packs.map(p => p.src)]);
+  for (const k of await c.keys()) { const p = new URL(k.url).pathname.split('/assets/')[1]; if (!p || con.has(p) || !/\.(webp|jpg|png|mp3|ogg|wav|bin)$/.test(p) || (/^(tiny|mounts|pets|am|me|lang|fonts)\//.test(p) && !/^mounts\/m[or]_/.test(p))) continue; await c.delete(k); }
 }
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

@@ -3,23 +3,23 @@
 //  · Chọn server (mỗi server một thế giới): olsv.js · có máy chủ riêng (thư mục server/, Cloudflare Worker) thì ghi địa chỉ vào OL_SERVER trong js/olcfg.js
 //  · Thử nhanh địa chỉ khác: thêm ?olserver=ws://… vào thanh địa chỉ (nhiều địa chỉ cách nhau bằng dấu phẩy, ?olserver=0 để về mặc định)
 //  Nhân vật vẫn lưu trên máy của từng người. Quái chung, trùm chung: oldoi.js · danh sách người chơi, chat: olban.js · giao dịch: olgd.js · đạo lữ: olyen.js · đi buôn: olbuon.js
-import { Phong } from './olp2p.js?v=302278';
-import { W, H, bus, input, gfx } from './core.js?v=302278';
-import { addText } from './combat.js?v=302278';
-import { ui, note, FONT } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { urls, svNow, svTen } from './olsv.js?v=302278';
-import { OL_CLASSES, OL_SAFE, olSkills, olBranch, OL_MAPS } from './oldata.js?v=302278';
-import { ogState } from './olgear.js?v=302278';
-import { powerOf } from './olluat.js?v=302278';
-import { vkInfo, outfitCode } from './olvk.js?v=302278';
-import { ofSetInfo } from './olforge.js?v=302278';
-import { titleByName, drawPlaque } from './oldanh.js?v=302278';
-import { pvpK } from './olluat.js?v=302278';
-import { dtProc, dtTake, dtDeal } from './oldt.js?v=302278';
-import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=302278';
-import { extOf } from './olng.js?v=302278';
-import { HX } from './olx.js?v=302278';
+import { Phong } from './olp2p.js?v=317196';
+import { W, H, bus, input, gfx } from './core.js?v=317196';
+import { addText } from './combat.js?v=317196';
+import { ui, note, FONT } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { urls, svNow, svTen } from './olsv.js?v=317196';
+import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS } from './oldata.js?v=317196';
+import { ogState } from './olgear.js?v=317196';
+import { powerOf } from './olluat.js?v=317196';
+import { vkInfo, outfitCode } from './olvk.js?v=317196';
+import { ofSetInfo } from './olforge.js?v=317196';
+import { titleByName, drawPlaque } from './oldanh.js?v=317196';
+import { pvpK } from './olluat.js?v=317196';
+import { dtProc, dtTake, dtDeal } from './oldt.js?v=317196';
+import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=317196';
+import { extOf } from './olng.js?v=317196';
+import { HX } from './olx.js?v=317196';
 
 const G = () => globalThis.__tldGame, T9 = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const NET = { ph: null, on: false, remotes: new Map(), chat: [], unread: 0, invites: [], party: { lead: '', mem: [] }, posT: 0, st: null, h: new Map() };
@@ -73,12 +73,12 @@ function look(st) { const n = T9(); if (!LK || LK.o !== st.ol || n - LKT > 1200)
 function info() {
   const g = G(), st = NET.st, o = st.ol, L = look(st); return { n: o.nm || (OL_CLASSES[o.cls] || {}).who || 'Vô danh', c: o.cls, br: L.br, lv: o.lv, vt: L.vt, of: L.of, sa: L.sa, lc: L.lc, mh: L.mh, pk: o.pk ? 1 : 0, cl: o.bang ? o.bang.n : '', ti: globalThis.__olTitleName ? globalThis.__olTitleName(st) : '', pet: globalThis.__olPetId ? globalThis.__olPetId(st) : '', mt: o.mountOn ? o.mount || '' : '', dl: o.dl && o.dl.id || '', hid: document.hidden ? 1 : 0, ...(g && g._inst && g._inst.phong ? { ph: g._inst.kind } : {}), ...(globalThis.__olTieuTT ? globalThis.__olTieuTT(o) : {}) };
 }
-const SK = ['cls', 'br', 'brV', 'lv', 'dp', 'dpPts', 'attr', 'pas', 'sk', 'skset', 'skv', 'title', 'titlesU', 'mount', 'ach', 'kills', 'gb', 'cos', 'bk', 'nc'];
+const SK = ['cls', 'br', 'brV', 'lv', 'dp', 'dpG', 'dpPts', 'attr', 'pas', 'sk', 'skset', 'skv', 'title', 'titlesU', 'mount', 'ach', 'kills', 'gb', 'cos', 'bk', 'nc'];
 function sheet() { const o = NET.st.ol, g = ogState(NET.st), worn = g.bag.filter(it => Object.values(g.on).includes(it.uid)), d = { online: true, items: {}, gems: {}, auto: {}, gear: { on: g.on, on2: {}, bag: worn.map(it => ({ ...it, _m: undefined })), seq: g.seq, stone: 0, _v4: 1 }, pets: o.pets ? { active: o.pets.active, list: (o.pets.list || []).filter(p => p.uid === o.pets.active || p.id === o.pets.active).slice(0, 1), eggs: [0, 0, 0, 0], seq: 1 } : undefined }; for (const k of SK) if (o[k] !== undefined) d[k] = o[k]; return d; }
 
 // ai cũng gửi được vào phòng chung nên mọi thứ nhận về đều lọc lại trước khi dùng
 const CHU = (v, n) => (v && typeof v === 'object' ? '' : String(v ?? '')).replace(/[\u0000-\u001f<>]/g, '').slice(0, n), SO = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
-const sach = d => d && typeof d === 'object' && !Array.isArray(d) ? { n: CHU(d.n, 24) || 'Vô danh', c: OL_CLASSES[d.c] ? d.c : 'tadiem', br: d.br === 'm' ? 'm' : 'p', lv: Math.round(SO(d.lv, 1, 100, 1)), vt: d.vt == null ? null : Math.round(SO(d.vt, 0, 5)), of: CHU(d.of, 40), sa: Math.round(SO(d.sa, 0, 6)), lc: SO(d.lc, 0, 1e9), mh: SO(d.mh, 1, 1e10, 100), pk: d.pk ? 1 : 0, cl: CHU(d.cl, 20), ti: CHU(d.ti, 40), pet: CHU(d.pet, 16), mt: CHU(d.mt, 16), dl: CHU(d.dl, 24), hid: d.hid ? 1 : 0, ...(d.ph ? { ph: CHU(d.ph, 12) } : {}), ...(d.tx ? { tx: 1 } : {}), ...(d.tc ? { tc: 1 } : {}), ...(d.th ? { th: 1 } : {}), ...(d.tl ? { tl: 1 } : {}), s: CHU(d.s, 60), l: d.l | 0, pt: CHU(d.pt, 40) } : null;
+const sach = d => d && typeof d === 'object' && !Array.isArray(d) ? { n: CHU(d.n, 24) || 'Vô danh', c: OL_CLASSES[d.c] ? d.c : 'tadiem', br: d.br === 'm' ? 'm' : 'p', lv: Math.round(SO(d.lv, 1, 100, 1)), vt: d.vt == null ? null : Math.round(SO(d.vt, 0, 5)), of: CHU(d.of, 40), sa: Math.round(SO(d.sa, 0, 6)), lc: SO(d.lc, 0, 1e9), mh: SO(d.mh, 1, 1e10, 100), pk: d.pk ? 1 : 0, cl: CHU(d.cl, 20), ti: CHU(d.ti, 40), pet: CHU(d.pet, 16), mt: CHU(d.mt, 16), dl: CHU(d.dl, 24), hid: d.hid ? 1 : 0, ...(d.ph ? { ph: CHU(d.ph, 12) } : {}), ...(d.tx ? { tx: 1 } : {}), ...(d.tc ? { tc: 1 } : {}), ...(d.th ? { th: 1 } : {}), ...(d.tl ? { tl: 1 } : {}), ...(d.bk ? { bk: CHU(d.bk, 24) } : {}), s: CHU(d.s, 60), l: d.l | 0, pt: CHU(d.pt, 40) } : null;
 let loi = 0; const nhanTin = m => { try { msg(m); } catch (e) { if (loi++ < 6) console.warn('tin lỗi', m && m.t, e); } };
 
 // ---------- vào / ra phòng chung ----------
@@ -99,7 +99,7 @@ function msg(m) {
     case 'gone': NET.remotes.delete(m.id); if (!m.far && m.n) chatPush('s', '', `${m.n} đã rời khỏi giang hồ`); party(); return;
     case 'p': if (!Array.isArray(m.d) || !Number.isFinite(m.d[0]) || !Number.isFinite(m.d[1])) return; m.d[2] = (m.d[2] | 0) & 7; m.d[4] = SO(m.d[4], 0, 100); near1(m.p).at(m.d); if (isMate(m.id)) party(); return;
     case 'a': { const r = NET.remotes.get(m.id); if (r && !r.first && Array.isArray(m.d) && !document.hidden) r.act(m.d[0], m.d[1], m.d[2] || []); return; }
-    case 'chat': { const s = String(m.m || '').slice(0, 160); if (!s || (m.ch === 'c' && !(NET.st.ol.bang && NET.st.ol.bang.n === m.cl))) return; chatPush(m.ch || 'w', m.n, s, { from: m.from }); if (m.ch === 'm') bus.emit('sfx', 'ding'); return; }
+    case 'chat': { const s = String(m.m || '').slice(0, 160); if (!s || (m.ch === 'c' && !(NET.st.ol.bang && NET.st.ol.bang.n === m.cl))) return; chatPush(m.ch || 'w', m.n, s, { from: m.from }); if (m.ch === 'm') bus.emit('sfx', 'ui_chat'); return; }
     case 'sys': note(m.m, [159, 230, 255]); chatPush('s', '', m.m); return;
     case 'news': if (globalThis.__olServerNews) globalThis.__olServerNews(String(m.s || '').slice(0, 140), { col: m.col || '#ffd76a' }); return;
     case 'party': party(); return;
@@ -109,7 +109,7 @@ function msg(m) {
   if (h) h({ ...m, r: NET.remotes.get(m.from) || null, game });
 }
 // lời mời hiện giữa màn hình: { k, from, s, ok, no }
-export function moi(v) { v.t = Date.now(); NET.invites = NET.invites.filter(q => q.from !== v.from || q.k !== v.k).slice(-5); NET.invites.push(v); bus.emit('sfx', 'ding'); }
+export function moi(v) { v.t = Date.now(); NET.invites = NET.invites.filter(q => q.from !== v.from || q.k !== v.k).slice(-5); NET.invites.push(v); bus.emit('sfx', 'nv_nhan'); }
 function party() { const P = NET.ph && NET.ph.pt; if (!P) { NET.party = { lead: '', mem: [] }; return; } const g = G(), p = g && g.player; NET.party = { lead: P.lead, mem: P.mem.map(id => { if (id === NET.ph.id) return { id, n: NET.st.ol.nm || 'Ngươi', lv: NET.st.ol.lv, c: NET.st.ol.cls, s: NET.ph.s, hp: p ? p.hp : 1, mh: p ? p.maxHp : 1, me: 1 }; const q = NET.ph.P.get(id), r = NET.remotes.get(id), i = q ? q.i : {}; return { id, n: i.n || '…', lv: i.lv || 1, c: i.c || 'tadiem', s: i.s, hp: r && r.s === NET.ph.s && !r.first ? r.hp : q && q.hp != null ? q.hp / 100 * (i.mh || 1) : i.mh || 1, mh: i.mh || 1, off: !q }; }) }; }
 onNet('q', m => { m.p.hp = m.d; party(); });
 
@@ -149,7 +149,7 @@ const PQ = new Map(), pvpAdd = (r, k) => { const q = PQ.get(r.id); if (q) { q.k 
 function pvpFlush(game, dt) { for (const [n, q] of PQ) { q.t -= dt; if (q.t > 0) continue; PQ.delete(n); if (!q.r.dead) pvpHit(game, q.r, q.k); } }
 function pvpHit(game, r, k) {
   const S = globalThis.__olStats(game.state, game.player), o = game.state.ol; let d = S.atk * k * (1 + (S.dmg || 0)) * pvpK(o.cls, o.lv, S.br) * dtDeal(game.player); const crit = Math.random() * 100 < S.crit, pen = Math.random() * 100 < S.pen; if (crit) d *= 2;
-  d = Math.round(d * (0.94 + Math.random() * 0.12)); DANH.set(r.id, T9()); toOne(r.id, 'hit', [d, crit ? 1 : 0, pen ? 1 : 0, o.lv, 0]); r.flash = 0.12; addText(r.x, r.y - 140, (crit ? 'Chí mạng! ' : pen ? 'Xuyên giáp! ' : '') + fmt(d), '#ffb0e0', crit ? 20 : 17);
+  d = Math.round(d * (0.94 + Math.random() * 0.12)); DANH.set(r.id, T9()); toOne(r.id, 'hit', [d, crit ? 1 : 0, pen ? 1 : 0, o.lv, 0]); r.flash = 0.12; addText(r.x, r.y - 140, fmt(d), '#ffb0e0', crit || pen ? 30 : 18, crit ? (pen ? 'b' : 'c') : pen ? 'x' : '', 1);
 }
 const canPk = () => { const g = G(); return NET.on && g && g.state && g.state.ol && (g.state.ol.pk || tieuPk()) && g.scene && !OL_SAFE[g.scene.id] && !(g._inst && !g._inst.pkNet) ? g : null; };
 globalThis.__olPvp = (cx, cy, R, k) => { const g = canPk(); if (g) for (const r of netActors(g)) if (!r.dead && pvpOk(r) && Math.hypot(r.x - cx, (r.y - cy) * 1.3) < R + 30) pvpAdd(r, k); };
@@ -164,16 +164,15 @@ onNet('hit', ({ game, from, d, r, p: pr }) => {
   if ((p.dead || p.hp <= 0) && !p._pvpDead) { p._pvpDead = true; setTimeout(() => { if (p) p._pvpDead = false; }, 4000); game._olPvpDeath = pr.i.n; toOne(from, 'chet', 0); toHere('n', { s: `${pr.i.n} đã hạ gục ${o.nm || 'một đạo hữu'}!`, col: '#ff9a7a' }); }
 });
 onNet('chet', ({ game, p, r, from }) => { if (!(T9() - DANH.get(from) < 20000)) return; DANH.delete(from); bus.emit('ol_pk_win', { of: p.i.n, lv: p.i.lv, br: p.i.br, net: p.id }); if (game && game.player) addText(game.player.x, game.player.y - 160, `Hạ gục ${p.i.n}`, '#ffcf6a', 18); void r; });
-export function pvpComboHook() {}
 
 // ---------- nhãn trên đầu + bấm chọn ----------
 export function drawNetLabels(ctx, game) {
   if (!NET.on) return; const sc = game.scene, hide = game.state.ol.noTiA, dl = game.state.ol.dl;
   for (const r of netActors(game)) {
     const [sx, sy] = sc.toScreen(r.x, topOf(r)); if (sx < -80 || sx > W + 80 || sy < -30 || sy > H + 80) continue; const mate = isMate(r.id), yeu = dl && dl.id === r.id;
-    if (r.h.ti && !hide) drawPlaque(ctx, r.h.ti, sx, sy - (r.h.of && r.h.of[0] === 'h' ? 62 : 44), 0.5, r.h.id, gfx.many || gfx.low); label(ctx, `${yeu ? '❤ ' : ''}${r.cl ? `[${r.cl}] ` : ''}${r.n} · ${r.lv}`, sx, sy - 8, r.pk ? '#ff8a7a' : yeu ? '#ffb0c8' : mate ? '#9fe68a' : '#fff2b8');
+    if (r.h.ti && !hide) drawPlaque(ctx, r.h.ti, sx, sy - (r.h.of && r.h.of[0] === 'h' ? 60 : 40), 0.44, r.h.id, gfx.many || gfx.low); label(ctx, `${yeu ? '❤ ' : ''}${r.cl ? `[${r.cl}] ` : ''}${r.n} · ${r.lv}`, sx, sy - 8, r.pk ? '#ff8a7a' : yeu ? '#ffb0c8' : mate ? '#9fe68a' : '#fff2b8');
     ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(sx - 31, sy - 3, 62, 6); ctx.fillStyle = mate ? '#46c26a' : '#ff6a5a'; ctx.fillRect(sx - 30, sy - 2, 60 * clamp(r.hp / r.maxHp, 0, 1), 4);
-    const [bx, by] = sc.toScreen(r.x, r.y); if (!ui.panel) ui.buttons.push({ x: bx - 34, y: sy - 26, w: 68, h: by - sy + 28, onClick: () => { ui.olCtx = { id: r.id, x: bx, y: by - 70 }; } });
+    const [bx, by] = sc.toScreen(r.x, r.y); if (!ui.panel && !(globalThis.__olKhu6N && globalThis.__olKhu6N(game))) ui.buttons.push({ x: bx - 34, y: sy - 26, w: 68, h: by - sy + 28, onClick: () => { ui.olCtx = { id: r.id, x: bx, y: by - 70 }; } });
   }
 }
 function label(ctx, s, x, y, col) { ctx.font = `bold 13px ${FONT}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(10,6,4,0.9)'; ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y); }

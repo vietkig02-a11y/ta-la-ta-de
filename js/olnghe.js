@@ -1,21 +1,23 @@
 // ============================================================
 // ÁO NGHỀ TRÊN ĐƯỜNG BUÔN (bản Online)
-//  · Ba bộ áo: Cướp · Thương Nhân · Bảo Tiêu, mỗi bộ đổi bằng 2 điểm Chiến công (Công Sơn · Thủ Sơn), nhận rồi thì khóa theo người, dùng mãi
+//  · Ba bộ áo: Cướp · Thương Nhân · Bảo Tiêu, mỗi bộ đổi bằng 2 điểm Chiến công (Công Sơn · Thủ Sơn), khóa theo người; cởi ra là mất áo, điểm nghề và cấp giáp vẫn giữ
 //  · Mỗi bộ ba cấp giáp: buôn, cướp, hộ tiêu đều được điểm nghề, đủ điểm thì giáp lên cấp, chỉ số thêm 10%, hình dáng đổi hẳn
-//  · Mặc áo nghề: đánh quái không được kinh nghiệm · qua các bản đồ trên tuyến buôn luôn vào Khu 6 · Khu 6 không có quái, không mặc áo nghề thì không vào được
+//  · Mặc áo nghề: đánh quái không được kinh nghiệm · trên tuyến buôn và trong mọi thành luôn ở Khu 6 · Khu 6 không có quái, không mặc áo nghề thì không vào được
+//  · Ở Khu 6 ngoài thành: không bấm xem thông tin người khác được, gục thì chỉ hồi sinh tại chỗ bằng Phượng Vũ (hoặc về làng)
 //  · Hình áo nghề (assets/tiny/jb_<c|t|b><f|m><1–3>.webp, Gemini vẽ: đứng, đi, ra đòn, ngồi đủ hướng) chỉ hiện ở Khu 6
 //  · Chỉ số áo nghề có tác dụng ngoài trời; trong đấu trường, phó bản, chiến trường thì không
 // ============================================================
-import { bus } from './core.js?v=302278';
-import { toast, note } from './ui.js?v=302278';
-import { HX } from './olx.js?v=302278';
-import { art, cell } from './olart.js?v=302278';
-import { save } from './quest.js?v=302278';
+import { bus } from './core.js?v=317196';
+import { toast, note } from './ui.js?v=317196';
+import { HX } from './olx.js?v=317196';
+import { art, cell } from './olart.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { OL_SAFE } from './oldata.js?v=317196';
 
 export const KHU_B = 6, GIA = 2, MOC = [0, 60, 240];   // khu của đường buôn · giá đổi một bộ (Chiến công) · điểm nghề để giáp lên cấp 2, cấp 3
-// nơi bán ngọc, đường về Thương Hội và ba chỗ Hắc Thị
-export const TUYEN6 = new Set(['ol_vanson', 'ol_haigiac', 'ol_quanhung', 'ol_umminh', 'ol_vanthu', 'ol_truclam', 'ol_lacduong', 'ol_hoangmac', 'ol_hoadiem', 'ol_bangphong', 'ol_th_sondao']);
-export const laTuyen = sid => TUYEN6.has(sid);   // phòng boss là chỗ riêng, vẫn chọn khu như thường
+// chín bản đồ của tuyến buôn, nhánh rẽ tới Hắc Thị, và mọi khu an toàn
+export const TUYEN6 = new Set(['ol_thienkiem', 'ol_vd_sondao', 'ol_bangphong', 'ol_quanhung', 'ol_vanson', 'ol_vanthu', 'ol_truclam', 'ol_lacduong', 'ol_hoangmac', 'ol_haigiac', 'ol_kimlang', 'ol_tm_sondao']);
+export const laTuyen = sid => TUYEN6.has(sid) || !!OL_SAFE[sid];   // phòng boss là chỗ riêng, vẫn chọn khu như thường
 export const AO = {
   cuop: { n: 'Cướp', c: 'c', col: '#d9a8ff', cap: ['Lục Lâm', 'Đại Đạo', 'Đạo Vương'], ao: ['Áo Lục Lâm', 'Giáp Lang Nha', 'Giáp Hắc Lang Vương'], atk: 0.5, hp: 0, tx: 'sát thương', d: 'Cướp đoàn buôn, bán hàng ở Hắc Thị' },
   thuong: { n: 'Thương Nhân', c: 't', col: '#ffd76a', cap: ['Tiểu Thương', 'Đại Thương', 'Thương Vương'], ao: ['Áo Hành Thương', 'Gấm Thanh Lam', 'Bào Kim Ngọc'], atk: 0, hp: 0.5, tx: 'khí huyết', d: 'Mua ngọc thô, dắt thú về Thương Hội' },
@@ -35,6 +37,7 @@ globalThis.__olNgheExp = o => vaiCua(o) ? 0 : 1;   // đang mặc áo nghề th�
 // ở Khu 6 của tuyến buôn
 export const o6 = game => !!game && !!game.scene && !!game.state && !!game.state.ol && (game.state.ol.khu || 1) === KHU_B && laTuyen(game.scene.id) && !trong(game);
 globalThis.__olKhu6 = o6;
+globalThis.__olKhu6N = game => o6(game) && !OL_SAFE[game.scene.id];   // Khu 6 ngoài thành
 // mã hình áo nghề: j|<nghề><nam nữ><cấp>
 export const maAo = (v, cls, cap) => `j|${AO[v].c}${NAM[cls] ? 'm' : 'f'}${cap}`;
 globalThis.__olNgheOf = st => { const g = G(); if (!g || !g.state || g.state !== st && g.state.ol !== (st && st.ol) || !o6(g)) return ''; const v = vaiCua(st.ol); return v ? maAo(v, st.ol.cls, capAo(st.ol, v)) : ''; };
@@ -46,7 +49,6 @@ export const mayAo = (h, v, cap) => ({ ...h, of: maAo(v, h.cls, cap || (h.lv >= 
 globalThis.__olKhuBuon = (o, sid) => vaiCua(o) && laTuyen(sid) ? KHU_B : 0;
 // không được sang khu k thì trả câu nói rõ vì sao
 globalThis.__olKhuCam = (game, k) => { const o = game.state.ol, sid = game.scene.id, v = vaiCua(o); if (!laTuyen(sid)) return ''; if (v && k !== KHU_B) return `Đang mặc áo ${AO[v].n}: trên đường buôn chỉ đi ở Khu 6. Cởi áo nghề rồi mới đổi khu.`; return !v && k === KHU_B ? 'Khu 6 là khu của đường buôn: phải mặc áo Cướp, Thương Nhân hoặc Bảo Tiêu mới vào được.' : ''; };
-export const khuNote = sid => laTuyen(sid) ? 'Đường buôn · không có quái' : '';
 let T0 = 0, SIG = '';
 HX.tick.push(game => {
   const n = performance.now(); if (n - T0 < 500) return; T0 = n; const o = game.state && game.state.ol; if (!o || !game.scene || game.scene.loading || !game.player) return;
@@ -61,6 +63,6 @@ export const aoIc = (ctx, v, cap, x, y, s) => { const im = art('olu_ao_ic'); if 
 // ---------- ĐIỂM NGHỀ ----------
 export function congNghe(o, v, n) {
   const c = capAo(o, v), b = buon(o); b.diem = b.diem || {}; b.diem[v] = (b.diem[v] || 0) + n; const d = capAo(o, v); if (d <= c) return;
-  note(`${AO[v].ao[d - 1]}: giáp lên cấp ${d}, ${noiCS(v, d)}`, [255, 215, 120]); toast(`Giáp ${AO[v].n} lên cấp ${d}! ${AO[v].cap[d - 1]}`, true); bus.emit('sfx', 'upgrade'); bus.emit('ol_giap', { v, d }); SIG = ''; const g = G(); if (g) save(g.state);
+  note(`${AO[v].ao[d - 1]}: giáp lên cấp ${d}, ${noiCS(v, d)}`, [255, 215, 120]); toast(`Giáp ${AO[v].n} lên cấp ${d}! ${AO[v].cap[d - 1]}`, true); bus.emit('sfx', 'len_cap'); bus.emit('ol_giap', { v, d }); SIG = ''; const g = G(); if (g) save(g.state);
 }
 globalThis.__olNghe = { AO, MOC, vaiCua, capAo, chiSo, maAo, laTuyen, o6 };

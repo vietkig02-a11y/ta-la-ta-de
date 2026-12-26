@@ -6,32 +6,32 @@
 //  · Thí luyện: thủ vệ của ẩn môn (nghề ẩn), cao thủ của thế lực (nhiệm vụ nhập môn).
 //  Dựng trên bộ công cụ phòng riêng của olinst.js
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=302278';
-import { SCENES } from './data.js?v=302278';
-import { addText, addFx, pfx, fx } from './combat.js?v=302278';
-import { ui, button, toast, portrait } from './ui.js?v=302278';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=302278';
-import { art, cell } from './olart.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { atlases } from './entities.js?v=302278';
-import { OL_CLASSES, olSkills, olBranch, olMobGold, olDp } from './oldata.js?v=302278';
-import { olStats, skLvOf } from './online.js?v=302278';
-import { powerOf } from './olluat.js?v=302278';
-import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=302278';
-import { klMark } from './olketlieu.js?v=302278';
-import { skImg, skStrike, skAround, skPreload } from './olskfx.js?v=302278';
-import { Hero, botNear, nameOf, drawHero } from './olbot.js?v=302278';
-import { outfitCode, vkInfo, dressOf } from './olvk.js?v=302278';
-import { ofSetInfo } from './olforge.js?v=302278';
-import { heroArt } from './olbot.js?v=302278';
-import { drawEyes, eyePre } from './olmat.js?v=302278';
-import { qEvent, tlJoin, ngNext, extOf, extAll, slotIx } from './olng.js?v=302278';
-import { NGHE, THELUC } from './olngd.js?v=302278';
-import { tach } from './olngu.js?v=302278';
+import { W, H, bus, gfx } from './core.js?v=317196';
+import { SCENES } from './data.js?v=317196';
+import { addText, addFx, pfx, fx } from './combat.js?v=317196';
+import { ui, button, toast, portrait } from './ui.js?v=317196';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=317196';
+import { art, cell } from './olart.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { atlases } from './entities.js?v=317196';
+import { OL_CLASSES, olSkills, olBranch, olMobGold, olDp } from './oldata.js?v=317196';
+import { olStats, skLvOf } from './online.js?v=317196';
+import { powerOf } from './olluat.js?v=317196';
+import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=317196';
+import { klMark } from './olketlieu.js?v=317196';
+import { skImg, skStrike, skAround, skPreload } from './olskfx.js?v=317196';
+import { Hero, botNear, nameOf, drawHero } from './olbot.js?v=317196';
+import { outfitCode, vkInfo, dressOf } from './olvk.js?v=317196';
+import { ofSetInfo } from './olforge.js?v=317196';
+import { heroArt } from './olbot.js?v=317196';
+import { drawEyes, eyePre } from './olmat.js?v=317196';
+import { qEvent, tlJoin, ngNext, extAll, slotIx } from './olng.js?v=317196';
+import { NGHE, THELUC } from './olngd.js?v=317196';
+import { tach } from './olngu.js?v=317196';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, finish, raise, banner, foes, mob, marksTick, bossTick, versus, head, mmss, ARENA } = K;
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), TAU = Math.PI * 2;
-const ease = k => k * k * (3 - 2 * k), ramp = (t, a, d) => clamp((t - a) / d, 0, 1), big = (g, k, d) => globalThis.__olBig ? globalThis.__olBig(g, k, d) : [];
+const ramp = (t, a, d) => clamp((t - a) / d, 0, 1), big = (g, k, d) => globalThis.__olBig ? globalThis.__olBig(g, k, d) : [];
 export const thanOf = o => o.than || (o.than = { best: 0, win: 0 }), tammaOf = o => o.tamma || (o.tamma = { win: 0, fast: 0 });
 SCENES.ol_tamkinh.zoom = 0.74; SCENES.ol_tamkinh.camY = [92, 128]; SCENES.ol_thanminh.zoom = 0.86;
 
@@ -58,7 +58,7 @@ function zone(D, b, o) {
   if (o.art) skStrike(o.art, { p: b, x: o.x, y: o.y + (o.dy || 0), size: o.size || o.r * 2.1, HT: 0.62, delay: Math.max(0, T + (o.delay || 0) - 0.62), shake: 4, snd: 'crash', cr: 0 });
   return m;
 }
-const nameTag = (b, s, col) => { addText(b.x, b.y - 205, s, col, 21); bus.emit('sfx', 'boss'); };
+const nameTag = (b, s, col) => { addText(b.x, b.y - 205, s, col, 21); bus.emit('sfx', 'boss_gam'); };
 const face = (b, p) => { const a = Math.atan2(p.y - b.y, p.x - b.x); b.face(Math.cos(a), Math.sin(a), 0, true); };
 const hold = (b, s) => { b._klHold = Math.max(b._klHold || 0, now() + s * 1000); };
 // chiêu: (trò chơi, phòng, boss, người chơi, k: % máu) → hồi chiêu tính riêng
@@ -107,7 +107,7 @@ MODE.than = {
     const b = D.b; if (!b || b.dead) { for (const e of foes(game)) { e.onDeath = null; e.dead = true; e.deadT = 0; } return this.end(game, D, true); }
     // huyễn ảnh tâm ma: chân thân ẩn đi, phải diệt hết ảnh
     if (D.sm.length && b.hp < b.maxHp * D.sm[0] && !b._bar) { D.sm.shift(); b._veil = 1; D.il = []; const n = 3 + (D.d > 1 ? 1 : 0) + (D.d > 3 ? 1 : 0); for (let i = 0; i < n; i++) { const a = i / n * TAU + 0.5, e = mob(game, BI.ydt.t, 'Huyễn Ảnh', b.olLv, C0[0] + Math.cos(a) * 260, C0[1] + Math.sin(a) * 160, 'elite', 0.55 * TRONG[D.d][1], TRONG[D.d][2] * 0.8, true); if (e) { e.scale = 0.92; e._il = 1; e.draw = drawIl; D.il.push(e); } } addFx('mist', b.x, b.y - 40, { life: 0.8 }); b.x = C0[0]; b.y = C0[1] - 120; nameTag(b, 'Huyễn Ảnh Tâm Ma', '#d9a0ff'); say(D, 'Ý Đạo Trì', 'Kẻ nào trong đám này là ta? Ngay cả tâm ngươi cũng không biết.', '#d9a0ff'); }
-    if (b._veil) { hold(b, 0.3); if (!D.il.some(e => !e.dead)) { b._veil = 0; b._open = now() + 4500; hold(b, 4.5); toast('Chân thân lộ diện: nhận thêm 50% sát thương trong 4,5 giây!', true); addText(b.x, b.y - 200, 'Lộ chân thân!', '#ffe28a', 24); bus.emit('sfx', 'crash'); } return; }
+    if (b._veil) { hold(b, 0.3); if (!D.il.some(e => !e.dead)) { b._veil = 0; b._open = now() + 4500; hold(b, 4.5); toast('Chân thân lộ diện: nhận thêm 50% sát thương trong 4,5 giây!', true); addText(b.x, b.y - 200, 'Lộ chân thân!', '#ffe28a', 24); bus.emit('sfx', 'boss_gam'); } return; }
     // đoạt xá: gây đủ sát thương để cắt ngang
     if (D.xa && b.hp < b.maxHp * D.xa) { D.xa = 0; b._bar = { v: b.maxHp * 0.055, m: b.maxHp * 0.055, t: 8 }; D.marks = D.marks.filter(m => !m.kl || m.done); nameTag(b, 'ĐOẠT XÁ · đánh thật mạnh để cắt ngang!', '#ff8ad0'); say(D, 'Ý Đạo Trì', 'Thân này, thuộc về ta!', '#d9a0ff'); skAround('tm_ydt2', b, 340); }
     if (b._bar) { const q = b._bar; q.t -= dt; hold(b, 0.3); if (q.v <= 0) { b._bar = null; b._open = now() + 4500; hold(b, 4.5); addText(b.x, b.y - 200, 'Chân linh rúng động!', '#ffe28a', 24); say(D, 'Ý Đạo Trì', 'Chân linh của ta… sao có thể lay động?', '#d9a0ff'); bus.emit('sfx', 'crash'); fx.shake = 12; } else if (q.t <= 0) { b._bar = null; b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.12); p.hurt(Math.round(p.maxHp * 0.42), b, { projectile: true }); addText(p.x, p.y - 170, 'Bị đoạt xá một thoáng', '#ff8ad0', 20); skStrike('tm_ydt2', { p: b, tg: p, size: 300, HT: 0.2 }); D.xa = b.hp > b.maxHp * 0.12 ? 0.12 : 0; } return; }

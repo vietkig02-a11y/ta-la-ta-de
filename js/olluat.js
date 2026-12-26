@@ -4,7 +4,7 @@
 //  · Mỗi lần ra đòn / thi triển chỉ phán định MỘT lần cho mỗi mục tiêu: chiêu nhiều nhát cũng né trọn, chí mạng trọn
 //  · Ba lối đánh, mỗi lối một hệ cận chiến + một hệ tầm xa; cận chiến mạnh hơn 15% (sát thương và khí huyết)
 // ============================================================
-import { OL_CLASSES, OL_SKILLS, OL_DP, OL_DP2, OL_CAP1, OL_CAP2, olDp, olMobExp, olMobGold } from './oldata.js?v=302278';
+import { OL_CLASSES, dpThuong, olPham, olDp, olMobExp, olMobGold } from './oldata.js?v=317196';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ROLE = {
@@ -37,8 +37,7 @@ export function calc(o, g, B = {}, br = 'p', mount = 1) {
   let crit = R.crit + A('agi') * 0.02 + (g.crit || 0) + (B.crit || 0), dodge = R.dodge + A('agi') * 0.022 + (g.dodge || 0) * 100 + (B.dodge || 0);
   const counter = R.counter + A('vit') * 0.015 + (g.counter || 0) * 100 + (B.counter || 0), pen = R.pen + (A('str') + A('int')) * 0.012 + (g.pen || 0) * 100 + (B.pen || 0);
   const dp = olDp(o);
-  if (dp) { atk *= OL_DP.atk; hp *= OL_DP.hp; mp *= OL_DP.mp; def *= OL_DP.def; crit += OL_DP.crit; }
-  if (dp >= 2) { atk *= OL_DP2.atk; hp *= OL_DP2.hp; mp *= OL_DP2.mp; def *= OL_DP2.def; crit += OL_DP2.crit; }
+  for (let s = 1; s <= Math.min(2, dp); s++) { const D = dpThuong(s, olPham(o, s)); atk *= D.atk; hp *= D.hp; mp *= D.mp; def *= D.def; crit += D.crit; }   // theo phẩm của từng lần đột phá
   atk *= (1 + (g.atk || 0)) * (1 + (B.atk || 0)); hp *= (1 + (g.hp || 0)) * (1 + (B.hpP || 0)); mp *= 1 + (g.mpp || 0); def = def * (1 + (g.defp || 0) + (B.def || 0)) + (g.def || 0);
   const r1 = v => Math.round(v * 10) / 10;
   return { atk: Math.round(atk), hp: Math.round(hp), mp: Math.round(mp), def: Math.round(def), crit: r1(Math.min(CAP.crit, crit)), dodge: r1(Math.min(CAP.dodge, dodge)), counter: r1(Math.min(CAP.counter, counter)), pen: r1(Math.min(CAP.pen, pen)),
@@ -58,7 +57,6 @@ const REF = [
   [75, 8371, 220317, 10753, 44849, 18617], [80, 8994, 245197, 11623, 48375, 19840], [85, 10223, 260764, 12402, 55705, 21066], [90, 11152, 287824, 13179, 61843, 22301], [91, 19589, 483169, 19857, 117132, 37291], [95, 20091, 524239, 20891, 120803, 38851],
   [100, 21241, 570478, 22171, 128916, 40794],
 ];
-export const setRef = L => { REF.length = 0; REF.push(...L); };
 export function refOf(L) {
   let i = 0; while (i < REF.length - 2 && REF[i + 1][0] <= L) i++; const a = REF[i], b = REF[i + 1], k = clamp((L - a[0]) / (b[0] - a[0]), 0, 1.2), f = j => Math.exp(Math.log(a[j]) + (Math.log(b[j]) - Math.log(a[j])) * k);
   return { atk: f(1), hp: f(2), def: f(3), dps: f(4), bare: f(5) };
@@ -104,9 +102,3 @@ export function olMobStat(L, kind) {
   const k = kind === 'lord' ? { hp: 11, atk: 1.9, exp: 0, gold: 14 } : kind === 'elite' ? { hp: 3.2, atk: 1.5, exp: 4, gold: 4 } : { hp: 1, atk: 1, exp: 1, gold: 1 };
   return { hp: Math.round(base * k.hp * HP9(L)), atk: Math.round(hit1 * k.atk), exp: Math.round(olMobExp(L) * k.exp), gold: Math.round(olMobGold(L) * k.gold) };
 }
-// nhịp chiêu: hệ số sát thương mỗi giây (một mục tiêu) khi dùng xoay vòng mọi chiêu đã mở + đánh thường chen giữa
-export function rotK(L, cls = 'tadiem') {
-  let k = 0, busy = 0; for (const s of OL_SKILLS[cls]) { if (s.t === 'buff' || s.t === 'pbuff' || s.troi || s.lv > L) continue; const n = Math.min(10, 1 + Math.floor((L - s.lv) / 2)), cd = s.cd * (1 - 0.02 * (n - 1)); k += (s.k + s.up * (n - 1)) / (cd + 0.35); busy += 0.42 / (cd + 0.35); }
-  return k + Math.max(0.15, 1 - busy) / 0.55;
-}
-export { OL_CAP1, OL_CAP2 };

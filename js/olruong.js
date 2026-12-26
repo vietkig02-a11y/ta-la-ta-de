@@ -4,16 +4,16 @@
 //  Có từ: đứng đầu và top 10 Đại Chiến Liên Server, thắng Công Sơn · Thủ Sơn, đánh nổ linh mạch, hạ Yêu Đế, Khiêu chiến thần minh, thắng bang chiến, tán thưởng, Kỳ Trân Các, cửa hàng điểm
 //  Ảnh: olu_ruong.webp (8 khung mở nắp) — Gemini vẽ
 // ============================================================
-import { W, H, bus } from './core.js?v=302278';
-import { ui, button, toast, note } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=302278';
-import { cell } from './olart.js?v=302278';
-import { OL_CLASS_IDS, olBranch } from './oldata.js?v=302278';
-import { ogState, ogMake, ogTierOfLv, ogBagMax, ogIcon, ogName, ogKind, ogClsName, ogLines, ogReq, ogFits, ogEquip, OG_Q, OG_ALL } from './olgear.js?v=302278';
-import { serverNews } from './olbao.js?v=302278';
-import { moThe } from './olthe.js?v=302278';
-import { wornNow } from './olphai.js?v=302278';
+import { W, H, bus } from './core.js?v=317196';
+import { ui, button, toast, note } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=317196';
+import { cell } from './olart.js?v=317196';
+import { OL_CLASS_IDS, olBranch } from './oldata.js?v=317196';
+import { ogState, ogMake, ogTierOfLv, ogBagMax, ogIcon, ogName, ogKind, ogClsName, ogLines, ogReq, ogFits, ogEquip, OG_Q, OG_ALL } from './olgear.js?v=317196';
+import { serverNews } from './olbao.js?v=317196';
+import { moThe } from './olthe.js?v=317196';
+import { wornNow } from './olphai.js?v=317196';
 
 export const TI_LE = [[3, 0.5], [4, 0.33], [5, 0.17]], MO_KHOA = 0.4;
 const now = () => performance.now(), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -25,12 +25,12 @@ function mot(st) {
 }
 export function moRuong(game, n = 1) {
   const st = game.state, o = st.ol, g = ogState(st), co = o.items.vbr || 0, trong = ogBagMax(st) - g.bag.length; if (co < 1) return toast('Không còn Vạn Bảo Rương.', false); n = Math.min(n, co); if (trong < n) { if (trong < 1) return toast('Túi đồ đã đầy, dọn bớt rồi mở.', false); n = trong; }
-  o.items.vbr = co - n; const L = []; for (let i = 0; i < n; i++) { const it = mot(st); g.bag.push(it); L.push(it); } L.sort((a, b) => b.q - a.q); ui.vbr = { L, t0: now(), no: 0 }; ui.panel = 'olruong'; bus.emit('sfx', 'soul'); const top = L.filter(i => i.q === 5); if (top.length) setTimeout(() => { note(`Vạn Bảo Rương: ${top.map(i => ogName(i)).join(', ')} · Thiên phẩm!`, [255, 120, 110]); if (Math.random() < 0.6) serverNews(`【Toàn server】 ${o.nm || 'Một đạo hữu'} mở Vạn Bảo Rương được ${ogName(top[0])} Thiên phẩm!`, { col: '#ffb0a0' }); }, 1100); save(st);
+  o.items.vbr = co - n; const L = []; for (let i = 0; i < n; i++) { const it = mot(st); g.bag.push(it); L.push(it); } L.sort((a, b) => b.q - a.q); ui.vbr = { L, t0: now(), no: 0 }; ui.panel = 'olruong'; bus.emit('sfx', 'ruong'); const top = L.filter(i => i.q === 5); if (top.length) setTimeout(() => { note(`Vạn Bảo Rương: ${top.map(i => ogName(i)).join(', ')} · Thiên phẩm!`, [255, 120, 110]); if (Math.random() < 0.6) serverNews(`【Toàn server】 ${o.nm || 'Một đạo hữu'} mở Vạn Bảo Rương được ${ogName(top[0])} Thiên phẩm!`, { col: '#ffb0a0' }); }, 1100); save(st);
 }
 export function drawRuong(ctx, game) {
   const st = game.state, o = st.ol, S = ui.vbr, co = o.items.vbr || 0, t = S ? (now() - S.t0) / 1000 : 0; ctx.fillStyle = 'rgba(4,3,6,0.74)'; ctx.fillRect(0, 0, W, H); const w = 900, h = 640, x = W / 2 - w / 2, y = H / 2 - h / 2, cx = W / 2; panel(ctx, x, y, w, h, { alpha: 0.96, col: '#ffcf6a' }); txt(ctx, 'Vạn Bảo Rương', cx, y + 42, 26, '#ffe28a', { align: 'center', bold: true, stroke: 4 }); button(ctx, '✕', x + w - 54, y + 14, 40, 36, () => { ui.vbr = null; ui.panel = 'olbag'; }, { size: 16 });
   txt(ctx, `Còn ${co} rương · Huyền phẩm 50% · Địa phẩm 33% · Thiên phẩm 17% · 40% ra đồ không khóa`, cx, y + 66, 14, DIM, { align: 'center', max: w - 120 });
-  const many = S && S.L.length > 1, mo = !!S, by = mo && many ? y + 176 : y + 300, sz = many ? 210 : 330, f = !mo ? 0 : Math.min(7, Math.floor(t * 9)), top = mo ? S.L[0] : null, Q = top && OG_Q[top.q], xong = mo && t > 0.95; if (mo && !S.no && xong) { S.no = 1; bus.emit('sfx', top.q === 5 ? 'boss' : 'upgrade'); }
+  const many = S && S.L.length > 1, mo = !!S, by = mo && many ? y + 176 : y + 300, sz = many ? 210 : 330, f = !mo ? 0 : Math.min(7, Math.floor(t * 9)), top = mo ? S.L[0] : null, Q = top && OG_Q[top.q], xong = mo && t > 0.95; if (mo && !S.no && xong) { S.no = 1; bus.emit('sfx', top.q >= 4 ? 'nhat_hiem' : 'roi_do'); }
   if (Q && t > 0.55) { const k = Math.min(1, (t - 0.55) * 2.4), R = sz * 1.05; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(cx, by); ctx.globalAlpha = k * 0.85; for (let i = 0; i < 14; i++) { ctx.rotate(Math.PI / 7); const g = ctx.createLinearGradient(0, 0, 0, -R); g.addColorStop(0, rgb(Q.rgb, 0.5)); g.addColorStop(1, rgb(Q.rgb, 0)); ctx.fillStyle = g; const a = 0.07 + 0.045 * Math.sin(t * 2.2 + i * 1.7); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(-a) * R, -Math.cos(a) * R); ctx.lineTo(Math.sin(a) * R, -Math.cos(a) * R); ctx.fill(); } const g = ctx.createRadialGradient(0, 0, 6, 0, 0, R * 0.7); g.addColorStop(0, rgb(Q.rgb, 0.55)); g.addColorStop(1, rgb(Q.rgb, 0)); ctx.fillStyle = g; ctx.fillRect(-R, -R, R * 2, R * 2); ctx.restore(); }
   const lac = mo && t < 0.35 ? Math.sin(t * 60) * 4 * (1 - t / 0.35) : 0; cell(ctx, 'olu_ruong', 4, 2, f, cx + lac, by, sz);
   if (mo && t > 0.6 && !many) {   // một món: bay từ rương lên, kèm chỉ số

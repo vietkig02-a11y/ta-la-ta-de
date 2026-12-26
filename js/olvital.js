@@ -4,20 +4,20 @@
 // · Trong thành: hồi mỗi giây 4% · Thiền định (X, đứng yên ngoài giao chiến): hồi mỗi giây 3% và tích lũy một chút kinh nghiệm
 // · Đan dược hồi dần một lượng cố định trong 3 giây (cao nhất 30.000 khí huyết, 10.000 chân khí), mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
-import { W, H, bus, input, assets } from './core.js?v=302278';
-import { addText, addFx } from './combat.js?v=302278';
-import { ui, button, toast, FONT } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { dtHeal } from './oldt.js?v=302278';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=302278';
-import { olGainExp } from './online.js?v=302278';
-import { cell } from './olart.js?v=302278';
-import { dressOf, laCos } from './olvk.js?v=302278';
-import { veNgoi, ngoiSan } from './olthu.js?v=302278';
-import { phuNoHeal, phuHeal, phuHoi } from './olphu.js?v=302278';
-import { petPot } from './olpetd.js?v=302278';
-import { ncPot } from './olnc.js?v=302278';
-import { healK } from './olpvp.js?v=302278';
+import { W, H, bus, input } from './core.js?v=317196';
+import { addText, addFx } from './combat.js?v=317196';
+import { ui, button, FONT } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { dtHeal } from './oldt.js?v=317196';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=317196';
+import { olGainExp } from './online.js?v=317196';
+import { cell } from './olart.js?v=317196';
+import { dressOf, laCos } from './olvk.js?v=317196';
+import { veNgoi, ngoiSan } from './olthu.js?v=317196';
+import { phuNoHeal, phuHeal, phuHoi } from './olphu.js?v=317196';
+import { petPot } from './olpetd.js?v=317196';
+import { ncPot } from './olnc.js?v=317196';
+import { healK } from './olpvp.js?v=317196';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -30,7 +30,6 @@ const HP_AT = [0.3, 0.45, 0.6, 0.75], MP_AT = [0.15, 0.25, 0.4, 0.6];
 const potAmt = (p, I, kd) => I[kd];
 
 const vs = p => p._v = p._v || { ct: 99, tick: 0, sit: false, hot: {}, last: p.hp };
-export const inCombat = p => !!p && vs(p).ct < V.outT;
 // gọi khi người chơi gây sát thương (online.js __olDmg)
 export function vitalHit(p) { if (p) { const v = vs(p); v.ct = 0; v.sit = false; } }
 
@@ -40,7 +39,7 @@ export const thienExp = o => o.lv >= olCap(o) ? 0 : Math.max(1, Math.round(olMob
 export function thienToggle(game) {
   const p = game.player; if (!p || p.dead) return; const v = vs(p); if (v.sit) { v.sit = false; return; }
   if (game._inst || game._dg || game._kiep) return addText(p.x, p.y - 140, 'Trong trận không thể thiền định', '#ff9a7a', 15); if (v.ct < V.outT) return addText(p.x, p.y - 140, 'Đang giao chiến, không thể thiền định', '#ff9a7a', 15);
-  if (game.state.autoFight) game.state.autoFight = false; globalThis.__autoMove = null; game._olRoute = null; v.sit = true; v.tick = 0; v.med = 0; v.st = performance.now(); addText(p.x, p.y - 150, 'Thiền định', '#bfe3ff', 18); bus.emit('sfx', 'soul');
+  if (game.state.autoFight) game.state.autoFight = false; globalThis.__autoMove = null; game._olRoute = null; v.sit = true; v.tick = 0; v.med = 0; v.st = performance.now(); addText(p.x, p.y - 150, 'Thiền định', '#bfe3ff', 18); bus.emit('sfx', { n: 'buff_chinh', v: 0.6 });
 }
 
 // ---------- mỗi khung hình (olPlayerUpdate gọi, S = olStats) ----------
@@ -91,7 +90,7 @@ export function usePot(game, kd, auto) {
   const id = ids.find(i => potAmt(p, OL_ITEMS[i], kd) >= need * 0.8) || ids[ids.length - 1], I = OL_ITEMS[id];
   o.items[id]--; phuHoi(p); const n = Math.round(V.potT / 0.5);
   vs(p).hot[kd] = { id, per: potAmt(p, I, kd) * petPot(o) * (1 + ncPot()) * phuHeal(st) * (kd === 'hp' ? healK() : 1) / n, n, t: 0 }; p.cd['pot_' + kd] = V.potCd;
-  addText(p.x, p.y - 150, I.name, rgb(I.col), 15); bus.emit('sfx', 'ding'); return true;
+  addText(p.x, p.y - 150, I.name, rgb(I.col), 15); bus.emit('sfx', auto ? { n: 'uong_thuoc', v: 0.5 } : 'uong_thuoc'); return true;
 }
 // tự dùng thuốc (online.js gọi khi bật o.auto.pot)
 export function autoPot(game) {

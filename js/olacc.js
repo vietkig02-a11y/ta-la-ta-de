@@ -3,8 +3,8 @@
 //  · "Mã chuyển máy": bản lưu được mã hóa bằng mật khẩu (PBKDF2 + AES-GCM), dán sang máy khác để đăng nhập tiếp
 //  · Mật khẩu không lưu thẳng: chỉ lưu muối + băm PBKDF2-SHA256
 // Khi máy chủ được bật (olcfg.js), màn đăng nhập máy chủ (olnet.showLogin) thay thế phần này.
-import { input } from './core.js?v=302278';
-import { FONT } from './ui.js?v=302278';
+import { input } from './core.js?v=317196';
+import { FONT } from './ui.js?v=317196';
 
 const ACCS = 'tld_olaccs', CUR = 'tld_olcur', LEGACY = 'talatade_online_v2', SUF = ['', '#1', '#2', '#cur'];   // tối đa 3 nhân vật mỗi tài khoản
 const keyOf = n => 'tld_olacc_' + n.toLowerCase();
@@ -55,7 +55,6 @@ export async function importCode(code, pass) {
   SUF.forEach((sf, i) => { if (chars[i]) localStorage.setItem(keyOf(name) + sf, chars[i]); else localStorage.removeItem(keyOf(name) + sf); }); useAcc(name); return name;
 }
 export function accList() { return Object.values(accs()).map(a => { let lv = 0, cls = '', n = 0; for (const sf of SUF.slice(0, 3)) { try { const s = JSON.parse(localStorage.getItem(keyOf(a.name) + sf)); if (!s || !s.ol) continue; n++; if (s.ol.lv > lv) { lv = s.ol.lv; cls = s.ol.cls; } } catch (e) {} } return { name: a.name, lv, cls, n }; }); }
-export function deleteAcc(name) { const A = accs(); delete A[name.toLowerCase()]; putAccs(A); try { for (const sf of SUF) localStorage.removeItem(keyOf(name) + sf); } catch (e) {} if (curAcc().toLowerCase() === name.toLowerCase()) useAcc(''); }
 
 // ---------- khung HTML ----------
 let el = null;

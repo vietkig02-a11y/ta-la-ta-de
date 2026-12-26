@@ -5,8 +5,8 @@
 //  · coilDragon : vẽ hai lượt, lượt sau cột cả con, lượt trước cột chỉ các khúc nằm phía trước → cột sáng xuyên giữa các vòng thân
 //  · orbitDragon: uốn cả bức tranh theo vành trụ, bay vòng ra trước rồi khuất ra sau; bốn con nối đuôi nhau thì gọi bốn lần
 // ============================================================
-import { gfx } from './core.js?v=302278';
-import { skImg } from './olskfx.js?v=302278';
+import { gfx } from './core.js?v=317196';
+import { skImg } from './olskfx.js?v=317196';
 
 export const RONG_V = { p: 'kr_v', m: 'kr_vm' }, RONG_B = { p: 'kr_b', m: 'kr_bm' };
 const TAU = Math.PI * 2;
@@ -60,4 +60,3 @@ export function orbitDragon(ctx, br, o, front, a = 1) {
 }
 // n con nối đuôi nhau quanh cột. o: x, y, R, tilt, th, t, dy (lệch cao thấp), fill (phần vòng mỗi con chiếm), dye
 export function orbitDragons(ctx, br, n, o, front, a = 1) { const L = []; for (let i = 0; i < n; i++) L.push([Math.sin(o.th + i * TAU / n - 0.4), i]); L.sort((p, q) => p[0] - q[0]); for (const [, i] of L) orbitDragon(ctx, br, { ...o, y: o.y + (i % 2 ? 1 : -1) * (o.dy ?? 26), R: o.R * (1 + 0.07 * (i % 2)), th: o.th + i * TAU / n, len: o.R * TAU / n * (o.fill ?? 0.9), t: o.t + i * 0.53 }, front, a); }
-export const rongReady = br => !!(skImg(RONG_V[br] || RONG_V.p) && skImg(RONG_B[br] || RONG_B.p));

@@ -8,13 +8,13 @@
 //  · Lên cấp bằng Chân Nguyên: tự ngưng tụ theo thời gian và khi đánh quái vừa cấp, đan điền có hạn nên phải dùng đều. Mỗi 10 cấp có bình cảnh, cần Tâm Ngộ (thắng tâm ma).
 //  o.nc = { a: { mã: cấp }, r: [5 mã], cn: chân nguyên, t: mốc giờ }
 // ============================================================
-import { W, H, bus, input } from './core.js?v=302278';
-import { ui, button, toast, note } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=302278';
-import { art, cell } from './olart.js?v=302278';
-import { olRefresh } from './online.js?v=302278';
-import { ngmOf, useNg, pvpRoom } from './olng.js?v=302278';
+import { W, H, bus, input } from './core.js?v=317196';
+import { ui, button, toast, note } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=317196';
+import { art, cell } from './olart.js?v=317196';
+import { olRefresh } from './online.js?v=317196';
+import { ngmOf, useNg, pvpRoom } from './olng.js?v=317196';
 
 export const NC_LV = 30, NC_STEP = 4, NC_MAX = 50;
 export const EL = { kim: { n: 'Kim', c: [235, 225, 190] }, moc: { n: 'Mộc', c: [120, 225, 120] }, thuy: { n: 'Thủy', c: [100, 180, 255] }, hoa: { n: 'Hỏa', c: [255, 120, 80] }, tho: { n: 'Thổ', c: [230, 180, 100] } };
@@ -53,7 +53,6 @@ export const actV = (o, id, i, R) => ART[id].act * lvK(ncOf(o).a[id] || 1) * nod
 export function ncBonus(o) { if (!o.nc || o.lv < NC_LV) return null; const g = {}, R = ring(o); for (const id of o.nc.r) if (id && ART[id]) for (const [k, v] of Object.entries(ART[id].nen)) g[k] = (g[k] || 0) + v * lvK(o.nc.a[id] || 1) * R.nen; return g; }
 // ---------- vòng khí đang chạy ----------
 const S = { i: 0, t: 0, st: null, v: 0, id: null, R: null };
-export const ncNow = () => S;
 const live = id => { const g = G(); return S.id === id && g && g.player && !g.player.dead ? S.v : 0; };
 export const ncDeal = t => { let k = 1; const a = live('kd'); if (a) k *= 1 + a; const h = live('ha'); if (h && t && t.maxHp && t.hp < t.maxHp * 0.5) k *= 1 + h; if (S.R && S.R.nghich) k *= 1.06; return k; };
 export const ncTake = () => { let k = 1; const a = live('ka'); if (a) k *= 1 - a; if (S.R && S.R.nghich) k *= 1.06; return k; };
@@ -73,7 +72,7 @@ bus.on('enemy_dead', ({ e }) => { const g = G(); if (!g || !g.state || !g.state.
 // ---------- thao tác ----------
 export function ncUp(game, id) {
   const o = game.state.ol, N = ncOf(o), n = N.a[id] || 0; if (n >= ncCap(o)) return toast(`Tâm pháp chỉ lên tới nửa cấp nhân vật (hiện tối đa ${ncCap(o)}).`, false); const br = ncBreak(n), c = ncNeed(n);
-  if (br && (ngmOf(o).tamngo || 0) < br) return toast(`Bình cảnh cấp ${n}: cần ${br} Tâm Ngộ (thắng Tâm ma đại chiến).`, false); if ((N.cn || 0) < c) return toast(`Cần ${fmt(c)} Chân Nguyên.`, false); if (br) useNg(o, 'tamngo', br); N.cn -= c; N.a[id] = n + 1; S.R = ring(o); bus.emit('sfx', 'upgrade'); olRefresh(game); save(game.state);
+  if (br && (ngmOf(o).tamngo || 0) < br) return toast(`Bình cảnh cấp ${n}: cần ${br} Tâm Ngộ (thắng Tâm ma đại chiến).`, false); if ((N.cn || 0) < c) return toast(`Cần ${fmt(c)} Chân Nguyên.`, false); if (br) useNg(o, 'tamngo', br); N.cn -= c; N.a[id] = n + 1; S.R = ring(o); bus.emit('sfx', 'hoc_chieu'); olRefresh(game); save(game.state);
 }
 export function ncSet(game, i, id) { const o = game.state.ol, N = ncOf(o); if (game._inst && pvpRoom(game)) return toast('Đang thi đấu, không đổi tâm pháp được.', false); if (id && !N.a[id]) return toast('Chưa lĩnh ngộ tâm pháp này.', false); const j = id ? N.r.indexOf(id) : -1; if (j >= 0) N.r[j] = N.r[i]; N.r[i] = id || null; S.R = ring(o); S.id = null; S.i = 0; S.t = 0; S.n = 0; bus.emit('sfx', 'ding'); olRefresh(game); save(game.state); }
 export function openChau(game) { const o = game.state.ol; if (!useNg(o, 'nguyenchau', 1)) return toast('Không có Ngũ Hành Nguyên Châu.', false); const N = ncOf(o); N.cn = Math.min(ncTank(o), (N.cn || 0) + 600); bus.emit('sfx', 'ding'); toast('+600 Chân Nguyên', true); save(game.state); }

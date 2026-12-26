@@ -5,18 +5,18 @@
 //  · Mực: vòng mực vẽ dưới đất, dải mực cuốn quanh cột, mây mực bay quanh, mực bung, tranh núi thủy mặc
 //  Ảnh vẽ bằng Gemini: pfx/pfx_x16_kf_* · tm_* (chính đạo) · dm_* (ma đạo)
 // ============================================================
-import { W, H, gfx } from './core.js?v=302278';
-import { skImg } from './olskfx.js?v=302278';
-import { phoenix3, glRelease, gl3ok } from './olgl.js?v=302278';
-import { beamArt } from './olkpa.js?v=302278';
-import { rongRelease } from './olrong.js?v=302278';
+import { W, H, gfx } from './core.js?v=317196';
+import { skImg } from './olskfx.js?v=317196';
+import { phoenix3, glRelease, gl3ok } from './olgl.js?v=317196';
+import { beamArt } from './olkpa.js?v=317196';
+import { rongRelease } from './olrong.js?v=317196';
 
 // máy dựng được khối 3D thì tải bộ ảnh của olgl.js, không thì tải bộ kiểu cũ
 const OLDART = ['kf_turn'], NEWART = ['kf_fly', 'kq_rib'];
 export const inkArt = br => br === 'm' ? (gl3ok() ? ['kq_rib'] : []) : ['kf_tail', ...(gl3ok() ? NEWART : OLDART)];
 export const INK_ART = { p: ['tm_ring', 'tm_stroke', 'tm_mist', 'tm_burst', 'tm_land'], m: ['tm_ring', 'tm_stroke', 'tm_burst', 'dm_clouds', 'dm_land'] };
-const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k;
-const ease = k => k * k * (3 - 2 * k), outQ = k => 1 - (1 - k) ** 3, ramp = (t, a, d) => clamp01((t - a) / d);
+const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const ease = k => k * k * (3 - 2 * k);
 
 // ảnh tối dần (mặt khuất sau cột, chỗ thân quay đi): dựng sẵn vài mức
 const SH = new Map(), DY = new Map();

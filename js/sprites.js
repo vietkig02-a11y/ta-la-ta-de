@@ -1,5 +1,5 @@
 // Atlas nhân vật: 5 hướng gốc (S, SW, W, NW, N), 3 hướng còn lại lật gương.
-import { assets, isBmp } from './core.js?v=302278';
+import { assets, isBmp } from './core.js?v=317196';
 const ROWDIR = [0, 1, 2, 3, 4, 3, 2, 1];
 const LV = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]];
 const FLIP = [false, false, false, false, false, true, true, true];
@@ -23,8 +23,6 @@ export function idlePose(A, a, dir = 0) {
   return ['idle', t * IDLE_FPS % 8];
 }
 
-// NGỒI TRÊN LƯNG THÚ: hạ người xuống cho hông ngang yên, phần chân khuất sau lưng thú (cắt theo vạt áo cong)
-export const SIT = { tuanma: 27, xetrau: 30, xengua: 30, thuyenrong: 22, moto: 27 };
 export function drawSeated(A, ctx, q, dir, x, y, scale, sit, opts) {
   ctx.save(); ctx.beginPath(); ctx.moveTo(x - 90, y - 320); for (let d = -90; d <= 90; d += 6) ctx.lineTo(x + d, y + 6 - Math.min(26, (d / 24) * (d / 24) * 7)); ctx.lineTo(x + 90, y - 320); ctx.closePath(); ctx.clip();
   A.draw(ctx, q[0], dir, q[1], x, y + sit, scale, opts); ctx.restore();

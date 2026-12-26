@@ -8,12 +8,12 @@
 //  · Chuyển cường hóa: chuyển cấp từ món cũ sang món mới cùng ô (mất 1 cấp).
 //  · Chỉ rèn được trong làng (thành, tông môn). Cảnh lò rèn và hiệu ứng đập đồ do AI vẽ (olu_lohen, olu_ren1..3).
 //  · Hào quang theo cấp vũ khí đổi màu và làm chiêu thức sáng hơn (olfx.js): +4 lục · +7 lam · +10 tử · +13 kim · +15 xích diệm.
-import { W, H, bus } from './core.js?v=302278';
-import { ui, button, toast, note, FONT } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { art, cover, play, cell } from './olart.js?v=302278';
-import { OL_SAFE } from './oldata.js?v=302278';
-import { olSure, OG_ALL, OG_SLOTS, OG_Q, OG_STAT, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=302278';
+import { W, H, bus } from './core.js?v=317196';
+import { ui, button, toast, note, FONT } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { art, cover, play } from './olart.js?v=317196';
+import { OL_SAFE } from './oldata.js?v=317196';
+import { olSure, OG_ALL, OG_SLOTS, OG_Q, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=317196';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -103,7 +103,7 @@ function transfer(game, src, dst) {
   const st = game.state, o = st.ol, g = ogState(st), stone = src.lv * 4, gold = 500 * src.lv;
   if (g.stone < stone || o.gold < gold) return toast(`Chuyển cường hóa cần ${stone} đá và ${fmt(gold)} bạc.`, false);
   g.stone -= stone; o.gold -= gold; const nl = Math.max(dst.lv || 0, src.lv - 1); dst.lv = nl; src.lv = 0;
-  toast(`Đã chuyển: ${ogName(dst)}`, true); bus.emit('sfx', 'upgrade'); burst(F(), 0, 0, OF_TCOL[ofTier(nl)] || [255, 220, 150], 26, true); refresh(game);
+  toast(`Đã chuyển: ${ogName(dst)}`, true); bus.emit('sfx', 'cuong_ok'); burst(F(), 0, 0, OF_TCOL[ofTier(nl)] || [255, 220, 150], 26, true); refresh(game);
 }
 
 // ---------- tia sét / vết nứt gấp khúc ----------
@@ -113,7 +113,6 @@ export function zigzag(ctx, x1, y1, x2, y2, disp, rnd = Math.random) {
     pts.splice(i + 1, 0, [(ax + bx) / 2 + nx / L * o, (ay + by) / 2 + ny / L * o]); }
   ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke(); return pts;
 }
-const seeded = s => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
 const addFx2 = (f, type, life, o) => (f.fx || (f.fx = [])).push({ type, t: 0, life, ...o });
 function sparks(f, x, y, n) { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 3.4, v = 280 + Math.random() * 420; f.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.3 + Math.random() * 0.35, col: Math.random() < 0.5 ? [255, 220, 130] : [255, 160, 60], s: 2, streak: true }); } }
 function shards(f, x, y, n) { for (let i = 0; i < n; i++) f.parts.push({ x: x + (Math.random() - 0.5) * 70, y: y + (Math.random() - 0.5) * 70, vx: (Math.random() - 0.5) * 320, vy: -80 - Math.random() * 220, t: 0, life: 0.7 + Math.random() * 0.5, col: Math.random() < 0.5 ? [150, 150, 165] : [190, 70, 60], s: 3 + Math.random() * 5, shard: true }); }
@@ -143,13 +142,13 @@ function tick(game, f, dt) {
   f.fx = (f.fx || []).filter(e => (e.t += dt) < e.life);
   const A = f.anim; if (!A) return; const g = ogState(game.state), it = g.bag.find(b => b.uid === A.uid); if (!it) { f.anim = null; return; }
   A.t += dt; const strikes = [0.28, 0.58, 0.86].map(k => k * A.dur);
-  while (A.hits < 3 && A.t >= strikes[A.hits]) { A.hits++; burst(f, 0, 0, [255, 190, 90], 10 + A.hits * 4, true); bus.emit('sfx', A.hits < 3 ? 'crash' : 'qihit'); f.shake = 4 + A.hits * 2;
+  while (A.hits < 3 && A.t >= strikes[A.hits]) { A.hits++; burst(f, 0, 0, [255, 190, 90], 10 + A.hits * 4, true); bus.emit('sfx', 'bua'); f.shake = 4 + A.hits * 2;
     addFx2(f, 'ring', 0.4, { x: f.ax, y: f.ay + 52, r: 70 + A.hits * 26, flat: 0.3, col: [255, 180, 80] }); sparks(f, f.ax, f.ay + 20, 14 + A.hits * 8); if (A.hits === 3) addFx2(f, 'flare', 0.35, { x: f.ax, y: f.ay }); }
   if (!A.res && A.t >= A.dur) { A.res = resolve(game, it); A.rt = 0;
-    if (A.res.ok) { const c = OF_TCOL[ofTier(A.res.to)] || [255, 220, 140]; burst(f, 0, 0, c, 70, true); burst(f, 0, 0, [255, 245, 200], 34); sparks(f, f.ax, f.ay, 40); bus.emit('sfx', 'upgrade'); f.flash = 1; f.shake = 8;
+    if (A.res.ok) { const c = OF_TCOL[ofTier(A.res.to)] || [255, 220, 140]; burst(f, 0, 0, c, 70, true); burst(f, 0, 0, [255, 245, 200], 34); sparks(f, f.ax, f.ay, 40); bus.emit('sfx', 'cuong_ok'); f.flash = 1; f.shake = 8;
       addFx2(f, 'flare', 0.5, { x: f.ax, y: f.ay }); addFx2(f, 'ring', 0.7, { x: f.ax, y: f.ay, r: 210, col: c });
-      if (ofTier(A.res.to) > ofTier(A.res.from) || OF_SAFE.includes(A.res.to)) { addFx2(f, 'banner', 1.6, { txt: OF_SAFE.includes(A.res.to) ? `ĐẠT MỐC BẢO HIỂM +${A.res.to}` : `HÀO QUANG ${(OF_TNAME[ofTier(A.res.to)] || '').toUpperCase()}`, col: c }); bus.emit('sfx', 'boss'); } }
-    else { smoke(f, f.ax, f.ay + 10); shards(f, f.ax, f.ay, 26); bus.emit('sfx', 'hurt'); f.shake = 14; addFx2(f, 'dim', 1.1, {}); } }
+      if (ofTier(A.res.to) > ofTier(A.res.from) || OF_SAFE.includes(A.res.to)) { addFx2(f, 'banner', 1.6, { txt: OF_SAFE.includes(A.res.to) ? `ĐẠT MỐC BẢO HIỂM +${A.res.to}` : `HÀO QUANG ${(OF_TNAME[ofTier(A.res.to)] || '').toUpperCase()}`, col: c }); bus.emit('sfx', 'nhat_hiem'); } }
+    else { smoke(f, f.ax, f.ay + 10); shards(f, f.ax, f.ay, 26); bus.emit('sfx', 'cuong_hong'); f.shake = 14; addFx2(f, 'dim', 1.1, {}); } }
   if (A.res) { A.rt += dt; const hold = f.auto ? 0.55 : 1.6;
     if (A.rt > hold) { const r = A.res; f.anim = null;
       if (f.auto) { if (it.lv >= f.autoTo || it.lv >= OF_MAX) { f.auto = 0; toast(`Đã đập tới +${it.lv}.`, true); } else if (!canForge(game, it, true)) { f.auto = 0; toast('Dừng tự đập: hết vật liệu hoặc bạc.', false); } else start(game, it); } } }
@@ -232,7 +231,7 @@ export function drawForge(ctx, game) {
     // đá may mắn · vật giữ cấp
     const by = iy + 104, cap = luckCap(it.lv); ofMatIcon(ctx, 'da_mm', mx + 22, by - 3, 34); text(ctx, `Đá may mắn (có ${o.items.da_mm || 0})${cap < OF_LUCK_MAX ? ' · từ +12 chỉ 1 viên' : ''}`, mx + 64, by + 19, 13, '#9fffc0', { max: 226 });
     for (let n = 0; n <= OF_LUCK_MAX; n++) { const no = n > cap; ctx.save(); if (no) ctx.globalAlpha = 0.35; button(ctx, n ? `+${n}` : '0', mx + 300 + n * 45, by, 41, 28, () => { if (no) return toast('Món từ +12 trở lên mỗi lần chỉ dùng được 1 viên Đá may mắn.', false); if (!f.anim) f.luck = n; }, { size: 12, primary: lk === n }); ctx.restore(); }
-    [['', 'Không dùng'], ['xu', 'Đồng xu'], ['que', 'Quẻ bói'], ['bua_bh', 'Bùa bảo hộ']].forEach(([id, nm], i) => { const bx = mx + 14 + i * 118, bw = 114, n = id ? o.items[id] || 0 : 0, on = (f.prot || '') === id; ctx.fillStyle = on ? 'rgba(150,26,20,0.9)' : 'rgba(58,38,22,0.85)'; ctx.beginPath(); ctx.roundRect(bx, by + 35, bw, 37, 8); ctx.fill(); ctx.strokeStyle = on ? '#ffd76a' : 'rgba(217,181,106,0.55)'; ctx.lineWidth = on ? 2.2 : 1.2; ctx.stroke(); if (!id) text(ctx, nm, bx + bw / 2, by + 58, 13, INK, { align: 'center', bold: true }); ui.buttons.push({ x: bx, y: by + 35, w: bw, h: 37, onClick: () => { if (f.anim) return; if (id && !n) return toast(id === 'bua_bh' ? 'Chưa có Bùa bảo hộ: đổi ở Kỳ Trân Các bằng tiên thạch, hoặc tự tay kết liễu Yêu Đế thế giới.' : `Chưa có ${OF_MATS[id].name}: chỉ rơi từ quái ở Khu 2.`, false); f.prot = id; bus.emit('sfx', 'ding'); } });
+    [['', 'Không dùng'], ['xu', 'Đồng xu'], ['que', 'Quẻ bói'], ['bua_bh', 'Bùa bảo hộ']].forEach(([id, nm], i) => { const bx = mx + 14 + i * 118, bw = 114, n = id ? o.items[id] || 0 : 0, on = (f.prot || '') === id; ctx.fillStyle = on ? 'rgba(150,26,20,0.9)' : 'rgba(58,38,22,0.85)'; ctx.beginPath(); ctx.roundRect(bx, by + 35, bw, 37, 8); ctx.fill(); ctx.strokeStyle = on ? '#ffd76a' : 'rgba(217,181,106,0.55)'; ctx.lineWidth = on ? 2.2 : 1.2; ctx.stroke(); if (!id) text(ctx, nm, bx + bw / 2, by + 58, 13, INK, { align: 'center', bold: true }); ui.buttons.push({ x: bx, y: by + 35, w: bw, h: 37, onClick: () => { if (f.anim) return; if (id && !n) return toast(id === 'bua_bh' ? 'Chưa có Bùa bảo hộ: đổi ở Kỳ Trân Các bằng tiên thạch, hoặc tự tay kết liễu Yêu Đế thế giới.' : `Chưa có ${OF_MATS[id].name}: chỉ rơi từ quái ở Khu 2.`, false); f.prot = id; bus.emit('sfx', 'click'); } });
       if (id) { ctx.save(); if (!n) ctx.globalAlpha = 0.5; ofMatIcon(ctx, id, bx + 5, by + 38, 31); text(ctx, nm, bx + 41, by + 51, 12, INK, { bold: true, max: 70 }); text(ctx, `giữ ${OF_GUARD[id] * 100}% · có ${n}`, bx + 41, by + 66, 10.5, n ? '#9fe68a' : DIM, { max: 70 }); ctx.restore(); } });
     // nút đập
     const ok = canForge(game, it, true) && !f.anim;

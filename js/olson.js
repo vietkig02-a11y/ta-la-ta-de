@@ -8,27 +8,27 @@
 //  · Quân nhu mua bằng tiên thạch cho cứ điểm phe mình: Kiên Sơn Phù, Thần Nỏ Phù. Cứ điểm mất máu thì không sửa lại được
 //  Người trong trận do máy điều khiển (olquan.js); có máy chủ thật thì chỉ thay nguồn người chơi, luật ở đây giữ nguyên.
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=302278';
-import { addText, addFx, fx } from './combat.js?v=302278';
-import { ui, button, toast, note, FONT } from './ui.js?v=302278';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=302278';
-import { art, cover } from './olart.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { serverNews } from './olbao.js?v=302278';
-import { label } from './nhe.js?v=302278';
-import { OL_MAPS, olMobGold } from './oldata.js?v=302278';
-import { spawnMob, olStats } from './online.js?v=302278';
-import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=302278';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, ogIcon } from './olgear.js?v=302278';
-import { randPhu, givePhu, phuName } from './olphu.js?v=302278';
-import { randGem, giveGem, gemName } from './olextra.js?v=302278';
-import { olBossOf } from './olquai.js?v=302278';
-import { teamOf } from './olbot.js?v=302278';
-import { walkable } from './olnav.js?v=302278';
-import { HX } from './olx.js?v=302278';
-import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=302278';
-import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=302278';
-import { tach } from './olngu.js?v=302278';
+import { W, H, bus, gfx } from './core.js?v=317196';
+import { addText, addFx, fx } from './combat.js?v=317196';
+import { ui, button, toast, note, FONT } from './ui.js?v=317196';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=317196';
+import { art, cover } from './olart.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { serverNews } from './olbao.js?v=317196';
+import { label } from './nhe.js?v=317196';
+import { OL_MAPS, olMobGold } from './oldata.js?v=317196';
+import { spawnMob, olStats } from './online.js?v=317196';
+import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=317196';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, ogIcon } from './olgear.js?v=317196';
+import { randPhu, givePhu, phuName } from './olphu.js?v=317196';
+import { randGem, giveGem, gemName } from './olextra.js?v=317196';
+import { olBossOf } from './olquai.js?v=317196';
+import { teamOf } from './olbot.js?v=317196';
+import { walkable } from './olnav.js?v=317196';
+import { HX } from './olx.js?v=317196';
+import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=317196';
+import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=317196';
+import { tach } from './olngu.js?v=317196';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, raise, banner, mark, marksTick, mmss } = K, G = () => globalThis.__tldGame;
 export const SON_LV = 20, SID = 'ol_sonchien'; DAILY.son = 3;
@@ -84,9 +84,9 @@ class MucB { constructor(c, e) { this.c = c; this.e = e; this.tru = 1; this.r = 
 const mucB = (e, c) => { const M = e._mb || (e._mb = {}); return M[c.i] || (M[c.i] = new MucB(c, e)); };
 
 // ---------- ĐẠN CỦA CỨ ĐIỂM ----------
-function phong(c, u) { const D = c.D, sz = ANH[c.chinh ? 0 : 1]; D.dan.push({ x: c.x, y: c.y - sz[1] * sz[2] / 560 + (c.chinh ? 34 : 30), u, c, t: 0, v: 900 + rand(-60, 60), no: 0 }); if (now() - (D.sfT || 0) > 260) { D.sfT = now(); if (dist(c, G().player || c) < 900) bus.emit('sfx', c.team ? 'swing' : 'hgkc'); } }
+function phong(c, u) { const D = c.D, sz = ANH[c.chinh ? 0 : 1]; D.dan.push({ x: c.x, y: c.y - sz[1] * sz[2] / 560 + (c.chinh ? 34 : 30), u, c, t: 0, v: 900 + rand(-60, 60), no: 0 }); if (now() - (D.sfT || 0) > 260) { D.sfT = now(); if (dist(c, G().player || c) < 900) bus.emit('sfx', { n: c.team ? 'sao_ban' : 'ma_ban', x: c.x, y: c.y, v: 0.6 }); } }
 function danTick(D, dt) {
-  for (const q of D.dan) { q.t += dt; if (q.no) { q.no += dt; continue; } const u = q.u, tx = u.x, ty = u.y - 46, dx = tx - q.x, dy = ty - q.y, l = Math.hypot(dx, dy), st = q.v * dt; q.a = Math.atan2(dy, dx); if (l <= st + 14 || q.t > 2.2) { q.no = 0.001; q.x = tx; q.y = ty; if (!u.dead && q.t <= 2.2) { const c = q.c, me = u.isPlayer; let k = (c.chinh ? 0.085 : 0.064) * (c.on('no') ? 1.6 : 1) * rand(0.92, 1.08); if (me && !(D.pha > now())) k *= 1.2; if (!(u.invuln > 0)) { u.hurt(Math.max(1, Math.round(u.maxHp * k)), c, { projectile: true }); if (me) { u._by = c; bus.emit('sfx', 'hurt'); } } } } else { q.x += dx / l * st; q.y += dy / l * st; } }
+  for (const q of D.dan) { q.t += dt; if (q.no) { q.no += dt; continue; } const u = q.u, tx = u.x, ty = u.y - 46, dx = tx - q.x, dy = ty - q.y, l = Math.hypot(dx, dy), st = q.v * dt; q.a = Math.atan2(dy, dx); if (l <= st + 14 || q.t > 2.2) { q.no = 0.001; q.x = tx; q.y = ty; if (!u.dead && q.t <= 2.2) { const c = q.c, me = u.isPlayer; let k = (c.chinh ? 0.085 : 0.064) * (c.on('no') ? 1.6 : 1) * rand(0.92, 1.08); if (me && !(D.pha > now())) k *= 1.2; if (!(u.invuln > 0)) { u.hurt(Math.max(1, Math.round(u.maxHp * k)), c, { projectile: true }); if (me) { u._by = c; bus.emit('sfx', { n: 'bidanh', by: c }); } } } } else { q.x += dx / l * st; q.y += dy / l * st; } }
   D.dan = D.dan.filter(q => q.no < 0.5);
 }
 function danDraw(g, q) { const im = art('olu_dan' + q.c.team); if (!im) return; const w = im.width / 4, i = q.no ? 8 + Math.min(6, Math.floor(q.no / 0.5 * 7)) : Math.floor(q.t * 18) % 8, z = q.no ? 190 : q.c.chinh ? 170 : 140; g.save(); g.translate(q.x, q.y); if (!q.no) g.rotate(q.a || 0); else g.translate(0, -18); g.globalCompositeOperation = 'lighter'; g.globalAlpha = q.no ? Math.min(1, (0.5 - q.no) * 5) : 1; g.drawImage(im, (i % 4) * w, (i >> 2) * w, w, w, -z / 2 - (q.no ? 0 : z * 0.22), -z / 2, z, z); g.globalCompositeOperation = 'source-over'; g.globalAlpha *= 0.75; g.drawImage(im, (i % 4) * w, (i >> 2) * w, w, w, -z / 2 - (q.no ? 0 : z * 0.22), -z / 2, z, z); g.restore(); }
@@ -154,7 +154,7 @@ function haBoss(game, D, e, l) {   // l: người máy ra đòn cuối; null: ng
 bus.on('enemy_dead', ({ e }) => { const g = G(), D = g && g._inst; if (!D || D.kind !== 'son' || !e || !e._sq || e._foeKill) return; if (e._sq === 'mob') { D.me.q++; diemCong(D, 1, e); } else haBoss(g, D, e, null); });
 
 // ---------- QUÂN NHU ----------
-export function dung(game, D, team, k, ai) { const B = D.bf[team], q = QN.find(z => z[0] === k), t = now(); if (k === 'pha') D.pha = Math.max(t, D.pha || 0) + q[5] * 1000; else B[k] = Math.max(t, B[k] || 0) + q[5] * 1000; if (k !== 'pha') feed(D, `${ai || 'Ngươi'} dùng ${q[1]} cho phe ${PHE[team].n}`, PHE[team].col); bus.emit('sfx', 'upgrade'); }
+export function dung(game, D, team, k, ai) { const B = D.bf[team], q = QN.find(z => z[0] === k), t = now(); if (k === 'pha') D.pha = Math.max(t, D.pha || 0) + q[5] * 1000; else B[k] = Math.max(t, B[k] || 0) + q[5] * 1000; if (k !== 'pha') feed(D, `${ai || 'Ngươi'} dùng ${q[1]} cho phe ${PHE[team].n}`, PHE[team].col); bus.emit('sfx', 'hoc_chieu'); }
 function muaQN(game, D, q) { const o = game.state.ol, B = D.bf[D.team]; if ((o.tt || 0) < q[2]) return toast(`Cần ${q[2]} tiên thạch.`, false); void B; o.tt -= q[2]; dung(game, D, D.team, q[0]); save(game.state); }
 export function drawQnPanel(ctx, game) {
   const D = game._inst, o = game.state.ol; if (!D || D.kind !== 'son' || D.done) { ui.panel = null; return; } const w = 684, h = 372, x = W / 2 - w / 2, y = H / 2 - h / 2; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.96, col: PHE[D.team].col }); txt(ctx, 'Quân nhu', x + 28, y + 42, 25, GOLD, { bold: true }); txt(ctx, 'Trận vẫn đang tiếp diễn.', x + 152, y + 41, 14, DIM, { max: 190 }); txt(ctx, `Tiên thạch: ${o.tt || 0} ✦`, x + w - 74, y + 40, 17, '#ffd76a', { align: 'right', bold: true }); button(ctx, '✕', x + w - 52, y + 14, 36, 34, () => { ui.panel = null; }, { size: 14 });

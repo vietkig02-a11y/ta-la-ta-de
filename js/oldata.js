@@ -1,11 +1,17 @@
 // DỮ LIỆU BẢN ONLINE — game riêng, không dùng bất kỳ chỉ số / công pháp / cảnh giới sức mạnh nào của bản cốt truyện.
 // Thiết kế theo lối Hiệp Sĩ Online: chọn hệ khi tạo nhân vật, đánh quái lấy kinh nghiệm, lên cấp được điểm tiềm năng + điểm kỹ năng,
 // nhiệm vụ chính dẫn đường tới cấp 30, cấp 31–100 luyện ở các vùng trên cao. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
-import { OL_QUAI, OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=302278';
+import { OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=317196';
 const NUM = ['nhất', 'nhị', 'tam', 'tứ', 'ngũ', 'lục', 'thất', 'bát', 'cửu'];
 export const OL_MAXLV = 100, OL_CAP1 = 50, OL_CAP2 = 90;   // cấp 50 độ kiếp vào Tiên Thiên (tu tới 90) · cấp 90 Đăng Tiên Kiếp vào Địa Tiên (tu tới 100)
 export const OL_DP = { atk: 1.35, hp: 1.4, mp: 1.3, def: 1.35, crit: 4, pts: 30 };   // thưởng chỉ số cơ bản sau đột phá
 export const OL_DP2 = { atk: 1.4, hp: 1.45, mp: 1.3, def: 1.4, crit: 5, pts: 50 };   // thưởng sau Đăng Tiên Kiếp (nhân tiếp lên trên lần đầu)
+// PHẨM CẤP ĐỘT PHÁ: phẩm càng cao cần càng nhiều nguyên liệu và nguyên liệu càng hiếm, sức mạnh nhận thêm nhiều hơn, tỉ lệ vượt kiếp thấp hơn
+//  k: nhân phần sức mạnh cộng thêm · x: nhân số nguyên liệu gốc · r: trừ tỉ lệ. Phẩm của từng lần đột phá lưu ở o.dpG = { 1: phẩm, 2: phẩm } (thiếu = Nhân phẩm)
+export const OL_PHAM = [null, { name: 'Nhân phẩm', col: [206, 200, 186], k: 1, x: 1, r: 0 }, { name: 'Địa phẩm', col: [232, 168, 104], k: 1.08, x: 1.6, r: 0.04 }, { name: 'Thiên phẩm', col: [130, 200, 255], k: 1.16, x: 2.4, r: 0.08 }, { name: 'Thánh phẩm', col: [255, 218, 96], k: 1.24, x: 3.4, r: 0.12 }, { name: 'Tiên phẩm', col: [222, 160, 255], k: 1.32, x: 4.6, r: 0.16 }];
+export const olPham = (o, s) => Math.max(1, Math.min(5, +(o && o.dpG && o.dpG[s]) || 1));
+const dpMul = (D, g) => { const k = OL_PHAM[g].k, m = v => Math.round((1 + (v - 1) * k) * 1000) / 1000; return { atk: m(D.atk), hp: m(D.hp), mp: m(D.mp), def: m(D.def), crit: Math.round(D.crit * k * 10) / 10, pts: Math.round(D.pts * k) }; }, DPT = [OL_DP, OL_DP2].map(D => [1, 1, 2, 3, 4, 5].map(g => dpMul(D, g)));
+export const dpThuong = (s, g) => DPT[s - 1][g];   // sức mạnh nhận được ở lần đột phá s với phẩm g
 export const olDp = o => +(o && o.dp) || 0;   // 0 chưa đột phá · 1 Tiên Thiên · 2 Địa Tiên
 export const olCap = o => olDp(o) >= 2 ? OL_MAXLV : olDp(o) ? OL_CAP2 : OL_CAP1;
 export const OL_STAGE = s => s <= 0 ? 'Phàm thể' : s <= 9 ? `Hậu Thiên ${NUM[s - 1]} trọng` : `Tiên Thiên ${NUM[Math.min(8, s - 10)]} trọng`;
@@ -62,7 +68,7 @@ export const OL_SKILLS = {
   tadiem: [
     O('Bát Quái Quyền', 1, 'bolt', { anim: 'td_fist', m: 1, k: 1.8, mp: 8, cd: 2.2, art: 'x16_td1', knock: true, desc: 'Một nắm đấm kình khí bắn thẳng vào mục tiêu, đẩy lùi.' }),
     O('Thái Cực Liên Hoàn Quyền', 5, 'bolt', { anim: 'td_orbit', m: 3, k: 2.3, mp: 20, cd: 8, art: 'x16_td4', desc: 'Loạt quyền ảnh xoay quanh thân rồi lần lượt phóng tới quái.' }),
-    S('Bất Động Minh Vương Ấn', 8, 'pbuff', { mp: 30, cd: 45, dur: 20, counter: 20, pen: 10, art: 'x16_td3', anim: 'td3', desc: 'Bản thân và đồng đội tổ đội ở gần: phản đòn 20%, xuyên giáp 10% trong 20 giây.' }),
+    O('Bất Động Minh Vương Ấn', 8, 'pbuff', { mp: 30, cd: 45, dur: 20, counter: 20, pen: 10, art: 'x16_td3', anim: 'td3', desc: 'Bản thân và đồng đội tổ đội ở gần: phản đòn 20%, xuyên giáp 10% trong 20 giây.' }),
     O('Lôi Đình Quyền', 10, 'hit', { anim: 'td_skyfist', m: 2, k: 2.2, mp: 14, cd: 5, art: 'x16_td2', desc: 'Một quyền từ trên trời giáng xuống từng mục tiêu.' }),
     O('Thanh Giao Xung Thiên Quyền', 14, 'hit', { anim: 'td_dragon', m: 3, k: 2.3, mp: 20, cd: 7, art: 'x16_td5', shake: 9, desc: 'Long quyền từ trên giáng xuống từng mục tiêu, nứt đất.' }),
     O('Trường Sinh Chiến Ý', 18, 'buff', { anim: 'td6', mp: 24, cd: 24, dur: 10, crit: 12, pen: 10, art: 'x16_td6', desc: 'Chiến ý bùng phát: chí mạng +12%, xuyên giáp +10% trong 10 giây.' }),
@@ -266,7 +272,7 @@ export const OL_DTP = { tadiem: ['Nội Thương', 'Quyền kình đánh lệch 
 const DTP = Object.fromEntries(Object.entries(OL_DTP).map(([c, [n, d]]) => [c, { ...P(n, 1, {}, d), dt: c }]));
 export const olPas = o => { const L = OL_PASSIVES[o.cls] || [], B = OL_BRPAS[o.cls], A = B ? [L[0], ...B[olBranch(o)]] : [...L]; if (DTP[o.cls]) A[3] = DTP[o.cls]; return A; };
 // đổi nhánh: lần đầu (cấp 10) miễn phí; về sau tốn bạc theo cấp
-export const TAY_PRICE = 6000, MA_EXP = 0.1;   // giá một viên thuốc tẩy (bạc) · phần kinh nghiệm hưởng thêm của ma đạo
+export const MA_EXP = 0.1;   // giá một viên thuốc tẩy (bạc) · phần kinh nghiệm hưởng thêm của ma đạo
 export const maExp = o => olBranch(o) === 'm' && !o.maTay;   // tẩy kỹ năng khi đang theo ma đạo thì mất phần kinh nghiệm này
 export const maRate = o => olBranch(o) === 'm' || !!o.maTay;   // … nhưng tỉ lệ đột phá vẫn là của ma đạo, dù sau đó về chính đạo
            // tâm pháp cấp n cần nhân vật đạt cấp mở + 2(n−1)
@@ -339,8 +345,6 @@ export const OL_BOSSMAP = Object.fromEntries(Object.entries(OL_WBOSS).map(([L, q
 export const OL_REGION = { ol_matinh: ['ol_hauson', 'Hậu Sơn', null, 'ol_vanson'], ol_vandao: ['ol_vd_hauson', 'Lôi Kiếm Phong', 'ol_vd_sondao', 'ol_thienkiem'],
   ol_thaihuyen: ['ol_th_hauson', 'Thiên Trì', 'ol_th_sondao', 'ol_vanson'], ol_quylinh: ['ol_ql_hauson', 'Bồ Đề Lâm', 'ol_ql_sondao', 'ol_lacduong'], ol_honghoa: ['ol_hh_hauson', 'Đào Hoa Đảo', 'ol_hh_sondao', 'ol_kimlang'],
   ol_tamma: ['ol_tm_hauson', 'Ma Ảnh Lâm', 'ol_tm_sondao', 'ol_kimlang'] };
-// chuỗi hiệu ứng Gemini của từng chiêu (assets/gfx_<hệ>_<số chiêu>.webp)
-for (const [c, L] of Object.entries(OL_SKILLS)) L.forEach((s, i) => { s.gfx = s.t === 'pbuff' ? 'gfx_' + c + '_8' : s.oart ? null : 'gfx_' + c + '_' + (i + 1); });
 export const OL_HOME = { tadiem: 'ol_matinh', nguykhisuong: 'ol_vandao', covandao: 'ol_thaihuyen', tadaouan: 'ol_quylinh', duchongnhan: 'ol_honghoa', tantamtu: 'ol_tamma' };
 export const OL_SECT = { ol_matinh: ['Ma Tình Tông', 'Vân Đài'], ol_vandao: ['Vấn Đạo Tông', 'Kiếm Đài'], ol_thaihuyen: ['Thái Huyền Môn', 'Thái Cực Đài'], ol_quylinh: ['Quy Linh Tự', 'Bồ Đề Đình'], ol_honghoa: ['Hồng Hoa Cung', 'Liên Hoa Đài'], ol_tamma: ['Tâm Ma Tông', 'Ma Tâm Đài'] };
 export const olHome = o => OL_HOME[(o && o.cls) || 'tadiem'] || 'ol_matinh';
@@ -368,5 +372,3 @@ export const OL_ITEMS = {
 };
 // nhịp hồi phục: hồi tự nhiên mỗi 5 giây; thoát chiến sau 5 giây không giao chiến; trong thành và lúc đả tọa hồi mỗi giây
 export const OL_VITAL = { tick: 5, outT: 5, potT: 3, potCd: 3, outHp: 0.03, outMp: 0.04, townP: 0.04, sitP: 0.03, basicMp: 0.015, revive: 0.5 };
-// vật phẩm nhiệm vụ (chỉ rơi khi đang nhận nhiệm vụ)
-export const OL_QITEMS = { linhthao: 'Linh Thảo', lenhbai: 'Lệnh Bài Sơn Tặc', dasoi: 'Da Sói Đen', mathu: 'Mật Thư Quần Hùng', hogiap: 'Mảnh Hộ Giáp' };

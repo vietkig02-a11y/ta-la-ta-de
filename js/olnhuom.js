@@ -2,7 +2,7 @@
 //  Mặc trang phục nào thì tranh đánh thường (16 khung Gemini vẽ, nét chém của kiếm sư, đòn của thú cưỡi) đổi sang màu của trang phục đó:
 //  giữ nguyên nét vẽ, độ sáng tối của từng điểm ảnh được đưa qua dải màu của bộ đồ. Dựng một lần rồi giữ lại, chia nhỏ theo nhịp để không khựng máy.
 //  Thủy Mặc: thân mực đen, viền và lõi sáng tím nhạt · Huyết Mặc: đỏ huyết viền mực · Vạn Hóa Tiên Y: mỗi nhân vật một màu theo bộ của mình
-import { gfx, assets } from './core.js?v=302278';
+import { gfx, assets } from './core.js?v=317196';
 
 const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía sau, đậm bao nhiêu
   m: { h: [168, 152, 255, 0.62], d: [[0, 9, 7, 18], [0.34, 16, 13, 30], [0.56, 46, 36, 92], [0.74, 142, 122, 250], [0.88, 224, 216, 255], [1, 255, 255, 255]] },
@@ -13,6 +13,14 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   tcovandao: { h: [96, 150, 255, 0.4], d: [[0, 34, 24, 120], [0.3, 74, 86, 224], [0.55, 104, 190, 255], [0.78, 150, 255, 226], [1, 250, 255, 255]] },
   tduchongnhan: { h: [255, 170, 40, 0.42], d: [[0, 150, 40, 0], [0.26, 226, 122, 8], [0.5, 255, 200, 58], [0.75, 255, 240, 156], [1, 255, 255, 246]] },
   ttadaouan: { h: [120, 236, 226, 0.4], d: [[0, 14, 84, 110], [0.3, 40, 168, 180], [0.55, 130, 238, 220], [0.78, 214, 250, 255], [1, 255, 255, 255]] },
+  // Quốc Sắc Kỳ Bào: màu theo lụa áo của từng người
+  qnguykhisuong: { h: [255, 60, 50, 0.46], d: [[0, 90, 4, 12], [0.28, 204, 26, 34], [0.52, 255, 96, 62], [0.76, 255, 214, 110], [1, 255, 253, 236]] },
+  qtantamtu: { h: [255, 160, 190, 0.38], d: [[0, 150, 40, 84], [0.28, 240, 116, 156], [0.52, 255, 184, 204], [0.76, 255, 238, 226], [1, 255, 255, 255]] },
+  qduchongnhan: { h: [214, 26, 40, 0.48], d: [[0, 66, 0, 14], [0.26, 160, 12, 34], [0.5, 240, 62, 44], [0.74, 255, 200, 84], [1, 255, 252, 228]] },
+  qtadaouan: { h: [90, 150, 255, 0.4], d: [[0, 14, 40, 120], [0.3, 46, 100, 214], [0.55, 128, 184, 255], [0.78, 220, 238, 255], [1, 255, 255, 255]] },
+  // Vạn Ma Tướng Khải: Tạ Diệm dung nham đỏ, Cơ Vân Đào quỷ hỏa tím
+  vtadiem: { h: [120, 0, 0, 0.62], d: [[0, 20, 2, 6], [0.28, 108, 8, 10], [0.54, 238, 46, 18], [0.76, 255, 150, 52], [1, 255, 248, 214]] },
+  vcovandao: { h: [70, 10, 130, 0.6], d: [[0, 12, 4, 30], [0.28, 70, 18, 132], [0.54, 158, 66, 246], [0.76, 220, 160, 255], [1, 255, 248, 255]] },
   // hình ma tu mặc định: màu theo áo ma đạo của từng nhân vật
   xtadiem: { h: [130, 40, 200, 0.5], d: [[0, 30, 6, 52], [0.3, 104, 26, 168], [0.55, 176, 74, 246], [0.78, 232, 170, 255], [1, 255, 246, 255]] },
   xnguykhisuong: { h: [70, 70, 210, 0.5], d: [[0, 10, 10, 40], [0.3, 42, 42, 150], [0.55, 96, 104, 244], [0.78, 178, 190, 255], [1, 255, 255, 255]] },
@@ -22,8 +30,7 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   xtadaouan: { h: [30, 70, 190, 0.5], d: [[0, 6, 14, 60], [0.3, 24, 64, 170], [0.55, 70, 146, 250], [0.78, 176, 222, 255], [1, 255, 255, 255]] },
 };
 // mã màu của một người: of là mô tả trang phục (chữ đầu: t Tiên Y, m Thủy Mặc, h Huyết Mặc, x hình ma tu), còn lại thì trống
-export const nhMa = (of, cls) => { const c = of && of[0]; return c === 'm' || c === 'h' ? c : (c === 't' || c === 'x') && M[c + cls] ? c + cls : ''; };
-export const nhCol = ma => { const q = M[ma]; if (!q) return null; const d = q.d[ma === 'm' ? 3 : 2]; return [d[1], d[2], d[3]]; };   // màu chính (đốm sáng, chữ)
+export const nhMa = (of, cls) => { const c = of && of[0]; return c === 'm' || c === 'h' ? c : c && 'txqv'.includes(c) && M[c + cls] ? c + cls : ''; };
 const LUT = {}, KHO = new Map(), HANG = []; let chay = false;
 const lut = ma => LUT[ma] || (LUT[ma] = (() => { const D = M[ma].d, L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const v = i / 255; let j = 1; while (j < D.length - 1 && D[j][0] < v) j++; const a = D[j - 1], b = D[j], k = Math.max(0, Math.min(1, (v - a[0]) / (b[0] - a[0]))); for (let c = 0; c < 3; c++) L[i * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * k; } return L; })());
 const nhip = f => { if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(f, { timeout: 40 }); else setTimeout(f, 16); };

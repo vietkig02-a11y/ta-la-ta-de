@@ -2,20 +2,20 @@
 // HÀNG HÓA (bản Online): mọi món không khóa có thể treo chợ hoặc giao dịch thẳng với người khác
 //  h = { k, id, n } hoặc { k: 'g', it, n: 1 } · k: g trang bị · p phù · m ngọc · l linh châu · d nguyên liệu độ kiếp · n nguyên liệu ẩn môn, thế lực, ngũ hành · v vật phẩm, nguyên liệu pháp bảo · s đá cường hóa
 // ============================================================
-import { gemFree, orbFree, conLai, layRa, khoaNhip } from './olkhoa.js?v=302278';
-import { ogState, ogWorn, ogName, ogIcon, ogPrice, ogBagMax, OG_Q, OG_ALL } from './olgear.js?v=302278';
-import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, DG_ITEMS, dgItemIcon } from './olextra.js?v=302278';
-import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=302278';
-import { PHU, PH, PH_REFINE, phuName, phuSay, phuIcon, pparse, phuInv } from './olphu.js?v=302278';
-import { OL_MATS, OL_MATS2, matIcon, matsOf } from './olbreak.js?v=302278';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=302278';
-import { PB_MATS, pbmIcon } from './olphapbao.js?v=302278';
-import { NG_MATS } from './olngd.js?v=302278';
-import { ngmIcon } from './olng.js?v=302278';
-import { txt } from './olui.js?v=302278';
-import { HX } from './olx.js?v=302278';
+import { gemFree, orbFree, conLai, layRa, khoaNhip } from './olkhoa.js?v=317196';
+import { ogState, ogWorn, ogName, ogIcon, ogPrice, ogBagMax, OG_Q, OG_ALL } from './olgear.js?v=317196';
+import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, DG_ITEMS, dgItemIcon } from './olextra.js?v=317196';
+import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=317196';
+import { PHU, PH, PH_REFINE, phuName, phuSay, phuIcon, pparse, phuInv } from './olphu.js?v=317196';
+import { allMats, matIcon, matsOf } from './olbreak.js?v=317196';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=317196';
+import { PB_MATS, pbmIcon } from './olphapbao.js?v=317196';
+import { NG_MATS } from './olngd.js?v=317196';
+import { ngmIcon } from './olng.js?v=317196';
+import { txt } from './olui.js?v=317196';
+import { HX } from './olx.js?v=317196';
 
-const rgb = c => Array.isArray(c) ? `rgb(${c.join(',')})` : c, MD = Object.fromEntries([...OL_MATS, ...OL_MATS2].map(m => [m.id, m]));
+const rgb = c => Array.isArray(c) ? `rgb(${c.join(',')})` : c; let _MD = null; const MDs = () => _MD || (_MD = Object.fromEntries(allMats().map(m => [m.id, m])));
 export const NHOM = [['all', 'Tất cả'], ['g', 'Trang bị'], ['p', 'Phù'], ['m', 'Ngọc'], ['d', 'Độ kiếp'], ['n', 'Ẩn môn'], ['v', 'Vật phẩm'], ['l', 'Linh châu']];
 const VP = ['da_mm', 'bua_bh', 'que', 'xu', 'vbr', 'phuongvu', 'ngodao', 'taytuy', 'tllenh', 'bcve', 'sdve', 'phoipb', 'huyenthiet', 'thanmoc', 'thienhoa', 'khilinh', 'tqs1', 'tqs2'];
 // đơn giá tham khảo (bạc)
@@ -25,9 +25,9 @@ const GIA = { d: { loitinh: 12e3, yeudan: 45e3, thienlien: 6e4, ngodao: 15e4, hu
 const PG = [18e7, 36e6, 7e6, 12e5, 8e4];
 const V = id => OF_MATS[id] || DG_ITEMS[id] || PB_MATS[id];
 export const hKey = h => h.k === 'g' ? 'g' + h.it.uid : h.k + h.id;
-export const hTen = h => (h.k === 'g' ? ogName(h.it) : h.k === 'p' ? phuName(h.id) : h.k === 'm' ? gemName(h.id) : h.k === 'l' ? ORBS[h.id].name : h.k === 'd' ? MD[h.id].name : h.k === 'n' ? NG_MATS[h.id].name : h.k === 's' ? 'Đá cường hóa' : V(h.id).name) + (h.n > 1 ? ` ×${h.n.toLocaleString('vi-VN')}` : '');
-export const hCol = h => h.k === 'g' ? OG_Q[h.it.q].col : h.k === 'p' ? rgb(PH[pparse(h.id).id].col) : h.k === 'm' ? '#9fd0ff' : h.k === 'l' ? rgb(ORBS[h.id].col) : h.k === 'd' ? rgb(MD[h.id].col) : h.k === 'n' ? rgb(NG_MATS[h.id].col) : h.k === 's' ? '#bfe3ff' : rgb(V(h.id).col);
-export const hMo = h => h.k === 'p' ? phuSay(h.id) : h.k === 'm' ? gemDesc(h.id) : h.k === 'l' ? ORBS[h.id].desc : h.k === 'd' ? 'Nguyên liệu độ kiếp. ' + MD[h.id].from : h.k === 'n' ? NG_MATS[h.id].desc : h.k === 's' ? 'Dùng để cường hóa trang bị ở Thợ rèn.' : h.k === 'v' ? V(h.id).desc || '' : '';
+export const hTen = h => (h.k === 'g' ? ogName(h.it) : h.k === 'p' ? phuName(h.id) : h.k === 'm' ? gemName(h.id) : h.k === 'l' ? ORBS[h.id].name : h.k === 'd' ? MDs()[h.id].name : h.k === 'n' ? NG_MATS[h.id].name : h.k === 's' ? 'Đá cường hóa' : V(h.id).name) + (h.n > 1 ? ` ×${h.n.toLocaleString('vi-VN')}` : '');
+export const hCol = h => h.k === 'g' ? OG_Q[h.it.q].col : h.k === 'p' ? rgb(PH[pparse(h.id).id].col) : h.k === 'm' ? '#9fd0ff' : h.k === 'l' ? rgb(ORBS[h.id].col) : h.k === 'd' ? rgb(MDs()[h.id].col) : h.k === 'n' ? rgb(NG_MATS[h.id].col) : h.k === 's' ? '#bfe3ff' : rgb(V(h.id).col);
+export const hMo = h => h.k === 'p' ? phuSay(h.id) : h.k === 'm' ? gemDesc(h.id) : h.k === 'l' ? ORBS[h.id].desc : h.k === 'd' ? 'Nguyên liệu độ kiếp. ' + MDs()[h.id].from : h.k === 'n' ? NG_MATS[h.id].desc : h.k === 's' ? 'Dùng để cường hóa trang bị ở Thợ rèn.' : h.k === 'v' ? V(h.id).desc || '' : '';
 export const hGia1 = h => h.k === 'g' ? Math.max(60, ogPrice(h.it) * 6) : h.k === 'p' ? (q => PG[q.g - 1] + (q.r ? PH_REFINE[q.g - 1] : 0))(pparse(h.id)) : h.k === 'm' ? Math.round(380 * 2.7 ** (gparse(h.id).L - 1)) : h.k === 'l' ? orbPrice(h.id) : h.k === 's' ? 600 : (GIA[h.k] || {})[h.id] || 2e4;
 export const hGia = h => { const v = hGia1(h) * (h.n || 1), p = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, v))) - 2); return Math.max(1, Math.round(v / p) * p); };
 export function hIcon(ctx, h, x, y, s) {
@@ -41,7 +41,7 @@ export function hangCua(st, nhom = 'all') {
   if (on('g')) for (const it of g.bag.filter(it => it.bd === 0 && !ogWorn(g, it) && !it.lock).sort((a, b) => b.q - a.q || b.t - a.t)) L.push({ k: 'g', it, n: 1 });
   if (on('p')) for (const k of Object.keys(phuInv(st)).sort()) { const n = PH[k.slice(0, 2)] ? conLai(o, 'phu', k) : 0; if (n > 0) L.push({ k: 'p', id: k, n }); }
   if (on('m')) for (const k of Object.keys(gemInv(st)).sort()) { const n = gemFree(o, k); if (n > 0) L.push({ k: 'm', id: k, n }); }
-  if (on('d')) for (const k of Object.keys(MD)) { const n = conLai(o, 'mats', k); if (n > 0) L.push({ k: 'd', id: k, n }); }
+  if (on('d')) for (const k of Object.keys(MDs())) { const n = conLai(o, 'mats', k); if (n > 0) L.push({ k: 'd', id: k, n }); }
   if (on('n')) for (const k of Object.keys(NG_MATS)) { const n = conLai(o, 'ngm', k); if (n > 0) L.push({ k: 'n', id: k, n }); }
   if (on('v')) { for (const k of VP) { const n = conLai(o, 'items', k); if (n > 0) L.push({ k: 'v', id: k, n }); } if (g.stone > 0) L.push({ k: 's', id: 's', n: g.stone }); }
   if (on('l')) for (const k of Object.keys(orbsOf(o))) { const n = ORBS[k] ? orbFree(o, k) : 0; if (n > 0) L.push({ k: 'l', id: k, n }); }
@@ -61,7 +61,7 @@ export function hSach(h) {
   try {
     if (!h || typeof h !== 'object') return null; const n = Math.floor(+h.n || 1); if (!(n >= 1) || n > 1e9) return null;
     if (h.k === 'g') { const q = h.it; if (!q || !OG_ALL.some(([s]) => s === q.slot) || !OG_Q[q.q] || !(q.t >= 1 && q.t <= 10)) return null; const it = JSON.parse(JSON.stringify(q)); it.lv = Math.max(0, Math.min(15, it.lv | 0)); it.bd = 0; it.uid = it.uid | 0; ogName(it); ogPrice(it); return { k: 'g', it, n: 1 }; }
-    const id = String(h.id), ok = h.k === 'p' ? !!PH[id.slice(0, 2)] && /^[a-z]{2}[1-5]r?$/.test(id) : h.k === 'm' ? !!gemName(id) : h.k === 'l' ? !!ORBS[id] : h.k === 'd' ? !!MD[id] : h.k === 'n' ? !!NG_MATS[id] : h.k === 'v' ? VP.includes(id) : h.k === 's'; return ok ? { k: h.k, id, n } : null;
+    const id = String(h.id), ok = h.k === 'p' ? !!PH[id.slice(0, 2)] && /^[a-z]{2}[1-5]r?$/.test(id) : h.k === 'm' ? !!gemName(id) : h.k === 'l' ? !!ORBS[id] : h.k === 'd' ? !!MDs()[id] : h.k === 'n' ? !!NG_MATS[id] : h.k === 'v' ? VP.includes(id) : h.k === 's'; return ok ? { k: h.k, id, n } : null;
   } catch (e) { return null; }
 }
 void PHU;

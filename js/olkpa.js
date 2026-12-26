@@ -5,8 +5,8 @@
 //  dt_manh: 16 vật bay (mũi hướng phải): 0–2 băng · 3 sao · 4–5 quân cờ · 6–8 lửa phượng · 9–11 hoa đào · 12 phù chú · 13 quyền ấn · 14 ma diện · 15 kim cang chử
 //  Tờ trắng thì nhuộm theo màu của từng phái.
 // ============================================================
-import { gfx } from './core.js?v=302278';
-import { skImg } from './olskfx.js?v=302278';
+import './core.js?v=317196';
+import { skImg } from './olskfx.js?v=317196';
 
 export const KPA_ART = ['dt_cot', 'dt_dai', 'dt_manh', 'dt_rach'];
 const TN = new Map();
@@ -52,8 +52,6 @@ export function innerGlow(ctx, path, k, col, a) {
 }
 // dải linh khí nối hai điểm
 export const ribbonArt = (ctx, x0, y0, x1, y1, th, col, a, t = 0) => { const im = skImg('dt_dai'), tc = im && tint('dt_dai', col); if (!tc || a <= 0.01) return !!im; const l = Math.hypot(x1 - x0, y1 - y0), n = Math.min(1024, l * 2.2), o = (t * 160) % (1024 - n + 1), h = th * 9; ctx.save(); ctx.globalCompositeOperation = 'lighter'; bandOn(ctx, tc, 3, x0, y0, x1, y1, h * 1.25, a, o, o + n); bandOn(ctx, im, 3, x0, y0, x1, y1, h, a * 0.85, o, o + n); ctx.restore(); return true; };
-// mảnh bay của từng phái: fin → các ô
-export const SET = { long: [0, 1, 2, 0], co: [3, 4, 5, 3], phuong: [6, 7, 8, 6], tuthan: [9, 10, 11, 9], quyen: [13, 12, 15, 13], quyenm: [14, 12, 14, 13] };
 export function shardArt(ctx, c, s, ang, dye) {   // vẽ tại gốc tọa độ, mũi hướng theo ang
   const im = dye ? dyeOf(dye) : skImg('dt_manh'); if (!im || !im.width) return false; const q = im.width / 4; if (ang) ctx.rotate(ang); if (Math.cos(ang || 0) < 0 && c > 11) ctx.scale(1, -1); ctx.drawImage(im, (c % 4) * q, (c >> 2) * q, q, q, -s * 0.62, -s / 2, s, s); return true;
 }
@@ -62,4 +60,3 @@ function starCv() { let c = TN.get('sao'); if (c) return c; const im = skImg('dt
 export function starArt(ctx, x, y, s, a, rot = 0) { const c = starCv(); if (!c) return false; ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.drawImage(c, -s * 0.54, -s * 0.54, s * 1.08, s * 1.08); ctx.restore(); return true; }
 // nhuộm tờ mảnh sang màu ma đạo (giữ sáng tối)
 function dyeOf(col) { const im = skImg('dt_manh'); if (!im || !im.width) return null; const key = 'dye' + col.join(); let c = TN.get(key); if (c) return c; c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); if (!g) return im; g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.fillStyle = `rgb(${col.join(',')})`; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); TN.set(key, c); return c; }
-export const lowN = n => gfx.low ? Math.round(n * 0.5) : n;

@@ -11,22 +11,22 @@
 //  o.nh = { cp: { hành: cấp }, g: { ô: hành }, td: [5 hành], ult: cấp chiêu, au: tự chiêu theo vòng sinh }
 //  Ảnh: olu_nh (biểu tượng) · pfx_x16_nh_<hành>, nh_khac, nh_quy (hiệu ứng) · olu_nhtran (trận đồ) · olu_nhbg (nền) — Gemini vẽ
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=302278';
-import { addText, addFx, pfx } from './combat.js?v=302278';
-import { ui, button, toast, FONT } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=302278';
-import { art, cell, cover } from './olart.js?v=302278';
-import { OL_CLASSES, olSkills } from './oldata.js?v=302278';
-import { olSkillOf, thuanDmg, NODMG } from './online.js?v=302278';
-import { giveNg, ngmOf, useNg, setSlot, slotIx, ngmIcon } from './olng.js?v=302278';
-import { NG_MATS } from './olngd.js?v=302278';
-import { extIcon } from './olngui.js?v=302278';
-import { skIcon } from './olcity.js?v=302278';
-import { skStrike, skImg } from './olskfx.js?v=302278';
-import { phuVal } from './olphu.js?v=302278';
-import { HX } from './olx.js?v=302278';
-import { tach } from './olngu.js?v=302278';
+import { W, H, bus, gfx } from './core.js?v=317196';
+import { addText, addFx, pfx } from './combat.js?v=317196';
+import { ui, button, toast, FONT } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=317196';
+import { art, cell, cover } from './olart.js?v=317196';
+import { OL_CLASSES, olSkills } from './oldata.js?v=317196';
+import { olSkillOf, thuanDmg, NODMG } from './online.js?v=317196';
+import { giveNg, ngmOf, useNg, setSlot, slotIx, ngmIcon } from './olng.js?v=317196';
+import { NG_MATS } from './olngd.js?v=317196';
+import { extIcon } from './olngui.js?v=317196';
+import { skIcon } from './olcity.js?v=317196';
+import { skStrike, skImg } from './olskfx.js?v=317196';
+import { phuVal } from './olphu.js?v=317196';
+import { HX } from './olx.js?v=317196';
+import { tach } from './olngu.js?v=317196';
 
 const now = () => performance.now(), G = () => globalThis.__tldGame, rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, fmt = n => Math.round(n).toLocaleString('vi-VN'), pc = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%';
 export const NH_LV = 60, NH_ULT = 100, CP_MAX = 10, KHI_T = 9000;
@@ -55,8 +55,8 @@ export const cpCost = n => ({ nguyenkhi: 8 * n, tantrang: 2 * n, tinhphach: n >=
 export const ultCost = n => n <= 1 ? { hondon: 1, nguyenkhi: 120, tinhphach: 25, gold: 5000000 } : { hondon: Math.ceil(n / 3), nguyenkhi: 60 + 20 * n, tinhphach: 10 + 3 * n, gold: 1000000 * n };
 const lack = (o, C) => Object.entries(C).filter(([k, n]) => n && (k === 'gold' ? o.gold < n : (ngmOf(o)[k] || 0) < n)).map(([k]) => k === 'gold' ? 'bạc' : NG_MATS[k].name);
 const pay = (o, C) => { for (const [k, n] of Object.entries(C)) if (n) { if (k === 'gold') o.gold -= n; else useNg(o, k, n); } };
-export function cpUp(game, h) { const o = game.state.ol, q = nhOf(o), n = (q.cp[h] || 0) + 1; if (o.lv < NH_LV) return toast(`Ngũ hành mở ở cấp ${NH_LV}.`, false); if (n > CP_MAX) return; const C = cpCost(n), L = lack(o, C); if (L.length) return toast(`Còn thiếu ${L.join(', ')}.`, false); pay(o, C); q.cp[h] = n; ui.nhFx = { h, t: now() }; toast(n === 1 ? `Lĩnh ngộ ${HANH[h].cp}. Lắp vào ô chiêu để dùng.` : `${HANH[h].cp} lên cấp ${n}`, true); bus.emit('sfx', 'upgrade'); save(game.state); }
-export function ultUp(game) { const o = game.state.ol, q = nhOf(o), n = q.ult + 1; if (o.lv < NH_ULT) return toast(`Nhân vật cấp ${NH_ULT} mới lĩnh ngộ được.`, false); if (HID.some(h => !(q.cp[h] > 0))) return toast('Phải lĩnh ngộ đủ năm công pháp trước.', false); if (n > CP_MAX) return; const C = ultCost(n), L = lack(o, C); if (L.length) return toast(`Còn thiếu ${L.join(', ')}.`, false); pay(o, C); q.ult = n; const p = game.player; if (p) pfx('g_rong', p.x, p.y - 40, { s: 1.2, world: true }); toast(n === 1 ? 'Lĩnh ngộ Ngũ Hành Quy Nguyên! Chọn một ô từ ô 5 trở đi để đặt chiêu.' : `Ngũ Hành Quy Nguyên lên cấp ${n}`, true); bus.emit('sfx', 'boss'); save(game.state); }
+export function cpUp(game, h) { const o = game.state.ol, q = nhOf(o), n = (q.cp[h] || 0) + 1; if (o.lv < NH_LV) return toast(`Ngũ hành mở ở cấp ${NH_LV}.`, false); if (n > CP_MAX) return; const C = cpCost(n), L = lack(o, C); if (L.length) return toast(`Còn thiếu ${L.join(', ')}.`, false); pay(o, C); q.cp[h] = n; ui.nhFx = { h, t: now() }; toast(n === 1 ? `Lĩnh ngộ ${HANH[h].cp}. Lắp vào ô chiêu để dùng.` : `${HANH[h].cp} lên cấp ${n}`, true); bus.emit('sfx', 'hoc_chieu'); save(game.state); }
+export function ultUp(game) { const o = game.state.ol, q = nhOf(o), n = q.ult + 1; if (o.lv < NH_ULT) return toast(`Nhân vật cấp ${NH_ULT} mới lĩnh ngộ được.`, false); if (HID.some(h => !(q.cp[h] > 0))) return toast('Phải lĩnh ngộ đủ năm công pháp trước.', false); if (n > CP_MAX) return; const C = ultCost(n), L = lack(o, C); if (L.length) return toast(`Còn thiếu ${L.join(', ')}.`, false); pay(o, C); q.ult = n; const p = game.player; if (p) pfx('g_rong', p.x, p.y - 40, { s: 1.2, world: true }); toast(n === 1 ? 'Lĩnh ngộ Ngũ Hành Quy Nguyên! Chọn một ô từ ô 5 trở đi để đặt chiêu.' : `Ngũ Hành Quy Nguyên lên cấp ${n}`, true); bus.emit('sfx', 'ngu_hanh'); save(game.state); }
 
 // ---------- PHẢN ỨNG ----------
 export const sinhK = lv => 0.4 + 0.045 * (Math.max(1, lv) - 1), khacK = lv => 0.12 + 0.012 * (Math.max(1, lv) - 1);
@@ -101,7 +101,7 @@ export function trongSo(td) { const w = [1]; let c = 0; for (let i = 1; i < 5; i
 const TRAN = [];
 globalThis.__olHanhCast = (p, s, list, k, hitOne) => {
   const g = G(), o = g.state.ol, td = nhOf(o).td, Z = trongSo(td), k1 = k / 5, few = gfx.touch || gfx.low || gfx.many, man = e => e.isHero || e.isPlayer || e._net ? 0.6 : 1; for (const h of HID) skImg('nh_' + h); art('olu_nhtran');
-  TRAN.push({ x: p.x, y: p.y, t0: now(), T: 2700 }); if (TRAN.length > 3) TRAN.shift(); bus.emit('sfx', 'boss'); addText(p.x, p.y - 190, td.map(h => HANH[h].n).join(' · '), '#fff1b8', 15);
+  TRAN.push({ x: p.x, y: p.y, t0: now(), T: 2700 }); if (TRAN.length > 3) TRAN.shift(); bus.emit('sfx', 'ngu_hanh'); addText(p.x, p.y - 190, td.map(h => HANH[h].n).join(' · '), '#fff1b8', 15);
   list.forEach((e, j) => {
     td.forEach((h, i) => { const T0 = 0.28 + i * 0.25 + j * 0.03; if (j < (few ? 1 : 3)) skStrike('nh_' + h, { p, tg: e, size: 150 + i * 6, HT: 0.2, tail: 0.32, delay: T0, col: HANH[h].col, shake: j ? 0 : 3, snd: 'qihit', onHit: t => hitOne(t, k1 * Z.w[i] * man(t)) }); else setTimeout(() => { if (!e.dead) { addFx('ring', e.x, e.y - 30, { color: rgb(HANH[h].col), life: 0.3 }); hitOne(e, k1 * Z.w[i] * man(e)); } }, (T0 + 0.2) * 1000); });
     if (Z.full) { const T1 = 0.28 + 5 * 0.25 + j * 0.04; if (j < (few ? 3 : 7)) skStrike('nh_quy', { p, tg: e, size: j ? 190 : 270, HT: 0.4, tail: 0.6, delay: T1, col: [255, 240, 190], shake: j ? 2 : 10, onHit: t => { hitOne(t, k1 * 2 * man(t)); if (t && !t.dead) t._khi = { h: td[4], end: now() + KHI_T, c: 2, t0: now() }; } }); else setTimeout(() => { if (!e.dead) { hitOne(e, k1 * 2 * man(e)); if (!e.dead) e._khi = { h: td[4], end: now() + KHI_T, c: 2, t0: now() }; } }, (T1 + 0.4) * 1000); }

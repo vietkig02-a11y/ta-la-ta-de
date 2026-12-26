@@ -4,12 +4,12 @@
 //  · askBox({ title, art, lines, btn, fn }): hộp hỏi lại trước khi làm việc không quay lại được
 //  · Yêu Đế thế giới: mỗi con mỗi lần chỉ giáng thế ở MỘT khu, bị hạ thì 12 giờ sau hiện lại ở khu khác; lúc hiện báo toàn server kèm địa điểm và khu
 // ============================================================
-import { W, H, bus } from './core.js?v=302278';
-import { ui, button, FONT } from './ui.js?v=302278';
-import { cell } from './olart.js?v=302278';
-import { OL_BOSSMAP, OL_BOSS_RESPAWN } from './oldata.js?v=302278';
-import { SCENES } from './data.js?v=302278';
-import { tach } from './olngu.js?v=302278';
+import { W, H, bus } from './core.js?v=317196';
+import { ui, button, FONT } from './ui.js?v=317196';
+import { cell } from './olart.js?v=317196';
+import { OL_BOSSMAP } from './oldata.js?v=317196';
+import { SCENES } from './data.js?v=317196';
+import { tach } from './olngu.js?v=317196';
 
 // ---------- DẢI THÔNG BÁO ----------
 const Q = []; let cur = null;
@@ -17,7 +17,7 @@ export function serverNews(msg, o = {}) { if (Q.length > 7 || Q.some(q => q.msg 
 export const newsOn = () => !!cur;
 export function drawNews(ctx, game) { if (ui.olMenu) return;   // đang mở bảng chức năng: không che hàng nút đầu
   const n = performance.now(); if (game._inst) { if (cur) { Q.unshift(cur); cur = null; } return; }   // đang trong trận riêng (luận võ, phó bản, bang chiến): để dành, ra ngoài mới báo
-  if (!cur) { if (!Q.length || game.mode !== 'play' || game.cutscene || ui.dialog) return; cur = Q.shift(); cur.t0 = n; bus.emit('sfx', 'soul'); }
+  if (!cur) { if (!Q.length || game.mode !== 'play' || game.cutscene || ui.dialog) return; cur = Q.shift(); cur.t0 = n; bus.emit('sfx', 'nv_nhan'); }
   const pn = !!ui.panel || ui.map, w = pn ? 620 : 640, h = pn ? 26 : 32, x = W / 2 - w / 2, y = pn ? 0 : (game._bossHud || 0) > n - 250 || (game._vlHud || 0) > n - 250 ? 158 : 88, t = (n - cur.t0) / 1000;
   ctx.save(); ctx.font = `bold ${pn ? 15 : 17}px ${FONT}`; const tw = ctx.measureText(cur.msg).width, run = w - 70, sp = 118, T = Math.max(7, (run + tw) / sp + 2.4), a = Math.min(1, t * 3, (T - t) * 2);
   if (t > T) { cur = null; ctx.restore(); return; }
@@ -31,7 +31,7 @@ export function drawNews(ctx, game) { if (ui.olMenu) return;   // đang mở b�
 }
 
 // ---------- HỘP XÁC NHẬN ----------
-export function askBox(o) { ui.ask = { ...o, t0: performance.now() }; bus.emit('sfx', 'ding'); }
+export function askBox(o) { ui.ask = { ...o, t0: performance.now() }; bus.emit('sfx', 'ui_mo'); }
 function text(ctx, s, x, y, sz, col, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }
 function lines(ctx, s, w, sz) { ctx.font = `${sz}px ${FONT}`; const L = []; let l = ''; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { L.push(l); l = k; } else l = q; } if (l) L.push(l); return L; }
 export function drawAsk(ctx, game) {

@@ -1,27 +1,27 @@
 // NHIỆM VỤ CHÍNH bản Online: cốt truyện 9 hồi, 28 nhiệm vụ nhiều bước, cấp 1 → 100 (nội dung ở olcot.js).
 // NPC có dấu ! (giao) và ? (bước kế tiếp). "Chỉ đường": vẽ lối đi tới bước đang làm. "Tự đi": người tự chạy tới đó (omRoute).
 // Bước: gặp người · hạ quái · nhặt tang vật · xem xét hiện trường · giao đấu nhân vật cốt truyện · lựa chọn · làm một việc (rèn, đột phá)
-import { panel, txt, badge } from './olui.js?v=302278';
-import { W, H as SH, bus, assets, input } from './core.js?v=302278';
-import { SCENES, CHARACTERS, ENEMIES } from './data.js?v=302278';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=302278';
-import { addText, addFx, pfx, fx } from './combat.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { atlases } from './entities.js?v=302278';
-import { olExpNeed, OL_MAPS, OL_LOCKED, OL_ITEMS, OL_SECT, OL_REGION, OL_CLASSES, olHome, olDp } from './oldata.js?v=302278';
-import { OL_LOAI } from './olquai.js?v=302278';
-import { olGainExp, olState, spawnMob } from './online.js?v=302278';
-import { ogMake, ogGive, ogState, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=302278';
-import { spreadPoints, navSteer, navClear } from './olnav.js?v=302278';
-import { teleBusy } from './oltele.js?v=302278';
-import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=302278';
-import { art } from './olart.js?v=302278';
-import { OM, OM_HOI, OL_QITEMS, OL_QIC, H, HS } from './olcot.js?v=302278';
-import { tach } from './olngu.js?v=302278';
+import { panel } from './olui.js?v=317196';
+import { W, H as SH, bus, input } from './core.js?v=317196';
+import { SCENES, CHARACTERS } from './data.js?v=317196';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=317196';
+import { addFx, pfx } from './combat.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { atlases } from './entities.js?v=317196';
+import { olExpNeed, OL_MAPS, OL_LOCKED, OL_ITEMS, OL_SECT, OL_REGION, OL_CLASSES, olHome, olDp } from './oldata.js?v=317196';
+import { OL_LOAI } from './olquai.js?v=317196';
+import { olGainExp, olState, spawnMob } from './online.js?v=317196';
+import { ogMake, ogGive, ogState, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=317196';
+import { spreadPoints, navSteer, navClear } from './olnav.js?v=317196';
+import { teleBusy } from './oltele.js?v=317196';
+import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=317196';
+import { art } from './olart.js?v=317196';
+import { OM, OM_HOI, OL_QITEMS, OL_QIC, H, HS } from './olcot.js?v=317196';
+import { tach } from './olngu.js?v=317196';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', OKC = '#9fe68a';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }
-const VD = 'ol_matinh', VS = 'ol_vanson', G = () => globalThis.__tldGame;
+const VD = 'ol_matinh', G = () => globalThis.__tldGame;
 
 // ---------- hình vật phẩm nhiệm vụ (olu_nv.webp, 4×4 ô 128) ----------
 export function qIcon(ctx, id, x, y, s) {
@@ -87,7 +87,7 @@ export function omGoalText(st) {
 function nextStep(game) {
   const st = game.state, c = omCur(st); if (!c) return; const { q, m } = c; m.k++; m.n = 0; m.sp = 0; R.foe = null;
   if (m.k >= q.steps.length) return finish(game);
-  bus.emit('sfx', 'ding'); const s = q.steps[m.k]; if (s.t === 'item') olState(st).qitems[s.item] = 0;
+  bus.emit('sfx', 'nv_nhan'); const s = q.steps[m.k]; if (s.t === 'item') olState(st).qitems[s.item] = 0;
   note(`${q.name} · bước ${m.k + 1}/${q.steps.length}: ${stepText(st, s, m)}`, [255, 226, 138]); save(st); checkDo(game);
 }
 function accept(game) {
@@ -107,7 +107,7 @@ function finish(game) {
   for (const s of q.steps) { if (s.item) o.qitems[s.item] = 0; if (s.give && s.give !== 'huyenlenh') o.qitems[s.give] = 0; } if (q.give) o.qitems[q.give] = Math.min(7, (o.qitems[q.give] || 0) + 1);
   const ex = Rw.exp ? Math.round(olExpNeed(L0) * Rw.exp) : 0, out = pay(game, Rw, true); if (ex) { olGainExp(game, ex); out.unshift(ex.toLocaleString('vi-VN') + ' kinh nghiệm'); }
   note(`Hoàn thành 「${q.name}」: ${out.join(' · ')}`, [255, 226, 138]); toast(`Hoàn thành: ${q.name}`, true);
-  pfx('g_rong', p.x, p.y - 40, { s: 0.9, world: true }); bus.emit('sfx', 'upgrade'); const h0 = q.h; m.i++; m.s = 'avail'; m.k = 0; m.n = 0; m.sp = 0; m.told = false; save(st);
+  pfx('g_rong', p.x, p.y - 40, { s: 0.9, world: true }); bus.emit('sfx', 'nv_xong'); const h0 = q.h; m.i++; m.s = 'avail'; m.k = 0; m.n = 0; m.sp = 0; m.told = false; save(st);
   if (OM[m.i] && OM[m.i].h !== h0) setTimeout(() => { const g = G(); if (g && g.state === st) R.act = { t: 0, h: OM[m.i].h }; }, 1200);
 }
 bus.on('enemy_dead', ({ e }) => {
@@ -133,7 +133,7 @@ function spotOf(game, f) {
 function spawnFoe(game, c, s, [x, y]) {
   const st = game.state, me = s.key === '@me', e = spawnMob(game, me ? 'dq_tamma' : s.key, s.nm, s.lv, x, y, 'elite'); if (!e) return null;
   e._omDuel = c.q.id + c.m.k; e.maxHp = e.hp = Math.round(e.maxHp * 1.9 * (s.k || 1)); e.olAtk = Math.round(e.olAtk * 1.05); e.olExp = 0; e.olName = `【Cốt truyện】${s.nm} · Cấp ${s.lv}`; e.olHome = null; e.d.sight = 1200; e.olAggro = 1200;
-  if (me) { const A = game.player.atlas || atlases[OL_CLASSES[st.ol.cls].id] || e.atlas; e.atlas = A; e.ch = Object.create(CHARACTERS[st.ol.cls] || e.ch, { combatAtlas: { value: null }, lateAtlas: { value: null } }); e.tint = '#6a48c8'; e.scale = game.player.scale; }
+  if (me) { const A = game.player.atlas || atlases[OL_CLASSES[st.ol.cls].id] || e.atlas; e.atlas = A; e.ch = CHARACTERS[st.ol.cls] || e.ch; e.tint = '#6a48c8'; e.scale = game.player.scale; }
   pfx('g_tim', x, y - 40, { s: 1, world: true }); addFx('shock', x, y, { life: 0.6, R: 160, col: [255, 190, 110], world: true }); return e;
 }
 export function omTick(game, dt) {
@@ -182,7 +182,6 @@ function routeTarget(game) {
   const s = stepOf(c); if (!s) return null; if (s.t === 'talk' || s.t === 'ask') return { sid: s.at[0], npc: s.at[1] };
   if (s.t === 'go' || s.t === 'duel') return { sid: s.map, f: s.f, lb: s.t === 'go' ? s.tx : `Đối thủ: ${s.nm}` }; if (s.t === 'do') return null; return { sid: s.map, fight: true, key: s.key };
 }
-export function startRoute(game) { game._olRoute = null; ui.guide = true; }   // giữ tên cũ: chỉ bật chỉ đường
 // tìm bước kế tiếp trên đường tới bản đồ đích: đi qua cổng (1 bước, vào bãi quái cao hơn cấp mình thì tính nặng hơn)
 // hoặc nhờ Sứ giả truyền tống ở các đại thành (4 bước, chỉ tới nơi đủ cấp)
 let NP = { k: '', t: 0, v: null };

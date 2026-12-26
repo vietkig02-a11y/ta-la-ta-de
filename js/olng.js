@@ -6,15 +6,16 @@
 //  o.slot = { chỉ số ô: mã chiêu }  mã: n0 n1 (nghề) · t0 t1 t2 t3 (thế lực)
 //  o.ngm: nguyên liệu · o.ngi: đan, trận bàn, linh phù (mã id:phẩm:giai) · o.danl: đan lực đang có · o.qk: 2 ô dùng nhanh
 // ============================================================
-import { bus, gfx, assets } from './core.js?v=302278';
-import { addText, addFx, pfx, fx, particle } from './combat.js?v=302278';
-import { ui, toast, note } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { cell } from './olart.js?v=302278';
-import { OL_CLASSES, OL_SAFE, OL_RANGE, skCdK } from './oldata.js?v=302278';
-import { olState, olRefresh, olStats } from './online.js?v=302278';
-import { skStrike, skAround, skImg } from './olskfx.js?v=302278';
-import * as D from './olngd.js?v=302278';
+import { bus, gfx } from './core.js?v=317196';
+import { addText, addFx, pfx, fx, particle } from './combat.js?v=317196';
+import { ui, toast, note } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { cell } from './olart.js?v=317196';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=317196';
+import { olRefresh } from './online.js?v=317196';
+import { skStrike, skAround, skImg } from './olskfx.js?v=317196';
+import * as D from './olngd.js?v=317196';
+import { hiemThuong } from './olpham.js?v=317196';
 const { NG_MATS, NGHE, THELUC, MON, PHAM, GIAI, NG_Q, TL_Q, NG_LV, TL_LV } = D;
 
 const G = () => globalThis.__tldGame, now = () => Date.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -131,8 +132,8 @@ export function useMon(game, key) {
   const o = game.state.ol, p = game.player, q = D.monOf(key); if (!q || !(ngiOf(o)[key] > 0) || !p || p.dead || game._kiep) return false; if (pvpRoom(game)) return toast('Trận đấu người với người không dùng được vật phẩm chế tác.', false), false;
   const cd = useCd(p, q); if (cd > 0) return toast(`${q.M.name} còn hồi ${Math.ceil(cd)} giây.`, false), false; const N = ngP(o), nid = ngOf(o).id; let v = D.monV(q.id, q.p, q.g);
   if (q.M.ng === 'dan') { const L = danL(o); for (const k in L) if (L[k].end <= now()) delete L[k]; const cur = L[q.id]; if (!cur && Object.keys(L).length >= D.DAN_MAX) return toast(`Chỉ giữ được ${D.DAN_MAX} loại đan lực cùng lúc. Chờ một loại tan bớt.`, false), false; if (cur && cur.v > v + 1e-6) return toast('Đang có đan lực cùng loại mạnh hơn.', false), false;
-    const T = D.DAN_T * (nid === 'dan' && N ? 1 + NGHE.dan.pas.b.danT * N.sk[2] : 1); L[q.id] = { v, end: now() + T * 1000, p: q.p, g: q.g }; toast(`${D.monName(q)}: ${q.M.tx(v)} trong ${Math.round(T / 60)} phút`, true); pfx('g_tim', p.x, p.y - 40, { s: 0.7, world: true }); bus.emit('sfx', 'upgrade'); olRefresh(game); }
-  else if (q.M.ng === 'tran') { const T = D.TRAN_T * (nid === 'tran' && N ? 1 + NGHE.tran.pas.b.tranT * N.sk[2] : 1); game._tran = { id: q.id, v, x: p.x, y: p.y + 6, t: 0, T, tk: 0, sc: game.scene.id, art: q.M.art, col: q.M.col, nm: q.M.name }; p.cd.x_tran = D.TRAN_CD; addText(p.x, p.y - 160, q.M.name, `rgb(${q.M.col})`, 19); bus.emit('sfx', 'soul'); fx.shake = Math.max(fx.shake, 6); }
+    const T = D.DAN_T * (nid === 'dan' && N ? 1 + NGHE.dan.pas.b.danT * N.sk[2] : 1); L[q.id] = { v, end: now() + T * 1000, p: q.p, g: q.g }; toast(`${D.monName(q)}: ${q.M.tx(v)} trong ${Math.round(T / 60)} phút`, true); pfx('g_tim', p.x, p.y - 40, { s: 0.7, world: true }); bus.emit('sfx', 'hoi_mau'); olRefresh(game); }
+  else if (q.M.ng === 'tran') { const T = D.TRAN_T * (nid === 'tran' && N ? 1 + NGHE.tran.pas.b.tranT * N.sk[2] : 1); game._tran = { id: q.id, v, x: p.x, y: p.y + 6, t: 0, T, tk: 0, sc: game.scene.id, art: q.M.art, col: q.M.col, nm: q.M.name }; p.cd.x_tran = D.TRAN_CD; addText(p.x, p.y - 160, q.M.name, `rgb(${q.M.col})`, 19); bus.emit('sfx', 'ngu_hanh'); fx.shake = Math.max(fx.shake, 6); }
   else { if (nid === 'phu' && N) v *= 1 + NGHE.phu.pas.b.phuK * N.sk[2]; p.cd['x_' + q.id] = q.M.cd; usePhuX(game, p, o, q, v); }
   ngiOf(o)[key]--; if (!ngiOf(o)[key]) delete ngiOf(o)[key]; save(game.state); return true;
 }
@@ -208,7 +209,7 @@ export const hoanHet = o => { let v = 0; for (const T of [o.ngh, o.thl]) for (co
 // nâng chiêu nghề (X = 'n') hoặc thế lực (X = 't'): cộng bằng điểm tiềm năng
 export function upExt(game, X, j) {
   const o = game.state.ol, P = X === 'n' ? ngP(o) : tlP(o); if (!P) return; const n = (P.sk[j] || 1) + 1; if (n > D.XK_MAX) return toast('Chiêu đã đạt cấp tối đa.', false); const C = D.xkCost(n); if (o.pts < C) return toast(`Cần ${C} điểm tiềm năng (đang có ${o.pts}). Lên cấp để có thêm, hoặc tẩy tiềm năng để chia lại.`, false);
-  o.pts -= C; P.bp = P.bp || []; P.bl = P.bl || []; P.bp[j] = (P.bp[j] || 0) + C; P.bl[j] = (P.bl[j] || 0) + 1; P.sk[j] = n; bus.emit('sfx', 'upgrade'); const p = game.player; if (p) pfx('g_tim', p.x, p.y - 40, { s: 0.7, world: true }); olRefresh(game); save(game.state);
+  o.pts -= C; P.bp = P.bp || []; P.bl = P.bl || []; P.bp[j] = (P.bp[j] || 0) + C; P.bl[j] = (P.bl[j] || 0) + 1; P.sk[j] = n; bus.emit('sfx', 'hoc_chieu'); const p = game.player; if (p) pfx('g_tim', p.x, p.y - 40, { s: 0.7, world: true }); olRefresh(game); save(game.state);
 }
 
 // ============================================================ CHẾ TÁC
@@ -228,6 +229,7 @@ export function craft(game, id, p) {
 // k: world (Yêu Đế) · team · war · tienlo · than (thần minh) · tamma. d: độ khó / thắng. Trả về các dòng thưởng để ghi vào bảng kết quả
 export function bigDone(game, k, d = 0, x, y) {
   const o = game.state.ol, L = [], R = Math.random, a = (id, n) => { const q = giveNg(game, id, n, x, y, true); if (q) L.push(q); }, mats = n => { const own = NGHE[ngOf(o).id], ks = own ? [own.mat] : ['linhthao', 'tranthach', 'phumac']; if (own) a(own.mat, n); else for (const id of ks) a(id, Math.ceil(n / 3)); };
+  L.push(...hiemThuong(game, k, d));   // nguyên liệu hiếm của phẩm đột phá cao (olpham.js)
   if (o.lv < NG_LV) return L; const tl = o.lv >= TL_LV; if (globalThis.__olKhiThuong && k !== 'team' && k !== 'tienlo' && k !== 'tamma') L.push(...globalThis.__olKhiThuong(game, k, d));   // nguyên liệu ngũ hành
   if (k === 'world') { a('anlenh', 2); if (tl) a('thelenh', 2); a('tantrang', 3); mats(8); a('nguyenchau', 2); }
   if (k === 'team') { a('anlenh', R() < 0.4 + 0.3 * d ? 1 : 0); if (tl) a('thelenh', 1 + (R() < 0.35 * d ? 1 : 0)); a('tantrang', 1 + d); mats(3 + 2 * d); }
@@ -261,7 +263,7 @@ function haiDraw(g, game) {
 export function haiNg(game, s) {
   if (game._inst) return;
   const o = game.state.ol, N = ngOf(o); N.hai = N.hai || {}; const left = haiLeft(o, s.sid, s.i); if (left) return toast(`Chưa mọc lại · còn ${hm(left)}.`, false);
-  N.hai[s.sid + s.i] = now() + HAI_T; const own = NGHE[N.id], k = own && own.map === s.sid ? 2 : 1; giveNg(game, s.mat, (2 + Math.floor(Math.random() * 3)) * k, s.x, s.y + 60); bus.emit('sfx', 'ding'); save(game.state);
+  N.hai[s.sid + s.i] = now() + HAI_T; const own = NGHE[N.id], k = own && own.map === s.sid ? 2 : 1; giveNg(game, s.mat, (2 + Math.floor(Math.random() * 3)) * k, s.x, s.y + 60); bus.emit('sfx', 'roi_do'); save(game.state);
 }
 
 // ---------- MÃ QUÀ admin5 ----------

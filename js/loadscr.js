@@ -1,7 +1,7 @@
 // MÀN TẢI: tranh nền ngẫu nhiên + thanh tải hình thanh kiếm.
 // Ảnh người chơi tự thêm được cắt, nén rồi chỉ lưu trên máy này (IndexedDB), không gửi đi đâu.
-import { W, H, assets } from './core.js?v=302278';
-import { PHONG } from './olngu.js?v=302278';
+import { W, H, assets } from './core.js?v=317196';
+import { PHONG } from './olngu.js?v=317196';
 
 const FONT = PHONG + '"Be Vietnam Pro", "Segoe UI", sans-serif';
 
@@ -21,22 +21,10 @@ export async function loadUserImages() {
   } catch (e) { USER = []; }
   return USER;
 }
-const toBlob = (c, type, q) => new Promise(res => c.toBlob(res, type, q));
-export async function addUserImage(file) {
-  const src = await decode(file), k = Math.min(1, 1280 / Math.max(src.width, src.height));
-  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(src.width * k)); c.height = Math.max(1, Math.round(src.height * k));
-  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
-  URL.revokeObjectURL(src.src);
-  let blob = await toBlob(c, 'image/webp', 0.8); if (!blob || blob.type !== 'image/webp') blob = await toBlob(c, 'image/jpeg', 0.82);
-  const id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  await tx('readwrite', s => s.put({ id, blob }));
-}
-export const removeUserImage = id => tx('readwrite', s => s.delete(id));
 
 // ---------- chọn tranh ----------
 // mặc định: tranh của game; ảnh tự thêm chỉ dùng khi người chơi bật
 const ownOn = () => { try { return localStorage.getItem('tld_load_own') === '1'; } catch (e) { return false; } };
-const setOwn = v => { try { localStorage.setItem('tld_load_own', v ? '1' : '0'); } catch (e) {} };
 let last = null, next = null;
 const builtin = () => [...new Set([...Object.keys(assets.lazyUrl || {}), ...Object.keys(assets.img)])].filter(k => k.startsWith('load_bg'));
 const pool = () => (ownOn() && USER.length ? USER.map(u => u.id) : builtin());
@@ -142,39 +130,3 @@ export function drawBootLoad(ctx, k) {
   drawBack(ctx, imageOf(boot.key), t); drawBar(ctx, k, 'Đang tải tài nguyên…', t);
 }
 
-// ---------- bảng quản lý ảnh nền (HTML, để nút chọn tệp bấm được trên điện thoại) ----------
-export async function openLoadImages() {
-  const old = document.getElementById('tld-loadimg'); if (old) old.remove();
-  const box = document.createElement('div'); box.id = 'tld-loadimg';
-  box.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,94vw);max-height:88vh;overflow:auto;background:#1c1410;border:2px solid #d9b56a;border-radius:10px;padding:14px 16px;z-index:99;color:#f3e9d2;font:14px sans-serif;box-sizing:border-box';
-  const css = 'display:inline-block;font:14px sans-serif;padding:8px 14px;margin:6px 8px 6px 0;color:#fff;border:1px solid #d9b56a;border-radius:6px;cursor:pointer;';
-  const title = document.createElement('div'); title.textContent = 'Ảnh nền màn tải bản đồ'; title.style.cssText = 'font-weight:bold;font-size:16px';
-  const note = document.createElement('div'); note.style.cssText = 'color:#b9ab8e;margin:4px 0 6px';
-  note.textContent = 'Mặc định màn tải dùng tranh của game. Ảnh bạn thêm được thu nhỏ, chỉ lưu trên máy này, và dùng khi bật "ảnh của bạn".';
-  const own = document.createElement('button'); own.style.cssText = css + 'background:#3a2a5a';
-  const paint = () => { own.textContent = ownOn() ? '◉ Đang dùng ảnh của bạn' : '○ Đang dùng tranh của game'; };
-  own.onclick = () => { setOwn(!ownOn()); next = null; paint(); }; paint();
-  const add = document.createElement('label'); add.textContent = '＋ Thêm ảnh từ máy'; add.style.cssText = css + 'background:#7a2a1a';
-  const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*'; input.multiple = true; input.style.display = 'none'; add.append(input);
-  const close = document.createElement('button'); close.textContent = 'Đóng'; close.style.cssText = css + 'background:#333'; close.onclick = () => box.remove();
-  const info = document.createElement('div'); info.style.cssText = 'color:#ffd27a;margin:4px 0';
-  const grid = document.createElement('div'); grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:6px';
-  const render = async () => {
-    const L = await loadUserImages(); grid.textContent = '';
-    info.textContent = L.length ? `Đang có ${L.length} ảnh riêng.` : 'Chưa có ảnh riêng.';
-    for (const u of L) {
-      const cell = document.createElement('div'); cell.style.cssText = 'position:relative;width:108px;height:120px;border:1px solid #8a6a3a;border-radius:6px;overflow:hidden';
-      const th = document.createElement('img'); th.src = u.im.src; th.style.cssText = 'width:100%;height:100%;object-fit:cover';
-      const del = document.createElement('button'); del.textContent = '✕'; del.style.cssText = 'position:absolute;right:2px;top:2px;width:28px;height:28px;border-radius:14px;border:1px solid #fff;background:rgba(0,0,0,0.7);color:#fff;cursor:pointer';
-      del.onclick = async () => { await removeUserImage(u.id); render(); };
-      cell.append(th, del); grid.append(cell);
-    }
-  };
-  input.onchange = async () => {
-    const files = [...input.files]; let bad = 0;
-    for (let i = 0; i < files.length; i++) { info.textContent = `Đang nén ảnh ${i + 1}/${files.length}…`; try { await addUserImage(files[i]); } catch (e) { bad++; } }
-    input.value = ''; if (files.length > bad) { setOwn(true); next = null; paint(); } await render(); if (bad) info.textContent += ` Có ${bad} ảnh không đọc được.`;
-  };
-  box.append(title, note, add, own, close, info, grid); document.body.append(box);
-  try { await render(); } catch (e) { info.textContent = 'Trình duyệt này không cho lưu ảnh trên máy.'; }
-}

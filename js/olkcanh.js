@@ -5,10 +5,10 @@
 //  · Cổng trời (ma đạo: cổng ma) hiện ra trước đạo lôi cuối, vượt kiếp thì hai cánh mở toang
 //  Tranh: pfx_x16_dt_chu_* · dt_mon_* · olu_troi · olu_tranbk
 // ============================================================
-import { W, H, gfx, bus } from './core.js?v=302278';
-import { fx } from './combat.js?v=302278';
-import { skImg } from './olskfx.js?v=302278';
-import { art, cell } from './olart.js?v=302278';
+import { W, gfx, bus } from './core.js?v=317196';
+import { fx } from './combat.js?v=317196';
+import { skImg } from './olskfx.js?v=317196';
+import { art, cell } from './olart.js?v=317196';
 
 const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), outQ = k => 1 - (1 - k) ** 3, ramp = (t, a, d) => clamp01((t - a) / d);
 const win0 = (t, a, b, d = 0.5) => Math.min(ramp(t, a, d), 1 - ramp(t, b - d, d)), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, hash = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
@@ -63,13 +63,13 @@ export function canhGround(g, K, t, sc) {
 // ---------- BỐN CHỮ LỚN ----------
 export function bigChu(ctx, K, sc, t) {
   const Q = TL(K), im = skImg('dt_chu_' + kk(K)); if (!im || t < Q.chu[0] || t > Q.sink + 1.1 || K.phase !== 'intro') return; const s = im.width / 4, z = sc.zoom, [cx, cy] = sc.toScreen(K.cx, K.cy), m = isMa(K), c = m ? [255, 40, 40] : [255, 200, 90];
-  chuOf(K).forEach(([ci, nm, dx, dy], i) => { const d = t - Q.chu[i]; if (d < 0) return; if (!(K.chuN > i)) { K.chuN = i + 1; sfx('boss'); sfx('soul'); shake(9); K.flash = Math.max(K.flash || 0, 0.3); K.rings.push({ born: K.t, life: 0.9, x: K.cx, y: K.cy, r: 330, col: c, w: 14 }); }
+  chuOf(K).forEach(([ci, nm, dx, dy], i) => { const d = t - Q.chu[i]; if (d < 0) return; if (!(K.chuN > i)) { K.chuN = i + 1; sfx({ n: 'boss_dap', v: 0.8, gap: 60 }); sfx({ n: 'hoc_chieu', v: 0.5 }); shake(9); K.flash = Math.max(K.flash || 0, 0.3); K.rings.push({ born: K.t, life: 0.9, x: K.cx, y: K.cy, r: 330, col: c, w: 14 }); }
     const inn = outQ(ramp(d, 0, 0.32)), go = ease(ramp(d, 1.15, 0.85)), sk = ease(ramp(t, Q.sink + i * 0.06, 0.72)), X0 = W / 2, Y0 = 344, ex = dx * (K.arx * z + 150) + (dy > 0 ? Math.sign(dx) * 72 : 0), ey = dy * (K.ary * z + (dy < 0 ? 96 : 76)), x1 = cx + ex, y1 = cy + ey + Math.sin(t * 1.8 + i * 1.4) * 5, x2 = cx + dx * K.arx * z, y2 = cy + dy * K.ary * z, x = lerp(lerp(X0, x1, go), x2, sk), y = lerp(lerp(Y0, y1, go) - Math.sin(go * Math.PI) * 46, y2, sk) - Math.sin(sk * Math.PI) * 60, S = lerp(lerp(258, 118, go) * (1.9 - 0.9 * inn), 84, sk), a = Math.min(1, d * 7) * (1 - ramp(sk, 0.86, 0.14)), pu = 0.5 + 0.5 * Math.sin(t * 4 + i);
     if (a <= 0.01) return; glow(ctx, x, y, S * 2, S * 1.9, c, a * (0.34 + 0.16 * pu + 0.7 * (1 - inn))); ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.translate(x, y); ctx.scale(1, lerp(1, 0.6, sk)); const put = (al, k = 1) => { ctx.globalAlpha = Math.min(1, al); const q = S * k; ctx.drawImage(im, (ci % 4) * s, (ci >> 2) * s, s, s, -q / 2, -q / 2, q, q); };
     for (let k = 3; k > 0 && go > 0.02 && go < 0.98; k--) { ctx.save(); ctx.translate((X0 - x1) * 0.045 * k, (Y0 - y1) * 0.045 * k); put(a * 0.16); ctx.restore(); }   // vệt chữ bay về vị trí
     put(a); ctx.globalCompositeOperation = 'lighter'; put(a * (0.1 + 0.16 * pu + 0.7 * (1 - inn))); if (d < 0.7) put(a * (1 - d / 0.7) * 0.5, 1 + d * 0.9); ctx.restore();
     const na = win0(d, 0.15, 1.25, 0.25); if (na > 0) { ctx.save(); ctx.globalAlpha = na; ctx.font = 'bold 26px serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(14,6,18,0.9)'; ctx.strokeText(nm, x, y + S * 0.6); ctx.fillStyle = m ? '#ffb0a0' : '#ffeab0'; ctx.fillText(nm, x, y + S * 0.6); ctx.restore(); } });
-  if (t > Q.sink + 0.74 && !K.anD) { K.anD = 1; sfx('crash'); sfx('boss'); shake(20); K.flash = Math.max(K.flash || 0, 0.62); K.rings.push({ born: K.t, life: 1.1, x: K.cx, y: K.cy, r: 760, col: c, w: 26 }, { born: K.t + 0.12, life: 0.8, x: K.cx, y: K.cy, r: 420, col: [255, 255, 255], w: 9 }); }
+  if (t > Q.sink + 0.74 && !K.anD) { K.anD = 1; sfx('boss_dap'); sfx('ngu_hanh'); shake(20); K.flash = Math.max(K.flash || 0, 0.62); K.rings.push({ born: K.t, life: 1.1, x: K.cx, y: K.cy, r: 760, col: c, w: 26 }, { born: K.t + 0.12, life: 0.8, x: K.cx, y: K.cy, r: 420, col: [255, 255, 255], w: 9 }); }
 }
 
 // ---------- CỔNG TRỜI · CỔNG MA ----------

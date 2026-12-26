@@ -4,9 +4,9 @@
 // chứ không chạy khung hình sẵn. Tờ mảnh: assets/olr_<bộ>.webp + assets/olr.json (tools: /rig)
 //   đơn vị: 90 = cao từ chân tới cổ, 3 px / đơn vị; 5 hướng vẽ S SW W NW N (nhìn trái), 3 hướng còn lại lật gương
 // ============================================================
-import { assets, gfx } from './core.js?v=302278';
-import { Atlas } from './sprites.js?v=302278';
-import { art } from './olart.js?v=302278';
+import { assets, gfx } from './core.js?v=317196';
+import { Atlas } from './sprites.js?v=317196';
+import { art } from './olart.js?v=317196';
 
 // tỉ lệ người trong game (đầu to hơn, thân gọn hơn bản vẽ mẫu) cho cùng nét với các nhân vật khác
 export const PROP = { x: 1.15, y: 0.82, h: 1.4 };
@@ -195,7 +195,6 @@ function trail(g, v, MA, PS, S, k) {   // PS: các dáng từ cũ tới mới; v
     g.restore(); } }
 // ---------- bộ hình dùng thay Atlas ----------
 const CW = 480, CH = 480, AX = 240, AY = 400, RES = 0.345, LO = 2 / 3, BIG = [768, 660, 384, 540];   // ô vẽ: 1 đơn vị = 3 px, thu còn ~1,11 px / đơn vị ở tỉ lệ 1
-export const RIG_LOOKS = ['td0', 'td1', 'td2', 'td3', 'td4', 'td5'];
 export class RigAtlas extends Atlas {
   constructor(look, base, o = {}) {
     const c = document.createElement('canvas'); c.width = CW; c.height = CH; const one = { row: 0, x: 0, y: 0, w: CW, h: CH, ax: AX, ay: AY, n: 1 }, A = {}; for (const a of ['walk', 'run', 'idle', 'attack', 'cast', 'ult']) { A[a] = {}; for (let d = 0; d < 8; d++) A[a][d] = one; }
@@ -287,5 +286,4 @@ export class BakeAtlas extends Atlas {
   topH() { return this.R.topH(); }
 }
 export const bakeOf = R => R.baked || (R.baked = new BakeAtlas(R));
-export function rigReady(look) { let ok = true; for (const s in look) if (!need(look[s])) ok = false; return ok; }
 globalThis.__rig = { RigAtlas, paint, cycle, key, KF, META: () => META };

@@ -4,29 +4,29 @@
 //  · Quyên đồ cho sư môn · thuê săn quái ngay trên bản đồ đó · nghe ngóng tin tức · quyên bạc cứu tế / huyết tế đồ thừa lấy điểm · chợ đen · lái đò
 //  · Thiên Cơ Lão Nhân (Suy Diễn Thiên Cơ), Lục Tiểu Đăng (Thám Hiểm Bí Cảnh), Độc Nhãn Lâu Chủ (treo thưởng) ở các đại thành
 // ============================================================
-import { khoaDoi } from './olkhoa.js?v=302278';
-import { bus, W, H } from './core.js?v=302278';
-import { SCENES, DIALOGUE } from './data.js?v=302278';
-import { addText, addFx } from './combat.js?v=302278';
-import { ui, button, toast, note } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=302278';
-import { art } from './olart.js?v=302278';
-import { olMobGold, olMobExp, OL_MAPS } from './oldata.js?v=302278';
-import { olGainExp, spawnMob, olRefresh } from './online.js?v=302278';
-import { NPC_FN } from './olcity.js?v=302278';
-import { ogState, ogMake, ogGive, ogTierOfLv, ogIcon, ogName, ogWorn, ogSalvage, OG_Q } from './olgear.js?v=302278';
-import { quaiOf } from './olquai.js?v=302278';
-import { vitalRevive } from './olvital.js?v=302278';
-import { karma } from './olpk.js?v=302278';
-import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=302278';
-import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=302278';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=302278';
-import { pvpRoom } from './olng.js?v=302278';
-import { rng } from './olbot.js?v=302278';
-import { ghOf, daoCua, addDiem, PT_NAME, haGuc } from './oldv.js?v=302278';
-import { HX } from './olx.js?v=302278';
-import { vlToi, VL } from './olvl.js?v=302278';
+import { khoaDoi } from './olkhoa.js?v=317196';
+import { bus, W, H } from './core.js?v=317196';
+import { SCENES, DIALOGUE } from './data.js?v=317196';
+import { addText, addFx } from './combat.js?v=317196';
+import { ui, button, toast, note } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=317196';
+import { art } from './olart.js?v=317196';
+import { olMobGold, olMobExp, OL_MAPS } from './oldata.js?v=317196';
+import { olGainExp, spawnMob, olRefresh } from './online.js?v=317196';
+import { NPC_FN } from './olcity.js?v=317196';
+import { ogState, ogMake, ogGive, ogTierOfLv, ogIcon, ogName, ogWorn, ogSalvage, OG_Q } from './olgear.js?v=317196';
+import { quaiOf } from './olquai.js?v=317196';
+import { vitalRevive } from './olvital.js?v=317196';
+import { karma } from './olpk.js?v=317196';
+import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=317196';
+import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=317196';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=317196';
+import { pvpRoom } from './olng.js?v=317196';
+import { rng } from './olbot.js?v=317196';
+import { daoCua, addDiem, PT_NAME, haGuc } from './oldv.js?v=317196';
+import { HX } from './olx.js?v=317196';
+import { vlToi, VL } from './olvl.js?v=317196';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), today = () => new Date().toLocaleDateString('en-CA'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const open = p => g => { void g; ui.panel = p; }, gh = t => () => { ui.ghTab = t; ui.panel = 'olgh'; }, act = t => () => { ui.actTab = t; ui.panel = 'olact'; };
@@ -51,11 +51,11 @@ export const npcxChips = o => { const L = [], s = o && o.xs; if (!s) return L; c
 
 // ---------- CHỮA THƯƠNG · NỘP PHẠT · QUYÊN GÓP ----------
 let cd1 = -1e9;
-function chua(g) { const p = g.player; if (!p || p.dead) return; if (now() - cd1 < 30000) return toast('Vừa băng bó xong, chờ chút đã.', false); cd1 = now(); vitalRevive(p); p.hp = p.maxHp; p.qi = p.maxQi; addFx('heal', p.x, p.y, {}); addText(p.x, p.y - 160, 'Khí huyết, chân khí đầy', '#9ff0b0', 17); ui.panel = null; bus.emit('sfx', 'ding'); }
+function chua(g) { const p = g.player; if (!p || p.dead) return; if (now() - cd1 < 30000) return toast('Vừa băng bó xong, chờ chút đã.', false); cd1 = now(); vitalRevive(p); p.hp = p.maxHp; p.qi = p.maxQi; addFx('heal', p.x, p.y, {}); addText(p.x, p.y - 160, 'Khí huyết, chân khí đầy', '#9ff0b0', 17); ui.panel = null; bus.emit('sfx', 'hoi_mau'); }
 const phat = o => olMobGold(Math.max(10, o.lv)) * 120;
-function nopPhat(g) { const o = g.state.ol, k = karma(o); if (!k) return toast('Ngươi trong sạch, không có điểm đồ sát nào.', false); if (!tra(g, phat(o))) return; o.ds.n = Math.max(0, k - 1); toast(`Nộp ${fmt(phat(o))} bạc, điểm đồ sát còn ${o.ds.n}`, true); bus.emit('sfx', 'ding'); save(g.state); }
+function nopPhat(g) { const o = g.state.ol, k = karma(o); if (!k) return toast('Ngươi trong sạch, không có điểm đồ sát nào.', false); if (!tra(g, phat(o))) return; o.ds.n = Math.max(0, k - 1); toast(`Nộp ${fmt(phat(o))} bạc, điểm đồ sát còn ${o.ds.n}`, true); bus.emit('sfx', 'bac'); save(g.state); }
 const CUU = 3;
-function cuuTe(g) { const o = g.state.ol, s = xs(o), br = daoCua(o); if (br !== 'p') return toast(br === 'm' ? 'Người trong thành thấy ngươi thì đóng cửa. Ma tu không ai nhận tiền cứu tế.' : 'Cấp 10 chọn đạo rồi hãy tới.', false); if (s.cuu >= CUU) return toast('Hôm nay đã quyên đủ 3 lần.', false); const c = Math.round(olMobGold(o.lv) * 180 / 100) * 100; if (!tra(g, c)) return; s.cuu++; addDiem(o, 18, `quyên ${fmt(c)} bạc cứu tế (${s.cuu}/${CUU})`); bus.emit('sfx', 'ding'); save(g.state); }
+function cuuTe(g) { const o = g.state.ol, s = xs(o), br = daoCua(o); if (br !== 'p') return toast(br === 'm' ? 'Người trong thành thấy ngươi thì đóng cửa. Ma tu không ai nhận tiền cứu tế.' : 'Cấp 10 chọn đạo rồi hãy tới.', false); if (s.cuu >= CUU) return toast('Hôm nay đã quyên đủ 3 lần.', false); const c = Math.round(olMobGold(o.lv) * 180 / 100) * 100; if (!tra(g, c)) return; s.cuu++; addDiem(o, 18, `quyên ${fmt(c)} bạc cứu tế (${s.cuu}/${CUU})`); bus.emit('sfx', 'bac'); save(g.state); }
 const thua = st => { const g = ogState(st); return g.bag.filter(it => !ogWorn(g, it) && !it.lock && !it.dao && it.q <= 2 && !it.lv && !(it.gems || []).some(Boolean) && !(it.ph || []).some(Boolean)).sort((a, b) => a.q - b.q || a.t - b.t); };
 const bo = (st, L) => { const g = ogState(st), S = new Set(L); g.bag = g.bag.filter(it => !S.has(it)); };
 function huyetTe(g) { const o = g.state.ol, s = xs(o), br = daoCua(o); if (br !== 'm') return toast('Huyết trì chỉ nhận người của ma đạo.', false); if (s.te >= CUU) return toast('Hôm nay đã huyết tế đủ 3 lần.', false); const L = thua(g.state).slice(0, 8); if (L.length < 8) return toast(`Cần 8 món đồ thừa phẩm Phàm tới Tinh (chưa cường hóa, không khóa giữ). Đang có ${L.length}.`, false); bo(g.state, L); s.te++; addDiem(o, 18, `huyết tế 8 món đồ (${s.te}/${CUU})`); addFx('shock', g.player.x, g.player.y, { life: 0.6, R: 160, col: [255, 60, 50], world: true }); bus.emit('sfx', 'soul'); save(g.state); }
@@ -66,7 +66,7 @@ function quyenDo(g) { const o = g.state.ol, s = xs(o); if (s.quyen >= QUYEN) ret
 const SAN = 4, SAN_N = 40;
 function thueSan(g) {
   const o = g.state.ol, s = xs(o), sid = g.scene.id, m = OL_MAPS[sid]; if (!m) return toast('Ở đây không có bãi quái nào để săn.', false); if (s.hs && s.hs.end > Date.now()) return toast(`Đang nhận việc: ${s.hs.n}/${SAN_N} quái ở ${s.hs.ten}.`, false); if (s.san >= SAN) return toast('Hôm nay đã làm đủ 4 việc thuê.', false);
-  s.hs = { sid, ten: m.name, n: 0, end: Date.now() + 720000, lv: clamp(o.lv, m.lv[0], m.lv[1]) }; ui.panel = null; toast(`Nhận việc: hạ ${SAN_N} quái ở ${m.name} trong 12 phút`, true); bus.emit('sfx', 'ding'); save(g.state);
+  s.hs = { sid, ten: m.name, n: 0, end: Date.now() + 720000, lv: clamp(o.lv, m.lv[0], m.lv[1]) }; ui.panel = null; toast(`Nhận việc: hạ ${SAN_N} quái ở ${m.name} trong 12 phút`, true); bus.emit('sfx', 'nv_nhan'); save(g.state);
 }
 bus.on('enemy_dead', ({ e }) => {
   const g = G(); if (!g || !g.state || !g.state.online || !e || e.olLv == null || e._hsX) return; e._hsX = 1; const o = g.state.ol, s = o.xs && o.xs.hs; if (!s || s.end < Date.now() || !g.scene || g.scene.id !== s.sid) return; if (++s.n < SAN_N) return;
@@ -112,7 +112,7 @@ export function drawDenPanel(ctx, game) {
   const st = game.state, o = st.ol, w = 860, h = 460, x = W / 2 - w / 2, y = H / 2 - h / 2, L = hangDen(o, st), B = (xs(o).den = xs(o).den || {}), left = 144e5 - Date.now() % 144e5; ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.97, col: '#b98aff' });
   txt(ctx, 'Chợ Đen Vô Luật', x + 28, y + 42, 24, '#d9b8ff', { bold: true }); txt(ctx, `Hàng không gốc gác, mỗi món mua một lần · đổi hàng sau ${Math.floor(left / 36e5)} giờ ${Math.floor(left / 6e4) % 60} phút`, x + 28, y + 66, 13, DIM); txt(ctx, `Bạc: ${fmt(o.gold)}`, x + w - 66, y + 42, 17, '#ffd76a', { align: 'right', bold: true }); button(ctx, '✕', x + w - 50, y + 14, 36, 34, () => { ui.panel = null; }, { size: 14 });
   L.forEach((q, i) => { const cx = x + 26 + (i % 3) * 272, cy = y + 88 + Math.floor(i / 3) * 176, ok = !B[q.k]; ctx.fillStyle = 'rgba(180,140,255,0.07)'; ctx.beginPath(); ctx.roundRect(cx, cy, 262, 166, 12); ctx.fill(); ctx.save(); if (!ok) ctx.globalAlpha = 0.4; q.ic(ctx, cx + 14, cy + 16, 76); txt(ctx, q.n, cx + 102, cy + 42, 14.5, INK, { bold: true, max: 150 }); txt(ctx, `${fmt(q.c)} bạc`, cx + 102, cy + 68, 15, o.gold >= q.c ? '#ffd76a' : '#ff9a7a', { bold: true, max: 150 }); ctx.restore();
-    if (ok) button(ctx, 'Mua', cx + 14, cy + 114, 234, 40, () => { if (!tra(game, q.c)) return; B[q.k] = 1; khoaDoi(game, () => q.give(game)); toast(`Mua được ${q.n}`, true); bus.emit('sfx', 'ding'); save(st); }, { size: 16, primary: o.gold >= q.c }); else txt(ctx, 'Đã mua', cx + 131, cy + 140, 15, DIM, { align: 'center' }); });
+    if (ok) button(ctx, 'Mua', cx + 14, cy + 114, 234, 40, () => { if (!tra(game, q.c)) return; B[q.k] = 1; khoaDoi(game, () => q.give(game)); toast(`Mua được ${q.n}`, true); bus.emit('sfx', 'bac'); save(st); }, { size: 16, primary: o.gold >= q.c }); else txt(ctx, 'Đã mua', cx + 131, cy + 140, 15, DIM, { align: 'center' }); });
 }
 
 // ---------- GẮN VIỆC CHO TỪNG NGƯỜI ----------

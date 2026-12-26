@@ -4,19 +4,19 @@
 //  · Bấm vào người trên bản đồ: xem đồ, mời đội, giao dịch, đạo lữ, nhắn riêng · lời mời hiện giữa màn hình
 //  · Vài dòng trò chuyện mới nhất hiện mờ trên màn hình, tự tắt
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=302278';
-import { ui, button, toast, portrait } from './ui.js?v=302278';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=302278';
-import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=302278';
-import { OL_CLASSES } from './oldata.js?v=302278';
-import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=302278';
-import { openAct } from './olinst.js?v=302278';
-import { askLine } from './olnhap.js?v=302278';
-import { moSv, svNow, svTen } from './olsv.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { cell } from './olart.js?v=302278';
-import { toi, ketDuyen, khacGioi } from './olyen.js?v=302278';
-import { moGiaoDich } from './olgd.js?v=302278';
+import { W, H, bus, gfx } from './core.js?v=317196';
+import { ui, button, toast, portrait } from './ui.js?v=317196';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=317196';
+import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=317196';
+import { OL_CLASSES } from './oldata.js?v=317196';
+import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=317196';
+import { openAct } from './olinst.js?v=317196';
+import { askLine } from './olnhap.js?v=317196';
+import { moSv, svNow, svTen } from './olsv.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { cell } from './olart.js?v=317196';
+import { toi, ketDuyen, khacGioi } from './olyen.js?v=317196';
+import { moGiaoDich } from './olgd.js?v=317196';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = c => `rgb(${c.join(',')})`;
 export const CH = { w: ['Thế giới', '#f3e9d2'], c: ['Bang', '#9fe68a'], p: ['Đội', '#9fd8ff'], m: ['Riêng', '#ffb0e0'], s: ['Tin', '#ffe28a'] };
@@ -90,5 +90,4 @@ const VE = {
   },
 };
 function gui() { const k = ui.chK || 'w', to = ui.chTo, p = k === 'm' && peer(to); askLine({ title: k === 'm' ? `Nhắn ${p ? p.i.n : '…'}` : `Nói với ${{ w: 'cả giang hồ', c: 'bang hội', p: 'tổ đội' }[k]}`, max: 140, ok: 'Gửi' }, v => { if (k === 'm') ui.chK = 'w'; if (v) say(k, v, to); }); }
-export const banHot = () => NET.unread;
 void bus; void gfx; void mates; void chatPush;

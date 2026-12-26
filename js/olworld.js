@@ -1,14 +1,14 @@
 // ============================================================
 // BẢN ĐỒ THẾ GIỚI (bản Online): sơ đồ các tông môn, đại thành, bãi quái và đường đi giữa chúng
 // ============================================================
-import { W, H, gfx, assets } from './core.js?v=302278';
-import { ui, button } from './ui.js?v=302278';
-import { OL_MAPS, OL_SECT, olHome, olBase, OL_SAFE, OL_ASC, olDp, OL_BOSSMAP } from './oldata.js?v=302278';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=302278';
-import { SIDE } from './pxside.js?v=302278';
-import { skImg } from './olskfx.js?v=302278';
-import { BIOME } from './olworldart.js?v=302278';
-import { cover } from './olart.js?v=302278';
+import { W, H, gfx, assets } from './core.js?v=317196';
+import { ui, button } from './ui.js?v=317196';
+import { OL_MAPS, OL_SECT, olHome, olBase, OL_ASC, olDp, OL_BOSSMAP } from './oldata.js?v=317196';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=317196';
+import { SIDE } from './pxside.js?v=317196';
+import { skImg } from './olskfx.js?v=317196';
+import { BIOME } from './olworldart.js?v=317196';
+import { cover } from './olart.js?v=317196';
 
 // vị trí trên sơ đồ (tây → đông, bắc → nam)
 const AT = {
@@ -36,7 +36,6 @@ const EDGES = [
 const SKYMAPS = new Set(['ol_duocvien', 'ol_vanhai', 'ol_longuyen', 'ol_loidai']);
 const CITY = { ol_vanson: 'Vân Sơn', ol_lacduong: 'Lạc Dương', ol_kimlang: 'Kim Lăng', ol_thienkiem: 'Thiên Kiếm', ol_cho: 'Chợ', ol_thuongthanh: 'Thượng Thành' };
 const SHORT = { ol_luanvo: 'Luận Võ Đài' };
-const COL = { sect: '#ffcf6a', city: '#7fd4ff', hunt: '#8fe08a', boss: '#ff7a6a', other: '#b9b0a0' };
 const kindOf = id => id === 'ol_thuongthanh' ? 'heaven' : OL_SECT[id] ? 'sect' : CITY[id] ? 'city' : OL_MAPS[id] ? 'hunt' : 'other';
 const nameOf = id => OL_SECT[id] ? OL_SECT[id][0] : CITY[id] || (OL_MAPS[id] && OL_MAPS[id].name) || SHORT[id] || id;
 const hasGate = id => !!(OL_SECT[id] || CITY[id] || (SIDE[id] && SIDE[id].tele));

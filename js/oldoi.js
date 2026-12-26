@@ -7,14 +7,14 @@
 //  · Giờ giáng thế của Yêu Đế thế giới dùng chung cho cả phòng: một người hạ là cả giang hồ biết
 //  Mã quái e._nk: m<số> = điểm quái cố định · b<số> = trùm · còn lại = quái của phòng riêng, xe tiêu…
 // ============================================================
-import { bus } from './core.js?v=302278';
-import { ENEMIES } from './data.js?v=302278';
-import { addText } from './combat.js?v=302278';
-import { NET, netOn, netActors, onNet, toHere, toOne, toFast, toAll, myId, phong, isMate } from './olnet.js?v=302278';
-import { OL_BOSS_RESPAWN, OL_BOSSMAP } from './oldata.js?v=302278';
-import { HX } from './olx.js?v=302278';
-import { spawnMob } from './online.js?v=302278';
-import { shot as olShot, bite as olBite } from './olfx.js?v=302278';
+import { bus } from './core.js?v=317196';
+import { ENEMIES } from './data.js?v=317196';
+import { addText } from './combat.js?v=317196';
+import { NET, netOn, netActors, onNet, toHere, toOne, toFast, toAll, myId, phong, isMate } from './olnet.js?v=317196';
+import { OL_BOSS_RESPAWN, OL_BOSSMAP } from './oldata.js?v=317196';
+import { HX } from './olx.js?v=317196';
+import { spawnMob } from './online.js?v=317196';
+import { shot as olShot, bite as olBite } from './olfx.js?v=317196';
 
 const G = () => globalThis.__tldGame, T = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CHET = new Map(), GET = 2200;
 let gui = 0, sv = '';
@@ -49,7 +49,6 @@ globalThis.__olPup = (e, dt, game) => { if (!e._pup) return false; pupTick(e, dt
 
 // ---------- gửi trạng thái quái mình đang điều khiển ----------
 const chep = e => [e._nk, Math.round(e.x), Math.round(e.y), Math.max(1, Math.round(e.hp / e.maxHp * 1000)), e.dir | 0, e.olType, e.olLv, e.olKind === 'elite' ? 1 : e._lord ? 4 : e.olKind === 'boss' ? 2 : e.olKind === 'world' ? 3 : 0, ...(e._inst || e._tieu ? [Math.round(e.maxHp), nameOf(e)] : [])];
-export const chuPhong = game => { const D = game._inst; return !D || !D.phong || !D.khach; };
 export function doiTick(game, dt) {
   if (!netOn() || !NET.ph.s || NET.ph.s[1] === ':' && NET.ph.s[0] === 'x' || !NET.ph.here().length) { if (sv) { sv = ''; for (const e of game.enemies) { tra(e); e._ngXa = null; } } return; }
   if (sv !== NET.ph.s) { sv = NET.ph.s; CHET.clear(); for (const e of game.enemies) tra(e); } gui -= dt; const n = T(), p = game.player, L = [], D = game._inst;

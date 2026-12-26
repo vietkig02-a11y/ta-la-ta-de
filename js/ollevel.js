@@ -1,14 +1,14 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { W, H, bus, input, assets, gfx } from './core.js?v=302278';
-import { addText, pfx } from './combat.js?v=302278';
-import { ui, button, toast, note, FONT } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { PK_RED } from './olpk.js?v=302278';
-import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, OL_SKTOP } from './oldata.js?v=302278';
-import { ogMake, ogState, ogReq, OG_Q, ogName } from './olgear.js?v=302278';
-import { giveGem, GEMS } from './olextra.js?v=302278';
-import { play, cell } from './olart.js?v=302278';
+import { W, H, bus } from './core.js?v=317196';
+import { addText, pfx } from './combat.js?v=317196';
+import { ui, button, toast, note, FONT } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { PK_RED } from './olpk.js?v=317196';
+import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, OL_SKTOP } from './oldata.js?v=317196';
+import { ogMake, ogState, OG_Q, ogName } from './olgear.js?v=317196';
+import { giveGem, GEMS } from './olextra.js?v=317196';
+import { play, cell } from './olart.js?v=317196';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -39,8 +39,7 @@ export function expRate() { const now = performance.now(); while (RATE.length &&
 export function levelTick(game, dt) { const o = game.state.ol; if (o && o.dblMs > 0) o.dblMs = Math.max(0, o.dblMs - dt * 1000); }
 
 // ---------- màn ăn mừng lên cấp ----------
-const FX = []; let fxLv = 0;
-bus.on('ol_level', lv => {
+const FX = []; bus.on('ol_level', lv => {
   const game = G(), o = game && game.state && game.state.ol; if (!o) return;
   const lines = [`+${OL_RULE.ptsLv} điểm tiềm năng`, `+${OL_RULE.skLv} điểm kỹ năng`, 'Hồi đầy khí huyết, chân khí'];
   olSkills(o).forEach(s => { if (s.lv === lv) lines.push(`Mở chiêu mới: ${s.name}`); });
@@ -53,7 +52,7 @@ bus.on('ol_level', lv => {
   if (last && last.t === 0) { last.lv = lv; last.n = (last.n || 1) + 1; last.lines = [`+${OL_RULE.ptsLv * last.n} điểm tiềm năng`, `+${OL_RULE.skLv * last.n} điểm kỹ năng`, ...new Set([...last.lines.slice(2), ...lines.slice(2)])].slice(0, 7);
     if (R) { last.realm = olTitle(lv); last.rnote = R.note; last.dur = 4.2; } }
   else FX.push({ lv, t: 0, dur: R ? 4.4 : 3.4, lines, realm: R ? olTitle(lv) : null, rnote: R ? R.note : '' });
-  if (R) { const p = game.player; if (p) pfx('g_tim', p.x, p.y - 30, { s: 1.4, world: true }); bus.emit('sfx', 'boss'); }
+  if (R) { const p = game.player; if (p) pfx('g_tim', p.x, p.y - 30, { s: 1.4, world: true }); bus.emit('sfx', 'len_cap'); }
 });
 globalThis.__olLvFxBusy = () => FX.length > 0;
 // liên hoa nở dưới chân → cột kim quang, kim long cuộn → hoa sen lớn tỏa sáng → cánh hoa rơi (olu_fxlv, tranh AI vẽ). Lớp sau vẽ dưới chân người, lớp trước phủ nhẹ lên người.
@@ -95,7 +94,6 @@ function claim(game, G0) {
   if (G0.gems) for (let i = 0; i < G0.gems[1]; i++) giveGem(st, GEMS[Math.floor(Math.random() * GEMS.length)].id + G0.gems[0], 1);
   toast(`Nhận Quà thăng cấp ${G0.lv}: ${giftText(G0)}`, true); bus.emit('sfx', 'upgrade'); save(st);
 }
-export const giftReady = st => OL_LVGIFT.some(g => st.ol.lv >= g.lv && !st.ol.lvGift[g.lv]);
 
 // ---------- BẢNG THĂNG CẤP (L) ----------
 export function drawLevelPanel(ctx, game) {

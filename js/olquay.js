@@ -5,15 +5,15 @@
 //  · Rút thăm: mỗi ngày 3 lượt miễn phí + 7 lượt trả phí giá tăng dần, ra số 1–999. Hết ngày, người giữ số cao nhất nhận toàn bộ bạc rút thăm trả phí của mọi người
 //  Chưa có máy chủ: người chơi khác do máy điều khiển, cùng một vòng (cùng một ngày) thì ai mở cũng ra danh sách giống nhau.
 // ============================================================
-import { askLine } from './olnhap.js?v=302278';
-import { W, H, bus } from './core.js?v=302278';
-import { ui, button, toast, note } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=302278';
-import { art } from './olart.js?v=302278';
-import { rng, BANGS, nameOf } from './olbot.js?v=302278';
-import { emblem } from './olinst.js?v=302278';
-import { serverNews } from './olbao.js?v=302278';
+import { askLine } from './olnhap.js?v=317196';
+import { W, H, bus } from './core.js?v=317196';
+import { ui, button, toast, note } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=317196';
+import { art } from './olart.js?v=317196';
+import { rng, BANGS, nameOf } from './olbot.js?v=317196';
+import { emblem } from './olinst.js?v=317196';
+import { serverNews } from './olbao.js?v=317196';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), P2 = Math.PI * 2;
 const short = n => n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' triệu' : n >= 1e3 ? fmt(n / 1e3) + 'k' : fmt(n);
@@ -47,12 +47,12 @@ function bet(game, k, amt) {
   const o = game.state.ol, K = QK[k], q = qs(o), t = sec(), rid = Math.floor(t / RT), s = t - rid * RT; if (s >= BET) return toast('Vòng này đã khóa sổ, chờ vòng sau.', false);
   if (q[k] && q[k].rid !== rid) settle(game, k); const b = q[k], cur = b ? b.amt : 0; amt = Math.floor(amt / 1000) * 1000;
   if (cur + amt > K.max) amt = K.max - cur; if (amt <= 0) return toast(`Mỗi vòng cược tối đa ${fmt(K.max)} bạc.`, false); if (cur + amt < K.min) return toast(`Cược ít nhất ${fmt(K.min)} bạc.`, false); if (o.gold < amt) return toast('Không đủ bạc.', false);
-  o.gold -= amt; if (b) b.amt += amt; else q[k] = { rid, amt, at: s }; bus.emit('sfx', 'ding'); save(game.state);
+  o.gold -= amt; if (b) b.amt += amt; else q[k] = { rid, amt, at: s }; bus.emit('sfx', 'bac'); save(game.state);
 }
 function settle(game, k) {
   const o = game.state.ol, q = qs(o), b = q[k]; if (!b) return; const L = table(o, k, b.rid), R = outcome(o, k, b.rid, L); delete q[k]; const nm = QK[k].name;
   if (R.none) { o.gold += b.amt; note(`${nm}: chỉ có mình ngươi đặt cược, hoàn lại ${fmt(b.amt)} bạc`, [200, 210, 230]); }
-  else { const top = bangTop(o), win = !!R.w.me; if (top && top.mine && o.bang) { o.bang.fund = (o.bang.fund || 0) + R.fee; } if (win) { o.gold += R.get; bus.emit('sfx', 'upgrade'); if (R.get >= 2e6) serverNews(`【Vòng quay Vạn Giới】 ${o.nm || 'Một đạo hữu'} thắng ${fmt(R.get)} bạc ở ${nm}!`, { col: '#ffd76a' }); } else bus.emit('sfx', 'hurt');
+  else { const top = bangTop(o), win = !!R.w.me; if (top && top.mine && o.bang) { o.bang.fund = (o.bang.fund || 0) + R.fee; } if (win) { o.gold += R.get; bus.emit('sfx', 'thang'); if (R.get >= 2e6) serverNews(`【Vòng quay Vạn Giới】 ${o.nm || 'Một đạo hữu'} thắng ${fmt(R.get)} bạc ở ${nm}!`, { col: '#ffd76a' }); } else bus.emit('sfx', 'hurt');
     note(win ? `${nm}: ngươi thắng ${fmt(R.get)} bạc!` : `${nm}: ${R.w.n} thắng ${fmt(R.get)} bạc, ngươi mất ${fmt(b.amt)}`, win ? [255, 222, 120] : [255, 160, 130]); q.h.unshift({ k, rid: b.rid, amt: b.amt, win: win ? R.get : 0, n: R.w.n, T: R.T }); q.h.length = Math.min(q.h.length, 14); }
   save(game.state);
 }
@@ -72,12 +72,12 @@ const best = L => L.reduce((a, q) => !a || q.v > a.v ? q : a, null);
 function closeDay(game) {
   const o = game.state.ol, T = o.tham; if (!T || T.d === dkey()) return; const G0 = dayDraws(T.d), g = best(G0), m = best(T.my), pot = [...G0, ...T.my].reduce((a, q) => a + q.c, 0), mine = !!(m && (!g || m.v > g.v || (m.v === g.v && m.t < g.t)));
   o.thamOld = { d: T.d, n: mine ? o.nm || 'Ngươi' : g ? g.n : '', v: mine ? m.v : g ? g.v : 0, pot, mine }; o.tham = { d: dkey(), my: [] };
-  if (mine) { o.gold += pot; note(`Rút thăm ngày ${T.d.slice(8)}/${T.d.slice(5, 7)}: số ${m.v} của ngươi cao nhất, nhận ${fmt(pot)} bạc!`, [255, 222, 120]); serverNews(`【Rút thăm may mắn】 ${o.nm || 'Một đạo hữu'} giữ số cao nhất ${m.v}, ôm trọn ${fmt(pot)} bạc!`, { col: '#ffd76a' }); bus.emit('sfx', 'upgrade'); }
+  if (mine) { o.gold += pot; note(`Rút thăm ngày ${T.d.slice(8)}/${T.d.slice(5, 7)}: số ${m.v} của ngươi cao nhất, nhận ${fmt(pot)} bạc!`, [255, 222, 120]); serverNews(`【Rút thăm may mắn】 ${o.nm || 'Một đạo hữu'} giữ số cao nhất ${m.v}, ôm trọn ${fmt(pot)} bạc!`, { col: '#ffd76a' }); bus.emit('sfx', 'thang'); }
   else if (T.my.length && g) note(`Rút thăm hôm trước: ${g.n} thắng với số ${g.v}`, [200, 210, 230]); save(game.state);
 }
 function draw1(game) {
   const o = game.state.ol; closeDay(game); const T = ts(o), i = T.my.length; if (ui.quayRut && performance.now() - ui.quayRut.t0 < 1300) return; if (i >= RT_FREE + RT_PAY.length) return toast('Hôm nay đã rút đủ 10 lượt.', false);
-  const c = i < RT_FREE ? 0 : RT_PAY[i - RT_FREE]; if (o.gold < c) return toast(`Cần ${fmt(c)} bạc cho lượt này.`, false); o.gold -= c; const v = 1 + Math.floor((crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296) * 999); T.my.push({ v, c, t: sec() - dayAt(T.d) }); ui.quayRut = { v, t0: performance.now(), top: v > (best([...dayDraws(T.d).filter(q => q.t <= sec() - dayAt(T.d)), ...T.my.slice(0, -1)]) || { v: 0 }).v }; bus.emit('sfx', 'soul'); save(game.state);
+  const c = i < RT_FREE ? 0 : RT_PAY[i - RT_FREE]; if (o.gold < c) return toast(`Cần ${fmt(c)} bạc cho lượt này.`, false); o.gold -= c; const v = 1 + Math.floor((crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296) * 999); T.my.push({ v, c, t: sec() - dayAt(T.d) }); ui.quayRut = { v, t0: performance.now(), top: v > (best([...dayDraws(T.d).filter(q => q.t <= sec() - dayAt(T.d)), ...T.my.slice(0, -1)]) || { v: 0 }).v }; bus.emit('sfx', 'ruong'); save(game.state);
 }
 globalThis.__olThamHot = o => { const T = o.tham; return !T || T.d !== dkey() || T.my.length < RT_FREE; };
 

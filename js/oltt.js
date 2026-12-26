@@ -6,16 +6,16 @@
 //  · Truy tung: tự đi báo thù, kẻ đó bị lần ra ở Vô Luật Thành trong 10 phút
 //  · Bảng truy nã: cứ 4 giờ 5 cái tên khác đạo, nhận từng lệnh một, mỗi ngày 8 lệnh
 // ============================================================
-import { bus } from './core.js?v=302278';
-import { toast, note } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { olMobGold, olMobExp } from './oldata.js?v=302278';
-import { olGainExp } from './online.js?v=302278';
-import { ogMake, ogGive, ogTierOfLv, ogReq, ogName, ogIcon, ogState, OG_Q } from './olgear.js?v=302278';
-import { botFit, brOf, nameOf, rng } from './olbot.js?v=302278';
-import { HX } from './olx.js?v=302278';
-import { ghOf, daoCua, addDiem, PT_NAME } from './oldv.js?v=302278';
-import { vlTha, vlToi, vlOfLv, vlState, isVL, VL, giaDau, ghiThu } from './olvl.js?v=302278';
+import { bus } from './core.js?v=317196';
+import { toast, note } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { olMobGold, olMobExp } from './oldata.js?v=317196';
+import { olGainExp } from './online.js?v=317196';
+import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState, OG_Q } from './olgear.js?v=317196';
+import { botFit, brOf, nameOf, rng } from './olbot.js?v=317196';
+import { HX } from './olx.js?v=317196';
+import { ghOf, daoCua, addDiem, PT_NAME } from './oldv.js?v=317196';
+import { vlTha, vlToi, vlOfLv, vlState, VL, giaDau, ghiThu } from './olvl.js?v=317196';
 
 const G = () => globalThis.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a);
 // ---------- LỆNH TREO THƯỞNG CỦA MÌNH ----------
@@ -30,7 +30,7 @@ export function treo(game, rec, i) {
   const o = game.state.ol, g = ghOf(o), P = GIA[i]; if (g.lenh.some(l => l.id === rec.id)) return toast('Kẻ này đang bị treo thưởng rồi.', false); if (g.lenh.length >= 5) return toast('Đang treo đủ 5 lệnh, chờ xong bớt đã.', false);
   if (P.tt) { if ((o.tt || 0) < P.tt) return toast(`Cần ${P.tt} tiên thạch.`, false); o.tt -= P.tt; } else { const c = giaBac(o, i); if (o.gold < c) return toast(`Cần ${fmt(c)} bạc.`, false); o.gold -= c; }
   g.lenh.push({ id: rec.id, n: rec.n, lv: rec.lv, cls: rec.cls, br: rec.br, i, tu: Date.now(), xong: Date.now() + P.T * 60000 * rand(0.5, 1.5), hn: thoSan(rec.id), lan: 0, tra: P.tt ? { tt: P.tt } : { bac: giaBac(o, i) } });
-  toast(`Đã treo thưởng ${rec.n}: ${giaTxt(o, i)}`, true); bus.emit('sfx', 'soul'); save(game.state);
+  toast(`Đã treo thưởng ${rec.n}: ${giaTxt(o, i)}`, true); bus.emit('sfx', 'bac'); save(game.state);
 }
 export function huyLenh(game, l) { const o = game.state.ol, g = ghOf(o), k = g.lenh.indexOf(l); if (k < 0) return; g.lenh.splice(k, 1); if (l.tra.tt) o.tt += Math.floor(l.tra.tt / 2); else o.gold += Math.round(l.tra.bac / 2); toast('Gỡ lệnh, lấy lại một nửa tiền thưởng.', false); save(game.state); }
 function xongLenh(game, l) {
@@ -57,7 +57,7 @@ export const thuongTN = (o, q) => { const S = SAO[q.sao]; return { bac: Math.rou
 export const daXong = (o, q) => !!(ghOf(o).tnx && ghOf(o).tnx[q.key]), soTN = o => ghOf(o).day.tn || 0;
 export function nhanTN(game, q) {
   const o = game.state.ol, g = ghOf(o); if (g.hd) return toast('Đang giữ một lệnh truy nã, xong hoặc trả lại rồi mới nhận tiếp.', false); if (soTN(o) >= TN_NGAY) return toast(`Hôm nay đã xong ${TN_NGAY} lệnh.`, false); if (daXong(o, q)) return toast('Lệnh này đã xong.', false);
-  g.hd = { ...q, end: Date.now() + 1200000 }; toast(`Nhận lệnh truy nã ${q.n}: tới ${VL[q.sid].name}, có 20 phút`, true); bus.emit('sfx', 'ding'); save(game.state);
+  g.hd = { ...q, end: Date.now() + 1200000 }; toast(`Nhận lệnh truy nã ${q.n}: tới ${VL[q.sid].name}, có 20 phút`, true); bus.emit('sfx', 'nv_nhan'); save(game.state);
 }
 export const traTN = game => { const g = ghOf(game.state.ol); if (!g.hd) return; for (const a of vlState().L) if (a.tn && a.h.id === g.hd.id) a.tn = null; g.hd = null; toast('Đã trả lại lệnh truy nã.', false); save(game.state); };
 export const toiTN = game => { const g = ghOf(game.state.ol); if (g.hd) vlToi(game, g.hd.sid); };
@@ -83,7 +83,7 @@ globalThis.__olTruyNaTick = (game, dt) => {
 };
 // ---------- GIÁ TRÊN ĐẦU MÌNH ----------
 export const xoaDauPhi = o => Math.round(giaDau(o) * 1.2 / 100) * 100;
-export function xoaDau(game) { const o = game.state.ol, c = xoaDauPhi(o); if (!c) return toast('Trên đầu ngươi không có tiền thưởng nào.', false); if (o.gold < c) return toast(`Cần ${fmt(c)} bạc để gỡ lệnh.`, false); o.gold -= c; o.gh.dau.v = 0; toast('Đã trả tiền gỡ lệnh truy nã trên đầu mình.', true); bus.emit('sfx', 'ding'); save(game.state); }
+export function xoaDau(game) { const o = game.state.ol, c = xoaDauPhi(o); if (!c) return toast('Trên đầu ngươi không có tiền thưởng nào.', false); if (o.gold < c) return toast(`Cần ${fmt(c)} bạc để gỡ lệnh.`, false); o.gold -= c; o.gh.dau.v = 0; toast('Đã trả tiền gỡ lệnh truy nã trên đầu mình.', true); bus.emit('sfx', 'bac'); save(game.state); }
 // đồ độc quyền rơi trong Vô Luật Thành: tinh anh, người khác đạo bị hạ
 globalThis.__olRoiDao = (game, x, y, lv) => {
   const st = game.state, o = st.ol, br = daoCua(o); if (!br) return; const sl = ['nhan', 'daychuyen', 'ngocboi'][Math.floor(Math.random() * 3)], it = ogMake(st, sl, ogTierOfLv(lv), Math.random() < 0.12 ? 5 : 4, { v: br === 'm' ? 'hs' : 'hn', drop: true }), L = globalThis.__olLoot; note(`${ogName(it)} (${OG_Q[it.q].name} phẩm) rơi ra!`, br === 'm' ? [255, 120, 100] : [255, 226, 138]);
@@ -91,12 +91,11 @@ globalThis.__olRoiDao = (game, x, y, lv) => {
 };
 bus.on('enemy_dead', ({ e }) => { const g = G(); if (e && e._vl && e.olKind === 'elite' && !e._dao1 && !e._ofDropX && g && g.state && g.state.ol && !e._foeKill) { e._dao1 = 1; if (Math.abs(e.olLv - g.state.ol.lv) <= 10 && Math.random() < 0.012) globalThis.__olRoiDao(g, e.x, e.y, e.olLv); } });
 // mã admin7: điểm của đạo mình, bộ độc quyền, bộ pháp, lượt bí cảnh và thiên cơ, vài cái tên trong sổ cừu nhân để thử treo thưởng
-globalThis.__olGift7 = game => {
-  const st = game.state, o = st.ol, g = ghOf(o), br = daoCua(o); if (!br) return 'Danh vọng và sát nghiệp chỉ có sau khi chọn đạo ở cấp 10. Lên cấp 10 rồi nhập lại mã (mã admin1 cho kinh nghiệm).';
-  addDiem(o, 3000, '', true); const T = ogTierOfLv(o.lv), v = br === 'm' ? 'hs' : 'hn'; for (const sl of ['nhan', 'daychuyen', 'ngocboi']) { const t = ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1); ogGive(game, ogMake(st, sl, t, 5, { v, bd: 1 })); } g.buoc.own[br] = 1; g.buoc.use = br; g.buoc.on = 1; o.items.bcve = (o.items.bcve || 0) + 10; o.items.sdve = (o.items.sdve || 0) + 10; o.gold += 20000000;
+globalThis.__olQuaDanh = game => {
+  const st = game.state, o = st.ol, g = ghOf(o), br = daoCua(o); if (!br) return 'Danh vọng, sát nghiệp có sau khi chọn đạo ở cấp 10.';
+  addDiem(o, 3000, '', true); g.buoc.own[br] = 1; g.buoc.use = br; g.buoc.on = 1;
   let n = 0; const op = br === 'm' ? 'p' : 'm'; for (let i = 0; i < 200 && n < 3; i++) { const id = 101 + Math.floor(Math.random() * 300); if (brOf(id) !== op || g.cn.some(q => q.id === id)) continue; ghiThu(o, botFit(id, clamp(o.lv + n - 1, 10, 100), 0.85), n > 0); n++; } save(st);
-  return `Nhận 3.000 ${PT_NAME[br].toLowerCase()}, đủ bộ ${br === 'm' ? 'Huyết Sát' : 'Hạo Nhiên'} Thiên phẩm (nhẫn, dây chuyền, ngọc bội), ${br === 'm' ? 'Huyết Liên Bộ' : 'Kim Liên Bộ'}, 10 Mảnh Bản Đồ Bí Cảnh, 10 Mảnh Gương Thiên Cơ, 20.000.000 bạc và ${n} cái tên trong sổ cừu nhân để thử treo thưởng.`;
+  return `Nhận 3.000 ${PT_NAME[br].toLowerCase()}, ${br === 'm' ? 'Huyết Liên Bộ' : 'Kim Liên Bộ'} và ${n} cái tên trong sổ cừu nhân.`;
 };
 globalThis.__olGhHot = o => !!(o.gh && o.gh.moi);
-export { isVL };
 HX.tick.push(ttTick);

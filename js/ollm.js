@@ -9,31 +9,31 @@
 //  ĐANG LÀ BẢN GIẢ LẬP: người bang khác và đạo hữu cùng bang do máy điều khiển (olquan.js). Có máy chủ thật thì chủ mạch, máu mạch,
 //  người trong khu lấy từ mạng; luật trong luat(), vo(), thuTick() giữ nguyên.
 // ============================================================
-import { W, H, bus, gfx, assets, isBmp } from './core.js?v=302278';
-import { SCENES } from './data.js?v=302278';
-import { addText, addFx, fx } from './combat.js?v=302278';
-import { ui, button, toast, note, FONT } from './ui.js?v=302278';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=302278';
-import { label } from './nhe.js?v=302278';
-import { art, cover } from './olart.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { serverNews, askBox } from './olbao.js?v=302278';
-import { OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=302278';
-import { olStats, olGainExp, skLvOf } from './online.js?v=302278';
-import { powerOf } from './olluat.js?v=302278';
-import { ogState, ogRecalc } from './olgear.js?v=302278';
-import { olBranch } from './oldata.js?v=302278';
-import { outfitCode, vkInfo } from './olvk.js?v=302278';
-import { ofSetInfo } from './olforge.js?v=302278';
-import { BANGS, nameOf, rng, botFit } from './olbot.js?v=302278';
-import { walkable } from './olnav.js?v=302278';
-import { teleOut } from './oltele.js?v=302278';
-import { instKit, emblem } from './olinst.js?v=302278';
-import { setKhu, KHU_MAX } from './olcity.js?v=302278';
-import { bic } from './olbxh.js?v=302278';
-import { ghOf } from './oldv.js?v=302278';
-import { HX } from './olx.js?v=302278';
-import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=302278';
+import { W, H, bus, gfx, assets, isBmp } from './core.js?v=317196';
+import { SCENES } from './data.js?v=317196';
+import { addText, addFx, fx } from './combat.js?v=317196';
+import { ui, button, toast, note, FONT } from './ui.js?v=317196';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=317196';
+import { label } from './nhe.js?v=317196';
+import { art, cover } from './olart.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { serverNews, askBox } from './olbao.js?v=317196';
+import { OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=317196';
+import { olStats, olGainExp, skLvOf } from './online.js?v=317196';
+import { powerOf } from './olluat.js?v=317196';
+import { ogState, ogRecalc } from './olgear.js?v=317196';
+import { olBranch } from './oldata.js?v=317196';
+import { outfitCode, vkInfo } from './olvk.js?v=317196';
+import { ofSetInfo } from './olforge.js?v=317196';
+import { BANGS, nameOf, rng, botFit } from './olbot.js?v=317196';
+import { walkable } from './olnav.js?v=317196';
+import { teleOut } from './oltele.js?v=317196';
+import { instKit, emblem } from './olinst.js?v=317196';
+import { setKhu, KHU_MAX } from './olcity.js?v=317196';
+import { bic } from './olbxh.js?v=317196';
+import { ghOf } from './oldv.js?v=317196';
+import { HX } from './olx.js?v=317196';
+import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=317196';
 
 const K = instKit(), { TABS, VIEW, LEFT } = K, G = () => globalThis.__tldGame;
 export const LM_LV = 15, KHU_LM = 5, UP_TT = 10;
@@ -46,7 +46,6 @@ export const LOAI = {
 };
 export const MACH = [['ol_truclam', 'exp', 2420, 2020], ['ol_vanthu', 'bac', 1716, 740], ['ol_haigiac', 'tt', 756, 1092], ['ol_hauson', 'exp', 3092, 1540], ['ol_vd_hauson', 'bac', 2420, 2564], ['ol_th_hauson', 'tt', 2516, 2020], ['ol_ql_hauson', 'exp', 2388, 836], ['ol_hh_hauson', 'bac', 2484, 1284], ['ol_tm_hauson', 'tt', 2516, 964]].map(([sid, t, x, y]) => ({ sid, t, x, y }));
 const MB = Object.fromEntries(MACH.map(m => [m.sid, m]));
-export const coMach = sid => MB[sid] || null;
 const tenMap = sid => (OL_MAPS[sid] || SCENES[sid] || {}).name || sid;
 
 // ---------- GIỜ MỞ ----------
@@ -102,7 +101,6 @@ function hoSo(by) {   // từ người đánh nổ → hồ sơ dựng thực th
 // ============================================================ TRẬN ĐANG DIỄN RA Ở KHU 5 (chỉ dựng khi người chơi có mặt)
 const NO = { n: 'Linh mạch bùng nổ', name: 'Linh mạch bùng nổ', nomach: 1 };
 let S = null;
-export const lmPhien = () => S;
 const feed = (s, col = '#ffe9b0') => { if (!S) return; S.feed.push({ s, col, t: now() }); if (S.feed.length > 5) S.feed.shift(); };
 const khach = o => !o.bang || o.lv < LM_LV;   // chưa có bang hoặc chưa đủ cấp: đứng xem, không ai đánh mà cũng không đánh được ai
 const bang2team = b => b === 'me' ? 0 : b + 1, team2bang = t => t === 0 ? 'me' : t - 1;
@@ -209,11 +207,11 @@ function vo(game, by) {
 }
 function quet(game, s, dt) {   // từng người ngã xuống khi sóng tới nơi
   for (const l of s.T.L) if (l.chet != null && (l.chet -= dt) <= 0) { l.chet = null; if (l.st) continue; const e = l.e; if (e && !e.dead) { addText(e.x, e.y - 130, fmt(e.hp), '#aef6ec', 20); e.hp = 0; e.dead = true; e.deadT = 0; e.pose = null; s.T.nga(e, NO); } else if (!e) s.T.guc(l, null, NO); }
-  const p = game.player; if (s.chetT != null && (s.chetT -= dt) <= 0) { s.chetT = null; if (p && !p.dead) { addText(p.x, p.y - 140, fmt(p.hp), '#ff8a7a', 24); p.hp = 0; p.dead = true; p.deadT = 0; p._by = NO; p.combo = null; p.heroPose = null; game._veLang = 1; bus.emit('sfx', 'death'); } }
+  const p = game.player; if (s.chetT != null && (s.chetT -= dt) <= 0) { s.chetT = null; if (p && !p.dead) { addText(p.x, p.y - 140, fmt(p.hp), '#ff8a7a', 24); p.hp = 0; p.dead = true; p.deadT = 0; p._by = NO; p.combo = null; p.heroPose = null; game._veLang = 1; bus.emit('sfx', 'chet'); } }
 }
 export function nangCap(game, sid) {
   const o = game.state.ol, B = o.bang, q = lmOf(o).v[sid], m = MB[sid]; if (!B || q.own !== 'me') return toast('Bang ngươi chưa giữ mạch này.', false); if (q.up) return toast('Hình nhân ở đây đã được nâng cấp.', false); const kho = B.lead && (B.tt || 0) >= UP_TT; if (!kho && (o.tt || 0) < UP_TT) return toast(`Cần ${UP_TT} tiên thạch${B.lead ? ' trong kho bang hoặc của mình' : ''}.`, false);
-  if (kho) B.tt -= UP_TT; else o.tt -= UP_TT; q.up = 1; bus.emit('sfx', 'upgrade'); toast(`${LOAI[m.t].n}: hình nhân mạnh gấp 3, thêm 2 hình nhân tới giữ mạch (${kho ? 'trừ kho bang' : 'trừ tiên thạch của ngươi'})`, true); if (S && S.sid === sid && !S.no) { dungHinh(S, 1); fx.shake = Math.max(fx.shake, 6); feed('Đại hình nhân hiện thế!', '#ffd76a'); } save(game.state);
+  if (kho) B.tt -= UP_TT; else o.tt -= UP_TT; q.up = 1; bus.emit('sfx', 'hoc_chieu'); toast(`${LOAI[m.t].n}: hình nhân mạnh gấp 3, thêm 2 hình nhân tới giữ mạch (${kho ? 'trừ kho bang' : 'trừ tiên thạch của ngươi'})`, true); if (S && S.sid === sid && !S.no) { dungHinh(S, 1); fx.shake = Math.max(fx.shake, 6); feed('Đại hình nhân hiện thế!', '#ffd76a'); } save(game.state);
 }
 
 // ---------- MỖI KHUNG ----------
@@ -227,7 +225,7 @@ export function lmTick(game, dt) {
   const s = S, T = s.T; if (s.kh !== khach(o)) { s.kh = khach(o); T.doiPhe(game); } s.t += dt; T.me.team = 0; T.me.st = p.dead ? 1 : 0; if (s.ban && (s.ban.t += dt) > s.ban.T) s.ban = null; if (!game.enemies.includes(s.muc)) game.enemies.push(s.muc);
   quet(game, s, dt); T.tick(game, dt); s.c.tick(dt); chan(game, s); if (T.L.some(l => l.xoa && !l.e)) T.L = T.L.filter(l => !(l.xoa && !l.e)); for (const l of T.L) if (l.xoa && l.rut && l.e) T.cat(l, game);
   if (s.dongMinh > 0 && (s.dongMinh -= dt) <= 0 && o.bang) keoBang(game, s);
-  if (s.no) { s.no.t += dt; if (s.no.t > 0.9 && !s.no.h) { s.no.h = 1; s.c.hp = s.c.maxHp; s.c.meD = 0; dungHinh(s, 1); bus.emit('sfx', 'soul'); feed(`Hình nhân của ${s.q.by && s.q.by.me ? s.q.by.n : (T.L.find(l => l.hn) || {}).n || ''} đứng ra hộ mạch`, s.no.team ? '#ffb08a' : '#9fe68a'); } if (s.no.t > 1.6) s.no = null; }
+  if (s.no) { s.no.t += dt; if (s.no.t > 0.9 && !s.no.h) { s.no.h = 1; s.c.hp = s.c.maxHp; s.c.meD = 0; dungHinh(s, 1); bus.emit('sfx', 'phap_bao'); feed(`Hình nhân của ${s.q.by && s.q.by.me ? s.q.by.n : (T.L.find(l => l.hn) || {}).n || ''} đứng ra hộ mạch`, s.no.team ? '#ffb08a' : '#9fe68a'); } if (s.no.t > 1.6) s.no = null; }
   // máy nâng cấp hình nhân sau một lúc giữ mạch
   if (typeof s.q.own === 'number' && !s.q.up && Date.now() - s.q.t > 200000 && !s.xet) { s.xet = 1; if (Math.random() < 0.3) { s.q.up = 1; dungHinh(s, 1); feed(`${bangTen(o, s.q.own)} nâng cấp hình nhân!`, '#ff9a7a'); } }
   if (!s.no && (s.dt -= dt) <= 0) {   // từng đợt bang khác kéo tới
@@ -307,6 +305,6 @@ globalThis.__olLmKhu = (o, sid) => { const m = MB[sid]; if (!m) return null; con
 // đặt lại chín mạch về lúc đầu (thử nghiệm)
 function datLai() { const g = G(), o = g.state.ol; if (S) don(g); o.lm = null; lmOf(o); }
 // mã admin9: có bang cấp 6, kho bang 200 tiên thạch, mình thêm 100, đủ bốn thú cưỡi, chín mạch về lúc đầu
-globalThis.__olGift9 = game => { const o = game.state.ol, moi = !o.bang, B = globalThis.__olBangThu(game); B.tt = (B.tt || 0) + 200; o.tt = (o.tt || 0) + 100; B.mo = { ...(B.mo || {}), hac: 1, sutu: 1, phuong: 1, rong: 1 }; o.mounts = o.mounts || {}; o.mounts.ngukiem = 1; datLai(); save(game.state); return `${moi ? `Lập sẵn bang ${B.n} (cấp 6, 12 đạo hữu). ` : `Bang ${B.n} đạt cấp ${B.lv}. `}Kho bang +200 tiên thạch, bản thân +100 tiên thạch, mở đủ các thú cưỡi, đặt lại chín linh mạch. Vào Hoạt động, mục Chiến trường, chọn Chiếm Linh Mạch.`; };
+globalThis.__olQuaBang = game => { const o = game.state.ol, moi = !o.bang, B = globalThis.__olBangThu(game); B.tt = (B.tt || 0) + 500; datLai(); return `${moi ? `Lập sẵn bang ${B.n} (cấp 6, 12 đạo hữu)` : `Bang ${B.n} cấp ${B.lv}`}, kho bang thêm 500 tiên thạch, chín linh mạch đặt lại.`; };
 globalThis.__olLm = { S: () => S, so: soNguoi, datLai, lmOf, toan: (b, n) => S && toan(G(), S, b, n || 3), vo: by => vo(G(), by || S.T.me), don, nen: () => { nT = 1; nen(G(), 0); }, thu: () => { TH.t = 60; thuTick(G(), 0); } };
 void GOLD; void H;

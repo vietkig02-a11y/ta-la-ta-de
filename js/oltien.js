@@ -7,26 +7,24 @@
 //          · phượng hoàng xé trời · bốn băng long phóng lên cuộn một vòng → tiên giới hiện ra sau vết rách
 //  Ảnh Gemini: pfx/pfx_x16_dt_*
 // ============================================================
-import { W, H, gfx, assets, bus } from './core.js?v=302278';
-import { fx, PFX } from './combat.js?v=302278';
-import { FONT } from './ui.js?v=302278';
-import { skImg } from './olskfx.js?v=302278';
-import { drawInkMist, dyed } from './olink.js?v=302278';
-import { orbitDragons, coilDragon } from './olrong.js?v=302278';
-import { T2, CANH_ART } from './olkcanh.js?v=302278';
-import { drawEyes, EYE_ART } from './olmat.js?v=302278';
-import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt, SET } from './olkpa.js?v=302278';
+import { W, H, gfx, assets, bus } from './core.js?v=317196';
+import { fx, PFX } from './combat.js?v=317196';
+import { FONT } from './ui.js?v=317196';
+import { skImg } from './olskfx.js?v=317196';
+import { drawInkMist, dyed } from './olink.js?v=317196';
+import { orbitDragons, coilDragon } from './olrong.js?v=317196';
+import { T2, CANH_ART } from './olkcanh.js?v=317196';
+import { drawEyes, EYE_ART } from './olmat.js?v=317196';
+import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt } from './olkpa.js?v=317196';
 
 export const TS = T2.ts;                              // hết cảnh mở màn, thiên lôi bắt đầu
 export const RAW2 = [                                // 12 đạo: giây báo trước · bán kính · % máu · tia phụ · độ to · cấp · nghỉ sau đạo này. Thuần tia sét, đạo cuối có lôi long
   [1.9, 50, 0.08, 2, 1.1, 0], [1.7, 56, 0.09, 2, 1.25, 0], [1.7, 62, 0.1, 3, 1.4, 0, 1.8], [1.8, 68, 0.11, 3, 1.55, 1], [1.8, 74, 0.12, 4, 1.7, 1], [1.9, 80, 0.13, 4, 1.85, 1],
   [1.9, 88, 0.15, 5, 2.0, 2, 1.9], [1.8, 94, 0.16, 5, 2.15, 2], [2.0, 100, 0.18, 6, 2.3, 2], [1.9, 108, 0.2, 6, 2.45, 2, 1.9], [2.3, 114, 0.22, 8, 2.6, 3, 2.6], [2.9, 140, 0.34, 7, 3, 3]];
-export const KIEP_SUM2 = RAW2.reduce((a, r) => a + r[2], 0);
 export const NAMES2 = ['Cửu Tiêu Thần Lôi', 'Huyền Minh Lôi', 'Thái Ất Kim Lôi', 'Đăng Tiên Lôi Long'];
 const TAU = Math.PI * 2, clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), outQ = k => 1 - (1 - k) ** 3, ramp = (t, a, d) => clamp01((t - a) / d);
 const win0 = (t, a, b, d = 0.5) => Math.min(ramp(t, a, d), 1 - ramp(t, b - d, d)), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, hash = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 const sfx = n => bus.emit('sfx', n), shake = v => { fx.shake = Math.max(fx.shake, v); };
-const COLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 // c: màu chính · c2: màu phụ · dr: màu rồng (null = rồng vàng gốc) · fin: cảnh kết · nm: tên pháp trận · say: câu hô
 const SPEC = {
   tadiem: { p: { c: [255, 205, 90], c2: [255, 246, 200], dr: null, fin: 'quyen', nm: 'Vạn Ma Triều Tướng', say: 'Ma tướng hiện thân, xé toạc thương thiên!' }, m: { c: [176, 96, 255], c2: [255, 120, 220], dr: [126, 62, 232], fin: 'quyen', nm: 'Vạn Ma Triều Tướng', say: 'Ma tướng nuốt trời!' } },
@@ -95,7 +93,7 @@ export function beasts(ctx, K, t, front, a = 1) {
     const fl = Math.min(1, (K.flash || 0) * 1.2) * 0.3 + gone * 0.7; if (fl > 0.02) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = al * fl; put(fa); } ctx.restore();
     // mắt sáng bám theo đầu từng khung; lúc há miệng gầm thì có sóng âm và rung nhẹ
     const ey = 0.5 + 0.3 * Math.sin(t * 2.6 + i) + (K.flash || 0); for (const L of B.e) { const ex = (L[fa * 2] + (L[fb * 2] - L[fa * 2]) * fk) / 1000, eY = (L[fa * 2 + 1] + (L[fb * 2 + 1] - L[fa * 2 + 1]) * fk) / 1000, r = s * 0.075; glow(ctx, x0 + ex * s, y0 + eY * h, r * 1.7, r, B.c, al * ey); }
-    if (B.gam != null && K.phase !== 'win') { const g0 = K['gam' + i]; if (fa === B.gam && !(K.t - (g0 ?? -9) < 3)) { K['gam' + i] = K.t; if (u > 0.8) { sfx('boss'); shake(3); } } const d = K.t - (K['gam' + i] ?? -9); if (d < 0.7 && u > 0.8) { const [mx, my] = [x0 + B.e[0][fa * 2] / 1000 * s, y0 + (B.e[0][fa * 2 + 1] / 1000 + 0.07) * h]; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgb(B.c); for (let k = 0; k < 3; k++) { const v = d / 0.7 - k * 0.16; if (v <= 0) continue; ctx.globalAlpha = al * (1 - v) * 0.6; ctx.lineWidth = 5 * (1 - v) + 1; ctx.beginPath(); ctx.ellipse(mx, my, 20 + v * 150, 14 + v * 100, 0, 0, TAU); ctx.stroke(); } ctx.restore(); } }
+    if (B.gam != null && K.phase !== 'win') { const g0 = K['gam' + i]; if (fa === B.gam && !(K.t - (g0 ?? -9) < 3)) { K['gam' + i] = K.t; if (u > 0.8) { sfx(['rong_gam', 'su_tu', 'phuong_keu', 'thu_gam'][i % 4]); shake(3); } } const d = K.t - (K['gam' + i] ?? -9); if (d < 0.7 && u > 0.8) { const [mx, my] = [x0 + B.e[0][fa * 2] / 1000 * s, y0 + (B.e[0][fa * 2 + 1] / 1000 + 0.07) * h]; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgb(B.c); for (let k = 0; k < 3; k++) { const v = d / 0.7 - k * 0.16; if (v <= 0) continue; ctx.globalAlpha = al * (1 - v) * 0.6; ctx.lineWidth = 5 * (1 - v) + 1; ctx.beginPath(); ctx.ellipse(mx, my, 20 + v * 150, 14 + v * 100, 0, 0, TAU); ctx.stroke(); } ctx.restore(); } }
     if (hit > 0 && K.phase !== 'win') ONCE(K, 'thu' + i, () => { sfx('boss'); sfx('crash'); shake(10); K.flash = Math.max(K.flash || 0, 0.26); });
     if (hit > 0 && hit < 0.9) { const k = hit / 0.9, R = s * (0.35 + 0.75 * outQ(k)); ctx.save(); ctx.globalAlpha = al * (1 - k) * 0.85; for (let j = 0; j < 9; j++) { const an = Math.PI + (j + 0.5) / 9 * Math.PI, r = s * 0.12 * (1.3 - k * 0.5); ctx.drawImage(spot(isMa(K) ? [104, 26, 30] : [176, 172, 168]), x + Math.cos(an) * R - r, foot + 26 + Math.sin(an) * R * 0.22 - r * 0.6, r * 2, r * 1.2); } ctx.restore(); }
     // tên hiện lúc đáp xuống
@@ -188,7 +186,7 @@ function slash(ctx, x0, y0, x1, y1, th, col, a) {
 export function finBack(ctx, K, t, w, S) {
   const { sx, sy, z } = S, sp = K.sp, T = T_OPEN[sp.fin], op = ease(ramp(w, T, 1.9)), c = sp.c;
   // núi vẫn đứng ở bốn góc; ảnh sát thì bị chém nát
-  if (sp.fin === 'tuthan') { K.cuts = K.cuts || []; [0, 3, 1, 2].forEach((id, k) => { const t0 = 1.35 + k * 0.27; if (w >= t0) { ONCE(K, 'cut' + id, () => { K.cutA = K.cutA || {}; K.cutA[id] = (id % 2 ? 1 : -1) * (0.45 + 0.3 * hash(id + 5)); sfx('swing'); sfx('crash'); shake(13); }); K.cuts[id] = { q: ramp(w, t0 + 0.12, 1.1), an: K.cutA[id] }; } }); }
+  if (sp.fin === 'tuthan') { K.cuts = K.cuts || []; [0, 3, 1, 2].forEach((id, k) => { const t0 = 1.35 + k * 0.27; if (w >= t0) { ONCE(K, 'cut' + id, () => { K.cutA = K.cutA || {}; K.cutA[id] = (id % 2 ? 1 : -1) * (0.45 + 0.3 * hash(id + 5)); sfx('a_cat'); sfx('boss_dap'); shake(13); }); K.cuts[id] = { q: ramp(w, t0 + 0.12, 1.1), an: K.cutA[id] }; } }); }
   const ha = (1 - ramp(w, T + 0.3, 1.1)) * (sp.fin === 'co' ? 1 - 0.9 * ramp(w, 1.7, 0.6) : 1); hills(ctx, K, 60, false, ha); beasts(ctx, K, 60, false); hills(ctx, K, 60, true, ha); beasts(ctx, K, 60, true);
   if (sp.fin === 'co') goBoard(ctx, K, t, w, sx, sy, z);
   // vết rách / lỗ thủng
@@ -250,22 +248,22 @@ export function finFront(ctx, K, t, w, S) {
     const im = skImg('dt_kiem'), g = outQ(ramp(w, 0.45, 1.1)), sw = ease(ramp(w, 1.86, 0.36)), gone = ramp(w, T + 0.1, 0.4);
     if (im && g > 0 && gone < 1) { const L = 640 * g, an = lerp(-Math.PI / 2, 0.12, sw) + (sw > 0 ? 0 : Math.sin(t * 30) * 0.008 * g), px = sx, py = sy - lerp(150, 90, sw), row = K.br === 'm' ? 1 : 0;
       ctx.save(); ctx.globalAlpha = 1 - gone; ctx.translate(px, py); ctx.rotate(an); glow(ctx, L * 0.5, 0, L * 1.5, L * 0.6, c, 0.6 * g); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, K.br === 'm' ? 512 : 0, row * 128, 512, 128, -L * 0.1, -L / 8, L, L / 4); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4 * (1 - gone); ctx.drawImage(im, K.br === 'm' ? 512 : 0, row * 128, 512, 128, -L * 0.1, -L / 8, L, L / 4); ctx.restore(); }
-    ctx.restore(); if (w > 1.9) ONCE(K, 'swing', () => { sfx('swing'); sfx('boss'); shake(16); });
+    ctx.restore(); if (w > 1.9) ONCE(K, 'swing', () => { sfx('a_cat'); sfx('q_dat'); shake(16); });
     const s = ramp(w, 2.0, 0.24); if (s > 0) slash(ctx, -170, 566, lerp(-170, 1450, s), lerp(566, -36, s), 15 + 16 * s, c, 1 - ramp(w, T + 0.25, 0.7));
   } else if (sp.fin === 'quyen') {   // ma tướng đứng sau lưng (maTuong), phía trước chỉ có tiếng và chớp lúc trời bị xé
     if (w > 0.15) ONCE(K, 'go', () => { sfx('soul'); shake(8); }); if (w > 1.15) ONCE(K, 'grab', () => { sfx('boss'); shake(12); }); if (w > MT_HIT) ONCE(K, 'hit', () => { sfx('crash'); sfx('thunder'); sfx('boss'); shake(30); K.flash = 1; });
   } else if (sp.fin === 'tuthan') {
     const im = skImg('dt_tt'); if (im) { const a = ramp(w, 0.15, 0.7) * (1 - ramp(w, T + 0.9, 0.8)), q = clamp01((w - 1.1) / (T + 0.35 - 1.1)), f = w < 1.1 ? 0 : Math.min(7, Math.floor(q * 8)), s = 660, x = sx - s / 2 + 20, y = sy - 250 - s * 0.55 + Math.sin(t * 1.7) * 8; if (a > 0) { ctx.save(); glow(ctx, sx, y + s * 0.5, s * 1.3, s * 1.2, c, 0.5 * a); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (f % 2) * 512, (f >> 1) * 512, 512, 512, x, y, s, s); ctx.restore(); } }
     [0, 3, 1, 2].forEach((id, k) => { const t0 = 1.35 + k * 0.27, d = w - t0; if (d < 0 || d > 0.75) return; const [, x, y, s] = HILL[id], an = K.cutA ? K.cutA[id] : 0.5, L = s * 0.85 * outQ(clamp01(d / 0.12)), cy = y - s * 0.5; slash(ctx, x - Math.cos(an) * L, cy - Math.sin(an) * L, x + Math.cos(an) * L, cy + Math.sin(an) * L, 11 * (1 - d / 0.8), c, 1 - ramp(d, 0.35, 0.4)); });
-    const d = w - T + 0.12; if (d > 0 && d < 1) { ONCE(K, 'sky', () => { sfx('swing'); sfx('boss'); shake(22); K.flash = 0.8; }); const s = outQ(clamp01(d / 0.16)), a = 1 - ramp(d, 0.4, 0.5); slash(ctx, -120, -40, lerp(-120, 1400, s), lerp(-40, 560, s), 20, c, a); slash(ctx, 1400, -60, lerp(1400, -120, s), lerp(-60, 600, s), 20, c, a); slash(ctx, 560, -120, lerp(560, 760, s), lerp(-120, 820, s), 16, c, a); }
-  } else if (sp.fin === 'co') { ziwei(ctx, K, t, w); if (w > T - 0.1) ONCE(K, 'z', () => { sfx('boss'); shake(20); K.flash = 0.9; }); }
+    const d = w - T + 0.12; if (d > 0 && d < 1) { ONCE(K, 'sky', () => { sfx('k_roi'); sfx('a_cat'); shake(22); K.flash = 0.8; }); const s = outQ(clamp01(d / 0.16)), a = 1 - ramp(d, 0.4, 0.5); slash(ctx, -120, -40, lerp(-120, 1400, s), lerp(-40, 560, s), 20, c, a); slash(ctx, 1400, -60, lerp(1400, -120, s), lerp(-60, 600, s), 20, c, a); slash(ctx, 560, -120, lerp(560, 760, s), lerp(-120, 820, s), 16, c, a); }
+  } else if (sp.fin === 'co') { ziwei(ctx, K, t, w); if (w > T - 0.1) ONCE(K, 'z', () => { sfx('t_thien'); shake(20); K.flash = 0.9; }); }
   else if (sp.fin === 'phuong') {
     const im = K.br === 'm' ? dyed('dt_phuong', [170, 70, 255], 0.2) : skImg('dt_phuong'), P = phxPath(sx, sy); if (im) { const u = ramp(w, 0.55, T + 0.55 - 0.55), e = u * u * (3 - 2 * u), out = ramp(w, T + 0.55, 0.9), [x, y] = P(e), f = out > 0 ? 3 : e < 0.12 ? 0 : e < 0.9 ? 1 + (Math.floor(t * 10) % 2) : 3, s = lerp(330, 640, e) * (1 + 0.7 * outQ(out)), a = ramp(w, 0.5, 0.3) * (1 - out), fw = im.width / 2;
       if (a > 0) { ctx.save(); glow(ctx, x, y - s * 0.3, s * 1.7, s * 1.7, c, 0.7 * a); for (let k = 5; k >= 0; k--) { const [tx, ty] = P(Math.max(0, e - k * 0.05)); ctx.globalAlpha = a * (k ? 0.13 * (6 - k) / 5 : 1); ctx.globalCompositeOperation = k ? 'lighter' : 'source-over'; ctx.save(); ctx.translate(tx, ty); ctx.rotate(0.24 * (1 - e)); ctx.drawImage(im, (f % 2) * fw, (f >> 1) * fw, fw, fw, -s / 2, -s * 0.78, s, s); ctx.restore(); } ctx.restore();
         if (Math.random() < 0.9) for (let k = 0; k < 5; k++) K.parts.push({ x: x + (Math.random() - 0.5) * s * 0.7, y: y - Math.random() * s * 0.6, vx: (Math.random() - 0.5) * 160, vy: -40 + Math.random() * 120, g: 60, born: K.t, life: 0.5 + Math.random() * 0.7, col: Math.random() < 0.4 ? sp.c2 : c, s: 2.5 + Math.random() * 4 }); }
-      if (w > 0.7) ONCE(K, 'cry', () => { sfx('soul'); sfx('dash'); }); if (w > T + 0.5) ONCE(K, 'land', () => { sfx('crash'); sfx('boss'); shake(26); K.flash = 0.9; }); }
+      if (w > 0.7) ONCE(K, 'cry', () => { sfx('phuong_keu'); }); if (w > T + 0.5) ONCE(K, 'land', () => { sfx('crash'); sfx('boss'); shake(26); K.flash = 0.9; }); }
   } else {   // bốn băng long phóng lên trời cuộn một vòng
-    if (w > 0.2) ONCE(K, 'up', () => { sfx('soul'); shake(12); }); if (w > T - 0.06) ONCE(K, 'ice', () => { sfx('crash'); sfx('boss'); shake(26); K.flash = 1; for (let i = 0; i < (gfx.low ? 26 : 60); i++) K.shards = (K.shards || []).concat({ x: Math.random() * W, y: Math.random() * 330 - 60, vx: (Math.random() - 0.5) * 220, vy: Math.random() * 60, r: 16 + Math.random() * 54, a: Math.random() * 6, va: (Math.random() - 0.5) * 6, s: i }); });
+    if (w > 0.2) ONCE(K, 'up', () => { sfx('b_rong'); shake(12); }); if (w > T - 0.06) ONCE(K, 'ice', () => { sfx('b_bao'); sfx('boss_dap'); shake(26); K.flash = 1; for (let i = 0; i < (gfx.low ? 26 : 60); i++) K.shards = (K.shards || []).concat({ x: Math.random() * W, y: Math.random() * 330 - 60, vx: (Math.random() - 0.5) * 220, vy: Math.random() * 60, r: 16 + Math.random() * 54, a: Math.random() * 6, va: (Math.random() - 0.5) * 6, s: i }); });
     if (K.shards) { const d = w - T, a = 1 - ramp(d, 1.3, 0.7); if (a > 0) { ctx.save(); for (const q of K.shards) { const x = q.x + q.vx * d, y = q.y + q.vy * d + 420 * d * d, r = q.r; ctx.save(); ctx.globalAlpha = a * 0.9; ctx.translate(x, y); shardArt(ctx, q.s % 3, r * 3.4, q.a + q.va * d, K.br === 'm' ? c : null); ctx.restore(); } ctx.restore(); } }
   }
 }

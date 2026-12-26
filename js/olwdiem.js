@@ -4,23 +4,25 @@
 //  · Bảng xếp hạng theo TỔNG điểm đã tích lũy (tiêu điểm không mất hạng). Người khác trên bảng do máy điều khiển, điểm tăng dần theo ngày
 //  · Bảng kết quả cuối trận có danh sách công thần của cả trận
 // ============================================================
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=302278';
-import { bus, W, H, assets, isBmp } from './core.js?v=302278';
-import { ui, button, toast, note, portrait } from './ui.js?v=302278';
-import { save } from './quest.js?v=302278';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=302278';
-import { art, cell, cover } from './olart.js?v=302278';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q, ogRollQ, ogReq, ogIcon, OG_SLOTS2 } from './olgear.js?v=302278';
-import { AO, GIA, capAo, aoIc, noiCS } from './olnghe.js?v=302278';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=302278';
-import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=302278';
-import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=302278';
-import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=302278';
-import { nameOf, heroOf, inspectBot, rng } from './olbot.js?v=302278';
-import { drawPlaque, TB } from './oldanh.js?v=302278';
-import { instLeave, actState } from './olinst.js?v=302278';
-import { HX } from './olx.js?v=302278';
-import { BUOC, ghOf } from './oldv.js?v=302278';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=317196';
+import { bus, W, H, assets, isBmp } from './core.js?v=317196';
+import { ui, button, toast, note, portrait } from './ui.js?v=317196';
+import { save } from './quest.js?v=317196';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=317196';
+import { art, cell, cover } from './olart.js?v=317196';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q, ogRollQ, ogReq, ogIcon, OG_SLOTS2 } from './olgear.js?v=317196';
+import { AO, GIA, capAo, aoIc, noiCS } from './olnghe.js?v=317196';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=317196';
+import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=317196';
+import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=317196';
+import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=317196';
+import { nameOf, heroOf, inspectBot, rng } from './olbot.js?v=317196';
+import { drawPlaque, TB } from './oldanh.js?v=317196';
+import { instLeave } from './olinst.js?v=317196';
+import { HX } from './olx.js?v=317196';
+import { BUOC, ghOf } from './oldv.js?v=317196';
+import { HIEM_BY, hiemIcon } from './olpham.js?v=317196';
+import { giveMat } from './olbreak.js?v=317196';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), now = () => performance.now();
 export const wic = (ctx, i, x, y, s, a = 1) => { const im = art('olu_wic'); if (!im) return false; const w = im.width / 4; ctx.save(); ctx.globalAlpha *= a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (i % 4) * w, (i >> 2) * w, w, w, x, y, s, s); ctx.restore(); return true; };   // tờ biểu tượng olu_wic 4 × 4
@@ -36,7 +38,7 @@ let HK = { k: '', L: [] };
 function moRuong(game, big) {   // rương: ba phần quà ngẫu nhiên, bớt may rủi bằng sàn phẩm
   const st = game.state, o = st.ol, L = [], R = Math.random, top = o.lv >= 60 ? 4 : o.lv >= 30 ? 3 : 2; const q = Math.max(big ? 4 : 3, Math.min(5, ogRollQ('elite', big ? 6 : 3))), it = ogMake(st, null, ogTierOfLv(o.lv), q); ogGive(game, it); L.push(`${ogName(it)} (${OG_Q[q].name} phẩm)`);
   const g = randGem(top); giveGem(st, g, 1); L.push(gemName(g)); const n = Math.round((big ? 26 : 16) * (0.8 + R() * 0.5)); ogState(st).stone += n; L.push(`${n} đá cường hóa`); if (R() < (big ? 0.6 : 0.3)) { const p = randPhu(big ? 2 : 3, 2); givePhu(st, p, 1); L.push(phuName(p)); }
-  if (R() < (big ? 0.35 : 0.15)) { const t = big ? 4 : 2; o.tt = (o.tt || 0) + t; L.push(`${t} tiên thạch`); } note(`Mở rương: ${L.join(' · ')}`, [255, 224, 150]); toast(`Mở rương: ${L.slice(0, 3).join(' · ')}`, true); bus.emit('sfx', 'upgrade');
+  if (R() < (big ? 0.35 : 0.15)) { const t = big ? 4 : 2; o.tt = (o.tt || 0) + t; L.push(`${t} tiên thạch`); } note(`Mở rương: ${L.join(' · ')}`, [255, 224, 150]); toast(`Mở rương: ${L.slice(0, 3).join(' · ')}`, true); bus.emit('sfx', 'ruong');
 }
 function hang(o, m) {
   const D = DIEM[m], T = ogTierOfLv(o.lv), own = (ghOf(o).buoc.own || {})[D.buoc] ? 1 : 0, k = `${m}:${o.lv}:${own}`; if (HK.k === k && HK.o === o) return HK.L; const st = globalThis.__tldGame.state, L = [], it = (id, n) => { o.items[id] = (o.items[id] || 0) + n; }, b = ghOf(o).buoc, x = m === 'son' ? 1 : 0.6, B = BUOC[D.buoc];   // một trận Công Sơn thường được 80–200 điểm, một trận liên server 30–110 điểm
@@ -47,6 +49,7 @@ function hang(o, m) {
   L.push({ n: '5 Tiên thạch', c: Math.round(110 * x), ic: (c, a, y, s) => cell(c, 'olu_linh', 4, 4, 13, a + s / 2, y + s / 2, s), give: () => { o.tt = (o.tt || 0) + 5; toast('+5 tiên thạch', true); } });
   for (const [k, c0] of [[1, 1], [25, 20]]) L.push({ n: `${k > 1 ? k + ' ' : ''}Đá cường hóa`, c: k > 1 ? Math.round(c0 * x) : 1, ic: (c, a, y, s) => cell(c, 'olu_moi', 4, 3, 0, a + s / 2, y + s / 2, s * (k > 1 ? 1 : 0.78)), give: () => { ogState(st).stone += k; toast(`+${k} Đá cường hóa`, true); } });
   const mat = (id, n, c) => L.push({ n: `${n > 1 ? n + ' ' : ''}${OF_MATS[id].name}`, c: Math.round(c * x), ic: (cc, a, y, s) => ofMatIcon(cc, id, a, y, s), give: () => { it(id, n); toast(`+${n} ${OF_MATS[id].name}`, true); } }); mat('bua_bh', 1, 40); mat('da_mm', 2, 28);
+  { const hi = (id, c) => L.push({ n: HIEM_BY[id].name, c: Math.round(c * x), dq: 1, ic: (cc, a, y, s) => hiemIcon(cc, id, a, y, s), give: g => giveMat(g, id, 1) }); hi('thanhnguyen', 250); if (m === 'lien') { hi('hondon', 700); hi('nietban', 1500); } }   // nguyên liệu hiếm để đột phá phẩm cao
   L.push({ n: '2 Phượng Vũ', c: Math.round(40 * x), ic: (c, a, y, s) => dgItemIcon(c, 'phuongvu', a, y, s), give: () => { it('phuongvu', 2); toast('+2 Phượng Vũ', true); } });
   L.push({ n: 'Yếm phù cấp 3', c: Math.round(110 * x), ic: (c, a, y, s) => phuIcon(c, 'st3', a, y, s), give: () => { let q; do q = randPhu(3, 9); while (q[2] !== '3'); givePhu(st, q, 1); note(`Nhận ${phuName(q)}`, [255, 214, 130]); } });
   const gl = o.lv >= 60 ? 4 : o.lv >= 25 ? 3 : 2; L.push({ n: `Ngọc cấp ${gl} ngẫu nhiên`, c: Math.round(25 * gl * x), ic: (c, a, y, s) => gemIcon(c, 'ruby' + gl, a, y, s), give: () => { const q = randGem(gl); giveGem(st, q, 1); note(`Nhận ${gemName(q)}`, [220, 176, 255]); } });
@@ -57,7 +60,7 @@ function hang(o, m) {
 const bacTB2 = (o, sl) => { const T = ogTierOfLv(o.lv); return ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1); };
 function hangAo(o) {
   const st = globalThis.__tldGame.state, B = globalThis.__olBuon ? globalThis.__olBuon.ST(o) : null, L = []; if (!B) return L;
-  for (const v of Object.keys(AO)) { const c = capAo(o, v); L.push({ n: `Áo ${AO[v].n}`, sub: noiCS(v, c), c: GIA, mot: 1, dq: 1, to: 1, co: !!B.ao[v], ic: (cc, a, y, s) => aoIc(cc, v, c, a - 34, y - 6, s + 68), nut: (cc, bx, by, bw) => button(cc, B.vai === v ? '✓ Đang mặc' : 'Mặc ngay', bx, by, bw, 34, () => { if (globalThis.__olDoiVai) globalThis.__olDoiVai(globalThis.__tldGame, v); }, { size: 14, primary: B.vai !== v }), give: () => { B.ao[v] = 1; toast(`Đổi được áo ${AO[v].n}, mặc ở Trang bị 2 hoặc bảng Đi buôn`, true); } }); }
+  for (const v of Object.keys(AO)) { const c = capAo(o, v); L.push({ n: `Áo ${AO[v].n}`, sub: noiCS(v, c), c: GIA, mot: 1, dq: 1, to: 1, co: !!B.ao[v], ic: (cc, a, y, s) => aoIc(cc, v, c, a - 34, y - 6, s + 68), nut: (cc, bx, by, bw) => button(cc, B.vai === v ? '✓ Đang mặc' : 'Mặc ngay', bx, by, bw, 34, () => { if (globalThis.__olDoiVai) globalThis.__olDoiVai(globalThis.__tldGame, v); }, { size: 14, primary: B.vai !== v }), give: () => { B.ao[v] = 1; toast(`Đổi được áo ${AO[v].n}, mặc ở Trang bị 2 hoặc bảng Đi buôn. Cởi ra là mất áo.`, true); } }); }
   const lam = (g, sl, q, x2) => { const i = ogMake(st, sl, bacTB2(o, sl), q, { bd: 1 }); if (x2) i.x2 = 1; ogGive(g, i); toast(`Đổi được ${ogName(i)} (${OG_Q[q].name} phẩm)`, true); };
   for (const [sl, nm] of OG_SLOTS2) L.push({ n: nm, sub: 'Lương, Tinh hoặc Huyền phẩm', c: GIA, gear: 1, ic: (cc, a, y, s) => ogIcon(cc, { slot: sl, t: bacTB2(o, sl), q: 2, lv: 0, v: '', rl: [0.5, 0.5, 0.5, 0.5], sub: {}, gr: {}, sv: 3 }, a + 3, y, s - 6), give: g => { const r = Math.random(); lam(g, sl, r < 0.45 ? 1 : r < 0.83 ? 2 : 3, 1); } });
   for (const [q, c] of [[4, 90], [5, 320]]) L.push({ n: `Đồ mặc thêm ${OG_Q[q].name} phẩm`, sub: 'ngẫu nhiên một trong bốn món', c, gear: 1, ic: (cc, a, y, s) => ogIcon(cc, { slot: OG_SLOTS2[Math.floor(now() / 1200) % 4][0], t: ogTierOfLv(o.lv), q, lv: 0, v: '', rl: [0.5, 0.5, 0.5, 0.5], sub: {}, gr: {}, sv: 3 }, a + 3, y, s - 6), give: g => lam(g, OG_SLOTS2[Math.floor(Math.random() * 4)][0], q, 0) });
@@ -92,7 +95,7 @@ export function drawXH(ctx, game, m, x, y, w, h, svIc) {
 
 // ---------- kết quả trận ----------
 // R: { win, title, sub, lines: thưởng, col, bang: { head: [tên cột], rows: [[…ô], me?, màu] }, plaque: mã danh hiệu, bg: tranh nền, again }
-export function xongTran(game, R, delay = 1100) { const D = game._inst; if (!D || D.done) return; D.done = true; D.marks = []; ui.olKq = { ...R, t: now() }; setTimeout(() => { if (game._inst === D) ui.panel = 'olkqt'; }, delay); bus.emit('sfx', R.win ? 'upgrade' : 'death'); save(game.state); }
+export function xongTran(game, R, delay = 1100) { const D = game._inst; if (!D || D.done) return; D.done = true; D.marks = []; ui.olKq = { ...R, t: now() }; setTimeout(() => { if (game._inst === D) ui.panel = 'olkqt'; }, delay); bus.emit('sfx', R.win ? 'thang' : 'thua'); save(game.state); }
 export function drawKq(ctx, game) {
   const R = ui.olKq; if (!R || !game._inst) { ui.panel = null; return; } const w = 1120, h = 640, x = W / 2 - w / 2, y = H / 2 - h / 2, t = (now() - R.t) / 1000; ctx.fillStyle = 'rgba(0,0,0,0.66)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.97, col: R.win ? '#ffd76a' : '#8a7a78' });
   if (R.bg) { ctx.save(); ctx.beginPath(); ctx.roundRect(x + 8, y + 8, w - 16, h - 16, 12); ctx.clip(); cover(ctx, R.bg, x + 8, y + 8, w - 16, h - 16); const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, `rgba(10,6,14,${R.bgA ?? 0.35})`); g.addColorStop(0.42, 'rgba(10,6,14,0.8)'); g.addColorStop(1, 'rgba(10,6,14,0.93)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.restore(); }
@@ -103,7 +106,6 @@ export function drawKq(ctx, game) {
   const by = y + h - 62; if (R.again) button(ctx, R.again[0], W / 2 - 200, by, 190, 44, R.again[1], { size: 16 }); button(ctx, 'Về thành', R.again ? W / 2 + 10 : W / 2 - 95, by, 190, 44, () => { ui.olKq = null; instLeave(game); }, { size: 16, primary: true });
 }
 // mã admin8: điểm của cả hai chiến trường và tiên thạch mua quân nhu; điểm tặng không tính vào bảng xếp hạng
-globalThis.__olGift8 = game => { const o = game.state.ol, A = actState(o); for (const m of ['son', 'lien']) so(o, m).n += 3000; o.tt = (o.tt || 0) + 200; A.son = 0; A.lien = 0; save(game.state); return 'Nhận 3.000 Chiến công, 3.000 Vạn Giới Lệnh, 200 tiên thạch và làm mới lượt thưởng của Công Sơn · Thủ Sơn, Đại Chiến Liên Server.'; };
 // rời trận thì thả các tờ tranh lớn chỉ dùng trong trận (thành trì, đạn, màn sét…), điện thoại đỡ tốn bộ nhớ; vào lại thì nạp từ bộ đệm
 const TRANH = { son: ['olu_cu0', 'olu_cu1', 'olu_dan0', 'olu_dan1', 'olu_no', 'olu_cukh'], lien: ['olu_vongw', 'olu_tpaura', 'olu_vnvn'] }; let KT = null;
 HX.tick.push(game => { const k = game._inst && game._inst.kind; if (KT && KT !== k) for (const n of TRANH[KT]) { const im = assets.real(n); if (!im) continue; delete assets.img[n]; delete assets._lz[n]; if (isBmp(im)) setTimeout(() => im.close(), 2500); } KT = TRANH[k] ? k : null; });
