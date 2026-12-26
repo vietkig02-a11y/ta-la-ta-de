@@ -4,19 +4,19 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { mucAura, mucOn } from './olmuc.js?v=327681';
-import { phuDraw } from './olphu.js?v=327681';
-import { pbPlayer } from './olphapbao.js?v=327681';
-import { gfx } from './core.js?v=327681';
-import { atlases } from './entities.js?v=327681';
-import './sprites.js?v=327681';
-import { olBranch } from './oldata.js?v=327681';
-import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=327681';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=327681';
-import { art } from './olart.js?v=327681';
-import { drawAura } from './combat.js?v=327681';
-import { tinyAtlas, dropTiny } from './pets.js?v=327681';
-import { nhSan } from './olskfx.js?v=327681';
+import { mucAura, mucOn } from './olmuc.js?v=329164';
+import { phuDraw } from './olphu.js?v=329164';
+import { pbPlayer } from './olphapbao.js?v=329164';
+import { gfx } from './core.js?v=329164';
+import { atlases } from './entities.js?v=329164';
+import './sprites.js?v=329164';
+import { olBranch } from './oldata.js?v=329164';
+import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=329164';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=329164';
+import { art } from './olart.js?v=329164';
+import { drawAura } from './combat.js?v=329164';
+import { tinyAtlas, dropTiny } from './pets.js?v=329164';
+import { nhSan } from './olskfx.js?v=329164';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
@@ -135,7 +135,7 @@ function rigOf(cls, code) {
   e.t = performance.now(); return e.walk.ready() ? e : null;
 }
 // TRANG PHỤC: bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny) · Vạn Hóa Tiên Y: ty_* đứng, đi, tf_* đánh thường, thi triển · Thủy Mặc Huyền Y: tm_*, tn_* · Huyết Mặc Tà Y: th_*, tg_* · hình ma tu: tx_*, tz_* · áo nghề: jb_* (một tờ đủ mọi dáng)
-const TY = {}, HELD = { t: { nguykhisuong: { attack: 1, cast: 1 }, duchongnhan: { attack: 1, cast: 1 } }, m: { nguykhisuong: { attack: 1, cast: 1 }, duchongnhan: { attack: 1 } }, h: { nguykhisuong: { attack: 1, cast: 1 }, duchongnhan: { attack: 1 } }, x: { nguykhisuong: { attack: 1, cast: 1 }, duchongnhan: { attack: 1 } } };   // dáng đã vẽ sẵn binh khí trong tay
+const TY = {}, HELD = { t: { nguykhisuong: { attack: 1, cast: 1 }, duchongnhan: { attack: 1, cast: 1 } }, m: { nguykhisuong: { attack: 1, cast: 1 }, duchongnhan: { attack: 1 } }, h: { nguykhisuong: { attack: 1, cast: 1 }, duchongnhan: { attack: 1 } }, x: { nguykhisuong: { attack: 1, cast: 1 }, duchongnhan: { attack: 1 } }, q: { nguykhisuong: { attack: 1, cast: 1 }, duchongnhan: { attack: 1 } }, v: {} };   // dáng đã vẽ sẵn binh khí trong tay
 class TyAtlas {
   constructor(cls, A, ma) { this.cls = cls; this.ma = ma; this.A = A; this.F = null; this.img = A.img; this.m = { ...A.m }; }
   nap() { if (this.F) return true; const F = tinyAtlas(tyFile(this.ma + this.cls)[1]); if (!F) return false; this.F = F; this.m = { ...this.A.m, anims: { ...this.A.m.anims, ...F.m.anims, ult: F.m.anims.cast } }; return true; }   // tờ đánh, thi triển nặng hơn: chỉ tải khi mình mặc hoặc người mặc ra tay
@@ -146,7 +146,7 @@ class TyAtlas {
   source(t) { return this.A.source(t); }
   topH() { return this.A.topH(); }
   headBox() { return this.A.headBox(); }
-  weapon(a) { const H = HELD[this.ma][this.cls]; return H && H[a === 'ult' ? 'cast' : a] ? 1 : null; }
+  weapon(a) { const H = (HELD[this.ma] || HELD.m)[this.cls]; return H && H[a === 'ult' ? 'cast' : a] ? 1 : null; }
   drawIdle() { return false; }
   need() {} ready() { return true; }
 }

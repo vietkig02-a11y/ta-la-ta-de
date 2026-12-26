@@ -1,8 +1,8 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, gfx } from './core.js?v=327681';
-import { SCENES } from './data.js?v=327681';
-import { groundFx } from './olgfx.js?v=327681';
-import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=327681';
+import { W, H, assets, clamp, gfx, veAn } from './core.js?v=329164';
+import { SCENES } from './data.js?v=329164';
+import { groundFx } from './olgfx.js?v=329164';
+import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=329164';
 
 const RONG = (() => { const c = document.createElement('canvas'); c.width = c.height = 1; return c; })();
 export class Scene {
@@ -257,7 +257,7 @@ export class Scene {
       ctx.save(); ctx.translate(a.x, a.y); ctx.scale(m, m); ctx.translate(-a.x, -a.y); a.draw(ctx); ctx.restore();
     } }); }
     list.sort((a, b) => a.y - b.y);
-    for (const d of list) d.draw();
+    for (const d of list) veAn(ctx, d.draw, 'vật');
     // phối cảnh không khí (xa – gần): phần xa phía trên phủ một lớp sương nhạt xanh lam, càng gần càng trong
     if (this.def.haze) { const hz = this.def.haze, g = ctx.createLinearGradient(0, hz.y0 || 0, 0, hz.y1);
       g.addColorStop(0, `rgba(${hz.col},${hz.a})`); g.addColorStop(0.55, `rgba(${hz.col},${hz.a * 0.35})`); g.addColorStop(1, `rgba(${hz.col},0)`);

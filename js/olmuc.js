@@ -7,9 +7,9 @@
 //  Tranh Gemini, đều nền trong: olu_mtc, olu_mxoay (4×4), olu_mtruc (4×4 lá), olu_mgon · olu_hvong, olu_hlinh, olu_hnet (3 dải), olu_hgon, olu_hhoa · olu_qvong, olu_lua_<phái>_f|s (4×4 khung: chính diện, nghiêng trái), olu_qbuom (8 nhịp × 4 người), olu_qgon · olu_vvong, olu_vhq (4×4), olu_vgon
 //  Đông người thì người khác chỉ còn vòng dưới chân, của mình luôn vẽ đủ
 // ============================================================
-import { gfx } from './core.js?v=327681';
-import { art } from './olart.js?v=327681';
-import { HX } from './olx.js?v=327681';
+import { gfx } from './core.js?v=329164';
+import { art } from './olart.js?v=329164';
+import { HX } from './olx.js?v=329164';
 
 const now = () => performance.now(), SQ = 0.27;
 const GL = {}, SG = { m: ['238,232,250,0.85', '214,204,240,0.4', '200,190,235,0'], h: ['255,120,104,0.7', '214,26,40,0.34', '120,0,14,0'], q: ['255,226,190,0.75', '255,150,160,0.34', '255,120,150,0'], v: ['255,90,70,0.62', '130,30,170,0.36', '60,0,90,0'], kh: ['26,6,38,0.9', '34,8,48,0.45', '20,0,34,0'] };

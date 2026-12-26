@@ -5,10 +5,10 @@
 //  · Sau chữ là tranh động Gemini vẽ: t dải kim quang, sen vàng nở khép · q lụa đào · v lụa tím lửa · m làn mực trôi · h lụa huyết mặc, bỉ ngạn nở khép; quanh chữ có cánh hoa, tàn lửa, giọt mực, ánh sao
 //  Chỉ tải tờ chữ của ngôn ngữ đang dùng. Chưa tải xong thì hiện chữ phẳng.
 // ============================================================
-import { gfx } from './core.js?v=327681';
-import { FONT } from './ui.js?v=327681';
-import { art } from './olart.js?v=327681';
-import { dich, NGU } from './olngu.js?v=327681';
+import { gfx } from './core.js?v=329164';
+import { FONT } from './ui.js?v=329164';
+import { art } from './olart.js?v=329164';
+import { dich, NGU } from './olngu.js?v=329164';
 
 const TAU = Math.PI * 2, EM = 56, N = 20, now = () => performance.now() / 1000;
 // bề ngang ô, bề cao ô, tâm chữ, chân chữ, bề rộng chữ, [đầu, cuối] của bốn từ tính từ tâm chữ (điểm ảnh, cỡ chữ 56)

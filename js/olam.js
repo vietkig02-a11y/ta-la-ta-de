@@ -4,12 +4,12 @@
 //  · Bộ mới: mỗi phái mỗi đạo một bó riêng, mỗi chiêu một tiếng liền từ lúc ra tay tới lúc chạm, khớp với hình. Bộ trước (chọn trong bảng Âm lượng): hai tiếng ghép, lúc ra tay và lúc chạm
 //  · Quái kêu theo loài, bước chân theo mặt đất, thú cưỡi có tiếng riêng
 // ============================================================
-import { W, H, gfx, input } from './core.js?v=327681';
-import { audio, toggleMute, datAm, doiBo, phat, chonNhac, chonNen, keo, taiBo, giaiSan, amCo } from './sfx.js?v=327681';
-import { OL_SKILLS, OL_SKILLS_MA } from './oldata.js?v=327681';
-import { HX } from './olx.js?v=327681';
-import { ui, button } from './ui.js?v=327681';
-import { panel, txt, INK, GOLD, DIM } from './olui.js?v=327681';
+import { W, H, gfx, input } from './core.js?v=329164';
+import { audio, toggleMute, datAm, doiBo, phat, chonNhac, chonNen, keo, taiBo, giaiSan, amCo } from './sfx.js?v=329164';
+import { OL_SKILLS, OL_SKILLS_MA } from './oldata.js?v=329164';
+import { HX } from './olx.js?v=329164';
+import { ui, button } from './ui.js?v=329164';
+import { panel, txt, INK, GOLD, DIM } from './olui.js?v=329164';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), rnd = Math.random;
 globalThis.__olTai = () => { const g = G(); return g && g.player && g.state && g.state.online ? g.player : null; };

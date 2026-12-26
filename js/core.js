@@ -145,6 +145,13 @@ export const assets = {
 };
 
 // ---------- chất lượng đồ họa: tự hạ khi máy yếu (điện thoại / khung hình chậm) ----------
+// VẼ AN TOÀN: một nhân vật hay hiệu ứng vẽ lỗi thì bỏ riêng nó, gỡ đúng số lớp trạng thái còn dở rồi vẽ tiếp các thứ khác
+export function demLop(c) { const s = c.save, r = c.restore; c._lop = 0; c.save = () => { c._lop++; s.call(c); }; c.restore = () => { if (c._lop > 0) c._lop--; r.call(c); }; }
+const LOI = {};
+export function veAn(c, f, ten) {
+  const n = c._lop; try { f(); return true; }
+  catch (e) { while (c._lop > n) c.restore(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.filter = 'none'; c.shadowBlur = 0; c.beginPath(); const k = ten + (e && e.message), t = performance.now(); if (!(t - LOI[k] < 5000)) { LOI[k] = t; console.error('vẽ ' + ten, e); } return false; }
+}
 export const gfx = { mode: (() => { try { return localStorage.getItem('tld_gfx') || 'auto'; } catch (e) { return 'auto'; } })(), low: false, ft: 16, n: 0 };
 gfx.touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 gfx.apply = () => { gfx.low = gfx.mode === 'low' || (gfx.mode === 'auto' && (gfx.touch || gfx.ft > 24)); globalThis.__lowGfx = gfx.low; };
