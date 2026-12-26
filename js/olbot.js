@@ -5,32 +5,33 @@
 //  · Hero: thực thể biết đánh (đủ 8 chiêu của hệ), dùng cho thách đấu, phó bản tổ đội, bang chiến, Đăng Tiên Lộ
 //  Luôn ghi rõ là "máy": đây không phải người chơi thật.
 // ============================================================
-import { phuCalc } from './olphu.js?v=241892';
-import { ccOf, ccSet, fleeDir } from './olcc.js?v=241892';
-import { OPET } from './olpetd.js?v=241892';
-import { gfx, dir8, W, H, bus } from './core.js?v=241892';
-import { Actor, atlases } from './entities.js?v=241892';
-import { idlePose } from './sprites.js?v=241892';
-import { addText, addFx, PFX, tickStatus, isStunned } from './combat.js?v=241892';
-import { skBuff, skShot, skPetal } from './olskfx.js?v=241892';
-import { shot, bite } from './olfx.js?v=241892';
-import { ui, button, toast, FONT } from './ui.js?v=241892';
-import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=241892';
-import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=241892';
-import { powerOf } from './olluat.js?v=241892';
-import { dtHeal } from './oldt.js?v=241892';
-import { olStats, castHit, buffVals, nhanTuDoi, dongDoi, PT_R } from './online.js?v=241892';
-import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura, laCos } from './olvk.js?v=241892';
-import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=241892';
-import { TITLES, drawPlaque } from './oldanh.js?v=241892';
-import { addSpots } from './olnav.js?v=241892';
-import { label } from './nhe.js?v=241892';
-import { ofSetInfo } from './olforge.js?v=241892';
-import { OL_ITEMS } from './oldata.js?v=241892';
-import { extCast } from './olng.js?v=241892';
-import { pillOf } from './olvital.js?v=241892';
-import { healK } from './olpvp.js?v=241892';
-import { sockets, gk } from './olextra.js?v=241892';
+import { mucAura } from './olmuc.js?v=251760';
+import { phuCalc } from './olphu.js?v=251760';
+import { ccOf, ccSet, fleeDir } from './olcc.js?v=251760';
+import { OPET } from './olpetd.js?v=251760';
+import { gfx, dir8, W, H, bus } from './core.js?v=251760';
+import { Actor, atlases } from './entities.js?v=251760';
+import { idlePose } from './sprites.js?v=251760';
+import { addText, addFx, PFX, tickStatus, isStunned } from './combat.js?v=251760';
+import { skBuff, skShot, skPetal } from './olskfx.js?v=251760';
+import { shot, bite } from './olfx.js?v=251760';
+import { ui, button, toast, FONT } from './ui.js?v=251760';
+import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=251760';
+import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=251760';
+import { powerOf } from './olluat.js?v=251760';
+import { dtHeal } from './oldt.js?v=251760';
+import { olStats, castHit, buffVals, nhanTuDoi, dongDoi, PT_R } from './online.js?v=251760';
+import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura, laCos } from './olvk.js?v=251760';
+import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=251760';
+import { TITLES, drawPlaque } from './oldanh.js?v=251760';
+import { addSpots } from './olnav.js?v=251760';
+import { label } from './nhe.js?v=251760';
+import { ofSetInfo } from './olforge.js?v=251760';
+import { OL_ITEMS } from './oldata.js?v=251760';
+import { extCast } from './olng.js?v=251760';
+import { pillOf } from './olvital.js?v=251760';
+import { healK } from './olpvp.js?v=251760';
+import { sockets, gk } from './olextra.js?v=251760';
 
 const WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const FIGHT = { tadiem: 'hf_tadiem', duchongnhan: 'm_dhn1', tantamtu: 'tantamtu2', tadaouan: 'cb_tadaouan', nguykhisuong: 'cb_nguykhisuong', covandao: 'm_cvd' };
@@ -43,6 +44,7 @@ const HO = ['Lâm', 'Diệp', 'Tiêu', 'Sở', 'Mộ Dung', 'Cố', 'Thẩm', 'L
 const TM = ['Trường Phong', 'Tử Hàn', 'Vô Trần', 'Cảnh Hành', 'Dật Chi', 'Thiên Hữu', 'Minh Triệt', 'Quân Dao', 'Hạo Nhiên', 'Thanh Tùng', 'Kinh Vũ', 'Thừa Ảnh', 'Vấn Thiên', 'Mặc Thần', 'Hoài Cẩn', 'Tinh Trầm', 'Nhất Phàm', 'Bất Hối'];
 const TF = ['Nhược Tuyết', 'Thanh Loan', 'Nguyệt Dao', 'Tử Yên', 'Lạc Nhan', 'Vãn Tình', 'Sơ Hạ', 'Uyển Ca', 'Thiên Tầm', 'Ngưng Sương', 'Hồng Đậu', 'Tố Tâm', 'Yên Nhiên', 'Mộng Dao', 'Linh Lung', 'Khinh Vân', 'Bích Lạc', 'Như Sơ'];
 const MALE = { tadiem: 1, covandao: 1 };
+export const laNam = cls => !!MALE[cls];
 export const BANGS = [['Thanh Vân Minh', 11], ['Huyết Sát Đường', 12], ['Tinh Hà Các', 6], ['Bạch Hổ Môn', 2], ['Phượng Vũ Lâu', 1], ['Long Đằng Hội', 0], ['Huyền Quy Cung', 3], ['Vạn Kiếm Minh', 4]].map(([n, e], i) => ({ id: i, n, e }));   // e: ô huy hiệu trong ol_hieu
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -117,7 +119,7 @@ export class Hero extends Actor {
   // khí huyết xuống thấp thì uống Huyết Đan hợp cấp: hồi dần 3 giây, giãn cách như người chơi, số viên mang theo có hạn
   drink(dt, game) {
     const P = this.pill || (this.pill = { n: PILLS[(game._inst && game._inst.kind) || ''] ?? 8, at: rand(0.42, 0.58), cd: rand(0.2, 1), k: 0, t: 0, per: 0 }); P.cd -= dt;
-    if ((this.rgT = (this.rgT || 0) + dt) >= 0.5) { const k = this.rgT / 5; this.rgT = 0; if (this.hp < this.maxHp) this.hp = Math.min(this.maxHp, this.hp + ((this.S.hpReg || 0) + (this.maxHp - this.hp) * (this.S.lost || 0)) * k * dtHeal(this) * healK() * (1 + (((this.h && this.h.ph) || {}).hx || { ch: 0 }).ch)); }   // tự hồi máu theo trang bị, đúng như người chơi
+    if ((this.rgT = (this.rgT || 0) + dt) >= 0.5) { const k = this.rgT / 5; this.rgT = 0; if (this.hp < this.maxHp) this.hp = Math.min(this.maxHp, this.hp + ((this.S.hpReg || 0) + (this.maxHp - this.hp) * (this.S.lost || 0)) * k * dtHeal(this) * healK() * (1 + (q => q ? q.k * Math.min(0.9, q.ch * 1.2) : 0)(((this.h && this.h.ph) || {}).hx))); }   // tự hồi máu theo trang bị, đúng như người chơi
     if (P.k > 0) { if ((P.t -= dt) > 0) return; P.t += 0.5; P.k--; const v = Math.min(this.maxHp - this.hp, P.per * dtHeal(this)); if (v < 1) return; this.hp += v; if (this.lite !== true && seen(this.x, this.y, 0)) addText(this.x - 14, this.y - 138, '+' + fmtN(v), '#7dff9a', 14); return; }
     if (P.n > 0 && P.cd <= 0 && this.hp < this.maxHp * P.at) { P.n--; P.cd = 3; P.k = 6; P.t = 0.15; P.per = OL_ITEMS[pillOf(this.olLv)].hp / 6 * healK(); P.at = rand(0.42, 0.58); if (seen(this.x, this.y, 0)) addFx('heal', this.x, this.y, {}); }
   }
@@ -184,12 +186,12 @@ export function drawHero(ctx, a) {
   const o = { flash: a.flash > 0, alpha: al }; a._up = 0;
   if (a.mt && !a.dead && thuReady(h.cls, a.mt, false, h.of)) { drawMounted(ctx, thuOf(a.mt), h.cls, a.x, a.y, a.dir, a.scale, { who: a, of: h.of, moving: a.moving, alpha: al, act: a.pose ? { k: a.pose.t / a.pose.dur, anim: a.pose.anim, loai: a.pose.anim === 'cast' ? 'chieu' : a.C && a.C.ranged ? 'ban' : 'thu' } : null }); a._up = UP.v; return; }
   if (a.pt && d1 && !a.dead) heroPet(ctx, a);
-  a.shadow(ctx); if (h.sa && !a.dead && (d1 || !(gfx.many || gfx.crowd >= 2))) setAura(ctx, h.cls, h.br, h.sa, a.x, a.y + 6, a.scale, 0.8, (h.id || 0) * 0.77); const V = a.dead || held ? null : { cls: h.cls, br: h.br, tier: h.vt, lite, wl, cast: a.pose ? a.pose.t / a.pose.dur : 0 }; if (V) { if (!lite && globalThis.__olOrbit) globalThis.__olOrbit(ctx, h.cls, h.br, a.x, a.y, a.scale, false); drawVk(ctx, a, a.x, a.y, a.dir, a.scale, V); }
+  a.shadow(ctx); if (h.sa && !a.dead && (d1 || !(gfx.many || gfx.crowd >= 2))) setAura(ctx, h.cls, h.br, h.sa, a.x, a.y + 6, a.scale, 0.8, (h.id || 0) * 0.77); const mu = h.of && h.of[0] === 'm' && !a.dead && (d1 || (!gfx.many && gfx.crowd < 4)); if (mu) mucAura(ctx, a.x, a.y, a.scale, false, d1 ? 0 : 1, (h.id || 0) * 0.9); const V = a.dead || held ? null : { cls: h.cls, br: h.br, tier: h.vt, lite, wl, cast: a.pose ? a.pose.t / a.pose.dur : 0 }; if (V) { if (!lite && globalThis.__olOrbit) globalThis.__olOrbit(ctx, h.cls, h.br, a.x, a.y, a.scale, false); drawVk(ctx, a, a.x, a.y, a.dir, a.scale, V); }
   if (a.pose && F && !F.lazyName) { const n = F.m.anims[a.pose.anim] ? a.pose.anim : 'cast'; F.draw(ctx, F.m.anims[n] ? n : 'walk', a.dir, Math.min(7.99, a.pose.t / a.pose.dur * 8), a.x, a.y, a.scale, o); }
   else if (a.dead) { const S = F && F.m.anims.fall ? F : A; S.draw(ctx, S.m.anims.fall ? 'fall' : 'walk', a.dir, Math.min(7, 3 + a.deadT * 8), a.x, a.y, a.scale, o); }
   else if (a.moving) A.draw(ctx, A.m.anims.run ? 'run' : 'walk', a.dir, a.fr, a.x, a.y, a.scale, o);
   else if (A.m.anims.idle) { const q = idlePose(A, a, a.dir); A.draw(ctx, q[0], a.dir, q[1], a.x, a.y, a.scale, o); } else A.draw(ctx, 'walk', a.dir, 0, a.x, a.y, a.scale, o);
-  if (V) { drawVk(ctx, a, a.x, a.y, a.dir, a.scale, { ...V, front: 1 }); if (!lite && globalThis.__olOrbit) globalThis.__olOrbit(ctx, h.cls, h.br, a.x, a.y, a.scale, true); }
+  if (V) { drawVk(ctx, a, a.x, a.y, a.dir, a.scale, { ...V, front: 1 }); if (!lite && globalThis.__olOrbit) globalThis.__olOrbit(ctx, h.cls, h.br, a.x, a.y, a.scale, true); } if (mu) mucAura(ctx, a.x, a.y, a.scale, true, d1 ? 0 : 1, (h.id || 0) * 0.9);
 }
 const T = (ctx, s, x, y, sz, col, o = {}) => { ctx.font = `${o.bold === false ? '' : 'bold '}${sz}px ${FONT}`; ctx.textAlign = o.align || 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = o.lw || 3.5; ctx.strokeStyle = 'rgba(10,6,4,0.9)'; ctx.strokeText(s, x, y, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); };
 export const topOf = a => { const A = heroArt(a.cls, 0), th = A && A.topH ? A.topH() : null; return a.y - (a._up || 0) - (th ? th * a.scale + 8 : 128); };

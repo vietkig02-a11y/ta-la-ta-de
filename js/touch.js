@@ -1,7 +1,7 @@
 // Điều khiển cảm ứng cho điện thoại / máy tính bảng: cần điều hướng ảo bên trái, nút kỹ năng bên phải.
 // Phát ra đúng các phím game đang đọc (w a s d, j k l, space, e, f, g, z x c v, q, tab, i, m, y, escape),
 // nên PC vẫn chơi bằng bàn phím/chuột như cũ. Tự bật khi máy có cảm ứng; nút "🎮" góc trên để bật/tắt.
-import { input, W, H } from './core.js?v=241892';
+import { input, W, H } from './core.js?v=251760';
 
 // phím một ký tự còn phát thêm sự kiện keydown để các đoạn QTE (bấm nhanh, bấm liên tục) nhận được trên điện thoại
 const press = k => { if (!input.keys.has(k)) { input.pressed.add(k); if (k.length === 1) window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k === ' ' ? 'Space' : 'Key' + k.toUpperCase() })); } input.keys.add(k); };
@@ -36,6 +36,7 @@ export function initTouch(canvas) {
   #tc-edit button{margin:6px 4px 0;padding:6px 12px;border-radius:8px;background:#7a2a20;color:#ffe7a8;border:1px solid #ffd27a;font-size:14px}
   #tc-top{top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);display:flex;gap:6px}
   .tct{pointer-events:auto;padding:4px 7px;border-radius:8px;background:rgba(20,12,8,.7);color:#ffe7a8;border:1px solid rgba(255,215,140,.6);font-size:12px;white-space:nowrap}
+  #tc.tit .tcz{display:none!important}   /* màn đầu, chọn server, tạo nhân vật, đang tải: không cần nút ảo */
   #tc.ol #tc-btns,#tc.ol #tc-top{display:none}
   #tc.ol #tc-joy{bottom:calc(env(safe-area-inset-bottom) + 4vh);left:calc(env(safe-area-inset-left) + 3vw);width:min(41vmin,224px);height:min(41vmin,224px);
     background:radial-gradient(circle,rgba(20,12,8,.5),rgba(20,12,8,.28));border:2px solid rgba(255,215,140,.55);pointer-events:auto;transition:opacity .15s}
@@ -57,7 +58,7 @@ export function initTouch(canvas) {
   `;
   document.head.appendChild(css);
 
-  const root = document.createElement('div'); root.id = 'tc'; if (!enabled) root.className = 'off';
+  const root = document.createElement('div'); root.id = 'tc'; root.className = enabled ? 'tit' : 'off tit';
   root.innerHTML = `
     <div class="tcz" id="tc-jz"></div>
     <div class="tcz" id="tc-joy"><span class="tca u">▲</span><span class="tca d">▼</span><span class="tca l">◀</span><span class="tca r">▶</span><div id="tc-knob"></div></div>
@@ -180,7 +181,7 @@ export function initTouch(canvas) {
   if (saved.joy) { joy.style.left = saved.joy[0] + 'px'; joy.style.top = saved.joy[1] + 'px'; joy.style.bottom = 'auto'; }
 
   // bản Online: giao diện riêng vẽ trên màn (nút chiêu, thuốc, menu) → chỉ giữ cần điều hướng, đặt cao hơn để không đè nút Chức năng
-  setInterval(() => { const g = window.__game, ol = !!(g && g.state && g.state.online && g.mode === 'play'), U = window.__ui || {};
+  setInterval(() => { const g = window.__game, ol = !!(g && g.state && g.state.online && g.mode === 'play'), U = window.__ui || {}; root.classList.toggle('tit', !g || !g.mode || g.mode === 'title' || !!(window.__OL_ONLY && !ol));
     // chỉ xét bảng đang mở (olNpc / olShop / olInsp vẫn còn giá trị sau khi đóng bảng — xét chúng thì mất nút ảo sau khi nói chuyện NPC rồi dịch chuyển)
     const hide = !!(U.panel || U.map || U.dialog || U.olCreate || (g && g._kiep && !g._kiep.walk)); if (hide && !root.classList.contains('pnl') && (zt || jid !== null)) zReset(); root.classList.toggle('pnl', hide); if (ol !== root.classList.contains('ol')) { root.classList.toggle('ol', ol); if (ol && saved.joy) { joy.style.left = ''; joy.style.top = ''; joy.style.bottom = ''; } } }, 400);
   // chạm vào màn chơi: chọn nút giao diện/hội thoại như cú nhấp chuột, không phóng to trang

@@ -4,17 +4,18 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { phuDraw } from './olphu.js?v=241892';
-import { pbPlayer } from './olphapbao.js?v=241892';
-import { assets, gfx } from './core.js?v=241892';
-import { atlases } from './entities.js?v=241892';
-import { Atlas } from './sprites.js?v=241892';
-import { olBranch } from './oldata.js?v=241892';
-import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=241892';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=241892';
-import { art } from './olart.js?v=241892';
-import { drawAura } from './combat.js?v=241892';
-import { tinyAtlas, dropTiny } from './pets.js?v=241892';
+import { mucAura, mucOn } from './olmuc.js?v=251760';
+import { phuDraw } from './olphu.js?v=251760';
+import { pbPlayer } from './olphapbao.js?v=251760';
+import { assets, gfx } from './core.js?v=251760';
+import { atlases } from './entities.js?v=251760';
+import { Atlas } from './sprites.js?v=251760';
+import { olBranch } from './oldata.js?v=251760';
+import { ogState, ofTier, OF_TCOL, OG_MAT, ogLook } from './olgear.js?v=251760';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=251760';
+import { art } from './olart.js?v=251760';
+import { drawAura } from './combat.js?v=251760';
+import { tinyAtlas, dropTiny } from './pets.js?v=251760';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
@@ -96,6 +97,7 @@ export const inHand = (cls, F, anim) => !!(F && (F.weapon ? F.weapon(anim) : DHE
 export function vkPlayer(ctx, p, front) {
   if (!front && globalThis.__olLvBack && p.state && p.state.online) globalThis.__olLvBack(ctx, p);
   if (!front && p.state && p.state.online && p.state.ol && !p.hidden && !p.dead && p.form !== 'soul' && !p.state.ol.noAura && globalThis.__ofTierNow) { const T = globalThis.__ofTierNow(); if (T.s) setAura(ctx, p.state.ol.cls, olBranch(p.state.ol), T.s.q + 1, p.x, p.y - (p._lift || 0) - (p._thuUp || 0) + 6, p.scale || 0.85); }
+  { const s = p.state; if (s && s.online && mucOn(s.ol) && !p.hidden && !p.dead && p.form !== 'soul') mucAura(ctx, p.x, p.y - (p._lift || 0) - (p._thuUp || 0), p.scale || 0.85, front, gfx.war ? 1 : 0); }   // Thủy Mặc Huyền Y: mặc long quấn thân
   if (p._phr) phuDraw(ctx, p, front);
   if (p.state && p.state.online && p.state.ol && !p.hidden && !p.dead && p.form !== 'soul') pbPlayer(ctx, p, front);
   { const s = p.state; if (s && s.online && s.ol && !p.hidden && !p.dead && p.form !== 'soul' && globalThis.__olOrbit) globalThis.__olOrbit(ctx, s.ol.cls, olBranch(s.ol), p.x, p.y - (p._lift || 0) - (p._thuUp || 0), p.scale || 0.85, front, s.ol); }

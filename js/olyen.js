@@ -5,26 +5,26 @@
 //  · Người thật: mỗi máy giữ một bản, gặp nhau thì lấy số lớn hơn. Rương đôi: danh sách món có mã riêng, món đã lấy được ghi lại nên không thể lấy hai lần
 //  o.dl = { id, b: số đạo hữu máy, n, cls, br, lv, t: giây bên nhau, pb: lần vượt, nhan: đã có cặp nhẫn, ok: giờ thành thân, di: đang đi cùng, kho, xk }
 // ============================================================
-import { W, H, bus, gfx, input } from './core.js?v=241892';
-import { addText, addFx, drawAura } from './combat.js?v=241892';
-import { ui, button, toast, note, portrait } from './ui.js?v=241892';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=241892';
-import { save } from './quest.js?v=241892';
-import { HX } from './olx.js?v=241892';
-import { cell, art, cover } from './olart.js?v=241892';
-import { OL_CLASSES, OL_CLASS_IDS, OL_MAPS, OL_SAFE } from './oldata.js?v=241892';
-import { ogState, ogMake, ogIcon, ogName, ogTierOfLv, ogReq, ogBagMax } from './olgear.js?v=241892';
-import { Hero, botAt, botFit, botLv, nameOf, teamOf, teamToggle } from './olbot.js?v=241892';
-import { NET, onNet, toOne, toFast, toAll, moi, peer, peers, isMate, phong, myId, netOn, noiO } from './olnet.js?v=241892';
-import { hangCua, hKey, hTen, hCol, hIcon, hLay, hNhan, hSach, choTrong, NHOM } from './olhang.js?v=241892';
-import { askLine } from './olnhap.js?v=241892';
-import { askBox, serverNews } from './olbao.js?v=241892';
-import { walkable } from './olnav.js?v=241892';
-import { skBuff } from './olskfx.js?v=241892';
-import { olRefresh } from './online.js?v=241892';
-import { themNpc } from './olnpcm.js?v=241892';
-import { moThe } from './olthe.js?v=241892';
-import { setKhu } from './olcity.js?v=241892';
+import { W, H, bus, gfx, input } from './core.js?v=251760';
+import { addText, addFx, drawAura } from './combat.js?v=251760';
+import { ui, button, toast, note, portrait } from './ui.js?v=251760';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
+import { save } from './quest.js?v=251760';
+import { HX } from './olx.js?v=251760';
+import { cell, art, cover } from './olart.js?v=251760';
+import { OL_CLASSES, OL_CLASS_IDS, OL_MAPS, OL_SAFE } from './oldata.js?v=251760';
+import { ogState, ogMake, ogIcon, ogName, ogTierOfLv, ogReq, ogBagMax } from './olgear.js?v=251760';
+import { Hero, botAt, botFit, botLv, nameOf, teamOf, teamToggle, laNam } from './olbot.js?v=251760';
+import { NET, onNet, toOne, toFast, toAll, moi, peer, peers, isMate, phong, myId, netOn, noiO } from './olnet.js?v=251760';
+import { hangCua, hKey, hTen, hCol, hIcon, hLay, hNhan, hSach, choTrong, NHOM } from './olhang.js?v=251760';
+import { askLine } from './olnhap.js?v=251760';
+import { askBox, serverNews } from './olbao.js?v=251760';
+import { walkable } from './olnav.js?v=251760';
+import { skBuff } from './olskfx.js?v=251760';
+import { olRefresh } from './online.js?v=251760';
+import { themNpc } from './olnpcm.js?v=251760';
+import { moThe } from './olthe.js?v=251760';
+import { setKhu } from './olcity.js?v=251760';
 
 const sang = c => c.map(v => Math.round(v + (255 - v) * 0.5)), G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = c => `rgb(${c.join(',')})`, rid = () => Math.random().toString(36).slice(2, 9);
 export const YEN = { gio: 48 * 3600, pb: 3, nhan: 299, exp: 0.1, o: 60, lv: 20 };
@@ -40,11 +40,12 @@ globalThis.__olCuoi = o => cuoiRoi(o);
 // ---------- KẾT DUYÊN ----------
 const moiDl = q => ({ id: q.id, ...(q.b ? { b: q.b } : {}), n: q.n, cls: q.cls, br: q.br || 'p', lv: q.lv, t: 0, pb: 0, nhan: 0, ok: 0, di: 1, at: Date.now() });
 export function ketDuyen(game, q) {
-  const o = game.state.ol; if (o.lv < YEN.lv) return toast(`Cấp ${YEN.lv} mới kết duyên được.`, false); if (o.dl) return toast(`Ngươi đã có duyên với ${o.dl.n}.`, false); if (q.b) { o.dl = moiDl(q); ui.panel = 'olyen'; toast(`${q.n} mỉm cười nhận lời.`, true); bus.emit('sfx', 'upgrade'); save(game.state); return; }
+  const o = game.state.ol; if (o.lv < YEN.lv) return toast(`Cấp ${YEN.lv} mới kết duyên được.`, false); if (o.dl) return toast(`Ngươi đã có duyên với ${o.dl.n}.`, false); if (!khacGioi(o.cls, q.cls)) return toast('Đạo lữ chỉ kết giữa nam và nữ.', false); if (q.b) { o.dl = moiDl(q); ui.panel = 'olyen'; toast(`${q.n} mỉm cười nhận lời.`, true); bus.emit('sfx', 'upgrade'); save(game.state); return; }
   toOne(q.id, 'yc', 0, () => toast('Người đó không còn trên mạng.', false)); toast(`Đã ngỏ lời với ${q.n}, chờ hồi đáp.`, true);
 }
+export const khacGioi = (a, b) => laNam(a) !== laNam(b);   // nam: Tạ Diệm, Cơ Vân Đạo · nữ: bốn người còn lại
 const loi = i => ({ id: i.id, n: i.i.n, cls: i.i.c, br: i.i.br, lv: i.i.lv });
-onNet('yc', ({ from, p, game }) => { const o = game.state.ol; if (o.dl || o.lv < YEN.lv) return toOne(from, 'yk0', o.dl ? 'đã có đạo lữ' : `chưa đủ cấp ${YEN.lv}`); moi({ k: 'yen', from, col: '#ff9ab8', s: `${p.i.n} ngỏ lời kết duyên`, ok: () => { if (o.dl) return; o.dl = moiDl(loi(p)); toOne(from, 'yo', 0); ui.panel = 'olyen'; save(game.state); bus.emit('sfx', 'upgrade'); }, no: () => toOne(from, 'yk0', 'xin giữ tình bằng hữu') }); });
+onNet('yc', ({ from, p, game }) => { const o = game.state.ol; if (o.dl || o.lv < YEN.lv) return toOne(from, 'yk0', o.dl ? 'đã có đạo lữ' : `chưa đủ cấp ${YEN.lv}`); if (!khacGioi(o.cls, p.i.c)) return toOne(from, 'yk0', 'cùng giới với ngươi, không kết duyên được'); moi({ k: 'yen', from, col: '#ff9ab8', s: `${p.i.n} ngỏ lời kết duyên`, ok: () => { if (o.dl) return; o.dl = moiDl(loi(p)); toOne(from, 'yo', 0); ui.panel = 'olyen'; save(game.state); bus.emit('sfx', 'upgrade'); }, no: () => toOne(from, 'yk0', 'xin giữ tình bằng hữu') }); });
 onNet('yk0', ({ d, p }) => toast(`${p.i.n} ${String(d).slice(0, 40)}.`, false));
 onNet('yo', ({ p, game }) => { const o = game.state.ol; if (o.dl) return; o.dl = moiDl(loi(p)); note(`${p.i.n} đã nhận lời kết duyên`, [255, 176, 200]); bus.emit('sfx', 'upgrade'); ui.panel = 'olyen'; save(game.state); });
 function chia(game) {
@@ -91,11 +92,11 @@ function ban(game, dt) {
 let toiT = -1e9;
 export function toi(game) {
   const o = game.state.ol, d = dlOf(o), p = game.player; if (!cuoiRoi(o)) return toast('Thành thân rồi mới dịch chuyển tới chỗ nhau được.', false); if (game._inst || game._dg || game._kiep || !p || p.dead) return toast('Lúc này không dịch chuyển được.', false); if (now() - toiT < 20000) return toast(`Chờ ${Math.ceil(20 - (now() - toiT) / 1000)} giây nữa.`, false);
-  if (d.b) { toiT = now(); d.di = 1; BAN.w = 0; BAN.sid = game.scene.id; if (BAN.a) { BAN.a.x = p.x - 60; BAN.a.y = p.y + 10; } addFx('mist', p.x - 60, p.y - 30, { life: 0.6 }); toast(OL_SAFE[game.scene.id] ? `${d.n} sẽ theo ngươi ra bãi săn.` : `${d.n} đã tới bên ngươi.`, true); ui.panel = null; return; } const q = peer(d.id); if (!q) return toast(`${d.n} đang không trên mạng.`, false); toOne(d.id, 'yp', 0); toast(`Đang tìm chỗ của ${d.n}…`, true);
+  if (globalThis.__olBuonChan && !d.b && globalThis.__olBuonChan()) return; if (d.b) { toiT = now(); d.di = 1; BAN.w = 0; BAN.sid = game.scene.id; if (BAN.a) { BAN.a.x = p.x - 60; BAN.a.y = p.y + 10; } addFx('mist', p.x - 60, p.y - 30, { life: 0.6 }); toast(OL_SAFE[game.scene.id] ? `${d.n} sẽ theo ngươi ra bãi săn.` : `${d.n} đã tới bên ngươi.`, true); ui.panel = null; return; } const q = peer(d.id); if (!q) return toast(`${d.n} đang không trên mạng.`, false); toOne(d.id, 'yp', 0); toast(`Đang tìm chỗ của ${d.n}…`, true);
 }
 onNet('yp', ({ from, game }) => { const d = dlOf(game.state.ol), p = game.player; if (!d || d.id !== from) return; const no = !d.ok || game._inst || game._dg || game._kiep || !p; toOne(from, 'yq', no ? 0 : [game.scene.id, game.state.ol.khu || 1, Math.round(p.x), Math.round(p.y)]); });
 onNet('yq', ({ from, game, d: v }) => {
-  const d = dlOf(game.state.ol), p = game.player; if (!d || d.id !== from || !p) return; if (!Array.isArray(v)) return toast(`${d.n} đang ở phòng riêng, chưa tới được.`, false); if (!OL_MAPS[String(v[0]).replace('_boss', '')] && !OL_SAFE[v[0]] && v[0] !== 'ol_tieulo' && !/^ol_/.test(v[0])) return; toiT = now(); ui.panel = null; addFx('mist', p.x, p.y - 40, { life: 0.6 });
+  const d = dlOf(game.state.ol), p = game.player; if (!d || d.id !== from || !p) return; if (!Array.isArray(v)) return toast(`${d.n} đang ở phòng riêng, chưa tới được.`, false); if (!OL_MAPS[String(v[0]).replace('_boss', '')] && !OL_SAFE[v[0]] && !/^ol_/.test(v[0])) return; toiT = now(); ui.panel = null; addFx('mist', p.x, p.y - 40, { life: 0.6 });
   const den = () => { const g = G(), q = g.player, x = v[2] + 56, y = v[3] + 8; if (v[1] > 1 && (g.state.ol.khu || 1) !== v[1] && v[1] !== 2) setKhu(g, v[1]); q.x = walkable(g.scene, x, y) ? x : v[2]; q.y = walkable(g.scene, x, y) ? y : v[3]; if (g.scene.snap) g.scene.snap(q); q.invuln = 2; addFx('shock', q.x, q.y, { life: 0.6, R: 150, col: [255, 150, 190], world: true }); bus.emit('sfx', 'soul'); };
   if (game.scene.id === v[0]) return den(); if (v[1] !== 2) game._khuToi = v[1]; globalThis.__tldLoadScene(v[0], 'start'); let n = 0; const iv = setInterval(() => { const g = G(); if (++n > 80) return clearInterval(iv); if (g.scene && g.scene.id === v[0] && !g.scene.loading && g.mode === 'play') { clearInterval(iv); setTimeout(den, 200); } }, 200);
 });
@@ -139,8 +140,8 @@ export function drawYen(ctx, game) {
   V.forEach(([i, s, sub, bn, f], j) => { const ry = y + 108 + j * 98; box(ctx, rx, ry, rw, 90, j === 2 && cungDoi(o)); ic(ctx, i, rx + 12, ry + 11, 66); txt(ctx, s, rx + 92, ry + 36, 17.5, '#ffe9f0', { bold: true, max: rw - 210 }); txt(ctx, sub, rx + 92, ry + 62, 13.5, j === 2 && cungDoi(o) ? '#9fe68a' : DIM, { max: rw - 210 }); if (bn) button(ctx, bn, rx + rw - 108, ry + 24, 94, 42, f, { size: 15, primary: j === 1 }); });
 }
 function tim(ctx, game, x, y, w, h) {
-  const o = game.state.ol, P = peers().filter(p => !p.i.dl); txt(ctx, 'Tìm người có duyên', x + 28, y + 92, 20, '#ffe2b0', { bold: true, stroke: 4 }); txt(ctx, `Từ cấp ${YEN.lv}. Người chơi thật đang trên mạng hiện trước, dưới là đạo hữu máy.`, x + 28, y + 118, 14.5, INK, { stroke: 3 });
-  if (!ui.yenL || ui.yenLv !== o.lv) { ui.yenLv = o.lv; const L = []; let i = 1 + Math.floor(Math.random() * 80); while (L.length < 10 && i < 500) { const q = nameOf(i); if (L.filter(b => b.cls === q.cls).length < (q.cls === o.cls ? 0 : 2)) L.push({ b: i, id: 'b' + i, n: q.n, cls: q.cls, lv: botLv(i, o.lv) }); i++; } ui.yenL = L; }
+  const o = game.state.ol, P = peers().filter(p => !p.i.dl && khacGioi(o.cls, p.i.c)), so = Math.ceil(10 / OL_CLASS_IDS.filter(c => khacGioi(o.cls, c)).length); txt(ctx, 'Tìm người có duyên', x + 28, y + 92, 20, '#ffe2b0', { bold: true, stroke: 4 }); txt(ctx, `Nam kết với nữ, từ cấp ${YEN.lv}. Người chơi thật đang trên mạng hiện trước, dưới là đạo hữu máy.`, x + 28, y + 118, 14.5, INK, { stroke: 3 });
+  if (!ui.yenL || ui.yenLv !== o.lv || ui.yenC !== o.cls) { ui.yenLv = o.lv; ui.yenC = o.cls; const L = []; let i = 1 + Math.floor(Math.random() * 80); while (L.length < 10 && i < 500) { const q = nameOf(i); if (khacGioi(o.cls, q.cls) && L.filter(b => b.cls === q.cls).length < so) L.push({ b: i, id: 'b' + i, n: q.n, cls: q.cls, lv: botLv(i, o.lv) }); i++; } ui.yenL = L; }
   const L = [...P.slice(0, 5).map(p => ({ ...loi(p), real: 1 })), ...ui.yenL.map(q => ({ ...q, br: botAt(q.b, o.lv).br }))].slice(0, 10), cw = (w - 56 - 4 * 14) / 5; L.forEach((q, i) => { const cx = x + 28 + (i % 5) * (cw + 14), cy = y + 140 + Math.floor(i / 5) * 226, C = OL_CLASSES[q.cls] || OL_CLASSES.tadiem; box(ctx, cx, cy, cw, 214, q.real); portrait(ctx, q.cls, cx + cw / 2, cy + 62, 96, 'diamond_ink'); txt(ctx, q.n, cx + cw / 2, cy + 134, 16.5, q.real ? '#9fe68a' : '#ffe9f0', { align: 'center', bold: true, max: cw - 16, stroke: 3 }); txt(ctx, `${C.name} · cấp ${q.lv}${q.real ? ' · thật' : ''}`, cx + cw / 2, cy + 155, 13.5, rgb(sang(C.col)), { align: 'center', max: cw - 12 }); button(ctx, 'Kết duyên', cx + 14, cy + 166, cw - 28, 38, () => ketDuyen(game, q), { size: 15, primary: true }); });
   button(ctx, 'Đổi người khác', x + w - 220, y + h - 50, 190, 36, () => { ui.yenL = null; }, { size: 14 }); txt(ctx, 'Thành thân cần: 48 giờ bên nhau · 3 lần Tình Cốc · cặp nhẫn đính hôn.', x + 28, y + h - 26, 14.5, '#ffd0dc', { stroke: 3 });
 }
@@ -161,5 +162,5 @@ HX.hudTop.push((ctx, game) => { if (LE.t > 7.5) return; const k = LE.t; ctx.save
 HX.tick.push(tick);
 themNpc('ol_nguyetlao', 'Nguyệt Lão · đạo lữ', 'lao', [['ol_vanson', 1330, 1420], ['ol_thuongthanh', 1330, 1500], ['ol_lacduong', 1480, 1620], ['ol_kimlang', 1480, 1760], ['ol_tiencung', 1420, 1330]], 'Tơ hồng ta buộc, nợ duyên các ngươi tự trả. Muốn hỏi chuyện đạo lữ à?', [['Đạo lữ', () => { ui.yenTab = ''; ui.panel = 'olyen'; }], ['Vào Uyên Ương Tình Cốc', g => { if (globalThis.__olTinh) globalThis.__olTinh(g); }], ['Rương đôi', g => { if (!cuoiRoi(g.state.ol)) return toast('Thành thân rồi mới có rương đôi.', false); ui.yenTab = 'ruong'; ui.panel = 'olyen'; }]]);
 // mã quà thử: lấp đủ ba điều kiện
-globalThis.__olYenThu = game => { const o = game.state.ol; if (!o.dl) { let i = 7; while (nameOf(i).cls === o.cls) i++; const q = nameOf(i); o.dl = moiDl({ id: 'b' + i, b: i, n: q.n, cls: q.cls, lv: o.lv }); } o.dl.t = Math.max(o.dl.t, YEN.gio); o.dl.pb = Math.max(o.dl.pb, YEN.pb); o.dl.nhan = 1; if (that(o.dl)) toOne(o.dl.id, 'yt', [Math.round(o.dl.t), o.dl.pb, 1, 0]); return o.dl.n; };
+globalThis.__olYenThu = game => { const o = game.state.ol; if (!o.dl) { let i = 7; while (!khacGioi(o.cls, nameOf(i).cls)) i++; const q = nameOf(i); o.dl = moiDl({ id: 'b' + i, b: i, n: q.n, cls: q.cls, lv: o.lv }); } o.dl.t = Math.max(o.dl.t, YEN.gio); o.dl.pb = Math.max(o.dl.pb, YEN.pb); o.dl.nhan = 1; if (that(o.dl)) toOne(o.dl.id, 'yt', [Math.round(o.dl.t), o.dl.pb, 1, 0]); return o.dl.n; };
 void skBuff; void addText; void hKey; void GOLD; void OL_CLASS_IDS; void ogIcon; void teamOf; void teamToggle; void ogBagMax; void netOn;

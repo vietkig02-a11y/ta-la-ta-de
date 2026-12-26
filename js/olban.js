@@ -4,18 +4,19 @@
 //  · Bấm vào người trên bản đồ: xem đồ, mời đội, giao dịch, đạo lữ, nhắn riêng · lời mời hiện giữa màn hình
 //  · Vài dòng trò chuyện mới nhất hiện mờ trên màn hình, tự tắt
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=241892';
-import { ui, button, toast, portrait } from './ui.js?v=241892';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=241892';
-import { NET, netOn, netStop, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=241892';
-import { OL_CLASSES } from './oldata.js?v=241892';
-import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=241892';
-import { openAct } from './olinst.js?v=241892';
-import { askLine } from './olnhap.js?v=241892';
-import { save } from './quest.js?v=241892';
-import { cell } from './olart.js?v=241892';
-import { toi, ketDuyen } from './olyen.js?v=241892';
-import { moGiaoDich } from './olgd.js?v=241892';
+import { W, H, bus, gfx } from './core.js?v=251760';
+import { ui, button, toast, portrait } from './ui.js?v=251760';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
+import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=251760';
+import { OL_CLASSES } from './oldata.js?v=251760';
+import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=251760';
+import { openAct } from './olinst.js?v=251760';
+import { askLine } from './olnhap.js?v=251760';
+import { moSv, svNow, svTen } from './olsv.js?v=251760';
+import { save } from './quest.js?v=251760';
+import { cell } from './olart.js?v=251760';
+import { toi, ketDuyen, khacGioi } from './olyen.js?v=251760';
+import { moGiaoDich } from './olgd.js?v=251760';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = c => `rgb(${c.join(',')})`;
 export const CH = { w: ['Thế giới', '#f3e9d2'], c: ['Bang', '#9fe68a'], p: ['Đội', '#9fd8ff'], m: ['Riêng', '#ffb0e0'], s: ['Tin', '#ffe28a'] };
@@ -28,11 +29,11 @@ export function moiDoi(id) { const P = phong(), p = peer(id); if (!P || !p) retu
 export function nhanRieng(id) { const p = peer(id); if (!p) return; askLine({ title: `Nhắn ${p.i.n}`, max: 120, ok: 'Gửi' }, v => { if (v) say('m', v, id); }); }
 export function viec(game, id) {   // các nút cho một người chơi thật: [nhãn, việc, nổi bật]
   const p = peer(id), o = game.state.ol; if (!p) return []; const dl = o.dl && o.dl.id === id, L = [['Xem thông tin', () => xemNguoi(id), 1], [isMate(id) ? 'Cùng tổ đội' : 'Mời tổ đội', () => isMate(id) ? 0 : moiDoi(id)], ['Giao dịch', () => moGiaoDich(game, { id, n: p.i.n, cls: p.i.c, lv: p.i.lv })], ['Nhắn riêng', () => nhanRieng(id)]];
-  if (dl) L.push(['Tới chỗ đạo lữ', () => toi(game)]); else if (!o.dl) L.push(['Kết duyên', () => ketDuyen(game, { id, n: p.i.n, cls: p.i.c, br: p.i.br, lv: p.i.lv })]); return L;
+  if (dl) L.push(['Tới chỗ đạo lữ', () => toi(game)]); else if (!o.dl && khacGioi(o.cls, p.i.c)) L.push(['Kết duyên', () => ketDuyen(game, { id, n: p.i.n, cls: p.i.c, br: p.i.br, lv: p.i.lv })]); return L;
 }
 
 globalThis.__olXemThat = xemNguoi;
-globalThis.__olBotViec = (game, h) => { const o = game.state.ol, d = o.dl, L = [['Giao dịch', () => moGiaoDich(game, { bot: h })]]; if (d && d.b === h.id) L.push(['Đạo lữ', () => { ui.panel = 'olyen'; }]); else if (!d) L.push(['Kết duyên', () => ketDuyen(game, { b: h.id, id: 'b' + h.id, n: h.n, cls: h.cls, br: h.br, lv: h.lv })]); return L; };   // việc làm với đạo hữu máy
+globalThis.__olBotViec = (game, h) => { const o = game.state.ol, d = o.dl, L = [['Giao dịch', () => moGiaoDich(game, { bot: h })]]; if (d && d.b === h.id) L.push(['Đạo lữ', () => { ui.panel = 'olyen'; }]); else if (!d && khacGioi(o.cls, h.cls)) L.push(['Kết duyên', () => ketDuyen(game, { b: h.id, id: 'b' + h.id, n: h.n, cls: h.cls, br: h.br, lv: h.lv })]); return L; };   // việc làm với đạo hữu máy
 
 // ---------- lớp trên màn hình chơi ----------
 export function drawChat(ctx, game) {
@@ -60,13 +61,13 @@ globalThis.__olMoBan = moBan; globalThis.__olViec = viec;
 export function drawBanPanel(ctx, game) {
   const w = 1080, h = 620, x = W / 2 - w / 2, y = H / 2 - h / 2, tab = ui.panel === 'olparty' ? 'doi' : ui.banTab || 'ng', n = peers().length, on = netOn(), o = game.state.ol; ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.97 });
   txt(ctx, 'Người Chơi', x + 28, y + 42, 24, GOLD, { bold: true }); TABS.forEach(([id, nm], i) => button(ctx, id === 'ng' ? `${nm} · ${n + (on ? 1 : 0)}` : nm, x + 190 + i * 168, y + 14, 160, 40, () => { ui.panel = 'olban'; ui.banTab = id; }, { size: 15.5, primary: tab === id })); button(ctx, '✕', x + w - 50, y + 14, 36, 34, () => { ui.panel = null; }, { size: 14 });
-  const c = on ? '#6fe08a' : o.noNet ? '#b9ab8e' : '#ffb060'; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + 722, y + 34, 6, 0, 7); ctx.fill(); txt(ctx, on ? 'Đang nối phòng chung' : o.noNet ? 'Đang chơi một mình' : 'Đang nối…', x + 736, y + 39, 14, c, { bold: true, max: 160 }); button(ctx, o.noNet ? 'Vào phòng chung' : 'Chơi một mình', x + 896, y + 17, 126, 34, () => { o.noNet = o.noNet ? 0 : 1; if (o.noNet) netStop(); save(game.state); }, { size: 12.5 });
+  const c = on ? '#6fe08a' : o.noNet ? '#b9ab8e' : '#ffb060'; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + 722, y + 34, 6, 0, 7); ctx.fill(); txt(ctx, o.noNet ? 'Đang chơi một mình' : svTen(svNow()), x + 736, y + (on || o.noNet ? 39 : 31), 14, c, { bold: true, max: 156 }); if (!on && !o.noNet) txt(ctx, 'đang nối…', x + 736, y + 48, 12, c); button(ctx, 'Đổi server', x + 896, y + 17, 126, 34, () => moSv(), { size: 14.5, primary: !!o.noNet });
   VE[tab](ctx, game, x + 24, y + 70, w - 48, h - 92);
 }
 const VE = {
   ng(ctx, game, x, y, w, h) {
     const L = peers().sort((a, b) => (isMate(b.id) - isMate(a.id)) || (b.i.s === (phong() || {}).s) - (a.i.s === (phong() || {}).s) || b.i.lv - a.i.lv), me = game.state.ol, per = 6, np = Math.max(1, Math.ceil(L.length / per)), pg = Math.min(ui.banPg || 0, np - 1);
-    if (!L.length) { box(ctx, x, y, w, 250); icMoi(ctx, 12, x + w / 2 - 60, y + 22, 120); txt(ctx, netOn() ? 'Chưa có ai khác trên mạng' : 'Chưa nối được phòng chung', x + w / 2, y + 172, 20, INK, { align: 'center', bold: true }); txt(ctx, 'Gửi đường dẫn game cho bạn bè: ai mở trang và vào nhân vật thì tự hiện ở đây, không cần đăng ký thêm gì.', x + w / 2, y + 202, 14.5, DIM, { align: 'center', max: w - 60 });
+    if (!L.length) { box(ctx, x, y, w, 250); icMoi(ctx, 12, x + w / 2 - 60, y + 22, 120); txt(ctx, netOn() ? 'Chưa có ai khác trên mạng' : 'Chưa nối được server', x + w / 2, y + 172, 20, INK, { align: 'center', bold: true }); txt(ctx, `Gửi đường dẫn game cho bạn bè, bảo họ chọn ${svTen(svNow())}. Vào nhân vật xong là hiện ở đây, điện thoại hay máy tính đều được.`, x + w / 2, y + 202, 14.5, DIM, { align: 'center', max: w - 60 });
       button(ctx, 'Chép đường dẫn game', x + w / 2 - 120, y + 264, 240, 46, () => { const u = location.origin + location.pathname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Đã chép đường dẫn, dán gửi cho bạn bè.', true)).catch(() => askLine({ title: 'Đường dẫn game', def: u, max: 200, ok: 'Xong' }, () => {})); }, { size: 16, primary: true }); return; }
     L.slice(pg * per, pg * per + per).forEach((p, i) => { const ry = y + i * 82, q = p.i, C = OL_CLASSES[q.c] || OL_CLASSES.tadiem, mate = isMate(p.id), yeu = me.dl && me.dl.id === p.id; box(ctx, x, ry, w, 75, 0, yeu ? '#ff9ab8' : mate ? 'rgba(120,230,140,0.7)' : null); portrait(ctx, q.c, x + 42, ry + 37, 62, 'diamond_ink'); txt(ctx, `${yeu ? '❤ ' : ''}${q.n}`, x + 84, ry + 30, 18, yeu ? '#ffb0c8' : '#ffe9b0', { bold: true, max: 220 }); txt(ctx, `${C.name} · cấp ${q.lv}${q.lc ? ` · lực chiến ${fmt(q.lc)}` : ''}`, x + 84, ry + 54, 13.5, rgb(C.col), { max: 260 });
       txt(ctx, q.hid ? 'đang để nền' : noiO(q.s), x + 350, ry + 30, 14.5, q.s === (phong() || {}).s ? '#9fe68a' : INK, { max: 210 }); txt(ctx, [q.cl && `bang ${q.cl}`, mate && 'cùng đội'].filter(Boolean).join(' · ') || 'chưa vào bang', x + 350, ry + 54, 13, DIM, { max: 210 });
@@ -85,7 +86,7 @@ const VE = {
     if (P.mem.length) button(ctx, 'Rời tổ đội', x, y + 350, 160, 40, () => phong().leave(), { size: 15 });
     ['Cùng bản đồ: đánh chung một đàn quái, chung máu trùm, hạ quái chia thêm 40% kinh nghiệm.', 'Chiêu hộ thể truyền cho đồng đội đứng gần. Đồng đội không đánh trúng nhau khi bật PK.'].forEach((s, i) => txt(ctx, s, x, y + 420 + i * 24, 13.5, '#bfe8c0', { max: 500 }));
     const rx = x + 526, rw = w - 526; txt(ctx, `Đạo hữu máy · ${T.length}/3`, rx, y + 20, 17, GOLD, { bold: true }); for (let i = 0; i < 3; i++) { const b = T[i], ry = y + 32 + i * 76; box(ctx, rx, ry, rw, 70); if (!b) { txt(ctx, 'còn trống', rx + rw / 2, ry + 41, 14, DIM, { align: 'center' }); continue; } portrait(ctx, b.cls, rx + 38, ry + 35, 56, 'diamond_ink'); txt(ctx, b.n, rx + 76, ry + 30, 16, INK, { bold: true, max: 190 }); txt(ctx, `${OL_CLASSES[b.cls].name} · cấp ${b.lv} · lực chiến ${fmt(b.pw)}`, rx + 76, ry + 52, 12.5, rgb(OL_CLASSES[b.cls].col), { max: 240 }); button(ctx, 'Xem', rx + rw - 152, ry + 18, 64, 34, () => inspectBot(b), { size: 13 }); button(ctx, 'Mời ra', rx + rw - 82, ry + 18, 72, 34, () => { teamToggle(game, b); save(game.state); }, { size: 13 }); }
-    button(ctx, 'Ghép đội nhanh', rx, y + 268, 200, 42, () => { autoTeam(game); save(game.state); }, { size: 15, primary: T.length < 3 }); button(ctx, 'Phó bản tổ đội', rx + rw - 210, y + 268, 210, 42, openAct('team'), { size: 15, primary: T.length > 0 }); ['Đạo hữu máy đi cùng vào Phó bản tổ đội, Bang chiến, Áp tiêu, Tình Cốc.', 'Bấm vào họ trong thành để mời.'].forEach((s, i) => txt(ctx, s, rx, y + 340 + i * 22, 13.5, DIM, { max: rw }));
+    button(ctx, 'Ghép đội nhanh', rx, y + 268, 200, 42, () => { autoTeam(game); save(game.state); }, { size: 15, primary: T.length < 3 }); button(ctx, 'Phó bản tổ đội', rx + rw - 210, y + 268, 210, 42, openAct('team'), { size: 15, primary: T.length > 0 }); ['Đạo hữu máy đi cùng vào Phó bản tổ đội, Bang chiến, Tình Cốc.', 'Bấm vào họ trong thành để mời.'].forEach((s, i) => txt(ctx, s, rx, y + 340 + i * 22, 13.5, DIM, { max: rw }));
   },
 };
 function gui() { const k = ui.chK || 'w', to = ui.chTo, p = k === 'm' && peer(to); askLine({ title: k === 'm' ? `Nhắn ${p ? p.i.n : '…'}` : `Nói với ${{ w: 'cả giang hồ', c: 'bang hội', p: 'tổ đội' }[k]}`, max: 140, ok: 'Gửi' }, v => { if (k === 'm') ui.chK = 'w'; if (v) say(k, v, to); }); }

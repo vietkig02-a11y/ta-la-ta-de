@@ -4,15 +4,15 @@
 //  · Chạm một dòng: dòng đó nghĩa là gì, trần bao nhiêu, và từng nguồn góp bao nhiêu (tính bằng cách bỏ thử nguồn đó ra rồi so lại)
 //  Số lấy từ đúng những hàm mà trận đấu dùng (olluat.calc, olphu, olnc, olpetd), không tính lại công thức riêng
 // ============================================================
-import { W, H } from './core.js?v=241892';
-import { ui, button, FONT } from './ui.js?v=241892';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=241892';
-import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=241892';
-import { olStats } from './online.js?v=241892';
-import { powerOf, armOf, CAP, TRAN, TRAN_HOI, TRAN_SPD, CRIT_K, REFLECT, roleOf } from './olluat.js?v=241892';
-import { phuVal, phuOf, phuHeal } from './olphu.js?v=241892';
-import { ncCrit, ncPot } from './olnc.js?v=241892';
-import { petExp, petGold, petPot, petLuck } from './olpetd.js?v=241892';
+import { W, H } from './core.js?v=251760';
+import { ui, button, FONT } from './ui.js?v=251760';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=251760';
+import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=251760';
+import { olStats } from './online.js?v=251760';
+import { powerOf, armOf, CAP, TRAN, TRAN_HOI, TRAN_SPD, CRIT_K, REFLECT, roleOf } from './olluat.js?v=251760';
+import { phuVal, phuOf, phuHeal } from './olphu.js?v=251760';
+import { ncCrit, ncPot } from './olnc.js?v=251760';
+import { petExp, petGold, petPot, petLuck } from './olpetd.js?v=251760';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', now = () => performance.now();
 const cong = v => (v >= 0 ? '+' : '') + p1(v), n1 = v => (Math.round(v * 10) / 10).toLocaleString('vi-VN');
@@ -52,7 +52,7 @@ export function dongSau(st, p) {
     ['lost', 'Hồi máu đã mất mỗi 5 giây', 3, S.lost, p1(S.lost), p1(TRAN_HOI), 'Mỗi 5 giây hồi thêm chừng này của phần máu đang thiếu.'],
     ['mpReg', 'Hồi chân khí mỗi 5 giây', 3, S.mpReg * hoi, '+' + fmt(S.mpReg * hoi), '', 'Lượng chân khí tự hồi theo nhịp 5 giây.'],
     ['lostM', 'Hồi khí đã mất mỗi 5 giây', 3, S.lostM, p1(S.lostM), p1(TRAN_HOI), 'Mỗi 5 giây hồi thêm chừng này của phần chân khí đang thiếu.'],
-    ['hoi', 'Hiệu quả hồi phục', 3, hoi, p1(hoi), '130%', 'Nhân vào mọi lượng hồi của bản thân. Thêm từ Hồi Xuân Phù.'],
+    ['hoi', 'Hiệu quả hồi phục', 3, hoi, p1(hoi), '115%', P.hx ? `Nhân vào mọi lượng hồi của bản thân. Hồi Xuân Phù: ${p1(P.hx.ch)} mỗi lần tự hồi hoặc uống đan sẽ kích hoạt, 6 giây tăng ${p1(P.hx.k)}.` : 'Nhân vào mọi lượng hồi của bản thân. Yểm Hồi Xuân Phù thì có lúc tăng tới 15%.'],
     ['duoc', 'Dược lực đan dược', 3, petPot(o) * (1 + ncPot()) * hoi, p1(petPot(o) * (1 + ncPot()) * hoi), '', 'Bình máu, bình khí hồi được chừng này so với ghi trên bình.'],
     ['spd', 'Tốc chạy', 3, S.spd, fmt(S.spd), '', `Tăng từ trang bị tối đa ${p1(TRAN_SPD)}, cưỡi thú thì nhân thêm tốc của thú.`],
     ['exp', 'Kinh nghiệm nhận được', 3, petExp(o) * (o.dblMs > 0 ? 2 : 1), p1(petExp(o) * (o.dblMs > 0 ? 2 : 1)), '', 'Linh thú, tọa kỵ, đan lực, thẻ nhân đôi. Chưa tính khu 2, tổ đội, đạo lữ.'],
@@ -66,8 +66,8 @@ let NC = { k: '', t: 0, L: [] };
 // những dòng không đi qua công thức chung: kể thẳng nguồn
 const RIENG = {
   cm: st => [['Gốc', CRIT_K], ['Sát Thần Phù', CRIT_K * phuVal(st, 'st')], ['Nội công', CRIT_K * ncCrit()]], xg: st => [['Gốc', 1], ['Liệt Giáp Phù', phuVal(st, 'xg')]], pd: st => [['Gốc', REFLECT], ['Nghịch Lân Phù', REFLECT * phuVal(st, 'nl')]],
-  hoi: st => [['Gốc', 1], ['Hồi Xuân Phù', phuHeal(st) - 1]], nh: st => [['Trang sức Ngũ Hành', (st.ol.gb || {}).nhd || 0], ['Ngũ Hành Phù', phuVal(st, 'nh')]], chuan: st => [['Phàm Nhân Phù', ((phuOf(st) || {}).pn || {}).v || 0]],
-  duoc: st => [['Gốc', 1], ['Linh thú, thế lực, nghề ẩn', petPot(st.ol) - 1], ['Nội công', ncPot()], ['Hồi Xuân Phù', phuHeal(st) - 1]], luck: st => { const a = globalThis.__olPhuLuck ? globalThis.__olPhuLuck(st) : 1, p = phuVal(st, 'pv'), t = petLuck(st.ol); return [['Gốc', 1], ['Phúc Vận Phù', p], ['Linh thú, tọa kỵ, thế lực', t], ['Sát nghiệp, quẻ bói', a - 1 - p - t]]; },
+  hoi: st => [['Gốc', 1], ['Hồi Xuân Phù đang bật', phuHeal(st) - 1]], nh: st => [['Trang sức Ngũ Hành', (st.ol.gb || {}).nhd || 0], ['Ngũ Hành Phù', phuVal(st, 'nh')]], chuan: st => [['Phàm Nhân Phù', ((phuOf(st) || {}).pn || {}).v || 0]],
+  duoc: st => [['Gốc', 1], ['Linh thú, thế lực, nghề ẩn', petPot(st.ol) - 1], ['Nội công', ncPot()], ['Hồi Xuân Phù đang bật', phuHeal(st) - 1]], luck: st => { const a = globalThis.__olPhuLuck ? globalThis.__olPhuLuck(st) : 1, p = phuVal(st, 'pv'), t = petLuck(st.ol); return [['Gốc', 1], ['Phúc Vận Phù', p], ['Linh thú, tọa kỵ, thế lực', t], ['Sát nghiệp, quẻ bói', a - 1 - p - t]]; },
   exp: st => [['Gốc', 1], ['Linh thú, tọa kỵ, đan lực', petExp(st.ol) - 1], ['Thẻ nhân đôi', st.ol.dblMs > 0 ? petExp(st.ol) : 0]], gold: st => [['Gốc', 1], ['Linh thú, tọa kỵ, thế lực', petGold(st.ol) - 1]],
 };
 function nguon(st, p, k) {

@@ -6,23 +6,23 @@
 //  · Mỗi ngày 2 chuyến (Mảnh Bản Đồ Bí Cảnh cho thêm chuyến). Rút lui mang về đủ, ngã xuống mang về một nửa. Đang đi dở thì thoát ra vào lại vẫn còn
 //  Dữ liệu: olbcd.js · phòng đánh dựng trên bộ công cụ của olinst.js
 // ============================================================
-import { W, H, bus } from './core.js?v=241892';
-import { addText, addFx, fx } from './combat.js?v=241892';
-import { ui, button, toast } from './ui.js?v=241892';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=241892';
-import { art, cell, cover } from './olart.js?v=241892';
-import { save } from './quest.js?v=241892';
-import { atlases } from './entities.js?v=241892';
-import { olMobGold, olBranch, OL_BRLV } from './oldata.js?v=241892';
-import { olRefresh } from './online.js?v=241892';
-import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=241892';
-import { klMark } from './olketlieu.js?v=241892';
-import { skImg, skStrike } from './olskfx.js?v=241892';
-import { ccSet } from './olcc.js?v=241892';
-import { askBox } from './olbao.js?v=241892';
-import { HX } from './olx.js?v=241892';
-import { addDiem, daoIcon, PT_NAME } from './oldv.js?v=241892';
-import { CB, CB_COL, CB_R, NG, BC, AFX, EV, EV_ID, NH, NH_ID, SINH, KHAC, QUAI, QUAI_N } from './olbcd.js?v=241892';
+import { W, H, bus } from './core.js?v=251760';
+import { addText, addFx, fx } from './combat.js?v=251760';
+import { ui, button, toast } from './ui.js?v=251760';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
+import { art, cell, cover } from './olart.js?v=251760';
+import { save } from './quest.js?v=251760';
+import { atlases } from './entities.js?v=251760';
+import { olMobGold, olBranch, OL_BRLV } from './oldata.js?v=251760';
+import { olRefresh } from './online.js?v=251760';
+import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=251760';
+import { klMark } from './olketlieu.js?v=251760';
+import { skImg, skStrike } from './olskfx.js?v=251760';
+import { ccSet } from './olcc.js?v=251760';
+import { askBox } from './olbao.js?v=251760';
+import { HX } from './olx.js?v=251760';
+import { addDiem, daoIcon, PT_NAME } from './oldv.js?v=251760';
+import { CB, CB_COL, CB_R, NG, BC, AFX, EV, EV_ID, NH, NH_ID, SINH, KHAC, QUAI, QUAI_N } from './olbcd.js?v=251760';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, go, finish, raise, banner, foes, spot, mob, marksTick, head } = K;
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), TAU = Math.PI * 2, pc = v => Math.round(v * 100) + '%';

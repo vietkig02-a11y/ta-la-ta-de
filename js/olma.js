@@ -1,11 +1,11 @@
 // MÃ QUÀ admin10, admin11 (bản Online) — các mã trước nằm ở olbreak.js
-import { ogState, ogMake, ogTierOfLv, ogReq, OG_SLOTS } from './olgear.js?v=241892';
-import { givePhu, PHU } from './olphu.js?v=241892';
-import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=241892';
-import { ORBS, orbsOf } from './olpet.js?v=241892';
-import { khoaNhip } from './olkhoa.js?v=241892';
-import { hanhQua } from './olhanh.js?v=241892';
-import { save } from './quest.js?v=241892';
+import { ogState, ogMake, ogTierOfLv, ogReq, OG_SLOTS } from './olgear.js?v=251760';
+import { givePhu, PHU } from './olphu.js?v=251760';
+import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=251760';
+import { ORBS, orbsOf } from './olpet.js?v=251760';
+import { khoaNhip } from './olkhoa.js?v=251760';
+import { hanhQua } from './olhanh.js?v=251760';
+import { save } from './quest.js?v=251760';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
 // admin10: linh thú và dòng phụ tọa kỵ tối đa
@@ -24,8 +24,8 @@ globalThis.__olGift12 = game => {
   const [N, a, b] = globalThis.__olPhuNgoc(game); game.state.ol.gold += 1e9; save(game.state);
   return `Nhận ${N} lá mỗi loại phù (${a} loại, đủ 5 cấp, cả lá đã tinh luyện), ${N} viên mỗi loại ngọc (${b} loại, cấp 1 tới ${GEM_MAX}), ${N} mỗi loại linh châu và ${fmt(1e9)} bạc. Tất cả không khóa, đem bán hay giao dịch được.`;
 };
-// admin13: thử đạo lữ và áp tiêu
+// admin13: thử đạo lữ và đi buôn
 globalThis.__olGift13 = game => {
-  const st = game.state, o = st.ol, n = globalThis.__olYenThu ? globalThis.__olYenThu(game) : ''; o.tt = (o.tt || 0) + 1000; o.gold += 1e8; if (o.tieu) o.tieu.d = null; if (globalThis.__olTinhMoi) globalThis.__olTinhMoi(o); save(st);
-  return `Đủ ba điều kiện thành thân với ${n} (48 giờ bên nhau, 3 lần Tình Cốc, cặp nhẫn). Mở Chức năng → Đạo lữ rồi bấm Thành thân. Làm mới lượt Áp Tiêu và Tình Cốc trong ngày, thêm 1.000 tiên thạch và 100.000.000 bạc.`;
+  const st = game.state, o = st.ol, n = globalThis.__olYenThu ? globalThis.__olYenThu(game) : ''; o.tt = (o.tt || 0) + 1000; o.gold += 1e8; if (globalThis.__olBuonMoi) globalThis.__olBuonMoi(o, 1); if (globalThis.__olTinhMoi) globalThis.__olTinhMoi(o); save(st);
+  return `Đủ ba điều kiện thành thân với ${n} (48 giờ bên nhau, 3 lần Tình Cốc, cặp nhẫn). Mở Chức năng → Đạo lữ rồi bấm Thành thân. Làm mới lượt đi buôn và Tình Cốc trong ngày, có sẵn ba bộ áo Thương Nhân, Cướp, Hiệp Sĩ, thêm 1.000 tiên thạch và 100.000.000 bạc.`;
 };

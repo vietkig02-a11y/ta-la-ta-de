@@ -4,12 +4,12 @@
 //  · Quyển hướng dẫn: nút Hướng dẫn trong Chức năng, 21 chương cho ai muốn đọc kỹ
 //  o.hd = { tắt hết: off, xem: { khóa: 1 } } · Nội dung: olhdd.js · Ảnh: olu_dong (Tiểu Linh), olu_hdbg (tàng thư các) — Gemini vẽ
 // ============================================================
-import { W, H, bus, input } from './core.js?v=241892';
-import { ui, button, toast, FONT } from './ui.js?v=241892';
-import { save } from './quest.js?v=241892';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=241892';
-import { cell, cover, art } from './olart.js?v=241892';
-import { CO, CH } from './olhdd.js?v=241892';
+import { W, H, bus, input } from './core.js?v=251760';
+import { ui, button, toast, FONT } from './ui.js?v=251760';
+import { save } from './quest.js?v=251760';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=251760';
+import { cell, cover, art } from './olart.js?v=251760';
+import { CO, CH } from './olhdd.js?v=251760';
 
 const now = () => performance.now(), hdOf = o => { const q = o.hd || (o.hd = {}); q.x = q.x || {}; return q; };
 // khóa của bảng đang mở

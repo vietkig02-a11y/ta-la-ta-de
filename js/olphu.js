@@ -8,23 +8,24 @@
 //  · Hiệu ứng nào lên cũng có hào quang riêng (trừ Nghịch Lân, Sát Thần, Liệt Giáp: chỉ cộng số). Cùng lúc nhiều nhất 3 hiệu ứng: đủ 3 thì hiệu ứng khác chờ có chỗ trống mới lên
 //  Ảnh: olu_phu5 … olu_phu1.webp (4×3 biểu tượng, mỗi cấp phù một dáng: giấy vàng → lụa → ngọc bản → kim phù → long tinh lệnh) · olu_phn.webp (ba phù của nhẫn và Hồi Xuân Phù: 5 cột cấp × 4 hàng) · olu_ph_<id>.webp (hào quang 4×2 khung) — Gemini vẽ theo lối hào quang bản cốt truyện
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=241892';
-import { addText, addFx } from './combat.js?v=241892';
-import { ui, button, toast, note, FONT } from './ui.js?v=241892';
-import { snLuck } from './oldv.js?v=241892';
-import { save } from './quest.js?v=241892';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=241892';
-import { art, cell, cover, play } from './olart.js?v=241892';
-import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=241892';
-import { dtClear } from './oldt.js?v=241892';
-import { askBox } from './olbao.js?v=241892';
-import { petLuck } from './olpetd.js?v=241892';
-import { PNU } from './oldata.js?v=241892';
-import { inTown, townOnly } from './olkham.js?v=241892';
-import { HX } from './olx.js?v=241892';
-import { skStrike, skImg } from './olskfx.js?v=241892';
+import { W, H, bus, gfx } from './core.js?v=251760';
+import { addText, addFx } from './combat.js?v=251760';
+import { ui, button, toast, note, FONT } from './ui.js?v=251760';
+import { snLuck } from './oldv.js?v=251760';
+import { save } from './quest.js?v=251760';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=251760';
+import { art, cell, cover, play } from './olart.js?v=251760';
+import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=251760';
+import { dtClear } from './oldt.js?v=251760';
+import { askBox } from './olbao.js?v=251760';
+import { petLuck } from './olpetd.js?v=251760';
+import { PNU } from './oldata.js?v=251760';
+import { inTown, townOnly } from './olkham.js?v=251760';
+import { HX } from './olx.js?v=251760';
+import { skStrike, skImg } from './olskfx.js?v=251760';
 
 const VK = ['vukhi'], TH = ['mu', 'ao', 'quan', 'giay'], CH = ['giay', 'dai', 'hoyen'], TR = ['nhan', 'daychuyen', 'ngocboi'], p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', fmt = n => Math.round(n).toLocaleString('vi-VN');
+const HX_S = 6;   // Hồi Xuân Phù kéo dài mấy giây
 // v[cấp − 1] · rf: phải tinh luyện mới hết tác dụng phụ · one: mỗi món chỉ một lá cùng loại · au: có hào quang
 export const PHU = [
   { id: 'pq', name: 'Phá Quân Phù', sl: VK, rf: 1, one: 1, au: 1, ic: 0, col: [255, 96, 72], v: [5, 10, 15, 20, 25], say: v => `Cứ ${v} đòn hoặc chiêu trúng boss, người chơi: sát thương lên họ ×2 trong 3 giây`, bad: 'Mỗi lần kích hoạt mất nửa khí huyết đang có', note: 'Chiêu nhiều nhát tính là một. Quái thường, tinh anh không tính.' },
@@ -41,7 +42,7 @@ export const PHU = [
   { id: 'nh', name: 'Ngũ Hành Phù', sl: ['nhan'], ic: 0, sh: 1, col: [150, 190, 255], v: [0.36, 0.25, 0.17, 0.11, 0.06], say: v => `Sát thương phản ứng ngũ hành +${p1(v)}`, note: 'Phù riêng của nhẫn. Cộng dồn mọi lá, tối đa +90%. Không cần tinh luyện.' },
   { id: 'tl', name: 'Thiên Lôi Phù', sl: ['nhan'], rf: 1, one: 1, au: 1, ic: 1, sh: 1, col: [130, 190, 255], v: [[0.12, 1], [0.1, 0.82], [0.08, 0.66], [0.065, 0.52], [0.05, 0.4]], say: v => `${p1(v[0])} mỗi đòn: 3 giây thiên lôi hộ thân, đòn nào trúng cũng kèm một tia sét bằng ${p1(v[1])} công lực`, bad: 'Mỗi lần thiên lôi hiện, bản thân mất 6% khí huyết đang có', note: 'Phù riêng của nhẫn. Tia sét không chí mạng, không xuyên giáp, cách nhau ít nhất nửa giây.' },
   { id: 'tk', name: 'Tụ Khí Phù', sl: ['nhan'], rf: 1, one: 1, au: 1, ic: 2, sh: 1, col: [110, 232, 226], v: [0.16, 0.13, 0.1, 0.08, 0.06], say: v => `${p1(v)} mỗi lần tung chiêu: 3 giây chân khí tụ hội, mọi chiêu hồi nhanh gấp đôi`, bad: 'Trong 3 giây đó chiêu tốn gấp đôi chân khí', note: 'Phù riêng của nhẫn. Chiêu hộ thể cũng tính là tung chiêu.' },
-  { id: 'hx', name: 'Hồi Xuân Phù', sl: ['mu', 'ao', 'quan', 'dai', 'ngocboi'], ic: 3, sh: 1, col: [255, 156, 128], v: [0.1, 0.075, 0.055, 0.035, 0.02], say: v => `Mọi lượng hồi khí huyết, chân khí của bản thân +${p1(v)}`, note: 'Tính cả tự hồi mỗi 5 giây, đan dược và Hồi Thiên Phù. Cộng dồn mọi lá, tối đa +30%. Không cần tinh luyện.' },
+  { id: 'hx', name: 'Hồi Xuân Phù', sl: ['mu', 'ao', 'quan', 'dai', 'ngocboi'], ic: 3, sh: 1, au: 1, col: [255, 156, 128], v: [[0.22, 0.15], [0.18, 0.12], [0.14, 0.095], [0.11, 0.07], [0.08, 0.05]], say: v => `${p1(v[0])} mỗi lần tự hồi hoặc uống đan: ${HX_S} giây mọi lượng hồi khí huyết, chân khí +${p1(v[1])}`, note: 'Lần hồi vừa kích hoạt cũng được tăng. Yểm nhiều lá: tỉ lệ cộng lại (tối đa 60%), mức tăng lấy lá tốt nhất, không quá 15%. Không cần tinh luyện.' },
   { id: 'pv', name: 'Phúc Vận Phù', sl: TR, au: 1, ic: 9, col: [255, 222, 110], v: [0.15, 0.1, 0.07, 0.045, 0.03], say: v => `Tỉ lệ rơi đồ và vật phẩm +${p1(v)}`, note: 'Cộng dồn mọi lá, tối đa +100%.' },
 ];
 export const PH = Object.fromEntries(PHU.map(p => [p.id, p]));
@@ -70,8 +71,8 @@ export function phuOf(st) {
 export function phuCalc(st) {
   const g = ogState(st), S = {}; let any = 0;
   for (const u of Object.values(g.on)) { const it = g.bag.find(x => x.uid === u); if (!it || !it.ph) continue; for (const k of it.ph) { if (!k) continue; const { id, g: L, r } = pparse(k), P = PH[id], v = P.v[L - 1]; any = 1; const q = S[id] || (S[id] = { n: 0, bad: 0, g: 5 }); q.n++; q.g = Math.min(q.g, L); if (P.rf && !r) q.bad = 1;
-    if (id === 'pq' || id === 'hd') q.need = Math.min(q.need || 99, v); else if (id === 'pn' || id === 'hc') q.v = Math.max(q.v || 0, v); else if (id === 'tl') { q.ch = Math.max(q.ch || 0, v[0]); q.k = Math.max(q.k || 0, v[1]); } else if (id === 'ht') { q.thr = Math.max(q.thr || 0, v[0]); q.ch = Math.min(0.4, (q.ch || 0) + v[1]); q.heal = Math.max(q.heal || 0, v[2]); } else q.ch = (q.ch || 0) + v; } }
-  if (S.hh) S.hh.ch = Math.min(0.4, S.hh.ch); if (S.ty) S.ty.ch = Math.min(0.45, S.ty.ch); if (S.dm) S.dm.ch = Math.min(0.45, S.dm.ch); if (S.nl) S.nl.ch = Math.min(1.5, S.nl.ch); if (S.st) S.st.ch = Math.min(0.6, S.st.ch); if (S.xg) S.xg.ch = Math.min(0.75, S.xg.ch); if (S.pv) S.pv.ch = Math.min(1, S.pv.ch); if (S.nh) S.nh.ch = Math.min(0.9, S.nh.ch); if (S.hx) S.hx.ch = Math.min(0.3, S.hx.ch);
+    if (id === 'pq' || id === 'hd') q.need = Math.min(q.need || 99, v); else if (id === 'pn' || id === 'hc') q.v = Math.max(q.v || 0, v); else if (id === 'tl') { q.ch = Math.max(q.ch || 0, v[0]); q.k = Math.max(q.k || 0, v[1]); } else if (id === 'hx') { q.ch = Math.min(0.6, (q.ch || 0) + v[0]); q.k = Math.max(q.k || 0, v[1]); } else if (id === 'ht') { q.thr = Math.max(q.thr || 0, v[0]); q.ch = Math.min(0.4, (q.ch || 0) + v[1]); q.heal = Math.max(q.heal || 0, v[2]); } else q.ch = (q.ch || 0) + v; } }
+  if (S.hh) S.hh.ch = Math.min(0.4, S.hh.ch); if (S.ty) S.ty.ch = Math.min(0.45, S.ty.ch); if (S.dm) S.dm.ch = Math.min(0.45, S.dm.ch); if (S.nl) S.nl.ch = Math.min(1.5, S.nl.ch); if (S.st) S.st.ch = Math.min(0.6, S.st.ch); if (S.xg) S.xg.ch = Math.min(0.75, S.xg.ch); if (S.pv) S.pv.ch = Math.min(1, S.pv.ch); if (S.nh) S.nh.ch = Math.min(0.9, S.nh.ch);
   return any ? S : null;
 }
 const G = () => globalThis.__tldGame, now = () => performance.now(), run = p => p._phr || (p._phr = { c: { pq: 0, hd: 0 }, on: {} });
@@ -79,7 +80,9 @@ export const phuOn = (p, id) => !!(p && p._phr && p._phr.on[id] > now());
 // tối đa 3 hiệu ứng cùng lúc. SHOW: hiệu ứng luôn có tác dụng, hào quang chỉ để nhìn nên nhường chỗ cho hiệu ứng thật
 export const PH_MAX = 3; const SHOW = { pv: 1, hc: 1 }, full = (r, n) => { let c = 0; for (const q of PHU) if (q.au && !SHOW[q.id] && r.on[q.id] > n) c++; return c >= PH_MAX; };
 export const phuVal = (st, id) => { const S = phuOf(st); return S && S[id] ? S[id].ch || 0 : 0; };
-export const phuHeal = st => 1 + phuVal(st, 'hx');   // Hồi Xuân Phù: nhân vào mọi lượng hồi của bản thân
+// Hồi Xuân Phù: mỗi lần tự hồi hoặc uống đan có tỉ lệ kích hoạt; đang kích hoạt thì mọi lượng hồi của bản thân được nhân thêm
+export const phuHeal = st => { const S = phuOf(st), p = S && S.hx && G() && G().player; return p && p.state === st && phuOn(p, 'hx') ? 1 + S.hx.k : 1; };
+export function phuHoi(p) { const S = p && !p.dead && phuOf(p.state); if (!S || !S.hx) return; const r = run(p), n = now(); if (!(r.on.hx > n) && !full(r, n) && Math.random() < S.hx.ch) fire(p, 'hx', HX_S * 1000); }
 function fire(p, id, ms = 3000) { const r = run(p), n = now(); if (!(r.on[id] > n)) { const P = PH[id]; addText(p.x, p.y - 176, P.name.replace(' Phù', ''), `rgb(${P.col.join(',')})`, 17); art('olu_ph_' + id); if (!(r.sf > n)) { r.sf = n + 400; bus.emit('sfx', 'soul'); } } r.on[id] = n + ms; (r.at || (r.at = {}))[id] = r.at[id] && r.on[id] - r.at[id] < 60000 ? r.at[id] : n; r.at[id] = n; }
 function heal(p, v) { if (!(v >= 1) || p.dead) return; const d = Math.min(p.maxHp - p.hp, v * phuHeal(p.state)); if (d < 1) return; p.hp += d; addText(p.x + (Math.random() - 0.5) * 30, p.y - 140, '+' + fmt(d), '#8dffa6', 15); }
 // bên đánh là người chơi: trả hệ số nhân sát thương · D: hồ sơ bên đỡ (sideOf) · roll: bảng phán định chung của một lần ra chiêu

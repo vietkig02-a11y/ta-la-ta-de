@@ -6,7 +6,7 @@
 //  Nối cùng lúc mọi đường trong urls: mỗi tin chỉ đi trên các đường mà người nhận đang dùng, trùng thì bỏ.
 //  Tổ đội do đội trưởng giữ sổ; đội trưởng rớt mạng thì người kế tiếp giữ.
 // ============================================================
-import { Link } from './olmq.js?v=241892';
+import { Link } from './olmq.js?v=251760';
 
 export const BASE = 'tldol/a1/', PT_MAX = 5, T0 = 179e10;
 const OUT = 45000, HB = 9000, now = () => Date.now(), rid = () => Math.random().toString(36).slice(2, 8);

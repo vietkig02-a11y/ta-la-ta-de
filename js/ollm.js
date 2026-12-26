@@ -9,31 +9,31 @@
 //  ĐANG LÀ BẢN GIẢ LẬP: người bang khác và đạo hữu cùng bang do máy điều khiển (olquan.js). Có máy chủ thật thì chủ mạch, máu mạch,
 //  người trong khu lấy từ mạng; luật trong luat(), vo(), thuTick() giữ nguyên.
 // ============================================================
-import { W, H, bus, gfx, assets, isBmp } from './core.js?v=241892';
-import { SCENES } from './data.js?v=241892';
-import { addText, addFx, fx } from './combat.js?v=241892';
-import { ui, button, toast, note, FONT } from './ui.js?v=241892';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=241892';
-import { label } from './nhe.js?v=241892';
-import { art, cover } from './olart.js?v=241892';
-import { save } from './quest.js?v=241892';
-import { serverNews, askBox } from './olbao.js?v=241892';
-import { OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=241892';
-import { olStats, olGainExp, skLvOf } from './online.js?v=241892';
-import { powerOf } from './olluat.js?v=241892';
-import { ogState, ogRecalc } from './olgear.js?v=241892';
-import { olBranch } from './oldata.js?v=241892';
-import { outfitCode, vkInfo } from './olvk.js?v=241892';
-import { ofSetInfo } from './olforge.js?v=241892';
-import { BANGS, nameOf, rng, botFit } from './olbot.js?v=241892';
-import { walkable } from './olnav.js?v=241892';
-import { teleOut } from './oltele.js?v=241892';
-import { instKit, emblem } from './olinst.js?v=241892';
-import { setKhu, KHU_MAX } from './olcity.js?v=241892';
-import { bic } from './olbxh.js?v=241892';
-import { ghOf } from './oldv.js?v=241892';
-import { HX } from './olx.js?v=241892';
-import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=241892';
+import { W, H, bus, gfx, assets, isBmp } from './core.js?v=251760';
+import { SCENES } from './data.js?v=251760';
+import { addText, addFx, fx } from './combat.js?v=251760';
+import { ui, button, toast, note, FONT } from './ui.js?v=251760';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
+import { label } from './nhe.js?v=251760';
+import { art, cover } from './olart.js?v=251760';
+import { save } from './quest.js?v=251760';
+import { serverNews, askBox } from './olbao.js?v=251760';
+import { OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=251760';
+import { olStats, olGainExp, skLvOf } from './online.js?v=251760';
+import { powerOf } from './olluat.js?v=251760';
+import { ogState, ogRecalc } from './olgear.js?v=251760';
+import { olBranch } from './oldata.js?v=251760';
+import { outfitCode, vkInfo } from './olvk.js?v=251760';
+import { ofSetInfo } from './olforge.js?v=251760';
+import { BANGS, nameOf, rng, botFit } from './olbot.js?v=251760';
+import { walkable } from './olnav.js?v=251760';
+import { teleOut } from './oltele.js?v=251760';
+import { instKit, emblem } from './olinst.js?v=251760';
+import { setKhu, KHU_MAX } from './olcity.js?v=251760';
+import { bic } from './olbxh.js?v=251760';
+import { ghOf } from './oldv.js?v=251760';
+import { HX } from './olx.js?v=251760';
+import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=251760';
 
 const K = instKit(), { TABS, VIEW, LEFT } = K, G = () => globalThis.__tldGame;
 export const LM_LV = 15, KHU_LM = 5, UP_TT = 10;
@@ -283,7 +283,7 @@ HX.mini.push((dot, game, ic, ctx, X, Y) => { const m = game.scene && MB[game.sce
 // ---------- ĐI TỚI MẠCH ----------
 export function toiMach(game, sid) {
   const o = game.state.ol; if (o.lv < LM_LV) return toast(`Chiếm Linh Mạch mở từ cấp ${LM_LV}.`, false); if (!moLm(o)) return toast(`Linh mạch chỉ tranh được lúc ${HEN}. Bang đang giữ vẫn thu hoạch tới trận sau.`, false); if (game._inst || game._kiep || game._dg) return toast('Rời chỗ này trước đã.', false); if (!o.bang) { ui.panel = 'olclan'; return toast('Cần vào một bang hội mới tranh linh mạch được.', false); }
-  if (game.scene.id === sid) { ui.panel = null; if (o.khu !== KHU_LM) setKhu(game, KHU_LM); return; } ui.panel = null; teleOut(game, () => { game._khuToi = KHU_LM; globalThis.__tldLoadScene(sid, 'start'); });
+  if (game.scene.id === sid) { ui.panel = null; if (o.khu !== KHU_LM) setKhu(game, KHU_LM); return; } if (globalThis.__olBuonChan && globalThis.__olBuonChan()) return; ui.panel = null; teleOut(game, () => { game._khuToi = KHU_LM; globalThis.__tldLoadScene(sid, 'start'); });
 }
 
 // ---------- BẢNG TRONG MỤC HOẠT ĐỘNG ----------

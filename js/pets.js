@@ -1,12 +1,12 @@
 // THÚ CƯỠI (có Ngự Kiếm) và LINH THÚ (nở ngẫu nhiên từ trứng, thăng cấp, theo chủ đánh địch).
 // Ảnh do Gemini vẽ theo nét truyện (gửi kèm ảnh mẫu): assets/mounts.webp (4×2 ô, nhìn ngang quay phải) · assets/pets.webp (4×4: 12 linh thú + 4 trứng).
 // Linh thú lấy từ các linh vật trong truyện: năm Diễm quỷ, Thanh Nhi hóa cú, Thanh Nga, Ma Xà, Thiên Kình, Thanh Giao, Hỏa Long Lân, Phượng Hoàng, Nguyên Linh.
-import { W, H, assets, bus, input, bitmap } from './core.js?v=241892';
-import { realmAtk } from './data.js?v=241892';
-import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=241892';
-import { ui, button, toast, note, FONT } from './ui.js?v=241892';
-import { save } from './quest.js?v=241892';
-import { Atlas, SIT } from './sprites.js?v=241892';
+import { W, H, assets, bus, input, bitmap, lay } from './core.js?v=251760';
+import { realmAtk } from './data.js?v=251760';
+import { damage, addText, addFx, pfx, fitS, applyStatus, sparks, particle, fx, PFX } from './combat.js?v=251760';
+import { ui, button, toast, note, FONT } from './ui.js?v=251760';
+import { save } from './quest.js?v=251760';
+import { Atlas, SIT } from './sprites.js?v=251760';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -35,9 +35,9 @@ const LZV = '11';   // đổi khi cập nhật ảnh trong assets/mounts, assets
 const LZ = { mounts: { at: {}, meta: null, p: null }, pets: { at: {}, meta: null, p: null }, tiny: { at: {}, meta: null, p: null } };
 function lazyAtlas(dir, n) {
   const L = LZ[dir]; if (L.at[n]) return L.at[n] === 1 ? null : L.at[n];
-  if (!L.meta) { if (!L.p) L.p = fetch('assets/' + dir + '/meta.json?v=' + LZV).then(r => r.json()).then(j => { L.meta = j; }).catch(() => { L.meta = {}; }); return null; }
+  if (!L.meta) { if (!L.p) L.p = lay('assets/' + dir + '/meta.json?v=' + LZV).then(r => r.json()).then(j => { L.meta = j; }).catch(() => { L.meta = {}; }); return null; }
   const m = L.meta[n]; if (!m) { L.at[n] = 1; return null; }
-  L.at[n] = 1; const u = 'assets/' + dir + '/' + n + '.webp?v=' + LZV, plain = () => { const im = new Image(); im.onload = () => { L.at[n] = new Atlas(im, m); }; im.src = u; };
+  L.at[n] = 1; const u = 'assets/' + dir + '/' + n + '.webp?v=' + LZV, plain = () => assets.loadImage('__' + dir + n, u).then(im => { delete assets.img['__' + dir + n]; L.at[n] = new Atlas(im, m); }, () => {});
   if (globalThis.__OL_ONLY) bitmap(u).then(b => { L.at[n] = new Atlas(b, m); }, plain); else plain();
   return null;
 }

@@ -13,16 +13,16 @@
 //    Tách thức tỉnh nhận lại 20% nguyên liệu, thức tỉnh lại sẽ gieo tỉ lệ mới.
 //  Ảnh: ol_pb.webp (6 phái × chính / ma) · pfx_x16_pb_on* (hộ thể) · pfx_x16_pb_<phái><đạo> (chiêu) · olu_moi (nguyên liệu) — Gemini vẽ
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=241892';
-import { addText, addFx, fx } from './combat.js?v=241892';
-import { ui, button, toast, note, FONT } from './ui.js?v=241892';
-import { save } from './quest.js?v=241892';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=241892';
-import { art, cell, cover } from './olart.js?v=241892';
-import { OL_CLASSES, OL_CLASS_IDS, OL_ATTR, OL_RANGE, olBranch } from './oldata.js?v=241892';
-import { askBox } from './olbao.js?v=241892';
-import { skImg, skStrike } from './olskfx.js?v=241892';
-import { bite } from './olfx.js?v=241892';
+import { W, H, bus, gfx } from './core.js?v=251760';
+import { addText, addFx, fx } from './combat.js?v=251760';
+import { ui, button, toast, note, FONT } from './ui.js?v=251760';
+import { save } from './quest.js?v=251760';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
+import { art, cell, cover } from './olart.js?v=251760';
+import { OL_CLASSES, OL_CLASS_IDS, OL_ATTR, OL_RANGE, olBranch } from './oldata.js?v=251760';
+import { askBox } from './olbao.js?v=251760';
+import { skImg, skStrike } from './olskfx.js?v=251760';
+import { bite } from './olfx.js?v=251760';
 
 export const PB_MAX = 30, PB_AWLV = 60, PB_BUFF = 0.3, PB_SWAP = 20;
 const pbR = p => { const o = p.state && p.state.ol, C = o && OL_CLASSES[o.cls]; return C && C.ranged ? OL_RANGE.far + 300 : OL_RANGE.near + 360; };   // tầm chiêu của pháp bảo: phủ gần kín màn hình quanh người (đánh xa 860, cận chiến 680)

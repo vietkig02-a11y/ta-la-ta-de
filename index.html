@@ -24,12 +24,12 @@
 <canvas id="game" width="1280" height="720" tabindex="0"></canvas>
 <div id="upd" style="display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:30;background:#2a1a0c;border:2px solid #c9a24a;color:#ffe7a8;font:600 15px serif;padding:8px 14px;border-radius:8px;cursor:pointer;box-shadow:0 2px 12px #000a">Có bản cập nhật mới · bấm để tải lại (save được giữ nguyên)</div>
 <script>
-(function(){var cur=(document.querySelector('script[src*="js/main.js"]')||{}).src||'';cur=(cur.match(/v=([^&]+)/)||[])[1];
+(function(){var cur=(document.querySelector('script[src*="js/game.js"]')||{}).src||'';cur=(cur.match(/v=([^&]+)/)||[])[1];
 var el=document.getElementById('upd');el.onclick=function(){try{dispatchEvent(new Event('tld-save'))}catch(e){}setTimeout(function(){location.reload()},300)};
 function chk(){if(!cur)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.v&&String(j.v)!==cur)el.style.display='block'}).catch(function(){})}
 setTimeout(chk,20000);setInterval(chk,180000);})();
 </script>
 <script>window.__OL_ONLY = 1;</script>
-<script type="module" src="js/main.js?v=241892"></script>
+<script type="module" src="js/game.js?v=251760"></script>
 </body>
 </html>

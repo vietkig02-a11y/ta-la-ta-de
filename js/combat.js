@@ -1,8 +1,8 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand, gfx } from './core.js?v=241892';
-import { floatDraw, floatFree, dot } from './nhe.js?v=241892';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=241892';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=241892';
+import { assets, bus, dist, rand, gfx } from './core.js?v=251760';
+import { floatDraw, floatFree, dot } from './nhe.js?v=251760';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=251760';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=251760';
 
 export const fx = { list: [], texts: [], shake: 0 };
 

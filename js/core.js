@@ -72,7 +72,12 @@ export const input = {
 // ẢNH GIẢI MÃ SẴN: vẽ <img> lên canvas lần đầu (hoặc sau khi trình duyệt dọn bộ đệm) là giải mã ngay giữa khung hình — tờ lớn mất 0,1–0,4 giây, máy khựng.
 // ImageBitmap giải mã ở luồng phụ rồi nằm yên trong bộ nhớ, lúc đánh nhau chỉ còn việc dán.
 const CIB = typeof createImageBitmap === 'function' && typeof fetch === 'function';
-export async function bitmap(url) { if (!CIB) throw new Error('no bitmap'); const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); return createImageBitmap(await r.blob()); }
+// HAI TRANG RIÊNG (bản Online và bản cốt truyện): trang này thiếu tệp nào thì lấy ở trang kia
+const LA_OFF = /-off\//.test(location.pathname), GH = /github\.io$/.test(location.hostname);
+export const LINK = { on: GH ? (LA_OFF ? '../ta-la-ta-de/' : './') : './', off: GH ? (LA_OFF ? './' : '../ta-la-ta-de-off/') : 'offline.html' };
+const kia = u => typeof u === 'string' && u.startsWith('assets/') ? (LA_OFF ? '../ta-la-ta-de/' : '../ta-la-ta-de-off/') + u : null;
+export const lay = async (u, o) => { let r = await fetch(u, o); if (r.status === 404 && kia(u)) r = await fetch(kia(u), o); return r; };
+export async function bitmap(url) { if (!CIB) throw new Error('no bitmap'); const r = await lay(url); if (!r.ok) throw new Error('HTTP ' + r.status); return createImageBitmap(await r.blob()); }
 export const isBmp = im => typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap;
 
 export const assets = {
@@ -88,11 +93,11 @@ export const assets = {
       const done = () => { this.img[name] = im; res(im); };
       // giải mã ngoài luồng vẽ (decode) rồi mới cho dùng; máy không hỗ trợ / lỗi giải mã thì dùng luôn
       im.onload = () => { if (!im.decode || raw) return done(); const t = setTimeout(done, 4000), end = () => { clearTimeout(t); done(); }; im.decode().then(end, end); };   // quá 4 giây (thẻ đang ẩn) thì dùng luôn
-      im.onerror = () => rej(new Error('Không tải được ' + src));
+      im.onerror = () => { const k = !im._kia && kia(src); if (k) { im._kia = 1; im.src = k; } else rej(new Error('Không tải được ' + src)); };
       im.src = src;
     });
   },
-  async loadJSON(name, src) { const r = await fetch(src); this.json[name] = await r.json(); },
+  async loadJSON(name, src) { const r = await lay(src); this.json[name] = await r.json(); },
   // ảnh tải sau: lazy(name) tải ngay khi cần; bgLoad() tải ngầm từng ảnh một
   _lz: {},
   lazy(name) {

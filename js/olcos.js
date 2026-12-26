@@ -1,18 +1,18 @@
 // Bản Online · TRANG PHỤC: mặc lên thì thay hẳn hình hiển thị của nhân vật (không ảnh hưởng chỉ số trang bị), kèm một chút chỉ số.
-// Hai bộ: Vạn Hóa Tiên Y và Thủy Mặc Huyền Y, mỗi nhân vật một kiểu riêng. Hình trong trận là bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny, js/olvk.js).
-import { bus } from './core.js?v=241892';
-import { ui, button, toast, note } from './ui.js?v=241892';
-import { save } from './quest.js?v=241892';
-import { txt, GOLD, INK, DIM } from './olui.js?v=241892';
-import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=241892';
-import { cell } from './olart.js?v=241892';
-import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=241892';
+// Hai bộ: Vạn Hóa Tiên Y và Thủy Mặc Huyền Y (thêm giảm 8% sát thương phải nhận và hiệu ứng mực riêng, olmuc.js), mỗi nhân vật một kiểu riêng. Hình trong trận là bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny, js/olvk.js).
+import { bus } from './core.js?v=251760';
+import { ui, button, toast, note } from './ui.js?v=251760';
+import { save } from './quest.js?v=251760';
+import { txt, GOLD, INK, DIM } from './olui.js?v=251760';
+import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=251760';
+import { cell } from './olart.js?v=251760';
+import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=251760';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 // ma: chữ đầu trong mã ngoại hình gửi cho người khác (olvk.js) · art: tờ hình lớn 6 nhân vật · nm: tên riêng của từng nhân vật
 export const COS = {
   tienyi: { name: 'Vạn Hóa Tiên Y', l: ['Vạn Hóa', 'Tiên Y'], ma: 't', art: 'olu_tienyi', col: '#ffe28a', tt: 200, gold: 600000, b: { atk: 0.03, hp: 0.03, defp: 0.03 }, d: { tadiem: 'Áo gấm bạch kim thêu vân long, dải lụa bảy sắc.', nguykhisuong: 'Giáp vai lông bạc, trường bào trắng đỏ, huyết ngọc giữa ngực.', tantamtu: 'Váy hoa đào mười tầng cánh, trâm hoa cài tóc.', covandao: 'Trường bào tinh hà, dải lụa ánh sao quấn quanh.', duchongnhan: 'Phượng bào lông lửa, mũ phượng tua vàng.', tadaouan: 'Váy băng tinh, hoa tuyết đính ngọc lam.' } },
-  thuymac: { name: 'Thủy Mặc Huyền Y', l: ['Thủy Mặc', 'Huyền Y'], ma: 'm', art: 'olu_thuymac', col: '#c9bcff', tt: 240, gold: 800000, b: { atk: 0.03, hp: 0.03, defp: 0.03 },
+  thuymac: { name: 'Thủy Mặc Huyền Y', l: ['Thủy Mặc', 'Huyền Y'], ma: 'm', art: 'olu_thuymac', col: '#c9bcff', tt: 240, gold: 800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: mặc long quấn thân, vòng mực dưới chân, giọt mực rơi theo từng bước.',
     nm: { tadiem: 'Mặc Long Phá Thiên', nguykhisuong: 'Mặc Kiếm Vô Ngân', tantamtu: 'Mặc Mai Vũ Ảnh', covandao: 'Mặc Tinh Hà Lạc', duchongnhan: 'Mặc Viêm Phượng Vũ', tadaouan: 'Mặc Tuyết Hàn Liên' },
     d: { tadiem: 'Chiến bào mực hở ngực, long văn trên tay, khăn vai loang mực.', nguykhisuong: 'Bạch bào vắt ngang nét cuồng thảo, giáp vai sơn đen, tóc bạc ngả mực.', tantamtu: 'Váy trắng loang dần sang mực, cành mai đen điểm hoa tím.', covandao: 'Bạch bào vẽ sơn thủy, áo khoác mực đính chòm sao tím.', duchongnhan: 'Áo choàng lông vũ mực, phượng hoàng vẽ bằng một nét cọ.', tadaouan: 'Váy tuyết loang mực, sen đen nở dưới vạt, vai khoác lông trắng.' } },
 };
@@ -30,7 +30,7 @@ export function drawCosTab(ctx, game, x, y, w, h) {
   // bộ đang xem
   const cw = 400, lc = muc ? [214, 208, 235] : C.col; card(x, cw, on); const g = ctx.createRadialGradient(x + 130, y + 240, 10, x + 130, y + 240, 220); g.addColorStop(0, rgb(lc, muc ? 0.5 : 0.35)); g.addColorStop(1, rgb(lc, 0)); ctx.fillStyle = g; ctx.fillRect(x, y, 270, 470); cosArt(ctx, o.cls, x + 130, y + 456, 440, 1, id);
   const t = performance.now() / 1000; ctx.save(); ctx.globalCompositeOperation = muc ? 'source-over' : 'lighter'; for (let i = 0; i < 18; i++) { const u = (t * 0.16 + i * 0.173) % 1, px = x + 130 + Math.sin(i * 4.7 + t * 0.5) * 110, py = y + 450 - u * 430; ctx.fillStyle = muc ? rgb(i % 3 ? [16, 14, 24] : [176, 150, 255], Math.sin(u * 3.14) * 0.8) : rgb([255, 240, 200], Math.sin(u * 3.14) * 0.85); ctx.beginPath(); ctx.arc(px, py, (muc ? 1.6 : 1) + (i % 3) * 0.8, 0, 7); ctx.fill(); } ctx.restore();
-  const tx = x + 262; txt(ctx, F.l[0], tx, y + 40, 24, F.col, { bold: true, max: 132 }); txt(ctx, F.l[1], tx, y + 68, 24, F.col, { bold: true, max: 132 }); if (F.nm) txt(ctx, F.nm[o.cls], tx, y + 90, 13.5, '#fff1c8', { bold: true, max: 132 }); wrap(ctx, F.d[o.cls], tx, y + 114, 128, 13.5, 18, INK); ['Công lực +3%', 'Khí huyết +3%', 'Phòng thủ +3%'].forEach((a, i) => txt(ctx, a, tx, y + 222 + i * 19, 14, '#9fe68a', { bold: true }));
+  const tx = x + 262; txt(ctx, F.l[0], tx, y + 40, 24, F.col, { bold: true, max: 132 }); txt(ctx, F.l[1], tx, y + 68, 24, F.col, { bold: true, max: 132 }); if (F.nm) txt(ctx, F.nm[o.cls], tx, y + 90, 13.5, '#fff1c8', { bold: true, max: 132 }); wrap(ctx, F.d[o.cls], tx, y + 114, 128, 13.5, 18, INK); ['Công lực +3%', 'Khí huyết +3%', 'Phòng thủ +3%', ...(F.b.red ? [`Giảm sát thương ${Math.round(F.b.red * 100)}%`] : [])].forEach((a, i) => txt(ctx, a, tx, y + (F.b.red ? 212 : 222) + i * (F.b.red ? 17.5 : 19), i === 3 ? 13.5 : 14, i === 3 ? '#ffe28a' : '#9fe68a', { bold: true, max: 134 }));
   const L = cosLn(o, id); txt(ctx, 'Dòng ẩn', tx, y + 284, 15, '#d9b3ff', { bold: true }); if (L) Object.keys(L).forEach((k, i) => txt(ctx, `${OG_STAT[k]} ${ogPctTxt(k, ogSubVal(k, cosT(o), L[k]))}`, tx, y + 303 + i * 18, 13, OG_STAR_COL[L[k]] || INK, { max: 134 })); else wrap(ctx, own ? 'Ba dòng chưa khai mở.' : 'Ba dòng ngẫu nhiên, khai mở sau khi có.', tx, y + 303, 128, 13, 18, DIM);
   const buy = (k, u) => { if (u === 'tt') { if ((o.tt || 0) < k) return toast('Không đủ tiên thạch.', false); o.tt -= k; } else { if (o.gold < k) return toast('Không đủ bạc.', false); o.gold -= k; } giveCos(game, id); bus.emit('sfx', 'upgrade'); save(st); };
   const chg = f => { f(); bus.emit('sfx', 'ding'); if (globalThis.__olRefresh) globalThis.__olRefresh(); save(st); };
@@ -39,7 +39,7 @@ export function drawCosTab(ctx, game, x, y, w, h) {
   else { button(ctx, `${F.tt} tiên thạch`, tx - 6, y + 340, 134, 42, () => buy(F.tt, 'tt'), { size: 14, primary: (o.tt || 0) >= F.tt }); txt(ctx, 'hoặc', tx + 61, y + 401, 13, DIM, { align: 'center' }); button(ctx, `${vn(F.gold)} bạc`, tx - 6, y + 410, 134, 42, () => buy(F.gold, 'bac'), { size: 14, primary: o.gold >= F.gold }); }
   // hiển thị theo trang bị
   const rx = x + cw + 12, rw = w - cw - 12; card(rx, rw, !dang); txt(ctx, 'Theo trang bị', rx + 18, y + 40, 20, '#ffe28a', { bold: true }); wrap(ctx, 'Mặc định hiện model gốc của nhân vật. Bật "Đổi hình theo trang bị" thì mặc món nào, hình món đó hiện lên người; đồ khóa phái phẩm Thiên có kiểu dáng riêng.', rx + 18, y + 68, rw - 36, 14.5, 20, INK);
-  [['lookG', 'Đổi hình theo trang bị', 1, 1], ['noVk', 'Thần binh sau lưng và trong tay'], ['noAura', 'Hào quang bộ đồ'], ['noQuanh', 'Linh vật bay quanh'], ['noTi', 'Danh hiệu của mình'], ['noTiA', 'Danh hiệu người khác'], ['noPb', 'Pháp bảo sau lưng']].forEach(([k, n, r, inv], i) => button(ctx, (!!o[k] !== !!inv ? '○  ' : '✓  ') + n, rx + 18, y + 164 + i * 41, rw - 36, 36, () => { o[k] = o[k] ? 0 : 1; if (r && globalThis.__olRefresh) globalThis.__olRefresh(); save(st); }, { size: 14.5, primary: !!o[k] === !!inv }));
+  [['lookG', 'Đổi hình theo trang bị', 1, 1], ['noVk', 'Thần binh sau lưng và trong tay'], ['noAura', 'Hào quang bộ đồ'], ['noQuanh', 'Linh vật bay quanh'], ['noMuc', 'Hiệu ứng thủy mặc'], ['noTi', 'Danh hiệu của mình'], ['noTiA', 'Danh hiệu người khác'], ['noPb', 'Pháp bảo sau lưng']].forEach(([k, n, r, inv], i) => button(ctx, (!!o[k] !== !!inv ? '○  ' : '✓  ') + n, rx + 18, y + 158 + i * 36, rw - 36, 32, () => { o[k] = o[k] ? 0 : 1; if (r && globalThis.__olRefresh) globalThis.__olRefresh(); save(st); }, { size: 14, primary: !!o[k] === !!inv }));
   if (dang && !c.hide) txt(ctx, 'Trang phục che hình trang bị, chỉ số vẫn tính đủ.', rx + rw / 2, y + 466, 14, DIM, { align: 'center', max: rw - 28 });
   // dưới: chọn bộ muốn xem · bộ ấy trên người các nhân vật khác
   const by = y + 508, bh = h - 512, o1 = (cx, W1, cls, k, sel, nhan, fn) => { ctx.fillStyle = sel ? 'rgba(255,214,130,0.16)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, by, W1, bh, 8); ctx.fill(); if (sel) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 1.6; ctx.stroke(); } ctx.save(); ctx.beginPath(); ctx.rect(cx, by, W1, bh); ctx.clip(); cosArt(ctx, cls, cx + W1 / 2, by + 208, 206, 1, k); if (nhan) { ctx.fillStyle = 'rgba(12,8,6,0.72)'; ctx.fillRect(cx, by + bh - 24, W1, 24); txt(ctx, nhan, cx + W1 / 2, by + bh - 8, 12.5, COS[k].col, { align: 'center', bold: true, max: W1 - 6 }); } ctx.restore(); if (fn) ui.buttons.push({ x: cx, y: by, w: W1, h: bh, onClick: fn }); };

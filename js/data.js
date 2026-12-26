@@ -1,11 +1,11 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { OL_LOAI } from './olquai.js?v=241892';
-import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=241892';
-import { SIDE as PXSIDE, applySide } from './pxside.js?v=241892';
-import { applyCity } from './pxcity.js?v=241892';
-import { TREE_SWAP } from './pxnprops.js?v=241892';
+import { OL_LOAI } from './olquai.js?v=251760';
+import { PX_SCENES, PX_SET, PX_WB, PX_WBS } from './pxdata.js?v=251760';
+import { SIDE as PXSIDE, applySide } from './pxside.js?v=251760';
+import { applyCity } from './pxcity.js?v=251760';
+import { TREE_SWAP } from './pxnprops.js?v=251760';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -3060,7 +3060,7 @@ for (const [id, name, weather, weatherK, portals] of [
   ['ol_danha', 'Đan Hà Cốc', 'embers', 0.22, []], ['ol_vantran', 'Vạn Trận Tông', 'sparkle', 0.35, []], ['ol_phuhoa', 'Phù Hoa Cảnh', 'petals', 0.3, []],   // ba ẩn môn: chỉ truyền tống tới được
   ['ol_thanminh', 'Thần Minh Đài', 'sparkle', 0.4, []], ['ol_tamkinh', 'Tâm Kính Hư Không', 'none', 0, []],   // phòng riêng: khiêu chiến thần minh, tâm ma đại chiến
   ['ol_voluat', 'Vô Luật Thành', 'embers', 0.22, [['s', 'ol_vanson', 'start', 'Thành Vân Sơn']]], ['ol_huyetnhai', 'Huyết Nhai', 'leaves', 0.3, []], ['ol_tula', 'Tu La Vực', 'embers', 0.4, []],   // Vô Luật Thành: thưởng gấp ba, hai đạo đánh nhau (olvl.js)
-  ['ol_tinhcoc', 'Uyên Ương Tình Cốc', 'petals', 0.5, []], ['ol_tieulo', 'Vạn Lý Tiêu Lộ', 'leaves', 0.25, []],   // phó bản đạo lữ (olyen.js) · áp tiêu, cướp tiêu (oltieu.js)
+  ['ol_tinhcoc', 'Uyên Ương Tình Cốc', 'petals', 0.5, []], ['ol_tieulo', 'Vạn Lý Tiêu Lộ', 'leaves', 0.25, []],   // phó bản đạo lữ (olyen.js) · đường tiêu cũ, nay không còn lối vào
   ['ol_sonchien', 'Song Sơn Chiến Địa', 'embers', 0.2, []],   // Công Sơn · Thủ Sơn (olson.js)
   ['ol_vangioi', 'Vạn Giới Chiến Trường', 'sparkle', 0.35, []], ['ol_vg_thanh', 'Thanh Long Vực', 'leaves', 0.25, []], ['ol_vg_bach', 'Bạch Hổ Vực', 'leaves', 0.12, []], ['ol_vg_chu', 'Chu Tước Vực', 'embers', 0.35, []], ['ol_vg_huyen', 'Huyền Vũ Vực', 'sparkle', 0.3, []], ['ol_vg_ky', 'Kỳ Lân Vực', 'leaves', 0.15, []],   // Đại Chiến Liên Server (ollien.js)
   ['ol_cho', 'Vạn Bảo Phường · Chợ Giao Dịch', 'petals', 0.3, []]])

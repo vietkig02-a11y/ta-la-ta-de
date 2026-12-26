@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   const immutable = /[?&](h|v)=/.test(url.search), v = url.searchParams.get('v');
-  if (v && v !== trimmed && /\/js\/main\.js$/.test(url.pathname)) { trimmed = v; e.waitUntil(caches.open(CACHE).then(c => trim(c, v)).catch(() => {})); }
+  if (v && v !== trimmed && /\/js\/(main|game)\.js$/.test(url.pathname)) { trimmed = v; e.waitUntil(caches.open(CACHE).then(c => trim(c, v)).catch(() => {})); }
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     if (immutable) {

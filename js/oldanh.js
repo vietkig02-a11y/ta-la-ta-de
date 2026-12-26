@@ -1,9 +1,9 @@
 // Bản Online · DANH HIỆU CÓ HIỆU ỨNG: danh sách danh hiệu, tấm biển tên (assets/ol_dhk.webp, 8 kiểu) và hiệu ứng chuyển động riêng từng kiểu
 // (ánh quét, sao, long quang, lửa, sét, tuyết, ma khí, lông vũ). Dùng chung cho mình, người chơi khác và đạo hữu do máy điều khiển.
-import { assets, gfx } from './core.js?v=241892';
-import { FONT } from './ui.js?v=241892';
-import { art } from './olart.js?v=241892';
-import { deNhat } from './oldv.js?v=241892';
+import { assets, gfx } from './core.js?v=251760';
+import { FONT } from './ui.js?v=251760';
+import { art } from './olart.js?v=251760';
+import { deNhat } from './oldv.js?v=251760';
 
 const A = (o, k) => (o.ach && o.ach[k]) || 0;
 // pl: kiểu biển (0 đồng · 1 ngân nguyệt · 2 kim long · 3 hỏa phượng · 4 tử lôi · 5 băng liên · 6 ma giác · 7 tiên dực) · b: chỉ số khi đeo · bot: đạo hữu máy đạt được khi nào
@@ -34,7 +34,7 @@ export const TITLES = [
   { id: 'dnchinh', name: 'Đệ Nhất Chính Đạo', pl: 9, dyn: 1, req: 'Đứng đầu Bảng vàng chính đạo', ok: o => deNhat(o, 'p'), b: { hp: 0.1, red: 0.04, atk: 0.04 } },
   { id: 'vnvn', name: 'Người Trên Vạn Người', pl: 10, req: 'Sống sót cuối cùng ở Đại Chiến Liên Server', ok: o => A(o, 'vnvn') >= 1, b: { atk: 0.1, hp: 0.1, crit: 3 } },
   { id: 'quyenlu', name: 'Thần Tiên Quyến Lữ', pl: 11, req: 'Kết thành đạo lữ', ok: o => !!(o.dl && o.dl.ok), b: { hp: 0.06, atk: 0.04, red: 0.02 }, bot: o => o.lv >= 40 && o.lv % 7 === 3 },
-  { id: 'tieudau', name: 'Vạn Lý Tiêu Đầu', pl: 12, req: 'Áp tiêu thành công 20 chuyến', ok: o => A(o, 'tieu') >= 20, b: { hp: 0.05, spd: 0.04, red: 0.02 }, bot: o => o.lv >= 30 && o.lv % 9 === 4 },
+  { id: 'tieudau', name: 'Vạn Lý Thương Vương', pl: 12, req: 'Đi buôn trọn vẹn 20 chuyến', ok: o => A(o, 'tieu') >= 20, b: { hp: 0.05, spd: 0.04, red: 0.02 }, bot: o => o.lv >= 30 && o.lv % 9 === 4 },
   { id: 'dongsinh', name: 'Đồng Sinh Cộng Tử', pl: 5, req: 'Hoàn thành 10 phó bản tổ đội', ok: o => A(o, 'team') >= 10, b: { hp: 0.06, red: 0.02 }, bot: o => A(o, 'dg') >= 8 },
 ];
 export const TB = Object.fromEntries(TITLES.map(t => [t.id, t])); const TN = Object.fromEntries(TITLES.map(t => [t.name, t]));

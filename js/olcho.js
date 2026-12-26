@@ -2,18 +2,18 @@
 //  · Phải có mặt ở Vạn Bảo Phường mới mua bán được; ở nơi khác chỉ xem và gọi dịch chuyển.
 //  · Thẻ Người chơi: sạp của người thật đang trên mạng, mua là trừ thẳng món trên sạp họ. Thẻ Hàng trong chợ: đạo hữu máy bán, đổi mỗi 30 phút.
 //  · Sạp của mình: đạo hữu máy cũng mua, giá càng gần giá thị trường càng bán nhanh, đắt quá thì không ai mua. Sạp vẫn bán khi thoát game.
-import { W, H, bus } from './core.js?v=241892';
-import { ui, button, toast, note, FONT } from './ui.js?v=241892';
-import { save } from './quest.js?v=241892';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=241892';
-import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=241892';
-import { OG_Q, ogState, ogLines, ogKind, ogReq, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogTierOfLv } from './olgear.js?v=241892';
-import { randGem } from './olextra.js?v=241892';
-import { randPhu } from './olphu.js?v=241892';
-import { botAt } from './olbot.js?v=241892';
-import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=241892';
-import { askLine } from './olnhap.js?v=241892';
-import { onNet, toOne, toFast, toAll, peer, netOn } from './olnet.js?v=241892';
+import { W, H, bus } from './core.js?v=251760';
+import { ui, button, toast, note, FONT } from './ui.js?v=251760';
+import { save } from './quest.js?v=251760';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=251760';
+import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=251760';
+import { OG_Q, ogState, ogLines, ogKind, ogReq, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogTierOfLv } from './olgear.js?v=251760';
+import { randGem } from './olextra.js?v=251760';
+import { randPhu } from './olphu.js?v=251760';
+import { botAt } from './olbot.js?v=251760';
+import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=251760';
+import { askLine } from './olnhap.js?v=251760';
+import { onNet, toOne, toFast, toAll, peer, netOn } from './olnet.js?v=251760';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), G = () => globalThis.__tldGame, MAXS = 30, FEE = 0.05, SLOT = 30 * 60e3, KEEP = 72 * 3600e3, rid = () => Math.random().toString(36).slice(2, 9);
 const inCho = g => g.scene && g.scene.id === 'ol_cho', round = v => { const p = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, v))) - 2); return Math.max(1, Math.round(v / p) * p); };
@@ -83,7 +83,7 @@ export function drawChoPanel(ctx, game) {
   const bot = here ? h - 14 : h - 68, rx = x + 800, rw = w - 822;
   if (tab === 'buy' || tab === 'real') {
     const real = tab === 'real', A = real ? RL : refill(game), per = 14, np = Math.max(1, Math.ceil(A.length / per)), pg = Math.min(ui.choPg || 0, np - 1), L = A.slice(pg * per, pg * per + per); if (real) hoi(); if (!(ui.choSel < L.length)) ui.choSel = 0; const ch = Math.floor((bot - 96) / 7), left = real ? 0 : Math.max(0, (c.hang.k + 1) * SLOT - Date.now()) / 1000;
-    txt(ctx, real ? netOn() ? 'Sạp của người chơi thật đang trên mạng' : 'Chưa vào được phòng chung' : `Hàng mới sau ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`, x + 24, y + 82, 14.5, INK); if (np > 1) { button(ctx, '◀', x + 640, y + 60, 44, 28, () => { ui.choPg = Math.max(0, pg - 1); }, { size: 13 }); txt(ctx, `${pg + 1}/${np}`, x + 708, y + 80, 14, INK, { align: 'center' }); button(ctx, '▶', x + 732, y + 60, 44, 28, () => { ui.choPg = Math.min(np - 1, pg + 1); }, { size: 13 }); }
+    txt(ctx, real ? netOn() ? 'Sạp của người chơi thật đang trên mạng' : 'Chưa vào được server' : `Hàng mới sau ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`, x + 24, y + 82, 14.5, INK); if (np > 1) { button(ctx, '◀', x + 640, y + 60, 44, 28, () => { ui.choPg = Math.max(0, pg - 1); }, { size: 13 }); txt(ctx, `${pg + 1}/${np}`, x + 708, y + 80, 14, INK, { align: 'center' }); button(ctx, '▶', x + 732, y + 60, 44, 28, () => { ui.choPg = Math.min(np - 1, pg + 1); }, { size: 13 }); }
     if (!L.length) { txt(ctx, 'Chưa có ai bày sạp. Treo món của ngươi lên trước, bạn bè vào là thấy ngay.', x + 400, y + 300, 16, DIM, { align: 'center', max: 740 }); return; }
     L.forEach((e, i) => { const cx = x + 22 + (i % 2) * 386, cy = y + 92 + (i >> 1) * ch, on = ui.choSel === i; box(ctx, cx, cy, 378, ch - 7, on); ctx.save(); if (e.sold) ctx.globalAlpha = 0.35; const z = Math.min(58, ch - 17); hIcon(ctx, e, cx + 8, cy + (ch - 7 - z) / 2, z); txt(ctx, hTen(e), cx + z + 20, cy + 24, 15.5, hCol(e), { bold: true, max: 358 - z }); txt(ctx, e.k === 'g' ? `${OG_Q[e.it.q].name} · cấp ${ogReq(e.it.t, e.it.slot)} · ${e.it.cls ? OL_CLASSES[e.it.cls].name : 'mọi hệ'}` : 'người bán ' + e.who, cx + z + 20, cy + 43, 13, e.k === 'g' && !ogFits(st, e.it) ? '#ff9a7a' : DIM, { max: 350 - z }); txt(ctx, e.sold ? 'Đã mua' : `${vn(e.price)} bạc`, cx + z + 20, cy + ch - 16, 15, e.sold ? DIM : o.gold >= e.price ? '#ffd76a' : '#ff9a7a', { bold: true }); ctx.restore(); ui.buttons.push({ x: cx, y: cy, w: 378, h: ch - 7, onClick: () => { ui.choSel = i; } }); });
     const e = L[ui.choSel]; box(ctx, rx, y + 66, rw, bot - 66); info(ctx, game, e, rx + 16, y + 82, rw - 32); const by = y + bot - 134, f = fairOf(e), r = e.price / f; txt(ctx, `Người bán: ${e.who}${real ? ' (người thật)' : ''}`, rx + 16, by, 14.5, real ? '#9fe68a' : INK, { max: rw - 32 }); txt(ctx, r < 0.92 ? 'Rẻ hơn giá thị trường' : r > 1.2 ? 'Đắt hơn giá thị trường' : 'Đúng giá thị trường', rx + 16, by + 22, 14.5, r < 0.92 ? '#9fe68a' : r > 1.2 ? '#ff9a7a' : DIM); txt(ctx, `${vn(e.price)} bạc`, rx + 16, by + 56, 24, '#ffd76a', { bold: true }); button(ctx, e.sold ? 'Đã mua' : 'Mua', rx + 16, by + 70, rw - 32, 48, () => real ? muaThat(game, e) : buy(game, e), { size: 19, primary: here && !e.sold && o.gold >= e.price }); return; }
