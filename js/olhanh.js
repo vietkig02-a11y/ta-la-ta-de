@@ -11,21 +11,22 @@
 //  o.nh = { cp: { hành: cấp }, g: { ô: hành }, td: [5 hành], ult: cấp chiêu, au: tự chiêu theo vòng sinh }
 //  Ảnh: olu_nh (biểu tượng) · pfx_x16_nh_<hành>, nh_khac, nh_quy (hiệu ứng) · olu_nhtran (trận đồ) · olu_nhbg (nền) — Gemini vẽ
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=251760';
-import { addText, addFx, pfx } from './combat.js?v=251760';
-import { ui, button, toast, FONT } from './ui.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=251760';
-import { art, cell, cover } from './olart.js?v=251760';
-import { OL_CLASSES, olSkills } from './oldata.js?v=251760';
-import { olSkillOf, thuanDmg, NODMG } from './online.js?v=251760';
-import { giveNg, ngmOf, useNg, setSlot, slotIx, ngmIcon } from './olng.js?v=251760';
-import { NG_MATS } from './olngd.js?v=251760';
-import { extIcon } from './olngui.js?v=251760';
-import { skIcon } from './olcity.js?v=251760';
-import { skStrike, skImg } from './olskfx.js?v=251760';
-import { phuVal } from './olphu.js?v=251760';
-import { HX } from './olx.js?v=251760';
+import { W, H, bus, gfx } from './core.js?v=290176';
+import { addText, addFx, pfx } from './combat.js?v=290176';
+import { ui, button, toast, FONT } from './ui.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=290176';
+import { art, cell, cover } from './olart.js?v=290176';
+import { OL_CLASSES, olSkills } from './oldata.js?v=290176';
+import { olSkillOf, thuanDmg, NODMG } from './online.js?v=290176';
+import { giveNg, ngmOf, useNg, setSlot, slotIx, ngmIcon } from './olng.js?v=290176';
+import { NG_MATS } from './olngd.js?v=290176';
+import { extIcon } from './olngui.js?v=290176';
+import { skIcon } from './olcity.js?v=290176';
+import { skStrike, skImg } from './olskfx.js?v=290176';
+import { phuVal } from './olphu.js?v=290176';
+import { HX } from './olx.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const now = () => performance.now(), G = () => globalThis.__tldGame, rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, fmt = n => Math.round(n).toLocaleString('vi-VN'), pc = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%';
 export const NH_LV = 60, NH_ULT = 100, CP_MAX = 10, KHI_T = 9000;
@@ -126,7 +127,7 @@ export function hanhQua(game) { for (const [k, n] of Object.entries({ nguyenkhi:
 
 // ---------- BẢNG NGŨ HÀNH ----------
 const box = (ctx, x, y, w, h, f, s, r = 10) => { ctx.fillStyle = f || 'rgba(10,12,18,0.74)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); if (s) { ctx.strokeStyle = s; ctx.lineWidth = 1.6; ctx.stroke(); } };
-function wrap(ctx, s, x, y, w, sz, lh, col, n = 4) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = q => { if (i < n) txt(ctx, q, x, y + i * lh, sz, col, { max: w }); i++; }; for (const k of s.split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w * 0.98 && l) { put(l); l = k; } else l = q; } if (l) put(l); return Math.min(n, i) * lh; }
+function wrap(ctx, s, x, y, w, sz, lh, col, n = 4) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = q => { if (i < n) txt(ctx, q, x, y + i * lh, sz, col, { max: w }); i++; }; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w * 0.98 && l) { put(l); l = k; } else l = q; } if (l) put(l); return Math.min(n, i) * lh; }
 const orb = (ctx, h, x, y, s, a = 1) => cell(ctx, 'olu_nh', 4, 4, HANH[h].orb, x, y, s, { a });
 const QH = { sinh: ['tương sinh', '#8ff08a'], khac: ['tương khắc', '#ff9a8a'], nghich: ['ngược khí', '#c8b89a'], dong: ['cùng hành', '#c8b89a'], '': ['', '#8a7e69'] };
 function costRow(ctx, o, C, x, y) { let cx = x; for (const [k, n] of Object.entries(C)) { if (!n) continue; const have = k === 'gold' ? o.gold : ngmOf(o)[k] || 0, ok = have >= n; box(ctx, cx, y, 40, 40, 'rgba(16,11,8,0.92)', ok ? 'rgba(159,230,138,0.6)' : 'rgba(255,140,110,0.55)', 7); if (k === 'gold') cell(ctx, 'olu_moi', 4, 3, 9, cx + 20, y + 20, 38); else ngmIcon(ctx, k, cx + 1, y + 1, 38); txt(ctx, k === 'gold' ? (n >= 1e6 ? n / 1e6 + 'tr' : Math.round(n / 1000) + 'k') : `${have > 9999 ? '9999+' : have}/${n}`, cx + 20, y + 55, 12, ok ? '#9fe68a' : '#ff9a7a', { align: 'center', bold: true, max: 66 }); cx += 70; } return cx; }

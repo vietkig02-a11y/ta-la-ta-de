@@ -4,15 +4,16 @@
 //  · Chạm một dòng: dòng đó nghĩa là gì, trần bao nhiêu, và từng nguồn góp bao nhiêu (tính bằng cách bỏ thử nguồn đó ra rồi so lại)
 //  Số lấy từ đúng những hàm mà trận đấu dùng (olluat.calc, olphu, olnc, olpetd), không tính lại công thức riêng
 // ============================================================
-import { W, H } from './core.js?v=251760';
-import { ui, button, FONT } from './ui.js?v=251760';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=251760';
-import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=251760';
-import { olStats } from './online.js?v=251760';
-import { powerOf, armOf, CAP, TRAN, TRAN_HOI, TRAN_SPD, CRIT_K, REFLECT, roleOf } from './olluat.js?v=251760';
-import { phuVal, phuOf, phuHeal } from './olphu.js?v=251760';
-import { ncCrit, ncPot } from './olnc.js?v=251760';
-import { petExp, petGold, petPot, petLuck } from './olpetd.js?v=251760';
+import { W, H } from './core.js?v=290176';
+import { ui, button, FONT } from './ui.js?v=290176';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=290176';
+import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=290176';
+import { olStats } from './online.js?v=290176';
+import { powerOf, armOf, CAP, TRAN, TRAN_HOI, TRAN_SPD, CRIT_K, REFLECT, roleOf } from './olluat.js?v=290176';
+import { phuVal, phuOf, phuHeal } from './olphu.js?v=290176';
+import { ncCrit, ncPot } from './olnc.js?v=290176';
+import { petExp, petGold, petPot, petLuck } from './olpetd.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', now = () => performance.now();
 const cong = v => (v >= 0 ? '+' : '') + p1(v), n1 = v => (Math.round(v * 10) / 10).toLocaleString('vi-VN');
@@ -76,7 +77,7 @@ function nguon(st, p, k) {
   NC = { k, t: now(), L: L.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])) }; return NC.L;
 }
 const PT = { dmg: 1, cm: 1, xg: 1, nh: 1, cdr: 1, arm: 1, red: 1, rsP: 1, rsM: 1, pd: 1, lost: 1, lostM: 1, hoi: 1, duoc: 1, exp: 1, gold: 1, luck: 1 }, PC = { crit: 1, pen: 1, dodge: 1, counter: 1 }, chu = (k, v) => (v >= 0 ? '+' : '−') + (PT[k] ? p1(Math.abs(v)) : PC[k] ? n1(Math.abs(v)) + '%' : fmt(Math.abs(v)));
-function wrap(ctx, s, x, y, w, sz, lh, col, n = 4) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = q => { if (i < n) txt(ctx, q, x, y + i * lh, sz, col, { max: w }); i++; }; for (const k of s.split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w * 0.98 && l) { put(l); l = k; } else l = q; } if (l) put(l); return Math.min(n, i) * lh; }
+function wrap(ctx, s, x, y, w, sz, lh, col, n = 4) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = q => { if (i < n) txt(ctx, q, x, y + i * lh, sz, col, { max: w }); i++; }; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w * 0.98 && l) { put(l); l = k; } else l = q; } if (l) put(l); return Math.min(n, i) * lh; }
 export function drawSauPanel(ctx, game) {
   const st = game.state, o = st.ol, p = game.player, w = 1240, h = 692, x = W / 2 - w / 2, y = H / 2 - h / 2; ctx.fillStyle = 'rgba(0,0,0,0.64)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.985 }); const { S, L } = dongSau(st, p), R = roleOf(o.cls), T = tiemNang(st), sel = ui.sauSel || 'cm', C = OL_CLASSES[o.cls];
   txt(ctx, 'Chỉ số chuyên sâu', x + 24, y + 40, 24, GOLD, { bold: true }); txt(ctx, 'Chạm một dòng để xem ý nghĩa và từng nguồn góp bao nhiêu.', x + 250, y + 39, 14.5, DIM, { max: 480 }); button(ctx, 'Hành trang', x + w - 330, y + 15, 118, 36, () => { ui.panel = 'olbag'; ui.bagTab = 'bag'; }, { size: 14.5 }); button(ctx, 'Tiềm năng', x + w - 204, y + 15, 118, 36, () => { ui.panel = 'olbag'; ui.bagTab = 'attr'; }, { size: 14.5 }); button(ctx, '✕', x + w - 62, y + 15, 42, 36, () => { ui.panel = null; }, { size: 16 });

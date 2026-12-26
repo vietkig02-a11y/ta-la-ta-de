@@ -1,11 +1,11 @@
 // MÃ QUÀ admin10, admin11 (bản Online) — các mã trước nằm ở olbreak.js
-import { ogState, ogMake, ogTierOfLv, ogReq, OG_SLOTS } from './olgear.js?v=251760';
-import { givePhu, PHU } from './olphu.js?v=251760';
-import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=251760';
-import { ORBS, orbsOf } from './olpet.js?v=251760';
-import { khoaNhip } from './olkhoa.js?v=251760';
-import { hanhQua } from './olhanh.js?v=251760';
-import { save } from './quest.js?v=251760';
+import { ogState, ogMake, ogTierOfLv, ogReq, OG_SLOTS } from './olgear.js?v=290176';
+import { givePhu, PHU } from './olphu.js?v=290176';
+import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=290176';
+import { ORBS, orbsOf } from './olpet.js?v=290176';
+import { khoaNhip } from './olkhoa.js?v=290176';
+import { hanhQua } from './olhanh.js?v=290176';
+import { save } from './quest.js?v=290176';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
 // admin10: linh thú và dòng phụ tọa kỵ tối đa

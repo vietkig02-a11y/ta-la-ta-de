@@ -1,10 +1,10 @@
 // ĐẶT LẠI HOẠT ĐỘNG để thử nghiệm: lượt trong ngày, giờ hồi sinh của boss, nhiệm vụ bang, thôn phệ…
-import { ui, toast } from './ui.js?v=251760';
-import { bus } from './core.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { actState } from './olinst.js?v=251760';
-import { bossForget } from './olboss.js?v=251760';
-import { askBox } from './olbao.js?v=251760';
+import { ui, toast } from './ui.js?v=290176';
+import { bus } from './core.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { actState } from './olinst.js?v=290176';
+import { bossForget } from './olboss.js?v=290176';
+import { askBox } from './olbao.js?v=290176';
 
 // what: 'war' chỉ bang chiến · 'all' mọi hoạt động kể cả boss
 export function resetAct(game, what = 'all') {

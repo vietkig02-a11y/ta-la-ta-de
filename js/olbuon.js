@@ -7,24 +7,25 @@
 //  · Chủ hàng tính mọi thứ; máy khác chỉ nhận vị trí thú, máu thú, các bao rơi và gửi đòn đánh, xin nhặt bao
 //  Tranh: olu_thu_lua|lacda|bo (4 khung × 5 hướng, ô 256×224) · olu_buon (4×3 biểu tượng) · olu_bg_tieu (nền bảng) · olu_np_thuong|ngoc|hacthi
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=251760';
-import { addText, addFx, pfx, fx } from './combat.js?v=251760';
-import { ui, button, toast, note } from './ui.js?v=251760';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { SCENES } from './data.js?v=251760';
-import { HX } from './olx.js?v=251760';
-import { art, cell, cover } from './olart.js?v=251760';
-import { OL_SAFE } from './oldata.js?v=251760';
-import { spawnMob } from './online.js?v=251760';
-import { quaiOf } from './olquai.js?v=251760';
-import { Hero, botFit, rng, topOf } from './olbot.js?v=251760';
-import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors } from './olnet.js?v=251760';
-import { themNpc } from './olnpcm.js?v=251760';
-import { findPath, walkable } from './olnav.js?v=251760';
-import { skPreloadFar } from './olskfx.js?v=251760';
-import { askBox } from './olbao.js?v=251760';
-import { setKhu } from './olcity.js?v=251760';
+import { W, H, bus, gfx } from './core.js?v=290176';
+import { addText, addFx, pfx, fx } from './combat.js?v=290176';
+import { ui, button, toast, note } from './ui.js?v=290176';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { SCENES } from './data.js?v=290176';
+import { HX } from './olx.js?v=290176';
+import { art, cell, cover } from './olart.js?v=290176';
+import { OL_SAFE } from './oldata.js?v=290176';
+import { spawnMob } from './online.js?v=290176';
+import { quaiOf } from './olquai.js?v=290176';
+import { Hero, botFit, rng, topOf } from './olbot.js?v=290176';
+import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors } from './olnet.js?v=290176';
+import { themNpc } from './olnpcm.js?v=290176';
+import { findPath, walkable } from './olnav.js?v=290176';
+import { skPreloadFar } from './olskfx.js?v=290176';
+import { askBox } from './olbao.js?v=290176';
+import { setKhu } from './olcity.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), today = () => new Date().toLocaleDateString('en-CA'), nk = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2), tenMap = s => (SCENES[s] || {}).name || s;
 export const LV = 15, LUOT = 5, HO = 8, AO = 50000, TAY = 12, giaAo = v => v === 'thuong' ? 0 : AO;   // cấp mở · chuyến đủ giá mỗi ngày · lượt hộ tống nhận bạc · giá một bộ áo · gánh tay tối đa
@@ -242,7 +243,7 @@ HX.hudTop.push((ctx, game) => {
 
 // ---------- BẢNG ĐI BUÔN ----------
 const box = (ctx, x, y, w, h, on, col) => { ctx.fillStyle = on ? 'rgba(255,215,120,0.16)' : 'rgba(14,9,6,0.68)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.fill(); ctx.strokeStyle = col || 'rgba(217,181,106,0.4)'; ctx.lineWidth = on ? 2.2 : 1.2; ctx.stroke(); };
-function gap(ctx, s, x, y, w, sz, lh, col) { ctx.font = `${sz}px sans-serif`; let l = '', i = 0; for (const k of s.split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { txt(ctx, l, x, y + i++ * lh, sz, col); l = k; } else l = q; } if (l) txt(ctx, l, x, y + i * lh, sz, col); return i + 1; }
+function gap(ctx, s, x, y, w, sz, lh, col) { ctx.font = `${sz}px sans-serif`; let l = '', i = 0; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { txt(ctx, l, x, y + i++ * lh, sz, col); l = k; } else l = q; } if (l) txt(ctx, l, x, y + i * lh, sz, col); return i + 1; }
 const conLai = () => { const m = Math.ceil((NHIP - Date.now() % NHIP) / 60000); return m >= 60 ? `${Math.floor(m / 60)} giờ ${m % 60} phút` : `${m} phút`; };
 export function drawBuon(ctx, game) {
   const w = 1180, h = 660, x = W / 2 - w / 2, y = H / 2 - h / 2, o = game.state.ol, b = ST(o), t = VAI[ui.buonTab] ? ui.buonTab : b.vai || 'thuong', c = C && C.s; ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.98 }); ctx.save(); ctx.beginPath(); ctx.roundRect(x + 6, y + 6, w - 12, h - 12, 12); ctx.clip(); cover(ctx, art('olu_bg_tieu'), x + 6, y + 6, w - 12, h - 12); ctx.fillStyle = 'rgba(12,8,5,0.6)'; ctx.fillRect(x, y, w, h); ctx.restore();

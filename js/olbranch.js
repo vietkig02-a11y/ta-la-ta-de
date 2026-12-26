@@ -4,20 +4,21 @@
 // Đạo quyết định bộ chiêu và 2 tâm pháp cấp 12 · 22. Lần đầu chọn miễn phí; muốn đổi phải uống Tẩy Kỹ Năng Đan (hoàn điểm rồi chọn lại).
 // Đang theo ma đạo mà tẩy kỹ năng: mất hẳn phần kinh nghiệm +10%, tỉ lệ đột phá vẫn là của ma đạo (o.maTay).
 // ============================================================
-import { tnDaDung, hoanHet } from './olng.js?v=251760';
-import { W, H, bus } from './core.js?v=251760';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, TAY_PRICE, olBranch, olBrMain } from './oldata.js?v=251760';
-import { skIcon } from './olcity.js?v=251760';
-import { askBox } from './olbao.js?v=251760';
+import { tnDaDung, hoanHet } from './olng.js?v=290176';
+import { W, H, bus } from './core.js?v=290176';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, TAY_PRICE, olBranch, olBrMain } from './oldata.js?v=290176';
+import { skIcon } from './olcity.js?v=290176';
+import { askBox } from './olbao.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e', GOLD = '#e6c27a';
 const rgb = c => `rgb(${c.join(',')})`;
 function text(ctx, s, x, y, sz = 14, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
 function wrap(ctx, s, x, y, w, sz, col, lh = sz + 5) {
   ctx.font = `${sz}px ${FONT}`; let line = '', yy = y;
-  for (const wd of s.split(' ')) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > w && line) { text(ctx, line, x, yy, sz, col); line = wd; yy += lh; } else line = t; }
+  for (const wd of tach(s)) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > w && line) { text(ctx, line, x, yy, sz, col); line = wd; yy += lh; } else line = t; }
   if (line) text(ctx, line, x, yy, sz, col); return yy + lh;
 }
 const BONUS = { p: ['Bộ chiêu chính đạo (9 chiêu gốc)', 'Chí mạng +3% · Xuyên giáp +4%', 'Đột phá cấp 50: tỉ lệ thành công 60%'],

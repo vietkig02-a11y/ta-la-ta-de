@@ -6,27 +6,28 @@
 //  · Thí luyện: thủ vệ của ẩn môn (nghề ẩn), cao thủ của thế lực (nhiệm vụ nhập môn).
 //  Dựng trên bộ công cụ phòng riêng của olinst.js
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=251760';
-import { SCENES } from './data.js?v=251760';
-import { addText, addFx, pfx, fx } from './combat.js?v=251760';
-import { ui, button, toast, portrait } from './ui.js?v=251760';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
-import { art, cell } from './olart.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { atlases } from './entities.js?v=251760';
-import { OL_CLASSES, olSkills, olBranch, olMobGold, olDp } from './oldata.js?v=251760';
-import { olStats, skLvOf } from './online.js?v=251760';
-import { powerOf } from './olluat.js?v=251760';
-import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=251760';
-import { klMark } from './olketlieu.js?v=251760';
-import { skImg, skStrike, skAround, skPreload } from './olskfx.js?v=251760';
-import { Hero, botNear, nameOf, drawHero } from './olbot.js?v=251760';
-import { outfitCode, vkInfo, dressOf } from './olvk.js?v=251760';
-import { ofSetInfo } from './olforge.js?v=251760';
-import { heroArt } from './olbot.js?v=251760';
-import { drawEyes, eyePre } from './olmat.js?v=251760';
-import { qEvent, tlJoin, ngNext, extOf, extAll, slotIx } from './olng.js?v=251760';
-import { NGHE, THELUC } from './olngd.js?v=251760';
+import { W, H, bus, gfx } from './core.js?v=290176';
+import { SCENES } from './data.js?v=290176';
+import { addText, addFx, pfx, fx } from './combat.js?v=290176';
+import { ui, button, toast, portrait } from './ui.js?v=290176';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=290176';
+import { art, cell } from './olart.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { atlases } from './entities.js?v=290176';
+import { OL_CLASSES, olSkills, olBranch, olMobGold, olDp } from './oldata.js?v=290176';
+import { olStats, skLvOf } from './online.js?v=290176';
+import { powerOf } from './olluat.js?v=290176';
+import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=290176';
+import { klMark } from './olketlieu.js?v=290176';
+import { skImg, skStrike, skAround, skPreload } from './olskfx.js?v=290176';
+import { Hero, botNear, nameOf, drawHero } from './olbot.js?v=290176';
+import { outfitCode, vkInfo, dressOf } from './olvk.js?v=290176';
+import { ofSetInfo } from './olforge.js?v=290176';
+import { heroArt } from './olbot.js?v=290176';
+import { drawEyes, eyePre } from './olmat.js?v=290176';
+import { qEvent, tlJoin, ngNext, extOf, extAll, slotIx } from './olng.js?v=290176';
+import { NGHE, THELUC } from './olngd.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, finish, raise, banner, foes, mob, marksTick, bossTick, versus, head, mmss, ARENA } = K;
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), TAU = Math.PI * 2;
@@ -237,7 +238,7 @@ MODE.thi = {
 TABS.splice(4, 0, ['than', 'Khiêu chiến thần minh', 100], ['tamma', 'Tâm ma đại chiến', 101]);
 LEFT.than = (o, A) => o.lv < THAN_LV ? `mở ở cấp ${THAN_LV}` : `${Math.max(0, DAILY.than - A.than)} lượt · ${thanOf(o).best ? TRONG[thanOf(o).best - 1][0] : 'chưa vượt'}`;
 LEFT.tamma = (o, A) => o.lv < TAMMA_LV ? `mở ở cấp ${TAMMA_LV}` : `${Math.max(0, DAILY.tamma - A.tamma)} lượt · thắng ${tammaOf(o).win}`;
-const wrap = (ctx, s, x, y, w, sz, lh, col, n = 4) => { ctx.font = `${sz}px sans-serif`; let l = '', i = 0; for (const k of String(s).split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { if (i < n) txt(ctx, l, x, y + i * lh, sz, col); i++; l = k; } else l = q; } if (l && i < n) txt(ctx, l, x, y + i * lh, sz, col); };
+const wrap = (ctx, s, x, y, w, sz, lh, col, n = 4) => { ctx.font = `${sz}px sans-serif`; let l = '', i = 0; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { if (i < n) txt(ctx, l, x, y + i * lh, sz, col); i++; l = k; } else l = q; } if (l && i < n) txt(ctx, l, x, y + i * lh, sz, col); };
 const boxR = (ctx, x, y, w, h, f = 'rgba(255,255,255,0.05)', s) => { ctx.fillStyle = f; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill(); if (s) { ctx.strokeStyle = s; ctx.lineWidth = 1.4; ctx.stroke(); } };
 VIEW.than = (ctx, game, o, A, x, y, w, h) => {
   const T = thanOf(o), d = Math.min(ui.thanD ?? T.best, T.best, 4), ok = o.lv >= THAN_LV; head(ctx, x, y, w, `Khiêu chiến thần minh · còn ${Math.max(0, DAILY.than - A.than)}/${DAILY.than} lượt nhận thưởng`, 'Một mình lên Thần Minh Đài. Trận một: tỷ muội tà thần. Trận hai: Ý Đạo Trì. Chiêu lớn nào cũng có vòng báo, bước ra khỏi vòng là né được.');

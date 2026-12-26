@@ -1,0 +1,46 @@
+// MÀU ĐÁNH THƯỜNG THEO TRANG PHỤC
+//  Mặc trang phục nào thì tranh đánh thường (16 khung Gemini vẽ, nét chém của kiếm sư, đòn của thú cưỡi) đổi sang màu của trang phục đó:
+//  giữ nguyên nét vẽ, độ sáng tối của từng điểm ảnh được đưa qua dải màu của bộ đồ. Dựng một lần rồi giữ lại, chia nhỏ theo nhịp để không khựng máy.
+//  Thủy Mặc: thân mực đen, viền và lõi sáng tím nhạt · Huyết Mặc: đỏ huyết viền mực · Vạn Hóa Tiên Y: mỗi nhân vật một màu theo bộ của mình
+import { gfx, assets } from './core.js?v=290176';
+
+const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía sau, đậm bao nhiêu
+  m: { h: [168, 152, 255, 0.62], d: [[0, 9, 7, 18], [0.34, 16, 13, 30], [0.56, 46, 36, 92], [0.74, 142, 122, 250], [0.88, 224, 216, 255], [1, 255, 255, 255]] },
+  h: { h: [16, 0, 4, 0.72], d: [[0, 34, 0, 8], [0.26, 118, 4, 18], [0.52, 222, 20, 36], [0.74, 255, 74, 60], [0.9, 255, 176, 142], [1, 255, 248, 236]] },
+  ttadiem: { h: [196, 130, 255, 0.4], d: [[0, 74, 30, 140], [0.3, 176, 96, 232], [0.55, 250, 164, 226], [0.78, 255, 226, 140], [1, 255, 255, 244]] },
+  tnguykhisuong: { h: [255, 90, 120, 0.4], d: [[0, 118, 0, 26], [0.2, 214, 18, 52], [0.4, 255, 150, 168], [0.58, 224, 232, 255], [1, 255, 255, 255]] },
+  ttantamtu: { h: [255, 140, 200, 0.36], d: [[0, 126, 26, 96], [0.3, 232, 84, 160], [0.55, 255, 164, 202], [0.78, 255, 230, 176], [1, 255, 255, 250]] },
+  tcovandao: { h: [96, 150, 255, 0.4], d: [[0, 34, 24, 120], [0.3, 74, 86, 224], [0.55, 104, 190, 255], [0.78, 150, 255, 226], [1, 250, 255, 255]] },
+  tduchongnhan: { h: [255, 170, 40, 0.42], d: [[0, 150, 40, 0], [0.26, 226, 122, 8], [0.5, 255, 200, 58], [0.75, 255, 240, 156], [1, 255, 255, 246]] },
+  ttadaouan: { h: [120, 236, 226, 0.4], d: [[0, 14, 84, 110], [0.3, 40, 168, 180], [0.55, 130, 238, 220], [0.78, 214, 250, 255], [1, 255, 255, 255]] },
+};
+// mã màu của một người: of là mô tả trang phục (chữ đầu: t Tiên Y, m Thủy Mặc, h Huyết Mặc), không mặc trang phục thì trống
+export const nhMa = (of, cls) => { const c = of && of[0]; return c === 'm' || c === 'h' ? c : c === 't' && M['t' + cls] ? 't' + cls : ''; };
+export const nhCol = ma => { const q = M[ma]; if (!q) return null; const d = q.d[ma === 'm' ? 3 : 2]; return [d[1], d[2], d[3]]; };   // màu chính (đốm sáng, chữ)
+const LUT = {}, KHO = new Map(), HANG = []; let chay = false;
+const lut = ma => LUT[ma] || (LUT[ma] = (() => { const D = M[ma].d, L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const v = i / 255; let j = 1; while (j < D.length - 1 && D[j][0] < v) j++; const a = D[j - 1], b = D[j], k = Math.max(0, Math.min(1, (v - a[0]) / (b[0] - a[0]))); for (let c = 0; c < 3; c++) L[i * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * k; } return L; })());
+const nhip = f => { if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(f, { timeout: 40 }); else setTimeout(f, 16); };
+function buoc(dl) {   // mỗi nhịp vài dải ngang: hết 4 phần nghìn giây thì nhường, máy đang rảnh thì làm tiếp
+  const t0 = performance.now(); while (HANG.length) { const Q = HANG[0]; try { Q.lam(); } catch (e) { Q.xong = true; KHO.delete(Q.key); } if (Q.xong) HANG.shift(); if (performance.now() - t0 > 4 && !(dl && dl.timeRemaining && dl.timeRemaining() > 5)) break; }
+  if (HANG.length) nhip(buoc); else chay = false;
+}
+// tờ đã nhuộm, hoặc null khi còn đang dựng
+export function nhuom(key, ma, im) {
+  if (!M[ma]) return null; const k = ma + '|' + key; let e = KHO.get(k); if (e && e.src === im) { e.u = performance.now(); return e.c; } if (!im || !im.width) return e ? e.c : null;
+  const s = Math.min(1, (gfx.touch ? 768 : 1024) / Math.max(im.width, im.height)), w = Math.round(im.width * s), h = Math.round(im.height * s), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); if (!g) return null;
+  const cu = e && e.c; e = { src: im, c: cu || null, u: performance.now() }; KHO.set(k, e); while (KHO.size > (gfx.touch ? 10 : 24)) { let o = null; for (const [q, x] of KHO) if (q !== k && (!o || x.u < o[1])) o = [q, x.u]; if (!o) break; KHO.delete(o[0]); }
+  let y = -1, lo = 0, hi = 255; const L = lut(ma), DAI = Math.max(32, Math.round(h / 12)), D = new Uint8Array(256);
+  HANG.push({ key: k, xong: false, lam() {
+    if (y < 0) {   // vẽ tờ gốc và đo dải sáng của tranh bằng bản thu nhỏ
+      g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, w, h); const t = document.createElement('canvas'); t.width = t.height = 96; const q = t.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0, 96, 96); const a = q.getImageData(0, 0, 96, 96).data, H = new Float32Array(256); let S = 0; for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 40) { const v = (a[i] * 77 + a[i + 1] * 150 + a[i + 2] * 29) >> 8; H[v] += a[i + 3]; S += a[i + 3]; } let u = 0; lo = 0; hi = 255; for (let i = 0; i < 256; i++) { u += H[i]; if (u < S * 0.03) lo = i; if (u < S * 0.965) hi = i; } if (hi - lo < 40) { lo = Math.max(0, lo - 20); hi = Math.min(255, hi + 20); } for (let i = 0; i < 256; i++) D[i] = Math.max(0, Math.min(255, Math.round((i - lo) / (hi - lo) * 255))); y = 0; return; }
+    if (y < h) { const n = Math.min(DAI, h - y), I = g.getImageData(0, y, w, n), a = I.data; for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const v = D[(a[i] * 77 + a[i + 1] * 150 + a[i + 2] * 29) >> 8] * 3; a[i] = L[v]; a[i + 1] = L[v + 1]; a[i + 2] = L[v + 2]; const z = a[i + 3] * 1.16; a[i + 3] = z > 255 ? 255 : z; } g.putImageData(I, 0, y); y += n; return; }
+    // quầng phía sau: thu nhỏ rồi phóng lại cho nhòe, tô một màu
+    const q = M[ma].h, t = document.createElement('canvas'); t.width = Math.round(w / 7); t.height = Math.round(h / 7); const f = t.getContext('2d'); f.imageSmoothingQuality = 'high'; f.drawImage(c, 0, 0, t.width, t.height); f.globalCompositeOperation = 'source-in'; f.fillStyle = `rgb(${q[0]},${q[1]},${q[2]})`; f.fillRect(0, 0, t.width, t.height); g.globalCompositeOperation = 'destination-over'; g.globalAlpha = q[3]; g.drawImage(t, 0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; e.c = c; this.xong = true; } });
+  if (!chay) { chay = true; nhip(buoc); } return e.c;
+}
+// tranh thuộc bộ hiệu ứng cũ (PFX): đăng ký thêm tên có đuôi ~mã, trả tên dùng được ngay (chưa dựng xong thì trả tên gốc)
+export function nhPfx(PFX, name, ma) {
+  if (!M[ma] || !PFX[name]) return name; const n2 = name + '~' + ma, im = assets.img['pfx/pfx_' + name], c = im && nhuom('pfx_' + name, ma, im); if (!c) return name;
+  if (assets.real('pfx/pfx_' + n2) !== c) { const m = PFX[name], s = c.width / im.width; PFX[n2] = { ...m, fw: m.fw * s, fh: m.fh * s, pivot: m.pivot && m.pivot.map(v => v * s), add: false, smooth: true }; assets.img['pfx/pfx_' + n2] = c; } return n2;
+}
+globalThis.__olNh = { nhuom, nhMa, nhPfx, KHO };

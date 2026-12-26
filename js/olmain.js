@@ -1,22 +1,23 @@
 // NHIỆM VỤ CHÍNH bản Online: cốt truyện 9 hồi, 28 nhiệm vụ nhiều bước, cấp 1 → 100 (nội dung ở olcot.js).
 // NPC có dấu ! (giao) và ? (bước kế tiếp). "Chỉ đường": vẽ lối đi tới bước đang làm. "Tự đi": người tự chạy tới đó (omRoute).
 // Bước: gặp người · hạ quái · nhặt tang vật · xem xét hiện trường · giao đấu nhân vật cốt truyện · lựa chọn · làm một việc (rèn, đột phá)
-import { panel, txt, badge } from './olui.js?v=251760';
-import { W, H as SH, bus, assets, input } from './core.js?v=251760';
-import { SCENES, CHARACTERS, ENEMIES } from './data.js?v=251760';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=251760';
-import { addText, addFx, pfx, fx } from './combat.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { atlases } from './entities.js?v=251760';
-import { olExpNeed, OL_MAPS, OL_LOCKED, OL_ITEMS, OL_SECT, OL_REGION, OL_CLASSES, olHome, olDp } from './oldata.js?v=251760';
-import { OL_LOAI } from './olquai.js?v=251760';
-import { olGainExp, olState, spawnMob } from './online.js?v=251760';
-import { ogMake, ogGive, ogState, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=251760';
-import { spreadPoints, navSteer, navClear } from './olnav.js?v=251760';
-import { teleBusy } from './oltele.js?v=251760';
-import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=251760';
-import { art } from './olart.js?v=251760';
-import { OM, OM_HOI, OL_QITEMS, OL_QIC, H, HS } from './olcot.js?v=251760';
+import { panel, txt, badge } from './olui.js?v=290176';
+import { W, H as SH, bus, assets, input } from './core.js?v=290176';
+import { SCENES, CHARACTERS, ENEMIES } from './data.js?v=290176';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=290176';
+import { addText, addFx, pfx, fx } from './combat.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { atlases } from './entities.js?v=290176';
+import { olExpNeed, OL_MAPS, OL_LOCKED, OL_ITEMS, OL_SECT, OL_REGION, OL_CLASSES, olHome, olDp } from './oldata.js?v=290176';
+import { OL_LOAI } from './olquai.js?v=290176';
+import { olGainExp, olState, spawnMob } from './online.js?v=290176';
+import { ogMake, ogGive, ogState, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=290176';
+import { spreadPoints, navSteer, navClear } from './olnav.js?v=290176';
+import { teleBusy } from './oltele.js?v=290176';
+import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=290176';
+import { art } from './olart.js?v=290176';
+import { OM, OM_HOI, OL_QITEMS, OL_QIC, H, HS } from './olcot.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', OKC = '#9fe68a';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }
@@ -261,7 +262,7 @@ export function drawOmTracker(ctx, game, x, y) {
   const di = !!game._olRoute; if (c) { ui.buttons.push({ x: x + 8, y: y + 28, w: w - 16, h: 36, onClick: () => omAuto(game) }); button(ctx, di ? '■ Dừng' : '▶ Tự đi', x + 10, y + 66, 100, 28, () => omAuto(game), { size: 13, primary: true }); button(ctx, (ui.guide ? '◉ ' : '○ ') + 'Chỉ đường', x + 116, y + 66, 108, 28, () => setGuide(!ui.guide), { size: 12, primary: !!ui.guide }); }
   button(ctx, 'Nhật ký', x + 230, y + 66, 90, 28, () => { ui.panel = 'olmain'; ui.omH = null; }, { size: 12 });
 }
-function wrapT(ctx, s, w, sz, b) { ctx.font = `${b ? 'bold ' : ''}${sz}px ${FONT}`; const out = []; let l = ''; for (const k of String(s).split(' ')) { const n = l ? l + ' ' + k : k; if (ctx.measureText(n).width > w && l) { out.push(l); l = k; } else l = n; } if (l) out.push(l); return out; }
+function wrapT(ctx, s, w, sz, b) { ctx.font = `${b ? 'bold ' : ''}${sz}px ${FONT}`; const out = []; let l = ''; for (const k of tach(s)) { const n = l ? l + ' ' + k : k; if (ctx.measureText(n).width > w && l) { out.push(l); l = k; } else l = n; } if (l) out.push(l); return out; }
 // dấu ! ? trên đầu NPC, tên hồi khi sang hồi mới (vẽ ở lớp màn hình)
 export function drawOmMarks(ctx, game) {
   const sc = game.scene, t = performance.now() / 1000;

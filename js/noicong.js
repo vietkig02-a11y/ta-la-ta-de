@@ -1,9 +1,10 @@
 // NỘI CÔNG: tâm pháp bị động, không cần thi triển, tu luyện bằng nguyên điểm để tăng chỉ số của nhân vật đang điều khiển.
 // Mỗi nhân vật có 3 môn nội công riêng; môn sau mở khi môn trước đạt tầng 3. 10 tầng: Nhập môn (1–3) · Tiểu thành (4–6) · Đại thành (7–9) · Viên mãn (10, chỉ số ×1.5).
-import { assets, bus } from './core.js?v=251760';
-import { fmtPts, storyReserve } from './data.js?v=251760';
-import { ui, button, toast, FONT } from './ui.js?v=251760';
-import { save } from './quest.js?v=251760';
+import { assets, bus } from './core.js?v=290176';
+import { fmtPts, storyReserve } from './data.js?v=290176';
+import { ui, button, toast, FONT } from './ui.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', OK = '#8ff09a';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) {
@@ -110,6 +111,6 @@ export function drawNCPanel(ctx, game, x0, y0) {
 }
 function wrapT(ctx, s, x, y, w, lh, sz, col) {
   ctx.font = `${sz}px ${FONT}`; let line = '', yy = y;
-  for (const wd of s.split(' ')) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > w && line) { text(ctx, line, x, yy, sz, col); line = wd; yy += lh; } else line = t; }
+  for (const wd of tach(s)) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > w && line) { text(ctx, line, x, yy, sz, col); line = wd; yy += lh; } else line = t; }
   if (line) text(ctx, line, x, yy, sz, col);
 }

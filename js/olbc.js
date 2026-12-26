@@ -6,23 +6,24 @@
 //  · Mỗi ngày 2 chuyến (Mảnh Bản Đồ Bí Cảnh cho thêm chuyến). Rút lui mang về đủ, ngã xuống mang về một nửa. Đang đi dở thì thoát ra vào lại vẫn còn
 //  Dữ liệu: olbcd.js · phòng đánh dựng trên bộ công cụ của olinst.js
 // ============================================================
-import { W, H, bus } from './core.js?v=251760';
-import { addText, addFx, fx } from './combat.js?v=251760';
-import { ui, button, toast } from './ui.js?v=251760';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
-import { art, cell, cover } from './olart.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { atlases } from './entities.js?v=251760';
-import { olMobGold, olBranch, OL_BRLV } from './oldata.js?v=251760';
-import { olRefresh } from './online.js?v=251760';
-import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=251760';
-import { klMark } from './olketlieu.js?v=251760';
-import { skImg, skStrike } from './olskfx.js?v=251760';
-import { ccSet } from './olcc.js?v=251760';
-import { askBox } from './olbao.js?v=251760';
-import { HX } from './olx.js?v=251760';
-import { addDiem, daoIcon, PT_NAME } from './oldv.js?v=251760';
-import { CB, CB_COL, CB_R, NG, BC, AFX, EV, EV_ID, NH, NH_ID, SINH, KHAC, QUAI, QUAI_N } from './olbcd.js?v=251760';
+import { W, H, bus } from './core.js?v=290176';
+import { addText, addFx, fx } from './combat.js?v=290176';
+import { ui, button, toast } from './ui.js?v=290176';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=290176';
+import { art, cell, cover } from './olart.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { atlases } from './entities.js?v=290176';
+import { olMobGold, olBranch, OL_BRLV } from './oldata.js?v=290176';
+import { olRefresh } from './online.js?v=290176';
+import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=290176';
+import { klMark } from './olketlieu.js?v=290176';
+import { skImg, skStrike } from './olskfx.js?v=290176';
+import { ccSet } from './olcc.js?v=290176';
+import { askBox } from './olbao.js?v=290176';
+import { HX } from './olx.js?v=290176';
+import { addDiem, daoIcon, PT_NAME } from './oldv.js?v=290176';
+import { CB, CB_COL, CB_R, NG, BC, AFX, EV, EV_ID, NH, NH_ID, SINH, KHAC, QUAI, QUAI_N } from './olbcd.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, go, finish, raise, banner, foes, spot, mob, marksTick, head } = K;
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), TAU = Math.PI * 2, pc = v => Math.round(v * 100) + '%';
@@ -201,7 +202,7 @@ function ketThuc(game, kq, lan) {
 
 // ============================================================ GIAO DIỆN BẢN ĐỒ BÍ CẢNH
 const NX = l => 116 + l * 148, NY = (R, l, i) => { const n = R.map[l].length; return 316 + (i - (n - 1) / 2) * (n === 4 ? 116 : 142) + (l === 7 ? 0 : R.map[l][i].dy); };
-const wrap = (ctx, s, x, y, w, sz, lh, col, max = 12, al) => { ctx.font = `${sz}px sans-serif`; const L = []; let c = ''; for (const q of String(s).split(' ')) { const t = c ? c + ' ' + q : q; if (ctx.measureText(t).width * 1.03 > w && c) { L.push(c); c = q; } else c = t; } if (c) L.push(c); L.slice(0, max).forEach((l, i) => txt(ctx, l, al === 'center' ? x + w / 2 : x, y + i * lh, sz, col, { max: w, align: al })); return Math.min(max, L.length) * lh; };
+const wrap = (ctx, s, x, y, w, sz, lh, col, max = 12, al) => { ctx.font = `${sz}px sans-serif`; const L = []; let c = ''; for (const q of tach(s)) { const t = c ? c + ' ' + q : q; if (ctx.measureText(t).width * 1.03 > w && c) { L.push(c); c = q; } else c = t; } if (c) L.push(c); L.slice(0, max).forEach((l, i) => txt(ctx, l, al === 'center' ? x + w / 2 : x, y + i * lh, sz, col, { max: w, align: al })); return Math.min(max, L.length) * lh; };
 const ngoc = (ctx, x, y, r) => { const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#9fe6ff'); g.addColorStop(1, '#2a7ab0'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
 const bao = (ctx, i, x, y, s) => { const c = CB_COL[CB[i].r]; ctx.save(); ctx.fillStyle = 'rgba(14,10,14,0.8)'; ctx.beginPath(); ctx.roundRect(x, y, s, s, 10); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 1.6; ctx.stroke(); cell(ctx, 'olu_cobao', 5, 4, i, x + s / 2, y + s / 2, s * 0.96); ctx.restore(); };
 export function drawBcPanel(ctx, game) {

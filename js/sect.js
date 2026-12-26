@@ -1,10 +1,11 @@
 // Tông môn ở thế giới chính: Động phủ của Tạ Diệm (công trình nâng cấp bằng vật liệu mang về từ các thế giới).
 // Xuyên giới để lấy sức mạnh → mang vật liệu về → xây động phủ ở Ma Tình Tông. Chỉ xây / thu / luyện khi đang ở thế giới chính.
-import { bus, assets } from './core.js?v=251760';
-import { ITEMS, SIDE } from './data.js?v=251760';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=251760';
-import { Ally } from './entities.js?v=251760';
-import { save } from './quest.js?v=251760';
+import { bus, assets } from './core.js?v=290176';
+import { ITEMS, SIDE } from './data.js?v=290176';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=290176';
+import { Ally } from './entities.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', OK = '#8ff09a', BAD = '#ff8f80';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
@@ -216,7 +217,7 @@ export function drawNpcInfo(ctx, game, W, H) {
   text(ctx, name, x + 220, y + 46, 24, GOLD, { bold: true });
   text(ctx, I.title, x + 220, y + 72, 14, '#ffcf7a', { max: 380 });
   let yy = y + 104; ctx.font = `13px ${FONT}`; let line = '';
-  for (const wd of I.desc.split(' ')) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > 370 && line) { text(ctx, line, x + 220, yy, 13, INK); line = wd; yy += 19; } else line = t; } if (line) { text(ctx, line, x + 220, yy, 13, INK); yy += 19; }
+  for (const wd of tach(I.desc)) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > 370 && line) { text(ctx, line, x + 220, yy, 13, INK); line = wd; yy += 19; } else line = t; } if (line) { text(ctx, line, x + 220, yy, 13, INK); yy += 19; }
   if (I.bond) { const o = bondState(st)[I.bond], l = bondLv(o.v); yy += 10; text(ctx, `Hảo cảm: ${'♥'.repeat(l)}${'♡'.repeat(5 - l)}  (${o.v})`, x + 220, yy, 14, '#ff8fb5', { bold: true }); yy += 20;
     const b = BONDS.find(z => z.id === I.bond); if (b && b.dual) text(ctx, l >= 4 ? 'Song tu: đã mở (Tông môn › Hảo cảm)' : 'Song tu: mở ở hảo cảm tầng 4', x + 220, yy, 12, l >= 4 ? OK : DIM);
     if (st.dualBuff && st.dualBuff.who === I.bond && st.dualBuff.until > Date.now()) text(ctx, `Đang hưởng song tu: còn ${Math.ceil((st.dualBuff.until - Date.now()) / 60000)} phút`, x + 220, yy + 18, 12, OK); }
@@ -369,7 +370,7 @@ const isTD = st => !st.hero || st.hero === 'tadiem';
 function hqState(st) { st.hq = st.hq || {}; for (const q of HQ) st.hq[q.id] = st.hq[q.id] || { have: 0, seen: false, done: false }; st.hqW = st.hqW || {}; return st.hq; }
 function sysLine(msg) { toast(msg, true); }
 function hqProgress(ev, n = 1, abs = null) {
-  const st = G && G.state; if (!st || !st.flags || !st.flags.system_on || !isTD(st)) return; const H = hqState(st);
+  const st = G && G.state; if (!st || st.online || !st.flags || !st.flags.system_on || !isTD(st)) return; const H = hqState(st);   // bản Online không có Hệ thống và nguyên điểm
   for (const q of HQ) { if (q.ev !== ev) continue; const o = H[q.id]; if (o.done) continue;
     o.have = Math.min(q.need, abs != null ? Math.max(o.have, abs) : o.have + n);
     if (!o.seen && o.have > 0) { o.seen = true; sysLine(`【Hệ thống】Phát hiện nhiệm vụ ẩn: ${q.name}`); }
@@ -470,7 +471,7 @@ export function statusLines(id) {
 }
 const ST_WORD = [[/đóng băng/i, 'bang'], [/choáng/i, 'choang'], [/làm chậm|trói chân/i, 'cham'], [/chảy máu/i, 'chay'], [/thiêu đốt/i, 'bong'], [/độc/i, 'doc'], [/phá giáp/i, 'pha'], [/suy yếu/i, 'yeu'], [/phong ấn/i, 'tram'], [/nghịch lưu/i, 'nghichhuyet']];
 export function skillStatuses(s) { const out = new Set(); if (s.st) out.add(s.st); for (const [re, id] of ST_WORD) if (re.test(s.desc || '')) out.add(id); return [...out].filter(id => (globalThis.__STATUS || {})[id]); }
-function wrap(ctx, str, max, sz) { ctx.font = `${sz}px ${FONT}`; const out = []; let line = ''; for (const w of String(str).split(' ')) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; }
+function wrap(ctx, str, max, sz) { ctx.font = `${sz}px ${FONT}`; const out = []; let line = ''; for (const w of tach(str)) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; }
 const STAT_NAME = { hp: 'Khí huyết', atk: 'Công lực', def: 'Hộ thể', qi: 'Chân khí', spd: 'Thân pháp' };
 // bảng chi tiết khi bấm vào một kĩ năng nhánh 2 (vẽ đè lên bảng)
 export function drawSideInfo(ctx, game, id) {

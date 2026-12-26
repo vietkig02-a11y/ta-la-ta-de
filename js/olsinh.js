@@ -2,17 +2,17 @@
 //                              · Về làng (miễn phí, đi ngay)
 // Gục ngã không mất kinh nghiệm, trừ khi điểm đồ sát từ 5 trở lên (olpk.js)
 // Treo máy tự đánh: có Phượng Vũ thì tự dùng (tắt được), không có thì nằm chờ, quá 90 giây mới tự về làng.
-import { W, H, bus } from './core.js?v=251760';
-import { ui, button, toast, note } from './ui.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { addText, addFx } from './combat.js?v=251760';
-import { OL_SAFE, olMobGold } from './oldata.js?v=251760';
-import { karma, karmaLoss } from './olpk.js?v=251760';
-import { olCity } from './online.js?v=251760';
-import { vitalRevive } from './olvital.js?v=251760';
-import { dgItemIcon, dgQuit } from './olextra.js?v=251760';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=251760';
-import { art, cell } from './olart.js?v=251760';
+import { W, H, bus } from './core.js?v=290176';
+import { ui, button, toast, note } from './ui.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { addText, addFx } from './combat.js?v=290176';
+import { OL_SAFE, olMobGold } from './oldata.js?v=290176';
+import { karma, karmaLoss } from './olpk.js?v=290176';
+import { olCity } from './online.js?v=290176';
+import { vitalRevive } from './olvital.js?v=290176';
+import { dgItemIcon, dgQuit } from './olextra.js?v=290176';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=290176';
+import { art, cell } from './olart.js?v=290176';
 
 export const RZ_WAIT = 10;
 const AUTO_TOWN = 90, G = () => globalThis.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN');

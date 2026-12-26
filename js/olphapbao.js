@@ -13,16 +13,17 @@
 //    Tách thức tỉnh nhận lại 20% nguyên liệu, thức tỉnh lại sẽ gieo tỉ lệ mới.
 //  Ảnh: ol_pb.webp (6 phái × chính / ma) · pfx_x16_pb_on* (hộ thể) · pfx_x16_pb_<phái><đạo> (chiêu) · olu_moi (nguyên liệu) — Gemini vẽ
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=251760';
-import { addText, addFx, fx } from './combat.js?v=251760';
-import { ui, button, toast, note, FONT } from './ui.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
-import { art, cell, cover } from './olart.js?v=251760';
-import { OL_CLASSES, OL_CLASS_IDS, OL_ATTR, OL_RANGE, olBranch } from './oldata.js?v=251760';
-import { askBox } from './olbao.js?v=251760';
-import { skImg, skStrike } from './olskfx.js?v=251760';
-import { bite } from './olfx.js?v=251760';
+import { W, H, bus, gfx } from './core.js?v=290176';
+import { addText, addFx, fx } from './combat.js?v=290176';
+import { ui, button, toast, note, FONT } from './ui.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=290176';
+import { art, cell, cover } from './olart.js?v=290176';
+import { OL_CLASSES, OL_CLASS_IDS, OL_ATTR, OL_RANGE, olBranch } from './oldata.js?v=290176';
+import { askBox } from './olbao.js?v=290176';
+import { skImg, skStrike } from './olskfx.js?v=290176';
+import { bite } from './olfx.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 export const PB_MAX = 30, PB_AWLV = 60, PB_BUFF = 0.3, PB_SWAP = 20;
 const pbR = p => { const o = p.state && p.state.ol, C = o && OL_CLASSES[o.cls]; return C && C.ranged ? OL_RANGE.far + 300 : OL_RANGE.near + 360; };   // tầm chiêu của pháp bảo: phủ gần kín màn hình quanh người (đánh xa 860, cận chiến 680)
@@ -141,7 +142,7 @@ export function pbPlayer(ctx, p, front) { const o = p.state && p.state.ol; if (!
 // ---------- BẢNG ----------
 const dur = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d} ngày ${h} giờ` : h ? `${h} giờ ${m} phút` : m ? `${m} phút ${s % 60} giây` : `${s} giây`; };
 function costRow(ctx, o, C, x, y, w) { const L = Object.entries(C), s = 46, cw = Math.min(82, w / L.length); L.forEach(([k, n], i) => { const cx = x + i * cw, have = k === 'gold' ? o.gold : pbmN(o, k), ok = have >= n; if (k === 'gold') { ctx.fillStyle = 'rgba(16,11,8,0.92)'; ctx.beginPath(); ctx.roundRect(cx, y, s, s, 7); ctx.fill(); cell(ctx, 'olu_moi', 4, 3, 9, cx + s / 2, y + s / 2, s); ctx.strokeStyle = 'rgba(255,215,110,0.8)'; ctx.lineWidth = 1.5; ctx.stroke(); } else pbmIcon(ctx, k, cx, y, s); const kf = v => v >= 1e6 ? (v / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + 'tr' : v >= 1e4 ? Math.round(v / 1000) + 'k' : String(v); txt(ctx, k === 'gold' ? kf(n) : `${have > 999 ? '999+' : have}/${n}`, cx + s / 2, y + s + 16, 13, ok ? '#9fe68a' : '#ff9a7a', { align: 'center', bold: true, max: cw + 6 }); }); return y + s + 24; }
-function wrap(ctx, s, x, y, w, sz, lh, col, n = 6) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = q => { if (i < n) txt(ctx, q, x, y + i * lh, sz, col); i++; }; for (const k of s.split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { put(l); l = k; } else l = q; } if (l) put(l); return y + Math.min(i, n) * lh; }
+function wrap(ctx, s, x, y, w, sz, lh, col, n = 6) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = q => { if (i < n) txt(ctx, q, x, y + i * lh, sz, col); i++; }; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { put(l); l = k; } else l = q; } if (l) put(l); return y + Math.min(i, n) * lh; }
 export function drawPbPanel(ctx, game) {
   if (now() - (ui.pbT || 0) > 600) ui.pbPick = false; ui.pbT = now();
   const o = game.state.ol, S = pbState(o), br = olBranch(o), w = 1190, h = 672, x = W / 2 - w / 2, y = H / 2 - h / 2, C = OL_CLASSES[o.cls], at = OL_ATTR.find(a => a.id === C.main).name; ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.985 });

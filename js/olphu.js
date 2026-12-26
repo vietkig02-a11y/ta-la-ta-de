@@ -8,21 +8,22 @@
 //  · Hiệu ứng nào lên cũng có hào quang riêng (trừ Nghịch Lân, Sát Thần, Liệt Giáp: chỉ cộng số). Cùng lúc nhiều nhất 3 hiệu ứng: đủ 3 thì hiệu ứng khác chờ có chỗ trống mới lên
 //  Ảnh: olu_phu5 … olu_phu1.webp (4×3 biểu tượng, mỗi cấp phù một dáng: giấy vàng → lụa → ngọc bản → kim phù → long tinh lệnh) · olu_phn.webp (ba phù của nhẫn và Hồi Xuân Phù: 5 cột cấp × 4 hàng) · olu_ph_<id>.webp (hào quang 4×2 khung) — Gemini vẽ theo lối hào quang bản cốt truyện
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=251760';
-import { addText, addFx } from './combat.js?v=251760';
-import { ui, button, toast, note, FONT } from './ui.js?v=251760';
-import { snLuck } from './oldv.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=251760';
-import { art, cell, cover, play } from './olart.js?v=251760';
-import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=251760';
-import { dtClear } from './oldt.js?v=251760';
-import { askBox } from './olbao.js?v=251760';
-import { petLuck } from './olpetd.js?v=251760';
-import { PNU } from './oldata.js?v=251760';
-import { inTown, townOnly } from './olkham.js?v=251760';
-import { HX } from './olx.js?v=251760';
-import { skStrike, skImg } from './olskfx.js?v=251760';
+import { W, H, bus, gfx } from './core.js?v=290176';
+import { addText, addFx } from './combat.js?v=290176';
+import { ui, button, toast, note, FONT } from './ui.js?v=290176';
+import { snLuck } from './oldv.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=290176';
+import { art, cell, cover, play } from './olart.js?v=290176';
+import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=290176';
+import { dtClear } from './oldt.js?v=290176';
+import { askBox } from './olbao.js?v=290176';
+import { petLuck } from './olpetd.js?v=290176';
+import { PNU } from './oldata.js?v=290176';
+import { inTown, townOnly } from './olkham.js?v=290176';
+import { HX } from './olx.js?v=290176';
+import { skStrike, skImg } from './olskfx.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const VK = ['vukhi'], TH = ['mu', 'ao', 'quan', 'giay'], CH = ['giay', 'dai', 'hoyen'], TR = ['nhan', 'daychuyen', 'ngocboi'], p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', fmt = n => Math.round(n).toLocaleString('vi-VN');
 const HX_S = 6;   // Hồi Xuân Phù kéo dài mấy giây
@@ -155,7 +156,7 @@ function phuOff1(game, it, i) { const st = game.state; if (!it.ph || !it.ph[i]) 
 const have = (I, id, g) => (I[pkey(id, g)] || 0) + (I[pkey(id, g, 1)] || 0);
 function merge(game, id, g, all) { const st = game.state, I = phuInv(st), c = PH_MERGE[g - 2]; if (g <= 1) return; if (have(I, id, g) < 5) return toast(`Cần 5 lá ${PH[id].name} cấp ${g}.`, false); let made = 0; while (have(I, id, g) >= 5) { if (st.ol.gold < c) { if (!made) toast(`Cần ${fmt(c)} bạc.`, false); break; } st.ol.gold -= c; const r = (I[pkey(id, g, 1)] || 0) >= 5 && (I[pkey(id, g)] || 0) === 0; let left = 5; for (const k of [pkey(id, g), pkey(id, g, 1)]) { const n = Math.min(left, I[k] || 0); if (n) { givePhu(st, k, -n); left -= n; } } givePhu(st, pkey(id, g - 1, r)); made++; K().sel = pkey(id, g - 1, r); if (!all) break; } if (made) { toast(`Hợp thành ${made} lá ${PH[id].name} cấp ${g - 1}`, true); bus.emit('sfx', 'upgrade'); save(st); } }
 function refine(game, k, it, i) { const st = game.state, { id, g } = pparse(k), c = PH_REFINE[g - 1]; if (!needRf(k)) return; if (!pay(game, c)) return; if (it) { it.ph[i] = pkey(id, g, 1); globalThis.__olPhuDirty(); } else { givePhu(st, k, -1); givePhu(st, pkey(id, g, 1)); K().sel = pkey(id, g, 1); } toast(`Tinh luyện xong ${PH[id].name} cấp ${g}: hết tác dụng phụ`, true); bus.emit('sfx', 'upgrade'); save(st); }
-function wrap(ctx, s, x, y, w, sz, lh, col, max = 9) { ctx.font = `${sz}px ${FONT}`; const L = []; let l = ''; for (const q of s.split(' ')) { const t = l ? l + ' ' + q : q; if (ctx.measureText(t).width > w && l) { L.push(l); l = q; } else l = t; } if (l) L.push(l); L.slice(0, max).forEach((t, i) => txt(ctx, t, x, y + i * lh, sz, col)); return Math.min(max, L.length) * lh; }
+function wrap(ctx, s, x, y, w, sz, lh, col, max = 9) { ctx.font = `${sz}px ${FONT}`; const L = []; let l = ''; for (const q of tach(s)) { const t = l ? l + ' ' + q : q; if (ctx.measureText(t).width > w && l) { L.push(l); l = q; } else l = t; } if (l) L.push(l); L.slice(0, max).forEach((t, i) => txt(ctx, t, x, y + i * lh, sz, col)); return Math.min(max, L.length) * lh; }
 let lt = 0;
 export const tabNgocPhu = (ctx, x, y, on) => { button(ctx, 'Khảm ngọc', x, y, 132, 34, () => { ui.panel = 'olgem'; }, { size: 14.5, primary: on === 0 }); button(ctx, 'Yếm phù', x + 138, y, 132, 34, () => { ui.panel = 'olphu'; }, { size: 14.5, primary: on === 1 }); };
 export function drawPhuPanel(ctx, game) {

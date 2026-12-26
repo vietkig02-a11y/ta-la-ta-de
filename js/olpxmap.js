@@ -6,9 +6,9 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=251760';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=251760';
-import { pathEdge } from './edgefx.js?v=251760';
+import { assets } from './core.js?v=290176';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=290176';
+import { pathEdge } from './edgefx.js?v=290176';
 
 export const PS = 4;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };

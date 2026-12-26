@@ -1,8 +1,8 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand, gfx } from './core.js?v=251760';
-import { floatDraw, floatFree, dot } from './nhe.js?v=251760';
-import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=251760';
-import { ttMul, ttShield, ttAfter } from './thanthong.js?v=251760';
+import { assets, bus, dist, rand, gfx } from './core.js?v=290176';
+import { floatDraw, floatFree, dot } from './nhe.js?v=290176';
+import { suppress, realmAtk, REALM_RULE, skillBonus, heroCls, SWORD_SIDE, BINH_BY } from './data.js?v=290176';
+import { ttMul, ttShield, ttAfter } from './thanthong.js?v=290176';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -142,7 +142,7 @@ export class Projectile {
         damage(t, this.dmg, this.owner, { projectile: true, stagger: 0.25, olExec: this.olExec, olK: this.olK });
         if (this.olKnock && !t.dead) { t.kx = Math.cos(this.ang) * 360; t.ky = Math.sin(this.ang) * 260; }
         if (this.bloom && !t.dead) t.hgEmbed = { t: 0.7, dmg: this.dmg * 0.9, owner: this.owner };   // Kiếm Khí Nhập Thể: cắm vào thân, chốc lát nở thành Bách Hoa Điêu Linh
-        if (this.heroArt) { if (!(this.skk && globalThis.__olSk && globalThis.__olSk.burst(this.skk, this.x, this.y, this.ang, this.sksize))) pfx(this.heroHit, this.x, this.y - 10, { s: fitS(this.heroHit, 150), speed: 1.4, world: true }); if (this.heroSt) applyStatus(t, this.heroSt, 3); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: `rgb(${this.heroCol.join(',')})` }); bus.emit('sfx', 'qihit'); } else {
+        if (this.heroArt) { if (!(this.skk && globalThis.__olSk && globalThis.__olSk.burst(this.skk, this.x, this.y, this.ang, this.sksize, this.nh))) pfx(this.heroHit, this.x, this.y - 10, { s: fitS(this.heroHit, 150), speed: 1.4, world: true }); if (this.heroSt) applyStatus(t, this.heroSt, 3); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: `rgb(${this.heroCol.join(',')})` }); bus.emit('sfx', 'qihit'); } else {
         petalBurst(this.x, this.y, 16, 260); pfx('bhdl', this.x, this.y - 10, { s: 0.75, speed: 1.4 }); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: '#ff9cc4' }); bus.emit('sfx', 'qihit'); }
         if (!this.skk) pfxDir('g_kiem_hit', t.x, t.y - 34, this.ang, { s: 0.85, speed: 1.3, fb: 'slash', fbS: 1.1 });
         if (!this.pierce) { this.life = 0; break; }
@@ -446,7 +446,7 @@ for (const n of RED_ARTS) if (PFX[n]) PFX[n + '_r'] = { ...PFX[n] };
 export function makeRedArts() {
   // bí danh dùng chung một ảnh: nếu ảnh gốc chưa cắt thì chỉ tạo khi được gọi tới (không ép cắt sớm)
   const alias = (to, from) => { const v = assets.real(from); if (v) assets.img[to] = v; else if (Object.getOwnPropertyDescriptor(assets.img, from)) { delete assets.img[to]; assets.stub(to, () => assets.img[from]); } };
-  alias('pfx/pfx_nks_slash', 'pfx/pfx_nks_kiemtran');
+  if (!assets.real('pfx/pfx_nks_slash')) alias('pfx/pfx_nks_slash', 'pfx/pfx_nks_kiemtran');   // nét chém thường có tệp riêng nhỏ; chưa có thì lấy tạm từ tờ kiếm trận
   // hiệu ứng của Ngụy Khi Sương đã có kênh trong suốt: lớp thường (rõ nét) + lớp cộng sáng (phát quang) dùng chung một ảnh
   for (const n of ['nks_ult', 'nks_vankiem', 'nks_kiemlac', 'nks_kiemtran', 'nks_slash', 'nks_kiemkhi']) alias('pfx/pfx_' + n + '_b', 'pfx/pfx_' + n);
   for (const n of RED_ARTS) for (const suf of ['', '_b']) {
@@ -515,7 +515,7 @@ const DRAW = {
       ctx.globalCompositeOperation = dim < 1 ? 'screen' : 'lighter'; ctx.globalAlpha = f.alpha * FX_CORE * dim; ctx.drawImage(im, sx, sy, m.fw, m.fh, dx, dy, dw, dh);
       return;
     }
-    ctx.imageSmoothingEnabled = false; if (f.add) ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = f.alpha * (f.add ? FX_GLOW : 1);
+    ctx.imageSmoothingEnabled = !!m.smooth; if (f.add) ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = f.alpha * (f.add ? FX_GLOW : 1);
     ctx.drawImage(im, sx, sy, m.fw, m.fh, dx, dy, dw, dh);
   },
   p(ctx, f, k) {

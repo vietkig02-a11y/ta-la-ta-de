@@ -1,24 +1,25 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { drawSectPanel } from './sect.js?v=251760';
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=251760';
-import { audio, toggleMute } from './sfx.js?v=251760';
-import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=251760';
-import { currentQuest, listSlots, SLOTS } from './quest.js?v=251760';
-import { atlases } from './entities.js?v=251760';
-import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=251760';
-import { drawEquip } from './equip.js?v=251760';
-import { drawArenaPanel } from './arena.js?v=251760';
-import { drawPvpPanel } from './pvp.js?v=251760';
-import { drawBCPanel } from './bicanh.js?v=251760';
-import { drawCDPanel } from './chedo.js?v=251760';
-import { drawTDCPanel } from './dienkich.js?v=251760';
-import { drawDQPanel } from './doiquyet.js?v=251760';
-import { drawVGPanel } from './vangioi.js?v=251760';
-import { drawDaoPanel, drawSheetUI } from './dao.js?v=251760';
-import { drawPetPanel } from './pets.js?v=251760';
-import { label as stamp } from './nhe.js?v=251760';
+import { drawSectPanel } from './sect.js?v=290176';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS, gfx } from './core.js?v=290176';
+import { audio, toggleMute } from './sfx.js?v=290176';
+import { heroCls, CLS_STATS, CHARACTERS, SKILLS, QUESTS, SCENES, REALMS, SPEAKERS, realmName, fmtPts, CM_RANKS, realmHp, realmAtk, REALM_RULE, SIDE, SIDE_KEYS, ITEMS, SIDE_MAX, sideCost, storyReserve, skillBonus, SKILL_STATS, sideOk, sideClsName, SIDE_CLS } from './data.js?v=290176';
+import { currentQuest, listSlots, SLOTS } from './quest.js?v=290176';
+import { atlases } from './entities.js?v=290176';
+import { DIFF, DIFF_NAME, setDiff, STATUS, drawStatusIcons } from './combat.js?v=290176';
+import { drawEquip } from './equip.js?v=290176';
+import { drawArenaPanel } from './arena.js?v=290176';
+import { drawPvpPanel } from './pvp.js?v=290176';
+import { drawBCPanel } from './bicanh.js?v=290176';
+import { drawCDPanel } from './chedo.js?v=290176';
+import { drawTDCPanel } from './dienkich.js?v=290176';
+import { drawDQPanel } from './doiquyet.js?v=290176';
+import { drawVGPanel } from './vangioi.js?v=290176';
+import { drawDaoPanel, drawSheetUI } from './dao.js?v=290176';
+import { drawPetPanel } from './pets.js?v=290176';
+import { label as stamp } from './nhe.js?v=290176';
+import { tach, PHONG, NGU, dich } from './olngu.js?v=290176';
 
-export const FONT = '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
+export const FONT = PHONG + '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 
 export const ui = { hideMenu: (() => { try { return localStorage.getItem('tld_hide_menu') === '1'; } catch (e) { return false; } })(), hideQuest: (() => { try { return localStorage.getItem('tld_hide_q') === '1'; } catch (e) { return false; } })(), guide: (() => { try { return localStorage.getItem('tld_guide') !== '0'; } catch (e) { return true; } })(), menu: null, skipping: false, buttons: [], toasts: [], notes: [], scroll: 0, branch: 0, pickSlot: null, quiz: null, clipY: null, dialog: null, panel: null, tab: 0, map: false, hideSkills: (() => { try { return localStorage.getItem('tld_hide_skills') === '1'; } catch (e) { return false; } })() };
@@ -39,7 +40,7 @@ function text(ctx, s, x, y, sz = 16, col = INK, opt = {}) {
   ctx.fillStyle = col; ctx.fillText(s, x, y); ctx.textAlign = 'left';
 }
 function wrap(ctx, s, maxW, sz) {
-  ctx.font = font(sz); const words = s.split(' '), lines = []; let cur = '';
+  ctx.font = font(sz); const words = tach(s), lines = []; let cur = '';
   for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
   if (cur) lines.push(cur); return lines;
 }
@@ -470,13 +471,14 @@ export function drawLabel(ctx, game, x, y, label, col = INK) {
 
 // ---------------- hội thoại ----------------
 // Dòng thoại có thể là mảng [người nói, lời, kiểu] hoặc đối tượng lấy từ file kịch bản JSON.
+const trCau = s => !s ? '' : NGU === 'vi' ? s : '\u2060' + dich(s);   // tiếng khác: dịch trọn câu trước rồi mới hiện dần từng chữ
 export function normLine(l) {
-  if (Array.isArray(l)) return { who: l[0], text: l[1], type: l[2] || (l[0] === null ? 'system' : l[0] === 'narrator' ? 'narration' : 'dialogue'), nm: l[3] };
+  if (Array.isArray(l)) return { who: l[0], text: trCau(l[1]), type: l[2] || (l[0] === null ? 'system' : l[0] === 'narrator' ? 'narration' : 'dialogue'), nm: l[3] };
   const who = l.speaker in SPEAKERS ? SPEAKERS[l.speaker] : l.speaker;
   let type = l.type || 'dialogue';
   if (who === 'narrator') type = 'narration';
   if (who === null && type === 'dialogue') type = 'system';
-  return { who, text: l.text || '', type, form: l.form, id: l.id };
+  return { who, text: trCau(l.text), type, form: l.form, id: l.id };
 }
 export function startDialog(lines, done, ask) { ui.dialog = { lines: lines.map(normLine), i: 0, t: 0, done, ask }; }
 // lựa chọn ở câu cuối (nhiệm vụ Online): ask = [{ tx, fn }]

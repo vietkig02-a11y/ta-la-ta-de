@@ -8,26 +8,27 @@
 //  · Quân nhu mua bằng tiên thạch cho cứ điểm phe mình: Kiên Sơn Phù, Thần Nỏ Phù. Cứ điểm mất máu thì không sửa lại được
 //  Người trong trận do máy điều khiển (olquan.js); có máy chủ thật thì chỉ thay nguồn người chơi, luật ở đây giữ nguyên.
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=251760';
-import { addText, addFx, fx } from './combat.js?v=251760';
-import { ui, button, toast, note, FONT } from './ui.js?v=251760';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
-import { art, cover } from './olart.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { serverNews } from './olbao.js?v=251760';
-import { label } from './nhe.js?v=251760';
-import { OL_MAPS, olMobGold } from './oldata.js?v=251760';
-import { spawnMob, olStats } from './online.js?v=251760';
-import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=251760';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, ogIcon } from './olgear.js?v=251760';
-import { randPhu, givePhu, phuName } from './olphu.js?v=251760';
-import { randGem, giveGem, gemName } from './olextra.js?v=251760';
-import { olBossOf } from './olquai.js?v=251760';
-import { teamOf } from './olbot.js?v=251760';
-import { walkable } from './olnav.js?v=251760';
-import { HX } from './olx.js?v=251760';
-import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=251760';
-import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=251760';
+import { W, H, bus, gfx } from './core.js?v=290176';
+import { addText, addFx, fx } from './combat.js?v=290176';
+import { ui, button, toast, note, FONT } from './ui.js?v=290176';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=290176';
+import { art, cover } from './olart.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { serverNews } from './olbao.js?v=290176';
+import { label } from './nhe.js?v=290176';
+import { OL_MAPS, olMobGold } from './oldata.js?v=290176';
+import { spawnMob, olStats } from './online.js?v=290176';
+import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=290176';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, ogIcon } from './olgear.js?v=290176';
+import { randPhu, givePhu, phuName } from './olphu.js?v=290176';
+import { randGem, giveGem, gemName } from './olextra.js?v=290176';
+import { olBossOf } from './olquai.js?v=290176';
+import { teamOf } from './olbot.js?v=290176';
+import { walkable } from './olnav.js?v=290176';
+import { HX } from './olx.js?v=290176';
+import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=290176';
+import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, raise, banner, mark, marksTick, mmss } = K, G = () => globalThis.__tldGame;
 export const SON_LV = 20, SID = 'ol_sonchien'; DAILY.son = 3;
@@ -158,7 +159,7 @@ function muaQN(game, D, q) { const o = game.state.ol, B = D.bf[D.team]; if ((o.t
 export function drawQnPanel(ctx, game) {
   const D = game._inst, o = game.state.ol; if (!D || D.kind !== 'son' || D.done) { ui.panel = null; return; } const w = 684, h = 372, x = W / 2 - w / 2, y = H / 2 - h / 2; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.96, col: PHE[D.team].col }); txt(ctx, 'Quân nhu', x + 28, y + 42, 25, GOLD, { bold: true }); txt(ctx, 'Trận vẫn đang tiếp diễn.', x + 152, y + 41, 14, DIM, { max: 190 }); txt(ctx, `Tiên thạch: ${o.tt || 0} ✦`, x + w - 74, y + 40, 17, '#ffd76a', { align: 'right', bold: true }); button(ctx, '✕', x + w - 52, y + 14, 36, 34, () => { ui.panel = null; }, { size: 14 });
   QN.forEach((q, i) => { const cw = 204, cx = x + 24 + i * (cw + 12), cy = y + 64, t = q[0] === 'pha' ? D.pha : D.bf[D.team][q[0]], left = ((t || 0) - now()) / 1000; ctx.fillStyle = 'rgba(255,255,255,0.055)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, 286, 12); ctx.fill(); if (left > 0) { ctx.strokeStyle = '#9fe68a'; ctx.lineWidth = 2; ctx.stroke(); } wic(ctx, q[3], cx + cw / 2 - 48, cy + 10, 96); txt(ctx, q[1], cx + cw / 2, cy + 128, 18, '#ffe9b0', { align: 'center', bold: true });
-    ctx.font = `14px ${FONT}`; const L = []; let c = ''; for (const s of q[4].split(' ')) { const z = c ? c + ' ' + s : s; if (ctx.measureText(z).width > cw - 24 && c) { L.push(c); c = s; } else c = z; } L.push(c); L.slice(0, 5).forEach((s, j) => txt(ctx, s, cx + cw / 2, cy + 152 + j * 18, 14, INK, { align: 'center', max: cw - 16 })); txt(ctx, left > 0 ? `còn ${mmss(left)}` : `kéo dài ${q[5] / 60} phút`, cx + cw / 2, cy + 238, 13.5, left > 0 ? '#9fe68a' : DIM, { align: 'center', bold: left > 0 }); button(ctx, `${q[2]} tiên thạch`, cx + 20, cy + 246, cw - 40, 34, () => muaQN(game, D, q), { size: 14.5, primary: (o.tt || 0) >= q[2] }); });
+    ctx.font = `14px ${FONT}`; const L = []; let c = ''; for (const s of tach(q[4])) { const z = c ? c + ' ' + s : s; if (ctx.measureText(z).width > cw - 24 && c) { L.push(c); c = s; } else c = z; } L.push(c); L.slice(0, 5).forEach((s, j) => txt(ctx, s, cx + cw / 2, cy + 152 + j * 18, 14, INK, { align: 'center', max: cw - 16 })); txt(ctx, left > 0 ? `còn ${mmss(left)}` : `kéo dài ${q[5] / 60} phút`, cx + cw / 2, cy + 238, 13.5, left > 0 ? '#9fe68a' : DIM, { align: 'center', bold: left > 0 }); button(ctx, `${q[2]} tiên thạch`, cx + 20, cy + 246, cw - 40, 34, () => muaQN(game, D, q), { size: 14.5, primary: (o.tt || 0) >= q[2] }); });
 }
 
 // ---------- VÀO TRẬN ----------

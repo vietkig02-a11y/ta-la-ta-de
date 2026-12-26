@@ -9,31 +9,31 @@
 //  ĐANG LÀ BẢN GIẢ LẬP: người bang khác và đạo hữu cùng bang do máy điều khiển (olquan.js). Có máy chủ thật thì chủ mạch, máu mạch,
 //  người trong khu lấy từ mạng; luật trong luat(), vo(), thuTick() giữ nguyên.
 // ============================================================
-import { W, H, bus, gfx, assets, isBmp } from './core.js?v=251760';
-import { SCENES } from './data.js?v=251760';
-import { addText, addFx, fx } from './combat.js?v=251760';
-import { ui, button, toast, note, FONT } from './ui.js?v=251760';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
-import { label } from './nhe.js?v=251760';
-import { art, cover } from './olart.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { serverNews, askBox } from './olbao.js?v=251760';
-import { OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=251760';
-import { olStats, olGainExp, skLvOf } from './online.js?v=251760';
-import { powerOf } from './olluat.js?v=251760';
-import { ogState, ogRecalc } from './olgear.js?v=251760';
-import { olBranch } from './oldata.js?v=251760';
-import { outfitCode, vkInfo } from './olvk.js?v=251760';
-import { ofSetInfo } from './olforge.js?v=251760';
-import { BANGS, nameOf, rng, botFit } from './olbot.js?v=251760';
-import { walkable } from './olnav.js?v=251760';
-import { teleOut } from './oltele.js?v=251760';
-import { instKit, emblem } from './olinst.js?v=251760';
-import { setKhu, KHU_MAX } from './olcity.js?v=251760';
-import { bic } from './olbxh.js?v=251760';
-import { ghOf } from './oldv.js?v=251760';
-import { HX } from './olx.js?v=251760';
-import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=251760';
+import { W, H, bus, gfx, assets, isBmp } from './core.js?v=290176';
+import { SCENES } from './data.js?v=290176';
+import { addText, addFx, fx } from './combat.js?v=290176';
+import { ui, button, toast, note, FONT } from './ui.js?v=290176';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=290176';
+import { label } from './nhe.js?v=290176';
+import { art, cover } from './olart.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { serverNews, askBox } from './olbao.js?v=290176';
+import { OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=290176';
+import { olStats, olGainExp, skLvOf } from './online.js?v=290176';
+import { powerOf } from './olluat.js?v=290176';
+import { ogState, ogRecalc } from './olgear.js?v=290176';
+import { olBranch } from './oldata.js?v=290176';
+import { outfitCode, vkInfo } from './olvk.js?v=290176';
+import { ofSetInfo } from './olforge.js?v=290176';
+import { BANGS, nameOf, rng, botFit } from './olbot.js?v=290176';
+import { walkable } from './olnav.js?v=290176';
+import { teleOut } from './oltele.js?v=290176';
+import { instKit, emblem } from './olinst.js?v=290176';
+import { setKhu, KHU_MAX } from './olcity.js?v=290176';
+import { bic } from './olbxh.js?v=290176';
+import { ghOf } from './oldv.js?v=290176';
+import { HX } from './olx.js?v=290176';
+import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=290176';
 
 const K = instKit(), { TABS, VIEW, LEFT } = K, G = () => globalThis.__tldGame;
 export const LM_LV = 15, KHU_LM = 5, UP_TT = 10;
@@ -307,6 +307,6 @@ globalThis.__olLmKhu = (o, sid) => { const m = MB[sid]; if (!m) return null; con
 // đặt lại chín mạch về lúc đầu (thử nghiệm)
 function datLai() { const g = G(), o = g.state.ol; if (S) don(g); o.lm = null; lmOf(o); }
 // mã admin9: có bang cấp 6, kho bang 200 tiên thạch, mình thêm 100, đủ bốn thú cưỡi, chín mạch về lúc đầu
-globalThis.__olGift9 = game => { const o = game.state.ol, moi = !o.bang, B = globalThis.__olBangThu(game); B.tt = (B.tt || 0) + 200; o.tt = (o.tt || 0) + 100; B.mo = { ...(B.mo || {}), hac: 1, sutu: 1, phuong: 1 }; o.mounts = o.mounts || {}; o.mounts.ngukiem = 1; datLai(); save(game.state); return `${moi ? `Lập sẵn bang ${B.n} (cấp 6, 12 đạo hữu). ` : `Bang ${B.n} đạt cấp ${B.lv}. `}Kho bang +200 tiên thạch, bản thân +100 tiên thạch, mở đủ bốn thú cưỡi, đặt lại chín linh mạch. Vào Hoạt động, mục Chiến trường, chọn Chiếm Linh Mạch.`; };
+globalThis.__olGift9 = game => { const o = game.state.ol, moi = !o.bang, B = globalThis.__olBangThu(game); B.tt = (B.tt || 0) + 200; o.tt = (o.tt || 0) + 100; B.mo = { ...(B.mo || {}), hac: 1, sutu: 1, phuong: 1, rong: 1 }; o.mounts = o.mounts || {}; o.mounts.ngukiem = 1; datLai(); save(game.state); return `${moi ? `Lập sẵn bang ${B.n} (cấp 6, 12 đạo hữu). ` : `Bang ${B.n} đạt cấp ${B.lv}. `}Kho bang +200 tiên thạch, bản thân +100 tiên thạch, mở đủ các thú cưỡi, đặt lại chín linh mạch. Vào Hoạt động, mục Chiến trường, chọn Chiếm Linh Mạch.`; };
 globalThis.__olLm = { S: () => S, so: soNguoi, datLai, lmOf, toan: (b, n) => S && toan(G(), S, b, n || 3), vo: by => vo(G(), by || S.T.me), don, nen: () => { nT = 1; nen(G(), 0); }, thu: () => { TH.t = 60; thuTick(G(), 0); } };
 void GOLD; void H;

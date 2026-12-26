@@ -1,16 +1,17 @@
 // SẢNH bản Online: mỗi nhân vật một cảnh riêng (olu_sanh_<hệ>, tranh AI vẽ), nhân vật đứng thở giữa sảnh cùng thần binh
 //  · Chọn nhân vật: 3 ô bên trái, thông tin bên phải · Tạo nhân vật: sáu người trên sáu ngọn núi, chạm để lại gần, đặt tên rồi vào game
-import { W, H, input } from './core.js?v=251760';
-import { ui, button, portrait, FONT } from './ui.js?v=251760';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=251760';
-import { art } from './olart.js?v=251760';
-import { atlases } from './entities.js?v=251760';
-import { idlePose } from './sprites.js?v=251760';
-import { OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SECT, OL_HOME, OL_BRANCH, olTitle } from './oldata.js?v=251760';
-import { ROLE, ROLE_OF, MELEE_K, isMelee } from './olluat.js?v=251760';
-import { drawVk, vkInfo } from './olvk.js?v=251760';
-import { askName } from './olnhap.js?v=251760';
-import { skImg } from './olskfx.js?v=251760';
+import { W, H, input } from './core.js?v=290176';
+import { ui, button, portrait, FONT } from './ui.js?v=290176';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=290176';
+import { art } from './olart.js?v=290176';
+import { atlases } from './entities.js?v=290176';
+import { idlePose } from './sprites.js?v=290176';
+import { OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SECT, OL_HOME, OL_BRANCH, olTitle } from './oldata.js?v=290176';
+import { ROLE, ROLE_OF, MELEE_K, isMelee } from './olluat.js?v=290176';
+import { drawVk, vkInfo } from './olvk.js?v=290176';
+import { askName } from './olnhap.js?v=290176';
+import { skImg } from './olskfx.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const BG = { cur: null, prev: null, t: 0 };
@@ -26,8 +27,8 @@ function hero(ctx, cls, x, y, sc, o, nhe) {
   const C = OL_CLASSES[cls], t = performance.now() / 1000, U = FIG[cls] = FIG[cls] || {};
   ctx.save(); ctx.fillStyle = 'rgba(10,6,4,0.34)'; ctx.beginPath(); ctx.ellipse(x, y + 4, 46 * sc, 11 * sc, 0, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(x, y - 60 * sc, 10, x, y - 60 * sc, 110 * sc); gr.addColorStop(0, rgb(C.col, 0.2)); gr.addColorStop(1, rgb(C.col, 0)); ctx.fillStyle = gr; ctx.fillRect(x - 120 * sc, y - 180 * sc, 240 * sc, 240 * sc); ctx.restore();
   const lk = globalThis.__olLook ? globalThis.__olLook(o || { cls, noOutfit: true }) : null, A = lk || atlases[WALK[cls]] || atlases.tadiem; if (A.need) A.need(); const vk = f => { if (!(o && o.noVk)) drawVk(ctx, U, x, y, 0, sc, { ...(o ? vkInfo({ ol: o }) : { cls, br: 'p', tier: 0 }), front: f, still: 1 }); };
-  const mu = o && globalThis.__olMucOn && globalThis.__olMucOn(o); if (mu) { globalThis.__olMucVong(ctx, x, y, sc); globalThis.__olMucAura(ctx, x, y, sc, false); }
-  if (globalThis.__olOrbit) globalThis.__olOrbit(ctx, cls, (o && o.br) || 'p', x, y, sc, false, o); vk(false); if (A.m && A.m.anims) { if (A.m.anims.idle) { const q = idlePose(A, U, 0); A.draw(ctx, q[0], 0, q[1], x, y, sc); } else A.draw(ctx, 'walk', 0, 0, x, y + Math.sin(t * 2) * 1.5, sc); } vk(true); if (globalThis.__olOrbit) globalThis.__olOrbit(ctx, cls, (o && o.br) || 'p', x, y, sc, true, o); if (mu) globalThis.__olMucAura(ctx, x, y, sc, true);
+  const mu = o && globalThis.__olMucOn && globalThis.__olMucOn(o); if (mu) { globalThis.__olMucVong(ctx, x, y, sc, 1, mu); globalThis.__olMucAura(ctx, x, y, sc, false, 0, 0, mu); }
+  if (globalThis.__olOrbit) globalThis.__olOrbit(ctx, cls, (o && o.br) || 'p', x, y, sc, false, o); vk(false); if (A.m && A.m.anims) { if (A.m.anims.idle) { const q = idlePose(A, U, 0); A.draw(ctx, q[0], 0, q[1], x, y, sc); } else A.draw(ctx, 'walk', 0, 0, x, y + Math.sin(t * 2) * 1.5, sc); } vk(true); if (globalThis.__olOrbit) globalThis.__olOrbit(ctx, cls, (o && o.br) || 'p', x, y, sc, true, o); if (mu) globalThis.__olMucAura(ctx, x, y, sc, true, 0, 0, mu);
   if (!nhe) for (let i = 0; i < 16; i++) { const u = (t * 0.07 + i * 0.137) % 1, px = x + Math.sin(i * 5.1 + t * 0.3) * 260, py = y + 30 - u * 460; ctx.fillStyle = rgb(C.col, 0.75 * Math.sin(u * 3.14)); ctx.beginPath(); ctx.arc(px, py, 1.4 + (i % 3) * 0.7, 0, 7); ctx.fill(); }
 }
 const title = (ctx, s, y = 58) => { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 12; txt(ctx, s, W / 2, y, 34, '#ffe9b0', { align: 'center', bold: true }); ctx.restore(); };
@@ -87,4 +88,4 @@ export function drawOlCreate(ctx, game, onDone, onBack) {
   button(ctx, '◀ Xem cả sáu người', 28 - off, 24, 230, 46, () => { S.sel = null; }, { size: 16 }); button(ctx, '◀', W / 2 - 236, 372, 56, 72, () => qua(-1), { size: 24 }); button(ctx, '▶', W / 2 + 180, 372, 56, 72, () => qua(1), { size: 24 });
   const nm = S.nm || ''; button(ctx, nm ? `Tên: ${nm}  ✎` : '✎  Đặt tên nhân vật', W / 2 - 320, H - 78, 300, 56, () => askName(nm, v => { S.nm = v; }), { size: 18 }); button(ctx, 'VÀO GAME', W / 2 + 20, H - 78, 300, 56, () => { if (!S.nm) return askName('', v => { S.nm = v; onDone(S.sel, v); }); onDone(S.sel, S.nm); }, { primary: true, size: 22 }); ctx.restore();
 }
-function wrap(ctx, s, x, y, w, sz, lh, col) { ctx.font = `${sz}px sans-serif`; let l = '', k = 0; for (const q of s.split(' ')) { const n = l ? l + ' ' + q : q; if (ctx.measureText(n).width > w && l) { txt(ctx, l, x, y + k++ * lh, sz, col); l = q; } else l = n; } if (l) txt(ctx, l, x, y + k * lh, sz, col); }
+function wrap(ctx, s, x, y, w, sz, lh, col) { ctx.font = `${sz}px sans-serif`; let l = '', k = 0; for (const q of tach(s)) { const n = l ? l + ' ' + q : q; if (ctx.measureText(n).width > w && l) { txt(ctx, l, x, y + k++ * lh, sz, col); l = q; } else l = n; } if (l) txt(ctx, l, x, y + k * lh, sz, col); }

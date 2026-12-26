@@ -4,21 +4,22 @@
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; mỗi dòng tiềm năng chứa được bao nhiêu điểm tùy cấp linh thú, cả bốn dòng đều đầy được. Linh châu không khóa, đem bán ở chợ được.
 // · Thôn phệ: cho linh thú ăn trang bị thừa, mỗi món cho năng lượng theo phẩm và bậc; có độ no vơi dần theo giờ và giới hạn mỗi ngày.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import { OL_CLASSES } from './oldata.js?v=251760';
-import { orbTru } from './olkhoa.js?v=251760';
-import { W, H, bus, input } from './core.js?v=251760';
-import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=251760';
-import { ui, button, toast, note, FONT } from './ui.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { PETS, EGGS, drawPet, addPet } from './pets.js?v=251760';
-import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, procCh, petProc, petBonus, petLuck, eggRoll, eggOdds } from './olpetd.js?v=251760';
-import { olState } from './online.js?v=251760';
-import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=251760';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=251760';
-import { panel, txt, gbar } from './olui.js?v=251760';
-import { linhIcon, cell } from './olart.js?v=251760';
-import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=251760';
-import { serverNews, askBox } from './olbao.js?v=251760';
+import { OL_CLASSES } from './oldata.js?v=290176';
+import { orbTru } from './olkhoa.js?v=290176';
+import { W, H, bus, input } from './core.js?v=290176';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=290176';
+import { ui, button, toast, note, FONT } from './ui.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { PETS, EGGS, drawPet, addPet } from './pets.js?v=290176';
+import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, procCh, petProc, petBonus, petLuck, eggRoll, eggOdds } from './olpetd.js?v=290176';
+import { olState } from './online.js?v=290176';
+import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=290176';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=290176';
+import { panel, txt, gbar } from './olui.js?v=290176';
+import { linhIcon, cell } from './olart.js?v=290176';
+import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=290176';
+import { serverNews, askBox } from './olbao.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
@@ -195,8 +196,8 @@ function drawDex(ctx, o, x, y, w, h) {
   [...PIDS].sort((a, b) => OPET[a].w - OPET[b].w).forEach((id, i) => { const cw = 285, ch = 142, cx = x + 22 + (i % 4) * (cw + 6), cy = y + 70 + Math.floor(i / 4) * (ch + 6), C = colOf(id), has = own.has(id); ctx.fillStyle = has ? rgb(C, 0.14) : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 10); ctx.fill(); ctx.strokeStyle = rgb(C, has ? 0.8 : 0.3); ctx.lineWidth = has ? 2 : 1; ctx.stroke(); petArt(ctx, id, cx + 48, cy + 104, 88); txt(ctx, `${(O1[id] * 100).toFixed(O1[id] < 0.01 ? 2 : 1).replace('.', ',')}%`, cx + 48, cy + 126, 13.5, '#ffd76a', { align: 'center', bold: true });
     txt(ctx, PB[id].name, cx + 100, cy + 26, 15.5, rgb(C), { bold: true, max: cw - 108 }); txt(ctx, OPET[id].tag + (OPET[id].ty === 'a' ? ' · khi ra đòn' : ' · bị động'), cx + 100, cy + 46, 12.5, '#ffe9b0', { max: cw - 108 }); wrapL(ctx, petSay(id, PET_MAXLV), cx + 100, cy + 68, cw - 112, 13, 17, INK, 4); if (has) txt(ctx, '✓ đã có', cx + cw - 10, cy + ch - 10, 12, '#9fe68a', { align: 'right', bold: true }); });
 }
-function wrapL(ctx, s, x, y, w, sz, lh, col, n) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = t => { if (i < n) txt(ctx, t, x, y + i * lh, sz, col); i++; }; for (const k of s.split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { put(l); l = k; } else l = q; } if (l) put(l); }
-function wrap(ctx, s, cx, y, w, sz, lh, col, n) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = t => { if (i < n) txt(ctx, t, cx, y + i * lh, sz, col, { align: 'center' }); i++; }; for (const k of s.split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { put(l); l = k; } else l = q; } if (l) put(l); }
+function wrapL(ctx, s, x, y, w, sz, lh, col, n) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = t => { if (i < n) txt(ctx, t, x, y + i * lh, sz, col); i++; }; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { put(l); l = k; } else l = q; } if (l) put(l); }
+function wrap(ctx, s, cx, y, w, sz, lh, col, n) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = t => { if (i < n) txt(ctx, t, cx, y + i * lh, sz, col, { align: 'center' }); i++; }; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { put(l); l = k; } else l = q; } if (l) put(l); }
 // ---------- BẢNG DANH HIỆU (Y) ----------
 export function drawTitlePanel(ctx, game) {
   const st = game.state, o = pstate(st), w = 1010, h = 640, x = W / 2 - w / 2, y = H / 2 - h / 2, N = 8, P = Math.ceil(TITLES.length / N), pg = Math.min(P - 1, ui.tiPg || 0), got = TITLES.filter(t => tOk(o, t)).length;

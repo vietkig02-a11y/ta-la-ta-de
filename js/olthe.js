@@ -3,17 +3,18 @@
 //  Mở được ở hành trang (chạm hình món đồ) và khi xem thông tin người khác (chạm ô trang bị)
 //  ui.the = { it, br, worn, own }
 // ============================================================
-import { W, H } from './core.js?v=251760';
-import { ui, button, FONT } from './ui.js?v=251760';
-import { panel, txt, INK, DIM, GOLD } from './olui.js?v=251760';
-import { ogLines, ogIcon, ogName, ogKind, ogClsName, ogReq, ogStars, OG_STAR_COL, OG_Q, OG_SLOTS, PHAI, phaiOf, phaiBadge } from './olgear.js?v=251760';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=251760';
-import { PH, pparse, phuIcon, phuName, phuSay, phuCalc } from './olphu.js?v=251760';
-import { demPhai, MOC, CONG } from './olphai.js?v=251760';
+import { W, H } from './core.js?v=290176';
+import { ui, button, FONT } from './ui.js?v=290176';
+import { panel, txt, INK, DIM, GOLD } from './olui.js?v=290176';
+import { ogLines, ogIcon, ogName, ogKind, ogClsName, ogReq, ogStars, OG_STAR_COL, OG_Q, OG_SLOTS, PHAI, phaiOf, phaiBadge } from './olgear.js?v=290176';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=290176';
+import { PH, pparse, phuIcon, phuName, phuSay, phuCalc } from './olphu.js?v=290176';
+import { demPhai, MOC, CONG } from './olphai.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const moThe = (it, o = {}) => { ui.the = { it, ...o }; };
-function lines(ctx, s, w, sz) { ctx.font = `${sz}px ${FONT}`; const L = []; let l = ''; for (const k of String(s).split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { L.push(l); l = k; } else l = q; } if (l) L.push(l); return L; }
+function lines(ctx, s, w, sz) { ctx.font = `${sz}px ${FONT}`; const L = []; let l = ''; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { L.push(l); l = k; } else l = q; } if (l) L.push(l); return L; }
 const bad = k => { const q = pparse(k), P = PH[q.id]; return P && P.rf && !q.r ? P.bad : ''; };
 export function drawThe(ctx) {
   const T = ui.the, it = T && T.it; if (!it) return; const w = 640, iw = w - 44, Q = OG_Q[it.q], K = ogLines(it, T.br), R = Math.ceil(K.length / 2), ns = sockets(it), gs = it.gems || [], ph = (it.ph || []).slice(0, 3), p = phaiOf(it), P = p && PHAI[p];

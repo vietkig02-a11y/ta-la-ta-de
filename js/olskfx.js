@@ -1,10 +1,11 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx, bitmap } from './core.js?v=251760';
-import { fx, particle, addFx, PFX } from './combat.js?v=251760';
-import { OL_SKILLS_MA } from './oldata.js?v=251760';
-import { crater } from './olfx.js?v=251760';
+import { assets, bus, gfx, bitmap } from './core.js?v=290176';
+import { fx, particle, addFx, PFX } from './combat.js?v=290176';
+import { OL_SKILLS_MA } from './oldata.js?v=290176';
+import { crater } from './olfx.js?v=290176';
+import { nhuom, nhMa } from './olnhuom.js?v=290176';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -89,7 +90,7 @@ const SMOOTH = () => gfx.touch ? 'low' : 'high';
 // ---------- vẽ một khung: (x, y) là điểm neo, size = cạnh ô trên màn hình (đơn vị thế giới) ----------
 let LITE = false;   // đang vẽ chiêu của người khác giữa đám đông
 function cell(g, k, f, x, y, size, o = {}) {
-  const im = LITE ? skSmall(k) : skImg(k); if (!im || size <= 0) return;
+  const im0 = LITE ? skSmall(k) : skImg(k); if (!im0 || size <= 0) return; const im = o.nh ? nhuom((LITE ? 's_' : '') + k, o.nh, im0) || im0 : im0;   // nh: màu theo trang phục (đánh thường)
   { const V = gfx.view, m = size * 1.1; if (V && (x < V[0] - m || x > V[2] + m || y < V[1] - m || y > V[3] + m)) return; }   // ngoài màn hình
   const fw = im.width / 4, fh = im.height / 4, a = A[k] || [0.5, 0.5], al = o.alpha ?? 1; if (al <= 0) return;
   f = Math.max(0, Math.min(15, f | 0));
@@ -145,7 +146,7 @@ function stamp(k, o) {
   const T = dur(o.list);
   return add({ k, ...o, hit0: o.onHit ? o.hitAt ?? 0 : null, upd(e) { track(e); if (!e.done && e.t >= (e.hitAt ?? 0)) { e.done = true; if (e.onHit) e.onHit(e); } return e.t < T; },
     draw(g, e) { const s = at(e.list, e.t); if (!s) return; const al = Math.min(1, e.t * 14 + 0.2);
-      const d = e.fo && e.fo(s.f); cell(g, k, s.f, e.x + (e.ox || 0) + (d ? d[0] * e.size : 0), e.y + (e.oy || 0) + (d ? d[1] * e.size : 0), e.size, { alpha: al * (e.alpha ?? 1), rot: e.rot, glow: e.glow }); } });
+      const d = e.fo && e.fo(s.f); cell(g, k, s.f, e.x + (e.ox || 0) + (d ? d[0] * e.size : 0), e.y + (e.oy || 0) + (d ? d[1] * e.size : 0), e.size, { alpha: al * (e.alpha ?? 1), rot: e.rot, glow: e.glow, nh: e.nh }); } });
 }
 
 // ---- TỪ TRỜI GIÁNG XUỐNG: treo trên cao → lao nhanh dần → khựng một nhịp sát đích → nện ----
@@ -227,7 +228,7 @@ function missile(k, o) {
       return e.t < T; },
     draw(g, e) {
       const t = e.t;
-      if (t >= tF + tv) { const s = at(H, t - tF - tv); if (!s) return; cell(g, o.hitArt || k, s.f, e.hx, e.hy, o.hitSize || o.size, { sx: e.left ? -1 : 1 }); return; }
+      if (t >= tF + tv) { const s = at(H, t - tF - tv); if (!s) return; cell(g, o.hitArt || k, s.f, e.hx, e.hy, o.hitSize || o.size, { sx: e.left ? -1 : 1, nh: o.nh }); return; }
       const a = [e.tx, e.ty];
       const cx = o.cx != null ? o.cx : (e.x0 + a[0]) / 2, cy = o.cy != null ? o.cy : (e.y0 + a[1]) / 2;
       let x = e.x0, y = e.y0, ang = Math.atan2(cy - e.y0, cx - e.x0), f, al = 1;
@@ -239,7 +240,7 @@ function missile(k, o) {
       const flip = e.left = Math.cos(ang) < 0;
       if (WHOLE.has(k)) { if (t >= tF) { x -= Math.cos(ang) * o.size * HEAD; y -= Math.sin(ang) * o.size * HEAD; } }
       else if (t >= tF) tail(g, TAIL_ROW(k), x - Math.cos(ang) * o.size * 0.12, y - Math.sin(ang) * o.size * 0.12, ang, Math.min(o.size * 1.5, Math.hypot(x - e.x0, y - e.y0)), o.size * 0.4, al);
-      cell(g, k, f, x, y, o.size, { rot: ang, flip, alpha: al });
+      cell(g, k, f, x, y, o.size, { rot: ang, flip, alpha: al, nh: o.nh });
     } });
 }
 
@@ -355,35 +356,39 @@ function rong(o) {
 //  i = đòn thứ mấy trong chuỗi 5 đòn: 0, 1 đấm thẳng · 2 quét cước trước sau · 3 cước hất lên · 4 đấm kết liễu (to hơn 1,2 lần)
 const JAB = [[0, 0.025], [1, 0.03], [2, 0.04], [3, 0.05], [4, 0.05], [5, 0.045], ...run(6, 8, 0.035), ...run(9, 12, 0.03)];
 const ARC = [[0, 0.02], [1, 0.025], [2, 0.025], [3, 0.03], [4, 0.03], [5, 0.035], [6, 0.045], [7, 0.04], ...run(8, 11, 0.032), [12, 0.03], [13, 0.03]];
-const clsOf = p => p && p.state && p.state.ol && p.state.ol.cls;
+const clsOf = p => p && p.state && p.state.ol ? p.state.ol.cls : p && p.h && p.h.cls;
+const mauCua = p => p ? nhMa(p.h ? p.h.of : p._of, clsOf(p)) : '';   // màu đánh thường theo trang phục đang mặc
 export function hasBasic(p) { const c = clsOf(p); return c === 'tadiem' || c === 'tantamtu'; }
 // Tần Tâm Từ: vầng trăng cánh đào vung ra phía trước, lồi về phía mục tiêu, đổi chiều nghiêng mỗi đòn (0–1 vung · 2–8 lướt tới · 9–13 tan thành cánh hoa)
 const SLASH = [[0, 0.022], [1, 0.026], ...run(2, 5, 0.03), ...run(6, 8, 0.034), ...run(9, 13, 0.034)];
 function basicPetal(p, ang, i, s) {
-  const cx = Math.cos(ang), cy = Math.sin(ang), left = cx < -0.01, odd = i % 2 === 1, size = s.knock ? 164 : 138, x0 = p.x, y0 = p.y - 50, rot = ang + (odd ? 0.3 : -0.3);
-  return add({ far: !p.isPlayer, upd: e => e.t < dur(SLASH), draw(g, e) { const f = at(SLASH, e.t); if (!f) return; const r = lerp(14, 66, outQ(clamp01(e.t / 0.28))); cell(g, 'tttj', f.f, x0 + cx * r, y0 + cy * r * 0.72, size, { rot, flip: left !== odd, glow: 0.2 }); } });
+  const nh = mauCua(p), cx = Math.cos(ang), cy = Math.sin(ang), left = cx < -0.01, odd = i % 2 === 1, size = s.knock ? 164 : 138, x0 = p.x, y0 = p.y - 50, rot = ang + (odd ? 0.3 : -0.3);
+  return add({ far: !p.isPlayer, upd: e => e.t < dur(SLASH), draw(g, e) { const f = at(SLASH, e.t); if (!f) return; const r = lerp(14, 66, outQ(clamp01(e.t / 0.28))); cell(g, 'tttj', f.f, x0 + cx * r, y0 + cy * r * 0.72, size, { rot, flip: left !== odd, glow: 0.2, nh }); } });
 }
 // đánh thường của người máy: cùng tranh với người chơi
 export const skPetal = (h, ang, i) => basicPetal(h, ang, i, {});
+export const skDon = (h, ang, i) => clsOf(h) === 'tadiem' ? skBasic(h, ang, i % 5, { knock: i % 5 === 4 }) : basicPetal(h, ang, i, {});
+// dựng sẵn tranh đánh thường theo màu trang phục của mình; trả đúng khi đã xong
+export function nhSan(cls, of) { const ma = nhMa(of, cls); if (!ma) return true; let ok = true; for (const k of (SETS[cls] || []).filter(q => /j$|^tdk/.test(q))) { const im = skImg(k); if (!im || !nhuom(k, ma, im)) ok = false; } return ok; }
 export function skShot(k, h, tg, size, onHit) {
   if (!skSmall(k)) return false; const a = Math.atan2(tg.y - h.y, tg.x - h.x), d = Math.hypot(tg.x - h.x, tg.y - h.y);
-  missile(k, { tg, x0: h.x + Math.cos(a) * 30, y0: h.y - 45 + Math.sin(a) * 20, size, form: [0, 1], loop: [2, 3, 4, 5, 6, 7, 8, 9], tForm: 0.06, tFly: Math.max(0.12, d / 760), ease: 1, hit: run(10, 15, 0.045), hitSize: size * 0.86, shake: 0.1, onHit }).far = true; return true;
+  missile(k, { tg, x0: h.x + Math.cos(a) * 30, y0: h.y - 45 + Math.sin(a) * 20, size, form: [0, 1], loop: [2, 3, 4, 5, 6, 7, 8, 9], tForm: 0.06, tFly: Math.max(0.12, d / 760), ease: 1, hit: run(10, 15, 0.045), hitSize: size * 0.86, shake: 0.1, onHit, nh: mauCua(h) }).far = true; return true;
 }
 // đạn đánh thường của hệ tầm xa bay theo Projectile: khung 0–1 tụ lại, 2–9 lặp khi bay, 10–15 nổ khi trúng
 export function skFly(g, pj) { if (!skImg(pj.skk)) return false; const age = pj.age || 0, sz = pj.sksize || 100, al = Math.min(1, pj.life * 9);
-  if (WHOLE.has(pj.skk)) { const f = age < 0.03 ? 0 : age < 0.07 ? 1 : 2 + ((age * 20 | 0) % 8), b = f < 2 ? 0 : sz * HEAD; cell(g, pj.skk, f, pj.x - Math.cos(pj.ang) * b, pj.y - Math.sin(pj.ang) * b, sz, { rot: pj.ang, flip: Math.cos(pj.ang) < 0, alpha: al }); return true; }
+  if (WHOLE.has(pj.skk)) { const f = age < 0.03 ? 0 : age < 0.07 ? 1 : 2 + ((age * 20 | 0) % 8), b = f < 2 ? 0 : sz * HEAD; cell(g, pj.skk, f, pj.x - Math.cos(pj.ang) * b, pj.y - Math.sin(pj.ang) * b, sz, { rot: pj.ang, flip: Math.cos(pj.ang) < 0, alpha: al, nh: pj.nh }); return true; }
   tail(g, TAIL_ROW(pj.skk), pj.x - Math.cos(pj.ang) * sz * 0.14, pj.y - Math.sin(pj.ang) * sz * 0.14, pj.ang, Math.min(sz * 1.35, age * (pj.speed || 800)), sz * 0.36, Math.min(1, pj.life * 9));
-  cell(g, pj.skk, age < 0.05 ? 1 : 3 + ((age * 22 | 0) % 7), pj.x, pj.y, pj.sksize || 100, { rot: pj.ang, flip: Math.cos(pj.ang) < 0, alpha: Math.min(1, pj.life * 9) }); return true; }
-export function skBurst(k, x, y, ang, size) { if (!skImg(k)) return false; stamp(k, { x, y, size: size * (WHOLE.has(k) ? 0.86 : 1), rot: Math.cos(ang) < 0 ? ang - Math.PI : ang, list: run(10, 15, 0.045) }); return true; }
+  cell(g, pj.skk, age < 0.05 ? 1 : 3 + ((age * 22 | 0) % 7), pj.x, pj.y, pj.sksize || 100, { rot: pj.ang, flip: Math.cos(pj.ang) < 0, alpha: Math.min(1, pj.life * 9), nh: pj.nh }); return true; }
+export function skBurst(k, x, y, ang, size, nh) { if (!skImg(k)) return false; stamp(k, { x, y, nh, size: size * (WHOLE.has(k) ? 0.86 : 1), rot: Math.cos(ang) < 0 ? ang - Math.PI : ang, list: run(10, 15, 0.045) }); return true; }
 export function skBasic(p, ang, i, s) {
   if (clsOf(p) === 'tantamtu') return basicPetal(p, ang, i, s);
-  const x0 = p.x, y0 = p.y - 54, cx = Math.cos(ang), cy = Math.sin(ang), left = cx < -0.01;
+  const nh = mauCua(p), x0 = p.x, y0 = p.y - 54, cx = Math.cos(ang), cy = Math.sin(ang), left = cx < -0.01;
   const jab = (size, dy = 0) => add({ upd: e => e.t < dur(JAB), draw(g, e) { const f = at(JAB, e.t); if (!f) return;
     const r = lerp(24, 50, outQ(clamp01(e.t / 0.12)));   // lao ra từ tay rồi nổ ở đầu đòn
-    cell(g, 'tdj', f.f, x0 + cx * r, y0 + dy + cy * r * 0.62, size, { rot: ang, flip: left, glow: 0.22 }); } });
+    cell(g, 'tdj', f.f, x0 + cx * r, y0 + dy + cy * r * 0.62, size, { rot: ang, flip: left, glow: 0.22, nh }); } });
   const arc = (a, size, delay = 0, dy = 0) => add({ delay, upd: e => e.t < dur(ARC), draw(g, e) { const f = at(ARC, e.t); if (!f) return;
     const l = Math.cos(a) < -0.01;
-    cell(g, 'tdk', f.f, x0 + Math.cos(a) * 22, y0 + 6 + dy + Math.sin(a) * 14, size, { rot: a, flip: l, glow: 0.2 }); } });
+    cell(g, 'tdk', f.f, x0 + Math.cos(a) * 22, y0 + 6 + dy + Math.sin(a) * 14, size, { rot: a, flip: l, glow: 0.2, nh }); } });
   if (s.spin) { arc(ang, 118); arc(ang + Math.PI, 104, 0.07); }
   else if (i === 3) arc(ang + (left ? 0.75 : -0.75), 118);
   else jab(s.knock ? 154 : 128, i === 1 ? 7 : 0);

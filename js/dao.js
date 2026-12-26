@@ -1,16 +1,17 @@
 // Vạn Đạo: 10 con đường tu luyện phụ (Cổ Trùng, Hồn Tu, Ngự Thú, Luyện Thi, Trận Pháp, Luyện Đan, Phù Lục, Kiếm Tu, Huyết Mạch, Thiên Cơ).
 // Phần chạy trong trận: đạo kỹ (phím T / P), phi kiếm hộ thân, linh thú, âm thi, trận pháp, hút máu, bạo kích, né tránh.
-import { W, H, assets, bus, input } from './core.js?v=251760';
-import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=251760';
-import { Ally, atlases } from './entities.js?v=251760';
-import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX, drawPhapTuong, lifesteal } from './combat.js?v=251760';
-import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=251760';
-import { drawNCPanel } from './noicong.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { drawEqIcon } from './arena.js?v=251760';
-import { equipItem, exText } from './equip.js?v=251760';
-import { adminDo, ADMIN_TOGGLES } from './gear.js?v=251760';
-import { drawAdminExtra, adminTab, allPT, playerPT, myPT } from './admin.js?v=251760';
+import { W, H, assets, bus, input } from './core.js?v=290176';
+import { DAO, DAO_BY, DAO_MAX, daoInit, daoLv, daoUnlockCost, daoLvCost, fmtPts, storyReserve, realmName, AURA_CLS, AURA_NAME, auraCls, DAO_TAL, DAO_CRAFT, daoTal, ITEMS, makeEquip, rollQuality, eqName, EQ_Q, CLS_SET, clsMastery, gearMods, LEGEND, QUYEN, quyenOf, SIDE, SIDE_CLS, sideOk, sideClsName, CLS_MOVES, EX_EQ, EX_BY, makeEx, exTier, eqInit, eqRoll, EQ_SLOTS, BINH, sideCost } from './data.js?v=290176';
+import { Ally, atlases } from './entities.js?v=290176';
+import { damage, addText, addFx, pfx, fitS, applyStatus, clearDebuffs, sparks, particle, fx, setWeather, drawAura, PFX, drawPhapTuong, lifesteal } from './combat.js?v=290176';
+import { ui, button, toast, note, FONT, skIcon } from './ui.js?v=290176';
+import { drawNCPanel } from './noicong.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { drawEqIcon } from './arena.js?v=290176';
+import { equipItem, exText } from './equip.js?v=290176';
+import { adminDo, ADMIN_TOGGLES } from './gear.js?v=290176';
+import { drawAdminExtra, adminTab, allPT, playerPT, myPT } from './admin.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -18,7 +19,7 @@ const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 function lpIcon(ctx, id, col, x, y, s) { const im = assets.img['lp/lp_' + id]; if (im) { ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, s, s, 6); ctx.clip(); ctx.drawImage(im, x, y, s, s); ctx.restore(); return; }
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x + s / 2, y + s / 2, 2, x + s / 2, y + s / 2, s * 0.45); g.addColorStop(0, rgb(col, 0.9)); g.addColorStop(1, rgb(col, 0)); ctx.fillStyle = g; ctx.fillRect(x, y, s, s); ctx.restore(); }
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
-function wrapText(ctx, s, x, y, maxW, sz, col, lh) { ctx.font = `${sz}px ${FONT}`; let line = '', yy = y; for (const w of s.split(' ')) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { text(ctx, line, x, yy, sz, col); line = w; yy += lh; } else line = t; } if (line) text(ctx, line, x, yy, sz, col); return yy + lh; }
+function wrapText(ctx, s, x, y, maxW, sz, col, lh) { ctx.font = `${sz}px ${FONT}`; let line = '', yy = y; for (const w of tach(s)) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { text(ctx, line, x, yy, sz, col); line = w; yy += lh; } else line = t; } if (line) text(ctx, line, x, yy, sz, col); return yy + lh; }
 const alive = game => game.enemies.filter(e => !e.dead && !e.yielded && !(e.ch && e.ch.hidden) && e.group !== 'rock');
 const nearest = (game, x, y, r, n = 1) => alive(game).map(e => [e, Math.hypot(e.x - x, (e.y - y) * 1.3)]).filter(a => a[1] < r).sort((a, b) => a[1] - b[1]).slice(0, n).map(a => a[0]);
 const D = () => (globalThis.__tldDao = globalThis.__tldDao || { swords: [], beasts: [], zones: [], swarms: [], tals: [], rain: [], thi: [], buff: {} });
@@ -666,7 +667,7 @@ function drawBinh(ctx, game, x0, y0) {
     text(ctx, k.weapon, bx + 76, by + 20, 12, on ? GOLD : INK, { bold: true, max: 88 });
     text(ctx, k.name, bx + 76, by + 36, 10, rgb(k.col), { max: 88 });
     text(ctx, own ? (on ? 'Đang cầm' : 'Đã học') : `${k.cost} nguyên điểm`, bx + 76, by + 52, 10, own ? '#9ff0b0' : DIM, { max: 88 });
-    { ctx.font = `10px ${FONT}`; let line = '', yy = by + 88; for (const w of k.d.split(' ')) { const tt = line ? line + ' ' + w : w; if (ctx.measureText(tt).width > 156 && line) { text(ctx, line, bx + 6, yy, 10, DIM); line = w; yy += 12; if (yy > by + 112) break; } else line = tt; } if (line && yy <= by + 112) text(ctx, line, bx + 6, yy, 10, DIM); }
+    { ctx.font = `10px ${FONT}`; let line = '', yy = by + 88; for (const w of tach(k.d)) { const tt = line ? line + ' ' + w : w; if (ctx.measureText(tt).width > 156 && line) { text(ctx, line, bx + 6, yy, 10, DIM); line = w; yy += 12; if (yy > by + 112) break; } else line = tt; } if (line && yy <= by + 112) text(ctx, line, bx + 6, yy, 10, DIM); }
     text(ctx, `${k.combo.length} đòn · kết: ${k.combo[k.combo.length - 1].name}`, bx + 6, by + 132, 10, '#9fe6ff', { max: 156 });
     text(ctx, `Tuyệt chiêu: ${U.name}${lv ? ' · LV' + lv : ''}`, bx + 6, by + 148, 10, '#ffd27a', { max: 156 });
     text(ctx, `${U.desc.split('.')[0]}.`, bx + 6, by + 162, 9, DIM, { max: 156 });

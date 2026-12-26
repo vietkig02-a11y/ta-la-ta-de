@@ -4,11 +4,12 @@
 //  · askBox({ title, art, lines, btn, fn }): hộp hỏi lại trước khi làm việc không quay lại được
 //  · Yêu Đế thế giới: mỗi con mỗi lần chỉ giáng thế ở MỘT khu, bị hạ thì 12 giờ sau hiện lại ở khu khác; lúc hiện báo toàn server kèm địa điểm và khu
 // ============================================================
-import { W, H, bus } from './core.js?v=251760';
-import { ui, button, FONT } from './ui.js?v=251760';
-import { cell } from './olart.js?v=251760';
-import { OL_BOSSMAP, OL_BOSS_RESPAWN } from './oldata.js?v=251760';
-import { SCENES } from './data.js?v=251760';
+import { W, H, bus } from './core.js?v=290176';
+import { ui, button, FONT } from './ui.js?v=290176';
+import { cell } from './olart.js?v=290176';
+import { OL_BOSSMAP, OL_BOSS_RESPAWN } from './oldata.js?v=290176';
+import { SCENES } from './data.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 // ---------- DẢI THÔNG BÁO ----------
 const Q = []; let cur = null;
@@ -32,7 +33,7 @@ export function drawNews(ctx, game) { if (ui.olMenu) return;   // đang mở b�
 // ---------- HỘP XÁC NHẬN ----------
 export function askBox(o) { ui.ask = { ...o, t0: performance.now() }; bus.emit('sfx', 'ding'); }
 function text(ctx, s, x, y, sz, col, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }
-function lines(ctx, s, w, sz) { ctx.font = `${sz}px ${FONT}`; const L = []; let l = ''; for (const k of String(s).split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { L.push(l); l = k; } else l = q; } if (l) L.push(l); return L; }
+function lines(ctx, s, w, sz) { ctx.font = `${sz}px ${FONT}`; const L = []; let l = ''; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { L.push(l); l = k; } else l = q; } if (l) L.push(l); return L; }
 export function drawAsk(ctx, game) {
   const A = ui.ask; if (!A) return; const w = 620, tx = 176, tw = w - tx - 30, B = (typeof A.lines === 'function' ? A.lines() : A.lines).flatMap(q => { const [s, col, bold] = Array.isArray(q) ? q : [q]; return lines(ctx, s, tw, 16).map(l => [l, col || '#f3e9d2', bold]); }), h = Math.max(232, 78 + B.length * 23 + 74), x = W / 2 - w / 2, y = H / 2 - h / 2 - 6;
   ui.buttons = []; ctx.fillStyle = 'rgba(4,3,4,0.72)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = 'rgba(26,17,11,0.985)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.strokeStyle = '#d9b56a'; ctx.lineWidth = 2; ctx.stroke();

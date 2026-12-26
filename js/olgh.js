@@ -1,26 +1,27 @@
 // ============================================================
 // BẢNG GIANG HỒ (bản Online): Vô Luật Thành · Treo thưởng · Truy nã · Đổi điểm · Bảng vàng
 // ============================================================
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=251760';
-import { bus, W, H } from './core.js?v=251760';
-import { ui, button, toast, note, portrait } from './ui.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
-import { art, cell } from './olart.js?v=251760';
-import { OL_CLASSES, OL_ITEMS } from './oldata.js?v=251760';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogReq, ogName, ogIcon, OG_Q } from './olgear.js?v=251760';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=251760';
-import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=251760';
-import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=251760';
-import { heroOf, nameOf, inspectBot, botFit } from './olbot.js?v=251760';
-import { drawPlaque, TB } from './oldanh.js?v=251760';
-import { ghOf, daoCua, diem, tong, bac, bacCua, bacText, tieuDiem, PT_NAME, PT_COL, DAO_NAME, BO_DAO, BUOC, DAN_DAO, uongDan, daoIcon, bangVang, DV_ATK, danCon } from './oldv.js?v=251760';
-import { VL, VL_IDS, vlToi, giaDau, DAU_MIN, batTay } from './olvl.js?v=251760';
-import { GIA, giaTxt, treo, huyLenh, truyTung, phiTung, bangTruyNa, thuongTN, SAO, TN_NGAY, soTN, daXong, nhanTN, traTN, toiTN, xoaDau, xoaDauPhi } from './oltt.js?v=251760';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=290176';
+import { bus, W, H } from './core.js?v=290176';
+import { ui, button, toast, note, portrait } from './ui.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=290176';
+import { art, cell } from './olart.js?v=290176';
+import { OL_CLASSES, OL_ITEMS } from './oldata.js?v=290176';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogReq, ogName, ogIcon, OG_Q } from './olgear.js?v=290176';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=290176';
+import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=290176';
+import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=290176';
+import { heroOf, nameOf, inspectBot, botFit } from './olbot.js?v=290176';
+import { drawPlaque, TB } from './oldanh.js?v=290176';
+import { ghOf, daoCua, diem, tong, bac, bacCua, bacText, tieuDiem, PT_NAME, PT_COL, DAO_NAME, BO_DAO, BUOC, DAN_DAO, uongDan, daoIcon, bangVang, DV_ATK, danCon } from './oldv.js?v=290176';
+import { VL, VL_IDS, vlToi, giaDau, DAU_MIN, batTay } from './olvl.js?v=290176';
+import { GIA, giaTxt, treo, huyLenh, truyTung, phiTung, bangTruyNa, thuongTN, SAO, TN_NGAY, soTN, daXong, nhanTN, traTN, toiTN, xoaDau, xoaDauPhi } from './oltt.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), now = () => performance.now();
 const box = (ctx, x, y, w, h, on, col) => { ctx.fillStyle = on ? 'rgba(255,215,120,0.13)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill(); if (on || col) { ctx.strokeStyle = col || '#ffd76a'; ctx.lineWidth = 1.6; ctx.stroke(); } };
-const wrap = (ctx, s, x, y, w, sz, lh, col, max = 9) => { ctx.font = `${sz}px sans-serif`; const L = []; let c = ''; for (const q of s.split(' ')) { const t = c ? c + ' ' + q : q; if (ctx.measureText(t).width * 1.04 > w && c) { L.push(c); c = q; } else c = t; } if (c) L.push(c); L.slice(0, max).forEach((l, i) => txt(ctx, l, x, y + i * lh, sz, col, { max: w })); return Math.min(L.length, max) * lh; };
+const wrap = (ctx, s, x, y, w, sz, lh, col, max = 9) => { ctx.font = `${sz}px sans-serif`; const L = []; let c = ''; for (const q of tach(s)) { const t = c ? c + ' ' + q : q; if (ctx.measureText(t).width * 1.04 > w && c) { L.push(c); c = q; } else c = t; } if (c) L.push(c); L.slice(0, max).forEach((l, i) => txt(ctx, l, x, y + i * lh, sz, col, { max: w })); return Math.min(L.length, max) * lh; };
 const TAB = [['vl', 'Vô Luật Thành', 9], ['treo', 'Treo thưởng', 10], ['truyna', 'Bảng truy nã', 11], ['doi', 'Đổi điểm', 8], ['bang', 'Bảng vàng', 0]];
 const ago = t => { const m = (Date.now() - t) / 60000; return m < 1 ? 'vừa xong' : m < 60 ? `${Math.floor(m)} phút trước` : m < 1440 ? `${Math.floor(m / 60)} giờ trước` : `${Math.floor(m / 1440)} ngày trước`; };
 const left = ms => { ms = Math.max(0, ms); const m = Math.floor(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} giờ ${m % 60} phút` : m ? `${m} phút` : `${Math.ceil(ms / 1000)} giây`; };

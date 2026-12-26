@@ -4,12 +4,13 @@
 //  · Ba mốc đầu cộng chỉ số, mốc đủ 10 món cộng 1 cấp kĩ năng: Sát Phạt, Thái Hòa kĩ năng tấn công · Trường Sinh, Kim Cương kĩ năng phòng thủ
 //  Chỉ số từng món: olgear.js · phù hiệu: olu_phai.webp (Gemini vẽ)
 // ============================================================
-import { W, H, gfx } from './core.js?v=251760';
-import { ui, button, toast, FONT } from './ui.js?v=251760';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
-import { art, cover } from './olart.js?v=251760';
-import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=251760';
-import { OG_SLOTS, PHAI, phaiOf, phaiHang, ogMacPhai, ogState, ogIcon, ogName, phaiBadge } from './olgear.js?v=251760';
+import { W, H, gfx } from './core.js?v=290176';
+import { ui, button, toast, FONT } from './ui.js?v=290176';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=290176';
+import { art, cover } from './olart.js?v=290176';
+import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=290176';
+import { OG_SLOTS, PHAI, phaiOf, phaiHang, ogMacPhai, ogState, ogIcon, ogName, phaiBadge } from './olgear.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const now = () => performance.now(), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const MOC = [3, 5, 7, 10];
@@ -28,7 +29,7 @@ export const wornNow = st => { const g = ogState(st); return OG_SLOTS.map(([sl])
 globalThis.__olPhaiSet = (st, worn, b) => { const N = demPhai(worn); for (const p in N) CONG[p].forEach((m, i) => { if (N[p] >= MOC[i]) for (const k in m.b) b[k] = (b[k] || 0) + m.b[k]; }); };
 
 // ---------- BẢNG TRƯỜNG PHÁI ----------
-function wrap(ctx, s, x, y, w, sz, lh, col, n = 3) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = q => { if (i < n) txt(ctx, q, x, y + i * lh, sz, col, { max: w }); i++; }; for (const k of s.split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w * 0.98 && l) { put(l); l = k; } else l = q; } if (l) put(l); return Math.min(n, i) * lh; }
+function wrap(ctx, s, x, y, w, sz, lh, col, n = 3) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = q => { if (i < n) txt(ctx, q, x, y + i * lh, sz, col, { max: w }); i++; }; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w * 0.98 && l) { put(l); l = k; } else l = q; } if (l) put(l); return Math.min(n, i) * lh; }
 export function drawPhaiPanel(ctx, game) {
   const st = game.state, o = st.ol, w = 1230, h = 684, x = W / 2 - w / 2, y = H / 2 - h / 2, N = demPhai(wornNow(st)), cw = 292; ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.985 });
   txt(ctx, 'Bốn trường phái trang bị', x + 26, y + 40, 24, GOLD, { bold: true }); txt(ctx, 'Mặc 3 · 5 · 7 · 10 món cùng phù hiệu thì cộng hưởng. Mỗi món rơi ra thuộc một phái, nhìn phù hiệu ở góc dưới trái ô đồ.', x + 26, y + 64, 14, DIM, { max: w - 250 });

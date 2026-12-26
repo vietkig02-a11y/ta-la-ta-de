@@ -2,17 +2,18 @@
 //  1) Thủ Hộ Trận Nhãn   · thủ thành theo đợt (kiểu Wave Defense / Dungeon Defenders): giữ Linh Thạch Trận Nhãn qua 10 đợt, cứ 3 đợt một boss.
 //  2) Chiến Trường Đoạt Ấn · chiếm cứ điểm (kiểu Arathi Basin / Dynasty Warriors chiếm doanh trại): 3 trận ấn, đứng gần để chiếm, ấn đang giữ cộng điểm, ai đủ 300 điểm thắng.
 //  3) Luân Hồi Ảo Cảnh   · roguelike (kiểu Hades / Soulstone Survivors): ải nối ải, xong mỗi ải chọn 1 trong 3 phúc lành, quái mạnh dần, chết là hết lượt.
-import { W, H, assets, bus } from './core.js?v=251760';
-import { ENEMIES, ARENA, makeEquip, EQ_Q, eqName } from './data.js?v=251760';
-import { Enemy, Player } from './entities.js?v=251760';
-import { Scene } from './world.js?v=251760';
-import { addText, addFx, pfx, fx, clearLoops, setBaseWeather, STATUS, applyStatus } from './combat.js?v=251760';
-import { ui, button, toast, note, FONT } from './ui.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { makeFoe, leaveArena, drawEqIcon } from './arena.js?v=251760';
-import { initTDC, updateTDC, drawTDCHud, finishTDC } from './dienkich.js?v=251760';
+import { W, H, assets, bus } from './core.js?v=290176';
+import { ENEMIES, ARENA, makeEquip, EQ_Q, eqName } from './data.js?v=290176';
+import { Enemy, Player } from './entities.js?v=290176';
+import { Scene } from './world.js?v=290176';
+import { addText, addFx, pfx, fx, clearLoops, setBaseWeather, STATUS, applyStatus } from './combat.js?v=290176';
+import { ui, button, toast, note, FONT } from './ui.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { makeFoe, leaveArena, drawEqIcon } from './arena.js?v=290176';
+import { initTDC, updateTDC, drawTDCHud, finishTDC } from './dienkich.js?v=290176';
 const TDC_M = { id: 'tdc', name: 'Thiên Diện Diễn Cục', scene: 'cd_tdc', col: [255, 150, 200] };
-import { dqMode, initDQ, tickDQ, drawDQHud, finishDQ } from './doiquyet.js?v=251760';
+import { dqMode, initDQ, tickDQ, drawDQHud, finishDQ } from './doiquyet.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
@@ -182,7 +183,7 @@ export function drawCDPanel(ctx, game, x0, y0) {
     const map = assets.img[game.scene && SC_ART[M.scene]]; if (map) { ctx.save(); ctx.beginPath(); ctx.roundRect(x + 8, y + 8, 264, 110, 8); ctx.clip(); ctx.drawImage(map, x + 8, y + 8, 264, 198); ctx.restore(); }
     text(ctx, M.name, x + 14, y + 144, 18, `rgb(${c})`, { bold: true, max: 252 });
     text(ctx, 'Tham khảo: ' + M.ref, x + 14, y + 164, 11, DIM, { max: 252 });
-    let yy = y + 186; const words = M.desc.split(' '); let line = ''; ctx.font = `12px ${FONT}`;
+    let yy = y + 186; const words = tach(M.desc); let line = ''; ctx.font = `12px ${FONT}`;
     for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > 252 && line) { text(ctx, line, x + 14, yy, 12, INK); yy += 16; line = w; } else line = t; } if (line) { text(ctx, line, x + 14, yy, 12, INK); yy += 16; }
     text(ctx, 'Kỉ lục: ' + (M.id === 'th' ? `${S.th || 0}/10 đợt` : M.id === 'dk' ? `${S.dk || 0} điểm` : `${S.lh || 0} ải`), x + 14, y + 262, 13, GOLD, { bold: true });
     button(ctx, can ? 'Vào trận' : 'Đang giao chiến', x + 150, y + 248, 118, 34, () => { if (can) startCD(game, M.id); else toast('Đang có kẻ địch quanh đây.', false); }, { primary: can, size: 14 }); });

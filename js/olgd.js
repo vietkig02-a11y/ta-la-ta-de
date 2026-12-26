@@ -5,17 +5,18 @@
 //  · Người xác nhận sau gửi hàng vào giữ hộ (o.gdp) rồi mới báo; bên kia nhận xong báo lại. Rớt mạng giữa chừng: gặp lại nhau là tự hỏi và xong nốt, không mất món nào
 //  · Đạo hữu máy: đưa món cần bán, họ trả bạc theo giá chợ; đưa bạc mà không đòi gì thì họ cũng nhận
 // ============================================================
-import { W, H, bus, input, gfx } from './core.js?v=251760';
-import { ui, button, toast, note, portrait } from './ui.js?v=251760';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { askLine } from './olnhap.js?v=251760';
-import { HX } from './olx.js?v=251760';
-import { toOne, onNet, moi, peer, netOn } from './olnet.js?v=251760';
-import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=251760';
-import { ogLines } from './olgear.js?v=251760';
-import { olBranch } from './oldata.js?v=251760';
-import { moThe } from './olthe.js?v=251760';
+import { W, H, bus, input, gfx } from './core.js?v=290176';
+import { ui, button, toast, note, portrait } from './ui.js?v=290176';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { askLine } from './olnhap.js?v=290176';
+import { HX } from './olx.js?v=290176';
+import { toOne, onNet, moi, peer, netOn } from './olnet.js?v=290176';
+import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=290176';
+import { ogLines } from './olgear.js?v=290176';
+import { olBranch } from './oldata.js?v=290176';
+import { moThe } from './olthe.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const G = () => globalThis.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN'), O = 8, rid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
 let D = null;   // bàn đang mở: { id, n, cls, bot, tid, A: phần của mình, B: phần của người kia }
@@ -91,7 +92,7 @@ function bay(game, q) {
   if (!D || D.cho) return; if (D.A.L.length >= O) return toast(`Mỗi bên bày tối đa ${O} ô.`, false); const cho = n => { if (!(n >= 1)) return; const c = D.A.L.find(a => a.k !== 'g' && hKey(a) === hKey(q)); if (c) c.n += n; else D.A.L.push({ ...q, n }); doi(); }; if (q.k === 'g' || q.n === 1) return cho(1); askLine({ title: `Bày mấy ${hTen({ ...q, n: 1 })}?`, note: `Đang có ${fmt(q.n)} không khóa.`, def: String(q.n), max: 9, num: 1, ok: 'Bày' }, v => cho(Math.max(0, Math.min(q.n, Math.floor(+v || 0)))));
 }
 // tên món tối đa hai dòng, dài quá thì cắt bằng dấu ba chấm
-function haiDong(ctx, s, x, y, w, col) { ctx.font = 'bold 12.5px sans-serif'; const L = ['']; for (const k of s.split(' ')) { const q = L[L.length - 1] ? L[L.length - 1] + ' ' + k : k; if (ctx.measureText(q).width > w && L[L.length - 1]) { if (L.length === 2) { L[1] += '…'; break; } L.push(k); } else L[L.length - 1] = q; } L.forEach((t, i) => txt(ctx, t, x, y + i * 16, 12.5, col, { bold: true, max: w + 4 })); }
+function haiDong(ctx, s, x, y, w, col) { ctx.font = 'bold 12.5px sans-serif'; const L = ['']; for (const k of tach(s)) { const q = L[L.length - 1] ? L[L.length - 1] + ' ' + k : k; if (ctx.measureText(q).width > w && L[L.length - 1]) { if (L.length === 2) { L[1] += '…'; break; } L.push(k); } else L[L.length - 1] = q; } L.forEach((t, i) => txt(ctx, t, x, y + i * 16, 12.5, col, { bold: true, max: w + 4 })); }
 function ben(ctx, game, X, x, y, w, nm, cls, me) {
   box(ctx, x, y, w, 228, X.khoa); portrait(ctx, cls, x + 30, y + 28, 42, 'diamond_ink'); txt(ctx, nm, x + 60, y + 34, 17, me ? '#ffe28a' : INK, { bold: true, max: w - 220 }); txt(ctx, X.ok ? '✔ đã xác nhận' : X.khoa ? '🔒 đã khóa' : 'đang chọn', x + w - 16, y + 33, 14.5, X.ok ? '#9fe68a' : X.khoa ? '#ffe28a' : DIM, { align: 'right', bold: true });
   const s = 58, g = (w - 32 - O / 2 * 122) / 3; for (let i = 0; i < O; i++) { const cx = x + 16 + (i % 4) * (122 + g), cy = y + 54 + (i >> 2) * 66, q = X.L[i]; if (!q) { ctx.strokeStyle = 'rgba(217,181,106,0.3)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.strokeRect(cx + 0.5, cy + 0.5, s, s); ctx.setLineDash([]); continue; } hIcon(ctx, q, cx, cy, s); haiDong(ctx, hTen({ ...q, n: 1 }), cx + s + 6, cy + 14, 122 + g - s - 10, hCol(q)); txt(ctx, q.k === 'g' ? 'chạm để xem' : `×${fmt(q.n)}`, cx + s + 6, cy + 52, 12, INK, { max: 122 + g - s - 10 }); ui.buttons.push({ x: cx, y: cy, w: 118 + g, h: s, onClick: () => { if (me && !D.cho) { X.L.splice(i, 1); doi(); } else if (q.k === 'g') moThe(q.it, { br: olBranch(game.state.ol), worn: [] }); else toast(`${hTen(q)}: ${hMo(q)}`, true); } }); }

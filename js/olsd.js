@@ -6,16 +6,17 @@
 //  · Đời xếp hạng A trở lên giữ được một thiên phú cho đời sau. Cứ bốn kết cục đã thấy thì được thêm một điểm khởi đầu
 //  Sự kiện và kết cục: olsdd.js
 // ============================================================
-import { W, H, bus } from './core.js?v=251760';
-import { ui, button, toast } from './ui.js?v=251760';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=251760';
-import { art } from './olart.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { olMobGold } from './oldata.js?v=251760';
-import { instKit, actState, reward, DAILY } from './olinst.js?v=251760';
-import { askBox } from './olbao.js?v=251760';
-import { daoIcon } from './oldv.js?v=251760';
-import { TT, TT_ID, TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID, HANG, SINH, HO, TEN_N, TEN_G, TONG } from './olsdd.js?v=251760';
+import { W, H, bus } from './core.js?v=290176';
+import { ui, button, toast } from './ui.js?v=290176';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=290176';
+import { art } from './olart.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { olMobGold } from './oldata.js?v=290176';
+import { instKit, actState, reward, DAILY } from './olinst.js?v=290176';
+import { askBox } from './olbao.js?v=290176';
+import { daoIcon } from './oldv.js?v=290176';
+import { TT, TT_ID, TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID, HANG, SINH, HO, TEN_N, TEN_G, TONG } from './olsdd.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const K = instKit(), { TABS, VIEW, LEFT, head } = K, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), pickR = L => L[Math.floor(Math.random() * L.length)];
 DAILY.sd = 3; export const SD_LV = 10, sdOf = o => o.sd || (o.sd = { n: 0, kc: {}, best: null, kt: null });
@@ -87,7 +88,7 @@ function ketDoi(game, k) {
 
 // ============================================================ GIAO DIỆN
 const SP = { auto: 1, t: 0, sc: 0 }, CX = 340, CY = 341, RX = 131, RY = 140, KV = [0, 'rgba(185,174,150,1)', INK, '#ffb0a0', '#ffd76a'];
-const dongs = (ctx, s, w, sz) => { ctx.font = `${sz}px sans-serif`; const L = []; let c = ''; for (const q of String(s).split(' ')) { const t = c ? c + ' ' + q : q; if (ctx.measureText(t).width * 1.03 > w && c) { L.push(c); c = q; } else c = t; } if (c) L.push(c); return L; };
+const dongs = (ctx, s, w, sz) => { ctx.font = `${sz}px sans-serif`; const L = []; let c = ''; for (const q of tach(s)) { const t = c ? c + ' ' + q : q; if (ctx.measureText(t).width * 1.03 > w && c) { L.push(c); c = q; } else c = t; } if (c) L.push(c); return L; };
 function guong(ctx, i, t) {   // tranh hiện trong lòng gương
   if (i == null) return; const n = i < 12 ? 'olu_sd1' : 'olu_sd2', im = art(n), j = i % 12; if (SP.im !== i) { SP.im = i; SP.it = now(); } const k = clamp((now() - SP.it) / 700, 0, 1); if (!im) return; const sw = im.width / 4, sh = im.height / 3, z = Math.max(RX * 2 / sw, RY * 2 / sh) * (1.1 - 0.08 * k); ctx.save(); ctx.beginPath(); ctx.ellipse(CX, CY, RX, RY, 0, 0, 7); ctx.clip(); ctx.globalAlpha = k; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (j % 4) * sw, Math.floor(j / 4) * sh, sw, sh, CX - sw * z / 2 + Math.sin(t * 0.5) * 3, CY - sh * z / 2, sw * z, sh * z); ctx.globalAlpha = 1; const g = ctx.createRadialGradient(CX, CY, RX * 0.55, CX, CY, RY * 1.02); g.addColorStop(0, 'rgba(10,16,40,0)'); g.addColorStop(1, 'rgba(10,16,40,0.75)'); ctx.fillStyle = g; ctx.fillRect(CX - RX, CY - RY, RX * 2, RY * 2);
   if (k < 1) for (let q = 0; q < 3; q++) { const r = (k + q * 0.18) * RX * 1.2; ctx.strokeStyle = `rgba(200,225,255,${(1 - k) * 0.6})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(CX, CY, r, r * RY / RX, 0, 0, 7); ctx.stroke(); } const sx = CX - RX + ((t * 40) % (RX * 4)); const s = ctx.createLinearGradient(sx - 60, 0, sx + 60, 60); s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(0.5, 'rgba(255,255,255,0.13)'); s.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = s; ctx.fillRect(CX - RX, CY - RY, RX * 2, RY * 2); ctx.restore();

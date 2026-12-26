@@ -1,17 +1,18 @@
 // BẢNG KỸ NĂNG bản Online: người nửa sáng nửa tối (olu_kinhmach) với 8 huyệt chiêu + 3 huyệt tâm pháp bên trái,
 // danh sách chiêu dạng thẻ lớn bên phải (bấm + để nâng ngay), chi tiết chiêu đang chọn ở dưới. Chữ to, không ô nào che nhau.
-import { W, H } from './core.js?v=251760';
-import { ui, button, toast } from './ui.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=251760';
-import { art } from './olart.js?v=251760';
-import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_RANGE, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=251760';
-import { dtIcon, dtText } from './oldt.js?v=251760';
-import { olState, olStats, olRefresh, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=251760';
-import { skIcon, skArt } from './olcity.js?v=251760';
-import { askTay } from './olbranch.js?v=251760';
-import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=251760';
-import { extIcon } from './olngui.js?v=251760';
+import { W, H } from './core.js?v=290176';
+import { ui, button, toast } from './ui.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=290176';
+import { art } from './olart.js?v=290176';
+import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_RANGE, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=290176';
+import { dtIcon, dtText } from './oldt.js?v=290176';
+import { olState, olStats, olRefresh, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=290176';
+import { skIcon, skArt } from './olcity.js?v=290176';
+import { askTay } from './olbranch.js?v=290176';
+import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=290176';
+import { extIcon } from './olngui.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
 // vị trí huyệt trên tranh (phần trăm ngang, dọc) và tên huyệt
@@ -69,4 +70,4 @@ export function drawOlSkill(ctx, game) {
   const bt = dy + dh - 46; if (I.lv < OL_SKMAX) { button(ctx, I.lv ? 'Nâng cấp' : 'Học', tx, bt, 170, 38, () => I.act ? learnSk(game, I.i) : learnPas(game, I.i), { size: 17, primary: I.can }); txt(ctx, `1 điểm · ${vn(I.cost)} bạc · cần cấp ${I.need}`, tx + 184, bt + 25, 14.5, o.lv >= I.need ? INK : '#ff9a7a', { max: tw - 190 }); }
   else txt(ctx, `Đã cộng tối đa ${OL_SKMAX} điểm · thêm cấp nhờ dòng kĩ năng trên vũ khí, dây chuyền, pháp bảo cấp 30 và trọn bộ +15`, tx, bt + 25, 14, '#ffcf6a', { bold: true, max: tw });
 }
-function wrapT(ctx, s, w, sz) { ctx.font = `${sz}px sans-serif`; const out = []; let l = ''; for (const k of String(s || '').split(' ')) { const n = l ? l + ' ' + k : k; if (ctx.measureText(n).width > w && l) { out.push(l); l = k; } else l = n; } if (l) out.push(l); return out; }
+function wrapT(ctx, s, w, sz) { ctx.font = `${sz}px sans-serif`; const out = []; let l = ''; for (const k of tach(s || '')) { const n = l ? l + ' ' + k : k; if (ctx.measureText(n).width > w && l) { out.push(l); l = k; } else l = n; } if (l) out.push(l); return out; }

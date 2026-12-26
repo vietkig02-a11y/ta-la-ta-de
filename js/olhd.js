@@ -4,12 +4,13 @@
 //  · Quyển hướng dẫn: nút Hướng dẫn trong Chức năng, 21 chương cho ai muốn đọc kỹ
 //  o.hd = { tắt hết: off, xem: { khóa: 1 } } · Nội dung: olhdd.js · Ảnh: olu_dong (Tiểu Linh), olu_hdbg (tàng thư các) — Gemini vẽ
 // ============================================================
-import { W, H, bus, input } from './core.js?v=251760';
-import { ui, button, toast, FONT } from './ui.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=251760';
-import { cell, cover, art } from './olart.js?v=251760';
-import { CO, CH } from './olhdd.js?v=251760';
+import { W, H, bus, input } from './core.js?v=290176';
+import { ui, button, toast, FONT } from './ui.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=290176';
+import { cell, cover, art } from './olart.js?v=290176';
+import { CO, CH } from './olhdd.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const now = () => performance.now(), hdOf = o => { const q = o.hd || (o.hd = {}); q.x = q.x || {}; return q; };
 // khóa của bảng đang mở
@@ -25,7 +26,7 @@ export function hdTick(game) {
   if (G0) { if (G0.k !== k && (G0.k !== 'vao' || ui.panel)) G0 = null; else return; }
   if (q.off) return; if (k && !q.x[k]) return mo(k); if (!ui.panel && !q.x.vao && o.lv <= 5 && !game._inst && !game._dg && (game.hudT || 0) > 2.5) mo('vao');
 }
-function lines(ctx, s, w, sz) { ctx.font = `${sz}px ${FONT}`; const L = []; let l = ''; for (const k of String(s).split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { L.push(l); l = k; } else l = q; } if (l) L.push(l); return L; }
+function lines(ctx, s, w, sz) { ctx.font = `${sz}px ${FONT}`; const L = []; let l = ''; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { L.push(l); l = k; } else l = q; } if (l) L.push(l); return L; }
 // ---------- hộp hướng dẫn nhanh ----------
 export function drawHd(ctx, game) {
   const k0 = khoaHd(); if (!G0) { if (k0 && !ui.ask && !ui.the && !ui.phuX) nutHoi(ctx, game, k0); return; }

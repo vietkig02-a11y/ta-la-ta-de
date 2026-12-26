@@ -2,18 +2,19 @@
 //  · Phải có mặt ở Vạn Bảo Phường mới mua bán được; ở nơi khác chỉ xem và gọi dịch chuyển.
 //  · Thẻ Người chơi: sạp của người thật đang trên mạng, mua là trừ thẳng món trên sạp họ. Thẻ Hàng trong chợ: đạo hữu máy bán, đổi mỗi 30 phút.
 //  · Sạp của mình: đạo hữu máy cũng mua, giá càng gần giá thị trường càng bán nhanh, đắt quá thì không ai mua. Sạp vẫn bán khi thoát game.
-import { W, H, bus } from './core.js?v=251760';
-import { ui, button, toast, note, FONT } from './ui.js?v=251760';
-import { save } from './quest.js?v=251760';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=251760';
-import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=251760';
-import { OG_Q, ogState, ogLines, ogKind, ogReq, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogTierOfLv } from './olgear.js?v=251760';
-import { randGem } from './olextra.js?v=251760';
-import { randPhu } from './olphu.js?v=251760';
-import { botAt } from './olbot.js?v=251760';
-import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=251760';
-import { askLine } from './olnhap.js?v=251760';
-import { onNet, toOne, toFast, toAll, peer, netOn } from './olnet.js?v=251760';
+import { W, H, bus } from './core.js?v=290176';
+import { ui, button, toast, note, FONT } from './ui.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=290176';
+import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=290176';
+import { OG_Q, ogState, ogLines, ogKind, ogReq, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogTierOfLv } from './olgear.js?v=290176';
+import { randGem } from './olextra.js?v=290176';
+import { randPhu } from './olphu.js?v=290176';
+import { botAt } from './olbot.js?v=290176';
+import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=290176';
+import { askLine } from './olnhap.js?v=290176';
+import { onNet, toOne, toFast, toAll, peer, netOn } from './olnet.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), G = () => globalThis.__tldGame, MAXS = 30, FEE = 0.05, SLOT = 30 * 60e3, KEEP = 72 * 3600e3, rid = () => Math.random().toString(36).slice(2, 9);
 const inCho = g => g.scene && g.scene.id === 'ol_cho', round = v => { const p = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, v))) - 2); return Math.max(1, Math.round(v / p) * p); };
@@ -98,4 +99,4 @@ export function drawChoPanel(ctx, game) {
   const b2 = y + bot - 186, T = saleT(price / f, price); txt(ctx, `Giá thị trường ${vn(f)}`, rx + 16, b2 + 14, 14.5, DIM); txt(ctx, `${vn(price)} bạc`, rx + 16, b2 + 46, 23, '#ffd76a', { bold: true, max: rw - 150 }); txt(ctx, T === Infinity ? 'chỉ người thật mua' : `máy mua trong ~${Math.round(T / 60e3)} phút`, rx + rw - 16, b2 + 14, 13, T === Infinity ? '#ff9a7a' : T > 40 * 60e3 ? '#ffe28a' : '#9fe68a', { align: 'right' }); button(ctx, 'Nhập giá', rx + rw - 118, b2 + 24, 102, 30, () => askLine({ title: 'Giá bán (bạc)', note: `Giá thị trường ${vn(f)}`, def: String(price), max: 13, num: 1 }, v => { const n = Math.floor(+String(v).replace(/\D/g, '')); if (n >= 1) S.gia = n; }), { size: 13.5 });
   [['−20%', -0.2], ['−5%', -0.05], ['+5%', 0.05], ['+20%', 0.2]].forEach(([nm, d], i) => button(ctx, nm, rx + 16 + i * ((rw - 32) / 4), b2 + 60, (rw - 32) / 4 - 6, 38, () => { const k = (S.gia ? S.gia / f : S.k || 1) + d; S.gia = 0; S.k = Math.max(0.3, Math.min(4, Math.round(k * 100) / 100)); }, { size: 14.5 })); button(ctx, 'Treo bán', rx + 16, b2 + 112, rw - 32, 50, () => hang(game, e, price), { size: 19, primary: here && c.sap.length < MAXS });
 }
-function wrap(ctx, s, x, y, w, sz, lh, col, n = 9) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; for (const k of String(s).split(' ')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { if (i < n) txt(ctx, l, x, y + i * lh, sz, col); i++; l = k; } else l = q; } if (l && i < n) txt(ctx, l, x, y + i * lh, sz, col); }
+function wrap(ctx, s, x, y, w, sz, lh, col, n = 9) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { if (i < n) txt(ctx, l, x, y + i * lh, sz, col); i++; l = k; } else l = q; } if (l && i < n) txt(ctx, l, x, y + i * lh, sz, col); }

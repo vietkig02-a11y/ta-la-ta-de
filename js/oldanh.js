@@ -1,13 +1,18 @@
 // Bản Online · DANH HIỆU CÓ HIỆU ỨNG: danh sách danh hiệu, tấm biển tên (assets/ol_dhk.webp, 8 kiểu) và hiệu ứng chuyển động riêng từng kiểu
 // (ánh quét, sao, long quang, lửa, sét, tuyết, ma khí, lông vũ). Dùng chung cho mình, người chơi khác và đạo hữu do máy điều khiển.
-import { assets, gfx } from './core.js?v=251760';
-import { FONT } from './ui.js?v=251760';
-import { art } from './olart.js?v=251760';
-import { deNhat } from './oldv.js?v=251760';
+import { assets, gfx } from './core.js?v=290176';
+import { FONT } from './ui.js?v=290176';
+import { art } from './olart.js?v=290176';
+import { deNhat } from './oldv.js?v=290176';
+import { drawChu } from './olchu.js?v=290176';
 
-const A = (o, k) => (o.ach && o.ach[k]) || 0;
+const A = (o, k) => (o.ach && o.ach[k]) || 0, coCos = (o, id) => !!(o.cos && o.cos.own && o.cos.own[id]);
 // pl: kiểu biển (0 đồng · 1 ngân nguyệt · 2 kim long · 3 hỏa phượng · 4 tử lôi · 5 băng liên · 6 ma giác · 7 tiên dực) · b: chỉ số khi đeo · bot: đạo hữu máy đạt được khi nào
 export const TITLES = [
+  // danh hiệu của trang phục: chỉ có chữ với hiệu ứng động, không đóng khung (olchu.js) · chu: kiểu chữ · cos: trang phục đi kèm
+  { id: 'cos_huyet', name: 'Huyết Mặc Tà Tôn', pl: 6, chu: 'h', cos: 'huyetmac', req: 'Có trang phục Huyết Mặc Tà Y', ok: o => coCos(o, 'huyetmac'), b: { atk: 0.06, hp: 0.04, crit: 1 } },
+  { id: 'cos_mac', name: 'Mặc Vận Thiên Thu', pl: 1, chu: 'm', cos: 'thuymac', req: 'Có trang phục Thủy Mặc Huyền Y', ok: o => coCos(o, 'thuymac'), b: { hp: 0.06, atk: 0.03, red: 0.03 } },
+  { id: 'cos_tien', name: 'Vạn Hóa Chân Tiên', pl: 7, chu: 't', cos: 'tienyi', req: 'Có trang phục Vạn Hóa Tiên Y', ok: o => coCos(o, 'tienyi'), b: { hp: 0.05, atk: 0.05 } },
   { id: 'tanthu', name: 'Tân Thủ Giang Hồ', pl: 0, req: 'Đạt cấp 5', ok: o => o.lv >= 5, b: { hp: 0.02 }, bot: o => o.lv >= 5 && o.lv < 20 },
   { id: 'bachquai', name: 'Bách Quái Sát', pl: 0, req: 'Hạ 500 quái', ok: o => o.kills >= 500, b: { atk: 0.02 }, bot: o => o.lv >= 12 && o.lv < 40 },
   { id: 'thienquai', name: 'Thiên Quái Đồ', pl: 1, req: 'Hạ 3000 quái', ok: o => o.kills >= 3000, b: { atk: 0.04, crit: 1 }, bot: o => o.kills >= 3000 },
@@ -39,6 +44,7 @@ export const TITLES = [
 ];
 export const TB = Object.fromEntries(TITLES.map(t => [t.id, t])); const TN = Object.fromEntries(TITLES.map(t => [t.name, t]));
 export const titleByName = n => TN[n] || null;
+export const titleCos = id => TITLES.find(t => t.cos === id) || null;   // danh hiệu đi kèm một trang phục
 export const TITLE_ST = { atk: 'Công', hp: 'Máu', red: 'Giảm thương', crit: 'Chí mạng', dodge: 'Né', qi: 'Chân khí', spd: 'Tốc chạy', def: 'Thủ' };
 export const titleStat = b => Object.entries(b).map(([k, v]) => TITLE_ST[k] + ' +' + (k === 'qi' ? v : k === 'crit' ? v + '%' : Math.round(v * 1000) / 10 + '%')).join(' · ');
 
@@ -58,7 +64,7 @@ const H = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; re
 function star(g, x, y, r, a, rgb) { if (a <= 0) return; g.fillStyle = `rgba(${rgb},${a})`; g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill(); }
 // vẽ biển tại (x, y) = tâm biển trên màn hình; sc: cỡ (1 = 384px); seed: lệch pha hiệu ứng
 export function drawPlaque(ctx, t, x, y, sc = 0.55, seed = 0, still) {
-  if (!t) return; const c = plate(t), k = t.pl || 0, now = performance.now() / 1000 + (seed % 97) * 0.37, rgb = COL[k][2];
+  if (!t) return; if (t.chu) return drawChu(ctx, t, x, y, sc, seed, still); const c = plate(t), k = t.pl || 0, now = performance.now() / 1000 + (seed % 97) * 0.37, rgb = COL[k][2];
   if (!c) { ctx.font = `bold ${Math.round(24 * sc)}px ${FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(`「${t.name}」`, x, y + 5); ctx.fillStyle = '#ffcf6a'; ctx.fillText(`「${t.name}」`, x, y + 5); return; }
   ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); const fx = !still && gfx.anim && !(gfx.low && sc < 0.5);
   if (fx) {   // quầng sáng thở phía sau

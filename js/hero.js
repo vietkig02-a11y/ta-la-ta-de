@@ -1,9 +1,10 @@
 // CHỌN NHÂN VẬT: đổi người điều khiển (cốt truyện vẫn của Tạ Diệm; Tạ Diệm đi cùng và vẫn có mặt trong các cảnh).
 // Mỗi nàng dùng model đi lại + model chiến đấu riêng, bộ chiêu riêng (tên, hiệu ứng, trạng thái) trên khung phím của Tạ Diệm.
-import { atlases, NPC } from './entities.js?v=251760';
-import { CHARACTERS, heroCls } from './data.js?v=251760';
-import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather, SIG, Projectile } from './combat.js?v=251760';
-import { bus, dir8 } from './core.js?v=251760';
+import { atlases, NPC } from './entities.js?v=290176';
+import { CHARACTERS, heroCls } from './data.js?v=290176';
+import { pfx, pfxDir, addFx, addText, fx, fitS, PFX, particle, applyStatus, damage, setWeather, SIG, Projectile } from './combat.js?v=290176';
+import { bus, dir8 } from './core.js?v=290176';
+import { nhMa, nhPfx } from './olnhuom.js?v=290176';
 
 export const HEROES = {
   tadiem: { name: 'Tạ Diệm', sub: 'Ký chủ Hệ thống · đệ tử Ma Tình Tông', walk: 'tadiem', col: [255, 150, 200],
@@ -93,13 +94,13 @@ export function updateHero(game, dt) {
 
 // ---- chiêu thức ----
 export function heroHitFx(p, hx, hy, c, s) {
-  const H = p.hero, J = H.j || {}, art = J.art && PFX[J.art] ? J.art : 'g_slash';
+  const H = p.hero, J = H.j || {}, a0 = J.art && PFX[J.art] ? J.art : 'g_slash', ma = p.state && p.state.online && p._of ? nhMa(p._of, p.heroId) : '', art = ma ? nhPfx(PFX, a0, ma) : a0;   // mặc trang phục: nét chém đổi theo màu trang phục
   // đủ 4 hướng: chiêu đánh thường xoay theo hướng ra đòn (phải / dưới / trái / trên)
   const q = Math.round(c.ang / (Math.PI / 2)), a4 = q * Math.PI / 2, side = ((q % 4) + 4) % 4;   // 0 phải, 1 dưới, 2 trái, 3 trên
   // xen kẽ đòn chéo lên / chéo xuống (lật dọc) mà vẫn đúng hướng
   const v = c.i % 2 === 1, rot = side === 1 ? Math.PI / 2 : side === 3 ? -Math.PI / 2 : v ? Math.PI : 0, flip = side === 0 ? v : side === 2 ? !v : v;
   const big = (J.big || 1) * (s.knock ? 2.3 : 1.75);
-  if (art === 'nks_slash' || /^sk_|^c_|^g_|^mv_/.test(art) || !PFX[art].pivot || PFX[art].pivot[0] > 40) pfx(art, hx + Math.cos(a4) * 10, hy - 50 + Math.sin(a4) * 8, { s: fitS(art, s.reach * big), speed: art === 'nks_slash' ? 1.6 : 1.5, world: true, rot, flip });
+  if (a0 === 'nks_slash' || /^sk_|^c_|^g_|^mv_/.test(art) || !PFX[art].pivot || PFX[art].pivot[0] > 40) pfx(art, hx + Math.cos(a4) * 10, hy - 50 + Math.sin(a4) * 8, { s: fitS(art, s.reach * big), speed: a0 === 'nks_slash' ? 1.6 : 1.5, world: true, rot, flip });
   else pfxDir(art, hx - Math.cos(a4) * 30, hy - 50, a4, { s: fitS(art, s.reach * (s.knock ? 2.2 : 1.7)), speed: 1.5, world: true });
   // (đã bỏ vệt chém tự vẽ bằng code: chỉ dùng hiệu ứng từ ảnh)
 }

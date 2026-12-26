@@ -1,11 +1,12 @@
 // Trang bị: 6 ô × 12 cấp × 5 phẩm = 360 món. Cường hóa +10, hợp thành, thăng cấp, tẩy luyện, khóa, phân giải, đồ giám.
 // Giao diện vẽ trên bảng do Gemini thiết kế (assets/ui_equip.webp, 1280×720).
-import { W, H, assets, bus } from './core.js?v=251760';
-import { EQ_SLOTS, EQ_Q, EQ_BASE, EQ_TIERS, EQ_MAXT, EQ_STAT_NAME, EQ_MAXLV, eqChance, eqStoneCost, eqRerollCost, eqRarity, eqBand, EQ_TOTAL, eqName, eqReq, eqStats, eqSet, eqBonus, eqWorn, eqInit, eqRoll, eqSeen, eqTM, realmName, makeEquip, rollAffixes, afxText, LEGEND_BY, AURA_CLS, CLS_SET, gearMods, AFFIX_BY, auraCls, storyReserve, fmtPts, EX_BY, exOk, exOwnerName } from './data.js?v=251760';
-import { atlases } from './entities.js?v=251760';
-import { ui, button, toast, note, FONT } from './ui.js?v=251760';
-import { drawEqIcon, drawStoneIcon } from './arena.js?v=251760';
-import { save } from './quest.js?v=251760';
+import { W, H, assets, bus } from './core.js?v=290176';
+import { EQ_SLOTS, EQ_Q, EQ_BASE, EQ_TIERS, EQ_MAXT, EQ_STAT_NAME, EQ_MAXLV, eqChance, eqStoneCost, eqRerollCost, eqRarity, eqBand, EQ_TOTAL, eqName, eqReq, eqStats, eqSet, eqBonus, eqWorn, eqInit, eqRoll, eqSeen, eqTM, realmName, makeEquip, rollAffixes, afxText, LEGEND_BY, AURA_CLS, CLS_SET, gearMods, AFFIX_BY, auraCls, storyReserve, fmtPts, EX_BY, exOk, exOwnerName } from './data.js?v=290176';
+import { atlases } from './entities.js?v=290176';
+import { ui, button, toast, note, FONT } from './ui.js?v=290176';
+import { drawEqIcon, drawStoneIcon } from './arena.js?v=290176';
+import { save } from './quest.js?v=290176';
+import { tach } from './olngu.js?v=290176';
 
 const INK = '#3a2614', INK2 = '#6b4a2a', UP = '#1f7a2a', DOWN = '#b02a1a';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; if (o.shadow) { ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4; } ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; ctx.textAlign = 'left'; }
@@ -20,7 +21,7 @@ const reqOk = (p, it) => (p.realmL ?? 0) >= eqReq(it);
 const slotName = sl => EQ_SLOTS.find(x => x[0] === sl)[1];
 
 function wrap(ctx, str, x, y, w, sz, col, lh, maxL = 4, o = {}) {
-  ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; const words = String(str).split(' '); let line = '', n = 0;
+  ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; const words = tach(str); let line = '', n = 0;
   for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > w && line) { text(ctx, line, x, y + n * lh, sz, col, o); n++; line = wd; if (n >= maxL) return n; } else line = t; }
   if (line) { text(ctx, line, x, y + n * lh, sz, col, o); n++; } return n;
 }
