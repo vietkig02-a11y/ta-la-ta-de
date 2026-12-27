@@ -5,34 +5,35 @@
 //  · Hero: thực thể biết đánh (đủ 8 chiêu của hệ), dùng cho thách đấu, phó bản tổ đội, bang chiến, Đăng Tiên Lộ
 //  Luôn ghi rõ là "máy": đây không phải người chơi thật.
 // ============================================================
-import { mucAura, mucKieu, mucSau } from './olmuc.js?v=392120';
-import { phuCalc } from './olphu.js?v=392120';
-import { ccOf, ccSet, fleeDir } from './olcc.js?v=392120';
-import { OPET } from './olpetd.js?v=392120';
-import { gfx, dir8, W, H, bus } from './core.js?v=392120';
-import { Actor, atlases } from './entities.js?v=392120';
-import { idlePose } from './sprites.js?v=392120';
-import { addText, addFx, PFX, tickStatus, isStunned } from './combat.js?v=392120';
-import { skBuff, skShot, skDon } from './olskfx.js?v=392120';
-import { shot, bite } from './olfx.js?v=392120';
-import { ui, button, toast, FONT } from './ui.js?v=392120';
-import { o6, mayAo, VK, AO, vaiCua } from './olnghe.js?v=392120';
-import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=392120';
-import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=392120';
-import { powerOf } from './olluat.js?v=392120';
-import { dtHeal } from './oldt.js?v=392120';
-import { olStats, castHit, buffVals, nhanTuDoi, dongDoi, PT_R } from './online.js?v=392120';
-import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura, laCos } from './olvk.js?v=392120';
-import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=392120';
-import { TITLES, drawPlaque } from './oldanh.js?v=392120';
-import { addSpots } from './olnav.js?v=392120';
-import { label } from './nhe.js?v=392120';
-import { ofSetInfo } from './olforge.js?v=392120';
-import { OL_ITEMS } from './oldata.js?v=392120';
-import { extCast } from './olng.js?v=392120';
-import { pillOf } from './olvital.js?v=392120';
-import { healK } from './olpvp.js?v=392120';
-import { sockets, gk } from './olextra.js?v=392120';
+import { mucAura, mucKieu, mucSau } from './olmuc.js?v=401931';
+import { phuCalc } from './olphu.js?v=401931';
+import { ccOf, ccSet, fleeDir } from './olcc.js?v=401931';
+import { OPET } from './olpetd.js?v=401931';
+import { gfx, dir8, W, H, bus } from './core.js?v=401931';
+import { Actor, atlases } from './entities.js?v=401931';
+import { idlePose } from './sprites.js?v=401931';
+import { addText, addFx, PFX, tickStatus, isStunned } from './combat.js?v=401931';
+import { skBuff, skShot, skDon, skPreload2 } from './olskfx.js?v=401931';
+import { BK0, BKN, olBiKy, moiChieu, skLvI } from './olsk2.js?v=401931';
+import { shot, bite } from './olfx.js?v=401931';
+import { ui, button, toast, FONT } from './ui.js?v=401931';
+import { o6, mayAo, VK, AO, vaiCua } from './olnghe.js?v=401931';
+import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=401931';
+import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=401931';
+import { powerOf } from './olluat.js?v=401931';
+import { dtHeal } from './oldt.js?v=401931';
+import { olStats, castHit, buffVals, nhanTuDoi, dongDoi, PT_R } from './online.js?v=401931';
+import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura, laCos } from './olvk.js?v=401931';
+import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=401931';
+import { TITLES, drawPlaque } from './oldanh.js?v=401931';
+import { addSpots } from './olnav.js?v=401931';
+import { label } from './nhe.js?v=401931';
+import { ofSetInfo } from './olforge.js?v=401931';
+import { OL_ITEMS } from './oldata.js?v=401931';
+import { extCast } from './olng.js?v=401931';
+import { pillOf } from './olvital.js?v=401931';
+import { healK } from './olpvp.js?v=401931';
+import { sockets, gk } from './olextra.js?v=401931';
 
 const WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const FIGHT = { tadiem: 'hf_tadiem', duchongnhan: 'm_dhn1', tantamtu: 'tantamtu2', tadaouan: 'cb_tadaouan', nguykhisuong: 'cb_nguykhisuong', covandao: 'm_cvd' };
@@ -66,10 +67,12 @@ export const botFit = (id, lv, k = 1) => { const M = mine(); return heroOf(id, l
 // đối thủ có sức đúng bằng k lần người chơi (thí luyện nhập thế lực)
 export const botNear = (id, lv, k) => { const M = mine(); return heroOf(id, lv, M ? { ...M, want: M.pw * k } : null); };
 const GEMK = ['ruby', 'emerald', 'topaz', 'amethyst', 'diamond', 'sapphire'];
+// bí kỹ của đạo hữu máy: từ cấp 30 mỗi cấp chừng một điểm, dồn vào vài chiêu đã mở (cố định theo người)
+const biKyMay = (o, lv) => { const a = Array(BKN).fill(0), r = rng(lv * 131 + (o.kills || 0) * 7 + 5), L = olBiKy(o).map((s, i) => [i, s.lv]).filter(q => lv >= q[1]); let p = Math.max(0, Math.round((lv - 29) * 1.05)); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } for (const [i, l] of L) { const n = Math.min(10, p, lv - l + 1); if (n <= 0) break; a[i] = n; p -= n; } return a; };
 function sheet(cls, br, lv, r, M) {   // trạng thái giống hệt nhân vật người chơi, đủ cho bảng Xem thông tin
   const C = OL_CLASSES[cls], dp = lv > OL_CAP2 ? 2 : lv > OL_CAP1 ? 1 : 0, pts = 5 * (lv - 1) + (dp ? 30 : 0) + (dp > 1 ? 50 : 0), a = { str: 0, agi: 0, vit: 0, int: 0 }; a[C.main] += Math.round(pts * 0.58); a.vit += Math.round(pts * 0.32); a[C.main === 'agi' ? 'str' : 'agi'] += Math.round(pts * 0.1);
   const st = { online: true, hero: cls, flags: {}, ol: { ver: 2, cls, br, brV: 2, lv, exp: 0, dp, dpPts: dp, pts: 0, skPts: 0, skset: OL_SKSET, skv: 2, gold: 0, attr: a, items: {}, qitems: {}, auto: {}, kills: Math.floor(lv * lv * (2 + r() * 3)), sk: null, pas: [0, 0, 0, 1], ach: { boss: Math.floor(lv / 3 * r()), pk: Math.floor(r() * 14), dg: Math.floor(r() * lv / 4) }, titlesU: {}, pets: { list: [], active: null, eggs: [0, 0, 0, 0], seq: 1 }, mounts: {} } };
-  st.ol.sk = olSkills(st.ol).map(s => lv >= s.lv ? Math.min(10, 1 + Math.floor((lv - s.lv) / 3)) : 0); st.ol.pas = [...[3, 12, 22].map(l => lv >= l ? Math.min(10, 1 + Math.floor((lv - l) / 3)) : 0), Math.min(10, 1 + Math.floor(lv / 6))];
+  st.ol.sk = olSkills(st.ol).map(s => lv >= s.lv ? Math.min(10, 1 + Math.floor((lv - s.lv) / 3)) : 0); st.ol.sk2 = biKyMay(st.ol, lv); st.ol.pas = [...[3, 12, 22].map(l => lv >= l ? Math.min(10, 1 + Math.floor((lv - l) / 3)) : 0), Math.min(10, 1 + Math.floor(lv / 6))];
   const g = ogState(st); for (const [sl] of OG_SLOTS) { if (lv < 8 && r() < 0.5) continue; const u = clamp((lv - 12) / 28, 0, 1), t = Math.max(1, ogTierOfLv(lv) - (r() < 0.3 - 0.15 * u ? 1 : 0)), q0 = Math.min(5, 1 + Math.floor(Math.pow(r(), 1.45 - 0.25 * u) * 5)), e0 = Math.min(15, Math.floor((0.3 + 0.1 * u + (0.7 - 0.1 * u) * r()) * (4 + 0.5 * u + lv / 8))), it = ogMake(st, sl, t, M ? clamp(Math.round(M.q + (r() - 0.6) * 2), 1, 5) : q0, { cls, v: '' });
     it.lv = M ? clamp(Math.round(M.e + (r() - 0.6) * 5), 0, 15) : e0; { const n = sockets(it), gl = M ? M.g : clamp(lv / 28, 0, 4), gf = M ? M.gf : 0.4 * u; if (n && gl >= 0.5) { it.gems = []; for (let i = 0; i < n; i++) it.gems.push(r() < gf ? gk(GEMK[(i + Math.floor(r() * 3)) % 6], clamp(Math.round(gl + (r() - 0.5)), 1, 5)) : null); for (let i = 1; i < n; i++) for (let j = 0; j < i; j++) if (it.gems[i] && it.gems[j] && it.gems[i].slice(0, -1) === it.gems[j].slice(0, -1)) it.gems[i] = null; } } g.bag.push(it); g.on[sl] = it.uid; }
   if (lv >= 40 && r() < 0.24) { const k = ['tienyi', 'thuymac', 'huyetmac', MALE[cls] ? 'matuong' : 'kybao', 'kiemtien', 'hocduong', MALE[cls] ? 'longthan' : 'bichdao'][Math.floor(r() * 7)]; st.ol.cos = { own: { [k]: 1 }, on: k }; }   // có người khoác trang phục
@@ -109,7 +112,8 @@ export class Hero extends Actor {
     this.atlas = heroArt(h.cls, 0) || this.atlas; heroArt(h.cls, 1);
     this.S = h.S; this.hp = this.maxHp = h.S.hp; this.olLv = h.lv; this.olAtk = h.S.atk; this.olDef = h.S.def; this.olName = `${h.n} · Cấp ${h.lv}`; this.olExp = 0; this.realmL = null; this.dmgK = 1;
     this.speed = 235; this.skills = []; this.st = 'chase'; this.d = { boss: false, still: false, hp: 100, dmg: 14, sight: 1e4, reach: 0, windup: 0.4, scale: 0.85, name: h.n, char: h.cls }; this.scale = 0.85;
-    this.sk = olSkills(h.st.ol).map((s, i) => ({ s, i, lv: h.st.ol.sk[i] || 0 })).filter(q => q.lv); this.cds = {}; for (const q of this.sk) this.cds[q.i] = Math.random() * 1.2; this.atkCd = 0.4; this.gcd = 0.8; this.think = 0; this.strafe = Math.random() < 0.5 ? 1 : -1; this.dashCd = 3; this.pose = null; this.moving = false; this.fr = Math.random() * 8;
+    this.sk = moiChieu(h.st.ol).map(([i, s]) => ({ s, i, lv: skLvI(h.st.ol, i) })).filter(q => q.lv); { const d1 = duel1(); let n = 0; if (!d1) this.sk = this.sk.filter(q => q.i < BK0 || n++ < 2); else skPreload2(this.sk.filter(q => q.i >= BK0).map(q => q.s)); }   // đấu 1 chọi 1 thì dùng đủ bí kỹ, nơi đông mỗi người chỉ hai chiêu cho nhẹ máy
+    this.cds = {}; for (const q of this.sk) this.cds[q.i] = Math.random() * 1.2; this.atkCd = 0.4; this.gcd = 0.8; this.think = 0; this.strafe = Math.random() < 0.5 ? 1 : -1; this.dashCd = 3; this.pose = null; this.moving = false; this.fr = Math.random() * 8;
   }
   dmgMul() { return 1; }
   hurt(n, src, o = {}) {   // tự lo chuyện gục ngã: không rơi đồ, không tính quái

@@ -1,28 +1,30 @@
 // ============================================================
 // MÃ QUÀ THỬ NGHIỆM (bản Online): tám mã, mỗi mã một nhóm, nhập không giới hạn
 //  admin1 cấp và đột phá · admin2 bạc, tiên thạch, vật phẩm tiêu hao · admin3 trang bị, trang phục · admin4 phù, ngọc, linh châu
-//  admin5 linh thú, tọa kỵ, pháp bảo · admin6 bật/tắt chắc chắn thành công · admin7 nghề ẩn, thế lực, nội công, ngũ hành · admin8 hoạt động, bang hội, đạo lữ, đường buôn
+//  admin5 linh thú, tọa kỵ, pháp bảo · admin6 bật/tắt chắc chắn thành công · admin7 bí kỹ, nghề ẩn, thế lực, nội công, ngũ hành · admin8 hoạt động, bang hội, đạo lữ, đường buôn
 //  Không mã nào cộng điểm tiềm năng. Mã cũ admin9 tới admin14 đã gộp vào tám mã này
 // ============================================================
-import { bus } from './core.js?v=392120';
-import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=392120';
-import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=392120';
-import { so } from './olwdiem.js?v=392120';
-import { givePhu, PHU } from './olphu.js?v=392120';
-import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=392120';
-import { ORBS, orbsOf } from './olpet.js?v=392120';
-import { khoaNhip } from './olkhoa.js?v=392120';
-import { hanhQua } from './olhanh.js?v=392120';
-import { giftAdmin5 } from './olng.js?v=392120';
-import { giveCos, COS, cosHop } from './olcos.js?v=392120';
-import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=392120';
-import { olGainExp } from './online.js?v=392120';
-import { matsOf } from './olbreak.js?v=392120';
-import { matNeed } from './olpham.js?v=392120';
-import { K2_MS } from './olcity.js?v=392120';
-import { resetAct } from './olreset.js?v=392120';
-import { vdThu, VD_LV } from './olvdai.js?v=392120';
-import { save } from './quest.js?v=392120';
+import { bus } from './core.js?v=401931';
+import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=401931';
+import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=401931';
+import { so } from './olwdiem.js?v=401931';
+import { givePhu, PHU } from './olphu.js?v=401931';
+import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=401931';
+import { ORBS, orbsOf } from './olpet.js?v=401931';
+import { khoaNhip } from './olkhoa.js?v=401931';
+import { hanhQua } from './olhanh.js?v=401931';
+import { giftAdmin5 } from './olng.js?v=401931';
+import { giveCos, COS, cosHop } from './olcos.js?v=401931';
+import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=401931';
+import { olGainExp } from './online.js?v=401931';
+import { matsOf } from './olbreak.js?v=401931';
+import { matNeed } from './olpham.js?v=401931';
+import { K2_MS } from './olcity.js?v=401931';
+import { resetAct } from './olreset.js?v=401931';
+import { vdThu, VD_LV } from './olvdai.js?v=401931';
+import { save } from './quest.js?v=401931';
+import { BKN, olBiKy, sk2Of } from './olsk2.js?v=401931';
+import { skPreload2 } from './olskfx.js?v=401931';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), them = (o, L, n) => { for (const k of L) o.items[k] = (o.items[k] || 0) + n; }, capDo = (o, T, sl) => ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1);
 // toàn bộ phù (đủ 5 cấp, cả lá đã tinh luyện), ngọc, linh châu, mỗi thứ 999, không khóa
@@ -54,8 +56,9 @@ const QUA = {
   },
   admin6: game => { const o = game.state.ol; o.chac = o.chac ? 0 : 1; return o.chac ? 'Đã BẬT chắc chắn thành công: cường hóa, khảm ngọc và yểm phù đều 100%, đập đồ không còn tụt cấp. Nhập lại admin6 để tắt.' : 'Đã TẮT: cường hóa, khảm ngọc và yểm phù trở lại tỉ lệ thường.'; },
   admin7: game => {
-    const o = game.state.ol; if (o.lv < 50) return 'Nghề ẩn mở ở cấp 50, thế lực và ngũ hành ở cấp 60. Lên cấp 50 rồi nhập lại (mã admin1 cho kinh nghiệm).'; const s = giftAdmin5(game); hanhQua(game);
-    return `Nhận Ẩn Môn Lệnh, Thế Lực Lệnh, nguyên liệu nghề ẩn, tàn trang nội công và nguyên liệu học hết năm công pháp ngũ hành. ${s ? s + '.' : 'Đã nhập môn từ trước.'}${o.lv < 60 ? ' Thế lực và ngũ hành cần cấp 60.' : ''}`;
+    const o = game.state.ol, k2 = sk2Of(o), B2 = olBiKy(o); let nb = 0; for (let i = 0; i < BKN; i++) { const v = Math.min(10, o.lv - B2[i].lv + 1); if (v > 0) { k2[i] = Math.max(k2[i], v); nb++; } } if (nb) skPreload2(B2.filter((s, i) => k2[i])); const cb = nb ? `Học sẵn ${nb} bí kỹ của đạo đang theo tới cấp cao nhất. ` : '';
+    if (o.lv < 50) return cb + 'Nghề ẩn mở ở cấp 50, thế lực và ngũ hành ở cấp 60. Lên cấp 50 rồi nhập lại (mã admin1 cho kinh nghiệm).'; const s = giftAdmin5(game); hanhQua(game);
+    return `${cb}Nhận Ẩn Môn Lệnh, Thế Lực Lệnh, nguyên liệu nghề ẩn, tàn trang nội công và nguyên liệu học hết năm công pháp ngũ hành. ${s ? s + '.' : 'Đã nhập môn từ trước.'}${o.lv < 60 ? ' Thế lực và ngũ hành cần cấp 60.' : ''}`;
   },
   admin8: game => {
     const st = game.state, o = st.ol, a = globalThis.__olQuaDanh(game), B = globalThis.__olQuaBang(game), n = globalThis.__olYenThu(game); for (const m of ['son', 'lien']) { const q = so(o, m); q.n += 3000; q.t += 3000; } globalThis.__olBuonMoi(o, 1); const b = o.buon; b.diem = b.diem || {}; for (const v of VK) { const d = tongNghe(o, v), k = capAo(o, v); b.diem[v] = Math.max(d, MOC[Math.min(2, k)]); }   // mỗi lần nhập giáp lên một cấp

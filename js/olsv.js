@@ -5,14 +5,14 @@
 //  · Màn chọn: mở đường nối tạm, hỏi từng server rồi đếm người trả lời, đo độ trễ; rời màn là đóng
 //  Tờ olu_svic.webp: 2×2 huy hiệu Thanh Long · Chu Tước · Bạch Hổ · Huyền Vũ
 // ============================================================
-import { W, H } from './core.js?v=392120';
-import { ui, button, toast } from './ui.js?v=392120';
-import { panel, txt, INK } from './olui.js?v=392120';
-import { art, cell, cover } from './olart.js?v=392120';
-import { askLine } from './olnhap.js?v=392120';
-import { OL_SERVER } from './olcfg.js?v=392120';
-import { Link } from './olmq.js?v=392120';
-import { HX } from './olx.js?v=392120';
+import { W, H } from './core.js?v=401931';
+import { ui, button, toast } from './ui.js?v=401931';
+import { panel, txt, INK } from './olui.js?v=401931';
+import { art, cell, cover } from './olart.js?v=401931';
+import { askLine } from './olnhap.js?v=401931';
+import { OL_SERVER } from './olcfg.js?v=401931';
+import { Link } from './olmq.js?v=401931';
+import { HX } from './olx.js?v=401931';
 
 export const LINKS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 export function urls() {

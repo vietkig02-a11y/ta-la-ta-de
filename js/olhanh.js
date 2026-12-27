@@ -11,22 +11,22 @@
 //  o.nh = { cp: { hành: cấp }, g: { ô: hành }, td: [5 hành], ult: cấp chiêu, au: tự chiêu theo vòng sinh }
 //  Ảnh: olu_nh (biểu tượng) · pfx_x16_nh_<hành>, nh_khac, nh_quy (hiệu ứng) · olu_nhtran (trận đồ) · olu_nhbg (nền) — Gemini vẽ
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=392120';
-import { addText, addFx, pfx } from './combat.js?v=392120';
-import { ui, button, toast, FONT } from './ui.js?v=392120';
-import { save } from './quest.js?v=392120';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=392120';
-import { art, cell, cover } from './olart.js?v=392120';
-import { OL_CLASSES, olSkills } from './oldata.js?v=392120';
-import { olSkillOf, thuanDmg, NODMG } from './online.js?v=392120';
-import { giveNg, ngmOf, useNg, setSlot, slotIx, ngmIcon } from './olng.js?v=392120';
-import { NG_MATS } from './olngd.js?v=392120';
-import { extIcon } from './olngui.js?v=392120';
-import { skIcon } from './olcity.js?v=392120';
-import { skStrike, skImg } from './olskfx.js?v=392120';
-import { phuVal } from './olphu.js?v=392120';
-import { HX } from './olx.js?v=392120';
-import { tach } from './olngu.js?v=392120';
+import { W, H, bus, gfx } from './core.js?v=401931';
+import { addText, addFx, pfx } from './combat.js?v=401931';
+import { ui, button, toast, FONT } from './ui.js?v=401931';
+import { save } from './quest.js?v=401931';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=401931';
+import { art, cell, cover } from './olart.js?v=401931';
+import { OL_CLASSES, olSkills } from './oldata.js?v=401931';
+import { olSkillOf, thuanDmg, NODMG } from './online.js?v=401931';
+import { giveNg, ngmOf, useNg, setSlot, slotIx, ngmIcon } from './olng.js?v=401931';
+import { NG_MATS } from './olngd.js?v=401931';
+import { extIcon } from './olngui.js?v=401931';
+import { skIcon } from './olcity.js?v=401931';
+import { skStrike, skImg } from './olskfx.js?v=401931';
+import { phuVal } from './olphu.js?v=401931';
+import { HX } from './olx.js?v=401931';
+import { tach } from './olngu.js?v=401931';
 
 const now = () => performance.now(), G = () => globalThis.__tldGame, rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, fmt = n => Math.round(n).toLocaleString('vi-VN'), pc = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%';
 export const NH_LV = 60, NH_ULT = 100, CP_MAX = 10, KHI_T = 9000;

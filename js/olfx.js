@@ -3,17 +3,18 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { assets, bus, gfx } from './core.js?v=392120';
-import { pfx, fitS, PFX, addFx, particle } from './combat.js?v=392120';
-import { dot } from './nhe.js?v=392120';
-import { dtGround, dtTop } from './oldt.js?v=392120';
-import { olSkills } from './oldata.js?v=392120';
-import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skImg, tail, tailRowOf } from './olskfx.js?v=392120';
-import { teleGround, teleTop } from './oltele.js?v=392120';
-import { ngGround } from './olng.js?v=392120';
-import { rezDraw } from './olsinh.js?v=392120';
-import { ccDraw } from './olcc.js?v=392120';
-import { showDraw } from './olshow.js?v=392120';
+import { assets, bus, gfx } from './core.js?v=401931';
+import { pfx, fitS, PFX, addFx, particle } from './combat.js?v=401931';
+import { dot } from './nhe.js?v=401931';
+import { dtGround, dtTop } from './oldt.js?v=401931';
+import { olSkills } from './oldata.js?v=401931';
+import { olBiKy, sk2Of } from './olsk2.js?v=401931';
+import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skPreload2, skImg, tail, tailRowOf } from './olskfx.js?v=401931';
+import { teleGround, teleTop } from './oltele.js?v=401931';
+import { ngGround } from './olng.js?v=401931';
+import { rezDraw } from './olsinh.js?v=401931';
+import { ccDraw } from './olcc.js?v=401931';
+import { showDraw } from './olshow.js?v=401931';
 
 const L = { craters: [], shots: [], pins: [], bites: [], rings: [], sp: [], motes: [], sid: null };
 // cấp sáng do đập đồ (olforge.js): w = vũ khí, b = toàn thân · 0…5
@@ -85,7 +86,7 @@ export function olFxUpdate(dt, game) {
   skUpdate(dt);
   for (const c of L.craters) c.t += dt; L.craters = L.craters.filter(c => c.t < c.life || (freeCrater(c), false));
   // tải trước chuỗi hiệu ứng của hệ đang chơi
-  const o = game.state && game.state.online && game.state.ol, key = o && o.cls + (o.br || 'p') + (o.lv >= 90 ? 9 : ''); if (o && L.pre !== key) { L.pre = key; skPreload(o.cls, o.br || 'p'); if (o.lv >= 90) skImg(olSkills(o)[8].art.replace(/^x16_/, '')); }
+  const o = game.state && game.state.online && game.state.ol, key = o && o.cls + (o.br || 'p') + (o.lv >= 90 ? 9 : ''); if (o && L.pre !== key) { L.pre = key; skPreload(o.cls, o.br || 'p'); if (o.lv >= 90) skImg(olSkills(o)[8].art.replace(/^x16_/, '')); const n2 = sk2Of(o); skPreload2(olBiKy(o).filter((s, i) => n2[i])); }
   for (const b of L.bites) b.t += dt; L.bites = L.bites.filter(b => b.t < b.life);
   for (const s of L.shots) {
     s.t += dt; if (s.t < 0) continue;

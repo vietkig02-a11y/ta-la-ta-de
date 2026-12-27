@@ -1,14 +1,15 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { W, H, bus } from './core.js?v=392120';
-import { addText, pfx } from './combat.js?v=392120';
-import { ui, button, toast, note, FONT } from './ui.js?v=392120';
-import { save } from './quest.js?v=392120';
-import { PK_RED } from './olpk.js?v=392120';
-import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, OL_SKTOP } from './oldata.js?v=392120';
-import { ogMake, ogState, OG_Q, ogName } from './olgear.js?v=392120';
-import { giveGem, GEMS } from './olextra.js?v=392120';
-import { play, cell } from './olart.js?v=392120';
+import { W, H, bus } from './core.js?v=401931';
+import { addText, pfx } from './combat.js?v=401931';
+import { ui, button, toast, note, FONT } from './ui.js?v=401931';
+import { save } from './quest.js?v=401931';
+import { PK_RED } from './olpk.js?v=401931';
+import { olBiKy } from './olsk2.js?v=401931';
+import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, OL_SKTOP } from './oldata.js?v=401931';
+import { ogMake, ogState, OG_Q, ogName } from './olgear.js?v=401931';
+import { giveGem, GEMS } from './olextra.js?v=401931';
+import { play, cell } from './olart.js?v=401931';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -42,7 +43,7 @@ export function levelTick(game, dt) { const o = game.state.ol; if (o && o.dblMs 
 const FX = []; bus.on('ol_level', lv => {
   const game = G(), o = game && game.state && game.state.ol; if (!o) return;
   const lines = [`+${OL_RULE.ptsLv} điểm tiềm năng`, `+${OL_RULE.skLv} điểm kỹ năng`, 'Hồi đầy khí huyết, chân khí'];
-  olSkills(o).forEach(s => { if (s.lv === lv) lines.push(`Mở chiêu mới: ${s.name}`); });
+  olSkills(o).forEach(s => { if (s.lv === lv) lines.push(`Mở chiêu mới: ${s.name}`); }); olBiKy(o).forEach(s => { if (s.lv === lv) lines.push(`Mở bí kỹ: ${s.name}`); });
   olPas(o).forEach(s => { if (s.lv === lv) lines.push(`Mở tâm pháp: ${s.name}`); });
   if (lv === OL_BRLV && !o.br) { lines.push('Mở chọn CHÍNH ĐẠO · MA ĐẠO'); o.brAsk = 1; }
   if (OL_LVGIFT.some(g => g.lv === lv)) lines.push('Có Quà thăng cấp (phím L)');

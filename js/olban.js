@@ -4,20 +4,20 @@
 //  · Bấm vào người trên bản đồ: xem đồ, mời đội, giao dịch, đạo lữ, nhắn riêng · lời mời hiện giữa màn hình
 //  · Vài dòng trò chuyện mới nhất hiện mờ trên màn hình, tự tắt
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=392120';
-import { ui, button, toast, portrait } from './ui.js?v=392120';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=392120';
-import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=392120';
-import { OL_CLASSES } from './oldata.js?v=392120';
-import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=392120';
-import { openAct } from './olinst.js?v=392120';
-import { askLine } from './olnhap.js?v=392120';
-import { moSv, svNow, svTen } from './olsv.js?v=392120';
-import { save } from './quest.js?v=392120';
-import { cell } from './olart.js?v=392120';
-import { toi, ketDuyen, khacGioi } from './olyen.js?v=392120';
-import { moGiaoDich } from './olgd.js?v=392120';
-import { thachDau } from './oltithi.js?v=392120';
+import { W, H, bus, gfx } from './core.js?v=401931';
+import { ui, button, toast, portrait } from './ui.js?v=401931';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=401931';
+import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=401931';
+import { OL_CLASSES } from './oldata.js?v=401931';
+import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=401931';
+import { openAct } from './olinst.js?v=401931';
+import { askLine } from './olnhap.js?v=401931';
+import { moSv, svNow, svTen } from './olsv.js?v=401931';
+import { save } from './quest.js?v=401931';
+import { cell } from './olart.js?v=401931';
+import { toi, ketDuyen, khacGioi } from './olyen.js?v=401931';
+import { moGiaoDich } from './olgd.js?v=401931';
+import { thachDau } from './oltithi.js?v=401931';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = c => `rgb(${c.join(',')})`;
 export const CH = { w: ['Thế giới', '#f3e9d2'], c: ['Bang', '#9fe68a'], p: ['Đội', '#9fd8ff'], m: ['Riêng', '#ffb0e0'], s: ['Tin', '#ffe28a'] };

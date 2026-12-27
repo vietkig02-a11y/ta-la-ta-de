@@ -9,31 +9,32 @@
 //  ĐANG LÀ BẢN GIẢ LẬP: người bang khác và đạo hữu cùng bang do máy điều khiển (olquan.js). Có máy chủ thật thì chủ mạch, máu mạch,
 //  người trong khu lấy từ mạng; luật trong luat(), vo(), thuTick() giữ nguyên.
 // ============================================================
-import { W, H, bus, gfx, assets, isBmp } from './core.js?v=392120';
-import { SCENES } from './data.js?v=392120';
-import { addText, addFx, fx } from './combat.js?v=392120';
-import { ui, button, toast, note, FONT } from './ui.js?v=392120';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=392120';
-import { label } from './nhe.js?v=392120';
-import { art, cover } from './olart.js?v=392120';
-import { save } from './quest.js?v=392120';
-import { serverNews, askBox } from './olbao.js?v=392120';
-import { OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=392120';
-import { olStats, olGainExp, skLvOf } from './online.js?v=392120';
-import { powerOf } from './olluat.js?v=392120';
-import { ogState, ogRecalc } from './olgear.js?v=392120';
-import { olBranch } from './oldata.js?v=392120';
-import { outfitCode, vkInfo } from './olvk.js?v=392120';
-import { ofSetInfo } from './olforge.js?v=392120';
-import { BANGS, nameOf, rng, botFit } from './olbot.js?v=392120';
-import { walkable } from './olnav.js?v=392120';
-import { teleOut } from './oltele.js?v=392120';
-import { instKit, emblem } from './olinst.js?v=392120';
-import { setKhu, KHU_MAX } from './olcity.js?v=392120';
-import { bic } from './olbxh.js?v=392120';
-import { ghOf } from './oldv.js?v=392120';
-import { HX } from './olx.js?v=392120';
-import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=392120';
+import { W, H, bus, gfx, assets, isBmp } from './core.js?v=401931';
+import { SCENES } from './data.js?v=401931';
+import { addText, addFx, fx } from './combat.js?v=401931';
+import { ui, button, toast, note, FONT } from './ui.js?v=401931';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=401931';
+import { label } from './nhe.js?v=401931';
+import { art, cover } from './olart.js?v=401931';
+import { save } from './quest.js?v=401931';
+import { serverNews, askBox } from './olbao.js?v=401931';
+import { OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=401931';
+import { olStats, olGainExp, skLvOf } from './online.js?v=401931';
+import { powerOf } from './olluat.js?v=401931';
+import { ogState, ogRecalc } from './olgear.js?v=401931';
+import { olBranch } from './oldata.js?v=401931';
+import { olBiKy } from './olsk2.js?v=401931';
+import { outfitCode, vkInfo } from './olvk.js?v=401931';
+import { ofSetInfo } from './olforge.js?v=401931';
+import { BANGS, nameOf, rng, botFit } from './olbot.js?v=401931';
+import { walkable } from './olnav.js?v=401931';
+import { teleOut } from './oltele.js?v=401931';
+import { instKit, emblem } from './olinst.js?v=401931';
+import { setKhu, KHU_MAX } from './olcity.js?v=401931';
+import { bic } from './olbxh.js?v=401931';
+import { ghOf } from './oldv.js?v=401931';
+import { HX } from './olx.js?v=401931';
+import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=401931';
 
 const K = instKit(), { TABS, VIEW, LEFT } = K, G = () => globalThis.__tldGame;
 export const LM_LV = 15, KHU_LM = 5, UP_TT = 10;
@@ -91,10 +92,10 @@ function goDo(st) {   // trạng thái y hệt nhưng gỡ hết ngọc và phù
 }
 const gonS = S => { const r = {}; for (const k in S) if (typeof S[k] === 'number') r[k] = Math.round(S[k] * 1e4) / 1e4; else if (typeof S[k] === 'string' || typeof S[k] === 'boolean') r[k] = S[k]; return r; };
 function chupMinh(game) {   // chụp người chơi lúc đánh nổ mạch, cất được vào bản lưu
-  const st = game.state, o = st.ol, s = goDo(st), S = olStats(s, null), V = vkInfo(st); return { me: 1, n: o.nm || 'Ngươi', cls: o.cls, br: olBranch(o), lv: o.lv, sk: olSkills(o).map((q, i) => o.sk[i] ? skLvOf(q, o.sk[i], S) : 0), S: gonS(S), of: outfitCode(st), vt: V.tier, sa: (ofSetInfo(st) || { q: -1 }).q + 1 };
+  const st = game.state, o = st.ol, s = goDo(st), S = olStats(s, null), V = vkInfo(st); return { me: 1, n: o.nm || 'Ngươi', cls: o.cls, br: olBranch(o), lv: o.lv, sk: olSkills(o).map((q, i) => o.sk[i] ? skLvOf(q, o.sk[i], S) : 0), sk2: olBiKy(o).map((q, i) => o.sk2 && o.sk2[i] ? skLvOf(q, o.sk2[i], S) : 0), S: gonS(S), of: outfitCode(st), vt: V.tier, sa: (ofSetInfo(st) || { q: -1 }).q + 1 };
 }
 function hoSo(by) {   // từ người đánh nổ → hồ sơ dựng thực thể biết đánh
-  if (by.me) { const st = { online: true, hero: by.cls, flags: {}, ol: { ver: 2, cls: by.cls, br: by.br, brV: 2, lv: by.lv, sk: by.sk, skset: OL_SKSET, skv: 2, attr: {}, items: {} } }; return { id: 779, n: by.n, cls: by.cls, br: by.br, lv: by.lv, st, S: { ...by.S }, bang: null, ti: null, pw: powerOf(by.S), of: by.of, vt: by.vt, sa: by.sa, bot: true, hinh: 1 }; }
+  if (by.me) { const st = { online: true, hero: by.cls, flags: {}, ol: { ver: 2, cls: by.cls, br: by.br, brV: 2, lv: by.lv, sk: by.sk, sk2: by.sk2 || [], skset: OL_SKSET, skv: 2, attr: {}, items: {} } }; return { id: 779, n: by.n, cls: by.cls, br: by.br, lv: by.lv, st, S: { ...by.S }, bang: null, ti: null, pw: powerOf(by.S), of: by.of, vt: by.vt, sa: by.sa, bot: true, hinh: 1 }; }
   const lv = clamp((G().state.ol.lv || 20) + by.id % 5 - 2, 10, 100), h = botFit(by.id, lv, by.k || 0.75); let S = h.S; try { const s = goDo(h.st); S = olStats(s, null); } catch (e) {} return { ...h, S, pw: powerOf(S), hinh: 1 };
 }
 
