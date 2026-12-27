@@ -8,22 +8,22 @@
 //  · Hiệu ứng nào lên cũng có hào quang riêng (trừ Nghịch Lân, Sát Thần, Liệt Giáp: chỉ cộng số). Cùng lúc nhiều nhất 3 hiệu ứng: đủ 3 thì hiệu ứng khác chờ có chỗ trống mới lên
 //  Ảnh: olu_phu5 … olu_phu1.webp (4×3 biểu tượng, mỗi cấp phù một dáng: giấy vàng → lụa → ngọc bản → kim phù → long tinh lệnh) · olu_phn.webp (ba phù của nhẫn và Hồi Xuân Phù: 5 cột cấp × 4 hàng) · olu_ph_<id>.webp (hào quang 4×2 khung) — Gemini vẽ theo lối hào quang bản cốt truyện
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=401931';
-import { addText, addFx } from './combat.js?v=401931';
-import { ui, button, toast, note, FONT } from './ui.js?v=401931';
-import { snLuck } from './oldv.js?v=401931';
-import { save } from './quest.js?v=401931';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=401931';
-import { art, cell, cover, play } from './olart.js?v=401931';
-import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=401931';
-import { dtClear } from './oldt.js?v=401931';
-import { askBox } from './olbao.js?v=401931';
-import { petLuck } from './olpetd.js?v=401931';
-import { PNU } from './oldata.js?v=401931';
-import { inTown, townOnly } from './olkham.js?v=401931';
-import { HX } from './olx.js?v=401931';
-import { skStrike, skImg } from './olskfx.js?v=401931';
-import { tach } from './olngu.js?v=401931';
+import { W, H, bus, gfx } from './core.js?v=402735';
+import { addText, addFx } from './combat.js?v=402735';
+import { ui, button, toast, note, FONT } from './ui.js?v=402735';
+import { snLuck } from './oldv.js?v=402735';
+import { save } from './quest.js?v=402735';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=402735';
+import { art, cell, cover, play } from './olart.js?v=402735';
+import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=402735';
+import { dtClear } from './oldt.js?v=402735';
+import { askBox } from './olbao.js?v=402735';
+import { petLuck } from './olpetd.js?v=402735';
+import { PNU } from './oldata.js?v=402735';
+import { inTown, townOnly } from './olkham.js?v=402735';
+import { HX } from './olx.js?v=402735';
+import { skStrike, skImg } from './olskfx.js?v=402735';
+import { tach } from './olngu.js?v=402735';
 
 const VK = ['vukhi'], TH = ['mu', 'ao', 'quan', 'giay'], CH = ['giay', 'dai', 'hoyen'], TR = ['nhan', 'daychuyen', 'ngocboi'], p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', fmt = n => Math.round(n).toLocaleString('vi-VN');
 const HX_S = 6;   // Hồi Xuân Phù kéo dài mấy giây

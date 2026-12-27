@@ -4,7 +4,7 @@
 //  · Nhạc: bgm_main cho mọi nơi, bgm_battle lúc độ kiếp; tệp chưa về thì nhạc tự tạo chơi tạm
 //  · Các nơi trong game đã đổi sang tên tiếng mới: bảng TEN dịch tên mới về đúng tiếng từng phát ở chỗ đó ngày trước, trống là chỗ ngày trước không có tiếng
 // ============================================================
-import { gfx } from './core.js?v=401931';
+import { gfx } from './core.js?v=402735';
 
 let ac = null, sfxBus, musBus, verb, noiseBuf, chay = false;
 export const MOC = { kiep: null, trung: null };   // olamkiep.js gắn vào: tiếng riêng lúc độ kiếp · tiếng nhân vật nữ trúng đòn

@@ -5,15 +5,15 @@
 //  · Rút thăm: mỗi ngày 3 lượt miễn phí + 7 lượt trả phí giá tăng dần, ra số 1–999. Hết ngày, người giữ số cao nhất nhận toàn bộ bạc rút thăm trả phí của mọi người
 //  Chưa có máy chủ: người chơi khác do máy điều khiển, cùng một vòng (cùng một ngày) thì ai mở cũng ra danh sách giống nhau.
 // ============================================================
-import { askLine } from './olnhap.js?v=401931';
-import { W, H, bus } from './core.js?v=401931';
-import { ui, button, toast, note } from './ui.js?v=401931';
-import { save } from './quest.js?v=401931';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=401931';
-import { art } from './olart.js?v=401931';
-import { rng, BANGS, nameOf } from './olbot.js?v=401931';
-import { emblem } from './olinst.js?v=401931';
-import { serverNews } from './olbao.js?v=401931';
+import { askLine } from './olnhap.js?v=402735';
+import { W, H, bus } from './core.js?v=402735';
+import { ui, button, toast, note } from './ui.js?v=402735';
+import { save } from './quest.js?v=402735';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=402735';
+import { art } from './olart.js?v=402735';
+import { rng, BANGS, nameOf } from './olbot.js?v=402735';
+import { emblem } from './olinst.js?v=402735';
+import { serverNews } from './olbao.js?v=402735';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), P2 = Math.PI * 2;
 const short = n => n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' triệu' : n >= 1e3 ? fmt(n / 1e3) + 'k' : fmt(n);

@@ -1,11 +1,11 @@
 // LINH THÚ (nở ngẫu nhiên từ trứng, thăng cấp, theo chủ đánh địch) và bộ tải các tờ khung hình lớn. Tọa kỵ ở olthu.js.
 // Linh thú lấy từ các linh vật trong truyện: năm Diễm quỷ, Thanh Nhi hóa cú, Thanh Nga, Ma Xà, Thiên Kình, Thanh Giao, Hỏa Long Lân, Phượng Hoàng, Nguyên Linh.
-import { assets, bitmap, lay } from './core.js?v=401931';
-import './data.js?v=401931';
-import './combat.js?v=401931';
-import { FONT } from './ui.js?v=401931';
-import './quest.js?v=401931';
-import { Atlas } from './sprites.js?v=401931';
+import { assets, bitmap, lay } from './core.js?v=402735';
+import './data.js?v=402735';
+import './combat.js?v=402735';
+import { FONT } from './ui.js?v=402735';
+import './quest.js?v=402735';
+import { Atlas } from './sprites.js?v=402735';
 
 const INK = '#f3e9d2';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
