@@ -1,11 +1,10 @@
 // DUYỆT CHIÊU (bản Online): xem và thử toàn bộ chiêu của 6 hệ ngay trong game, đánh dấu Duyệt / Cần sửa + ghi chú, xuất kết quả gửi lại để sửa.
 // Mở: Chức năng → "Duyệt chiêu". Thử chiêu không tốn chân khí, hồi chiêu 0.6 giây; "Gọi bù nhìn" đặt 5 hình nhân đứng yên để đánh thử.
-import './core.js?v=347077';
-import { ui, button, toast, FONT } from './ui.js?v=347077';
-import { ENEMIES } from './data.js?v=347077';
-import { OL_CLASSES, OL_SKILLS, OL_SKILLS_MA, OL_MAPS } from './oldata.js?v=347077';
-import { olCast, spawnMob } from './online.js?v=347077';
-import { skPreload } from './olskfx.js?v=347077';
+import './core.js?v=373312';
+import { ui, button, toast, FONT } from './ui.js?v=373312';
+import { OL_CLASSES, OL_SKILLS, OL_SKILLS_MA, OL_MAPS } from './oldata.js?v=373312';
+import { olCast, spawnMob } from './online.js?v=373312';
+import { skPreload } from './olskfx.js?v=373312';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -23,7 +22,7 @@ export function openReview(br) { if (br) { R0.br = br; R0.cls = null; } ui.olRev
 globalThis.__olReviewOpen = openReview;
 
 function dummies(game) {
-  const p = game.player, m = OL_MAPS[game.scene.id], type = (m && m.mobs[0][0]) || (ENEMIES.ol_trucyeu ? 'ol_trucyeu' : Object.keys(ENEMIES)[0]);
+  const p = game.player, m = OL_MAPS[game.scene.id], type = (m && m.mobs[0][0]) || 'ol_n5';
   game.enemies = game.enemies.filter(e => !e._dummy);
   for (let j = 0; j < 5; j++) { const a = -0.9 + j * 0.45, x = p.x + Math.cos(a) * 260, y = p.y + Math.sin(a) * 150;
     const e = spawnMob(game, type, 'Bù nhìn', 1, x, y, 'mob'); if (!e) continue;

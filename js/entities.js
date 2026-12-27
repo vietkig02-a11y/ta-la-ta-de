@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { idlePose, drawSeated } from './sprites.js?v=347077';
-import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=347077';
-import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=347077';
-import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, drawShield, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons } from './combat.js?v=347077';
-import { heroHitFx } from './hero.js?v=347077';
+import { idlePose, drawSeated } from './sprites.js?v=373312';
+import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=373312';
+import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=373312';
+import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons } from './combat.js?v=373312';
+import { heroHitFx } from './hero.js?v=373312';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -148,7 +148,7 @@ export class Player extends Actor {
       if (xa > 1 && globalThis.__olThuDanh && globalThis.__olThuDanh(this, c)) { /* thú ra đòn: olthu.js */ }
       else if (globalThis.__olSk && globalThis.__olSk.hasBasic(this)) globalThis.__olSk.basic(this, c.ang, c.i, s);   // Online: đòn J 16 khung vẽ riêng cho nhân vật
       else if (this.hero) heroHitFx(this, hx, hy, c, s);
-      else pfxDir(s.sfx === 'kick' ? 'g_cuoc' : 'g_quyen', hx, hy - 50, c.ang, { s: fitS('g_quyen', s.reach * 2), speed: 1.5, world: true });
+      else pfxDir('g_slash', hx, hy - 50, c.ang, { s: fitS('g_slash', s.reach * 2), speed: 1.5, world: true });
       let any = false; const qr = s.reach * 1.22 * xa;   // tầm đánh thường cận chiến
       // vùng trúng: quanh điểm đánh · quét quanh thân (around) · dải thẳng (line)
       const inHit = e => { if (s.at) return Math.hypot(e.x - (this.x + Math.cos(c.ang) * s.at), (e.y - (this.y + Math.sin(c.ang) * s.at * 0.7)) * 1.4) < s.r;
@@ -205,7 +205,7 @@ export class Player extends Actor {
 }
 
 Player.prototype.draw = function (ctx) { const lift = globalThis.__mountDraw ? globalThis.__mountDraw(ctx, this) : 0; this._onMount = lift > 0; if (lift) { ctx.save(); ctx.translate(0, -lift); } this.drawMain(ctx); if (lift) ctx.restore(); };
-Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && !(this.state && this.state.auraOff) ? Math.max(this.auraA || 0, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) drawAura(ctx, this, [255, 190, 220], aa, 'hoa'); const sa = hasSwordAura(this) && this.form !== 'soul' && !(this.state && this.state.online && this.state.ol && this.state.ol.noQuanh); if (sa) drawSwordAura(ctx, this, 'back', aa > 0 ? 1 : 0.55); const vk = globalThis.__olVk; if (vk && !(this._rider && this._rider.ol)) vk(ctx, this, false); this.drawBody(ctx); if (vk) vk(ctx, this, true); if (sa) drawSwordAura(ctx, this, 'front', aa > 0 ? 1 : 0.55); if (!this.hidden && this.form !== 'soul') drawShield(ctx, this); };
+Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && !(this.state && this.state.auraOff) ? Math.max(this.auraA || 0, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) drawAura(ctx, this, [255, 190, 220], aa, 'hoa'); const sa = hasSwordAura(this) && this.form !== 'soul' && !(this.state && this.state.online && this.state.ol && this.state.ol.noQuanh); if (sa) drawSwordAura(ctx, this, 'back', aa > 0 ? 1 : 0.55); const vk = globalThis.__olVk; if (vk && !(this._rider && this._rider.ol)) vk(ctx, this, false); this.drawBody(ctx); if (vk) vk(ctx, this, true); if (sa) drawSwordAura(ctx, this, 'front', aa > 0 ? 1 : 0.55); };
 // bộ khung đánh tải sau: chưa về kịp thì dùng tạm model đi lại, không để nhân vật biến mất
 function fightAtl(a) { const F = a.fightAtlas; if (F && F.nap) F.nap(); if (F && F.lazyName) { F.need(); return a.atlas; } return F || a.atlas; }   // nap: trang phục tải tờ ra đòn riêng, phải xin ngay cả với phái đánh xa (không đi qua nhát chém)
 Player.prototype.drawBody = function (ctx) {
@@ -287,11 +287,6 @@ export function bossArch(type, d) {
 }
 // nhịp đánh thường của boss: vận đòn ×1.4, đòn nối ×0.8, hồi sau đòn 0.8s, tối đa 2 đòn liền, nghỉ 0.9s giữa hai chuỗi
 export const BOSS_MELEE = { windup: 1.4, chain: 0.8, recover: 0.8, combo: 2, rest: 0.9 };
-export const BOSS_SUPPORT = [
-  { id: 'b_heal', type: 'heal', pct: 0.06, cd: 24, hp: 0.6, tele: 1.1, maxR: 99999, minR: 0, names: ['Hồi Nguyên Quyết', 'Khô Mộc Phùng Xuân', 'Huyết Liệu Thuật', 'Dưỡng Khí Hồi Thiên'] },
-  { id: 'b_buff', type: 'buff', st: 'cuong', dur: 9, cd: 22, tele: 0.7, maxR: 99999, minR: 0, names: ['Bạo Khí Quyết', 'Cuồng Ma Biến', 'Nộ Huyết Công', 'Thiên Lực Gia Thân'] },
-  { id: 'b_ward', type: 'ward', k: 0.5, dur: 6, cd: 18, hp: 0.9, tele: 0.6, maxR: 99999, minR: 0, names: ['Hộ Thể Cương Khí', 'Kim Cương Bất Hoại', 'Huyền Quy Giáp', 'Bất Động Minh Vương Thân'] },
-];
 const HP_G = [null, null];   // dải màu thanh máu quái: tạo một lần dùng mãi
 function hpGrad(ctx, high) { let g = HP_G[+high]; if (!g) { g = HP_G[+high] = ctx.createLinearGradient(0, 0, 0, 7); g.addColorStop(0, high ? '#ff6a6a' : '#ffb347'); g.addColorStop(1, high ? '#a3122a' : '#b85a00'); } return g; }
 
@@ -303,8 +298,6 @@ export class Enemy extends Actor {
     this.skills = [...(d.skills || [])];
     this.hp = this.maxHp = d.hp; this.scale = d.scale; this.r = d.boss ? 30 : 22; this.reachK = 1; this.dmgK = 1; this.gearK = 1;   // máu, công, thủ thật do online.js đặt theo cấp
     if (d.boss && !d.still && !d.yield && d.hp < 50000) this.armor = bossArch(type, d).def;
-    // boss có công pháp phụ trợ: tăng công, hộ thể, hồi máu (cùng chiêu tấn công)
-    if (d.boss && !d.still && !d.yield) for (const k of BOSS_SUPPORT) this.skills.push({ ...k, name: k.names[Math.floor(Math.random() * k.names.length)] });
     this.home = { x, y }; this.st = 'idle'; this.t = 0; this.dir = 0;
     this.shield = 0; this.realmL = 0;
     // AI chiến đấu: né, đỡ, đánh liên hoàn, phản kích, rút lui. Mạnh dần theo loại địch và độ khó
@@ -327,7 +320,7 @@ export class Enemy extends Actor {
   startDodge(ax, ay, game) {
     const l = Math.hypot(ax, ay) || 1; this.dv = [ax / l, ay / l]; this.st = 'dodge'; this.t = 0.24; this.invuln = Math.max(this.invuln || 0, 0.2);
     this.aiCd = this.d.boss ? 0.9 : 1.4; this.anim = 'run';
-    addFx('mist', this.x, this.y - 20, { life: 0.3 }); pfxDir('g_dash', this.x, this.y - 40, Math.atan2(ay, ax), { s: 0.5, speed: 2, alpha: 0.6, world: true });
+    addFx('mist', this.x, this.y - 20, { life: 0.3 });
     if (Math.random() < 0.5) addText(this.x, this.y - 140 * (this.scale || 1), 'Né', '#d9f2ff', 16);
   }
   // cảm nhận nguy hiểm: kiếm chỉ / phi kiếm đang bay tới, Tạ Diệm đang tung chuỗi đòn ngay trước mặt
@@ -363,7 +356,6 @@ export class Enemy extends Actor {
       this.skCd[id] = k.cd * (0.85 + Math.random() * 0.3) * (this.enraged ? 0.72 : 1);
       const ang = Math.atan2(dy, dx);
       this.cast = { ...k, ang, x: tgt.x, y: tgt.y, tele: (k.tele || 0.7) };
-      if (k.type === 'multi') this.cast.pts = Array.from({ length: k.n }, (_, i) => { const SR = this.cast.spreadR || k.spreadR, a = k.ring ? i / k.n * Math.PI * 2 : Math.random() * Math.PI * 2, r = k.ring ? SR : (i === 0 ? 0 : Math.random() * SR); return [tgt.x + Math.cos(a) * r, tgt.y + Math.sin(a) * r * 0.7]; });
       if (k.type === 'nova') { this.cast.x = this.x; this.cast.y = this.y; }
       this.st = 'cast'; this.t = this.cast.tele; this.anim = 'attack'; this.frame = 0; this.animSpeed = 4; this.vx = this.vy = 0;
       this.face(dx, dy, 0, true); windupFx(this, this.cast.tele);
@@ -373,10 +365,10 @@ export class Enemy extends Actor {
     }
     return false;
   }
-  dmgMul() { return (1 - this.shield) * (1 - (this.armor || 0)) * (this.wardT > 0 ? 1 - (this.wardK || 0) : 1); }
+  dmgMul() { return (1 - this.shield) * (1 - (this.armor || 0)); }
   update(dt, game) {
     this.dk = game.scene && game.scene.def.depth ? game.scene.scaleAt(this.y) : 1;
-    this.flash -= dt; this.stagger -= dt; this.t -= dt; if (this.wardT > 0) this.wardT -= dt;
+    this.flash -= dt; this.stagger -= dt; this.t -= dt;
     // LỖI CŨ: bất khả xâm phạm của địch (né, đổi hình thái, chuyển pha) không bao giờ giảm → né một lần là miễn sát thương vĩnh viễn
     if (this.invuln > 0) this.invuln -= dt;
     tickStatus(this, dt);
@@ -441,14 +433,6 @@ export class Enemy extends Actor {
       if (this.skills.length && this.trySkill(tgt, l, dx, dy, game)) return;
       // đông người vây cùng một mục tiêu: chiếm một góc riêng, chờ lượt nếu đã có hai kẻ đang ra đòn
       const busy = game.enemies.filter(e => e !== this && !e.dead && e.tgt === tgt && (e.st === 'windup' || e.st === 'recover') && dist(e, tgt) < 140).length;
-      // Tạ Diệm giơ khiên hộ thể: quái thường không lao vào chịu phản chấn mà vòng quanh chờ; boss phá khiên thì dồn đòn phá
-      const shieldUp = tgt.shieldT > 0 && l < 220;
-      if (shieldUp && this.d.breakShield) this.swings = Math.max(this.swings || 0, 2);
-      if (shieldUp && !this.d.boss && !this.d.breakShield) {
-        this.strafe = this.strafe || (Math.random() < 0.5 ? 1 : -1); this.anim = 'walk';
-        const R = this.d.reach * 1.8, gx = tgt.x - dy / l * this.strafe * R - this.x + (-dx / l) * 40, gy = tgt.y + dx / l * this.strafe * R * 0.6 - this.y;
-        this.steer(gx, gy, this.d.speed * 0.6, dt, game, { noFace: true, anim: 8 }); return;
-      }
       // boss: đánh thường chậm lại (vận đòn lâu hơn, nghỉ giữa các chuỗi, chuỗi ngắn hơn); pháp tướng không làm đánh thường nhanh hơn
       if (this.d.boss) this.atkCd = (this.atkCd || 0) - dt;
       if (l < this.d.reach && !(busy >= 2 && !this.d.boss) && !(this.d.boss && this.atkCd > 0)) { const wu = this.d.windup * (this.d.boss ? BOSS_MELEE.windup : 1); this.face(dx, dy, dt, true); this.vx = this.vy = 0; this.st = 'windup'; this.t = this.wuT = wu; this.tgt = tgt; this.anim = 'attack'; this.frame = 0; this.animSpeed = this.d.boss ? 3 : 4; windupFx(this, wu); this.comboLeft = this.d.boss ? Math.min(BOSS_MELEE.combo, this.ai.combo) - 1 : this.ai.combo - 1; }
@@ -474,9 +458,7 @@ export class Enemy extends Actor {
         const ang = Math.atan2(v[1], v[0]); strikeFx(this, hx, hy, ang, this.d.reach); bus.emit('sfx', { n: 'enemyswing', by: this });
         if (this.d.pfx) pfx(this.d.pfx, this.x + v[0] * 20, this.y - 40, { s: fitS(this.d.pfx, this.d.reach * 2), flip: v[0] < 0, speed: 1.5, world: true });
         enemyArt(this, hx, hy, ang);
-        const brk = this.d.breakShield && (this.swings = (this.swings || 0) + 1) % 3 === 0;
-        if (brk) { addText(this.x, this.y - 150, 'Luyện Ma Kiếm!', '#ff6a6a', 20); pfxDir('g_luyenma', hx, hy - 44, ang, { s: fitS('g_luyenma', this.d.reach * 2.2), speed: 1.3, world: true }); }
-        for (const a of targets) if (Math.hypot(a.x - hx, a.y - hy) < this.d.reach * this.reachK + 10) { if (damage(a, this.d.dmg * this.dmgK * (brk ? 1.4 : 1), this, { stagger: 0.2, breakShield: brk })) hitFx(a, ang, styleOf(this).col); if (a.isPlayer) fx.shake = 6; }
+        for (const a of targets) if (Math.hypot(a.x - hx, a.y - hy) < this.d.reach * this.reachK + 10) { if (damage(a, this.d.dmg * this.dmgK, this, { stagger: 0.2 })) hitFx(a, ang, styleOf(this).col); if (a.isPlayer) fx.shake = 6; }
       }
       this.move(0, 0, 0, dt, game.scene);
     } else if (this.st === 'aim') {
@@ -496,34 +478,12 @@ export class Enemy extends Actor {
       if (this.t <= 0) {
         this.st = 'recover'; this.t = k.rec ?? 0.6; this.anim = 'attack'; this.frame = 4;
         bus.emit('sfx', k.sfx || 'palm');
-        if (k.type === 'heal') {
-          const h = Math.round(this.maxHp * k.pct); this.hp = Math.min(this.maxHp, this.hp + h); addText(this.x, this.y - 160, '+' + h, '#9ff0b0', 22); addFx('heal', this.x, this.y, { world: true });
-          pfx('g_nbc', this.x, this.y - 40, { s: 0.9 * (this.scale || 1), world: true }); bus.emit('sfx', 'heal');
-        } else if (k.type === 'buff') {
-          applyStatus(this, k.st, k.dur); addFx('ring', this.x, this.y - 40, { color: '#ff9a6a', life: 0.6, world: true }); pfx('g_huyet', this.x, this.y - 30, { s: 0.8, world: true }); fx.shake = Math.max(fx.shake, 5);
-        } else if (k.type === 'ward') {
-          this.wardT = k.dur; this.wardK = k.k; addFx('ring', this.x, this.y - 40, { color: '#ffe08a', life: 0.7, world: true }); pfx('kimchung', this.x, this.y, { s: fitS('kimchung', 150 * (this.scale || 1)), world: true });
-        } else if (k.type === 'multi') {
-          for (const [px, py] of k.pts) { pfx(k.art, px, py + k.r * 0.12, { s: fitS(k.art, k.r * 2), speed: 1.2, fb: 'dexp', fbS: fitS('dexp', k.r * 2), world: true, delay: Math.random() * 0.12 });
-            for (const a of targets) if (Math.hypot(a.x - px, (a.y - py) * 1.6) < k.r) { if (damage(a, k.dmg * this.dmgK * (a.isPlayer && k.maK ? k.maK : 1), this, { stagger: 0.3, art: k.art })) { hitFx(a, -Math.PI / 2, styleOf(this).col); for (const [id, d] of k.st || []) applyStatus(a, id, d); } } }
-          fx.shake = Math.max(fx.shake, 9);
-        } else if (k.type === 'nova') {
+        if (k.type === 'nova') {
           pfx(k.art, this.x, this.y, { s: fitS(k.art, k.r * 2), speed: 1.1, world: true }); addFx('shock', this.x, this.y, { life: 0.5, R: k.r, col: styleOf(this).col, world: true }); fx.shake = Math.max(fx.shake, 11);
           for (const a of targets) if (Math.hypot(a.x - this.x, (a.y - this.y) * 1.6) < k.r) { if (damage(a, k.dmg * this.dmgK, this, { stagger: 0.5, art: k.art })) hitFx(a, Math.atan2(a.y - this.y, a.x - this.x), styleOf(this).col); }
-        } else if (k.type === 'blink') {
-          // lướt ra sau lưng mục tiêu rồi chém
-          const tg = targets[0]; if (tg) { pfx('dexp', this.x, this.y, { s: 0.5, world: true }); const a0 = Math.atan2(tg.y - this.y, tg.x - this.x); this.x = tg.x + Math.cos(a0) * 70; this.y = tg.y + Math.sin(a0) * 40; game.scene.collide(this); this.face(tg.x - this.x, tg.y - this.y, 0, true);
-            pfxDir('g_slash', tg.x, tg.y - 40, a0 + Math.PI, { s: fitS('g_slash', 140), world: true, speed: 1.5 }); if (dist(this, tg) < 140 && damage(tg, k.dmg * this.dmgK, this, { stagger: 0.4 })) hitFx(tg, a0, styleOf(this).col); }
         } else if (k.type === 'aoe') {
-          pfx(k.art, k.x, k.y + k.r * 0.12, { s: fitS(k.art, k.r * 2), speed: 1.2, fb: 'dexp', fbS: fitS('dexp', k.r * 2), world: true }); fx.shake = Math.max(fx.shake, 7);
+          pfx(k.art, k.x, k.y + k.r * 0.12, { s: fitS(k.art, k.r * 2), speed: 1.2, world: true }); fx.shake = Math.max(fx.shake, 7);
           for (const a of targets) if (Math.hypot((a.x - k.x), (a.y - k.y) * 1.6) < k.r) { if (damage(a, k.dmg * this.dmgK * (a.isPlayer && k.maK ? k.maK : 1), this, { stagger: 0.4, art: k.art })) { hitFx(a, -Math.PI / 2, styleOf(this).col); for (const [id, d] of k.st || []) applyStatus(a, id, d); } }
-        } else if (k.type === 'wave') {
-          game.eproj = game.eproj || [];
-          for (let n = 0; n < (k.count || 1); n++) {
-            const a = k.ang + (n - ((k.count || 1) - 1) / 2) * (k.spread || 0.3);
-            game.eproj.push(new Bullet(this.x + Math.cos(a) * 30, this.y - 50 + Math.sin(a) * 20, a, { dmg: k.dmg, speed: k.speed || 520, life: (k.range || 600) / (k.speed || 520), owner: this, art: k.art, artS: fitS(k.art, 96) * (k.s ? k.s / 0.8 : 1), rad: 30, pierce: true }));
-          }
-          pfxDir(k.art, this.x + Math.cos(k.ang) * 40, this.y - 50, k.ang, { s: fitS(k.art, 90), speed: 1.6, world: true });
         } else if (k.type === 'dash') {
           this.st = 'charge'; this.t = 0.42; this.cv = [Math.cos(k.ang), Math.sin(k.ang)]; this.dashArt = k.art;
           pfxDir(k.art, this.x, this.y - 44, k.ang, { s: fitS(k.art, 130), speed: 1.4, world: true });
@@ -540,7 +500,7 @@ export class Enemy extends Actor {
       this.stepAnim(dt); this.brake(dt, game.scene);
       // đánh liên hoàn: còn lượt và mục tiêu vẫn trong tầm thì bồi đòn tiếp (nhanh hơn), bước tới một chút
       const tg = this.tgt;
-      if (this.comboLeft > 0 && this.t <= 0.25 && tg && !tg.dead && dist(this, tg) < this.d.reach * this.reachK * 1.35 && !(tg.shieldT > 0 && !this.d.breakShield)) {
+      if (this.comboLeft > 0 && this.t <= 0.25 && tg && !tg.dead && dist(this, tg) < this.d.reach * this.reachK * 1.35) {
         this.comboLeft--; const ddx = tg.x - this.x, ddy = tg.y - this.y; this.face(ddx, ddy, 0, true);
         const ll = Math.hypot(ddx, ddy) || 1; this.kx = ddx / ll * 220; this.ky = ddy / ll * 220;
         this.st = 'windup'; this.t = this.wuT = (this.d.windup || 0.5) * (this.d.boss ? BOSS_MELEE.chain : 0.5); this.anim = 'attack'; this.frame = 0; this.animSpeed = 7; windupFx(this, this.t);
@@ -570,8 +530,6 @@ export class Enemy extends Actor {
       const k = this.cast, q = Math.min(1, 1 - Math.max(0, this.t) / k.tele), now = performance.now() / 1000;
       ctx.save();
       if (k.type === 'aoe' || k.type === 'nova') teleCircle(ctx, k.type === 'nova' ? this.x : k.x, k.type === 'nova' ? this.y : k.y, k.r, k.r / 1.6, q, now);
-      else if (k.type === 'multi') for (const [px, py] of k.pts) teleCircle(ctx, px, py, k.r, k.r / 1.6, q, now);
-      else if (k.type === 'blink') { const tg = this.tgt || null; }
       else {
         const L = k.type === 'dash' ? 270 : Math.min(k.range || 600, 560), Wd = k.type === 'dash' ? 120 : 76 + ((k.count || 1) - 1) * 40;
         teleLane(ctx, this.x, this.y, k.ang, L, Wd, q, now);

@@ -1,10 +1,10 @@
 // ============================================================
-// BỘ ÂM THANH BAN ĐẦU (bản Online): tiếng và nhạc như lúc game mới có, mặc định dùng bộ này (đổi trong bảng Âm lượng, sfx.js)
+// BỘ ÂM THANH BAN ĐẦU (bản Online): tiếng và nhạc như lúc game mới có, sfx.js nhận sự kiện rồi gọi vào đây
 //  · Tiếng: vài tiếng là tệp thu sẵn (assets/sfx/*.mp3), còn lại dựng bằng Web Audio; tệp nào được gọi tới mới tải
 //  · Nhạc: bgm_main cho mọi nơi, bgm_battle lúc độ kiếp; tệp chưa về thì nhạc tự tạo chơi tạm
 //  · Các nơi trong game đã đổi sang tên tiếng mới: bảng TEN dịch tên mới về đúng tiếng từng phát ở chỗ đó ngày trước, trống là chỗ ngày trước không có tiếng
 // ============================================================
-import { gfx } from './core.js?v=347077';
+import { gfx } from './core.js?v=373312';
 
 let ac = null, sfxBus, musBus, verb, noiseBuf, chay = false;
 const VAN = { s: 0.9, m: 0.42 };
@@ -14,10 +14,9 @@ export function gocMo(a, ra, vS, vM) {
     verb = ac.createConvolver(); const len = ac.sampleRate * 2.6, ir = ac.createBuffer(2, len, ac.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }   // vang: xung phản hồi tự tạo
     verb.buffer = ir; const vg = ac.createGain(); vg.gain.value = 0.35; verb.connect(vg); vg.connect(comp); noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   }
-  gocAm(vS, vM); if (!chay) { chay = true; motif = makeMotif(MOODS[mood]); nextBeat = ac.currentTime + 0.1; beat = 0; playBgm(mood); setDrone(); timer = setInterval(schedule, 90); }
+  gocAm(vS, vM); if (!chay) { chay = true; motif = makeMotif(MOODS[mood]); nextBeat = ac.currentTime + 0.1; beat = 0; playBgm(mood); setDrone(); setInterval(schedule, 90); }
 }
 export function gocAm(vS, vM) { if (!ac) return; sfxBus.gain.setTargetAtTime(VAN.s * vS, ac.currentTime, 0.05); musBus.gain.setTargetAtTime(VAN.m * vM, ac.currentTime, 0.05); }
-export function gocTat() { if (!chay) return; chay = false; clearInterval(timer); if (bgmNode) { const q = bgmNode; bgmNode = null; bgmCur = null; q.g.gain.setTargetAtTime(0, ac.currentTime, 0.3); setTimeout(() => { try { q.s.stop(); } catch (e) { /* bỏ qua */ } }, 1500); } droneNodes.forEach(n => { try { n.g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.3); n.o.stop(ac.currentTime + 1.5); } catch (e) { /* bỏ qua */ } }); droneNodes = []; }
 
 // ---------- khối dựng âm ----------
 function env(g, t, a, d, peak) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
@@ -140,7 +139,7 @@ const MOODS = {
   title: { bpm: 64, root: 146.83, scale: [0, 3, 5, 7, 10], drone: [0, 7], density: 0.35, flute: 0.25, drum: 0 },
   boss: { bpm: 132, root: 110.0, scale: [0, 3, 5, 7, 10], drone: [0, 1], density: 0.8, flute: 0, drum: 1 },
 };
-let mood = 'title', nextBeat = 0, beat = 0, motif = [], droneNodes = [], timer = null;
+let mood = 'title', nextBeat = 0, beat = 0, motif = [], droneNodes = [];
 function makeMotif(m) {
   // một mô-típ 16 nhịp, lặp lại có biến tấu để nghe ra giai điệu
   const out = []; let deg = 2;
@@ -187,4 +186,3 @@ function schedule() {
 }
 
 export function gocNhac(m) { m = m === 'kiep' ? 'boss' : 'title'; if (m === mood) return; mood = m; if (ac && chay) { motif = makeMotif(MOODS[mood]); beat = 0; playBgm(mood); setDrone(); } }
-export const gocCo = () => ({ chay, nhac: bgmCur, coNhac: !!bgmNode, tep: Object.keys(bufs) });

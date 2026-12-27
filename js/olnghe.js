@@ -9,12 +9,12 @@
 //  · Hình áo nghề (assets/tiny/jb_<c|t|b><f|m><1–3>.webp, Gemini vẽ: đứng, đi, ra đòn, ngồi đủ hướng) chỉ hiện ở Khu 6
 //  · Chỉ số áo nghề có tác dụng ngoài trời; trong đấu trường, phó bản, chiến trường thì không
 // ============================================================
-import { bus } from './core.js?v=347077';
-import { toast, note } from './ui.js?v=347077';
-import { HX } from './olx.js?v=347077';
-import { art, cell } from './olart.js?v=347077';
-import { save } from './quest.js?v=347077';
-import { OL_SAFE } from './oldata.js?v=347077';
+import { bus } from './core.js?v=373312';
+import { toast, note } from './ui.js?v=373312';
+import { HX } from './olx.js?v=373312';
+import { art, cell } from './olart.js?v=373312';
+import { save } from './quest.js?v=373312';
+import { OL_SAFE } from './oldata.js?v=373312';
 
 export const KHU_B = 6, GIA = 2, MOC = [0, 1e7, 1e8];   // khu của đường buôn · giá đổi một bộ (Chiến công) · tổng bạc để giáp lên cấp 2, cấp 3
 // chín bản đồ của tuyến buôn, nhánh rẽ tới Hắc Thị, và mọi khu an toàn

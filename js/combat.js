@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand, gfx } from './core.js?v=347077';
-import { floatDraw, floatFree, dot } from './nhe.js?v=347077';
-import './data.js?v=347077';
+import { assets, bus, dist, rand, gfx } from './core.js?v=373312';
+import { floatDraw, floatFree, dot } from './nhe.js?v=373312';
+import './data.js?v=373312';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -51,8 +51,7 @@ export class Projectile {
         this.hitSet.add(t);
         damage(t, this.dmg, this.owner, { projectile: true, stagger: 0.25, olExec: this.olExec, olK: this.olK });
         if (this.olKnock && !t.dead) { t.kx = Math.cos(this.ang) * 360; t.ky = Math.sin(this.ang) * 260; }
-        if (!(this.skk && globalThis.__olSk && globalThis.__olSk.burst(this.skk, this.x, this.y, this.ang, this.sksize, this.nh))) pfx(this.heroHit, this.x, this.y - 10, { s: fitS(this.heroHit, 150), speed: 1.4, world: true }); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: `rgb(${this.heroCol.join(',')})` }); bus.emit('sfx', globalThis.__olTai && globalThis.__olTai() ? { n: 'va', k: 'qihit' } : 'qihit');
-        if (!this.skk) pfxDir('g_kiem_hit', t.x, t.y - 34, this.ang, { s: 0.85, speed: 1.3, fb: 'slash', fbS: 1.1 });
+        if (!(this.skk && globalThis.__olSk && globalThis.__olSk.burst(this.skk, this.x, this.y, this.ang, this.sksize, this.nh))) pfx(this.heroHit, this.x, this.y - 10, { s: fitS(this.heroHit, 150), speed: 1.4, world: true }); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: `rgb(${this.heroCol.join(',')})` }); bus.emit('sfx', 'qihit');
         if (!this.pierce) { this.life = 0; break; }
       }
     }
@@ -178,7 +177,7 @@ export class Bullet {
 // ===================== Hiệu ứng nâng cấp =====================
 const TAU = Math.PI * 2, rr = (a, b) => a + Math.random() * (b - a);
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a))})`;
-// ảnh hiệu ứng do Gemini vẽ trên nền đen (vẽ cộng sáng): fx_shield (chuông vàng), fx_nbc (2x2: sen lửa, phượng, ấn, tinh quang)
+// ảnh hiệu ứng do Gemini vẽ trên nền đen (vẽ cộng sáng): fx_nbc (2x2: sen lửa, phượng, ấn, tinh quang)
 function tex(name, q) {
   const im = assets.img[name]; if (!im) return null;
   if (q == null) return [im, 0, 0, im.width, im.height];
@@ -256,8 +255,7 @@ export const FX_BOLD = 1, FX_CORE = 0.35;
 export const PFX_MAX_S = 3.5;
 // Niết Bàn Chỉ dịu hơn các chiêu khác
 export const NBC_DIM = 0.5;
-const FX_DIM = { g_nbc: 0.5, g_nbc2: 0.5 };
-export const PFX = {"slash": {"fw": 136, "fh": 104, "cols": 12, "n": 24, "fps": 30.0, "pivot": [44, 92]}, "crit": {"fw": 216, "fh": 136, "cols": 12, "n": 28, "fps": 30.0, "pivot": [84, 106]}, "dexp": {"fw": 280, "fh": 248, "cols": 12, "n": 58, "fps": 15.0, "pivot": [140, 206]}, "snow": {"fw": 140, "fh": 120, "cols": 12, "n": 49, "fps": 15.0, "pivot": [70, 106]}, "g_quyen": {"fw": 220, "fh": 214, "cols": 8, "n": 16, "fps": 24.0, "pivot": [110, 107]}, "g_cuoc": {"fw": 220, "fh": 211, "cols": 8, "n": 16, "fps": 24.0, "pivot": [110, 105]}, "g_kiem_hit": {"fw": 220, "fh": 200, "cols": 6, "n": 6, "fps": 22.0, "pivot": [110, 100]}, "g_nbc": {"fw": 193, "fh": 220, "cols": 8, "n": 16, "fps": 14.0, "pivot": [96, 110]}, "g_dash": {"fw": 220, "fh": 112, "cols": 8, "n": 16, "fps": 24.0, "pivot": [17, 56]}, "g_slash": {"fw": 220, "fh": 215, "cols": 8, "n": 16, "fps": 24.0, "pivot": [110, 107]}, "g_heavy": {"fw": 220, "fh": 174, "cols": 8, "n": 16, "fps": 20.0, "pivot": [110, 87]}, "g_fire": {"fw": 220, "fh": 192, "cols": 8, "n": 16, "fps": 20.0, "pivot": [110, 96]}, "g_ice": {"fw": 220, "fh": 207, "cols": 8, "n": 16, "fps": 20.0, "pivot": [110, 103]}, "g_tim": {"fw": 220, "fh": 196, "cols": 8, "n": 16, "fps": 22.0, "pivot": [110, 98]}, "g_huyet": {"fw": 220, "fh": 194, "cols": 8, "n": 16, "fps": 24.0, "pivot": [110, 97]}, "g_rong": {"fw": 220, "fh": 220, "cols": 8, "n": 16, "fps": 18.0, "pivot": [110, 110]}, "g_doc": {"fw": 220, "fh": 179, "cols": 8, "n": 16, "fps": 16.0, "pivot": [110, 89]}, "rock": {"fw": 260, "fh": 198, "cols": 4, "n": 4, "fps": 20, "pivot": [130, 182], "add": false}, "g_luyenma": {"fw": 220, "fh": 178, "cols": 8, "n": 16, "fps": 22.0, "pivot": [110, 89]}, "campfire": {"fw": 128, "fh": 128, "cols": 10, "n": 90, "fps": 30.0, "pivot": [64, 112], "add": false}, "portal": {"fw": 152, "fh": 116, "cols": 8, "n": 72, "fps": 30.0, "pivot": [76, 106], "add": false}, "u_dct": {"fw": 211, "fh": 220, "cols": 8, "n": 8, "fps": 12.0, "pivot": [105, 202]}, "hgkc2": {"fw": 220, "fh": 132, "cols": 8, "n": 16, "fps": 20.0, "pivot": [17, 66]}, "kientamma": {"fw": 220, "fh": 220, "cols": 8, "n": 16, "fps": 20.0, "pivot": [110, 110]}, "thanhnhi": {"fw": 220, "fh": 220, "cols": 8, "n": 16, "fps": 20.0, "pivot": [110, 110]}, "xaanh": {"fw": 170, "fh": 170, "cols": 8, "n": 16, "fps": 20.0, "pivot": [13, 85]}, "madiem": {"fw": 170, "fh": 170, "cols": 8, "n": 16, "fps": 20.0, "pivot": [13, 85]}, "bachquy": {"fw": 169, "fh": 167, "cols": 8, "n": 16, "fps": 20.0, "pivot": [84, 83]}, "bacdau": {"fw": 170, "fh": 170, "cols": 8, "n": 16, "fps": 18.0, "pivot": [85, 156]}, "phuonghoang": {"fw": 170, "fh": 170, "cols": 8, "n": 16, "fps": 18.0, "pivot": [85, 156]}, "huyetlien": {"fw": 170, "fh": 168, "cols": 8, "n": 16, "fps": 20, "pivot": [85, 154]}, "nguyetnha": {"fw": 170, "fh": 170, "cols": 8, "n": 16, "fps": 20, "pivot": [85, 85]}, "kimchung": {"fw": 170, "fh": 170, "cols": 8, "n": 16, "fps": 20, "pivot": [85, 156]}, "pt_dhn": {"fw": 240, "fh": 224, "cols": 8, "n": 16, "fps": 20, "pivot": [120, 206]}, "sk_dhn_nb": {"fw": 140, "fh": 140, "cols": 8, "n": 16, "fps": 20, "pivot": [70, 128]}, "sk_cvd_tt": {"fw": 140, "fh": 140, "cols": 8, "n": 16, "fps": 20, "pivot": [70, 70]}, "sk_cvd_pq": {"fw": 140, "fh": 140, "cols": 8, "n": 16, "fps": 20, "pivot": [11, 70]}, "pt_tdu": {"fw": 528, "fh": 720, "cols": 1, "n": 1, "fps": 20, "pivot": [264, 662]}, "pt_td": {"fw": 436, "fh": 620, "cols": 1, "n": 1, "fps": 20, "pivot": [218, 570]}, "pt_nks": {"fw": 413, "fh": 620, "cols": 1, "n": 1, "fps": 20, "pivot": [206, 585]}, "pt_ttt": {"fw": 468, "fh": 620, "cols": 1, "n": 1, "fps": 20, "pivot": [234, 570]}, "pt_cvd2": {"fw": 442, "fh": 620, "cols": 1, "n": 1, "fps": 20, "pivot": [221, 570]}, "pt_cvd3": {"fw": 463, "fh": 620, "cols": 1, "n": 1, "fps": 20, "pivot": [231, 570]}, "c_thienkinh": {"fw": 140, "fh": 114, "cols": 8, "n": 16, "fps": 20, "pivot": [11, 57]}};
+export const PFX = {"g_slash": {"fw": 220, "fh": 215, "cols": 8, "n": 16, "fps": 24.0, "pivot": [110, 107]}, "g_heavy": {"fw": 220, "fh": 174, "cols": 8, "n": 16, "fps": 20.0, "pivot": [110, 87]}, "g_fire": {"fw": 220, "fh": 192, "cols": 8, "n": 16, "fps": 20.0, "pivot": [110, 96]}, "g_ice": {"fw": 220, "fh": 207, "cols": 8, "n": 16, "fps": 20.0, "pivot": [110, 103]}, "g_tim": {"fw": 220, "fh": 196, "cols": 8, "n": 16, "fps": 22.0, "pivot": [110, 98]}, "g_rong": {"fw": 220, "fh": 220, "cols": 8, "n": 16, "fps": 18.0, "pivot": [110, 110]}, "g_doc": {"fw": 220, "fh": 179, "cols": 8, "n": 16, "fps": 16.0, "pivot": [110, 89]}, "u_dct": {"fw": 211, "fh": 220, "cols": 8, "n": 8, "fps": 12.0, "pivot": [105, 202]}, "hgkc2": {"fw": 220, "fh": 132, "cols": 8, "n": 16, "fps": 20.0, "pivot": [17, 66]}, "kientamma": {"fw": 220, "fh": 220, "cols": 8, "n": 16, "fps": 20.0, "pivot": [110, 110]}, "xaanh": {"fw": 170, "fh": 170, "cols": 8, "n": 16, "fps": 20.0, "pivot": [13, 85]}, "bachquy": {"fw": 169, "fh": 167, "cols": 8, "n": 16, "fps": 20.0, "pivot": [84, 83]}, "bacdau": {"fw": 170, "fh": 170, "cols": 8, "n": 16, "fps": 18.0, "pivot": [85, 156]}, "phuonghoang": {"fw": 170, "fh": 170, "cols": 8, "n": 16, "fps": 18.0, "pivot": [85, 156]}, "nguyetnha": {"fw": 170, "fh": 170, "cols": 8, "n": 16, "fps": 20, "pivot": [85, 85]}, "pt_dhn": {"fw": 240, "fh": 224, "cols": 8, "n": 16, "fps": 20, "pivot": [120, 206]}, "sk_dhn_nb": {"fw": 140, "fh": 140, "cols": 8, "n": 16, "fps": 20, "pivot": [70, 128]}, "sk_cvd_tt": {"fw": 140, "fh": 140, "cols": 8, "n": 16, "fps": 20, "pivot": [70, 70]}, "sk_cvd_pq": {"fw": 140, "fh": 140, "cols": 8, "n": 16, "fps": 20, "pivot": [11, 70]}, "pt_tdu": {"fw": 528, "fh": 720, "cols": 1, "n": 1, "fps": 20, "pivot": [264, 662]}, "pt_td": {"fw": 436, "fh": 620, "cols": 1, "n": 1, "fps": 20, "pivot": [218, 570]}, "pt_nks": {"fw": 413, "fh": 620, "cols": 1, "n": 1, "fps": 20, "pivot": [206, 585]}, "pt_ttt": {"fw": 468, "fh": 620, "cols": 1, "n": 1, "fps": 20, "pivot": [234, 570]}, "pt_cvd2": {"fw": 442, "fh": 620, "cols": 1, "n": 1, "fps": 20, "pivot": [221, 570]}, "pt_cvd3": {"fw": 463, "fh": 620, "cols": 1, "n": 1, "fps": 20, "pivot": [231, 570]}, "c_thienkinh": {"fw": 140, "fh": 114, "cols": 8, "n": 16, "fps": 20, "pivot": [11, 57]}};
 export function pfx(name, x, y, o = {}) {
   const m = PFX[name];
   // ảnh Gemini chưa có thì dùng hiệu ứng dự phòng (o.fb)
@@ -267,7 +265,6 @@ export function pfx(name, x, y, o = {}) {
 }
 // HIỆU ỨNG RIÊNG CỦA NGỤY KHI SƯƠNG (người dùng vẽ bằng Gemini, 4×4 khung, nền đen vẽ cộng sáng)
 Object.assign(PFX, {
-  nks_ult: { fw: 512, fh: 512, cols: 4, n: 16, fps: 14, pivot: [256, 444] },        // Tịch Tử Kiếm Quyết: kiếm trời giáng
   nks_slash: { fw: 256, fh: 256, cols: 4, n: 4, fps: 18, pivot: [128, 128] },       // đánh thường
 });
 // HÀO QUANG KIẾM KHÍ của Ngụy Khi Sương: phi kiếm huyết sắc xoay quanh thân + huyết khí bốc lên.
@@ -299,7 +296,7 @@ export const hasSwordAura = a => !!a && ((a.isPlayer && a.heroId === 'nguykhisuo
 // ảnh của Ngụy Khi Sương có sẵn kênh trong suốt: lớp thường (rõ nét) và lớp cộng sáng (phát quang) dùng chung một ảnh
 export function nksHaiLop() {
   const alias = (to, from) => { const v = assets.real(from); if (v) assets.img[to] = v; else if (Object.getOwnPropertyDescriptor(assets.img, from)) { delete assets.img[to]; assets.stub(to, () => assets.img[from]); } };
-  for (const n of ['nks_ult', 'nks_slash']) alias('pfx/pfx_' + n + '_b', 'pfx/pfx_' + n);
+  alias('pfx/pfx_nks_slash_b', 'pfx/pfx_nks_slash');
 }
 globalThis.__PFX = PFX;
 export const fitS = (name, w) => { const m = PFX[name]; return m ? w / (m.fw * 0.8) : 1; };
@@ -329,9 +326,8 @@ const DRAW = {
     if (bold) {
       // bản đậm: nét màu đặc, rõ trên cả nền sáng; thêm một lớp cộng sáng mỏng cho lõi rực
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      const dim = FX_DIM[f.name] ?? 1;
-      ctx.globalAlpha = Math.min(1, f.alpha * FX_BOLD * dim); ctx.drawImage(bold, sx, sy, m.fw, m.fh, dx, dy, dw, dh);
-      ctx.globalCompositeOperation = dim < 1 ? 'screen' : 'lighter'; ctx.globalAlpha = f.alpha * FX_CORE * dim; ctx.drawImage(im, sx, sy, m.fw, m.fh, dx, dy, dw, dh);
+      ctx.globalAlpha = Math.min(1, f.alpha * FX_BOLD); ctx.drawImage(bold, sx, sy, m.fw, m.fh, dx, dy, dw, dh);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = f.alpha * FX_CORE; ctx.drawImage(im, sx, sy, m.fw, m.fh, dx, dy, dw, dh);
       return;
     }
     ctx.imageSmoothingEnabled = !!m.smooth; if (f.add) ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = f.alpha * (f.add ? FX_GLOW : 1);
@@ -451,47 +447,11 @@ const DRAW = {
     else { ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = a * 0.95; }
     ctx.drawImage(im, sx, sy, m.cw, m.ch, -w * 0.3, -h / 2, w, h);
   },
-  shieldHit(ctx, f, k) {
-    // gợn sóng trên khiên chuông vàng tại điểm trúng
-    ctx.globalCompositeOperation = 'lighter';
-    const R = 14 + k * 46;
-    ctx.translate(f.x, f.y); ctx.rotate(f.ang);
-    for (let i = 0; i < 6; i++) {
-      const a = i / 6 * TAU;
-      ctx.strokeStyle = rgba([255, 225, 130], (1 - k) * 0.9); ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(Math.cos(a) * R, Math.sin(a) * R * 1.4); ctx.lineTo(Math.cos(a + TAU / 6) * R, Math.sin(a + TAU / 6) * R * 1.4); ctx.stroke();
-    }
-  },
   shard(ctx, f, k) {
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - k; ctx.fillStyle = '#ffe39a';
     ctx.translate(f.x, f.y); ctx.rotate(f.rot || 0); ctx.beginPath(); ctx.moveTo(0, -f.size); ctx.lineTo(f.size * 0.6, f.size); ctx.lineTo(-f.size * 0.6, f.size * 0.6); ctx.closePath(); ctx.fill();
   },
 };
-
-// Khiên Thiên Quan Thủ: chuông vàng úp quanh người (vẽ sau thân nhân vật)
-export function drawShield(ctx, p) {
-  const T = p.shieldT || 0, flick = p.passiveT || 0;
-  if (T <= 0 && flick <= 0) return;
-  const now = performance.now() / 1000;
-  let a, sc;
-  if (T > 0) { const age = p.shieldDur - T; a = (age < 0.1 ? age / 0.1 : T < 0.15 ? T / 0.15 : 1) * (0.7 + Math.sin(now * 14) * 0.08); sc = age < 0.1 ? 0.7 + age * 3 : 1; }
-  else { a = flick / 0.3 * 0.45; sc = 1.02; }
-  const w = 190 * sc * p.scale / 0.85, h = w * 1.08, cx = p.x, cy = p.y - 62 * p.scale / 0.85;
-  ctx.save();
-  if (!drawTex(ctx, tex('fx_shield'), cx, cy, w, h, a)) {
-    ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(cx, cy, w * 0.2, cx, cy, w * 0.5);
-    g.addColorStop(0, rgba([255, 220, 120], 0.05 * a)); g.addColorStop(0.85, rgba([255, 210, 110], 0.35 * a)); g.addColorStop(1, rgba([255, 240, 190], 0.8 * a));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.42, h * 0.5, 0, 0, TAU); ctx.fill();
-  }
-  ctx.restore();
-  // vòng phù văn dưới chân xoay
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(p.x, p.y); ctx.scale(1, 0.4);
-  ctx.strokeStyle = rgba([255, 214, 120], a * 0.9); ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(0, 0, w * 0.46, 0, TAU); ctx.stroke();
-  ctx.setLineDash([10, 9]); ctx.lineDashOffset = -now * 40; ctx.beginPath(); ctx.arc(0, 0, w * 0.38, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-  ctx.restore();
-}
 
 // ---------- uy áp / hào quang khí thế quanh nhân vật ----------
 // Sheet trắng-xám 4x2 khung (Gemini vẽ) được tô theo tông màu chủ đạo của nhân vật, vẽ cộng sáng sau lưng.

@@ -3,21 +3,21 @@
 //  · nhiệm vụ bang mỗi ngày · cửa hàng cống hiến · chiêu mộ đạo hữu · bang chiến (olinst.js)
 //  Chưa nối máy chủ: dữ liệu lưu theo nhân vật, thành viên là đạo hữu do máy điều khiển. Có máy chủ thì danh sách người thật nằm ở bảng cũ (olnet.js).
 // ============================================================
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=347077';
-import { askLine } from './olnhap.js?v=347077';
-import { W, H, bus } from './core.js?v=347077';
-import './combat.js?v=347077';
-import { ui, button, toast, note, portrait } from './ui.js?v=347077';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=347077';
-import { save } from './quest.js?v=347077';
-import { OL_CLASSES, olExpNeed } from './oldata.js?v=347077';
-import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=347077';
-import { olRefresh } from './online.js?v=347077';
-import { giveMat } from './olbreak.js?v=347077';
-import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=347077';
-import { emblem, openAct, actState, DAILY } from './olinst.js?v=347077';
-import './oldanh.js?v=347077';
-import { randPhu, givePhu, phuName } from './olphu.js?v=347077';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=373312';
+import { askLine } from './olnhap.js?v=373312';
+import { W, H, bus } from './core.js?v=373312';
+import './combat.js?v=373312';
+import { ui, button, toast, note, portrait } from './ui.js?v=373312';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=373312';
+import { save } from './quest.js?v=373312';
+import { OL_CLASSES, olExpNeed } from './oldata.js?v=373312';
+import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=373312';
+import { olRefresh } from './online.js?v=373312';
+import { giveMat } from './olbreak.js?v=373312';
+import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=373312';
+import { emblem, openAct, actState, DAILY } from './olinst.js?v=373312';
+import './oldanh.js?v=373312';
+import { randPhu, givePhu, phuName } from './olphu.js?v=373312';
 
 const G = () => globalThis.__tldGame, today = () => new Date().toLocaleDateString('en-CA'), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const B_MAX = 10, needExp = lv => Math.round(350 * Math.pow(lv, 1.75)), cap = lv => 14 + lv * 4;

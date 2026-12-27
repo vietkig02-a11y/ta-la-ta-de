@@ -1,28 +1,27 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=347077';
-import { fx, particle, addFx, PFX } from './combat.js?v=347077';
-import { OL_SKILLS_MA } from './oldata.js?v=347077';
-import { crater } from './olfx.js?v=347077';
-import { nhuom, nhMa } from './olnhuom.js?v=347077';
+import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=373312';
+import { fx, particle, addFx, PFX } from './combat.js?v=373312';
+import { OL_SKILLS_MA } from './oldata.js?v=373312';
+import { crater } from './olfx.js?v=373312';
+import { nhuom, nhMa } from './olnhuom.js?v=373312';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
   td1: [0.5, 0.5], td2: [0.5, 0.91], td4: [0.55, 0.5], td5: [0.5, 0.9], td6: [0.5, 0.88], td7: [0.5, 0.88], 
   nks2: [0.5, 0.5], nks3: [0.5, 0.73], nks5: [0.5, 0.89], nks6: [0.5, 0.68], nks7: [0.5, 0.5], nks8a: [0.5, 0.5], 
-  ttt: [0.5, 0.88],
   nks_ult: [0.5, 0.867], tdj: [0.5, 0.5], tdk: [0.5, 0.5],
   tttj: [0.5, 0.5], ttt1: [0.5, 0.5], ttt3: [0.5, 0.84], ttt6: [0.5, 0.76], ttt8: [0.5, 0.74],
   dhn2: [0.5, 0.5], dhn3: [0.5, 0.82], dhn5: [0.5, 0.84], dhn6: [0.5, 0.78], dhn8: [0.5, 0.5],
-  dhnj: [0.5, 0.5], dhn1: [0.5, 0.5], cvdj: [0.5, 0.5], cvd6: [0.5, 0.72], tdqj: [0.5, 0.5], tdq3: [0.5, 0.75], tdq6: [0.5, 0.8], tdq8: [0.5, 0.84],
+  dhnj: [0.5, 0.5], dhn1: [0.5, 0.5], cvdj: [0.5, 0.5], tdqj: [0.5, 0.5], tdq3: [0.5, 0.75], tdq6: [0.5, 0.8], tdq8: [0.5, 0.84],
   td3: [0.5, 0.85], nks2h: [0.5, 0.5], nks7h: [0.5, 0.85], nks8d: [0.5, 0.88], 
   ttt2c: [0.5, 0.5], ttt9: [0.5, 0.88], cvd7b: [0.5, 0.85], cvd8m: [0.5, 0.86], dhn7b: [0.5, 0.85], 
   ttt4b: [0.5, 0.5], ttt5b: [0.5, 0.5], tdq1: [0.5, 0.84], tdq4b: [0.5, 0.5], 
   nks4d: [0.5, 0.86],
 };
 // đăng ký vào PFX để biểu tượng và ảnh minh hoạ trong bảng Kỹ năng dùng chính hoạt ảnh mới (ic = khung đẹp nhất)
-const IC = { dhnj: 4, dhn1: 2, td1: 5, td2: 4, td4: 9, td5: 2, td6: 6, td7: 9, nks2: 6, nks3: 6, nks5: 6, nks6: 7, nks7: 6, nks8a: 7, tttj: 6, ttt1: 3, ttt3: 6, ttt6: 6, ttt8: 9, dhn2: 3, dhn3: 5, dhn5: 9, dhn6: 6, dhn8: 6, cvdj: 3, cvd6: 6, tdqj: 3, tdq3: 7, tdq6: 6, tdq8: 7, td3: 6, nks2h: 5, nks7h: 9, nks8d: 6, ttt4b: 7, ttt5b: 6, tdq1: 6, tdq4b: 11, ttt2c: 7, ttt9: 9, cvd7b: 6, cvd8m: 8, dhn7b: 9, nks4d: 9 };
+const IC = { nks_ult: 6, dhnj: 4, dhn1: 2, td1: 5, td2: 4, td4: 9, td5: 2, td6: 6, td7: 9, nks2: 6, nks3: 6, nks5: 6, nks6: 7, nks7: 6, nks8a: 7, tttj: 6, ttt1: 3, ttt3: 6, ttt6: 6, ttt8: 9, dhn2: 3, dhn3: 5, dhn5: 9, dhn6: 6, dhn8: 6, cvdj: 3, tdqj: 3, tdq3: 7, tdq6: 6, tdq8: 7, td3: 6, nks2h: 5, nks7h: 9, nks8d: 6, ttt4b: 7, ttt5b: 6, tdq1: 6, tdq4b: 11, ttt2c: 7, ttt9: 9, cvd7b: 6, cvd8m: 8, dhn7b: 9, nks4d: 9 };
 // MA ĐẠO: mỗi chiêu một tờ riêng; vai trò (bay · nện tại chỗ · trồi lên · giáng xuống · hộ thể) lấy từ dữ liệu chiêu
 const MA = {};   // mã tờ → { cls, role }
 for (const [cls, L] of Object.entries(OL_SKILLS_MA)) for (const s of L) if (!s.troi) MA[s.art.slice(4)] = { cls, role: s.t === 'buff' ? 'buff' : s.anim.slice(3) };
@@ -60,8 +59,8 @@ export function skSmall(k) {
 }
 export function skImg(k) {
   const key = 'pfx/pfx_x16_' + k, have = assets.img[key]; if (have) { fitMeta(k, have); return have; }
-  const U = assets.skUrl, u = U && ((gfx.touch && U['pfx/m16_' + k]) || U[key]);
-  if (!u) return k === 'nks_ult' ? assets.img.pfx_nks_ult || assets.img['pfx/pfx_nks_ult'] || null : null;
+  const U = assets.skUrl, u = U && ((gfx.touch && U['pfx/m16_' + k]) || U[key] || U['pfx/m16_' + k]);   // tờ chỉ có cỡ nhỏ (rồng kiểu cũ cho máy yếu) thì máy tính cũng dùng cỡ nhỏ
+  if (!u) return null;
   if (!REQ[key]) { REQ[key] = 1; if (FILM.test(k)) film(k, key, u); else assets.loadBmp(key, u).then(im => fitMeta(k, im), () => { REQ[key] = 0; }); }
   return null;
 }
@@ -130,7 +129,7 @@ const add = (o) => { if (E.length > (gfx.touch ? 60 : 90)) { const i = E.findInd
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k;
 const inQ = k => k * k * k, outQ = k => 1 - (1 - k) ** 3;
 const shake = v => { fx.shake = Math.max(fx.shake, v); };
-const va = k => bus.emit('sfx', { n: 'va', k });   // tiếng va chạm của bộ âm thanh ban đầu (bộ thu âm đã có sẵn trong tiếng chiêu)
+const va = k => bus.emit('sfx', { n: 'va', k });   // tiếng va chạm
 const thud = (v = 6) => { shake(v); va('crash'); };
 const tap = () => va('qihit');
 function debris(x, y, col, n = 8, v = 220) { if (QUIET) n = gfx.touch || gfx.low ? 0 : Math.min(3, n); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = v * (0.35 + Math.random() * 0.65);

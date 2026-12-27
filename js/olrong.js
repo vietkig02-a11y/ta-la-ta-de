@@ -1,14 +1,14 @@
 // ============================================================
-// RỒNG CỦA CẢNH ĐỘT PHÁ (bản Online): máy có WebGL thì vẽ rồng 3D liền khối (olrong3.js), không thì dùng các khung phim dưới đây
+// RỒNG CỦA CẢNH ĐỘT PHÁ (bản Online): máy có WebGL thì vẽ rồng 3D liền khối (olrong3.js); để đồ họa thấp hoặc máy không dựng được 3D thì dùng các khung phim dưới đây (chỉ giữ tờ cỡ nhỏ m16_)
 // mỗi con là một bức vẽ trọn vẹn — đầu, thân, bốn chân, đuôi liền nhau — cử động lấy từ phim do Gemini dựng
 //  kr_v / kr_vm : rồng vàng / ma long đang cuốn quanh cột sáng, 8×6 = 48 khung, một vòng gồm cả lúc ngẩng đầu gầm
 //  kr_b / kr_bm : rồng vàng / ma long đang bay, nhìn nghiêng, mặt hướng phải, 5×8 = 40 khung
 //  · coilDragon : vẽ hai lượt, lượt sau cột cả con, lượt trước cột chỉ các khúc nằm phía trước → cột sáng xuyên giữa các vòng thân
 //  · orbitDragon: uốn cả bức tranh theo vành trụ, bay vòng ra trước rồi khuất ra sau; bốn con nối đuôi nhau thì gọi bốn lần
 // ============================================================
-import { gfx } from './core.js?v=347077';
-import { skImg } from './olskfx.js?v=347077';
-import { rong3ok, vong3, cuon3, rong3Bo } from './olrong3.js?v=347077';
+import { gfx } from './core.js?v=373312';
+import { skImg } from './olskfx.js?v=373312';
+import { rong3ok, vong3, cuon3, rong3Bo } from './olrong3.js?v=373312';
 
 export const RONG_V = { p: 'kr_v', m: 'kr_vm' }, RONG_B = { p: 'kr_b', m: 'kr_bm' };
 const TAU = Math.PI * 2;
@@ -31,7 +31,7 @@ const DY = new Map();
 export const rongRelease = () => { DY.clear(); rong3Bo(); };
 function cv(im, k) { const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const g = c.getContext('2d'); if (g) { g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); } return [c, g]; }
 function dyed(key, col) {
-  const im = skImg(key); if (!im || !im.width || !col) return im && im.width ? im : null; const id = key + col.join(); let c = DY.get(id); if (c) return c; let g; [c, g] = cv(im, gfx.touch ? 1 : 0.75); if (!g) return im;
+  const im = skImg(key); if (!im || !im.width || !col) return im && im.width ? im : null; const id = key + col.join(); let c = DY.get(id); if (c) return c; let g; [c, g] = cv(im, 1); if (!g) return im;
   const ma = key === 'kr_vm' || key === 'kr_bm'; g.globalCompositeOperation = ma ? 'hue' : 'color'; g.fillStyle = `rgb(${col.join(',')})`; g.fillRect(0, 0, c.width, c.height);   // ma long: chỉ đổi màu lửa và khe nứt, vảy vẫn đen
   if (!ma) { g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.4; g.drawImage(c, 0, 0); g.globalAlpha = 1; } g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0, c.width, c.height); DY.set(id, c); return c;
 }

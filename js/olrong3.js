@@ -5,10 +5,10 @@
 //  · Thân bám đúng đường đầu rồng vừa bay qua, thêm sóng uốn nhẹ: lượn vòng, bổ xuống, cuốn cột, rời cột đều là một đường bay liền
 //  Tọa độ: x sang phải, y lên cao, z về phía người xem; trục cột sáng là x = z = 0, chân cột y = 0
 // ============================================================
-import { W, H, gfx } from './core.js?v=347077';
-import { art } from './olart.js?v=347077';
-import { glNen, glChep } from './olgl.js?v=347077';
-import { RB } from './olrongdata.js?v=347077';
+import { W, H, gfx } from './core.js?v=373312';
+import { art } from './olart.js?v=373312';
+import { glNen, glChep } from './olgl.js?v=373312';
+import { RB } from './olrongdata.js?v=373312';
 
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const SA = 0.2, CA = Math.sqrt(1 - SA * SA), XA = 2300, V3 = [0, SA, CA];   // máy quay ngó xuống 11,5° · khoảng cách mắt nhìn · hướng về mắt nhìn

@@ -3,23 +3,23 @@
 //  · Chọn server (mỗi server một thế giới): olsv.js · có máy chủ riêng (thư mục server/, Cloudflare Worker) thì ghi địa chỉ vào OL_SERVER trong js/olcfg.js
 //  · Thử nhanh địa chỉ khác: thêm ?olserver=ws://… vào thanh địa chỉ (nhiều địa chỉ cách nhau bằng dấu phẩy, ?olserver=0 để về mặc định)
 //  Nhân vật vẫn lưu trên máy của từng người. Quái chung, trùm chung: oldoi.js · danh sách người chơi, chat: olban.js · giao dịch: olgd.js · đạo lữ: olyen.js · đi buôn: olbuon.js
-import { Phong } from './olp2p.js?v=347077';
-import { W, H, bus, input, gfx } from './core.js?v=347077';
-import { addText } from './combat.js?v=347077';
-import { ui, note, FONT } from './ui.js?v=347077';
-import { save } from './quest.js?v=347077';
-import { urls, svNow, svTen } from './olsv.js?v=347077';
-import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS } from './oldata.js?v=347077';
-import { ogState } from './olgear.js?v=347077';
-import { powerOf } from './olluat.js?v=347077';
-import { vkInfo, outfitCode } from './olvk.js?v=347077';
-import { ofSetInfo } from './olforge.js?v=347077';
-import { titleByName, drawPlaque } from './oldanh.js?v=347077';
-import { pvpK } from './olluat.js?v=347077';
-import { dtProc, dtTake, dtDeal } from './oldt.js?v=347077';
-import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=347077';
-import { extOf } from './olng.js?v=347077';
-import { HX } from './olx.js?v=347077';
+import { Phong } from './olp2p.js?v=373312';
+import { W, H, bus, input, gfx } from './core.js?v=373312';
+import { addText } from './combat.js?v=373312';
+import { ui, note, FONT } from './ui.js?v=373312';
+import { save } from './quest.js?v=373312';
+import { urls, svNow, svTen } from './olsv.js?v=373312';
+import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS } from './oldata.js?v=373312';
+import { ogState } from './olgear.js?v=373312';
+import { powerOf } from './olluat.js?v=373312';
+import { vkInfo, outfitCode } from './olvk.js?v=373312';
+import { ofSetInfo } from './olforge.js?v=373312';
+import { titleByName, drawPlaque } from './oldanh.js?v=373312';
+import { pvpK } from './olluat.js?v=373312';
+import { dtProc, dtTake, dtDeal } from './oldt.js?v=373312';
+import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=373312';
+import { extOf } from './olng.js?v=373312';
+import { HX } from './olx.js?v=373312';
 
 const G = () => globalThis.__tldGame, T9 = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const NET = { ph: null, on: false, remotes: new Map(), chat: [], unread: 0, invites: [], party: { lead: '', mem: [] }, posT: 0, st: null, h: new Map() };

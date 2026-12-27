@@ -1,11 +1,11 @@
 // 6 NHÂN VẬT CHÍNH: model đi lại, model ra đòn và nét chém đánh thường.
-import { atlases } from './entities.js?v=347077';
-import { pfx, pfxDir, fitS, PFX } from './combat.js?v=347077';
-import { nhMa, nhPfx } from './olnhuom.js?v=347077';
+import { atlases } from './entities.js?v=373312';
+import { pfx, pfxDir, fitS, PFX } from './combat.js?v=373312';
+import { nhMa, nhPfx } from './olnhuom.js?v=373312';
 
 export const HEROES = {
   tadiem: { name: 'Tạ Diệm', walk: 'tadiem', fight: 'hf_tadiem' },
-  duchongnhan: { name: 'Dục Hồng Nhan', walk: 'duchongnhan', fight: 'm_dhn1', j: { art: 'madiem' } },
+  duchongnhan: { name: 'Dục Hồng Nhan', walk: 'duchongnhan', fight: 'm_dhn1' },
   tantamtu: { name: 'Tần Tâm Từ', walk: 'tantamtu', fight: 'tantamtu2', j: { art: 'g_tim' } },
   tadaouan: { name: 'Tạ Đạo Uẩn', walk: 'nv_tadaouan', fight: 'cb_tadaouan', j: { art: 'nguyetnha' } },
   nguykhisuong: { name: 'Ngụy Khi Sương', walk: 'nv_nguykhisuong', fight: 'cb_nguykhisuong', j: { art: 'nks_slash', big: 1.6 } },

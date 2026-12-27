@@ -10,27 +10,27 @@
 //  · Chủ hàng tính mọi thứ; máy khác chỉ nhận vị trí thú, máu thú, bao hàng rơi, gửi đòn đánh và lời xin nhặt. Số viên mỗi người đã mua trong giờ đi kèm hồ sơ để ai cũng tính ra cùng một kho
 //  Tranh: olu_thu_lua|lacda|bo (4 khung × 5 hướng, ô 256×224) · olu_thule (3×2 thẻ thú: vàng, đỏ) · olu_buon (4×3 biểu tượng) · olu_bg_tieu (nền bảng) · olu_np_thuong|ngoc|hacthi
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=347077';
-import { addText, addFx, pfx, fx } from './combat.js?v=347077';
-import { ui, button, toast, note } from './ui.js?v=347077';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=347077';
-import { save } from './quest.js?v=347077';
-import { SCENES } from './data.js?v=347077';
-import { HX } from './olx.js?v=347077';
-import { art, cell, cover } from './olart.js?v=347077';
-import { OL_MAPS, OL_SAFE } from './oldata.js?v=347077';
-import { spawnMob } from './online.js?v=347077';
-import { quaiOf } from './olquai.js?v=347077';
-import { Hero, botFit, rng, topOf } from './olbot.js?v=347077';
-import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors } from './olnet.js?v=347077';
-import { themNpc } from './olnpcm.js?v=347077';
-import { findPath, walkable } from './olnav.js?v=347077';
-import { skPreloadFar } from './olskfx.js?v=347077';
-import { askBox } from './olbao.js?v=347077';
-import { setKhu } from './olcity.js?v=347077';
-import { tach } from './olngu.js?v=347077';
-import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua } from './olnghe.js?v=347077';
-import { so } from './olwdiem.js?v=347077';
+import { W, H, bus, gfx } from './core.js?v=373312';
+import { addText, addFx, pfx, fx } from './combat.js?v=373312';
+import { ui, button, toast, note } from './ui.js?v=373312';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=373312';
+import { save } from './quest.js?v=373312';
+import { SCENES } from './data.js?v=373312';
+import { HX } from './olx.js?v=373312';
+import { art, cell, cover } from './olart.js?v=373312';
+import { OL_MAPS, OL_SAFE } from './oldata.js?v=373312';
+import { spawnMob } from './online.js?v=373312';
+import { quaiOf } from './olquai.js?v=373312';
+import { Hero, botFit, rng, topOf } from './olbot.js?v=373312';
+import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors } from './olnet.js?v=373312';
+import { themNpc } from './olnpcm.js?v=373312';
+import { findPath, walkable } from './olnav.js?v=373312';
+import { skPreloadFar } from './olskfx.js?v=373312';
+import { askBox } from './olbao.js?v=373312';
+import { setKhu } from './olcity.js?v=373312';
+import { tach } from './olngu.js?v=373312';
+import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua } from './olnghe.js?v=373312';
+import { so } from './olwdiem.js?v=373312';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), nk = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2), tenMap = s => (SCENES[s] || {}).name || s;
 export const LV = 20, GIU = 45, MAT = 100, MANG = 100, DON = 150;   // cấp mở · hàng rơi: mấy giây chỉ người chở nhặt được, mấy giây thì mất · số thú mang tối đa mỗi loại · thú chịu mấy đòn
@@ -254,8 +254,6 @@ globalThis.__olBuonCho = () => { const g = G(); if (!C || !g || !cung(g, C.s)) r
 const voLuat = s => !!(OL_MAPS[s] && OL_MAPS[s].vl);
 globalThis.__olBuonChan = to => { const g = G(), p = g && g.player, v = g && g.state ? vaiCua(g.state.ol) : '', s = g && g.scene ? g.scene.id : ''; if (p && p.dead) { toast('Đang gục ngã: hồi sinh hoặc về làng trước đã.', false); return true; } if (!to || !v || (voLuat(to) && (voLuat(s) || s === 'ol_vanson'))) return false; toast(`Đang mặc áo ${VAI[v].n}: không dùng dịch chuyển được, phải đi bộ qua cổng.`, false); return true; };
 globalThis.__olBuonMoi = (o, ao) => { const b = ST(o); b.mua = null; if (ao) { for (const v in VAI) b.ao[v] = 1; for (const k of KT) o.items['thu_' + k] = MANG; } };
-globalThis.__olTieuNhac = g => o6(g) && !OL_SAFE[g.scene.id] && !!vaiCua(g.state.ol);
-globalThis.__olThuGan = g => { const p = g.player; if (!p) return 0; let v = 0; const xem = (q, mv) => { if (mv) v = Math.max(v, 0.5 * (1 - Math.min(1, nk(q, p) / 620))); }; if (C && cung(g, C.s)) xem(C.a, C.a.mv); if (D) xem(D, D.mv); for (const q of RX.values()) xem(q, q.mv); return Math.round(v * 20) / 20; };
 
 // ---------- ĐỔI VAI, TỰ ĐI ----------
 function doiVai(game, v) {

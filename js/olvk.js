@@ -4,19 +4,19 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { mucAura, mucOn, mucSau } from './olmuc.js?v=347077';
-import { phuDraw } from './olphu.js?v=347077';
-import { pbPlayer } from './olphapbao.js?v=347077';
-import { gfx } from './core.js?v=347077';
-import { atlases } from './entities.js?v=347077';
-import './sprites.js?v=347077';
-import { olBranch } from './oldata.js?v=347077';
-import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=347077';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=347077';
-import { art } from './olart.js?v=347077';
-import { drawAura } from './combat.js?v=347077';
-import { tinyAtlas, dropTiny } from './pets.js?v=347077';
-import { nhSan } from './olskfx.js?v=347077';
+import { mucAura, mucOn, mucSau } from './olmuc.js?v=373312';
+import { phuDraw } from './olphu.js?v=373312';
+import { pbPlayer } from './olphapbao.js?v=373312';
+import { gfx } from './core.js?v=373312';
+import { atlases } from './entities.js?v=373312';
+import './sprites.js?v=373312';
+import { olBranch } from './oldata.js?v=373312';
+import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=373312';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=373312';
+import { art } from './olart.js?v=373312';
+import { drawAura } from './combat.js?v=373312';
+import { tinyAtlas, dropTiny } from './pets.js?v=373312';
+import { nhSan } from './olskfx.js?v=373312';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
@@ -89,7 +89,7 @@ const wornOf = st => { const g = ogState(st), r = {}; for (const [s, u] of Objec
 export function vkInfo(st) { const w = wornOf(st).vukhi; return { cls: st.ol.cls, br: olBranch(st.ol), tier: w ? ofTier(w.lv || 0) : 0, wl: w ? ogLook(w) : 0, ph: w && (w.ph || []).some(Boolean) ? 1 : 0, gm: w && (w.gems || []).some(Boolean) ? 1 : 0 }; }
 const MA = { tienyi: 't', thuymac: 'm', huyetmac: 'h', kybao: 'q', matuong: 'v', kiemtien: 's', hocduong: 'd', ngannguyet: 'z', thuphong: 'a', kimo: 'a', kimdiep: 'a', bachloc: 'a', tinhha: 'a', tuvi: 'a', nguyetlien: 'b', bichdao: 'b' };   // trang phục → chữ đầu của mã ngoại hình
 export const laCos = code => !!code && 'tmhqvsdzabxj'.includes(code[0]);   // hình có bộ hoạt ảnh vẽ riêng: trang phục (t, m, h, q, v, s, d, z, a, b), hình ma tu (x), áo nghề đường buôn (j)
-export const wlOf = code => { const c = (code || '').slice(2); return +(laCos(code) || c[0] === 'c' ? c[laCos(code) ? 0 : 1] : c[6]) || 0; };   // kiểu vũ khí ghi trong mô tả trang phục
+export const wlOf = code => { const c = (code || '').slice(2); return +(laCos(code) ? c[0] : c[6]) || 0; };   // kiểu vũ khí ghi trong mô tả trang phục
 export const vkHeld = (cls, br) => !!vkOf(cls, br).w;   // vật lơ lửng chính là vũ khí: ra đòn thì cầm vào tay
 // model gốc: Ngụy Khi Sương rút kiếm khi đánh và thi triển, Dục Hồng Nhan cầm trượng khi đánh thường → vật lơ lửng sau lưng tạm ẩn
 const DHELD = { nguykhisuong: { attack: 1, cast: 1, ult: 1 }, duchongnhan: { attack: 1 } };
@@ -128,7 +128,6 @@ const AT = { tadiem: ['tadiem', 'hf_tadiem'], nguykhisuong: ['nv_nguykhisuong', 
 // Mặc trang phục thì "t|" (Vạn Hóa Tiên Y), "m|" (Thủy Mặc Huyền Y) hoặc "h|" (Huyết Mặc Tà Y), q, v, s, d, z, a, b (các bộ sau) + kiểu vũ khí. Tắt "Đổi hình theo trang bị" thì trả về hình gốc của nhân vật
 const KS = ['mu', 'ao', 'hoyen', 'quan', 'giay', 'dai'], KP = ['mu', 'ao', 'tay', 'quan', 'giay', 'dai'], KT = it => it ? ogLook(it) : 0;
 const KSET = { tadiem: 'td', nguykhisuong: 'nks', tantamtu: 'ttt', covandao: 'cvd', duchongnhan: 'dhn', tadaouan: 'tdu' };   // tờ mảnh trang phục của từng nhân vật (bộ 0–5)
-export const COSRIG = { tadiem: 'td6', nguykhisuong: 'nks6', tantamtu: 'ttt6', covandao: 'cvd6', duchongnhan: 'dhn6', tadaouan: 'tdu6' };
 // Mặc định hiện MODEL GỐC của nhân vật; bật "Đổi hình theo trang bị" (o.lookG) mới dựng hình theo đồ. Tiên Y có bộ hoạt ảnh vẽ riêng: "t|" + kiểu vũ khí
 export function outfitCode(st) {
   if (!st || !st.ol) return ''; const ng = globalThis.__olNgheOf ? globalThis.__olNgheOf(st) : ''; if (ng) return ng; const o = st.ol, c = o.cos; if (c && c.on && !c.hide && c.own && c.own[c.on]) return (MA[c.on] || 't') + '|' + KT(wornOf(st).vukhi);
@@ -136,7 +135,7 @@ export function outfitCode(st) {
 const RIG = new Map();
 function rigOf(cls, code) {
   const key = cls + '|' + code; let e = RIG.get(key);
-  if (!e) { const L = {}, c = code.slice(2); KP.forEach((p, i) => { L[p] = c[0] === 'c' ? COSRIG[cls] || 'td6' : (KSET[cls] || 'td') + (+c[i] || 0); }); const R = new RigAtlas(L, atlases[(AT[cls] || AT.tadiem)[0]], { cls, wl: wlOf(code) }); e = { cls, code, walk: R, fight: R, rig: 1, get bake() { return bakeOf(R); } }; RIG.set(key, e); if (RIG.size > 14) for (const [k, v] of RIG) { if (RIG.size <= 14) break; if (v !== e && performance.now() - v.t > 9000) RIG.delete(k); } }
+  if (!e) { const L = {}, c = code.slice(2); KP.forEach((p, i) => { L[p] = (KSET[cls] || 'td') + (+c[i] || 0); }); const R = new RigAtlas(L, atlases[(AT[cls] || AT.tadiem)[0]], { cls, wl: wlOf(code) }); e = { cls, code, walk: R, fight: R, rig: 1, get bake() { return bakeOf(R); } }; RIG.set(key, e); if (RIG.size > 14) for (const [k, v] of RIG) { if (RIG.size <= 14) break; if (v !== e && performance.now() - v.t > 9000) RIG.delete(k); } }
   e.t = performance.now(); return e.walk.ready() ? e : null;
 }
 // TRANG PHỤC: bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny) · Vạn Hóa Tiên Y: ty_* đứng, đi, tf_* đánh thường, thi triển · Thủy Mặc Huyền Y: tm_*, tn_* · Huyết Mặc Tà Y: th_*, tg_* · Kỳ Bào, Ma Tướng: tk_*, tl_* · Kiếm Tiên: ks_*, kt_* · Học Phủ: hs_*, ht_* · Ngân Nguyệt (dựng từ mô hình 3D): nb_*, nc_* · tám bộ riêng từng nhân vật: ra_*, rb_* (a), rc_*, rd_* (b) · hình ma tu: tx_*, tz_* · áo nghề: jb_* (một tờ đủ mọi dáng)

@@ -4,19 +4,19 @@
 //  · Bấm vào người trên bản đồ: xem đồ, mời đội, giao dịch, đạo lữ, nhắn riêng · lời mời hiện giữa màn hình
 //  · Vài dòng trò chuyện mới nhất hiện mờ trên màn hình, tự tắt
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=347077';
-import { ui, button, toast, portrait } from './ui.js?v=347077';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=347077';
-import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=347077';
-import { OL_CLASSES } from './oldata.js?v=347077';
-import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=347077';
-import { openAct } from './olinst.js?v=347077';
-import { askLine } from './olnhap.js?v=347077';
-import { moSv, svNow, svTen } from './olsv.js?v=347077';
-import { save } from './quest.js?v=347077';
-import { cell } from './olart.js?v=347077';
-import { toi, ketDuyen, khacGioi } from './olyen.js?v=347077';
-import { moGiaoDich } from './olgd.js?v=347077';
+import { W, H, bus, gfx } from './core.js?v=373312';
+import { ui, button, toast, portrait } from './ui.js?v=373312';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=373312';
+import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=373312';
+import { OL_CLASSES } from './oldata.js?v=373312';
+import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=373312';
+import { openAct } from './olinst.js?v=373312';
+import { askLine } from './olnhap.js?v=373312';
+import { moSv, svNow, svTen } from './olsv.js?v=373312';
+import { save } from './quest.js?v=373312';
+import { cell } from './olart.js?v=373312';
+import { toi, ketDuyen, khacGioi } from './olyen.js?v=373312';
+import { moGiaoDich } from './olgd.js?v=373312';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = c => `rgb(${c.join(',')})`;
 export const CH = { w: ['Thế giới', '#f3e9d2'], c: ['Bang', '#9fe68a'], p: ['Đội', '#9fd8ff'], m: ['Riêng', '#ffb0e0'], s: ['Tin', '#ffe28a'] };
