@@ -2,22 +2,22 @@
 //  · Phi kiếm: thứ duy nhất mua được bằng bạc của mình (cấp 30).
 //  · Thú cưỡi bang hội: Tiên Hạc, Kim Mao Sư Tử, Hỏa Phượng Hoàng. Mở cho cả bang bằng tiên thạch của mình hoặc bạc trong quỹ bang; ở trong bang mới cưỡi được.
 //  · THÚ và NGƯỜI là hai lớp tranh: thú có hoạt ảnh bay / chạy và ra đòn riêng (assets/mounts/tk_<thú>.webp, 5 hướng vẽ + 3 hướng lật gương),
-//    người chỉ một dáng ngồi thiền ghép lên chỗ đệm (ng_<nhân vật>.webp hình gốc · _t Vạn Hóa Tiên Y · _m Thủy Mặc Huyền Y · _h Huyết Mặc Tà Y · _x hình ma tu · đang hiện trang bị thì dùng bộ khung mặc đồ).
+//    người chỉ một dáng ngồi thiền ghép lên chỗ đệm (ng_<nhân vật>.webp hình gốc · _t Vạn Hóa Tiên Y · _m Thủy Mặc Huyền Y · _h Huyết Mặc Tà Y · _q Kỳ Bào / Ma Tướng · _s Kiếm Tiên · _d Học Phủ · _z Chiến Cơ 3D · _x hình ma tu · đang hiện trang bị thì dùng bộ khung mặc đồ).
 //  · Cận chiến: đánh thường là đòn của thú, người vẫn ngồi yên, tầm xa hơn một chút (thuDanh). Đánh xa: người phóng đạn từ lưng thú.
 //  · Tung chiêu: người niệm chiêu hoặc vung binh khí trên lưng thú, thú vẫn bay / chạy. Quyền sư thủ quyền ngang hông rồi tung quyền.
-import { W, H, bus, input, gfx } from './core.js?v=329164';
-import { addFx } from './combat.js?v=329164';
-import { ui, button, toast, note } from './ui.js?v=329164';
-import { save } from './quest.js?v=329164';
-import { mountAtlas, dropMount } from './pets.js?v=329164';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=329164';
-import { linhIcon, cell, art } from './olart.js?v=329164';
-import { tach } from './olngu.js?v=329164';
-import { askBox } from './olbao.js?v=329164';
-import { OL_CLASSES } from './oldata.js?v=329164';
-import { showFx } from './olshow.js?v=329164';
-import { nhMa } from './olnhuom.js?v=329164';
-import { dressOf } from './olvk.js?v=329164';
+import { W, H, bus, input, gfx } from './core.js?v=337357';
+import { addFx } from './combat.js?v=337357';
+import { ui, button, toast, note } from './ui.js?v=337357';
+import { save } from './quest.js?v=337357';
+import { mountAtlas, dropMount } from './pets.js?v=337357';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=337357';
+import { linhIcon, cell, art } from './olart.js?v=337357';
+import { tach } from './olngu.js?v=337357';
+import { askBox } from './olbao.js?v=337357';
+import { OL_CLASSES } from './oldata.js?v=337357';
+import { showFx } from './olshow.js?v=337357';
+import { nhMa } from './olnhuom.js?v=337357';
+import { dressOf } from './olvk.js?v=337357';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const THU = [
@@ -79,7 +79,7 @@ const thuTo = (id, mine) => { const A = to('tk_' + id, 0, mine); return A && A.m
 function nguoiNgoi(cls, of, mine) {
   if (of && of[0] === 'k' && globalThis.__olRigSit) { const R = globalThis.__olRigSit(cls, of, mine); if (R && R.kiet) return { R, top: 82 }; }
   if (of && of[0] === 'j') { const e = dressOf(cls, of); return e && e.walk.A.m.anims.sit ? { A: e.walk.A, top: e.walk.A.m.top || 82, mot: 1 } : null; }   // áo nghề: dáng ngồi nằm sẵn trong tờ áo
-  const n = 'ng_' + cls, t = of && 'tmhxqv'.includes(of[0]) ? to(n + '_' + of[0], 1, mine) : null, A = t || to(n, 1, mine); return A && A.m && A.m.anims.sit ? { A, top: A.m.top } : null;
+  const n = 'ng_' + cls, t = of && 'tmhxqvsdz'.includes(of[0]) ? to(n + '_' + of[0], 1, mine) : null, A = t || to(n, 1, mine); return A && A.m && A.m.anims.sit ? { A, top: A.m.top } : null;
 }
 export const thuReady = (cls, id, mine, of) => { const a = thuTo(id, mine), b = nguoiNgoi(cls, of, mine); return !!(a && b); };
 export const ngoiSan = (cls, of) => !!nguoiNgoi(cls, of, true);

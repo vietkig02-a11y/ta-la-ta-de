@@ -13,8 +13,8 @@ async function trim(c, v) {
   }
   // ảnh, âm thanh của bản cũ mà bản này không còn dùng: xóa cho nhẹ máy
   const r = await fetch('assets/manifest.json?v=' + v).catch(() => null), m = r && r.ok ? await r.json().catch(() => null) : null; if (!m || !m.images || !m.packs) return;
-  const con = new Set([...m.images, ...m.packs.map(p => p.src)]);
-  for (const k of await c.keys()) { const p = new URL(k.url).pathname.split('/assets/')[1]; if (!p || con.has(p) || !/\.(webp|jpg|png|mp3|ogg|wav|bin)$/.test(p) || (/^(tiny|mounts|pets|am|me|lang|fonts)\//.test(p) && !/^mounts\/m[or]_/.test(p))) continue; await c.delete(k); }
+  const con = new Set([...m.images, ...m.packs.map(p => p.src), ...(m.le || [])]);
+  for (const k of await c.keys()) { const p = new URL(k.url).pathname.split('/assets/')[1]; if (!p || con.has(p) || !/\.(webp|avif|jpg|png|mp3|ogg|wav|bin)$/.test(p) || (/^(tiny|mounts|pets|am|sfx|me|lang|fonts|lib)\//.test(p) && !/^mounts\/m[or]_/.test(p) && !(m.le && /^(tiny|mounts|pets)\//.test(p)))) continue; await c.delete(k); }
 }
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

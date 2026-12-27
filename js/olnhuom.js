@@ -2,7 +2,7 @@
 //  Mặc trang phục nào thì tranh đánh thường (16 khung Gemini vẽ, nét chém của kiếm sư, đòn của thú cưỡi) đổi sang màu của trang phục đó:
 //  giữ nguyên nét vẽ, độ sáng tối của từng điểm ảnh được đưa qua dải màu của bộ đồ. Dựng một lần rồi giữ lại, chia nhỏ theo nhịp để không khựng máy.
 //  Thủy Mặc: thân mực đen, viền và lõi sáng tím nhạt · Huyết Mặc: đỏ huyết viền mực · Vạn Hóa Tiên Y: mỗi nhân vật một màu theo bộ của mình
-import { gfx, assets } from './core.js?v=329164';
+import { gfx, assets } from './core.js?v=337357';
 
 const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía sau, đậm bao nhiêu
   m: { h: [168, 152, 255, 0.62], d: [[0, 9, 7, 18], [0.34, 16, 13, 30], [0.56, 46, 36, 92], [0.74, 142, 122, 250], [0.88, 224, 216, 255], [1, 255, 255, 255]] },
@@ -13,6 +13,10 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   tcovandao: { h: [96, 150, 255, 0.4], d: [[0, 34, 24, 120], [0.3, 74, 86, 224], [0.55, 104, 190, 255], [0.78, 150, 255, 226], [1, 250, 255, 255]] },
   tduchongnhan: { h: [255, 170, 40, 0.42], d: [[0, 150, 40, 0], [0.26, 226, 122, 8], [0.5, 255, 200, 58], [0.75, 255, 240, 156], [1, 255, 255, 246]] },
   ttadaouan: { h: [120, 236, 226, 0.4], d: [[0, 14, 84, 110], [0.3, 40, 168, 180], [0.55, 130, 238, 220], [0.78, 214, 250, 255], [1, 255, 255, 255]] },
+  // Lăng Ba Kiếm Tiên: thanh quang như nước · Thanh Xuân Học Phủ: hồng anh đào ngả vàng kem · Ngân Nguyệt Chiến Cơ: bạc ánh trăng viền tím
+  s: { h: [110, 206, 255, 0.46], d: [[0, 10, 52, 128], [0.28, 38, 128, 224], [0.52, 112, 210, 255], [0.76, 206, 246, 255], [1, 255, 255, 255]] },
+  d: { h: [255, 156, 190, 0.42], d: [[0, 150, 34, 88], [0.28, 238, 104, 150], [0.52, 255, 176, 200], [0.76, 255, 236, 178], [1, 255, 255, 250]] },
+  z: { h: [150, 132, 255, 0.5], d: [[0, 30, 20, 74], [0.28, 96, 78, 190], [0.52, 168, 164, 246], [0.76, 224, 228, 255], [1, 255, 255, 255]] },
   // Quốc Sắc Kỳ Bào: màu theo lụa áo của từng người
   qnguykhisuong: { h: [255, 60, 50, 0.46], d: [[0, 90, 4, 12], [0.28, 204, 26, 34], [0.52, 255, 96, 62], [0.76, 255, 214, 110], [1, 255, 253, 236]] },
   qtantamtu: { h: [255, 160, 190, 0.38], d: [[0, 150, 40, 84], [0.28, 240, 116, 156], [0.52, 255, 184, 204], [0.76, 255, 238, 226], [1, 255, 255, 255]] },
@@ -30,7 +34,7 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   xtadaouan: { h: [30, 70, 190, 0.5], d: [[0, 6, 14, 60], [0.3, 24, 64, 170], [0.55, 70, 146, 250], [0.78, 176, 222, 255], [1, 255, 255, 255]] },
 };
 // mã màu của một người: of là mô tả trang phục (chữ đầu: t Tiên Y, m Thủy Mặc, h Huyết Mặc, x hình ma tu), còn lại thì trống
-export const nhMa = (of, cls) => { const c = of && of[0]; return c === 'm' || c === 'h' ? c : c && 'txqv'.includes(c) && M[c + cls] ? c + cls : ''; };
+export const nhMa = (of, cls) => { const c = of && of[0]; return c && 'mhsdz'.includes(c) ? c : c && 'txqv'.includes(c) && M[c + cls] ? c + cls : ''; };
 const LUT = {}, KHO = new Map(), HANG = []; let chay = false;
 const lut = ma => LUT[ma] || (LUT[ma] = (() => { const D = M[ma].d, L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const v = i / 255; let j = 1; while (j < D.length - 1 && D[j][0] < v) j++; const a = D[j - 1], b = D[j], k = Math.max(0, Math.min(1, (v - a[0]) / (b[0] - a[0]))); for (let c = 0; c < 3; c++) L[i * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * k; } return L; })());
 const nhip = f => { if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(f, { timeout: 40 }); else setTimeout(f, 16); };

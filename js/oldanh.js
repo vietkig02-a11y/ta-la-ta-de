@@ -1,10 +1,10 @@
 // Bản Online · DANH HIỆU CÓ HIỆU ỨNG: danh sách danh hiệu, tấm biển tên (assets/ol_dhk.webp, 8 kiểu) và hiệu ứng chuyển động riêng từng kiểu
 // (ánh quét, sao, long quang, lửa, sét, tuyết, ma khí, lông vũ). Dùng chung cho mình, người chơi khác và đạo hữu do máy điều khiển.
-import { assets, gfx } from './core.js?v=329164';
-import { FONT } from './ui.js?v=329164';
-import { art } from './olart.js?v=329164';
-import { deNhat } from './oldv.js?v=329164';
-import { drawChu } from './olchu.js?v=329164';
+import { assets, gfx } from './core.js?v=337357';
+import { FONT } from './ui.js?v=337357';
+import { art } from './olart.js?v=337357';
+import { deNhat } from './oldv.js?v=337357';
+import { drawChu } from './olchu.js?v=337357';
 
 const A = (o, k) => (o.ach && o.ach[k]) || 0, coCos = (o, id) => !!(o.cos && o.cos.own && o.cos.own[id]);
 // pl: kiểu biển (0 đồng · 1 ngân nguyệt · 2 kim long · 3 hỏa phượng · 4 tử lôi · 5 băng liên · 6 ma giác · 7 tiên dực) · b: chỉ số khi đeo · bot: đạo hữu máy đạt được khi nào
@@ -14,6 +14,9 @@ export const TITLES = [
   { id: 'cos_mac', name: 'Mặc Vận Thiên Thu', pl: 1, chu: 'm', cos: 'thuymac', req: 'Có trang phục Thủy Mặc Huyền Y', ok: o => coCos(o, 'thuymac'), b: { hp: 0.06, atk: 0.03, red: 0.03 } },
   { id: 'cos_tien', name: 'Vạn Hóa Chân Tiên', pl: 7, chu: 't', cos: 'tienyi', req: 'Có trang phục Vạn Hóa Tiên Y', ok: o => coCos(o, 'tienyi'), b: { hp: 0.05, atk: 0.05 } },
   { id: 'cos_kybao', name: 'Quốc Sắc Thiên Hương', pl: 7, chu: 'q', cos: 'kybao', req: 'Có trang phục Quốc Sắc Kỳ Bào', ok: o => coCos(o, 'kybao'), b: { hp: 0.06, dodge: 0.02, atk: 0.03 } },
+  { id: 'cos_kiemtien', name: 'Nhất Kiếm Lăng Vân', pl: 5, chu: 's', cos: 'kiemtien', req: 'Có trang phục Lăng Ba Kiếm Tiên', ok: o => coCos(o, 'kiemtien'), b: { atk: 0.05, dodge: 0.02, hp: 0.04 } },
+  { id: 'cos_hocduong', name: 'Học Bá Tiên Môn', pl: 1, chu: 'd', cos: 'hocduong', req: 'Có trang phục Thanh Xuân Học Phủ', ok: o => coCos(o, 'hocduong'), b: { hp: 0.06, atk: 0.04, red: 0.01 } },
+  { id: 'cos_ngannguyet', name: 'Nguyệt Hạ Vô Song', pl: 5, chu: 'z', cos: 'ngannguyet', req: 'Có trang phục Ngân Nguyệt Chiến Cơ', ok: o => coCos(o, 'ngannguyet'), b: { red: 0.03, hp: 0.05, atk: 0.04 } },
   { id: 'cos_matuong', name: 'Vạn Ma Chi Tướng', pl: 6, chu: 'v', cos: 'matuong', req: 'Có trang phục Vạn Ma Tướng Khải', ok: o => coCos(o, 'matuong'), b: { atk: 0.06, red: 0.03, hp: 0.03 } },
   { id: 'tanthu', name: 'Tân Thủ Giang Hồ', pl: 0, req: 'Đạt cấp 5', ok: o => o.lv >= 5, b: { hp: 0.02 }, bot: o => o.lv >= 5 && o.lv < 20 },
   { id: 'bachquai', name: 'Bách Quái Sát', pl: 0, req: 'Hạ 500 quái', ok: o => o.kills >= 500, b: { atk: 0.02 }, bot: o => o.lv >= 12 && o.lv < 40 },

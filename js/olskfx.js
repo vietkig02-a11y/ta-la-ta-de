@@ -1,11 +1,11 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, gfx, bitmap } from './core.js?v=329164';
-import { fx, particle, addFx, PFX } from './combat.js?v=329164';
-import { OL_SKILLS_MA } from './oldata.js?v=329164';
-import { crater } from './olfx.js?v=329164';
-import { nhuom, nhMa } from './olnhuom.js?v=329164';
+import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=337357';
+import { fx, particle, addFx, PFX } from './combat.js?v=337357';
+import { OL_SKILLS_MA } from './oldata.js?v=337357';
+import { crater } from './olfx.js?v=337357';
+import { nhuom, nhMa } from './olnhuom.js?v=337357';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -67,7 +67,8 @@ export function skImg(k) {
 }
 // tranh của đoạn đột phá (dùng cả cho WebGL): giữ thẻ ảnh thường; điện thoại thu tờ 1536 về 1024 ngay lúc tải
 const FILM = /^(bt|kp|dt|tm|kd|kf|kq|kr|dm|gq|lk)_/;
-function film(k, key, u) {
+async function film(k, key, u) {
+  if (/\.avif/.test(u) && !(await coAvif())) return bitmap(u).then(v => { assets.img[key] = v; fitMeta(k, v); }, () => { REQ[key] = 0; });
   const im = new Image(); im.src = u;
   const slim = () => { if (!gfx.touch || im.naturalWidth <= 1024 || im.naturalWidth !== im.naturalHeight) return im; const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); if (!g) return im; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, 1024, 1024); return c; };
   const done = () => { const v = slim(); assets.img[key] = v; fitMeta(k, v); };
@@ -129,8 +130,9 @@ const add = (o) => { if (E.length > (gfx.touch ? 60 : 90)) { const i = E.findInd
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k;
 const inQ = k => k * k * k, outQ = k => 1 - (1 - k) ** 3;
 const shake = v => { fx.shake = Math.max(fx.shake, v); };
-const thud = (v = 6) => { shake(v); };
-const tap = () => {};
+const va = k => bus.emit('sfx', { n: 'va', k });   // tiếng va chạm của bộ âm thanh ban đầu (bộ thu âm đã có sẵn trong tiếng chiêu)
+const thud = (v = 6) => { shake(v); va('crash'); };
+const tap = () => va('qihit');
 function debris(x, y, col, n = 8, v = 220) { if (QUIET) n = gfx.touch || gfx.low ? 0 : Math.min(3, n); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = v * (0.35 + Math.random() * 0.65);
   particle(x, y - 4, { vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.45 - 140 - Math.random() * 120, g: 820, life: 0.45 + Math.random() * 0.3, size: 2 + Math.random() * 3, col, shape: 'sq' }); } }
 // khung theo thời gian: list = [[khung, giây], ...]
@@ -182,7 +184,7 @@ function rift(k, o) {
   const tg = o.tg, tO = o.tO ?? 0.2, tS = o.tS ?? 0.18, tF = o.tF ?? 0.16, H = [[12, 0.07], [13, 0.08], [14, 0.07], [15, 0.06]], T = tO + tS + tF + dur(H), s = o.size, DX = o.dx || RIFT_DX, TR = o.tail ?? TAIL_ROW(k);
   return add({ tg, delay: o.delay, tx: tg.x, ty: tg.y - body(tg), hit0: o.onHit ? tO + tS + tF : null, upd(e) {
       if (!e.done && e.tg && !e.tg.dead) { e.tx = e.tg.x; e.ty = e.tg.y - body(e.tg); }
-      if (!e.out && e.t >= tO + tS) { e.out = true; }
+      if (!e.out && e.t >= tO + tS) { e.out = true; if (o.snd) va('dash'); }
       if (!e.done && e.t >= tO + tS + tF) { e.done = true; tap(); shake(5); debris(e.tx, e.ty + 30, o.col, 6, 210); if (o.onHit) o.onHit(e); }
       return e.t < T; },
     draw(g, e) {
@@ -251,7 +253,7 @@ function orbitThenFly(k, o) {
     const tg = list[j % list.length], g0 = j / n * 6.283, tF = 0.2, hold = 0.34 + j * 0.085, tv = 0.24, H = run(11, 15, 0.045), T = hold + tv + dur(H);
     add({ tg, delay: j * 0.035, hit0: hold + tv, upd(e) {
         if (e.tg && !e.tg.dead) { e.tx = e.tg.x; e.ty = e.tg.y - body(e.tg); }
-        if (e.t >= hold && e.x0 == null) { e.x0 = e.px; e.y0 = e.py; }
+        if (e.t >= hold && e.x0 == null) { e.x0 = e.px; e.y0 = e.py; va('dash'); }
         if (!e.done && e.t >= hold + tv) { e.done = true; tap(); shake(3); if (o.onHit) o.onHit(j, tg); }
         return e.t < T; },
       tx: tg.x, ty: tg.y - body(tg), px: p.x, py: p.y - 50,
@@ -271,7 +273,7 @@ function orbitThenFly(k, o) {
 // ---- VÚT THẲNG LÊN TRỜI: hiện tại chỗ → phóng thẳng đứng, nhanh dần → khuất ----
 function soar(k, o) {
   const tF = o.tF ?? 0.14, tv = o.tv ?? 0.3, T = tF + tv;
-  return add({ delay: o.delay, upd(e) { if (!e.snd && e.t >= tF) { e.snd = true; } return e.t < T; },
+  return add({ delay: o.delay, upd(e) { if (!e.snd && e.t >= tF) { e.snd = true; if (Math.random() < 0.3) va('dash'); } return e.t < T; },
     draw(g, e) { const t = e.t, q = t < tF ? 0 : inQ((t - tF) / tv), y = o.y - q * 460, f = o.frames[(t * 20 | 0) % o.frames.length];
       const al = t < tF ? t / tF : 1 - clamp01((q - 0.55) / 0.45);
       if (q > 0.01) tail(g, TAIL_ROW(k), o.x, y + o.size * 0.18, -Math.PI / 2, Math.min(o.size * 2, q * 460), o.size * 0.46, al);
@@ -300,7 +302,7 @@ export function skBuff(k, who, secs, size) {
 
 // chiêu diễn tại chỗ: khung 0…chạm vừa đúng HT giây, phần còn lại tan dần
 export function skStrike(k, o) {   // o: p (người ra chiêu), tg hoặc x,y, size, HT, delay, onHit, shake, tail (giây phần sau)
-  const pk = XPK[k] ?? 8, HT = o.HT || 0.6, tg = o.tg, hit = () => { shake(o.shake ?? 5); if (tg) crater(tg.x, tg.y + 4, o.cr || 30, o.col); if (o.onHit) o.onHit(tg); };
+  const pk = XPK[k] ?? 8, HT = o.HT || 0.6, tg = o.tg, hit = () => { shake(o.shake ?? 5); va(o.snd || 'crash'); if (tg) crater(tg.x, tg.y + 4, o.cr || 30, o.col); if (o.onHit) o.onHit(tg); };
   skImg(k); if (!tg && o.x == null) return null;
   return stamp(k, { tg, x: tg ? tg.x : o.x, y: tg ? tg.y : o.y, delay: o.delay || 0, size: o.size || 170, far: !!(o.p && !o.p.isPlayer), list: [...run(0, pk - 1, HT / pk), ...run(pk, 15, (o.tail || 0.5) / (16 - pk))], hitAt: HT, onHit: hit });
 }
@@ -487,8 +489,8 @@ const CAST = {
     const order = [...c.list].sort((u, v) => (u.x * qx + u.y * qy) - (v.x * qx + v.y * qy)), to = [], per = new Map();
     for (let j = 0; j < N; j++) { const tg = order[Math.floor(j * n / N)] || order[j % n]; to.push(tg); per.set(tg, (per.get(tg) || 0) + 1); }
     for (let j = 0; j < N; j++) { const tg = to[j], d = j - (N - 1) / 2;
-      rift(k, { tg, delay: j * 0.06, x: bx + qx * d * 76, y: by + qy * d * 76 - Math.abs(d) * 6, size: c.size * 1.18, col, snd: j % 2 === 0, onHit: () => { c.hit(tg, c.k / per.get(tg)); } }); }
-    },
+      rift(k, { tg, delay: j * 0.06, x: bx + qx * d * 76, y: by + qy * d * 76 - Math.abs(d) * 6, size: c.size * 1.18, col, snd: j % 2 === 0, onHit: () => { c.hit(tg, c.k / per.get(tg)); if (j === 0) va('doom'); } }); }
+    va('doom'); },
   // Kiếm sư ma 8 · Tru Tiên Ma Trận: trận đồ hiện dưới chân, xích và lôi buộc lại, đại ma kiếm trồi ngược lên
   ma_erupt(c) { const k = c.art, col = MA_COL[maCls(k)]; for (const [j, tg] of c.list.entries()) rise(k, { tg, delay: j * 0.07, size: c.size * 1.5, col, cr: 52, shake: 11, deb: 16, hitAt: 0.45,
     list: [...run(0, 2, 0.07), ...run(3, 5, 0.08), [6, 0.07], [7, 0.08], ...run(8, 11, 0.075), ...run(12, 15, 0.075)], onHit: () => c.hit(tg, c.k) }); },
@@ -576,7 +578,7 @@ const CAST_ART = {
         g.save(); g.translate(e.x, e.y + 4); g.scale(1, q); g.rotate(t * 0.7); g.scale(1, 1 / q);   // xoay trong mặt phẳng đất
         g.globalAlpha = al; g.drawImage(im, -w / 2, -h / 2, w, h); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.3; g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); } });
     rise('ma_nks8', { tg, delay: d, size, col, cr: 52, shake: 13, deb: 16, hitAt: 0.8, under: f => f < 3,
-      list: [[0, 0.24], [1, 0.26], [2, 0.3], [3, 0.05], [4, 0.06], [5, 0.07], ...run(6, 10, 0.07), [11, 0.09], [12, 0.09], ...run(13, 15, 0.07)], onHit: () => { c.hit(tg, c.k); } });
+      list: [[0, 0.24], [1, 0.26], [2, 0.3], [3, 0.05], [4, 0.06], [5, 0.07], ...run(6, 10, 0.07), [11, 0.09], [12, 0.09], ...run(13, 15, 0.07)], onHit: () => { c.hit(tg, c.k); if (!j) va('thunder'); } });
     add({ tg, delay: d, x: tg.x, y: tg.y, upd(e) { if (e.t < 0.8) track(e); return e.t < 1.2; }, draw(g, e) { const t = e.t - 0.8; if (t < 0 || t > 0.38) return; const top = e.y - size * 0.82, al = 1 - t / 0.38, seed = (e.t * 22 | 0) * 13 + j;
         g.save(); g.globalAlpha = al; bolt(g, e.x + rnd(seed) * 40, e.y - 620, e.x, top, seed, 5, '190,160,255'); bolt(g, e.x + rnd(seed + 5) * 90, e.y - 600, e.x + rnd(seed + 9) * 26, top + 46, seed + 31, 2.4, '190,160,255');
         if (!j && t < 0.14) { g.fillStyle = `rgba(215,205,255,${0.3 * (1 - t / 0.14)})`; g.fillRect(e.x - 1600, e.y - 1200, 3200, 2400); } g.restore(); } }); } },
@@ -599,7 +601,7 @@ const CAST_ART = {
     crescent({ tg, delay: j * 0.07, a, size: c.size * 1.35, reach: 130, onHit: () => c.hit(tg, c.k) }); } },
   // Tinh xạ ma 2 · Toái Tinh Đạn: thiên thạch xé hư không lao xuống
   ma_cvd2(c) { const col = MA_COL.cvd; for (const [j, tg] of c.list.entries()) { const sd = tg.x >= c.p.x ? 1 : -1;
-    missile('ma_cvd2', { tg, delay: j * 0.08, x0: tg.x - sd * (190 + (j % 3) * 30), y0: tg.y - body(tg) - 210 - (j % 2) * 40, cx: tg.x - sd * 85, cy: tg.y - body(tg) - 135, size: c.size * 1.15, form: [0, 1, 2], loop: [3, 4, 5, 6, 7, 8], tForm: 0.18, tFly: 0.27, ease: 1.7, hit: run(9, 15, 0.06), hitSize: c.size * 1.3, shake: 8, col, onHit: () => { c.hit(tg, c.k); crater(tg.x, tg.y + 5, 34, col); } }); } },
+    missile('ma_cvd2', { tg, delay: j * 0.08, x0: tg.x - sd * (190 + (j % 3) * 30), y0: tg.y - body(tg) - 210 - (j % 2) * 40, cx: tg.x - sd * 85, cy: tg.y - body(tg) - 135, size: c.size * 1.15, form: [0, 1, 2], loop: [3, 4, 5, 6, 7, 8], tForm: 0.18, tFly: 0.27, ease: 1.7, hit: run(9, 15, 0.06), hitSize: c.size * 1.3, shake: 8, col, onHit: () => { c.hit(tg, c.k); crater(tg.x, tg.y + 5, 34, col); va('crash'); } }); } },
   // Tinh xạ ma 4 · Hắc Động Thôn Phệ: hố đen mở dưới chân, chòm sao Bắc Đẩu (tông đỏ tím) bùng quanh thân
   ma_cvd4(c) { const col = MA_COL.cvd; for (const [j, tg] of c.list.entries()) { const S = c.size * 1.25, L = [...run(0, 3, 0.07), ...run(4, 11, 0.06), ...run(12, 14, 0.09)], STARS = [...run(0, 7, 0.055), ...run(8, 10, 0.06), ...run(11, 15, 0.07)];
     add({ tg, x: tg.x, y: tg.y, delay: j * 0.06, hit0: 0.55, upd(e) { track(e); if (!e.done && e.t >= 0.55) { e.done = true; thud(7); debris(e.x, e.y - body(tg), col, 10, 260); c.hit(tg, c.k); } return e.t < Math.max(dur(L), dur(STARS)); },

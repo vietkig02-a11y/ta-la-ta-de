@@ -13,17 +13,18 @@
 //    Tách thức tỉnh nhận lại 20% nguyên liệu, thức tỉnh lại sẽ gieo tỉ lệ mới.
 //  Ảnh: ol_pb.webp (6 phái × chính / ma) · pfx_x16_pb_on* (hộ thể) · pfx_x16_pb_<phái><đạo> (chiêu) · olu_moi (nguyên liệu) — Gemini vẽ
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=329164';
-import { addText, addFx, fx } from './combat.js?v=329164';
-import { ui, button, toast, note, FONT } from './ui.js?v=329164';
-import { save } from './quest.js?v=329164';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=329164';
-import { art, cell, cover } from './olart.js?v=329164';
-import { OL_CLASSES, OL_CLASS_IDS, OL_ATTR, OL_RANGE, olBranch } from './oldata.js?v=329164';
-import { askBox } from './olbao.js?v=329164';
-import { skImg, skStrike } from './olskfx.js?v=329164';
-import { bite } from './olfx.js?v=329164';
-import { tach } from './olngu.js?v=329164';
+import { W, H, bus, gfx } from './core.js?v=337357';
+import { HX } from './olx.js?v=337357';
+import { addText, addFx, fx } from './combat.js?v=337357';
+import { ui, button, toast, note, FONT } from './ui.js?v=337357';
+import { save } from './quest.js?v=337357';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=337357';
+import { art, cell, cover } from './olart.js?v=337357';
+import { OL_CLASSES, OL_CLASS_IDS, OL_ATTR, OL_RANGE, olBranch } from './oldata.js?v=337357';
+import { askBox } from './olbao.js?v=337357';
+import { skImg, skStrike } from './olskfx.js?v=337357';
+import { bite } from './olfx.js?v=337357';
+import { tach } from './olngu.js?v=337357';
 
 export const PB_MAX = 30, PB_AWLV = 60, PB_BUFF = 0.3, PB_SWAP = 20;
 const pbR = p => { const o = p.state && p.state.ol, C = o && OL_CLASSES[o.cls]; return C && C.ranged ? OL_RANGE.far + 300 : OL_RANGE.near + 360; };   // tầm chiêu của pháp bảo: phủ gần kín màn hình quanh người (đánh xa 860, cận chiến 680)
@@ -111,13 +112,34 @@ export function pbHurt(game, p, roll) {
   if (!on && Math.random() < c) { p._pbOn = n + pbDur(it) * 1000; p._pbT0 = n; skImg('pb_on' + m); addText(p.x, p.y - 188, `${pbName(it, m)} hộ thể`, m === 'm' ? '#ff9ad0' : '#ffe9a0', 19); addText(p.x, p.y - 166, 'Công, thủ +30%', '#9fe68a', 15); addFx('ring', p.x, p.y - 30, { color: m === 'm' ? '#ff6ab0' : '#ffe28a', life: 0.7 }); bus.emit('sfx', 'cot_sang'); }
   if (!(p._pbW > n) && Math.random() < c + (on ? pbPlus(it) / 100 : 0) && pbCast(game, p, it, m)) p._pbW = n + 1000;
 }
-// thi triển chiêu của pháp bảo: pháp bảo bay lên đỉnh đầu tỏa sáng, hiện tên chiêu, rồi chiêu giáng xuống MỌI mục tiêu trong tầm (đông quá thì vài con ở xa chỉ hiện nét chém, sát thương như nhau)
+// LÀN SÓNG QUÉT QUA khi pháp bảo thi triển (tranh Gemini, nhuộm theo màu pháp bảo): sóng bật lên quanh người (olu_song: 4 × 4 khung) rồi cả vòng sóng thần (olu_vong) lăn ra tới hết tầm chiêu, tới đâu mục tiêu trúng đòn tới đó.
+// Nửa vòng phía xa vẽ dưới mọi vật, nửa vòng phía gần vẽ trên cùng
+const SONG = [], S_MO = 0.3, S_DI = 0.8, S_TAN = 0.3, S_R0 = 130, SM = new Map();   // giây: sóng bật lên · lăn hết tầm · tan; bán kính lúc bắt đầu lăn
+const songToi = (d, RR) => S_MO + S_DI * Math.pow(Math.max(0, Math.min(1, (d - S_R0) / (RR - S_R0))), 0.87);   // giây thứ mấy thì đầu sóng chạm vật ở cách d
+function toSong(n, S) {   // tờ sóng đã nhuộm màu, giữ vài màu gần nhất
+  const im = art(n); if (!im) return null; const k = n + S.k, c0 = SM.get(k); if (c0) return c0; const z = gfx.touch || gfx.low ? 0.7 : 1, c = document.createElement('canvas'); c.width = Math.round(im.width * z); c.height = Math.round(im.height * z); const g = c.getContext('2d'); if (!g) return im;
+  g.drawImage(im, 0, 0, c.width, c.height); g.globalCompositeOperation = 'color'; g.globalAlpha = 0.84; g.fillStyle = rgb(S.col); g.fillRect(0, 0, c.width, c.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0, c.width, c.height); SM.set(k, c); while (SM.size > 6) SM.delete(SM.keys().next().value); return c;
+}
+function veSong(g, gan) {
+  const n = now(); for (let i = SONG.length - 1; i >= 0; i--) if (n - SONG[i].t > (S_MO + S_DI + S_TAN) * 1000) SONG.splice(i, 1); if (!SONG.length) return; g.save(); g.imageSmoothingQuality = 'medium';
+  for (const S of SONG) { const t = (n - S.t) / 1000, u = (t - S_MO) / S_DI, tan = Math.max(0, Math.min(1, (u - 0.9) * S_DI / (S_TAN + S_DI * 0.1)));
+    if (t < S_MO + 0.24) { const im = toSong('olu_song', S); if (im) { const c = im.width / 4, f = Math.min(10, Math.floor(t / (S_MO + 0.24) * 11)), w = 360 + 260 * t; g.globalAlpha = Math.min(1, t * 10, (S_MO + 0.24 - t) * 7) * 0.95; g.drawImage(im, (f & 3) * c, (f >> 2) * c + (gan ? c * 0.55 : 0), c, c * (gan ? 0.45 : 0.55), S.x - w / 2, S.y - w * 0.55 + (gan ? w * 0.55 : 0), w, w * (gan ? 0.45 : 0.55)); } }
+    if (u <= 0) continue; const R = S_R0 + (S.R - S_R0) * Math.pow(Math.min(1, u), 1.15) + tan * 60, im = toSong('olu_vong', S), al = Math.min(1, u * 5) * (1 - tan); if (!im) continue;
+    if (!gan) { const q = g.createRadialGradient(0, 0, R * 0.5, 0, 0, R); q.addColorStop(0, rgb(S.col, 0)); q.addColorStop(0.84, rgb(S.col, 0.24 * al)); q.addColorStop(1, rgb(S.col, 0)); g.save(); g.globalAlpha = 1; g.translate(S.x, S.y); g.scale(1, 0.68); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill(); g.restore(); }   // bọt nước loang trên mặt đất phía sau đầu sóng
+    // cắt dọc thành lát mỏng, mỗi lát nhấp nhô theo nhịp nên cả vòng sóng cuộn chứ không trơ như tranh tĩnh
+    const k = R / 470, W1 = 1212 * k, H1 = 728 * k * 1.22, L = gfx.many || gfx.low ? 16 : 32, sw = im.width / L, dw = W1 / L, sy = gan ? im.height / 2 : 0; g.globalAlpha = al;
+    for (let i = 0; i < L; i++) { const dy = (Math.sin(t * 15 + i * 0.62) * 5 + Math.sin(t * 9 - i * 0.31) * 3) * Math.min(1.3, k * 1.3); g.drawImage(im, i * sw, sy, sw, im.height / 2, S.x - W1 / 2 + i * dw, S.y - (gan ? 0 : H1 / 2) + dy, dw + 0.7, H1 / 2); } }
+  g.restore();
+}
+HX.ground.push(g => veSong(g, false)); HX.top.push(g => veSong(g, true));
+// thi triển chiêu của pháp bảo: pháp bảo bay lên đỉnh đầu tỏa sáng, hiện tên chiêu, một vòng sóng lăn ra, rồi chiêu giáng xuống MỌI mục tiêu trong tầm (đông quá thì vài con ở xa chỉ hiện nét chém, sát thương như nhau)
 export function pbCast(game, p, it, m) {
   const [nm, key, col] = pbChieu(it, m), x = p.x, y = p.y, L = [], RR = pbR(p); skImg(key);
   for (const e of game.enemies) { if (!e || e.dead || e.friendly || e.yielded || e.hidden) continue; const d = Math.hypot(e.x - x, (e.y - y) * 1.25); if (d <= RR) L.push([d, e]); }
   if (!L.length) return false; p._pbP = now(); p._pbC = col; addText(x, y - 214, nm, rgb(col), 21); bus.emit('sfx', 'phap_bao'); fx.shake = Math.max(fx.shake, 3);
   const hit = e => { if (!e.dead && !p.dead) globalThis.__olDmg(e, 0, p, { olK: 1, pb: 1, stagger: 0.12, projectile: true }); }, max = gfx.many ? 4 : gfx.touch || gfx.low ? 7 : 12;
-  L.sort((a, b) => a[0] - b[0]).forEach(([d, e], i) => { const dl = 0.2 + d / RR * 0.18; if (i < max) skStrike(key, { p, tg: e, size: 172, HT: 0.5, tail: 0.5, delay: dl, col, shake: i ? 1 : 6, snd: i ? 'qihit' : 'crash', onHit: hit }); else setTimeout(() => { hit(e); bite(e.x, e.y - 48, 'slash', Math.atan2(e.y - y, e.x - x), 1.3); }, (dl + 0.5) * 1000); });
+  SONG.push({ x, y, t: now(), R: RR, col, k: key + col.join('') }); if (SONG.length > 3) SONG.shift(); art('olu_song'); art('olu_vong');
+  L.sort((a, b) => a[0] - b[0]).forEach(([d, e], i) => { const dl = Math.max(0, songToi(d, RR) - 0.5); if (i < max) skStrike(key, { p, tg: e, size: 172, HT: 0.5, tail: 0.5, delay: dl, col, shake: i ? 1 : 6, snd: i ? 'qihit' : 'crash', onHit: hit }); else setTimeout(() => { hit(e); bite(e.x, e.y - 48, 'slash', Math.atan2(e.y - y, e.x - x), 1.3); }, (dl + 0.5) * 1000); });
   return true;
 }
 

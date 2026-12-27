@@ -75,7 +75,16 @@ const CIB = typeof createImageBitmap === 'function' && typeof fetch === 'functio
 const OFF = '../ta-la-ta-de-off/', kia = u => typeof u === 'string' && u.startsWith('assets/') ? OFF + u : null;
 export const LINK = { off: OFF };
 export const lay = async (u, o) => { let r = await fetch(u, o); if (r.status === 404 && kia(u)) r = await fetch(kia(u), o); return r; };
-export async function bitmap(url) { if (!CIB) throw new Error('no bitmap'); const r = await lay(url); if (!r.ok) throw new Error('HTTP ' + r.status); return createImageBitmap(await r.blob()); }
+// ẢNH AVIF nhẹ bằng nửa WebP (nén lúc đăng, tools/nen_avif.py). Trình duyệt đời cũ không đọc được thì giải bằng thư viện đi kèm (assets/lib, giấy phép Apache 2.0): chỉ những máy đó mới phải tải nó
+const laAvif = u => /\.avif(\?|$)/.test(u), AV1 = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAJwAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAL21kYXQSAAoIGAA2iAhoNCAyGRlHh4Yhh5555oAAAJBAyRxhR8apjLrwEZA='; let coA = null, giaiA = null;
+export const coAvif = () => coA || (coA = new Promise(ok => { if (/[?&]noavif/.test(location.search)) return ok(false); const i = new Image(); i.onload = () => ok(i.naturalWidth > 0); i.onerror = () => ok(false); i.src = AV1; }));
+async function avifTay(buf) {
+  if (!giaiA) giaiA = import(new URL('../assets/lib/avif_dec.js', import.meta.url).href).then(m => m.default({ noInitialRun: true })); const q = (await giaiA).decode(buf, 8); if (!q) throw new Error('ảnh hỏng');
+  const d = new ImageData(new Uint8ClampedArray(q.data), q.width, q.height); if (CIB) return createImageBitmap(d); const c = document.createElement('canvas'); c.width = q.width; c.height = q.height; c.getContext('2d').putImageData(d, 0, 0); return c;
+}
+export async function bitmap(url) {
+  const tay = laAvif(url) && !(await coAvif()); if (!CIB && !tay) throw new Error('no bitmap'); const r = await lay(url); if (!r.ok) throw new Error('HTTP ' + r.status); return tay ? avifTay(await r.arrayBuffer()) : createImageBitmap(await r.blob());
+}
 export const isBmp = im => typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap;
 
 export const assets = {
@@ -85,7 +94,8 @@ export const assets = {
   _bm: [], bmCap: 110 << 20,
   keepBmp(k, im, redo) { if (!isBmp(im)) return; this._bm.push({ k, im, v: im.width * im.height * 4, t: performance.now(), redo }); },
   trimBmp(cap = this.bmCap) { let sum = this._bm.reduce((s, q) => s + q.v, 0); const now = performance.now(); while (sum > cap && this._bm.length && now - this._bm[0].t > 12000) { const q = this._bm.shift(); sum -= q.v; if (this.real(q.k) === q.im) { delete this.img[q.k]; q.redo(); } } return sum; },
-  loadImage(name, src, raw) {   // raw: trang gộp lớn — không giải mã trước (bộ đệm giải mã của trang web không dùng chung với canvas)
+  loadImage(name, src, raw) { return laAvif(src) ? coAvif().then(ok => ok ? this._anh(name, src, raw) : bitmap(src).then(b => (this.img[name] = b))) : this._anh(name, src, raw); },
+  _anh(name, src, raw) {   // raw: trang gộp lớn — không giải mã trước (bộ đệm giải mã của trang web không dùng chung với canvas)
     return new Promise((res, rej) => {
       const im = new Image();
       const done = () => { this.img[name] = im; res(im); };
@@ -131,7 +141,7 @@ export const assets = {
   // cắt sẵn cả trang biểu tượng lúc còn ở màn hình đầu (vài ô mỗi nhịp): lần đầu hiện một biểu tượng giữa trận khỏi phải giải mã cả trang
   async precut(pk) {
     let b; try { b = await bitmap('assets/' + pk.src + (pk.h ? '?h=' + pk.h : '')); } catch (e) { return; }
-    const L = Object.entries(pk.items); for (let i = 0; i < L.length; i += 16) { for (const [k, r] of L.slice(i, i + 16)) if (!this.real(k)) { const c = this.cut(b, r); if (c) this.img[k] = c; } await new Promise(r => setTimeout(r, 24)); } b.close();
+    const L = Object.entries(pk.items); for (let i = 0; i < L.length; i += 16) { for (const [k, r] of L.slice(i, i + 16)) if (!this.real(k)) { const c = this.cut(b, r); if (c) this.img[k] = c; } await new Promise(r => setTimeout(r, 24)); } if (b.close) b.close();
   },
   // ảnh đã có sẵn trong bộ nhớ (không kích hoạt tải)
   real(k) { const d = Object.getOwnPropertyDescriptor(this.img, k); return (d && d.value) || null; },

@@ -4,10 +4,10 @@
 //  Boss chịu nửa thời gian, Yêu Đế hai phần năm, người chơi ba phần năm; hết trạng thái thì miễn nhiễm vài giây. Hộ Thần Phù chặn tất cả.
 //  Ảnh: olu_cc_ngu, olu_cc_choang (4×2 khung) · olu_cc (3×2 dấu ấn) — Gemini vẽ
 // ============================================================
-import { gfx } from './core.js?v=329164';
-import { addText, addFx } from './combat.js?v=329164';
-import { art, cell } from './olart.js?v=329164';
-import { skImg } from './olskfx.js?v=329164';
+import { bus, gfx } from './core.js?v=337357';
+import { addText, addFx } from './combat.js?v=337357';
+import { art, cell } from './olart.js?v=337357';
+import { skImg } from './olskfx.js?v=337357';
 
 export const CC = {
   ngu: { name: 'Ngủ mê', col: [190, 140, 255], stop: 1, sh: 'olu_cc_ngu', wake: 3, w: 118, up: 26 },
@@ -34,7 +34,7 @@ const TR = [];
 export function troiCast(p, s, list, k, hitOne) {
   const im = s.art.slice(4), HT = s.hitT || 0.55; skImg(im);
   list.forEach((e, j) => { const n = now() + j * 60, q = { e, im, t0: n, hit: n + HT * 1000, end: 0 }; for (const o of TR) if (o.e === e) o.end = Math.min(o.end || n, n); TR.push(q); if (TR.length > 24) TR.shift();
-    setTimeout(() => { q.end = now(); if (e.dead) return; const ok = hitOne(e, k); if (ok === false || e.dead) return; if (ccSet(e, 'troi', s.troi, p, 1)) { q.end = e._cc.end; e._cc.fx = q; } }, HT * 1000 + j * 60); });
+    setTimeout(() => { q.end = now(); if (e.dead) return; const ok = hitOne(e, k); bus.emit('sfx', { n: 'va', k: 'qihit' }); if (ok === false || e.dead) return; if (ccSet(e, 'troi', s.troi, p, 1)) { q.end = e._cc.end; e._cc.fx = q; } }, HT * 1000 + j * 60); });
 }
 function troiDraw(g, n, V) {
   for (let i = TR.length - 1; i >= 0; i--) { const q = TR[i], e = q.e; if (n < q.t0) continue; if (q.end && (e.dead || (e._cc && e._cc.fx === q ? false : n > q.end)) && !q.br) { q.br = n; } if (q.end && n >= q.end && !q.br) q.br = q.end; if (q.br && n - q.br > 460) { TR.splice(i, 1); continue; } if (!q.end && n - q.hit > 1500) { TR.splice(i, 1); continue; }

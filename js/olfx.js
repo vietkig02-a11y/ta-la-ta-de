@@ -3,17 +3,17 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { assets, gfx } from './core.js?v=329164';
-import { pfx, fitS, PFX, addFx, particle } from './combat.js?v=329164';
-import { dot } from './nhe.js?v=329164';
-import { dtGround, dtTop } from './oldt.js?v=329164';
-import { olSkills } from './oldata.js?v=329164';
-import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skImg, tail, tailRowOf } from './olskfx.js?v=329164';
-import { teleGround, teleTop } from './oltele.js?v=329164';
-import { ngGround } from './olng.js?v=329164';
-import { rezDraw } from './olsinh.js?v=329164';
-import { ccDraw } from './olcc.js?v=329164';
-import { showDraw } from './olshow.js?v=329164';
+import { assets, bus, gfx } from './core.js?v=337357';
+import { pfx, fitS, PFX, addFx, particle } from './combat.js?v=337357';
+import { dot } from './nhe.js?v=337357';
+import { dtGround, dtTop } from './oldt.js?v=337357';
+import { olSkills } from './oldata.js?v=337357';
+import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skImg, tail, tailRowOf } from './olskfx.js?v=337357';
+import { teleGround, teleTop } from './oltele.js?v=337357';
+import { ngGround } from './olng.js?v=337357';
+import { rezDraw } from './olsinh.js?v=337357';
+import { ccDraw } from './olcc.js?v=337357';
+import { showDraw } from './olshow.js?v=337357';
 
 const L = { craters: [], shots: [], pins: [], bites: [], rings: [], sp: [], motes: [], sid: null };
 // cấp sáng do đập đồ (olforge.js): w = vũ khí, b = toàn thân · 0…5
@@ -95,11 +95,11 @@ export function olFxUpdate(dt, game) {
     if (s.tier >= 2 && Math.random() < 0.25 + s.tier * 0.12) spark(s.x, s.y, TC[s.tier], 1, 60);
     if (d <= st + 6) { s.done = true; s.x = s.tx; s.y = s.ty;
       if (s.onHit) s.onHit(s.tg, s.x, s.y);
-      if (s.art) { artAt(s.hitArt || s.art, s.x, s.y + H, s.asize || 130, { speed: 1.5 }); continue; }
+      if (s.art) { artAt(s.hitArt || s.art, s.x, s.y + H, s.asize || 130, { speed: 1.5 }); bus.emit('sfx', { n: 'va', k: 'qihit' }); continue; }
       if (s.hitArt && PFX[s.hitArt]) pfx(s.hitArt, s.x, s.y + 10, { s: Math.min(0.9, fitS(s.hitArt, 110 * s.size)), speed: 1.5, world: true });
       addFx('impact', s.x, s.y, { life: 0.3, col: s.col.join(','), ang: s.ang, seed: Math.random() * 6, world: true });
       if (s.tier >= 1) { spark(s.x, s.y, TC[s.tier], 4 + s.tier * 3, 230); if (s.tier >= 3) L.rings.push({ x: s.x, y: s.y + 40, col: TC[s.tier], t: 0, life: 0.35, r: 30 + s.tier * 6, tier: 0, burst: true }); }
-      if (PIN.has(s.kind) && s.tg && !s.tg.dead) L.pins.push({ tg: s.tg, ox: s.x - s.tg.x + Math.cos(s.ang) * 8, oy: s.y - s.tg.y, ang: s.ang, kind: s.kind, col: s.col, size: s.size * 0.9, t: 0, life: 1.4, lx: s.x, ly: s.y });
+      if (PIN.has(s.kind) && s.tg && !s.tg.dead) L.pins.push({ tg: s.tg, ox: s.x - s.tg.x + Math.cos(s.ang) * 8, oy: s.y - s.tg.y, ang: s.ang, kind: s.kind, col: s.col, size: s.size * 0.9, t: 0, life: 1.4, lx: s.x, ly: s.y }); bus.emit('sfx', { n: 'va', k: 'qihit' });
       }
     else { s.x += dx / d * st; s.y += dy / d * st; }
   }

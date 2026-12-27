@@ -1,11 +1,11 @@
 // LINH THÚ (nở ngẫu nhiên từ trứng, thăng cấp, theo chủ đánh địch) và bộ tải các tờ khung hình lớn. Tọa kỵ ở olthu.js.
 // Linh thú lấy từ các linh vật trong truyện: năm Diễm quỷ, Thanh Nhi hóa cú, Thanh Nga, Ma Xà, Thiên Kình, Thanh Giao, Hỏa Long Lân, Phượng Hoàng, Nguyên Linh.
-import { assets, bitmap, lay } from './core.js?v=329164';
-import './data.js?v=329164';
-import './combat.js?v=329164';
-import { FONT } from './ui.js?v=329164';
-import './quest.js?v=329164';
-import { Atlas } from './sprites.js?v=329164';
+import { assets, bitmap, lay } from './core.js?v=337357';
+import './data.js?v=337357';
+import './combat.js?v=337357';
+import { FONT } from './ui.js?v=337357';
+import './quest.js?v=337357';
+import { Atlas } from './sprites.js?v=337357';
 
 const INK = '#f3e9d2';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -19,7 +19,7 @@ function lazyAtlas(dir, n) {
   const L = LZ[dir]; if (L.at[n]) return L.at[n] === 1 ? null : L.at[n];
   if (!L.meta) { if (!L.p) L.p = lay('assets/' + dir + '/meta.json?v=' + LZV).then(r => r.json()).then(j => { L.meta = j; }).catch(() => thuLai(L, '*', () => { L.p = null; })); return null; }
   const m = L.meta[n]; if (!m) { L.at[n] = 1; return null; }
-  L.at[n] = 1; const u = 'assets/' + dir + '/' + n + '.webp?v=' + (m.hv || 'n' + LZV), plain = () => assets.loadImage('__' + dir + n, u).then(im => { delete assets.img['__' + dir + n]; L.at[n] = new Atlas(im, m); }, () => thuLai(L, n, () => { if (L.at[n] === 1) delete L.at[n]; }));
+  L.at[n] = 1; const u = 'assets/' + dir + '/' + n + (m.av ? '.avif' : '.webp') + '?v=' + (m.hv || 'n' + LZV), plain = () => assets.loadImage('__' + dir + n, u).then(im => { delete assets.img['__' + dir + n]; L.at[n] = new Atlas(im, m); }, () => thuLai(L, n, () => { if (L.at[n] === 1) delete L.at[n]; }));
   bitmap(u).then(b => { L.at[n] = new Atlas(b, m); }, plain);
   return null;
 }

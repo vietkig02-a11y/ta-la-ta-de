@@ -2,8 +2,8 @@
 // HIỆU ỨNG DỊCH CHUYỂN (bản Online): trận đồ mở dưới chân, cột linh quang cuốn người đi; sang bản đồ mới thì cột quang hạ xuống thả người ra rồi tan
 // Tranh: assets/olu_tele.webp (4 × 4 khung, tâm trận ở 50% / 80% của ô)
 // ============================================================
-import { bus, gfx } from './core.js?v=329164';
-import { art, cell } from './olart.js?v=329164';
+import { bus, gfx } from './core.js?v=337357';
+import { art, cell } from './olart.js?v=337357';
 
 const OUT = 1.15, IN = 1.05; let F = null;
 export const teleBusy = () => !!F;
