@@ -1,11 +1,12 @@
 // Đồ rơi trên đất (bản Online) + TỰ NHẶT theo phẩm chất.
 // Nơi rơi đồ gọi globalThis.__olLoot({ cat: 'gear'|'other', q, label, x, y, col, give(x, y), icon(ctx, x, y, s) }).
-import { W, H, bus } from './core.js?v=382582';
-import { ui, button, toast, FONT } from './ui.js?v=382582';
-import { save } from './quest.js?v=382582';
-import { cell } from './olart.js?v=382582';
-import { OG_Q } from './olgear.js?v=382582';
-import { panel, txt } from './olui.js?v=382582';
+import { W, H, bus } from './core.js?v=388998';
+import { ui, button, toast, FONT } from './ui.js?v=388998';
+import { addText } from './combat.js?v=388998';
+import { save } from './quest.js?v=388998';
+import { cell } from './olart.js?v=388998';
+import { OG_Q } from './olgear.js?v=388998';
+import { panel, txt } from './olui.js?v=388998';
 
 const LIFE = 45;
 let list = [], sid = null;
@@ -14,6 +15,10 @@ export const lootCfg = st => { const o = st.ol; o.loot = o.loot || { on: true, q
 const passes = (C, d) => d.cat !== 'gear' || d.q >= C.q;   // đan dược, đá, ngọc luôn nhặt
 const G = () => globalThis.__tldGame;
 
+// quái thường và tinh anh thấp hơn mình từ 10 cấp trở lên: không rơi đồ, không rơi bạc (boss, quái trong ải và quái đổi cấp theo người chơi vẫn rơi như thường)
+const THAP = 10; let nhacT = -1e9;
+globalThis.__olThapCap = e => { const g = globalThis.__tldGame, o = g && g.state && g.state.ol, k = e.olKind || 'mob'; return !!o && (k === 'mob' || k === 'elite') && !e._dgMob && !e._pn && e.olLv != null && e.olLv <= o.lv - THAP; };
+bus.on('enemy_dead', ({ e }) => { const g = globalThis.__tldGame, n = performance.now(); if (!g || !g.state || !g.state.online || !e || e.olLv == null || g._inst || g._dg || n - nhacT < 60000 || !globalThis.__olThapCap(e)) return; nhacT = n; addText(e.x, e.y - 165, `Quái thấp hơn ${THAP} cấp: không rơi đồ và bạc`, '#d8cbb0', 15); });
 globalThis.__olLoot = d => {
   const a = Math.random() * Math.PI * 2, r = 18 + Math.random() * 34;
   list.push(Object.assign({ q: 0, col: [255, 220, 150] }, d, { x: d.x + Math.cos(a) * r, y: d.y + Math.sin(a) * r * 0.55, t: 0 }));

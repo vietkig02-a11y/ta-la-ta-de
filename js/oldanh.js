@@ -1,12 +1,12 @@
 // Bản Online · DANH HIỆU CÓ HIỆU ỨNG: danh sách danh hiệu, tấm biển tên (assets/ol_dhk.webp, 8 kiểu) và hiệu ứng chuyển động riêng từng kiểu
 // (ánh quét, sao, long quang, lửa, sét, tuyết, ma khí, lông vũ). Dùng chung cho mình, người chơi khác và đạo hữu do máy điều khiển.
-import { assets, gfx } from './core.js?v=382582';
-import { FONT } from './ui.js?v=382582';
-import { art } from './olart.js?v=382582';
-import { deNhat } from './oldv.js?v=382582';
-import { drawChu } from './olchu.js?v=382582';
+import { assets, gfx } from './core.js?v=388998';
+import { FONT } from './ui.js?v=388998';
+import { art } from './olart.js?v=388998';
+import { deNhat } from './oldv.js?v=388998';
+import { drawChu } from './olchu.js?v=388998';
 
-const A = (o, k) => (o.ach && o.ach[k]) || 0, coCos = (o, id) => !!(o.cos && o.cos.own && o.cos.own[id]);
+const A = (o, k) => (o.ach && o.ach[k]) || 0, coCos = (o, id) => !!(o.cos && o.cos.own && o.cos.own[id]), vdHang = o => { const q = o.vdai && o.vdai.hg; return q && Date.now() < q.het ? q.h : 0; };
 // pl: kiểu biển (0 đồng · 1 ngân nguyệt · 2 kim long · 3 hỏa phượng · 4 tử lôi · 5 băng liên · 6 ma giác · 7 tiên dực) · b: chỉ số khi đeo · bot: đạo hữu máy đạt được khi nào
 export const TITLES = [
   // danh hiệu của trang phục: chỉ có chữ với hiệu ứng động, không đóng khung (olchu.js) · chu: kiểu chữ · cos: trang phục đi kèm
@@ -16,7 +16,8 @@ export const TITLES = [
   { id: 'cos_kybao', name: 'Quốc Sắc Thiên Hương', pl: 7, chu: 'q', cos: 'kybao', req: 'Có trang phục Quốc Sắc Kỳ Bào', ok: o => coCos(o, 'kybao'), b: { hp: 0.06, dodge: 0.02, atk: 0.03 } },
   { id: 'cos_kiemtien', name: 'Nhất Kiếm Lăng Vân', pl: 5, chu: 's', cos: 'kiemtien', req: 'Có trang phục Lăng Ba Kiếm Tiên', ok: o => coCos(o, 'kiemtien'), b: { atk: 0.05, dodge: 0.02, hp: 0.04 } },
   { id: 'cos_hocduong', name: 'Học Bá Tiên Môn', pl: 1, chu: 'd', cos: 'hocduong', req: 'Có trang phục Thanh Xuân Học Phủ', ok: o => coCos(o, 'hocduong'), b: { hp: 0.06, atk: 0.04, red: 0.01 } },
-  { id: 'cos_thuphong', name: 'Thu Phong Độc Hành', pl: 7, chu: 'td', cos: 'thuphong', req: 'Có trang phục Thu Dã Huyền Y', ok: o => coCos(o, 'thuphong'), b: { atk: 0.06, hp: 0.04, crit: 1 } },
+  { id: 'cos_longthan', name: 'Cửu Thiên Long Thần', pl: 7, chu: 'lt', cos: 'longthan', req: 'Có trang phục Long Thần Giáng Thế', ok: o => coCos(o, 'longthan'), b: { atk: 0.06, hp: 0.05, crit: 1 } },
+  { id: 'cos_thuphong', name: 'Ngọc Thiền Độc Hành', pl: 7, chu: 've', cos: 'thuphong', req: 'Có trang phục Ngọc Thiền Hắc Y', ok: o => coCos(o, 'thuphong'), b: { atk: 0.06, hp: 0.04, crit: 1 } },
   { id: 'cos_kimo', name: 'Kim Ô Chiến Thần', pl: 7, chu: 'nk', cos: 'kimo', req: 'Có trang phục Kim Ô Chiến Giáp', ok: o => coCos(o, 'kimo'), b: { atk: 0.06, hp: 0.04, crit: 1 } },
   { id: 'cos_nguyetlien', name: 'Tố Nguyệt Tiên Tử', pl: 5, chu: 'nl', cos: 'nguyetlien', req: 'Có trang phục Tố Nguyệt Vân Sa', ok: o => coCos(o, 'nguyetlien'), b: { hp: 0.06, atk: 0.03, red: 0.03 } },
   { id: 'cos_kimdiep', name: 'Kim Điệp Tiên Tử', pl: 7, chu: 'tt', cos: 'kimdiep', req: 'Có trang phục Ngân Sa Kim Điệp', ok: o => coCos(o, 'kimdiep'), b: { hp: 0.06, dodge: 0.02, atk: 0.03 } },
@@ -49,6 +50,10 @@ export const TITLES = [
   // hai danh hiệu tranh nhau: chỉ người đang đứng đầu Bảng vàng mới đeo được, bị vượt là mất ngay (dyn)
   { id: 'dnma', name: 'Đệ Nhất Ma Tu', pl: 8, dyn: 1, req: 'Đứng đầu Bảng vàng ma đạo', ok: o => deNhat(o, 'm'), b: { atk: 0.09, crit: 3, hp: 0.05 } },
   { id: 'dnchinh', name: 'Đệ Nhất Chính Đạo', pl: 9, dyn: 1, req: 'Đứng đầu Bảng vàng chính đạo', ok: o => deNhat(o, 'p'), b: { hp: 0.1, red: 0.04, atk: 0.04 } },
+  // Võ Đài (olvdai.js): ba người đứng đầu mùa vừa qua, giữ tới hết mùa sau · chỉ có chữ, không khung
+  { id: 'thachthuc', name: 'Kẻ Thách Thức', pl: 2, chu: 'vd', dyn: 2, req: 'Đứng đầu Võ Đài mùa vừa qua', ok: o => vdHang(o) === 1, b: { atk: 0.1, hp: 0.1, crit: 3, red: 0.03 } },
+  { id: 'thachthuc2', name: 'Kẻ Thách Thức · Nhị', pl: 2, chu: 'vd', dyn: 2, req: 'Hạng nhì Võ Đài mùa vừa qua', ok: o => vdHang(o) === 2, b: { atk: 0.08, hp: 0.08, crit: 2 } },
+  { id: 'thachthuc3', name: 'Kẻ Thách Thức · Tam', pl: 2, chu: 'vd', dyn: 2, req: 'Hạng ba Võ Đài mùa vừa qua', ok: o => vdHang(o) === 3, b: { atk: 0.06, hp: 0.06, crit: 1 } },
   { id: 'vnvn', name: 'Người Trên Vạn Người', pl: 10, req: 'Sống sót cuối cùng ở Đại Chiến Liên Server', ok: o => A(o, 'vnvn') >= 1, b: { atk: 0.1, hp: 0.1, crit: 3 } },
   { id: 'quyenlu', name: 'Thần Tiên Quyến Lữ', pl: 11, req: 'Kết thành đạo lữ', ok: o => !!(o.dl && o.dl.ok), b: { hp: 0.06, atk: 0.04, red: 0.02 }, bot: o => o.lv >= 40 && o.lv % 7 === 3 },
   { id: 'tieudau', name: 'Vạn Lý Thương Vương', pl: 12, req: 'Đi buôn trọn vẹn 20 chuyến', ok: o => A(o, 'tieu') >= 20, b: { hp: 0.05, spd: 0.04, red: 0.02 }, bot: o => o.lv >= 30 && o.lv % 9 === 4 },

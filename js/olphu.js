@@ -8,22 +8,22 @@
 //  · Hiệu ứng nào lên cũng có hào quang riêng (trừ Nghịch Lân, Sát Thần, Liệt Giáp: chỉ cộng số). Cùng lúc nhiều nhất 3 hiệu ứng: đủ 3 thì hiệu ứng khác chờ có chỗ trống mới lên
 //  Ảnh: olu_phu5 … olu_phu1.webp (4×3 biểu tượng, mỗi cấp phù một dáng: giấy vàng → lụa → ngọc bản → kim phù → long tinh lệnh) · olu_phn.webp (ba phù của nhẫn và Hồi Xuân Phù: 5 cột cấp × 4 hàng) · olu_ph_<id>.webp (hào quang 4×2 khung) — Gemini vẽ theo lối hào quang bản cốt truyện
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=382582';
-import { addText, addFx } from './combat.js?v=382582';
-import { ui, button, toast, note, FONT } from './ui.js?v=382582';
-import { snLuck } from './oldv.js?v=382582';
-import { save } from './quest.js?v=382582';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=382582';
-import { art, cell, cover, play } from './olart.js?v=382582';
-import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=382582';
-import { dtClear } from './oldt.js?v=382582';
-import { askBox } from './olbao.js?v=382582';
-import { petLuck } from './olpetd.js?v=382582';
-import { PNU } from './oldata.js?v=382582';
-import { inTown, townOnly } from './olkham.js?v=382582';
-import { HX } from './olx.js?v=382582';
-import { skStrike, skImg } from './olskfx.js?v=382582';
-import { tach } from './olngu.js?v=382582';
+import { W, H, bus, gfx } from './core.js?v=388998';
+import { addText, addFx } from './combat.js?v=388998';
+import { ui, button, toast, note, FONT } from './ui.js?v=388998';
+import { snLuck } from './oldv.js?v=388998';
+import { save } from './quest.js?v=388998';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=388998';
+import { art, cell, cover, play } from './olart.js?v=388998';
+import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=388998';
+import { dtClear } from './oldt.js?v=388998';
+import { askBox } from './olbao.js?v=388998';
+import { petLuck } from './olpetd.js?v=388998';
+import { PNU } from './oldata.js?v=388998';
+import { inTown, townOnly } from './olkham.js?v=388998';
+import { HX } from './olx.js?v=388998';
+import { skStrike, skImg } from './olskfx.js?v=388998';
+import { tach } from './olngu.js?v=388998';
 
 const VK = ['vukhi'], TH = ['mu', 'ao', 'quan', 'giay'], CH = ['giay', 'dai', 'hoyen'], TR = ['nhan', 'daychuyen', 'ngocboi'], p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', fmt = n => Math.round(n).toLocaleString('vi-VN');
 const HX_S = 6;   // Hồi Xuân Phù kéo dài mấy giây
@@ -134,7 +134,7 @@ export function phuChips(p) { const r = p && p._phr, S = p && phuOf(p.state); if
 // ---------- RƠI PHÙ ----------
 export function dropPhu(st, k, x, y) { const P = PH[pparse(k).id], take = (px, py) => { givePhu(st, k); if (px != null) addText(px, py - 150, `+1 ${P.name} cấp ${k[2]}`, `rgb(${P.col.join(',')})`, 15); if (+k[2] <= 4) note(`Nhặt được ${phuName(k)}`, P.col); }; if (globalThis.__olLoot && x != null) globalThis.__olLoot({ cat: 'other', col: P.col, x, y, give: take, icon: (c, ix, iy, s) => phuIcon(c, k, ix, iy, s) }); else take(x, y); }
 bus.on('enemy_dead', ({ e }) => {
-  const g = G(); if (!g || !g.state || !g.state.online || !e || e.olLv == null || e._phDrop) return; e._phDrop = 1; const o = g.state.ol, k = e.olKind || 'mob', R = Math.random, lk = globalThis.__olPhuLuck(g.state) * (e._vl ? 3 : 1); if (o.lv < 20) return; const n = (c, top, bo) => { const m = Math.floor(c * lk) + (R() < (c * lk) % 1 ? 1 : 0); for (let i = 0; i < m; i++) dropPhu(g.state, randPhu(top, bo), e.x - 70 + i * 48, e.y + 34); };
+  const g = G(); if (!g || !g.state || !g.state.online || !e || e.olLv == null || e._phDrop) return; e._phDrop = 1; if (globalThis.__olThapCap(e)) return; const o = g.state.ol, k = e.olKind || 'mob', R = Math.random, lk = globalThis.__olPhuLuck(g.state) * (e._vl ? 3 : 1); if (o.lv < 20) return; const n = (c, top, bo) => { const m = Math.floor(c * lk) + (R() < (c * lk) % 1 ? 1 : 0); for (let i = 0; i < m; i++) dropPhu(g.state, randPhu(top, bo), e.x - 70 + i * 48, e.y + 34); };
   if (e._pnG) { n(3, 3, 2); return; } if (e._pn) { n(k === 'elite' ? PNU.phuE : PNU.phu, 4, 1.2); return; }   // Vạn Phù Ngọc Uyên
   if (k === 'world') n(4, 2, 2.4); else if (k === 'boss') n(e._dgMob ? 1.2 : 0.9, 3, 1.5); else if (k === 'elite') n(e._dgMob ? 0.16 : 0.03, 4, 1); else n(e._dgMob ? 0.02 : 0.003, 4, 1);
 });

@@ -2,7 +2,7 @@
 //  Mặc trang phục nào thì tranh đánh thường (16 khung Gemini vẽ, nét chém của kiếm sư, đòn của thú cưỡi) đổi sang màu của trang phục đó:
 //  giữ nguyên nét vẽ, độ sáng tối của từng điểm ảnh được đưa qua dải màu của bộ đồ. Dựng một lần rồi giữ lại, chia nhỏ theo nhịp để không khựng máy.
 //  Thủy Mặc: thân mực đen, viền và lõi sáng tím nhạt · Huyết Mặc: đỏ huyết viền mực · Vạn Hóa Tiên Y: mỗi nhân vật một màu theo bộ của mình
-import { gfx, assets } from './core.js?v=382582';
+import { gfx, assets } from './core.js?v=388998';
 
 const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía sau, đậm bao nhiêu
   m: { h: [168, 152, 255, 0.62], d: [[0, 9, 7, 18], [0.34, 16, 13, 30], [0.56, 46, 36, 92], [0.74, 142, 122, 250], [0.88, 224, 216, 255], [1, 255, 255, 255]] },
@@ -24,8 +24,13 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   // Vạn Ma Tướng Khải: Tạ Diệm dung nham đỏ, Cơ Vân Đào quỷ hỏa tím
   vtadiem: { h: [120, 0, 0, 0.62], d: [[0, 20, 2, 6], [0.28, 108, 8, 10], [0.54, 238, 46, 18], [0.76, 255, 150, 52], [1, 255, 248, 214]] },
   vcovandao: { h: [70, 10, 130, 0.6], d: [[0, 12, 4, 30], [0.28, 70, 18, 132], [0.54, 158, 66, 246], [0.76, 220, 160, 255], [1, 255, 248, 255]] },
-  // Tám trang phục theo từng nhân vật: a Thu Dã, Kim Ô, Kim Điệp, Bạch Lộc, Tinh Hà, Tử Vi · b Tố Nguyệt, Bích Đào
-  atadiem: { h: [150, 84, 20, 0.5], d: [[0, 34, 18, 8], [0.28, 128, 66, 18], [0.52, 226, 150, 48], [0.76, 255, 218, 130], [1, 255, 252, 232]] },
+  // Trang phục theo từng nhân vật: a Ngọc Thiền, Kim Ô, Kim Điệp, Bạch Lộc, Tinh Hà, Tử Vi · b Tố Nguyệt, Bích Đào (Tạ Đạo Uẩn) · c Bích Đào (ba nữ còn lại) · l Long Thần
+  atadiem: { h: [24, 70, 56, 0.56], d: [[0, 3, 8, 8], [0.28, 14, 38, 34], [0.54, 44, 122, 98], [0.78, 160, 230, 202], [1, 246, 255, 251]] },
+  ltadiem: { h: [255, 170, 30, 0.5], d: [[0, 58, 16, 4], [0.26, 168, 70, 8], [0.5, 250, 172, 40], [0.75, 255, 230, 130], [1, 255, 255, 240]] },
+  lcovandao: { h: [60, 150, 255, 0.46], d: [[0, 6, 26, 96], [0.28, 26, 96, 210], [0.52, 92, 184, 255], [0.76, 206, 240, 255], [1, 255, 255, 255]] },
+  cnguykhisuong: { h: [120, 220, 180, 0.42], d: [[0, 12, 84, 70], [0.28, 70, 178, 140], [0.52, 168, 234, 200], [0.76, 255, 208, 224], [1, 255, 255, 255]] },
+  ctantamtu: { h: [255, 160, 200, 0.4], d: [[0, 120, 30, 84], [0.28, 232, 104, 160], [0.52, 255, 178, 208], [0.76, 208, 250, 228], [1, 255, 255, 255]] },
+  cduchongnhan: { h: [60, 170, 120, 0.46], d: [[0, 6, 52, 40], [0.28, 26, 124, 88], [0.52, 255, 150, 178], [0.76, 255, 226, 160], [1, 255, 255, 246]] },
   anguykhisuong: { h: [255, 150, 20, 0.48], d: [[0, 70, 20, 0], [0.26, 190, 74, 4], [0.5, 255, 160, 30], [0.75, 255, 228, 120], [1, 255, 255, 240]] },
   bnguykhisuong: { h: [150, 226, 214, 0.4], d: [[0, 40, 104, 104], [0.28, 116, 194, 186], [0.52, 196, 238, 228], [0.76, 240, 255, 250], [1, 255, 255, 255]] },
   atantamtu: { h: [70, 90, 210, 0.44], d: [[0, 22, 26, 92], [0.28, 74, 88, 196], [0.5, 214, 178, 96], [0.74, 255, 230, 150], [1, 255, 254, 240]] },
@@ -42,7 +47,7 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   xtadaouan: { h: [30, 70, 190, 0.5], d: [[0, 6, 14, 60], [0.3, 24, 64, 170], [0.55, 70, 146, 250], [0.78, 176, 222, 255], [1, 255, 255, 255]] },
 };
 // mã màu của một người: of là mô tả trang phục (chữ đầu: t Tiên Y, m Thủy Mặc, h Huyết Mặc, x hình ma tu), còn lại thì trống
-export const nhMa = (of, cls) => { const c = of && of[0]; return c && 'mhsdz'.includes(c) ? c : c && 'txqvab'.includes(c) && M[c + cls] ? c + cls : ''; };
+export const nhMa = (of, cls) => { const c = of && of[0]; return c && 'mhsdz'.includes(c) ? c : c && 'txqvabcl'.includes(c) && M[c + cls] ? c + cls : ''; };
 const LUT = {}, KHO = new Map(), HANG = []; let chay = false;
 const lut = ma => LUT[ma] || (LUT[ma] = (() => { const D = M[ma].d, L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const v = i / 255; let j = 1; while (j < D.length - 1 && D[j][0] < v) j++; const a = D[j - 1], b = D[j], k = Math.max(0, Math.min(1, (v - a[0]) / (b[0] - a[0]))); for (let c = 0; c < 3; c++) L[i * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * k; } return L; })());
 const nhip = f => { if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(f, { timeout: 40 }); else setTimeout(f, 16); };

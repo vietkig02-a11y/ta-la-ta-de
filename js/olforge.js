@@ -8,12 +8,12 @@
 //  · Chuyển cường hóa: chuyển cấp từ món cũ sang món mới cùng ô (mất 1 cấp).
 //  · Chỉ rèn được trong làng (thành, tông môn). Cảnh lò rèn và hiệu ứng đập đồ do AI vẽ (olu_lohen, olu_ren1..3).
 //  · Hào quang theo cấp vũ khí đổi màu và làm chiêu thức sáng hơn (olfx.js): +4 lục · +7 lam · +10 tử · +13 kim · +15 xích diệm.
-import { W, H, bus } from './core.js?v=382582';
-import { ui, button, toast, note, FONT } from './ui.js?v=382582';
-import { save } from './quest.js?v=382582';
-import { art, cover, play } from './olart.js?v=382582';
-import { OL_SAFE } from './oldata.js?v=382582';
-import { olSure, OG_ALL, OG_SLOTS, OG_Q, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=382582';
+import { W, H, bus } from './core.js?v=388998';
+import { ui, button, toast, note, FONT } from './ui.js?v=388998';
+import { save } from './quest.js?v=388998';
+import { art, cover, play } from './olart.js?v=388998';
+import { OL_SAFE } from './oldata.js?v=388998';
+import { olSure, OG_ALL, OG_SLOTS, OG_Q, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=388998';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -58,7 +58,7 @@ globalThis.__ofTierNow = () => { const now = performance.now(); if (now - tc.t >
 
 // rơi vật liệu: boss 60% đá may mắn (1–2), 15% bùa · tinh anh 10% đá · quái thường 0.6% đá
 bus.on('enemy_dead', ({ e }) => {
-  const game = globalThis.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._ofDrop) return; e._ofDrop = true;
+  const game = globalThis.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._ofDrop) return; e._ofDrop = true; if (globalThis.__olThapCap(e)) return;
   const o = game.state.ol, k = e.olKind || 'mob', take = (id, n) => { o.items[id] = (o.items[id] || 0) + n; note(`Nhặt được ${OF_MATS[id].name} ×${n}`, OF_MATS[id].col); }, give = (id, n) => { if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: OF_MATS[id].col, x: e.x, y: e.y, give: () => take(id, n), icon: (c, x, y, s) => ofMatIcon(c, id, x, y, s) }); else take(id, n); };
   if (k === 'boss') { if (Math.random() < 0.6) give('da_mm', 1 + (Math.random() < 0.4 ? 1 : 0)); }
   else if (k === 'elite') { if (Math.random() < 0.1 * (e._vl ? 3 : 1)) give('da_mm', 1); }

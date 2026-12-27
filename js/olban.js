@@ -4,19 +4,20 @@
 //  · Bấm vào người trên bản đồ: xem đồ, mời đội, giao dịch, đạo lữ, nhắn riêng · lời mời hiện giữa màn hình
 //  · Vài dòng trò chuyện mới nhất hiện mờ trên màn hình, tự tắt
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=382582';
-import { ui, button, toast, portrait } from './ui.js?v=382582';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=382582';
-import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=382582';
-import { OL_CLASSES } from './oldata.js?v=382582';
-import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=382582';
-import { openAct } from './olinst.js?v=382582';
-import { askLine } from './olnhap.js?v=382582';
-import { moSv, svNow, svTen } from './olsv.js?v=382582';
-import { save } from './quest.js?v=382582';
-import { cell } from './olart.js?v=382582';
-import { toi, ketDuyen, khacGioi } from './olyen.js?v=382582';
-import { moGiaoDich } from './olgd.js?v=382582';
+import { W, H, bus, gfx } from './core.js?v=388998';
+import { ui, button, toast, portrait } from './ui.js?v=388998';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=388998';
+import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=388998';
+import { OL_CLASSES } from './oldata.js?v=388998';
+import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=388998';
+import { openAct } from './olinst.js?v=388998';
+import { askLine } from './olnhap.js?v=388998';
+import { moSv, svNow, svTen } from './olsv.js?v=388998';
+import { save } from './quest.js?v=388998';
+import { cell } from './olart.js?v=388998';
+import { toi, ketDuyen, khacGioi } from './olyen.js?v=388998';
+import { moGiaoDich } from './olgd.js?v=388998';
+import { thachDau } from './oltithi.js?v=388998';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = c => `rgb(${c.join(',')})`;
 export const CH = { w: ['Thế giới', '#f3e9d2'], c: ['Bang', '#9fe68a'], p: ['Đội', '#9fd8ff'], m: ['Riêng', '#ffb0e0'], s: ['Tin', '#ffe28a'] };
@@ -28,7 +29,7 @@ export function xemNguoi(id) { const p = peer(id); if (!p) return toast('Ngườ
 export function moiDoi(id) { const P = phong(), p = peer(id); if (!P || !p) return; const e = P.invite(id); toast(e || `Đã mời ${p.i.n} vào tổ đội.`, !e); }
 export function nhanRieng(id) { const p = peer(id); if (!p) return; askLine({ title: `Nhắn ${p.i.n}`, max: 120, ok: 'Gửi' }, v => { if (v) say('m', v, id); }); }
 export function viec(game, id) {   // các nút cho một người chơi thật: [nhãn, việc, nổi bật]
-  const p = peer(id), o = game.state.ol; if (!p) return []; const dl = o.dl && o.dl.id === id, L = [['Xem thông tin', () => xemNguoi(id), 1], [isMate(id) ? 'Cùng tổ đội' : 'Mời tổ đội', () => isMate(id) ? 0 : moiDoi(id)], ['Giao dịch', () => moGiaoDich(game, { id, n: p.i.n, cls: p.i.c, lv: p.i.lv })], ['Nhắn riêng', () => nhanRieng(id)]];
+  const p = peer(id), o = game.state.ol; if (!p) return []; const dl = o.dl && o.dl.id === id, L = [['Xem thông tin', () => xemNguoi(id), 1], [isMate(id) ? 'Cùng tổ đội' : 'Mời tổ đội', () => isMate(id) ? 0 : moiDoi(id)], ['Thách đấu', () => thachDau(game, id)], ['Giao dịch', () => moGiaoDich(game, { id, n: p.i.n, cls: p.i.c, lv: p.i.lv })], ['Nhắn riêng', () => nhanRieng(id)]];
   if (dl) L.push(['Tới chỗ đạo lữ', () => toi(game)]); else if (!o.dl && khacGioi(o.cls, p.i.c)) L.push(['Kết duyên', () => ketDuyen(game, { id, n: p.i.n, cls: p.i.c, br: p.i.br, lv: p.i.lv })]); return L;
 }
 
@@ -70,8 +71,8 @@ const VE = {
     if (!L.length) { box(ctx, x, y, w, 250); icMoi(ctx, 12, x + w / 2 - 60, y + 22, 120); txt(ctx, netOn() ? 'Chưa có ai khác trên mạng' : 'Chưa nối được server', x + w / 2, y + 172, 20, INK, { align: 'center', bold: true }); txt(ctx, `Gửi đường dẫn game cho bạn bè, bảo họ chọn ${svTen(svNow())}. Vào nhân vật xong là hiện ở đây, điện thoại hay máy tính đều được.`, x + w / 2, y + 202, 14.5, DIM, { align: 'center', max: w - 60 });
       button(ctx, 'Chép đường dẫn game', x + w / 2 - 120, y + 264, 240, 46, () => { const u = location.origin + location.pathname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Đã chép đường dẫn, dán gửi cho bạn bè.', true)).catch(() => askLine({ title: 'Đường dẫn game', def: u, max: 200, ok: 'Xong' }, () => {})); }, { size: 16, primary: true }); return; }
     L.slice(pg * per, pg * per + per).forEach((p, i) => { const ry = y + i * 82, q = p.i, C = OL_CLASSES[q.c] || OL_CLASSES.tadiem, mate = isMate(p.id), yeu = me.dl && me.dl.id === p.id; box(ctx, x, ry, w, 75, 0, yeu ? '#ff9ab8' : mate ? 'rgba(120,230,140,0.7)' : null); portrait(ctx, q.c, x + 42, ry + 37, 62, 'diamond_ink'); txt(ctx, `${yeu ? '❤ ' : ''}${q.n}`, x + 84, ry + 30, 18, yeu ? '#ffb0c8' : '#ffe9b0', { bold: true, max: 220 }); txt(ctx, `${C.name} · cấp ${q.lv}${q.lc ? ` · lực chiến ${fmt(q.lc)}` : ''}`, x + 84, ry + 54, 13.5, rgb(C.col), { max: 260 });
-      txt(ctx, q.hid ? 'đang để nền' : noiO(q.s), x + 350, ry + 30, 14.5, q.s === (phong() || {}).s ? '#9fe68a' : INK, { max: 210 }); txt(ctx, [q.cl && `bang ${q.cl}`, mate && 'cùng đội'].filter(Boolean).join(' · ') || 'chưa vào bang', x + 350, ry + 54, 13, DIM, { max: 210 });
-      viec(game, p.id).forEach(([s, f, hi], j) => button(ctx, s, x + 576 + j * 92, ry + 19, 87, 38, f, { size: 11.5, primary: !!hi })); });
+      txt(ctx, q.hid ? 'đang để nền' : noiO(q.s), x + 350, ry + 30, 14.5, q.s === (phong() || {}).s ? '#9fe68a' : INK, { max: 180 }); txt(ctx, [q.cl && `bang ${q.cl}`, mate && 'cùng đội'].filter(Boolean).join(' · ') || 'chưa vào bang', x + 350, ry + 54, 13, DIM, { max: 180 });
+      const V = viec(game, p.id), bw = Math.min(92, (w - 540) / V.length); V.forEach(([s, f, hi], j) => button(ctx, s, x + w - (V.length - j) * bw, ry + 19, bw - 5, 38, f, { size: 11.5, primary: !!hi })); });
     if (np > 1) { button(ctx, '◀', x + w / 2 - 90, y + h - 38, 50, 34, () => { ui.banPg = Math.max(0, pg - 1); }); txt(ctx, `${pg + 1}/${np}`, x + w / 2, y + h - 15, 15, INK, { align: 'center' }); button(ctx, '▶', x + w / 2 + 40, y + h - 38, 50, 34, () => { ui.banPg = Math.min(np - 1, pg + 1); }); }
   },
   chat(ctx, game, x, y, w, h) {

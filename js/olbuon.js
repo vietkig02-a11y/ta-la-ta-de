@@ -10,27 +10,27 @@
 //  · Chủ hàng tính mọi thứ; máy khác chỉ nhận vị trí thú, máu thú, bao hàng rơi, gửi đòn đánh và lời xin nhặt. Số viên mỗi người đã mua trong giờ đi kèm hồ sơ để ai cũng tính ra cùng một kho
 //  Tranh: olu_thu_lua|lacda|bo (4 khung × 5 hướng, ô 256×224) · olu_thule (3×2 thẻ thú: vàng, đỏ) · olu_buon (4×3 biểu tượng) · olu_bg_tieu (nền bảng) · olu_np_thuong|ngoc|hacthi
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=382582';
-import { addText, addFx, pfx, fx } from './combat.js?v=382582';
-import { ui, button, toast, note } from './ui.js?v=382582';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=382582';
-import { save } from './quest.js?v=382582';
-import { SCENES } from './data.js?v=382582';
-import { HX } from './olx.js?v=382582';
-import { art, cell, cover } from './olart.js?v=382582';
-import { OL_MAPS, OL_SAFE } from './oldata.js?v=382582';
-import { spawnMob } from './online.js?v=382582';
-import { quaiOf } from './olquai.js?v=382582';
-import { Hero, botFit, rng, topOf } from './olbot.js?v=382582';
-import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors } from './olnet.js?v=382582';
-import { themNpc } from './olnpcm.js?v=382582';
-import { findPath, walkable } from './olnav.js?v=382582';
-import { skPreloadFar } from './olskfx.js?v=382582';
-import { askBox } from './olbao.js?v=382582';
-import { setKhu } from './olcity.js?v=382582';
-import { tach } from './olngu.js?v=382582';
-import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua } from './olnghe.js?v=382582';
-import { so } from './olwdiem.js?v=382582';
+import { W, H, bus, gfx } from './core.js?v=388998';
+import { addText, addFx, pfx, fx } from './combat.js?v=388998';
+import { ui, button, toast, note } from './ui.js?v=388998';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=388998';
+import { save } from './quest.js?v=388998';
+import { SCENES } from './data.js?v=388998';
+import { HX } from './olx.js?v=388998';
+import { art, cell, cover } from './olart.js?v=388998';
+import { OL_MAPS, OL_SAFE } from './oldata.js?v=388998';
+import { spawnMob } from './online.js?v=388998';
+import { quaiOf } from './olquai.js?v=388998';
+import { Hero, botFit, rng, topOf } from './olbot.js?v=388998';
+import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors } from './olnet.js?v=388998';
+import { themNpc } from './olnpcm.js?v=388998';
+import { findPath, walkable } from './olnav.js?v=388998';
+import { skPreloadFar } from './olskfx.js?v=388998';
+import { askBox } from './olbao.js?v=388998';
+import { setKhu } from './olcity.js?v=388998';
+import { tach } from './olngu.js?v=388998';
+import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua, camAo } from './olnghe.js?v=388998';
+import { so } from './olwdiem.js?v=388998';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), nk = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2), tenMap = s => (SCENES[s] || {}).name || s;
 export const LV = 20, GIU = 45, MAT = 100, MANG = 100, DON = 150;   // cấp mở · hàng rơi: mấy giây chỉ người chở nhặt được, mấy giây thì mất · số thú mang tối đa mỗi loại · thú chịu mấy đòn
@@ -250,17 +250,17 @@ globalThis.__olBuonCong = () => { const g = G(); if (!C || !g || C.dung || C.gan
 // kẻ cần đánh trước khi đang buôn: cướp bám thú của mình · cướp bám đoàn buôn (Bảo Tiêu) · con thú của đoàn buôn (Cướp)
 globalThis.__olBuonCuop = () => { const g = G(), p = g && g.player; if (!p || ngoai(g)) return null; let b = null, bd = 900; for (const a of C && cung(g, C.s) ? C.bi : SOT) { if (a.dead) continue; const d = nk(a, p); if (d < bd) { bd = d; b = a; } } if (!b && D && D.vai === 'hiep') { bd = 1500; for (const a of D.bi) { if (a.dead) continue; const d = nk(a, p); if (d < bd) { bd = d; b = a; } } } if (!b && D && D.vai === 'cuop' && D.e && !D.e.dead && nk(D, p) < 1200) b = D.e; return b; };
 globalThis.__olBuonCho = () => { const g = G(); if (!C || !g || !cung(g, C.s)) return false; if (C.dung) return false; C.choT = C.xa > (C.choT ? 150 : 250); return C.choT; };
-// hỏi trước khi rời chỗ: đang gục thì không đi đâu cả · to = bản đồ muốn dịch chuyển tới: mặc áo nghề phải đi bộ qua cổng, trừ lối vào Vô Luật Thành từ Thành Vân Sơn liền kề (chỗ đánh người) và đi lại giữa ba bãi vô luật · to trống = vào trận đấu, hoạt động: áo nào cũng vào được
+// hỏi trước khi rời chỗ: đang gục thì không đi đâu cả · to = bản đồ muốn dịch chuyển tới: mặc áo nghề phải đi bộ qua cổng, trừ lối vào Vô Luật Thành từ Thành Vân Sơn liền kề (chỗ đánh người) và đi lại giữa ba bãi vô luật · to trống = vào hoạt động: phải cởi áo nghề, trừ thách đấu (loai 'duel')
 const voLuat = s => !!(OL_MAPS[s] && OL_MAPS[s].vl);
-globalThis.__olBuonChan = to => { const g = G(), p = g && g.player, v = g && g.state ? vaiCua(g.state.ol) : '', s = g && g.scene ? g.scene.id : ''; if (p && p.dead) { toast('Đang gục ngã: hồi sinh hoặc về làng trước đã.', false); return true; } if (!to || !v || (voLuat(to) && (voLuat(s) || s === 'ol_vanson'))) return false; toast(`Đang mặc áo ${VAI[v].n}: không dùng dịch chuyển được, phải đi bộ qua cổng.`, false); return true; };
+globalThis.__olBuonChan = (to, loai) => { const g = G(), p = g && g.player, v = g && g.state ? vaiCua(g.state.ol) : '', s = g && g.scene ? g.scene.id : ''; if (p && p.dead) { toast('Đang gục ngã: hồi sinh hoặc về làng trước đã.', false); return true; } if (!to) return loai !== 'duel' && camAo(g); if (!v || (voLuat(to) && (voLuat(s) || s === 'ol_vanson'))) return false; toast(`Đang mặc áo ${VAI[v].n}: không dùng dịch chuyển được, phải đi bộ qua cổng.`, false); return true; };
 globalThis.__olBuonMoi = (o, ao) => { const b = ST(o); b.mua = null; if (ao) { for (const v in VAI) b.ao[v] = 1; for (const k of KT) o.items['thu_' + k] = MANG; } };
 
 // ---------- ĐỔI VAI, TỰ ĐI ----------
 function doiVai(game, v) {
-  const o = game.state.ol, b = ST(o), cu = vaiCua(o); if (cu === v) v = ''; if (C && tong(C.s)) return toast('Bán xong hoặc cất hàng đang chở rồi hãy thay áo.', false); const mac = () => { if (C) { CATT = now() + 1000; if (cung(game, C.s)) catThu(game); else { o.items['thu_' + C.s.k] = Math.min(MANG, (o.items['thu_' + C.s.k] || 0) + 1); bo(game); } } doanBo(game); if (cu) b.ao[cu] = 0; b.vai = v; toast(v ? `Đã mặc áo ${VAI[v].n}: ${noiCS(v, capAo(o, v))}. Đánh quái không có kinh nghiệm.` : 'Đã cởi áo nghề, trở lại người thường.', true); bus.emit('sfx', 'mac_do'); if (globalThis.__olRefresh) globalThis.__olRefresh(); save(game.state); };
+  const o = game.state.ol, b = ST(o), cu = vaiCua(o); if (cu === v) v = ''; if (C && tong(C.s)) return toast('Bán xong hoặc cất hàng đang chở rồi hãy thay áo.', false); if (v && (game._inst || game._dg || game._kiep || String(game.scene && game.scene.id).endsWith('_boss'))) return toast('Đang trong hoạt động, chưa mặc áo nghề được.', false); const mac = () => { if (C) { CATT = now() + 1000; if (cung(game, C.s)) catThu(game); else { o.items['thu_' + C.s.k] = Math.min(MANG, (o.items['thu_' + C.s.k] || 0) + 1); bo(game); } } doanBo(game); if (cu) b.ao[cu] = 0; b.vai = v; toast(v ? `Đã mặc áo ${VAI[v].n}: ${noiCS(v, capAo(o, v))}. Đánh quái không có kinh nghiệm.` : 'Đã cởi áo nghề, trở lại người thường.', true); bus.emit('sfx', 'mac_do'); if (globalThis.__olRefresh) globalThis.__olRefresh(); save(game.state); };
   if (!v) return askBox({ title: `Cởi áo ${VAI[cu].n}?`, icon: (c, x, y, s) => aoIc(c, cu, capAo(o, cu), x, y, s), lines: [['Áo nghề cởi ra là mất.', '#ffb08a', true], `Muốn mặc lại phải đổi áo mới bằng ${GIA} Chiến công. Tổng bạc và cấp giáp vẫn giữ.`], btn: 'Cởi, bỏ áo', no: 'Mặc tiếp', fn: mac });
   const q = so(o, 'son'), co = b.ao[v]; if (!co && q.n < GIA) { toast(`Cần ${GIA} Chiến công, đang có ${q.n}. Vào Công Sơn · Thủ Sơn hạ một người là đủ.`, false); ui.actTab = 'son'; ui.sonTab = 'tran'; ui.panel = 'olact'; return; }
-  askBox({ title: `${co ? 'Mặc' : 'Đổi'} áo ${VAI[v].n}?`, icon: (c, x, y, s) => aoIc(c, v, capAo(o, v), x, y, s), lines: [co ? 'Áo đã có sẵn, mặc vào là khóa theo người.' : `Giá ${GIA} Chiến công (đang có ${fmt(q.n)}).`, [`${noiCS(v, capAo(o, v))}. Giáp có 3 cấp, mỗi cấp thêm 10% và đổi hẳn hình dáng.`, '#9fe68a'], cu ? [`Áo ${VAI[cu].n} đang mặc cởi ra là mất.`, '#ffb08a'] : ['Áo nghề cởi ra là mất.', '#ffb08a'], 'Đang mặc thì đánh quái không có kinh nghiệm, không dùng dịch chuyển được, trên đường buôn và trong thành luôn ở Khu 6. Vẫn vào được mọi trận đánh người.', v === 'cuop' ? 'Ngoài thành, đánh được Thương Nhân và Bảo Tiêu tùy ý, họ cũng đánh trả được.' : 'Ngoài thành, Cướp đánh được ngươi bất cứ lúc nào, ngươi cũng đánh trả được.'], btn: co ? 'Mặc áo' : `Đổi · ${GIA} Chiến công`, fn: () => { if (!co) { if (q.n < GIA) return toast('Không đủ Chiến công.', false); q.n -= GIA; } b.ao[v] = 1; mac(); } });
+  askBox({ title: `${co ? 'Mặc' : 'Đổi'} áo ${VAI[v].n}?`, icon: (c, x, y, s) => aoIc(c, v, capAo(o, v), x, y, s), lines: [co ? 'Áo đã có sẵn, mặc vào là khóa theo người.' : `Giá ${GIA} Chiến công (đang có ${fmt(q.n)}).`, [`${noiCS(v, capAo(o, v))}. Giáp có 3 cấp, mỗi cấp thêm 10% và đổi hẳn hình dáng.`, '#9fe68a'], cu ? [`Áo ${VAI[cu].n} đang mặc cởi ra là mất.`, '#ffb08a'] : ['Áo nghề cởi ra là mất.', '#ffb08a'], 'Đang mặc thì đánh quái không có kinh nghiệm, không dùng dịch chuyển được, trên đường buôn và trong thành luôn ở Khu 6. Mọi hoạt động đều phải cởi áo mới tham gia được, chỉ thách đấu là vẫn mặc.', v === 'cuop' ? 'Ngoài thành, đánh được Thương Nhân và Bảo Tiêu tùy ý, họ cũng đánh trả được.' : 'Ngoài thành, Cướp đánh được ngươi bất cứ lúc nào, ngươi cũng đánh trả được.'], btn: co ? 'Mặc áo' : `Đổi · ${GIA} Chiến công`, fn: () => { if (!co) { if (q.n < GIA) return toast('Không đủ Chiến công.', false); q.n -= GIA; } b.ao[v] = 1; mac(); } });
 }
 globalThis.__olDoiVai = (game, v) => doiVai(game, v);
 const giua = sid => { const s = SCENES[sid]; if (!s) return null; const P = DUONG.get(sid); return P ? P[P.length >> 1] : [(s.w || 3072) / 2, (s.h || 2048) / 2]; };   // giữa đường buôn của bản đồ

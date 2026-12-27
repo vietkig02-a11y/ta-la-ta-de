@@ -3,17 +3,17 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { gemTru, gemGanKhoa } from './olkhoa.js?v=382582';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=382582';
-import { cell } from './olart.js?v=382582';
-import { W, H, bus, assets } from './core.js?v=382582';
-import { addText, pfx } from './combat.js?v=382582';
-import { ui, button, toast, note, FONT } from './ui.js?v=382582';
-import { save } from './quest.js?v=382582';
-import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=382582';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=382582';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=382582';
-import { ogState, ogMake, ogGive, ogName, ogTierOfLv, OG_Q, OG_SLOTS, laThem } from './olgear.js?v=382582';
+import { gemTru, gemGanKhoa } from './olkhoa.js?v=388998';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=388998';
+import { cell } from './olart.js?v=388998';
+import { W, H, bus, assets } from './core.js?v=388998';
+import { addText, pfx } from './combat.js?v=388998';
+import { ui, button, toast, note, FONT } from './ui.js?v=388998';
+import { save } from './quest.js?v=388998';
+import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=388998';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=388998';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=388998';
+import { ogState, ogMake, ogGive, ogName, ogTierOfLv, OG_Q, OG_SLOTS, laThem } from './olgear.js?v=388998';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -30,8 +30,8 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=382582';
-import { pillOf } from './olvital.js?v=382582';
+import { olBossOf } from './olquai.js?v=388998';
+import { pillOf } from './olvital.js?v=388998';
 // =================== NGỌC ===================
 // v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 80% của trang bị)
 export const GEMS = [
@@ -70,7 +70,7 @@ export function fuseGem(game, k, all) {
 }
 // rơi ngọc
 bus.on('enemy_dead', ({ e }) => {
-  const game = G(); if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._gemDrop) return; e._gemDrop = true;
+  const game = G(); if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._gemDrop) return; e._gemDrop = true; if (globalThis.__olThapCap(e)) return;
   const kind = e.olKind || 'mob', st = game.state, hiL = e.olLv >= 18 ? 2 : 1;
   const gem = (k, x) => { if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: GEM[gparse(k).id].col, x, y: e.y, give: (px, py) => giveGem(st, k, 1, px, py), icon: (c, ix, iy, s) => gemIcon(c, k, ix, iy, s) }); else giveGem(st, k, 1, x, e.y); };
   if (e._pnG) { for (let i = 0; i < 3; i++) gem(randGem(Math.min(GEM_MAX, (e.olLv >= 60 ? 3 : 2) + (Math.random() < 0.3 ? 1 : 0))), e.x - 40 + i * 40); return; }
@@ -81,7 +81,7 @@ bus.on('enemy_dead', ({ e }) => {
 
 // đồ lặt vặt rơi thêm: thuốc, đá cường hóa, thỉnh thoảng ngọc (đều được Tự nhặt gom)
 bus.on('enemy_dead', ({ e }) => {
-  const game = G(); if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._exDrop) return; e._exDrop = true;
+  const game = G(); if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._exDrop) return; e._exDrop = true; if (globalThis.__olThapCap(e)) return;
   const kind = e.olKind || 'mob', st = game.state, o = olState(st);
   if (!globalThis.__olLoot || Math.random() > (kind === 'boss' ? 1 : kind === 'elite' ? 0.35 : 0.16) * (e._vl ? 3 : 1) * (globalThis.__olPhuLuck ? globalThis.__olPhuLuck(st) : 1)) return;
   for (let i = 0, n = kind === 'boss' ? 3 : 1; i < n; i++) {

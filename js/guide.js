@@ -1,8 +1,8 @@
 // CHỈ ĐƯỜNG NHIỆM VỤ: vẽ lối đi phát sáng theo ĐƯỜNG ĐI THẬT (A* trên lưới vật cản: vòng qua nhà, cầu, sông…) từ nhân vật tới mục tiêu.
 // Chỉ hiển thị cho người chơi tự đi — không tự di chuyển nhân vật. Mục tiêu ở bản đồ khác: chỉ tới cổng kế tiếp.
-import { W, H } from './core.js?v=382582';
-import { findPath } from './olnav.js?v=382582';
-import { FONT } from './ui.js?v=382582';
+import { W, H } from './core.js?v=388998';
+import { findPath } from './olnav.js?v=388998';
+import { FONT } from './ui.js?v=388998';
 
 const C = { sid: null, tx: 0, ty: 0, px: 0, py: 0, at: 0, path: null, len: 0 };
 function pathOf(game, t) {

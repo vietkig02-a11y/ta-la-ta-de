@@ -4,24 +4,25 @@
 //  admin5 linh thú, tọa kỵ, pháp bảo · admin6 bật/tắt chắc chắn thành công · admin7 nghề ẩn, thế lực, nội công, ngũ hành · admin8 hoạt động, bang hội, đạo lữ, đường buôn
 //  Không mã nào cộng điểm tiềm năng. Mã cũ admin9 tới admin14 đã gộp vào tám mã này
 // ============================================================
-import { bus } from './core.js?v=382582';
-import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=382582';
-import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=382582';
-import { so } from './olwdiem.js?v=382582';
-import { givePhu, PHU } from './olphu.js?v=382582';
-import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=382582';
-import { ORBS, orbsOf } from './olpet.js?v=382582';
-import { khoaNhip } from './olkhoa.js?v=382582';
-import { hanhQua } from './olhanh.js?v=382582';
-import { giftAdmin5 } from './olng.js?v=382582';
-import { giveCos, COS, cosHop } from './olcos.js?v=382582';
-import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=382582';
-import { olGainExp } from './online.js?v=382582';
-import { matsOf } from './olbreak.js?v=382582';
-import { matNeed } from './olpham.js?v=382582';
-import { K2_MS } from './olcity.js?v=382582';
-import { resetAct } from './olreset.js?v=382582';
-import { save } from './quest.js?v=382582';
+import { bus } from './core.js?v=388998';
+import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=388998';
+import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=388998';
+import { so } from './olwdiem.js?v=388998';
+import { givePhu, PHU } from './olphu.js?v=388998';
+import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=388998';
+import { ORBS, orbsOf } from './olpet.js?v=388998';
+import { khoaNhip } from './olkhoa.js?v=388998';
+import { hanhQua } from './olhanh.js?v=388998';
+import { giftAdmin5 } from './olng.js?v=388998';
+import { giveCos, COS, cosHop } from './olcos.js?v=388998';
+import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=388998';
+import { olGainExp } from './online.js?v=388998';
+import { matsOf } from './olbreak.js?v=388998';
+import { matNeed } from './olpham.js?v=388998';
+import { K2_MS } from './olcity.js?v=388998';
+import { resetAct } from './olreset.js?v=388998';
+import { vdThu, VD_LV } from './olvdai.js?v=388998';
+import { save } from './quest.js?v=388998';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), them = (o, L, n) => { for (const k of L) o.items[k] = (o.items[k] || 0) + n; }, capDo = (o, T, sl) => ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1);
 // toàn bộ phù (đủ 5 cấp, cả lá đã tinh luyện), ngọc, linh châu, mỗi thứ 999, không khóa
@@ -58,8 +59,8 @@ const QUA = {
   },
   admin8: game => {
     const st = game.state, o = st.ol, a = globalThis.__olQuaDanh(game), B = globalThis.__olQuaBang(game), n = globalThis.__olYenThu(game); for (const m of ['son', 'lien']) { const q = so(o, m); q.n += 3000; q.t += 3000; } globalThis.__olBuonMoi(o, 1); const b = o.buon; b.diem = b.diem || {}; for (const v of VK) { const d = tongNghe(o, v), k = capAo(o, v); b.diem[v] = Math.max(d, MOC[Math.min(2, k)]); }   // mỗi lần nhập giáp lên một cấp
-    for (const k of Object.keys(o.bt || {})) if (k.includes('~w#')) delete o.bt[k]; o.bd3 = null; resetAct(game, 'all');
-    return `${a} Thêm 3.000 Chiến công, 3.000 Vạn Giới Lệnh. ${B} Đủ điều kiện thành thân với ${n}. Đủ ba bộ áo đường buôn (${VK.map(v => `${AO[v].n} cấp ${capAo(o, v)}`).join(', ')}) và 100 con thú thồ mỗi loại. Mọi lượt trong ngày, boss và Yêu Đế được làm mới.`;
+    for (const k of Object.keys(o.bt || {})) if (k.includes('~w#')) delete o.bt[k]; o.bd3 = null; resetAct(game, 'all'); if (o.lv >= VD_LV) vdThu(game, 'diem');
+    return `${a} Thêm 3.000 Chiến công, 3.000 Vạn Giới Lệnh. ${B} Đủ điều kiện thành thân với ${n}. Đủ ba bộ áo đường buôn (${VK.map(v => `${AO[v].n} cấp ${capAo(o, v)}`).join(', ')}) và 100 con thú thồ mỗi loại. Mọi lượt trong ngày, boss và Yêu Đế được làm mới.${o.lv >= VD_LV ? ' Võ Đài: đủ lại 10 ván và thêm 250 điểm.' : ''}`;
   },
 };
 const CU = { admin9: 'admin8', admin10: 'admin5', admin11: 'admin3', admin12: 'admin4', admin13: 'admin8', admin14: 'admin8' };

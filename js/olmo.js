@@ -4,17 +4,17 @@
 //  · Trong lúc gục: kéo màn hình (hoặc nút di chuyển, W A S D) để đưa mắt đi khắp bản đồ. Bấm "Hồi sinh" mới hiện bảng hồi sinh (olsinh.js)
 //  Tranh: olu_bia (4 khung lửa × 2 hàng: bia đá, bia ma)
 // ============================================================
-import { W, H, bus, input, gfx } from './core.js?v=382582';
-import { ui, button } from './ui.js?v=382582';
-import { addFx } from './combat.js?v=382582';
-import { panel, txt, DIM } from './olui.js?v=382582';
-import { art, cell } from './olart.js?v=382582';
-import { HX } from './olx.js?v=382582';
-import { olBranch } from './oldata.js?v=382582';
-import { netActors } from './olnet.js?v=382582';
+import { W, H, bus, input, gfx } from './core.js?v=388998';
+import { ui, button } from './ui.js?v=388998';
+import { addFx } from './combat.js?v=388998';
+import { panel, txt, DIM } from './olui.js?v=388998';
+import { art, cell } from './olart.js?v=388998';
+import { HX } from './olx.js?v=388998';
+import { olBranch } from './oldata.js?v=388998';
+import { netActors } from './olnet.js?v=388998';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const MOC = 0.7, GIU = 16000, DAU = { duel: 1, tamma: 1, thi: 1 }, RONG = 128;   // gục bao lâu thì bia mọc · bia của đạo hữu máy đứng bao lâu · bề ngang bia
+const MOC = 0.7, GIU = 16000, DAU = { duel: 1, vodai: 1, tamma: 1, thi: 1 }, RONG = 128;   // gục bao lâu thì bia mọc · bia của đạo hữu máy đứng bao lâu · bề ngang bia
 const L = []; let CHO = '';
 const maCua = a => a.isPlayer ? olBranch(a.state.ol) === 'm' : !!(a.h && a.h.br === 'm'), tenCua = a => a.isPlayer ? '' : (a.h && a.h.n) || a.n || '';
 function dung(a) {
@@ -51,7 +51,7 @@ HX.lab.push((ctx, game) => { for (const q of L) { if (q.het) continue; const [x,
 
 // ---------- LÚC GỤC: nút Hồi sinh ở giữa dưới ----------
 HX.hudTop.push((ctx, game) => {
-  const p = game.player, S = game._sinh, X = game._xem; if (!X || !p || ui.panel) return; const xa = Math.hypot(X.x - p.x, X.y - p.y) > 240, goi = 'Kéo màn hình hoặc dùng nút di chuyển để quan sát xung quanh';
+  const p = game.player, S = game._sinh, X = game._xem; if (!X || !p || ui.panel || (globalThis.__olVdDoi && globalThis.__olVdDoi() !== undefined)) return; const xa = Math.hypot(X.x - p.x, X.y - p.y) > 240, goi = 'Kéo màn hình hoặc dùng nút di chuyển để quan sát xung quanh';
   if (!S || S.go) { if (game._inst) txt(ctx, goi, W / 2, H / 2 - 26, 14, '#ffe9b0', { align: 'center', stroke: 4 }); return; }
   const w = 400, h = 134, x = W / 2 - w / 2, y = H - 252; panel(ctx, x, y, w, h, { alpha: 0.9, col: 'rgba(255,170,120,0.85)' });
   txt(ctx, S.ve ? 'Linh mạch bùng nổ, ngươi đã gục ngã' : S.by ? `Bị ${S.by} đánh gục` : 'Ngươi đã gục ngã', x + w / 2, y + 27, 17, '#ffb08a', { align: 'center', bold: true, max: w - 30 }); txt(ctx, goi, x + w / 2, y + 47, 12.5, DIM, { align: 'center', max: w - 24 });

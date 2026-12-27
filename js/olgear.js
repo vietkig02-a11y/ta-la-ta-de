@@ -8,13 +8,13 @@
 //  · Cộng dồn từ trang bị: hồi máu, hồi chân khí, né đòn không quá 70%, mỗi chỉ số phần trăm khác không quá 80%
 // Ảnh: ol_eqs_<phái>.webp (đồ trường phái khóa nhân vật: 4 cột trường phái × mũ, áo, quần, vũ khí) · ol_eqsp.webp (giày, găng, nhẫn Sát Phạt) · ol_eqs1/2.webp (đồ trường phái chung, bậc thấp / cao)
 //      ol_eqc_<phái>.webp (đồ khóa phái, 10 cột ô × 6 hàng kiểu) · ol_eqd1/2.webp (đồ chung đặc biệt) · ol_eq_icons.webp (đồ chung thường).
-import { bus, assets } from './core.js?v=382582';
-import { addText } from './combat.js?v=382582';
-import { ui, toast, note, FONT } from './ui.js?v=382582';
-import { save } from './quest.js?v=382582';
-import { OL_CLASSES, OL_CLASS_IDS, olBranch } from './oldata.js?v=382582';
-import { roleOf, ROLE_OF, powerOf } from './olluat.js?v=382582';
-import { art } from './olart.js?v=382582';
+import { bus, assets } from './core.js?v=388998';
+import { addText } from './combat.js?v=388998';
+import { ui, toast, note, FONT } from './ui.js?v=388998';
+import { save } from './quest.js?v=388998';
+import { OL_CLASSES, OL_CLASS_IDS, olBranch } from './oldata.js?v=388998';
+import { roleOf, ROLE_OF, powerOf } from './olluat.js?v=388998';
+import { art } from './olart.js?v=388998';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 // TRANG BỊ 2: bốn món mặc THÊM ngoài 10 món chính, lúc nào cũng có tác dụng, đổi bộ 1 ⇄ bộ 2 vẫn giữ nguyên, không tính vào các bộ 10 món, không khảm ngọc, không yếm phù (tranh: ol_eqt2.webp, 4 cột món × 4 hàng bậc)
@@ -230,7 +230,7 @@ export function ogGive(game, it, x, y) {
 const QW = { mob: [55, 27, 12, 4.5, 0.14, 0.01], elite: [30, 36, 21, 11, 0.6, 0.04], boss: [44, 29, 17, 9, 0.35, 0.025] };   // 2 bậc cuối (Địa, Thiên) cực hiếm · boss: 6 món, tỉ lệ đồ hiếm chỉ nhỉnh hơn quái thường một chút
 export function ogRollQ(kind, rare = 1) { const w = (QW[kind] || QW.mob).map((v, i) => i >= 3 ? v * rare : v), s = w.reduce((a, b) => a + b, 0); let r = Math.random() * s; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return 0; }
 bus.on('enemy_dead', ({ e }) => {
-  const game = globalThis.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._ogDrop) return; e._ogDrop = true;
+  const game = globalThis.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._ogDrop) return; e._ogDrop = true; if (globalThis.__olThapCap(e)) return;
   const kind = e.olKind || 'mob', dg = !!e._dgMob; if ((kind === 'boss' || kind === 'world') && !dg) return;   // boss bản đồ: đồ rơi theo mốc máu, không ăn thưởng khu 2 (olboss.js)
   const vl = e._vl ? 3 : 1, rare = dg ? 1.8 : e._vl ? 1 : globalThis.__olKhuRare ? globalThis.__olKhuRare(game.state) : 1, lk = globalThis.__olPhuLuck ? globalThis.__olPhuLuck(game.state) : 1, n = kind === 'boss' ? 6 : Math.random() < (kind === 'elite' ? 0.35 : 0.07) * (dg ? 3 : rare > 1 ? 1.5 : 1) * vl * lk * (e._pn ? 0.4 : 1) ? 1 : 0; if (n && lk > 1) globalThis.__olPhuLucky(game);
   for (let i = 0; i < n; i++) { const t = ogTierOfLv(e.olLv) - (Math.random() < 0.2 ? 1 : 0), it = ogMake(game.state, null, t, ogRollQ(kind, rare * lk), { drop: true });

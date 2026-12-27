@@ -1,11 +1,11 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=382582';
-import { fx, particle, addFx, PFX } from './combat.js?v=382582';
-import { OL_SKILLS_MA } from './oldata.js?v=382582';
-import { crater } from './olfx.js?v=382582';
-import { nhuom, nhMa } from './olnhuom.js?v=382582';
+import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=388998';
+import { fx, particle, addFx, PFX } from './combat.js?v=388998';
+import { OL_SKILLS_MA } from './oldata.js?v=388998';
+import { crater } from './olfx.js?v=388998';
+import { nhuom, nhMa } from './olnhuom.js?v=388998';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -653,7 +653,7 @@ export function skTrim(cls, br) { const keep = new Set([...(globalThis.__olExtAr
   SM.clear(); for (const k in SMR) SMR[k] = 0; }
 // chiêu của người khác khi đông: tờ nhỏ, không chồng lớp phát sáng
 // (đấu 1 chọi 1 thì đối thủ vẫn dùng tờ nét)
-const paintAll = (g, f) => { if (!E.length) return; const D = globalThis.__tldGame && globalThis.__tldGame._inst, lite = gfx.many || (gfx.low && !(D && D.kind === 'duel')); try { for (const e of E) if (e.t >= 0 && e[f]) { LITE = lite && !!e.far; e[f](g, e); } } finally { LITE = false; } };
+const paintAll = (g, f) => { if (!E.length) return; const D = globalThis.__tldGame && globalThis.__tldGame._inst, lite = gfx.many || (gfx.low && !(D && (D.kind === 'duel' || D.kind === 'vodai'))); try { for (const e of E) if (e.t >= 0 && e[f]) { LITE = lite && !!e.far; e[f](g, e); } } finally { LITE = false; } };
 export function skDrawGround(g) { paintAll(g, 'ground'); }
 export function skDraw(g) { paintAll(g, 'draw'); }
 globalThis.__olSk = { list: () => E, img: skImg, cast: skCast, basic: skBasic, hasBasic, fly: skFly, burst: skBurst, colTail };

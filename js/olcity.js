@@ -4,34 +4,34 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { moThe, hangPhu } from './olthe.js?v=382582';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=382582';
-import { W, H, bus, input, assets, gfx } from './core.js?v=382582';
-import { addText, addFx, pfx, PFX } from './combat.js?v=382582';
-import { ui, button, toast, note } from './ui.js?v=382582';
-import { save } from './quest.js?v=382582';
-import { atlases } from './entities.js?v=382582';
-import { idlePose } from './sprites.js?v=382582';
-import { SCENES } from './data.js?v=382582';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=382582';
-import { ogRecalc, laThem, OG_ALL, OG_SLOTS2, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS, ogWorn } from './olgear.js?v=382582';
-import { askBox } from './olbao.js?v=382582';
-import { askBag } from './olbag.js?v=382582';
-import { giveGem, GEMS } from './olextra.js?v=382582';
-import { panel, txt, GOLD, INK, DIM, rgb } from './olui.js?v=382582';
-import { skImg, skTrim } from './olskfx.js?v=382582';
-import { cell, art } from './olart.js?v=382582';
-import { allMats, matsOf, giveMat } from './olbreak.js?v=382582';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=382582';
-import { TB, titleByName, drawPlaque } from './oldanh.js?v=382582';
-import { olStats } from './online.js?v=382582';
-import { powerOf, teamToggle } from './olbot.js?v=382582';
-import { duelStart, duelAsk } from './olinst.js?v=382582';
-import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=382582';
-import { teleOut, teleBusy } from './oltele.js?v=382582';
-import { ngNpcFn } from './olngui.js?v=382582';
-import { anOpen } from './olng.js?v=382582';
-import { pillOf } from './olvital.js?v=382582';
+import { moThe, hangPhu } from './olthe.js?v=388998';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=388998';
+import { W, H, bus, input, assets, gfx } from './core.js?v=388998';
+import { addText, addFx, pfx, PFX } from './combat.js?v=388998';
+import { ui, button, toast, note } from './ui.js?v=388998';
+import { save } from './quest.js?v=388998';
+import { atlases } from './entities.js?v=388998';
+import { idlePose } from './sprites.js?v=388998';
+import { SCENES } from './data.js?v=388998';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=388998';
+import { ogRecalc, laThem, OG_ALL, OG_SLOTS2, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS, ogWorn } from './olgear.js?v=388998';
+import { askBox } from './olbao.js?v=388998';
+import { askBag } from './olbag.js?v=388998';
+import { giveGem, GEMS } from './olextra.js?v=388998';
+import { panel, txt, GOLD, INK, DIM, rgb } from './olui.js?v=388998';
+import { skImg, skTrim } from './olskfx.js?v=388998';
+import { cell, art } from './olart.js?v=388998';
+import { allMats, matsOf, giveMat } from './olbreak.js?v=388998';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=388998';
+import { TB, titleByName, drawPlaque } from './oldanh.js?v=388998';
+import { olStats } from './online.js?v=388998';
+import { powerOf, teamToggle } from './olbot.js?v=388998';
+import { duelStart, duelAsk } from './olinst.js?v=388998';
+import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=388998';
+import { teleOut, teleBusy } from './oltele.js?v=388998';
+import { ngNpcFn } from './olngui.js?v=388998';
+import { anOpen } from './olng.js?v=388998';
+import { pillOf } from './olvital.js?v=388998';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -277,8 +277,9 @@ export const NPC_FN = {
   ol_thuKho: { greet: 'Đồ quý cứ gửi ở đây, lão giữ cẩn thận.', opts: [['Mở kho đồ', open('olkho')]] },
   ol_kyTran: { greet: 'Kỳ Trân Các chỉ nhận Tiên Thạch. Bảo vật trong các đều là hàng hiếm.', opts: [['Kỳ Trân Các', open('olkytran')], ['Nạp tiên thạch', open('olnap')], ['Vào Khu Tiên Thạch', g => { ui.panel = 'olkhu'; }]] },
   ol_nguThu: { greet: 'Linh thú cần chăm, tọa kỵ cần luyện. Ngươi cần gì?', opts: [['Linh thú · hấp thụ linh châu', open('olpet')], ['Tọa kỵ', open('olthu')]] },
-  ol_bangHoi: { greet: 'Muốn lập bang, tìm bang hay ra chiến trường, cứ nói với ta.', opts: [['Bang hội', open('olclan')], ['Bang chiến', act('war')], ['Tổ đội', open('olparty')], ['Luận Võ · thách đấu', act('duel')]] },
-  ol_dai: { greet: 'Lên đài thì điểm tới là dừng, nhưng thắng thua phải phân cho rõ. Ngươi muốn thử sức với ai?', opts: [['Luận võ · thách đấu', act('duel')], ['Ải Thử Luyện · 10 tầng', open('oldg')], ['Bang chiến', act('war')], ['Danh hiệu', open('oltitle')]] },
+  ol_bangHoi: { greet: 'Muốn lập bang, tìm bang hay ra chiến trường, cứ nói với ta.', opts: [['Bang hội', open('olclan')], ['Bang chiến', act('war')], ['Tổ đội', open('olparty')], ['Võ Đài · ghép đấu', act('vdai')], ['Luận Võ · thách đấu', act('duel')]] },
+  ol_dai: { greet: 'Lên đài thì điểm tới là dừng, nhưng thắng thua phải phân cho rõ. Ngươi muốn thử sức với ai?', opts: [['Võ Đài · ghép đấu theo cấp', act('vdai')], ['Luận võ · thách đấu', act('duel')], ['Ải Thử Luyện · 10 tầng', open('oldg')], ['Bang chiến', act('war')], ['Danh hiệu', open('oltitle')]] },
+  ol_vdai: { greet: 'Ba hiệp thắng hai, năm phút không ngã ngũ thì xử hòa. Cứ chuẩn bị cho kĩ, tới lượt ta sẽ gọi tên.', opts: [['Đăng kí, bảng điểm, phần thưởng', act('vdai')], ['Danh hiệu', open('oltitle')]] },
   ol_phoBan: { greet: 'Tiên lộ trăm tầng, ma cung ba điện… Ngươi muốn thử sức ở đâu?', opts: [['Đăng Tiên Lộ · 100 tầng', act('tienlo')], ['Phó bản tổ đội', act('team')], ['Ải Thử Luyện · một mình', open('oldg')], ['Thăng cấp · quà mốc', open('ollevel')], ['Danh hiệu', open('oltitle')]] },
 };
 queueMicrotask(() => ngNpcFn(NPC_FN));   // ẩn sĩ, sư tôn, sứ giả thế lực (olngui.js)

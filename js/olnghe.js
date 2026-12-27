@@ -3,18 +3,18 @@
 //  · Ba bộ áo: Cướp · Thương Nhân · Bảo Tiêu, mỗi bộ đổi bằng 2 điểm Chiến công (Công Sơn · Thủ Sơn), khóa theo người; cởi ra là mất áo, tổng bạc và cấp giáp vẫn giữ
 //  · Mỗi bộ ba cấp giáp tính theo tổng bạc làm được bằng nghề đó: 10 triệu lên cấp 2, 100 triệu lên cấp 3, chỉ số thêm 10%, hình dáng đổi hẳn
 //    Cướp: bạc bán hàng cướp được · Thương Nhân: bạc lời đi buôn · Bảo Tiêu: giá trị hàng hộ tống tới nơi, tiền diệt cướp
-//  · Mặc áo nghề vẫn vào được mọi trận đánh người, chỉ không dùng dịch chuyển được
+//  · Áo nghề chỉ vào được trận thách đấu (Luận Võ), chỉ số và hình áo vẫn tính như ngoài trời. Mọi hoạt động khác, kể cả đăng kí, đều phải cởi áo trước (camAo) · mặc áo không dùng dịch chuyển được
 //  · Mặc áo nghề: đánh quái không được kinh nghiệm · trên tuyến buôn và trong mọi thành luôn ở Khu 6 · Khu 6 không có quái, không mặc áo nghề thì không vào được
 //  · Ở Khu 6 ngoài thành: không bấm xem thông tin người khác được, gục thì chỉ hồi sinh tại chỗ bằng Phượng Vũ (hoặc về làng)
 //  · Hình áo nghề (assets/tiny/jb_<c|t|b><f|m><1–3>.webp, Gemini vẽ: đứng, đi, ra đòn, ngồi đủ hướng) chỉ hiện ở Khu 6
-//  · Chỉ số áo nghề có tác dụng ngoài trời; trong đấu trường, phó bản, chiến trường thì không
+//  · Phó bản, chiến trường, ải: áo nghề không có tác dụng · Yêu Đế thế giới miễn nhiễm với người mặc áo nghề
 // ============================================================
-import { bus } from './core.js?v=382582';
-import { toast, note } from './ui.js?v=382582';
-import { HX } from './olx.js?v=382582';
-import { art, cell } from './olart.js?v=382582';
-import { save } from './quest.js?v=382582';
-import { OL_SAFE } from './oldata.js?v=382582';
+import { bus } from './core.js?v=388998';
+import { toast, note } from './ui.js?v=388998';
+import { HX } from './olx.js?v=388998';
+import { art, cell } from './olart.js?v=388998';
+import { save } from './quest.js?v=388998';
+import { OL_SAFE } from './oldata.js?v=388998';
 
 export const KHU_B = 6, GIA = 2, MOC = [0, 1e7, 1e8];   // khu của đường buôn · giá đổi một bộ (Chiến công) · tổng bạc để giáp lên cấp 2, cấp 3
 // chín bản đồ của tuyến buôn, nhánh rẽ tới Hắc Thị, và mọi khu an toàn
@@ -35,7 +35,7 @@ export const TONG = { cuop: 'bạc cướp được', thuong: 'bạc lời đi b
 export const gonBac = v => { const f = (x, d) => x.toLocaleString('vi-VN', { maximumFractionDigits: d }); return v >= 1e9 ? `${f(Math.floor(v / 1e7) / 100, 2)} tỷ` : v >= 1e6 ? `${f(Math.floor(v / 1e5) / 10, 1)} triệu` : f(Math.floor(v), 0); };
 export const vaiCua = o => { const b = buon(o); return b && AO[b.vai] && b.ao && b.ao[b.vai] ? b.vai : ''; };
 export const capAo = (o, v) => { const d = tongNghe(o, v); return d >= MOC[2] ? 3 : d >= MOC[1] ? 2 : 1; };
-const trong = g => !!(g && (g._inst || g._dg || g._kiep));
+const dau = g => !!(g && g._inst && g._inst.kind === 'duel'), trong = g => !!(g && ((g._inst && !dau(g)) || g._dg || g._kiep));   // dau: đang thách đấu
 export const chiSo = (v, cap) => ({ atk: AO[v].atk ? AO[v].atk + 0.1 * (cap - 1) : 0, hp: AO[v].hp ? AO[v].hp + 0.1 * (cap - 1) : 0 });
 export const noiCS = (v, cap) => { const q = chiSo(v, cap), a = Math.round(q.atk * 100), h = Math.round(q.hp * 100); return a && h ? `+${h}% khí huyết, +${a}% sát thương` : a ? `+${a}% sát thương` : `+${h}% khí huyết`; };
 // chỉ số áo nghề của chính mình (online.js olStats nhân vào sau cùng)
@@ -47,23 +47,24 @@ globalThis.__olKhu6 = o6;
 globalThis.__olKhu6N = game => o6(game) && !OL_SAFE[game.scene.id];   // Khu 6 ngoài thành
 // mã hình áo nghề: j|<nghề><nam nữ><cấp>
 export const maAo = (v, cls, cap) => `j|${AO[v].c}${NAM[cls] ? 'm' : 'f'}${cap}`;
-globalThis.__olNgheOf = st => { const g = G(); if (!g || !g.state || g.state !== st && g.state.ol !== (st && st.ol) || !o6(g)) return ''; const v = vaiCua(st.ol); return v ? maAo(v, st.ol.cls, capAo(st.ol, v)) : ''; };
+globalThis.__olNgheOf = st => { const g = G(); if (!g || !g.state || g.state !== st && g.state.ol !== (st && st.ol) || !(o6(g) || dau(g))) return ''; const v = vaiCua(st.ol); return v ? maAo(v, st.ol.cls, capAo(st.ol, v)) : ''; };
 // người máy mặc áo nghề: bản sao hồ sơ với hình khác, giữ nguyên hồ sơ gốc trong bộ đệm
 export const mayAo = (h, v, cap) => ({ ...h, of: maAo(v, h.cls, cap || (h.lv >= 70 ? 3 : h.lv >= 40 ? 2 : 1)), wl: 0, nghe: v, sa: 0 });
 
 // ---------- KHU ----------
 // bước sang bản đồ sid: đang mặc áo nghề mà bản đồ nằm trên tuyến thì vào thẳng Khu 6
 globalThis.__olKhuBuon = (o, sid) => vaiCua(o) && laTuyen(sid) ? KHU_B : 0;
-// lúc tranh linh mạch thì được sang khu có mạch mà đánh, áo vẫn mặc
-const lmMo = (o, sid, k) => !!globalThis.__olLmMo && globalThis.__olLmMo(o, sid, k);
+// đang mặc áo nghề thì không đăng kí, không tham gia hoạt động nào được: trả true và nói rõ vì sao
+export function camAo(game, im) { const o = game && game.state && game.state.ol, v = o ? vaiCua(o) : ''; if (!v) return false; if (!im) toast(`Đang mặc áo ${AO[v].n}: cởi áo nghề ra mới đăng kí và tham gia hoạt động được. Chỉ thách đấu là không phải cởi.`, false); return true; }
+globalThis.__olCamAo = camAo;
 // không được sang khu k thì trả câu nói rõ vì sao
-globalThis.__olKhuCam = (game, k) => { const o = game.state.ol, sid = game.scene.id, v = vaiCua(o); if (!laTuyen(sid)) return ''; if (v && k !== KHU_B && !lmMo(o, sid, k)) return `Đang mặc áo ${AO[v].n}: trên đường buôn chỉ đi ở Khu 6. Cởi áo nghề rồi mới đổi khu.`; return !v && k === KHU_B ? 'Khu 6 là khu của đường buôn: phải mặc áo Cướp, Thương Nhân hoặc Bảo Tiêu mới vào được.' : ''; };
+globalThis.__olKhuCam = (game, k) => { const o = game.state.ol, sid = game.scene.id, v = vaiCua(o); if (!laTuyen(sid)) return ''; if (v && k !== KHU_B) return `Đang mặc áo ${AO[v].n}: trên đường buôn chỉ đi ở Khu 6. Cởi áo nghề rồi mới đổi khu.`; return !v && k === KHU_B ? 'Khu 6 là khu của đường buôn: phải mặc áo Cướp, Thương Nhân hoặc Bảo Tiêu mới vào được.' : ''; };
 let T0 = 0, SIG = '';
 HX.tick.push(game => {
   const n = performance.now(); if (n - T0 < 500) return; T0 = n; const o = game.state && game.state.ol; if (!o || !game.scene || game.scene.loading || !game.player) return;
   const v = vaiCua(o), sig = trong(game) ? '' : v + capAo(o, v || 'cuop'); if (sig !== SIG) { SIG = sig; if (globalThis.__olRefresh) globalThis.__olRefresh(); }   // vào ra phó bản, thay áo, giáp lên cấp: tính lại chỉ số
   if (trong(game) || !laTuyen(game.scene.id)) return; const k = o.khu || 1;
-  if (v && k !== KHU_B && globalThis.__olEpKhu) { if (!lmMo(o, game.scene.id, k)) globalThis.__olEpKhu(game, KHU_B); } else if (!v && k === KHU_B && globalThis.__olEpKhu) globalThis.__olEpKhu(game, 1);
+  if (v && k !== KHU_B && globalThis.__olEpKhu) globalThis.__olEpKhu(game, KHU_B); else if (!v && k === KHU_B && globalThis.__olEpKhu) globalThis.__olEpKhu(game, 1);
 });
 
 // ---------- BIỂU TƯỢNG ----------

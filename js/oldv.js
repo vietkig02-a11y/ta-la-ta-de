@@ -7,13 +7,13 @@
 //  · Đồ độc quyền: Hạo Nhiên (chính), Huyết Sát (ma) — nhẫn, dây chuyền, ngọc bội; mang 2 món và 3 món có hiệu ứng bộ.
 //    Bộ pháp Kim Liên / Huyết Liên: bước chân nở hoa sen.
 // ============================================================
-import { bus, gfx } from './core.js?v=382582';
-import { note, toast } from './ui.js?v=382582';
-import { addText, addFx } from './combat.js?v=382582';
-import './quest.js?v=382582';
-import { art } from './olart.js?v=382582';
-import { HX } from './olx.js?v=382582';
-import { olBranch, OL_BRLV } from './oldata.js?v=382582';
+import { bus, gfx } from './core.js?v=388998';
+import { note, toast } from './ui.js?v=388998';
+import { addText, addFx } from './combat.js?v=388998';
+import './quest.js?v=388998';
+import { art } from './olart.js?v=388998';
+import { HX } from './olx.js?v=388998';
+import { olBranch, OL_BRLV } from './oldata.js?v=388998';
 
 globalThis.__olBoDao = null;
 const G = () => globalThis.__tldGame, now = () => performance.now();
@@ -42,7 +42,7 @@ export function tieuDiem(o, n) { const br = daoCua(o); if (!br) return false; co
 
 // ---------- ảnh hưởng tới lối chơi ----------
 // phòng thi đấu công bằng thì mọi thứ dưới đây không có tác dụng (olng.js pvpRoom gọi qua biến toàn cục để tránh nạp vòng)
-const fair = g => { const D = g && g._inst; return !!(D && (D.kind === 'duel' || D.kind === 'tamma' || D.kind === 'thi' || D.kind === 'war' || D.kind === 'son' || D.kind === 'lien')); };
+const fair = g => { const D = g && g._inst; return !!(D && (D.kind === 'duel' || D.kind === 'vodai' || D.kind === 'tamma' || D.kind === 'thi' || D.kind === 'war' || D.kind === 'son' || D.kind === 'lien')); };
 let MB = { o: null, t: -1e9, b: null };
 export function snBonus(o) { if (daoCua(o) !== 'm') return null; const t = now(); if (MB.o !== o || t - MB.t > 400 || t < MB.t) MB = { o, t, b: bac(o, 'm').b }; return MB.b; }
 export const vlExp = (e, o) => { const b = snBonus(o); return (e && e._vl ? 3 : 1) * (1 + (b ? b.x : 0)) * (globalThis.__olNpcExp ? globalThis.__olNpcExp(o) : 1); };

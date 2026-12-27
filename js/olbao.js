@@ -4,12 +4,12 @@
 //  · askBox({ title, art, lines, btn, fn }): hộp hỏi lại trước khi làm việc không quay lại được
 //  · Yêu Đế thế giới: mỗi con mỗi lần chỉ giáng thế ở MỘT khu, bị hạ thì 12 giờ sau hiện lại ở khu khác; lúc hiện báo toàn server kèm địa điểm và khu
 // ============================================================
-import { W, H, bus } from './core.js?v=382582';
-import { ui, button, FONT } from './ui.js?v=382582';
-import { cell } from './olart.js?v=382582';
-import { OL_BOSSMAP } from './oldata.js?v=382582';
-import { SCENES } from './data.js?v=382582';
-import { tach } from './olngu.js?v=382582';
+import { W, H, bus } from './core.js?v=388998';
+import { ui, button, FONT } from './ui.js?v=388998';
+import { cell } from './olart.js?v=388998';
+import { OL_BOSSMAP } from './oldata.js?v=388998';
+import { SCENES } from './data.js?v=388998';
+import { tach } from './olngu.js?v=388998';
 
 // ---------- DẢI THÔNG BÁO ----------
 const Q = []; let cur = null;

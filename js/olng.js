@@ -6,16 +6,16 @@
 //  o.slot = { chỉ số ô: mã chiêu }  mã: n0 n1 (nghề) · t0 t1 t2 t3 (thế lực)
 //  o.ngm: nguyên liệu · o.ngi: đan, trận bàn, linh phù (mã id:phẩm:giai) · o.danl: đan lực đang có · o.qk: 2 ô dùng nhanh
 // ============================================================
-import { bus, gfx } from './core.js?v=382582';
-import { addText, addFx, pfx, fx, particle } from './combat.js?v=382582';
-import { ui, toast, note } from './ui.js?v=382582';
-import { save } from './quest.js?v=382582';
-import { cell } from './olart.js?v=382582';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=382582';
-import { olRefresh } from './online.js?v=382582';
-import { skStrike, skAround, skImg } from './olskfx.js?v=382582';
-import * as D from './olngd.js?v=382582';
-import { hiemThuong } from './olpham.js?v=382582';
+import { bus, gfx } from './core.js?v=388998';
+import { addText, addFx, pfx, fx, particle } from './combat.js?v=388998';
+import { ui, toast, note } from './ui.js?v=388998';
+import { save } from './quest.js?v=388998';
+import { cell } from './olart.js?v=388998';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=388998';
+import { olRefresh } from './online.js?v=388998';
+import { skStrike, skAround, skImg } from './olskfx.js?v=388998';
+import * as D from './olngd.js?v=388998';
+import { hiemThuong } from './olpham.js?v=388998';
 const { NG_MATS, NGHE, THELUC, MON, PHAM, GIAI, NG_Q, TL_Q, NG_LV, TL_LV } = D;
 
 const G = () => globalThis.__tldGame, now = () => Date.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -25,7 +25,7 @@ export const ngmOf = o => o.ngm || (o.ngm = {});
 export const ngiOf = o => o.ngi || (o.ngi = {});
 export const ngP = o => { const N = ngOf(o); return N.id ? N.p[N.id] : null; }, tlP = o => { const T = tlOf(o); return T.id ? T.p[T.id] : null; };
 // trận đấu người với người: không dùng được vật phẩm chế tác, buff dài không tính
-export const pvpRoom = g => !!(g && g._inst && (g._inst.kind === 'duel' || g._inst.kind === 'tamma' || g._inst.kind === 'thi' || g._inst.kind === 'war' || g._inst.kind === 'son' || g._inst.kind === 'lien'));
+export const pvpRoom = g => !!(g && g._inst && (g._inst.kind === 'duel' || g._inst.kind === 'vodai' || g._inst.kind === 'tamma' || g._inst.kind === 'thi' || g._inst.kind === 'war' || g._inst.kind === 'son' || g._inst.kind === 'lien'));
 
 // ---------- NGUYÊN LIỆU ----------
 export function giveNg(game, id, n, x, y, quiet) {
