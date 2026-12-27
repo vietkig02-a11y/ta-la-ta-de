@@ -4,8 +4,8 @@
 //  · Đuôi phượng và các dòng linh khí: dải lụa 3D xoắn, có sáng tối theo mặt nghiêng
 //  Máy không có WebGL (hoặc bật đồ họa thấp): trả false để olink.js vẽ kiểu cũ
 // ============================================================
-import { W, H, gfx } from './core.js?v=337357';
-import { skImg } from './olskfx.js?v=337357';
+import { W, H, gfx } from './core.js?v=347077';
+import { skImg } from './olskfx.js?v=347077';
 
 const VS = `attribute vec3 p;attribute vec3 n;attribute vec3 g;attribute vec2 u;attribute vec3 w;uniform vec2 sz;varying vec2 v;varying vec3 vn,vg,vw;void main(){v=u;vn=n;vg=g;vw=w;gl_Position=vec4(p.x/sz.x*2.-1.,1.-p.y/sz.y*2.,-p.z,1.);}`;
 const FS = `precision highp float;varying vec2 v;varying vec3 vn,vg,vw;uniform sampler2D tx;uniform vec2 px;uniform vec3 pl,tint;uniform float side,tk,al,dk,flat_,amb;
@@ -48,6 +48,7 @@ function flush(M, T, o) {
 function start() { const gl = G.gl; gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE); }
 function blit(ctx, x0, y0, x1, y1) { x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1)); if (x1 <= x0 || y1 <= y0) return; const q = G.q; ctx.drawImage(G.c, x0 * q, y0 * q, (x1 - x0) * q, (y1 - y0) * q, x0, y0, x1 - x0, y1 - y0); }
 const scaleOf = ctx => { const m = ctx.getTransform(); return Math.max(1, Math.min(gfx.touch ? 1.25 : 1.6, Math.hypot(m.a, m.b))); };
+export const glNen = ctx => init(scaleOf(ctx)), glChep = blit;   // khung GL dùng chung (rồng 3D ở olrong3.js cũng vẽ vào đây)
 
 // chiếu ra màn hình (tilt: nhìn chếch từ trên xuống)
 function proj(o, p, tl) { const q = Math.max(DIST, o.R * 3.2), f = q / (q - p[2]); return [o.x + p[0] * f, o.y + (-p[1]) * (1 + (f - 1) * 0.12) + p[2] * tl * f, f]; }

@@ -7,15 +7,16 @@
 //          · phượng hoàng xé trời · bốn băng long phóng lên cuộn một vòng → tiên giới hiện ra sau vết rách
 //  Ảnh Gemini: pfx/pfx_x16_dt_*
 // ============================================================
-import { W, H, gfx, assets, bus } from './core.js?v=337357';
-import { fx, PFX } from './combat.js?v=337357';
-import { FONT } from './ui.js?v=337357';
-import { skImg } from './olskfx.js?v=337357';
-import { drawInkMist, dyed } from './olink.js?v=337357';
-import { orbitDragons, coilDragon } from './olrong.js?v=337357';
-import { T2, CANH_ART } from './olkcanh.js?v=337357';
-import { drawEyes, EYE_ART } from './olmat.js?v=337357';
-import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt } from './olkpa.js?v=337357';
+import { W, H, gfx, assets, bus } from './core.js?v=347077';
+import { fx, PFX } from './combat.js?v=347077';
+import { FONT } from './ui.js?v=347077';
+import { skImg } from './olskfx.js?v=347077';
+import { drawInkMist, dyed } from './olink.js?v=347077';
+import { orbitDragons, coilDragon } from './olrong.js?v=347077';
+import { gl3ok } from './olgl.js?v=347077';
+import { T2, CANH_ART } from './olkcanh.js?v=347077';
+import { drawEyes, EYE_ART } from './olmat.js?v=347077';
+import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt } from './olkpa.js?v=347077';
 
 export const TS = T2.ts;                              // hết cảnh mở màn, thiên lôi bắt đầu
 export const RAW2 = [                                // 12 đạo: giây báo trước · bán kính · % máu · tia phụ · độ to · cấp · nghỉ sau đạo này. Thuần tia sét, đạo cuối có lôi long
@@ -38,8 +39,8 @@ const T_OPEN = { kiem: 2.3, quyen: 2.05, tuthan: 2.75, co: 3.5, phuong: 1.75, lo
 export const tienSpec = (cls, br) => (SPEC[cls] || SPEC.tadiem)[br === 'm' ? 'm' : 'p'];
 export const tienOpenAt = K => T_OPEN[K.sp.fin];
 // bộ tranh của hai đạo: chính đạo núi thủy mặc, tứ thánh thú, đàn hạc, bát quái · ma đạo núi xương sương máu, tứ đại quỷ tướng, oan hồn, huyết tế đại trận
-export const tienArt = br => [...CANH_ART(br), 'dt_kiem', ...KPA_ART, 'tm_ring', 'tm_burst', ...(br === 'm' ? ['dm_son', 'dm_t1', 'dm_t2', 'dm_t3', 'dm_t4', 'dm_tran', 'dm_hon', 'dm_tien', 'dm_clouds', 'dm_sky', 'dm_eye', 'dm_bolts', 'dm_impact', 'dm_loilong', 'kr_bm', 'kr_vm']
-  : ['dt_son', 'dt_tl_long', 'dt_tl_ho', 'dt_tl_tuoc', 'dt_tl_vu', 'dt_bagua', 'dt_hac', 'dt_tien', 'dt_may', 'kp_sky', 'kp_eye', 'kp_clouds', 'kp_bolts', 'kp_bolts_g', 'kp_impact', 'kp_impact_g', 'kp_loilong', 'tm_mist', 'kr_b', 'kr_v'])];
+export const tienArt = br => [...CANH_ART(br), 'dt_kiem', ...KPA_ART, 'tm_ring', 'tm_burst', ...(br === 'm' ? ['dm_son', 'dm_t1', 'dm_t2', 'dm_t3', 'dm_t4', 'dm_tran', 'dm_hon', 'dm_tien', 'dm_clouds', 'dm_sky', 'dm_eye', 'dm_bolts', 'dm_impact', 'dm_loilong', ...(gl3ok() ? [] : ['kr_bm', 'kr_vm'])]
+  : ['dt_son', 'dt_tl_long', 'dt_tl_ho', 'dt_tl_tuoc', 'dt_tl_vu', 'dt_bagua', 'dt_hac', 'dt_tien', 'dt_may', 'kp_sky', 'kp_eye', 'kp_clouds', 'kp_bolts', 'kp_bolts_g', 'kp_impact', 'kp_impact_g', 'kp_loilong', 'tm_mist', ...(gl3ok() ? [] : ['kr_b', 'kr_v'])])];
 const isMa = K => K.br === 'm';
 export const finArt = sp => ({ quyen: ['dt_matuong'], tuthan: ['dt_tt'], phuong: ['dt_phuong'], co: ['dt_co'] }[sp.fin] || []);
 

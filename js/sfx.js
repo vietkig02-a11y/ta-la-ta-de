@@ -7,9 +7,9 @@
 //    x, y: chỗ phát tiếng trong bản đồ, càng xa càng nhỏ, lệch trái phải theo chỗ đứng · v: độ to · p: cao độ · d: chờ mấy giây
 //  · Bảng dịch tên sự kiện sang tiếng, chọn bài theo bản đồ: olam.js
 // ============================================================
-import { bus, gfx } from './core.js?v=337357';
-import { gocMo, gocAm, gocTat, gocTieng, gocNhac, gocCo } from './amgoc.js?v=337357';
-import { AM } from './olamd.js?v=337357';
+import { bus, gfx } from './core.js?v=347077';
+import { gocMo, gocAm, gocTat, gocTieng, gocNhac, gocCo } from './amgoc.js?v=347077';
+import { AM } from './olamd.js?v=347077';
 
 let ac = null, master, B = {};
 const doc = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, ghi = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* bỏ qua */ } };

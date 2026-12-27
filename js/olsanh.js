@@ -1,17 +1,17 @@
 // SẢNH bản Online: mỗi nhân vật một cảnh riêng (olu_sanh_<hệ>, tranh AI vẽ), nhân vật đứng thở giữa sảnh cùng thần binh
 //  · Chọn nhân vật: 3 ô bên trái, thông tin bên phải · Tạo nhân vật: sáu người trên sáu ngọn núi, chạm để lại gần, đặt tên rồi vào game
-import { W, H, input } from './core.js?v=337357';
-import { ui, button, portrait, FONT } from './ui.js?v=337357';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=337357';
-import { art } from './olart.js?v=337357';
-import { atlases } from './entities.js?v=337357';
-import { idlePose } from './sprites.js?v=337357';
-import { OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SECT, OL_HOME, OL_BRANCH, olTitle } from './oldata.js?v=337357';
-import { ROLE, ROLE_OF, MELEE_K, isMelee } from './olluat.js?v=337357';
-import { drawVk, vkInfo } from './olvk.js?v=337357';
-import { askName } from './olnhap.js?v=337357';
-import { skImg } from './olskfx.js?v=337357';
-import { tach } from './olngu.js?v=337357';
+import { W, H, input } from './core.js?v=347077';
+import { ui, button, portrait, FONT } from './ui.js?v=347077';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=347077';
+import { art } from './olart.js?v=347077';
+import { atlases } from './entities.js?v=347077';
+import { idlePose } from './sprites.js?v=347077';
+import { OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SECT, OL_HOME, OL_BRANCH, olTitle } from './oldata.js?v=347077';
+import { ROLE, ROLE_OF, MELEE_K, isMelee } from './olluat.js?v=347077';
+import { drawVk, vkInfo } from './olvk.js?v=347077';
+import { askName } from './olnhap.js?v=347077';
+import { skImg } from './olskfx.js?v=347077';
+import { tach } from './olngu.js?v=347077';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const BG = { cur: null, prev: null, t: 0 };

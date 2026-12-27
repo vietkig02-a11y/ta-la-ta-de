@@ -1,12 +1,14 @@
 // ============================================================
-// RỒNG CỦA CẢNH ĐỘT PHÁ (bản Online): mỗi con là một bức vẽ trọn vẹn — đầu, thân, bốn chân, đuôi liền nhau — cử động lấy từ phim do Gemini dựng
+// RỒNG CỦA CẢNH ĐỘT PHÁ (bản Online): máy có WebGL thì vẽ rồng 3D liền khối (olrong3.js), không thì dùng các khung phim dưới đây
+// mỗi con là một bức vẽ trọn vẹn — đầu, thân, bốn chân, đuôi liền nhau — cử động lấy từ phim do Gemini dựng
 //  kr_v / kr_vm : rồng vàng / ma long đang cuốn quanh cột sáng, 8×6 = 48 khung, một vòng gồm cả lúc ngẩng đầu gầm
 //  kr_b / kr_bm : rồng vàng / ma long đang bay, nhìn nghiêng, mặt hướng phải, 5×8 = 40 khung
 //  · coilDragon : vẽ hai lượt, lượt sau cột cả con, lượt trước cột chỉ các khúc nằm phía trước → cột sáng xuyên giữa các vòng thân
 //  · orbitDragon: uốn cả bức tranh theo vành trụ, bay vòng ra trước rồi khuất ra sau; bốn con nối đuôi nhau thì gọi bốn lần
 // ============================================================
-import { gfx } from './core.js?v=337357';
-import { skImg } from './olskfx.js?v=337357';
+import { gfx } from './core.js?v=347077';
+import { skImg } from './olskfx.js?v=347077';
+import { rong3ok, vong3, cuon3, rong3Bo } from './olrong3.js?v=347077';
 
 export const RONG_V = { p: 'kr_v', m: 'kr_vm' }, RONG_B = { p: 'kr_b', m: 'kr_bm' };
 const TAU = Math.PI * 2;
@@ -26,7 +28,7 @@ function frame(M, t) { const u = ((t / M.d) % 1 + 1) % 1, T = M.T, n = T.length;
 
 // ---------- nhuộm màu theo phái · bản tối cho phía xa ----------
 const DY = new Map();
-export const rongRelease = () => DY.clear();
+export const rongRelease = () => { DY.clear(); rong3Bo(); };
 function cv(im, k) { const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const g = c.getContext('2d'); if (g) { g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); } return [c, g]; }
 function dyed(key, col) {
   const im = skImg(key); if (!im || !im.width || !col) return im && im.width ? im : null; const id = key + col.join(); let c = DY.get(id); if (c) return c; let g; [c, g] = cv(im, gfx.touch ? 1 : 0.75); if (!g) return im;
@@ -38,6 +40,7 @@ function dim(key, col, src) { const id = key + (col ? col.join() : '') + 'dim'; 
 // ---------- rồng cuốn cột ----------
 // o: x (trục cột), y (giữa thân), h (chiều cao), t, dye
 export function coilDragon(ctx, br, o, front, a = 1) {
+  if (rong3ok(ctx)) return cuon3(ctx, br, o, front, a);
   const key = RONG_V[br] || RONG_V.p, M = S[key], im = dyed(key, o.dye); if (!im || a <= 0.01) return false; const fw = im.width / M.c, fh = im.height / M.r, h = o.h, w = h * fw / fh, x = o.x - w * M.ax, y = o.y - h / 2 + Math.sin(o.t * 1.3) * h * 0.008, [i, j, k] = frame(M, o.t);
   ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = a;
   if (front) { const P = new Path2D(); P.rect(x - 20, y - 20, w + 40, h + 40); for (const L of M.back) { L.forEach(([u, v], n) => n ? P.lineTo(x + u * w, y + v * h) : P.moveTo(x + u * w, y + v * h)); P.closePath(); } ctx.clip(P, 'evenodd'); }
@@ -47,6 +50,7 @@ export function coilDragon(ctx, br, o, front, a = 1) {
 // ---------- rồng bay vòng ----------
 // o: x, y (tâm vòng) · R · tilt (độ nghiêng mặt vòng) · th (góc của mũi rồng) · len (chiều dài, điểm ảnh) · t · dye
 export function orbitDragon(ctx, br, o, front, a = 1) {
+  if (rong3ok(ctx)) return vong3(ctx, br, 1, o, front, a);
   const key = RONG_B[br] || RONG_B.p, M = S[key], im0 = dyed(key, o.dye); if (!im0 || a <= 0.01) return false; const R = o.R, da = o.len / R, z1 = Math.sin(o.th), z0 = Math.sin(o.th - da);
   if (front && z1 < 0 && z0 < 0 && da < Math.PI) return true; if (!front && z1 >= 0 && z0 >= 0 && da < Math.PI) return true;
   const im = front || gfx.low ? im0 : dim(key, o.dye, im0), fw = im.width / M.c, fh = im.height / M.r, hh = o.len * fh / fw, n = gfx.low ? 15 : 28, [fa, fb, k] = frame(M, o.t), tl = o.tilt ?? 0.2, sw = fw / n, wv = (M.wv || 0) * o.len, B = ctx.getTransform();
@@ -59,4 +63,4 @@ export function orbitDragon(ctx, br, o, front, a = 1) {
   ctx.setTransform(B); ctx.restore(); return true;
 }
 // n con nối đuôi nhau quanh cột. o: x, y, R, tilt, th, t, dy (lệch cao thấp), fill (phần vòng mỗi con chiếm), dye
-export function orbitDragons(ctx, br, n, o, front, a = 1) { const L = []; for (let i = 0; i < n; i++) L.push([Math.sin(o.th + i * TAU / n - 0.4), i]); L.sort((p, q) => p[0] - q[0]); for (const [, i] of L) orbitDragon(ctx, br, { ...o, y: o.y + (i % 2 ? 1 : -1) * (o.dy ?? 26), R: o.R * (1 + 0.07 * (i % 2)), th: o.th + i * TAU / n, len: o.R * TAU / n * (o.fill ?? 0.9), t: o.t + i * 0.53 }, front, a); }
+export function orbitDragons(ctx, br, n, o, front, a = 1) { if (rong3ok(ctx)) return vong3(ctx, br, n, o, front, a); const L = []; for (let i = 0; i < n; i++) L.push([Math.sin(o.th + i * TAU / n - 0.4), i]); L.sort((p, q) => p[0] - q[0]); for (const [, i] of L) orbitDragon(ctx, br, { ...o, y: o.y + (i % 2 ? 1 : -1) * (o.dy ?? 26), R: o.R * (1 + 0.07 * (i % 2)), th: o.th + i * TAU / n, len: o.R * TAU / n * (o.fill ?? 0.9), t: o.t + i * 0.53 }, front, a); }

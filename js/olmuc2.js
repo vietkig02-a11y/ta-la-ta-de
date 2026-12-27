@@ -1,0 +1,64 @@
+// ============================================================
+// HIỆU ỨNG RIÊNG CỦA TÁM TRANG PHỤC THEO TỪNG NHÂN VẬT (bản Online), olmuc.js ghép vào bảng chung
+//  td Thu Dã Huyền Y (Tạ Diệm): lau vàng nghiêng gió sau lưng, lá phong, bông lau bay · tk vòng lau, bước chân mọc khóm lau
+//  nk Kim Ô Chiến Giáp (Ngụy Khi Sương): đôi cánh nắng vàng vỗ nhẹ, vầng nhật kim ô, lông vũ và tàn lửa
+//  nl Tố Nguyệt Vân Sa (Ngụy Khi Sương): vầng trăng tròn đỡ sen trắng, dải lụa trắng vắt vòng trên đầu, cánh sen, hạt ngọc
+//  tt Ngân Sa Kim Điệp (Tần Tâm Từ): vòng hoa vàng treo chuỗi ngọc, bướm vàng bướm bạc lượn quanh
+//  tu Bạch Lộc Linh Vũ (Tạ Đạo Uẩn): linh ảnh bạch lộc sau lưng, hươu nhỏ bằng ánh sáng chạy vòng quanh
+//  dh Tinh Hà Dạ Vũ (Dục Hồng Nhan): tinh vân xoáy sau lưng, dải lụa sao vắt vòng trên đầu, sao chổi bay vòng, sao nhấp nháy
+//  cv Tử Vi Tinh Bàn (Cơ Vân Đào): tinh bàn ba vòng quay ngược chiều nhau, hành tinh nhỏ bay quanh
+//  tl Bích Đào Điệp Mộng (Tạ Đạo Uẩn): cành đào uốn vòng sau lưng, bướm ánh sáng, cánh đào, lá non
+//  Tranh Gemini: olu_k<mã>_v vòng dưới chân · _b dấu chân 4 × 4 khung · _l tranh sau lưng · _h mảnh bay quanh, 8 nhịp × 4 loại (tu: hươu chạy 4 × 4 khung)
+// ============================================================
+export const RI = { atadiem: 'td', anguykhisuong: 'nk', bnguykhisuong: 'nl', atantamtu: 'tt', atadaouan: 'tu', btadaouan: 'tl', aduchongnhan: 'dh', acovandao: 'cv' };   // chữ đầu mã ngoại hình + nhân vật → mã hai chữ
+export const KIEU2 = { thuphong: 'td', kimo: 'nk', nguyetlien: 'nl', kimdiep: 'tt', bachloc: 'tu', tinhha: 'dh', tuvi: 'cv', bichdao: 'tl' };
+const MA = Object.values(KIEU2), bang = f => Object.fromEntries(MA.map(k => [k, f(k)])), CX = { td: 0.62, nk: 0.668, nl: 0.655, tt: 0.655, tu: 0.66, dh: 0.66, cv: 0.64, tl: 0.67 };
+export const VONG2 = bang(k => `olu_k${k}_v`), CO2 = bang(k => k === 'nk' ? 168 : 162), QUAY2 = { td: 0.36, nk: 0.24, nl: -0.2, tt: 0.18, tu: -0.18, dh: 0.34, cv: 0.24, tl: 0.2 };
+export const SG2 = { td: ['255,226,160,0.7', '214,150,60,0.34', '120,70,20,0'], nk: ['255,236,170,0.8', '255,170,50,0.38', '190,90,0,0'], nl: ['246,255,252,0.78', '186,232,222,0.34', '130,200,200,0'], tt: ['255,240,200,0.72', '236,190,90,0.32', '60,60,140,0'], tu: ['240,250,255,0.78', '160,214,255,0.36', '110,170,240,0'], dh: ['190,190,255,0.7', '96,84,220,0.4', '40,30,130,0'], cv: ['226,200,255,0.72', '144,84,220,0.38', '70,30,130,0'], tl: ['255,240,244,0.74', '255,168,196,0.32', '150,230,190,0'] };
+export const DAU2 = bang(k => ({ im: `olu_k${k}_b`, cach: 60, leo: 12, w: k === 'nk' || k === 'cv' ? 96 : 102, cx: 0.5, cy: CX[k], s: 1.5 }));
+
+export function tao({ linhAnh, daiLua, hat, sang, H, SQ, art }) {
+  const quang = (ctx, k, S, t, a = 0.34, r = 1) => { ctx.globalAlpha = a + 0.08 * Math.sin(t * 2); ctx.drawImage(sang(k), -100 * S * r, -168 * S * r, 200 * S * r, 194 * S * r); };
+  // tranh treo sau lưng: quay nghiêng thì dẹt lại và lùi ra phía lưng
+  const DET = [1, 0.84, 0.5, 0.84, 1, 0.84, 0.5, 0.84];
+  function treo(ctx, S, dir, cy, f) { const k = DET[dir] || 1, sd = dir >= 1 && dir <= 3 ? 1 : dir >= 5 ? -1 : 0; ctx.save(); ctx.translate(sd * (k < 0.6 ? 19 : 12) * S, cy * S); ctx.scale(k * (dir >= 5 ? -1 : 1), 1); f(); ctx.restore(); }
+  const dan = (ctx, im, w, h, al, ld, t, them = 0.24) => { ctx.globalAlpha = al; ctx.drawImage(im, -w / 2, -h / 2, w, h); if (!ld) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = them + 0.12 * Math.sin(t * 2.2); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.globalCompositeOperation = 'source-over'; } };
+  // vật bay vòng quanh thân (bướm, hành tinh, sao chổi): [hàng, cỡ, bán kính, cao, tốc độ, nhịp hình, quay theo hướng bay]
+  function luon(ctx, im, L, S, t, front) { const c = im.width / 8; L.forEach(([h, w0, r0, y0, v, nh, huong], i) => { const a = t * v + i * 2.1, z = Math.sin(a); if ((z >= 0) !== front) return; const w = w0 * S * (1 + 0.17 * z), dx = -Math.sin(a) * Math.sign(v), lat = huong ? Math.sign(-dx || 1) * Math.min(1, 0.35 + Math.abs(dx) * 1.3) : 1; ctx.save(); ctx.globalAlpha = 0.98; ctx.translate(Math.cos(a) * r0 * S, (-y0 + Math.sin(t * 1.7 + i * 2) * 8) * S + z * r0 * S * SQ); ctx.scale(lat, 1); ctx.rotate(huong ? Math.sin(t * 2.1 + i) * 0.16 : 0); ctx.drawImage(im, (Math.floor(t * nh + i * 3) & 7) * c, h * c, c, c, -w / 2, -w / 2, w, w); ctx.restore(); }); }
+  // mảnh nhẹ (lá, cánh hoa, lông vũ) xoáy quanh người · len: bay lên thay vì rơi
+  function roi(ctx, im, H4, n, S, t, front, co, len, nh = 9) { const c = im.width / 8; for (let i = 0; i < n; i++) { const u = (t * (0.13 + i % 3 * 0.03) + H(i, 3)) % 1, a = i * 2.4 + t * (0.7 + i % 3 * 0.2), z = Math.sin(a); if ((z >= 0) !== front) continue; const r = (44 + i % 4 * 11) * S, w = (co + i % 3 * co * 0.24) * S; ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * 0.97; ctx.translate(Math.cos(a) * r, (len ? 4 - u * 150 : -140 + u * 146) * S + z * r * SQ); ctx.rotate(t * (0.5 + i % 3 * 0.25) + i * 2); ctx.drawImage(im, (Math.floor(t * nh + i * 3) & 7) * c, H4[i % H4.length] * c, c, c, -w / 2, -w / 2, w, w); ctx.restore(); } }
+  return {
+    td(ctx, S, t, front, ld, dir) {
+      if (!front) { quang(ctx, 'td', S, t, 0.4); linhAnh(ctx, 'olu_ktd_l', t * 0.8, S, ld, dir >= 5 && dir <= 7 ? -1 : 1, 172, -10, 0, 1.5); } const B = art('olu_ktd_h'); if (B) roi(ctx, B, [2, 0, 3, 1, 2], ld ? 5 : 14, S, t, front, 13, false, 7); if (!ld && front) hat(ctx, 7, S, t, 'rgb(255,224,150)', 0.9, 126, true);
+    },
+    nk(ctx, S, t, front, ld, dir) {
+      if (!front) { quang(ctx, 'nk', S, t, 0.44, 1.08); const im = art('olu_knk_l'); if (im) treo(ctx, S, dir, -92, () => { const h = 122 * S, w = h * im.width / im.height, vo = 1 - 0.13 * (0.5 + 0.5 * Math.sin(t * 2.6)), m = im.width / 2; ctx.translate(0, Math.sin(t * 2.6 + 0.6) * 2.4 * S); const ve = (al) => { ctx.globalAlpha = al; for (const s of [-1, 1]) { ctx.save(); ctx.scale(vo, 1); ctx.transform(1, s * -0.05 * Math.sin(t * 2.6), 0, 1, 0, 0); ctx.drawImage(im, s < 0 ? 0 : m, 0, m, im.height, s < 0 ? -w / 2 : 0, -h / 2, w / 2, h); ctx.restore(); } }; ve(0.96); if (!ld) { ctx.globalCompositeOperation = 'lighter'; ve(0.24 + 0.14 * Math.sin(t * 2.6)); } }); }
+      const B = art('olu_knk_h'); if (B) roi(ctx, B, [0, 2, 1, 2, 3, 2], ld ? 5 : 13, S, t, front, 13, true, 8); if (!ld && front) hat(ctx, 8, S, t, 'rgb(255,204,96)', 1, 132, true);
+    },
+    nl(ctx, S, t, front, ld, dir, cls, mov) {
+      if (!front) { quang(ctx, 'nl', S, t, 0.38, 1.06); const im = art('olu_knl_l'); if (im) treo(ctx, S, dir, -92 + Math.sin(t * 1.3) * 3, () => { const h = 148 * S; dan(ctx, im, h * im.width / im.height, h, 0.93, 1, t); }); } daiLua(ctx, 'nl', S, t, front, 1, dir, mov);   // trăng, lụa đều trắng: không cộng sáng để người áo trắng còn nổi lên
+      const B = art('olu_knl_h'); if (B) roi(ctx, B, [0, 1, 3, 1, 0, 2], ld ? 4 : 12, S, t, front, 12, false, 8); if (!ld && front) hat(ctx, 6, S, t, 'rgb(236,255,250)', 0.9, 126, true);
+    },
+    tt(ctx, S, t, front, ld, dir) {
+      if (!front) { quang(ctx, 'tt', S, t, 0.36); const im = art('olu_ktt_l'); if (im) treo(ctx, S, dir, -88 + Math.sin(t * 1.4) * 2, () => { ctx.rotate(Math.sin(t * 0.8) * 0.05); const h = 164 * S; dan(ctx, im, h * im.width / im.height, h, 0.97, ld, t); }); }
+      const B = art('olu_ktt_h'); if (B) { luon(ctx, B, [[0, 27, 62, 36, 0.82, 13, 1], [1, 24, 74, 74, 0.94, 13, 1], [0, 22, 58, 112, 1.06, 14, 1], [1, 20, 84, 52, 0.7, 12, 1]].slice(0, ld ? 2 : 4), S, t, front); if (!ld) roi(ctx, B, [2, 3, 3], 9, S, t, front, 10, false, 8); } if (!ld && front) hat(ctx, 7, S, t, 'rgb(255,232,160)', 0.9, 126, true);
+    },
+    tu(ctx, S, t, front, ld, dir) {
+      if (!front) { quang(ctx, 'tu', S, t, 0.4, 1.06); linhAnh(ctx, 'olu_ktu_l', t * 0.8, S, ld, dir >= 5 && dir <= 7 ? -1 : 1, 186, 16, 0, 0.42); } const im = art('olu_ktu_h');
+      if (im) { const c = im.width / 4; for (let i = 0; i < (ld ? 1 : 2); i++) { const a = t * 1.02 + i * Math.PI, z = Math.sin(a); if ((z >= 0) !== front) continue; const f = (Math.floor(t * 20) + i * 7) & 15, w = 52 * S * (1 + 0.16 * z), r = 72 * S, lat = Math.sign(z || 1) * Math.min(1, 0.3 + Math.abs(z) * 1.5); ctx.save(); ctx.globalAlpha = 0.97; ctx.translate(Math.cos(a) * r, -12 * S + z * r * SQ); ctx.scale(lat, 1); ctx.drawImage(im, (f & 3) * c, (f >> 2) * c, c, c, -w / 2, -w * 0.62, w, w); ctx.restore(); } }
+      if (!ld && front) { hat(ctx, 8, S, t, 'rgb(224,244,255)', 1, 130, true); hat(ctx, 4, S, t * 0.8 + 3, 'rgb(150,214,255)', 1.1, 118, true); }
+    },
+    dh(ctx, S, t, front, ld, dir, cls, mov) {
+      if (!front) { quang(ctx, 'dh', S, t, 0.5, 1.12); const im = art('olu_kdh_l'); if (im) treo(ctx, S, dir, -90, () => { ctx.save(); ctx.scale(1, 0.94); ctx.rotate(-t * 0.32); const d = 178 * S; dan(ctx, im, d, d, 0.92, ld, t, 0.3); ctx.restore(); }); } daiLua(ctx, 'dh', S, t, front, ld, dir, mov);
+      const B = art('olu_kdh_h'); if (B) { luon(ctx, B, [[2, 34, 70, 44, 1.25, 12, 1], [1, 17, 58, 92, 0.9, 9, 0], [2, 26, 82, 104, 1.05, 12, 1]].slice(0, ld ? 1 : 3), S, t, front); roi(ctx, B, [0, 3, 0, 1], ld ? 5 : 14, S, t, front, 10, true, 7); }
+    },
+    cv(ctx, S, t, front, ld, dir) {
+      if (!front) { quang(ctx, 'cv', S, t, 0.46, 1.1); const im = art('olu_kcv_l'); if (im) treo(ctx, S, dir, -90, () => { const c = im.height, d = 172 * S; const vong = (i, g, z = 1) => { ctx.save(); ctx.rotate(g); ctx.drawImage(im, i * c, 0, c, c, -d * z / 2, -d * z / 2, d * z, d * z); ctx.restore(); }; ctx.globalAlpha = 0.95; vong(0, t * 0.22); vong(1, -t * 0.34); vong(2, t * 0.6); if (!ld) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.2 + 0.12 * Math.sin(t * 2.2); vong(0, t * 0.22); vong(1, -t * 0.34); vong(2, t * 0.6); } }); }
+      const B = art('olu_kcv_h'); if (B) { luon(ctx, B, [[0, 23, 66, 40, 0.8, 7, 0], [1, 17, 80, 78, -0.62, 3, 0], [2, 20, 58, 112, 1, 7, 0]].slice(0, ld ? 2 : 3), S, t, front); if (!ld) roi(ctx, B, [3], 7, S, t, front, 9, true, 8); } if (!ld && front) hat(ctx, 6, S, t, 'rgb(214,176,255)', 1, 126, true);
+    },
+    tl(ctx, S, t, front, ld, dir) {
+      if (!front) { quang(ctx, 'tl', S, t, 0.36); const im = art('olu_ktl_l'); if (im) treo(ctx, S, dir, -86 + Math.sin(t * 1.3) * 1.6, () => { ctx.rotate(Math.sin(t * 0.9) * 0.045); const h = 172 * S; dan(ctx, im, h * im.width / im.height, h, 0.98, 1, t); }); }
+      const B = art('olu_ktl_h'); if (B) { luon(ctx, B, [[0, 28, 64, 40, 0.84, 13, 1], [1, 24, 76, 80, 0.98, 13, 1], [0, 21, 58, 116, 1.1, 14, 1]].slice(0, ld ? 1 : 3), S, t, front); roi(ctx, B, [2, 2, 3], ld ? 5 : 13, S, t, front, 11, false, 8); } if (!ld && front) hat(ctx, 5, S, t, 'rgb(255,220,232)', 0.9, 126, true);
+    },
+  };
+}

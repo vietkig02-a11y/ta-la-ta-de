@@ -4,22 +4,22 @@
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; mỗi dòng tiềm năng chứa được bao nhiêu điểm tùy cấp linh thú, cả bốn dòng đều đầy được. Linh châu không khóa, đem bán ở chợ được.
 // · Thôn phệ: cho linh thú ăn trang bị thừa, mỗi món cho năng lượng theo phẩm và bậc; có độ no vơi dần theo giờ và giới hạn mỗi ngày.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import './oldata.js?v=337357';
-import { orbTru } from './olkhoa.js?v=337357';
-import { W, H, bus } from './core.js?v=337357';
-import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=337357';
-import { ui, button, toast, note, FONT } from './ui.js?v=337357';
-import { save } from './quest.js?v=337357';
-import { PETS, EGGS, drawPet, addPet } from './pets.js?v=337357';
-import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=337357';
-import { olState } from './online.js?v=337357';
-import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=337357';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=337357';
-import { panel, txt, gbar } from './olui.js?v=337357';
-import { linhIcon, cell } from './olart.js?v=337357';
-import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=337357';
-import { serverNews, askBox } from './olbao.js?v=337357';
-import { tach } from './olngu.js?v=337357';
+import './oldata.js?v=347077';
+import { orbTru } from './olkhoa.js?v=347077';
+import { W, H, bus } from './core.js?v=347077';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=347077';
+import { ui, button, toast, note, FONT } from './ui.js?v=347077';
+import { save } from './quest.js?v=347077';
+import { PETS, EGGS, drawPet, addPet } from './pets.js?v=347077';
+import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=347077';
+import { olState } from './online.js?v=347077';
+import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=347077';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=347077';
+import { panel, txt, gbar } from './olui.js?v=347077';
+import { linhIcon, cell } from './olart.js?v=347077';
+import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=347077';
+import { serverNews, askBox } from './olbao.js?v=347077';
+import { tach } from './olngu.js?v=347077';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
@@ -201,11 +201,11 @@ function wrapL(ctx, s, x, y, w, sz, lh, col, n) { ctx.font = `${sz}px ${FONT}`; 
 function wrap(ctx, s, cx, y, w, sz, lh, col, n) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = t => { if (i < n) txt(ctx, t, cx, y + i * lh, sz, col, { align: 'center' }); i++; }; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { put(l); l = k; } else l = q; } if (l) put(l); }
 // ---------- BẢNG DANH HIỆU (Y) ----------
 export function drawTitlePanel(ctx, game) {
-  const st = game.state, o = pstate(st), w = 1010, h = 640, x = W / 2 - w / 2, y = H / 2 - h / 2, N = 8, P = Math.ceil(TITLES.length / N), pg = Math.min(P - 1, ui.tiPg || 0), got = TITLES.filter(t => tOk(o, t)).length;
+  const st = game.state, o = pstate(st), w = 1010, h = 640, x = W / 2 - w / 2, y = H / 2 - h / 2, N = 8, hop = globalThis.__olCosHop, TT = TITLES.filter(t => !t.cos || !hop || hop(t.cos, st.ol.cls)), P = Math.ceil(TT.length / N), pg = Math.min(P - 1, ui.tiPg || 0), got = TT.filter(t => tOk(o, t)).length;   // danh hiệu của trang phục nhân vật khác thì không bày ra
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.97 }); txt(ctx, 'Danh Hiệu', x + w / 2, y + 38, 24, GOLD, { align: 'center', bold: true });
   button(ctx, '✕', x + w - 46, y + 12, 34, 30, () => { ui.panel = null; }, { size: 14 });
-  txt(ctx, `Đã mở ${got}/${TITLES.length} · đeo một danh hiệu để nhận chỉ số và hiện chữ trên đầu, ẩn đi vẫn nhận đủ chỉ số`, x + w / 2, y + 62, 13, DIM, { align: 'center' });
-  TITLES.slice(pg * N, pg * N + N).forEach((t, i) => { const cx = x + 20 + (i % 2) * 488, cy = y + 78 + (i >> 1) * 124, ok = tOk(o, t), on = o.title === t.id;
+  txt(ctx, `Đã mở ${got}/${TT.length} · đeo một danh hiệu để nhận chỉ số và hiện chữ trên đầu, ẩn đi vẫn nhận đủ chỉ số`, x + w / 2, y + 62, 13, DIM, { align: 'center' });
+  TT.slice(pg * N, pg * N + N).forEach((t, i) => { const cx = x + 20 + (i % 2) * 488, cy = y + 78 + (i >> 1) * 124, ok = tOk(o, t), on = o.title === t.id;
     ctx.fillStyle = on ? 'rgba(255,220,140,0.14)' : 'rgba(255,255,255,0.045)'; ctx.beginPath(); ctx.roundRect(cx, cy, 482, 116, 10); ctx.fill(); if (on) { ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5; ctx.stroke(); }
     ctx.save(); if (!ok) ctx.globalAlpha = 0.42; drawPlaque(ctx, t, cx + 128, cy + (t.pl >= 8 ? 66 : 58), t.pl >= 8 ? 0.52 : 0.62, i * 7, !ok); ctx.restore();
     txt(ctx, t.req, cx + 256, cy + 32, 13, ok ? INK : DIM, { max: 218 }); txt(ctx, statTxt(t.b), cx + 256, cy + 54, 12.5, ok ? '#9fe68a' : DIM, { max: 218 });
@@ -221,6 +221,6 @@ globalThis.__olDrawPet = (ctx, a) => drawPet(ctx, a);
 // danh hiệu trên đầu chính mình
 export function drawOwnTitle(ctx, game) {
   const p = game.player, sc = game.scene; if (!p || !sc || p.hidden || p.dead) return; const o = pstate(game.state), t = TB[o.title]; if (!t || !tOk(o, t) || o.noTi) return;
-  const lift = p._thuUp || p._lift || 0, cao = { h: 30, v: 30, z: 16, q: 14, s: 10 }[globalThis.__olMucOn ? globalThis.__olMucOn(o) : ''] || 0, [sx, sy] = sc.toScreen(p.x, p.y - (150 + cao) * sc.scaleAt(p.y) - lift); drawPlaque(ctx, t, sx, sy - 16, 0.52, 3);   // cao: huyết long, đầu lâu, vầng trăng, vòng lụa vươn trên đầu thì nhấc danh hiệu lên cho khỏi đè
+  const lift = p._thuUp || p._lift || 0, cao = { h: 30, v: 30, z: 16, q: 14, s: 10, td: 20, nk: 6, nl: 16, tt: 14, tu: 32, dh: 14, cv: 14, tl: 14 }[globalThis.__olMucOn ? globalThis.__olMucOn(o) : ''] || 0, [sx, sy] = sc.toScreen(p.x, p.y - (150 + cao) * sc.scaleAt(p.y) - lift); drawPlaque(ctx, t, sx, sy - 16, 0.52, 3);   // cao: huyết long, đầu lâu, vầng trăng, vòng lụa vươn trên đầu thì nhấc danh hiệu lên cho khỏi đè
 }
 globalThis.__olToggleMount = toggleMount;

@@ -10,18 +10,19 @@
 //  Chính đạo: mây tím, sét lam vàng, rồng vàng phượng lửa · Ma đạo: mây máu, ma lôi đỏ, ma long, oan hồn, quỷ tướng, huyết tế đại trận
 //  Tranh vẽ bằng Gemini: pfx/pfx_x16_kp_* (chính đạo) · dm_* (ma đạo) · kr_* (rồng, olrong.js)
 // ============================================================
-import { W, H, bus, input, assets, gfx, dir8 } from './core.js?v=337357';
-import { fx, PFX } from './combat.js?v=337357';
-import { button, FONT, ui } from './ui.js?v=337357';
-import { skImg, skDropFilm } from './olskfx.js?v=337357';
-import { zigzag } from './olforge.js?v=337357';
-import { olBranch } from './oldata.js?v=337357';
-import { KPA_ART, beamArt, ribbonArt } from './olkpa.js?v=337357';
-import { streams3, gl3ok } from './olgl.js?v=337357';
-import { coilDragon, orbitDragon } from './olrong.js?v=337357';
-import { INK_ART, inkArt, inkRelease, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=337357';
-import { TL, T1, T2, gather, CANH_ART, canhRelease, canhGround, skyVeil, bigChu, gate } from './olkcanh.js?v=337357';
-import { T_CT, pillarK, TS, RAW2, NAMES2, tienArt, ghosts, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, beasts, giantEyes, eyeArt, bagua, pillars, mainPillar, dragons4, heavenStage, heavenCoil, finBack, finFront, finDragons } from './oltien.js?v=337357';
+import { W, H, bus, input, assets, gfx, dir8 } from './core.js?v=347077';
+import { fx, PFX } from './combat.js?v=347077';
+import { button, FONT, ui } from './ui.js?v=347077';
+import { skImg, skDropFilm } from './olskfx.js?v=347077';
+import { zigzag } from './olforge.js?v=347077';
+import { olBranch } from './oldata.js?v=347077';
+import { KPA_ART, beamArt, ribbonArt } from './olkpa.js?v=347077';
+import { streams3, gl3ok } from './olgl.js?v=347077';
+import { coilDragon, orbitDragon } from './olrong.js?v=347077';
+import { rong3ok, rong3Tai, dungRong, veRong, chieuRong, DuongBay } from './olrong3.js?v=347077';
+import { INK_ART, inkArt, inkRelease, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=347077';
+import { TL, T1, T2, gather, CANH_ART, canhRelease, canhGround, skyVeil, bigChu, gate } from './olkcanh.js?v=347077';
+import { T_CT, pillarK, TS, RAW2, NAMES2, tienArt, ghosts, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, beasts, giantEyes, eyeArt, bagua, pillars, mainPillar, dragons4, heavenStage, heavenCoil, finBack, finFront, finDragons } from './oltien.js?v=347077';
 
 const ARX = 250, ARY = 150, SQ = 0.55;        // vòng trận (đơn vị bản đồ) · độ dẹt góc nhìn 2.5D
 const T_BURST = 1.7, T_PT = 7;                   // vượt kiếp: lúc cột sáng bùng nổ · lúc pháp tướng hiện trong cột
@@ -65,7 +66,7 @@ const HERO = {
 };
 const PT_H = { pt_tdu: 540, pt_mt: 560, pt_td: 520 }, PT_UP = { pt_tdu: 26, pt_mt: 22, pt_td: 30 };   // cao và nhấc thêm: pháp tướng có mũ, vầng hào quang hoặc giang tay rộng
 const PT_HEAD = { pt_td: 0.11, pt_mt: 0.21, pt_nks: 0.27, pt_ttt: 0.16, pt_cvd2: 0.22, pt_cvd3: 0.2, pt_dhn: 0.2, pt_tdu: 0.226 };
-const artOf = br => [...CANH_ART(br), ...(br === 'm' ? [...KPA_ART, 'dm_sky', 'dm_eye', 'dm_clouds', 'dm_bolts', 'dm_impact', 'dm_loilong', 'dm_tran', 'dm_hon', 'kr_vm', 'kr_bm', ...INK_ART.m] : [...KPA_ART, 'kp_sky', 'kp_eye', 'kp_clouds', 'kp_bolts', 'kp_bolts_g', 'kp_impact', 'kp_impact_g', 'kp_loilong', 'dt_bagua', 'kr_v', 'kr_b', ...INK_ART.p])];
+const artOf = br => [...CANH_ART(br), ...(br === 'm' ? [...KPA_ART, 'dm_sky', 'dm_eye', 'dm_clouds', 'dm_bolts', 'dm_impact', 'dm_loilong', 'dm_tran', 'dm_hon', ...(gl3ok() ? [] : ['kr_vm', 'kr_bm']), ...INK_ART.m] : [...KPA_ART, 'kp_sky', 'kp_eye', 'kp_clouds', 'kp_bolts', 'kp_bolts_g', 'kp_impact', 'kp_impact_g', 'kp_loilong', 'dt_bagua', ...(gl3ok() ? [] : ['kr_v', 'kr_b']), ...INK_ART.p])];
 // mây rời trôi vào che trời: [ô trong tờ, x, y, cỡ, lật, trễ]
 const PUFFS = [
   [0, 40, 92, 430, 0, 0.3], [1, 1236, 108, 450, 0, 0.45], [2, 318, 18, 390, 1, 0.7], [3, 968, 6, 410, 1, 0.8],
@@ -109,6 +110,7 @@ function inArena(K, x, y, m = 0) {
 function need(K) {
   let ok = true; for (const k of [K.H.im, ...eyeArt(K.br), ...(K.tien ? [...tienArt(K.br), ...finArt(K.sp)] : artOf(K.br)), ...inkArt(K.br)]) if (!skImg(k)) ok = false;
   if ((!K.tien || K.sp.fin === 'co') && !assets.img['pfx/pfx_' + K.pt + '_b']) ok = false;
+  if (gl3ok()) rong3Tai();
   if (K.tien && !assets.real('ol_vk')) assets.lazy('ol_vk').catch(() => {});
   return ok;
 }
@@ -369,6 +371,24 @@ function coilStep(K, dt, sx, sy) {
   for (const f of ['x', 'y', 'R', 'len', 'tilt', 'w']) C[f] += (T[f] - C[f]) * q;
   C.th += C.w * dt; C.t = t; return C;
 }
+// RỒNG 3D: một con duy nhất bay liền một mạch từ lúc hiện thân tới hết cảnh (olrong3.js) · đích đến theo từng hồi:
+//  tụ linh khí: từ trời cao sà xuống lượn vòng · thiên lôi: lượn dưới mắt kiếp vân · vượt kiếp: bay nhanh dần, bổ xuống chân cột, cuốn quanh cột vút lên, ngẩng đầu gầm · pháp tướng hiện: rời cột, lượn vòng rộng bao quanh
+function rongDich(K, w, sy, B) {
+  const cao = y => Math.max(70, (sy - y) / 0.98);
+  if (K.phase === 'intro') return { R: 470, y: cao(Math.max(180, sy - 300)), v: 560, k: 1.4 };
+  if (K.phase === 'lose') return { R: 640, y: 1300, v: 1000, k: 1.6 };
+  if (K.phase !== 'win') return { R: 500, y: cao(188), v: 470, k: 1.6 };
+  const dinh = cao(168); if (w < T_BURST) return { R: 430, y: 290, v: 660, k: 2 };
+  if (w < T_BURST + 1) return { R: 158, y: 84, v: 980, k: 3.4, ky: 3, song: 8 };
+  if (w < 4.9) return { R: 158, y: Math.min(dinh, 84 + (w - T_BURST - 1) * (dinh - 84) / 2), v: 900, k: 3, ky: 5, song: 5 };
+  if (w < T_PT - 0.4) { const d = ((0.3 - B.a) % 6.2832 + 6.2832) % 6.2832; if (d < 0.3 || d > 6) K.r3.the = 1; if (K.r3.the && !K.r3.gam) { K.r3.gam = 1; sfx('b_rong'); shake(12); } return { R: 192, y: dinh, v: K.r3.the ? 105 : clamp(d * 420, 160, 900), k: 2.6, song: 5, kv: K.r3.the ? 7 : 4 }; }
+  return { R: 430, y: cao(sy - 190), v: 640, k: 1.4, song: 20 };   // vòng cuối đi ngang tà áo pháp tướng, không che mặt
+}
+function rongBay(K, dt, sx, sy) {
+  if (K.t < T1.rong) return null; const w = K.phase === 'win' ? K.t - K.tEnd : 0; if (!K.r3) K.r3 = { B: new DuongBay({ a: 3.5, R: 1050, y: 1100, v: 760, k: 1.2, truoc: 5 }), x: sx, y: sy, n: -1 }; const Q = K.r3, B = Q.B; if (Q.n === K.t) return Q; Q.n = K.t;
+  if (dt) { const q = 1 - Math.exp(-dt * 3); Q.x += ((K.phase === 'storm' ? 644 : sx) - Q.x) * q; Q.y += (sy - Q.y) * q; B.buoc(dt, rongDich(K, w, sy, B)); }
+  const cu = 1 - ramp(B.R, 175, 170), sang = K.phase === 'win' ? 0.4 + 0.6 * ramp(w, T_BURST - 0.2, 0.5) : 0.4; Q.D = dungRong({ at: s => B.at(s), len: 2080, r: 34, t: K.t, br: K.br, ra: 0.25 + 0.5 * cu, song: 1 - 0.72 * cu, sang, chop: Math.min(1, K.flash || 0), tr: [0, 640] }); Q.cam = { x: Q.x, y: Q.y, k: 1 }; return Q;
+}
 function creatures(ctx, K, front, dt, sx, sy, z) {
   const C = K.coil; if (!C || K.t < T1.rong) return; const a = ramp(K.t, T1.rong, 0.8), w = K.phase === 'win' ? K.t - K.tEnd : 0, win = K.phase === 'win', ma = K.br === 'm';
   // on: rồng cuốn chặt cột (từ lúc cột sáng bùng nổ tới trước khi pháp tướng hiện) · fly: rồng bay vòng
@@ -379,9 +399,12 @@ function creatures(ctx, K, front, dt, sx, sy, z) {
   const F = K.fly || (K.fly = { R: 250, y: -200, x: sx }), fq = 1 - Math.exp(-(dt || 0) * 2.6), F1 = win ? { R: w > T_PT - 0.5 ? 380 : 288, y: Math.max(130, sy - (w > T_PT - 0.5 ? 300 : 330)), x: sx } : K.phase === 'storm' ? { R: 330, y: 138, x: 644 } : { R: 262, y: Math.max(110, sy - 318), x: sx }; if (dt) for (const k in F1) F[k] += (F1[k] - F[k]) * fq;
   const P = { x: F.x, y: F.y, R: F.R, rise: 13, k: 0.6, tilt: 0.2, th: C.th * 1.12 + Math.PI * 0.95, t: K.t };
   const pal = f => ma ? ghosts(ctx, K.t, f, a * 0.95, win ? 430 : 520, F.y + 90, [sx, sy - (win ? 170 : 60)], 16) : drawPhoenixCoil(ctx, P, f, a);
-  if (front) { pal(true); if (fly > 0.01) orbitDragon(ctx, K.br, C, true, a * fly); coil(true); } else { if (fly > 0.01) orbitDragon(ctx, K.br, C, false, a * fly); coil(false); pal(false); }
+  const r3 = rong3ok(ctx) ? rongBay(K, dt, sx, sy) : null;
+  if (r3) { if (front) { pal(true); veRong(ctx, [r3.D], r3.cam, true, a); } else { veRong(ctx, [r3.D], r3.cam, false, a); pal(false); } }
+  else if (front) { pal(true); if (fly > 0.01) orbitDragon(ctx, K.br, C, true, a * fly); coil(true); } else { if (fly > 0.01) orbitDragon(ctx, K.br, C, false, a * fly); coil(false); pal(false); }
   // tàn lửa, kim sa rơi theo
-  if (front && dt && Math.random() < (gfx.low ? 0.35 : 0.8)) { const th = C.th - Math.random() * C.len / C.R, zz = Math.sin(th), R = on > 0.5 ? 150 : C.R;
+  if (r3 && front && dt) for (let i = 0; i < 2; i++) { const P0 = r3.D.C, [px, py] = chieuRong(r3.cam, P0[Math.floor(Math.random() * P0.length * 0.9)]); K.parts.push({ x: px + rand(-16, 16), y: py + rand(-14, 14), vx: rand(-26, 26), vy: rand(-26, 40), g: 46, born: K.t, life: rand(0.6, 1.3), col: pick(ma ? [[255, 60, 40], [255, 120, 60], [170, 30, 255]] : [[255, 215, 100], [255, 246, 190], [255, 150, 60]]), s: rand(1.8, 4.2) }); }
+  if (!r3 && front && dt && Math.random() < (gfx.low ? 0.35 : 0.8)) { const th = C.th - Math.random() * C.len / C.R, zz = Math.sin(th), R = on > 0.5 ? 150 : C.R;
     K.parts.push({ x: (on > 0.5 ? sx : C.x) + Math.cos(th) * R, y: (on > 0.5 ? sy - 60 - Math.random() * 320 : C.y) + zz * R * C.tilt, vx: rand(-30, 30), vy: rand(-20, 60), g: 60, born: K.t, life: rand(0.5, 1.2), col: pick(ma ? [[255, 60, 40], [255, 120, 60], [170, 30, 255]] : [[255, 215, 100], [255, 246, 190], [255, 150, 60]]), s: rand(2, 4.5) }); }
 }
 
