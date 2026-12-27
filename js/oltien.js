@@ -7,16 +7,16 @@
 //          · phượng hoàng xé trời · bốn băng long phóng lên cuộn một vòng → tiên giới hiện ra sau vết rách
 //  Ảnh Gemini: pfx/pfx_x16_dt_*
 // ============================================================
-import { W, H, gfx, assets, bus } from './core.js?v=373312';
-import { fx, PFX } from './combat.js?v=373312';
-import { FONT } from './ui.js?v=373312';
-import { skImg } from './olskfx.js?v=373312';
-import { drawInkMist, dyed } from './olink.js?v=373312';
-import { orbitDragons, coilDragon } from './olrong.js?v=373312';
-import { gl3ok } from './olgl.js?v=373312';
-import { T2, CANH_ART } from './olkcanh.js?v=373312';
-import { drawEyes, EYE_ART } from './olmat.js?v=373312';
-import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt } from './olkpa.js?v=373312';
+import { W, H, gfx, assets, bus } from './core.js?v=382582';
+import { fx, PFX } from './combat.js?v=382582';
+import { FONT } from './ui.js?v=382582';
+import { skImg } from './olskfx.js?v=382582';
+import { drawInkMist, dyed } from './olink.js?v=382582';
+import { orbitDragons, coilDragon, coilRise, pitch } from './olrong.js?v=382582';
+import { gl3ok } from './olgl.js?v=382582';
+import { T2, CANH_ART } from './olkcanh.js?v=382582';
+import { drawEyes, EYE_ART } from './olmat.js?v=382582';
+import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt } from './olkpa.js?v=382582';
 
 export const TS = T2.ts;                              // hết cảnh mở màn, thiên lôi bắt đầu
 export const RAW2 = [                                // 12 đạo: giây báo trước · bán kính · % máu · tia phụ · độ to · cấp · nghỉ sau đạo này. Thuần tia sét, đạo cuối có lôi long
@@ -269,17 +269,17 @@ export function finFront(ctx, K, t, w, S) {
   }
 }
 export function finDragons(ctx, K, t, w, S, front) {   // cảnh băng long: rồng lao từ đất lên, cuộn một vòng quanh cột sáng rồi xuyên mây
-  if (K.sp.fin !== 'long') return; const T = T_OPEN.long; if (w > T + 0.5) return; const u = ramp(w, 0.15, T), y = u < 0.36 ? lerp(H + 330, S.sy - 130, outQ(u / 0.36)) : u < 0.76 ? lerp(S.sy - 130, S.sy - 300, (u - 0.36) / 0.4) : lerp(S.sy - 300, -520, ((u - 0.76) / 0.24) ** 2); const a = ramp(w, 0.2, 0.25) * (1 - ramp(w, T, 0.5)); dragons4(ctx, K, front, { x: W / 2, y: y + 60, R: 780, th: 0.9 + ease(u) * TAU * 0.8, t, dy: 44, tilt: 0.2, fill: 0.5 }, a); coilDragon(ctx, K.br, { x: S.sx, y: y + 40, h: 520, t: t * 1.6, dye: K.sp.dr }, front, a);
+  if (K.sp.fin !== 'long') return; const T = T_OPEN.long; if (w > T + 0.5) return; const cao = u => u < 0.36 ? lerp(H + 330, S.sy - 130, outQ(u / 0.36)) : u < 0.76 ? lerp(S.sy - 130, S.sy - 300, (u - 0.36) / 0.4) : lerp(S.sy - 300, -520, ((u - 0.76) / 0.24) ** 2), u = ramp(w, 0.15, T), y = cao(u), goc = u => 0.9 + ease(u) * TAU * 0.8; const a = ramp(w, 0.2, 0.25) * (1 - ramp(w, T, 0.5)); dragons4(ctx, K, front, { x: W / 2, y: y + 60, R: 780, th: goc(u), t, dy: 44, tilt: 0.2, fill: 0.5, doc: pitch(cao, u, (goc(u + 0.02) - goc(u)) * 780 / 0.02) }, a); coilDragon(ctx, K.br, { x: S.sx, y: y + 40, h: 520, t: t * 1.6, dye: K.sp.dr }, front, a);
 }
 
 // một con rồng cuốn chặt lấy cột sáng; phần trước cột vẽ trước nhân vật để luôn thấy rõ người
-export function heavenCoil(ctx, K, t, w, S, front) { const T = T_OPEN[K.sp.fin], a = ease(ramp(w, T + 1.3, 0.8)), { sx, sy } = S; if (a <= 0) return; const h = Math.max(350, Math.min(520, sy - 22)); coilDragon(ctx, K.br, { x: sx, y: sy - 8 - h / 2, h, t: w - T - 0.7, dye: K.sp.dr }, front, a); }
+export function heavenCoil(ctx, K, t, w, S, front) { const T = T_OPEN[K.sp.fin], u = ramp(w, T + 1.3, 1), { sx, sy } = S; if (u <= 0) return; const h = Math.max(350, Math.min(520, sy - 22)); if (front && u > 0.7) ONCE(K, 'gam', () => { sfx('b_rong'); }); coilRise(ctx, K.br, { x: sx, y: sy - 8 - h / 2, h, t: w - T - 1.9, dye: K.sp.dr }, sy, u, front); }
 // ---------- TIÊN GIỚI ĐÃ MỞ: hạc, rồng, mây lành quanh nhân vật ----------
 export function heavenStage(ctx, K, t, w, S, front) {
   const T = T_OPEN[K.sp.fin], a = ramp(w, T + 1.1, 1), { sx, sy } = S; if (a <= 0) return;
   if (!front) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 9; i++) { const an = -Math.PI / 2 + (i - 4) * 0.23 + Math.sin(t * 0.3 + i) * 0.05, L = 900; ctx.globalAlpha = a * (0.06 + 0.04 * Math.sin(t * 0.9 + i * 1.7)); ctx.save(); ctx.translate(sx, -60); ctx.rotate(an + Math.PI); ctx.drawImage(strip(isMa(K) ? [255, 70, 50] : [255, 226, 150]), -46, -0, 92, L); ctx.restore(); } ctx.restore(); clouds(ctx, t, a, false, K.br); }
+  if (front) clouds(ctx, t, a, true, K.br);   // mây dưới chân vẽ trước, rồng lượt trước bay trên mặt mây: thấy trọn cả con
   cranes(ctx, K, t * 0.9 + 3, front, a * 0.96, 520, 262, front ? [sx, sy - 160] : null);
-  dragons4(ctx, K, front, { x: W / 2, y: lerp(sy + 240, sy - 196, ease(ramp(w, T + 1, 2.2))), R: 780, th: t * 0.6, t, dy: 22, tilt: 0.29, fill: 0.46 }, a);
+  const cao = w => lerp(sy + 240, sy - 196, ease(ramp(w, T + 1, 2.2))); dragons4(ctx, K, front, { x: W / 2, y: cao(w), R: 780, th: t * 0.6, t, dy: 22, tilt: 0.29, fill: 0.46, doc: pitch(cao, w, 468) }, a);
   if (!front) heavenCoil(ctx, K, t, w, S, false);
-  if (front) clouds(ctx, t, a, true, K.br);
 }

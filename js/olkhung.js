@@ -4,12 +4,13 @@
 // chứ không chạy khung hình sẵn. Tờ mảnh: assets/olr_<bộ>.webp + assets/olr.json (tools: /rig)
 //   đơn vị: 90 = cao từ chân tới cổ, 3 px / đơn vị; 5 hướng vẽ S SW W NW N (nhìn trái), 3 hướng còn lại lật gương
 // ============================================================
-import { assets, gfx } from './core.js?v=373312';
-import { Atlas } from './sprites.js?v=373312';
-import { art } from './olart.js?v=373312';
+import { assets, gfx } from './core.js?v=382582';
+import { Atlas } from './sprites.js?v=382582';
+import { art } from './olart.js?v=382582';
 
 // tỉ lệ người trong game (đầu to hơn, thân gọn hơn bản vẽ mẫu) cho cùng nét với các nhân vật khác
 export const PROP = { x: 1.15, y: 0.82, h: 1.4 };
+const PNK = { x: 1.18, y: 0.935, h: 1.3 }, prOf = look => look && look.mu && look.mu.startsWith('nks') ? PNK : PROP; let PR = PROP;   // Ngụy Khi Sương: đầu nhỏ, thân dài, chiều cao không đổi (PR: tỉ lệ của người đang vẽ)
 const Q = 3, YAW = [0, 0.785, 1.571, 2.356, 3.1416], K = 0.22, KA = 0.42;
 const V_OF = [0, 1, 2, 3, 4, 3, 2, 1], MIR = [0, 0, 0, 0, 0, 1, 1, 1];
 let META = null, REQ = false; const SHEET = new Map();
@@ -113,7 +114,8 @@ const UNDER = { td0: 1, td1: 1 };   // giày nằm dưới ống quần
 const L1 = 26.5, L2 = 21.3;
 // vẽ một dáng vào g (gốc = điểm chân, đơn vị → k px); look: { mu, ao, tay, quan, giay, dai } = mã bộ
 function paint(g, v, P, look, t, k, low, wp, gl = null) {
-  g.save(); g.scale(PROP.x, PROP.y); try {
+  PR = prOf(look);
+  g.save(); g.scale(PR.x, PR.y); try {
   const S = {}; for (const s of ['mu', 'ao', 'tay', 'quan', 'giay', 'dai']) { S[s] = need(look[s]); if (!S[s]) return false; }
   const gt = S.ao.J[v].g; if (gt && !P.fix) P = { ...P, lL: [P.lL[0] * gt, P.lL[1] * 0.8, P.lL[2] * gt, P.lL[3]], lR: [P.lR[0] * gt, P.lR[1] * 0.8, P.lR[2] * gt, P.lR[3]], lean: P.lean * 0.7 };   // áo dài: bước ngắn, chân không lộ ngoài vạt
   const th = YAW[v], cs = Math.cos(th), sn = Math.sin(th), A = S.ao, MA = A.J[v], prj = (l, y, f) => [l * cs - f * sn, y - K * (l * sn + f * cs)], back = sn, q = 1 / Q;
@@ -138,10 +140,10 @@ function paint(g, v, P, look, t, k, low, wp, gl = null) {
     const hp = Sq.J[v].hip[i] || Sq.J[v].hip[0], hx = v === 2 ? hp[0] * 0.5 + (far ? -0.9 : 0.3) : hp[0] * 0.92, hy = 54 + (far ? 0.7 : 0), d1 = dirV(L[0], L[1], side), d2 = dirV(L[2], L[3], side);
     const a = prj(d1[0] * L1, d1[1] * L1, d1[2] * L1), b = prj(d2[0] * L2, d2[1] * L2, d2[2] * L2); const bo = () => bone(far ? Sg.dk : Sg.im, pb, hx + a[0], hy + a[1], b[0], b[1]), tb = () => bone(far ? Sq.dk : Sq.im, pt, hx, hy, a[0], a[1]); if (!pt) bo(); else if (UNDER[look.giay] || v < 2 && L[2] < -0.45) { bo(); tb(); } else { tb(); bo(); } };   // nhìn từ trước: ống chân co ra sau thì khuất sau đùi
   // binh khí trong tay: hướng 3D → chiếu xuống mặt vẽ; bỏ méo theo tỉ lệ người
-  const wSpr = (hx, hy, ang, sx, sy, dy = 0, al = 1) => { const [c, gx, gy, u] = wp.S, [ox, oy] = X(hx, hy), z = u * k; g.save(); g.translate(ox, oy); g.scale(1 / PROP.x, 1 / PROP.y); g.rotate(ang); g.scale(sx, sy); if (al < 1) g.globalAlpha *= al; g.drawImage(wp.im, c * 200, 0, 200, 360, -gx * z, (-gy + dy) * z, 200 * z, 360 * z); g.restore(); };
+  const wSpr = (hx, hy, ang, sx, sy, dy = 0, al = 1) => { const [c, gx, gy, u] = wp.S, [ox, oy] = X(hx, hy), z = u * k; g.save(); g.translate(ox, oy); g.scale(1 / PR.x, 1 / PR.y); g.rotate(ang); g.scale(sx, sy); if (al < 1) g.globalAlpha *= al; g.drawImage(wp.im, c * 200, 0, 200, 360, -gx * z, (-gy + dy) * z, 200 * z, 360 * z); g.restore(); };
   const hold = (side, hx, hy, z, d) => { if (!wp || !wp.im) return; const K_ = wp.S[4];
     if (K_ === 'cam' || (K_ !== 'two' && side > 0)) return;
-    const dx = (d[0] * cs - d[2] * sn) * PROP.x, dy = -(d[1] - KA * (d[0] * sn + d[2] * cs)) * PROP.y, m = Math.hypot(dx, dy); wSpr(hx, hy, Math.atan2(dy, dx) + Math.PI / 2, 1, Math.max(0.42, Math.min(1, m))); };
+    const dx = (d[0] * cs - d[2] * sn) * PR.x, dy = -(d[1] - KA * (d[0] * sn + d[2] * cs)) * PR.y, m = Math.hypot(dx, dy); wSpr(hx, hy, Math.atan2(dy, dx) + Math.PI / 2, 1, Math.max(0.42, Math.min(1, m))); };
   // tay
   const arm = side => { const a = side > 0 ? P.aL : P.aR, i = idx(side), far = (v === 1 || v === 2 || v === 3) && side < 0, St = S.tay, pu = MA.p['ua' + i], pf = St.J[v].p['fa' + i]; if (!pu || !pf) return;
     const rest = MA.sh[i] || MA.sh[0], h0 = prj(side * 8.4, rest[1], 0), h1 = prj(...tor(side * 8.4, rest[1], 0)); let sx = rest[0] + h1[0] - h0[0], sy = rest[1] + (h1[1] - h0[1]); if (v === 2 && far) { sx -= 0.8; sy += 0.8; }
@@ -154,7 +156,7 @@ function paint(g, v, P, look, t, k, low, wp, gl = null) {
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = low ? 'medium' : 'high';
   // cổ: điểm gắn đầu
   const nr = prj(...tor(0, 90, 0)), n0 = prj(0, 90, 0), nx = MA.nk[0] + nr[0] - n0[0], ny = 90 + nr[1] - n0[1], M = S.mu, MM = M.J[v], hz = 1;
-  const hd = f => { const [ox, oy] = X(nx, ny); g.save(); g.translate(ox, oy); g.scale(PROP.h / PROP.x, PROP.h / PROP.y); f(); g.restore(); };
+  const hd = f => { const [ox, oy] = X(nx, ny); g.save(); g.translate(ox, oy); g.scale(PR.h / PR.x, PR.h / PR.y); f(); g.restore(); };
   const hair = n => { const p = MM.p[n || 'hr']; if (!p) return; const hl = MM.hl || (p[3] - p[5]) * q; hd(() => { const H = P.hair, o = u => { const d = Math.max(0, (u * p[3] - p[5]) * q / hl), w = Math.pow(d, 1.4); return [(H * 11 * back + (wind * 1.5 + (P.ph != null ? Math.sin(P.ph * 2 - d * 2.5) * 1.2 : 0))) * w, H * 5 * w + (MM.hl ? 0.3 * hl * Math.pow(d, 1.5) : 0)]; }; strips(M.im, p, low ? 5 : 8, null, p[5], o, u => 1 + H * 0.12 * u * Math.abs(cs)); }); };
   if (v < 3) hair('hb');
   for (const s of [-1, 1]) if (behind(s)) arm(s);
@@ -171,7 +173,7 @@ function paint(g, v, P, look, t, k, low, wp, gl = null) {
   const body = f => { const [ox, oy] = X(0, waist); g.save(); g.translate(ox, oy); g.rotate(ln); g.scale(1 - Math.abs(st) * 0.06, sq); f(); g.restore(); };
   body(() => { const p = MA.p.to; put(A.im, p, p[8], p[9] - waist); if ((MA.bl || look.dai !== look.ao) && S.dai.J[v].p.be) { const D = S.dai.J[v], b = D.p.be, bw = D.bwb || D.bw, wA = MA.bw[1] - MA.bw[0], wD = bw[1] - bw[0], sx = wA / wD * 1.04, sy = (MA.bt[1] - MA.bt[0]) / (D.bt[1] - D.bt[0]); g.drawImage(S.dai.im, b[0], b[1], b[2], b[3], b[8] * sx * k, -(MA.bt[0] + (b[9] - D.bt[0]) * sy - waist) * k, b[2] * q * k * sx, b[3] * q * k * sy); } });
   const head = () => { const p = MM.p.hd; hd(() => { g.rotate(ln * 0.35 + P.nod * (v < 3 ? -1 : 1) * Math.abs(sn)); g.drawImage(M.im, p[0], p[1], p[2], p[3], -p[4] * q * k, -p[5] * q * k, p[2] * q * k, p[3] * q * k); }); };
-  const owl = () => { const p = MA.p.ow; if (!p) return; const [ox, oy] = X(nx, ny), w = 1.18 / PROP.x, h = 1.18 / PROP.y, bx = (p[4] - p[2] / 2) * q * k, by = (p[5] - p[3]) * q * k; g.drawImage(A.im, p[0], p[1], p[2], p[3], ox - bx - p[2] * q * k * w / 2, oy - by - p[3] * q * k * h + Math.sin(t * 2.3) * 0.3 * k, p[2] * q * k * w, p[3] * q * k * h); };
+  const owl = () => { const p = MA.p.ow; if (!p) return; const [ox, oy] = X(nx, ny), w = 1.18 / PR.x, h = 1.18 / PR.y, bx = (p[4] - p[2] / 2) * q * k, by = (p[5] - p[3]) * q * k; g.drawImage(A.im, p[0], p[1], p[2], p[3], ox - bx - p[2] * q * k * w / 2, oy - by - p[3] * q * k * h + Math.sin(t * 2.3) * 0.3 * k, p[2] * q * k * w, p[3] * q * k * h); };
   const fr = [-1, 1].filter(s => !behind(s)), hi = s => (s > 0 ? P.aL : P.aR)[0] > 1.8;
   const cam = () => { if (!wp || !wp.im || wp.S[4] !== 'cam') return; const c = prj(...tor(0, 62, 17)), bobC = Math.sin(t * 5) * 0.5, w0 = Math.max(0.5, Math.abs(cs)); wSpr(c[0], c[1] + bobC, -Math.PI / 2 + (v === 0 || v === 4 ? 0.04 : v === 2 ? 0.3 : 0.2), 0.8, w0); };
   if (v > 2) cam();
@@ -185,7 +187,7 @@ function tipOf(P, v, MA, side, S, q2) {
   const tor = (l, y, f) => { const l2 = l * ct + f * st, f2 = -l * st + f * ct, r = y - 60; return [l2, 60 + r * cl - f2 * sl, r * sl + f2 * cl]; }, legY = L => Math.cos(L[1]) * (L1 * Math.cos(L[0]) + L2 * Math.cos(L[2])), bob = P.fix ? 0 : Math.max(legY(P.lL), legY(P.lR)) + 6.2 + (P.dy > 0 ? P.dy : 0) - 54;
   const i = v === 2 ? 0 : v < 2 ? (side > 0 ? 1 : 0) : (side > 0 ? 0 : 1), rest = MA.sh[i] || MA.sh[0], h0 = prj(side * 8.4, rest[1], 0), h1 = prj(...tor(side * 8.4, rest[1], 0)), a = side > 0 ? P.aL : P.aR, tw = d => [d[0] * ct + d[2] * st, d[1], -d[0] * st + d[2] * ct], pr = (d, L) => [(d[0] * cs - d[2] * sn) * L, (d[1] - KA * (d[0] * sn + d[2] * cs)) * L];
   const pu = MA.p['ua' + i], pf = MA.p['fa' + i], ln_ = p => p ? Math.hypot(p[6] - p[4], p[7] - p[5]) / Q : 12, e = pr(tw(dirV(a[0] - P.lean * 0.6, a[1], side)), ln_(pu)), w = pr(tw(dirV(a[2] - P.lean * 0.6, a[3], side)), ln_(pf) * 1.12), d = pr(tw(dirV(a[2] + q2[0] - P.lean * 0.6, a[3] + q2[1], side)), 1), x = rest[0] + h1[0] - h0[0] + e[0] + w[0] - P.px * sn, y = rest[1] + h1[1] - h0[1] + e[1] + w[1] + bob - P.px * cs * K, L = (S[6] || S[2] - 10) * S[3];
-  return [x * PROP.x, -y * PROP.y, (x + d[0] * L) * PROP.x, -y * PROP.y - d[1] * L * PROP.y]; }
+  return [x * PR.x, -y * PR.y, (x + d[0] * L) * PR.x, -y * PR.y - d[1] * L * PR.y]; }
 function trail(g, v, MA, PS, S, k) {   // PS: các dáng từ cũ tới mới; vệt sáng cong liền mạch, đuôi mờ dần
   const two = S[4] === 'two', cr = (a, b, c, d, u) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
   for (const side of two ? [-1, 1] : [-1]) {
@@ -236,7 +238,7 @@ export class RigAtlas extends Atlas {
   sit(ctx, dir, x, y, scale, alpha = 1, moving = false, act = null) {
     if (act && act.f < this._f) { this.side ^= 1; this.vi++; } if (act) this._f = act.f; const an = act ? act.anim : 'sit';
     this.size(gfx.touch && scale <= 1.15 && gfx.view ? LO : 1, !!(act && this.weapon(an)));
-    this.k = ''; this._sit = this.seat(dir, moving, act); this._act = act; const ok = this.compose(an, dir, act ? act.f : 0); this._sit = null; this._act = null; this.k = ''; if (!ok) return false; ctx.save(); ctx.globalAlpha *= alpha; const z = this.res0 / this.z * scale; ctx.drawImage(this.img, x - this.ax * z, y - (this.ay - 55 * PROP.y * Q * this.z) * z, this.img.width * z, this.img.height * z); ctx.restore(); return true;
+    this.k = ''; this._sit = this.seat(dir, moving, act); this._act = act; const ok = this.compose(an, dir, act ? act.f : 0); this._sit = null; this._act = null; this.k = ''; if (!ok) return false; ctx.save(); ctx.globalAlpha *= alpha; const z = this.res0 / this.z * scale; ctx.drawImage(this.img, x - this.ax * z, y - (this.ay - 55 * prOf(this.look).y * Q * this.z) * z, this.img.width * z, this.img.height * z); ctx.restore(); return true;
   }
   // NGỒI KIẾT GIÀ trên lưng thú, đủ năm hướng, (x, y) là chỗ ngồi: hai tay kết ấn; act = { anim, f } khi niệm chiêu: chân vẫn khoanh, tay vung binh khí hoặc kết pháp quyết
   kietP(dir, moving, act, t = performance.now() / 1000) {
@@ -245,16 +247,16 @@ export class RigAtlas extends Atlas {
   }
   kiet(ctx, dir, x, y, scale, alpha = 1, moving = false, act = null) {
     if (act && act.f < this._f) { this.side ^= 1; this.vi++; } if (act) this._f = act.f; const an = act ? act.anim : 'sit'; this.size(gfx.touch && scale <= 1.15 && gfx.view ? LO : 1, !!(act && this.weapon(an)));
-    this.k = ''; this._sit = this.kietP(dir, moving, act); const ok = this.compose(an, dir, act ? act.f : 0); this._sit = null; this.k = ''; if (!ok) return false; ctx.save(); ctx.globalAlpha *= alpha; const z = this.res0 / this.z * scale; ctx.drawImage(this.img, x - this.ax * z, y - (this.ay - 50 * PROP.y * Q * this.z) * z, this.img.width * z, this.img.height * z); ctx.restore(); return true;
+    this.k = ''; this._sit = this.kietP(dir, moving, act); const ok = this.compose(an, dir, act ? act.f : 0); this._sit = null; this.k = ''; if (!ok) return false; ctx.save(); ctx.globalAlpha *= alpha; const z = this.res0 / this.z * scale; ctx.drawImage(this.img, x - this.ax * z, y - (this.ay - 50 * prOf(this.look).y * Q * this.z) * z, this.img.width * z, this.img.height * z); ctx.restore(); return true;
   }
   // ngồi kiết già thiền định, (x, y) là chỗ ngồi
   thien(ctx, x, y, scale, t = performance.now() / 1000) {
     const s = Math.sin(t * 1.5) * 0.5 + 0.5, a = [0.34, 0.3 + 0.02 * s, 1.12, -0.62], l = [1.32, 1.12, 1.42, -1.3], P = P_({ lean: 0.01 - 0.015 * s, nod: 0.03, aL: a, aR: a, lL: l, lR: l, kg: 1, hair: 0.06 + 0.05 * s, sk: 0.05, sp: 1.36, fix: 1, hs: 0.4 });
-    this.size(gfx.touch && scale <= 1.15 && gfx.view ? LO : 1); this.k = ''; this._sit = P; const ok = this.compose('sit', 0, 0); this._sit = null; this.k = ''; if (!ok) return false; const z = this.res0 / this.z * scale; ctx.drawImage(this.img, x - this.ax * z, y - (this.ay - 50 * PROP.y * Q * this.z) * z, this.img.width * z, this.img.height * z); return true;
+    this.size(gfx.touch && scale <= 1.15 && gfx.view ? LO : 1); this.k = ''; this._sit = P; const ok = this.compose('sit', 0, 0); this._sit = null; this.k = ''; if (!ok) return false; const z = this.res0 / this.z * scale; ctx.drawImage(this.img, x - this.ax * z, y - (this.ay - 50 * prOf(this.look).y * Q * this.z) * z, this.img.width * z, this.img.height * z); return true;
   }
   still(dir = 0) { this.size(1); this.k = ''; this.compose('idle', dir, 0); }
-  topH() { return (90 * PROP.y + 24 * PROP.h) * Q * this.res0; }
-  headBox() { this.still(0); const y = 90 * PROP.y * Q; return { x: AX - 66, y: AY - y - 104, s: 132 }; }
+  topH() { return (90 * prOf(this.look).y + 24 * prOf(this.look).h) * Q * this.res0; }
+  headBox() { this.still(0); const y = 90 * prOf(this.look).y * Q; return { x: AX - 66, y: AY - y - 104, s: 132 }; }
   source(tint) { return tint ? this.tinted(this.img, tint, tint) : this.img; }
 }
 // ---------- NGƯỜI KHÁC: chụp sẵn từng dáng, mỗi dáng chỉ ghép một lần rồi dán lại → đông người mặc đồ riêng vẫn nhẹ ----------
@@ -277,11 +279,11 @@ export class BakeAtlas extends Atlas {
   }
   sit(ctx, dir, x, y, scale, alpha = 1, moving = false, act = null) {
     if (act) return this.R.sit(ctx, dir, x, y, scale, alpha, moving, act); const d5 = dir > 4 ? 8 - dir : dir, f = moving ? Math.floor(performance.now() / 121) & 3 : 0, e = this.snap(`s${moving ? 1 : 0}|${d5}|${f}`, gfx.touch ? 0.5 : LO, false, r => { r._sit = r.seat(d5, moving, null, f * 0.121); const ok = r.compose('sit', d5, 0); r._sit = null; return ok; }, -72, 72, -132, 14); if (!e) return !!this.last; this.last = e;
-    ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); if (dir > 4) ctx.scale(-1, 1); const z = e.res * scale; ctx.drawImage(e.c, -e.ax * z, -(e.ay - 55 * PROP.y * RES / e.res * Q) * z, e.c.width * z, e.c.height * z); ctx.restore(); return true;
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); if (dir > 4) ctx.scale(-1, 1); const z = e.res * scale; ctx.drawImage(e.c, -e.ax * z, -(e.ay - 55 * prOf(this.R.look).y * RES / e.res * Q) * z, e.c.width * z, e.c.height * z); ctx.restore(); return true;
   }
   kiet(ctx, dir, x, y, scale, alpha = 1, moving = false, act = null) {   // người khác ngồi trên lưng thú: chụp sẵn, ra chiêu mới ghép trực tiếp
     if (act) return this.R.kiet(ctx, dir, x, y, scale, alpha, moving, act); const d5 = dir > 4 ? 8 - dir : dir, e = this.snap(`q${moving ? 1 : 0}|${d5}`, gfx.touch ? 0.5 : LO, false, r => { r._sit = r.kietP(d5, moving, null, 0.4); const ok = r.compose('sit', d5, 0); r._sit = null; return ok; }, -72, 72, -132, 14); if (!e) return !!this.last; this.last = e;
-    ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); if (dir > 4) ctx.scale(-1, 1); const z = e.res * scale; ctx.drawImage(e.c, -e.ax * z, -(e.ay - 50 * PROP.y * RES / e.res * Q) * z, e.c.width * z, e.c.height * z); ctx.restore(); return true;
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); if (dir > 4) ctx.scale(-1, 1); const z = e.res * scale; ctx.drawImage(e.c, -e.ax * z, -(e.ay - 50 * prOf(this.R.look).y * RES / e.res * Q) * z, e.c.width * z, e.c.height * z); ctx.restore(); return true;
   }
   topH() { return this.R.topH(); }
 }

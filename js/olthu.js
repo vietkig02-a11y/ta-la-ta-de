@@ -2,22 +2,22 @@
 //  · Phi kiếm: thứ duy nhất mua được bằng bạc của mình (cấp 30).
 //  · Thú cưỡi bang hội: Tiên Hạc, Kim Mao Sư Tử, Hỏa Phượng Hoàng. Mở cho cả bang bằng tiên thạch của mình hoặc bạc trong quỹ bang; ở trong bang mới cưỡi được.
 //  · THÚ và NGƯỜI là hai lớp tranh: thú có hoạt ảnh bay / chạy và ra đòn riêng (assets/mounts/tk_<thú>.webp, 5 hướng vẽ + 3 hướng lật gương),
-//    người chỉ một dáng ngồi thiền ghép lên chỗ đệm (ng_<nhân vật>.webp hình gốc · _t Vạn Hóa Tiên Y · _m Thủy Mặc Huyền Y · _h Huyết Mặc Tà Y · _q Kỳ Bào / Ma Tướng · _s Kiếm Tiên · _d Học Phủ · _z Chiến Cơ 3D · _x hình ma tu · đang hiện trang bị thì dùng bộ khung mặc đồ).
+//    người chỉ một dáng ngồi thiền ghép lên chỗ đệm (ng_<nhân vật>.webp hình gốc · _t Vạn Hóa Tiên Y · _m Thủy Mặc Huyền Y · _h Huyết Mặc Tà Y · _q Kỳ Bào / Ma Tướng · _s Kiếm Tiên · _d Học Phủ · _x hình ma tu · đang hiện trang bị thì dùng bộ khung mặc đồ).
 //  · Cận chiến: đánh thường là đòn của thú, người vẫn ngồi yên, tầm xa hơn một chút (thuDanh). Đánh xa: người phóng đạn từ lưng thú.
 //  · Tung chiêu: người niệm chiêu hoặc vung binh khí trên lưng thú, thú vẫn bay / chạy. Quyền sư thủ quyền ngang hông rồi tung quyền.
-import { W, H, bus, input, gfx } from './core.js?v=373312';
-import { addFx } from './combat.js?v=373312';
-import { ui, button, toast, note } from './ui.js?v=373312';
-import { save } from './quest.js?v=373312';
-import { mountAtlas, dropMount } from './pets.js?v=373312';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=373312';
-import { linhIcon, cell, art } from './olart.js?v=373312';
-import { tach } from './olngu.js?v=373312';
-import { askBox } from './olbao.js?v=373312';
-import { OL_CLASSES } from './oldata.js?v=373312';
-import { showFx } from './olshow.js?v=373312';
-import { nhMa } from './olnhuom.js?v=373312';
-import { dressOf } from './olvk.js?v=373312';
+import { W, H, bus, input, gfx } from './core.js?v=382582';
+import { addFx } from './combat.js?v=382582';
+import { ui, button, toast, note } from './ui.js?v=382582';
+import { save } from './quest.js?v=382582';
+import { mountAtlas, dropMount } from './pets.js?v=382582';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=382582';
+import { linhIcon, cell, art } from './olart.js?v=382582';
+import { tach } from './olngu.js?v=382582';
+import { askBox } from './olbao.js?v=382582';
+import { OL_CLASSES } from './oldata.js?v=382582';
+import { showFx } from './olshow.js?v=382582';
+import { nhMa } from './olnhuom.js?v=382582';
+import { dressOf } from './olvk.js?v=382582';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const THU = [

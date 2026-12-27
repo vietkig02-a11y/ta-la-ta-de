@@ -3,17 +3,17 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { assets, bus, gfx } from './core.js?v=373312';
-import { pfx, fitS, PFX, addFx, particle } from './combat.js?v=373312';
-import { dot } from './nhe.js?v=373312';
-import { dtGround, dtTop } from './oldt.js?v=373312';
-import { olSkills } from './oldata.js?v=373312';
-import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skImg, tail, tailRowOf } from './olskfx.js?v=373312';
-import { teleGround, teleTop } from './oltele.js?v=373312';
-import { ngGround } from './olng.js?v=373312';
-import { rezDraw } from './olsinh.js?v=373312';
-import { ccDraw } from './olcc.js?v=373312';
-import { showDraw } from './olshow.js?v=373312';
+import { assets, bus, gfx } from './core.js?v=382582';
+import { pfx, fitS, PFX, addFx, particle } from './combat.js?v=382582';
+import { dot } from './nhe.js?v=382582';
+import { dtGround, dtTop } from './oldt.js?v=382582';
+import { olSkills } from './oldata.js?v=382582';
+import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skImg, tail, tailRowOf } from './olskfx.js?v=382582';
+import { teleGround, teleTop } from './oltele.js?v=382582';
+import { ngGround } from './olng.js?v=382582';
+import { rezDraw } from './olsinh.js?v=382582';
+import { ccDraw } from './olcc.js?v=382582';
+import { showDraw } from './olshow.js?v=382582';
 
 const L = { craters: [], shots: [], pins: [], bites: [], rings: [], sp: [], motes: [], sid: null };
 // cấp sáng do đập đồ (olforge.js): w = vũ khí, b = toàn thân · 0…5

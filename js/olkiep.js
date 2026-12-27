@@ -10,22 +10,22 @@
 //  Chính đạo: mây tím, sét lam vàng, rồng vàng phượng lửa · Ma đạo: mây máu, ma lôi đỏ, ma long, oan hồn, quỷ tướng, huyết tế đại trận
 //  Tranh vẽ bằng Gemini: pfx/pfx_x16_kp_* (chính đạo) · dm_* (ma đạo) · kr_* (rồng, olrong.js)
 // ============================================================
-import { W, H, bus, input, assets, gfx, dir8 } from './core.js?v=373312';
-import { fx, PFX } from './combat.js?v=373312';
-import { button, FONT, ui } from './ui.js?v=373312';
-import { skImg, skDropFilm } from './olskfx.js?v=373312';
-import { zigzag } from './olforge.js?v=373312';
-import { olBranch } from './oldata.js?v=373312';
-import { KPA_ART, beamArt, ribbonArt } from './olkpa.js?v=373312';
-import { streams3, gl3ok } from './olgl.js?v=373312';
-import { coilDragon, orbitDragon } from './olrong.js?v=373312';
-import { rong3ok, rong3Tai, dungRong, veRong, chieuRong, DuongBay } from './olrong3.js?v=373312';
-import { INK_ART, inkArt, inkRelease, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=373312';
-import { TL, T1, T2, gather, CANH_ART, canhRelease, canhGround, skyVeil, bigChu, gate } from './olkcanh.js?v=373312';
-import { T_CT, pillarK, TS, RAW2, NAMES2, tienArt, ghosts, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, beasts, giantEyes, eyeArt, bagua, pillars, mainPillar, dragons4, heavenStage, heavenCoil, finBack, finFront, finDragons } from './oltien.js?v=373312';
+import { W, H, bus, input, assets, gfx, dir8 } from './core.js?v=382582';
+import { fx, PFX } from './combat.js?v=382582';
+import { button, FONT, ui } from './ui.js?v=382582';
+import { skImg, skDropFilm } from './olskfx.js?v=382582';
+import { zigzag } from './olforge.js?v=382582';
+import { olBranch } from './oldata.js?v=382582';
+import { KPA_ART, beamArt, ribbonArt } from './olkpa.js?v=382582';
+import { streams3, gl3ok } from './olgl.js?v=382582';
+import { coilDragon, coilRise, orbitDragon, pitch } from './olrong.js?v=382582';
+import { rongTai } from './olrongve.js?v=382582';
+import { INK_ART, inkArt, inkRelease, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=382582';
+import { TL, T1, T2, gather, CANH_ART, canhRelease, canhGround, skyVeil, bigChu, gate } from './olkcanh.js?v=382582';
+import { T_CT, pillarK, TS, RAW2, NAMES2, tienArt, ghosts, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, beasts, giantEyes, eyeArt, bagua, pillars, mainPillar, dragons4, heavenStage, heavenCoil, finBack, finFront, finDragons } from './oltien.js?v=382582';
 
 const ARX = 250, ARY = 150, SQ = 0.55;        // vòng trận (đơn vị bản đồ) · độ dẹt góc nhìn 2.5D
-const T_BURST = 1.7, T_PT = 7;                   // vượt kiếp: lúc cột sáng bùng nổ · lúc pháp tướng hiện trong cột
+const T_BURST = 1.7, T_PT = 7, T_VE = T_PT - 0.25;                   // vượt kiếp: lúc cột sáng bùng nổ · lúc pháp tướng hiện trong cột · lúc rồng rời cột bay vòng trở lại
 const T_STORM = T1.ts;                        // hết đoạn tụ linh khí, thiên lôi bắt đầu
 // mỗi đạo: giây báo trước · bán kính lõi · % máu nếu trúng lõi · số tia phụ · độ to · cấp · nghỉ sau đạo này mấy giây. Thuần tia sét, càng về sau càng nhiều tia; đạo cuối có lôi long
 const RAW = [
@@ -110,7 +110,7 @@ function inArena(K, x, y, m = 0) {
 function need(K) {
   let ok = true; for (const k of [K.H.im, ...eyeArt(K.br), ...(K.tien ? [...tienArt(K.br), ...finArt(K.sp)] : artOf(K.br)), ...inkArt(K.br)]) if (!skImg(k)) ok = false;
   if ((!K.tien || K.sp.fin === 'co') && !assets.img['pfx/pfx_' + K.pt + '_b']) ok = false;
-  if (gl3ok()) rong3Tai();
+  if (gl3ok()) rongTai(K.br);
   if (K.tien && !assets.real('ol_vk')) assets.lazy('ol_vk').catch(() => {});
   return ok;
 }
@@ -357,54 +357,35 @@ function drawSky(ctx, K, t, a, part) {
 }
 
 // ---------- rồng và phượng (ma đạo: ma long và oan hồn) quanh cột sáng ----------
-// tụ linh khí: rồng từ trời xoắn xuống quanh cột trên đầu người; thiên lôi: lượn vòng dưới mắt kiếp vân; vượt kiếp: bổ xuống, cuốn chặt cột sáng rồi gầm vang;
-// pháp tướng hiện thì rồng rời cột, bay vòng rộng ra bao quanh
+// tụ linh khí: rồng từ ngoài khung sà vào, lượn vòng ngang trời · thiên lôi: lượn dưới mắt kiếp vân · vượt kiếp: vút thẳng lên trời; cột sáng bùng nổ thì
+// từ trận pháp dưới chân trồi lên, cuốn quanh cột, ngẩng đầu gầm · pháp tướng hiện: phóng vọt lên khỏi khung rồi từ ngoài lượn lại, bay vòng rộng bao quanh
 function coilStep(K, dt, sx, sy) {
-  const t = K.t, w = K.phase === 'win' ? t - K.tEnd : 0; let T;
+  const t = K.t, win = K.phase === 'win', w = win ? t - K.tEnd : 0, nho = 20 * Math.sin(t * 0.85); let T;
   // vòng bay rộng hơn màn hình: rồng lượn ngang trời, lúc quay đầu thì đã khuất ngoài mép
-  if (K.phase === 'intro') T = { x: 640, y: lerp(-160, Math.max(150, sy - 268), ease(ramp(t, T1.rong, 2.4))), R: 790, len: 640, tilt: 0.1, w: 1.18, rt: 6 };
-  else if (K.phase === 'win') T = w < T_PT - 0.5 ? { x: 640, y: sy - 270, R: 760, len: 640, tilt: 0.12, w: 2.4, rt: 3.2 } : { x: 640, y: sy - 262, R: 780, len: 760, tilt: 0.24, w: 0.95, rt: 5 };
-  else if (K.phase === 'lose') T = { ...K.coil, y: -760, w: 2.4, rt: 1.4 };
-  else T = { x: 640, y: 178, R: 800, len: 660, tilt: 0.085, w: 0.98, rt: 1.7 };
-  const C = K.coil || (K.coil = { ...T, th: 3.5, t: 0 }), q = 1 - Math.exp(-dt * T.rt);
+  if (K.phase === 'intro') T = { x: 640, y: lerp(-170, Math.max(176, sy - 262), ease(ramp(t, T1.rong, 2.6))) + nho, R: 800, len: 940, tilt: 0.1, w: 0.95, rt: 9 };
+  else if (win) { if (K.yw == null) K.yw = K.coil ? K.coil.y : 186; T = w < T_VE ? { x: 640, y: lerp(K.yw, -640, ramp(w, 0, 1.6) ** 2), R: 800, len: 940, tilt: 0.09, w: 0.95 + 0.6 * ramp(w, 0, 1.2), rt: 14 } : { x: 640, y: sy - 236 + nho, R: 800, len: 1000, tilt: 0.2, w: 0.86, rt: 5 }; }
+  else if (K.phase === 'lose') T = { ...K.coil, y: -760, w: 1.6, rt: 1.4 };
+  else T = { x: 640, y: 188 + nho, R: 800, len: 940, tilt: 0.085, w: 0.9, rt: 1.7 };
+  const C = K.coil || (K.coil = { ...T, th: 0.58, t: 0, doc: 0 }), q = 1 - Math.exp(-dt * T.rt); if (win && w >= T_VE && !K.ve) { K.ve = 1; Object.assign(C, T, { th: 0.6, doc: 0 }); } const y0 = C.y;
   for (const f of ['x', 'y', 'R', 'len', 'tilt', 'w']) C[f] += (T[f] - C[f]) * q;
+  if (dt > 0) C.doc += (clamp(Math.atan2((C.y - y0) / dt, C.w * C.R), -1.1, 1.1) - C.doc) * (1 - Math.exp(-dt * 5));   // mình rồng chúc xuống, vút lên theo đường bay
   C.th += C.w * dt; C.t = t; return C;
-}
-// RỒNG 3D: một con duy nhất bay liền một mạch từ lúc hiện thân tới hết cảnh (olrong3.js) · đích đến theo từng hồi:
-//  tụ linh khí: từ trời cao sà xuống lượn vòng · thiên lôi: lượn dưới mắt kiếp vân · vượt kiếp: bay nhanh dần, bổ xuống chân cột, cuốn quanh cột vút lên, ngẩng đầu gầm · pháp tướng hiện: rời cột, lượn vòng rộng bao quanh
-function rongDich(K, w, sy, B) {
-  const cao = y => Math.max(70, (sy - y) / 0.98);
-  if (K.phase === 'intro') return { R: 470, y: cao(Math.max(180, sy - 300)), v: 560, k: 1.4 };
-  if (K.phase === 'lose') return { R: 640, y: 1300, v: 1000, k: 1.6 };
-  if (K.phase !== 'win') return { R: 500, y: cao(188), v: 470, k: 1.6 };
-  const dinh = cao(168); if (w < T_BURST) return { R: 430, y: 290, v: 660, k: 2 };
-  if (w < T_BURST + 1) return { R: 158, y: 84, v: 980, k: 3.4, ky: 3, song: 8 };
-  if (w < 4.9) return { R: 158, y: Math.min(dinh, 84 + (w - T_BURST - 1) * (dinh - 84) / 2), v: 900, k: 3, ky: 5, song: 5 };
-  if (w < T_PT - 0.4) { const d = ((0.3 - B.a) % 6.2832 + 6.2832) % 6.2832; if (d < 0.3 || d > 6) K.r3.the = 1; if (K.r3.the && !K.r3.gam) { K.r3.gam = 1; sfx('b_rong'); shake(12); } return { R: 192, y: dinh, v: K.r3.the ? 105 : clamp(d * 420, 160, 900), k: 2.6, song: 5, kv: K.r3.the ? 7 : 4 }; }
-  return { R: 430, y: cao(sy - 190), v: 640, k: 1.4, song: 20 };   // vòng cuối đi ngang tà áo pháp tướng, không che mặt
-}
-function rongBay(K, dt, sx, sy) {
-  if (K.t < T1.rong) return null; const w = K.phase === 'win' ? K.t - K.tEnd : 0; if (!K.r3) K.r3 = { B: new DuongBay({ a: 3.5, R: 1050, y: 1100, v: 760, k: 1.2, truoc: 5 }), x: sx, y: sy, n: -1 }; const Q = K.r3, B = Q.B; if (Q.n === K.t) return Q; Q.n = K.t;
-  if (dt) { const q = 1 - Math.exp(-dt * 3); Q.x += ((K.phase === 'storm' ? 644 : sx) - Q.x) * q; Q.y += (sy - Q.y) * q; B.buoc(dt, rongDich(K, w, sy, B)); }
-  const cu = 1 - ramp(B.R, 175, 170), sang = K.phase === 'win' ? 0.4 + 0.6 * ramp(w, T_BURST - 0.2, 0.5) : 0.4; Q.D = dungRong({ at: s => B.at(s), len: 2080, r: 34, t: K.t, br: K.br, ra: 0.25 + 0.5 * cu, song: 1 - 0.72 * cu, sang, chop: Math.min(1, K.flash || 0), tr: [0, 640] }); Q.cam = { x: Q.x, y: Q.y, k: 1 }; return Q;
 }
 function creatures(ctx, K, front, dt, sx, sy, z) {
   const C = K.coil; if (!C || K.t < T1.rong) return; const a = ramp(K.t, T1.rong, 0.8), w = K.phase === 'win' ? K.t - K.tEnd : 0, win = K.phase === 'win', ma = K.br === 'm';
   // on: rồng cuốn chặt cột (từ lúc cột sáng bùng nổ tới trước khi pháp tướng hiện) · fly: rồng bay vòng
-  const on = win ? ramp(w, T_BURST + 0.05, 0.3) * (1 - ramp(w, T_PT - 0.55, 0.5)) : 0, fly = win ? Math.max(1 - ramp(w, T_BURST - 0.05, 0.25), ramp(w, T_PT - 0.4, 0.7)) : 1;
+  const t0 = T_BURST - 0.04, on = win && w > t0 && w < T_VE, fly = !win || w >= T_VE || C.y > -560;
   // thân rồng vừa đúng khoảng từ mép trên màn hình tới chân cột
-  const H1 = clamp(sy - 22, 350, 520), coil = f => { if (on <= 0.01) return; const h = H1 * (0.82 + 0.18 * outQ(ramp(w, T_BURST + 0.05, 0.6))), up = ease(ramp(w, T_PT - 0.55, 0.6)) * 320; coilDragon(ctx, K.br, { x: sx, y: sy - 8 - h * 0.5 - up, h, t: w - T_BURST + 0.5 }, f, on * a); };
+  const h = clamp(sy - 22, 350, 520), di = ramp(w, T_VE - 0.85, 0.85) ** 3, coil = f => { if (!on) return; const o = { x: sx, y: sy - 8 - h * 0.5 - di * (sy + 150), h, t: w - T_BURST - 0.3, keo: 1 + 0.22 * di, song: 1 + 0.8 * di }; if (di > 0) coilDragon(ctx, K.br, o, f, a); else coilRise(ctx, K.br, o, sy, ramp(w, t0, 1), f, a); };
+  if (on && front && w > T_BURST + 0.75 && !K.gam) { K.gam = 1; sfx('b_rong'); shake(12); }
   // phượng (oan hồn) lượn vòng nhỏ hơn, phía trên đầu người
   const F = K.fly || (K.fly = { R: 250, y: -200, x: sx }), fq = 1 - Math.exp(-(dt || 0) * 2.6), F1 = win ? { R: w > T_PT - 0.5 ? 380 : 288, y: Math.max(130, sy - (w > T_PT - 0.5 ? 300 : 330)), x: sx } : K.phase === 'storm' ? { R: 330, y: 138, x: 644 } : { R: 262, y: Math.max(110, sy - 318), x: sx }; if (dt) for (const k in F1) F[k] += (F1[k] - F[k]) * fq;
   const P = { x: F.x, y: F.y, R: F.R, rise: 13, k: 0.6, tilt: 0.2, th: C.th * 1.12 + Math.PI * 0.95, t: K.t };
   const pal = f => ma ? ghosts(ctx, K.t, f, a * 0.95, win ? 430 : 520, F.y + 90, [sx, sy - (win ? 170 : 60)], 16) : drawPhoenixCoil(ctx, P, f, a);
-  const r3 = rong3ok(ctx) ? rongBay(K, dt, sx, sy) : null;
-  if (r3) { if (front) { pal(true); veRong(ctx, [r3.D], r3.cam, true, a); } else { veRong(ctx, [r3.D], r3.cam, false, a); pal(false); } }
-  else if (front) { pal(true); if (fly > 0.01) orbitDragon(ctx, K.br, C, true, a * fly); coil(true); } else { if (fly > 0.01) orbitDragon(ctx, K.br, C, false, a * fly); coil(false); pal(false); }
+  if (front) { pal(true); if (fly) orbitDragon(ctx, K.br, C, true, a); coil(true); } else { if (fly) orbitDragon(ctx, K.br, C, false, a); coil(false); pal(false); }
   // tàn lửa, kim sa rơi theo
-  if (r3 && front && dt) for (let i = 0; i < 2; i++) { const P0 = r3.D.C, [px, py] = chieuRong(r3.cam, P0[Math.floor(Math.random() * P0.length * 0.9)]); K.parts.push({ x: px + rand(-16, 16), y: py + rand(-14, 14), vx: rand(-26, 26), vy: rand(-26, 40), g: 46, born: K.t, life: rand(0.6, 1.3), col: pick(ma ? [[255, 60, 40], [255, 120, 60], [170, 30, 255]] : [[255, 215, 100], [255, 246, 190], [255, 150, 60]]), s: rand(1.8, 4.2) }); }
-  if (!r3 && front && dt && Math.random() < (gfx.low ? 0.35 : 0.8)) { const th = C.th - Math.random() * C.len / C.R, zz = Math.sin(th), R = on > 0.5 ? 150 : C.R;
-    K.parts.push({ x: (on > 0.5 ? sx : C.x) + Math.cos(th) * R, y: (on > 0.5 ? sy - 60 - Math.random() * 320 : C.y) + zz * R * C.tilt, vx: rand(-30, 30), vy: rand(-20, 60), g: 60, born: K.t, life: rand(0.5, 1.2), col: pick(ma ? [[255, 60, 40], [255, 120, 60], [170, 30, 255]] : [[255, 215, 100], [255, 246, 190], [255, 150, 60]]), s: rand(2, 4.5) }); }
+  if (front && dt && (on || fly)) for (let i = gfx.low ? 1 : 2; i--;) { if (Math.random() > 0.6) continue; const th = C.th - Math.random() * C.len / C.R, zz = Math.sin(th), R = on ? 150 : C.R;
+    K.parts.push({ x: (on ? sx : C.x) + Math.cos(th) * R, y: (on ? sy - 60 - Math.random() * 320 : C.y) + zz * R * C.tilt, vx: rand(-30, 30), vy: rand(-20, 60), g: 60, born: K.t, life: rand(0.5, 1.2), col: pick(ma ? [[255, 60, 40], [255, 120, 60], [170, 30, 255]] : [[255, 215, 100], [255, 246, 190], [255, 150, 60]]), s: rand(2, 4.5) }); }
 }
 
 // linh khí đổ về kết thành bát quái dưới chân; mỗi đạo sét giáng xuống thì sáng bừng
@@ -704,7 +685,7 @@ function drawTien(ctx, game, K, dt) {
     giantEyes(ctx, K, t, ramp(t, T2.eye, 1.6) * (1 - ga), ramp(t, T2.eye, 0.8) * (storm ? 1 - 0.2 * ramp(t, TS, 2) : 1) * (1 - ga), { t0: T2.eye + 0.4, aim: aim2, w: 900 }); gateNow(ctx, K, t, 0, 1);
     if (dk > 0) drawSky(ctx, K, tk, 1, 1);   // mây kiếp nằm sau núi: thánh thú luôn thấy rõ
     hills(ctx, K, t, false); beasts(ctx, K, t, false); cranes(ctx, K, t, false, ca);
-    const D = { x: lerp(sx, 644, ramp(t, TS, 1.4)), y: lerp(sy - 330 + 760 * (1 - ease(ramp(t, T2.rong - 0.1, 1.9))), 188, ramp(t, TS, 1.6)), R: 790, th: t * 0.82, t, dy: 28, tilt: 0.1, fill: 0.5 };
+    const yD = t => lerp(sy - 330 + 760 * (1 - ease(ramp(t, T2.rong - 0.1, 1.9))), 188, ease(ramp(t, TS, 1.6))), D = { x: lerp(sx, 644, ramp(t, TS, 1.4)), y: 0, R: 790, th: t * 0.82, t, dy: 28, tilt: 0.1, fill: 0.5 }; D.y = yD(t); D.doc = pitch(yD, t, 648);
     if (!storm) dragons4(ctx, K, false, D, dr);
     if (storm) dragons4(ctx, K, false, D, dr);
     // mưa gió

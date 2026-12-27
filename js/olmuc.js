@@ -8,16 +8,16 @@
 //  d THANH XUÂN HỌC PHỦ: hạc giấy, trang vở, cánh anh đào bay quanh · vòng hoa anh đào · mỗi bước nở một bông anh đào
 //  z NGÂN NGUYỆT CHIẾN CƠ: vầng trăng khuyết bạc sau lưng, ánh sao · nguyệt trận tám tuần trăng · mỗi bước nở một vầng trăng pha lê
 //  Tám trang phục theo từng nhân vật (mã hai chữ): xem olmuc2.js
-//  Tranh Gemini, đều nền trong: olu_mtc, olu_mxoay (4×4), olu_mtruc (4×4 lá), olu_mgon · olu_hvong, olu_hlinh, olu_hnet (3 dải), olu_hgon, olu_hhoa · olu_qvong, olu_lua_<phái>_f|s (4×4 khung: chính diện, nghiêng trái), olu_qbuom (8 nhịp × 4 người), olu_qgon · olu_vvong, olu_vso, olu_vgon · olu_svong, olu_skiem (4×4), olu_lua_s_f|s, olu_sgon · olu_dvong, olu_dhac (8 nhịp × hạc, hạc, trang vở, cánh đào), olu_dgon · olu_zvong, olu_znguyet, olu_zgon
+//  Tranh Gemini, đều nền trong: olu_mtc, olu_mxoay (4×4), olu_mtruc (4×4 lá), olu_mgon · olu_hvong, olu_hlinh, olu_hnet (3 dải), olu_hgon, olu_hhoa · olu_qvong, olu_lua_<phái>_f|s (4×4 khung: chính diện, nghiêng trái), olu_qbuom (8 nhịp × 4 người), olu_qgon · olu_vvong, olu_vso, olu_vgon · olu_svong, olu_skiem (4×4), olu_lua_s_f|s, olu_sgon · olu_dvong, olu_dhac (8 nhịp × hạc, hạc, trang vở, cánh đào), olu_dgon
 //  Đông người thì người khác chỉ còn vòng dưới chân, của mình luôn vẽ đủ
 // ============================================================
-import { gfx } from './core.js?v=373312';
-import { art } from './olart.js?v=373312';
-import { HX } from './olx.js?v=373312';
-import { RI, KIEU2, VONG2, CO2, QUAY2, SG2, DAU2, tao } from './olmuc2.js?v=373312';
+import { gfx } from './core.js?v=382582';
+import { art } from './olart.js?v=382582';
+import { HX } from './olx.js?v=382582';
+import { RI, KIEU2, VONG2, CO2, QUAY2, SG2, DAU2, tao } from './olmuc2.js?v=382582';
 
 const now = () => performance.now(), SQ = 0.27;
-const GL = {}, SG = { m: ['238,232,250,0.85', '214,204,240,0.4', '200,190,235,0'], h: ['255,120,104,0.7', '214,26,40,0.34', '120,0,14,0'], q: ['255,226,190,0.75', '255,150,160,0.34', '255,120,150,0'], v: ['255,90,70,0.62', '130,30,170,0.36', '60,0,90,0'], s: ['210,246,255,0.75', '120,206,255,0.34', '80,160,255,0'], d: ['255,240,214,0.7', '255,186,206,0.32', '255,160,190,0'], z: ['236,238,255,0.75', '168,150,255,0.34', '110,90,220,0'], kh: ['26,6,38,0.9', '34,8,48,0.45', '20,0,34,0'], ...SG2 };
+const GL = {}, SG = { m: ['238,232,250,0.85', '214,204,240,0.4', '200,190,235,0'], h: ['255,120,104,0.7', '214,26,40,0.34', '120,0,14,0'], q: ['255,226,190,0.75', '255,150,160,0.34', '255,120,150,0'], v: ['255,90,70,0.62', '130,30,170,0.36', '60,0,90,0'], s: ['210,246,255,0.75', '120,206,255,0.34', '80,160,255,0'], d: ['255,240,214,0.7', '255,186,206,0.32', '255,160,190,0'], kh: ['26,6,38,0.9', '34,8,48,0.45', '20,0,34,0'], ...SG2 };
 const sang = (k = 'm') => { if (GL[k]) return GL[k]; const c = GL[k] = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 4, 64, 64, 64); [0, 0.45, 1].forEach((v, i) => r.addColorStop(v, `rgba(${SG[k][i]})`)); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; };
 const H = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 // quấn một dải tranh nằm ngang quanh thân: u = 0 đuôi, 1 đầu · th góc của đầu · PH dài mấy radian · R bán kính · h cao so với gót · T bề dày
@@ -36,7 +36,7 @@ function vongDong(ctx, im, f, front, x, cy, w, sq, al, nghieng = 0, lat = 1) {
   const c = im.width / 4, i = ((Math.floor(f) % 16) + 16) % 16, h = w * sq; ctx.save(); ctx.globalAlpha = al; ctx.translate(x, -cy); if (nghieng) ctx.rotate(nghieng); if (lat < 0) ctx.scale(-1, 1); ctx.drawImage(im, (i % 4) * c, (i >> 2) * c + (front ? c / 2 : 0), c, c / 2, -w / 2, front ? 0 : -h / 2, w, h / 2); ctx.restore();
 }
 // ---------- VÒNG DƯỚI CHÂN ----------
-const VONG = { m: 'olu_mtc', h: 'olu_hvong', q: 'olu_qvong', v: 'olu_vvong', s: 'olu_svong', d: 'olu_dvong', z: 'olu_zvong', ...VONG2 }, CO = { m: 150, h: 158, q: 156, v: 166, s: 164, d: 156, z: 164, ...CO2 }, QUAY = { m: 0.42, h: 0.34, q: 0.26, v: -0.32, s: 0.3, d: 0.2, z: -0.24, ...QUAY2 };
+const VONG = { m: 'olu_mtc', h: 'olu_hvong', q: 'olu_qvong', v: 'olu_vvong', s: 'olu_svong', d: 'olu_dvong', ...VONG2 }, CO = { m: 150, h: 158, q: 156, v: 166, s: 164, d: 156, ...CO2 }, QUAY = { m: 0.42, h: 0.34, q: 0.26, v: -0.32, s: 0.3, d: 0.2, ...QUAY2 };
 export function mucVong(ctx, x, y, sc, al = 1, kieu = 'm') {
   const im = art(VONG[kieu]); if (!im) return; const S = sc / 0.85, t = now() / 1000, D = CO[kieu] * S; ctx.save(); ctx.translate(x, y + 2); ctx.scale(1, 0.43); ctx.imageSmoothingQuality = 'medium'; ctx.globalAlpha = (kieu === 'm' ? 0.42 : 0.5) * al; ctx.drawImage(sang(kieu), -D * 0.62, -D * 0.62, D * 1.24, D * 1.24);
   const u = (t * 0.36) % 1; if (!gfx.low) { ctx.save(); ctx.rotate(-t * QUAY[kieu] * 0.6); ctx.globalAlpha = 0.42 * (1 - u) * al; const d = D * (0.96 + 0.4 * u); ctx.drawImage(im, -d / 2, -d / 2, d, d); ctx.restore(); }
@@ -95,12 +95,6 @@ const HQ = {
     if (!ld) for (let i = 0; i < 11; i++) { const u = (t * (0.13 + i % 3 * 0.03) + H(i, 3)) % 1, a = i * 2.4 + t * (0.7 + i % 3 * 0.2), z = Math.sin(a); if ((z >= 0) !== front) continue; const r = (44 + i % 4 * 10) * S, w = (10 + i % 3 * 2.5) * S; ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * 0.96; ctx.translate(Math.cos(a) * r, (-138 + u * 144) * S + z * r * SQ); ctx.rotate(t * (0.7 + i % 3 * 0.3) + i * 2); ctx.drawImage(B, (Math.floor(t * 9 + i * 3) & 7) * c, 3 * c, c, c, -w / 2, -w / 2, w, w); ctx.restore(); }
     if (!ld && front) hat(ctx, 6, S, t, 'rgb(255,232,170)', 0.9, 126, true);
   },
-  // Ngân Nguyệt: vầng trăng khuyết bạc lơ lửng sau lưng, quay nghiêng thì dẹt lại và lùi ra sau
-  z(ctx, S, t, front, ld, dir) {
-    if (!front) { ctx.globalAlpha = 0.36 + 0.09 * Math.sin(t * 1.8); ctx.drawImage(sang('z'), -104 * S, -178 * S, 208 * S, 204 * S); const im = art('olu_znguyet');
-      if (im) { const k = [1, 0.8, 0.46, 0.8, 1, 0.8, 0.46, 0.8][dir] || 1, sd = dir >= 1 && dir <= 3 ? 1 : dir >= 5 ? -1 : 0, h = 142 * S, w = h * im.width / im.height, ve = (z, al) => { ctx.globalAlpha = al; ctx.drawImage(im, -w * z / 2, -h * z / 2, w * z, h * z); }; ctx.save(); ctx.translate(sd * (k < 0.6 ? 17 : 11) * S, (-84 + Math.sin(t * 1.4) * 3) * S); ctx.scale(k * (dir >= 5 ? -1 : 1), 1); ctx.rotate(Math.sin(t * 0.7) * 0.07 - 0.1); ve(1, 0.97); if (!ld) { ctx.globalCompositeOperation = 'lighter'; ve(1.03 + 0.03 * Math.sin(t * 2.2), 0.26 + 0.18 * Math.sin(t * 2.2)); } ctx.restore(); } }
-    if (!ld) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 12; i++) { const u = (t * (0.16 + i % 3 * 0.04) + H(i, 4)) % 1, a = i * 2.4 + t * 0.6, z = Math.sin(a); if ((z >= 0) !== front) continue; const r = (40 + i % 4 * 11) * S, x = Math.cos(a) * r, y = (2 - u * 150) * S + z * r * SQ, l = (3.4 + i % 3 * 1.6) * S * Math.sin(u * Math.PI); ctx.globalAlpha = Math.sin(u * Math.PI) * 0.95; ctx.fillStyle = i % 3 ? 'rgb(222,226,255)' : 'rgb(190,140,255)'; ctx.beginPath(); ctx.moveTo(x, y - l); ctx.quadraticCurveTo(x, y, x + l, y); ctx.quadraticCurveTo(x, y, x, y + l); ctx.quadraticCurveTo(x, y, x - l, y); ctx.quadraticCurveTo(x, y, x, y - l); ctx.fill(); } ctx.restore(); }
-  },
   v(ctx, S, t, front, ld) {
     if (!front) { ctx.globalAlpha = 0.46 + 0.14 * Math.sin(t * 2.4); ctx.drawImage(sang('v'), -106 * S, -176 * S, 212 * S, 204 * S); if (!ld) for (let i = 0; i < 7; i++) { const u = (t * 0.3 + H(i, 5)) % 1, x = (H(i, 7) - 0.5) * 96 * S; const r = (24 + 20 * u) * S; ctx.globalAlpha = Math.sin(u * Math.PI) * 0.62; ctx.drawImage(sang('kh'), x + Math.sin(u * 5 + i) * 12 * S - r, (-6 - u * 138) * S - r * 0.8, r * 2, r * 1.6); } linhAnh(ctx, 'olu_vso', t, S, ld, 1, 176, 16, 0, 0.55); }
     if (!ld && front) { hat(ctx, 8, S, t, 'rgb(255,104,60)', 1, 130, true); hat(ctx, 5, S, t * 0.8 + 3, 'rgb(186,90,255)', 1.1, 118, true); }
@@ -115,10 +109,10 @@ globalThis.__olMucAura = mucAura; globalThis.__olMucVong = mucVong;
 
 // ---------- DẤU THEO BƯỚC CHÂN ----------
 // tờ 4 × 4 khung · cach: đi bao xa mới in một dấu · leo: lệch sang hai bên · w: bề ngang · cx, cy: tâm dấu trong ô · s: sống mấy giây · xo: xoay theo hướng đi
-const DAU = { m: { im: 'olu_mgon', cach: 40, leo: 9, w: 124, cx: 0.5, cy: 0.62, s: 1.25 }, h: { im: 'olu_hgon', cach: 58, leo: 13, w: 104, cx: 0.49, cy: 0.605, s: 1.69, xo: 1 }, q: { im: 'olu_qgon', cach: 62, leo: 12, w: 92, cx: 0.5, cy: 0.62, s: 1.6 }, v: { im: 'olu_vgon', cach: 64, leo: 12, w: 100, cx: 0.5, cy: 0.66, s: 1.6 }, s: { im: 'olu_sgon', cach: 58, leo: 12, w: 104, cx: 0.505, cy: 0.655, s: 1.5 }, d: { im: 'olu_dgon', cach: 60, leo: 12, w: 98, cx: 0.5, cy: 0.685, s: 1.5 }, z: { im: 'olu_zgon', cach: 60, leo: 12, w: 98, cx: 0.5, cy: 0.665, s: 1.5 }, ...DAU2 };
+const DAU = { m: { im: 'olu_mgon', cach: 40, leo: 9, w: 124, cx: 0.5, cy: 0.62, s: 1.25 }, h: { im: 'olu_hgon', cach: 58, leo: 13, w: 104, cx: 0.49, cy: 0.605, s: 1.69, xo: 1 }, q: { im: 'olu_qgon', cach: 62, leo: 12, w: 92, cx: 0.5, cy: 0.62, s: 1.6 }, v: { im: 'olu_vgon', cach: 64, leo: 12, w: 100, cx: 0.5, cy: 0.66, s: 1.6 }, s: { im: 'olu_sgon', cach: 58, leo: 12, w: 104, cx: 0.505, cy: 0.655, s: 1.5 }, d: { im: 'olu_dgon', cach: 60, leo: 12, w: 98, cx: 0.5, cy: 0.685, s: 1.5 }, ...DAU2 };
 const GIOT = [], VET = new WeakMap();
 function buoc(a, kieu) { const D = DAU[kieu], n = now(), v = VET.get(a); if (!v || n - v.t > 1500 || Math.hypot(a.x - v.x, a.y - v.y) > 320) { VET.set(a, { x: a.x, y: a.y, t: n, k: 0 }); return; } const dx = a.x - v.x, dy = a.y - v.y, l = Math.hypot(dx, dy); if (l < D.cach) { if (l < 1) v.t = n; return; } v.k ^= 1; const s = (v.k ? 1 : -1) * D.leo; GIOT.push({ x: a.x - dy / l * s - dx / l * 12, y: a.y + dx / l * s * 0.6 - dy / l * 12, t: n, D, z: 0.9 + Math.random() * 0.25, lat: dx > 0 ? -1 : 1, ng: (dy / l) * 0.2 }); if (GIOT.length > 46) GIOT.shift(); v.x = a.x; v.y = a.y; v.t = n; }
-const KIEU = { thuymac: 'm', huyetmac: 'h', kybao: 'q', matuong: 'v', kiemtien: 's', hocduong: 'd', ngannguyet: 'z', ...KIEU2 }, macMuc = o => (o && o.cos && !o.cos.hide && !o.noMuc && o.cos.own && o.cos.own[o.cos.on] && !(globalThis.__olNgheOf && globalThis.__olNgheOf({ ol: o })) && KIEU[o.cos.on]) || '';   // chữ kiểu hiệu ứng, trống khi không có
+const KIEU = { thuymac: 'm', huyetmac: 'h', kybao: 'q', matuong: 'v', kiemtien: 's', hocduong: 'd', ...KIEU2 }, macMuc = o => (o && o.cos && !o.cos.hide && !o.noMuc && o.cos.own && o.cos.own[o.cos.on] && !(globalThis.__olNgheOf && globalThis.__olNgheOf({ ol: o })) && KIEU[o.cos.on]) || '';   // chữ kiểu hiệu ứng, trống khi không có
 export const mucKieu = (of, cls) => of ? RI[of[0] + cls] || (DAU[of[0]] ? of[0] : '') : '';
 export const mucSau = k => k === 'v' || k === 'td' || k === 'cv';   // tranh sau lưng nằm trước pháp luân, kỳ bàn cho khỏi bị che
 export const mucOn = macMuc; globalThis.__olMucOn = macMuc;
