@@ -11,7 +11,7 @@
 //  tl Bích Đào Điệp Mộng (bốn nữ): cành đào uốn vòng sau lưng, bướm ánh sáng, cánh đào, lá non
 //  Tranh Gemini: olu_k<mã>_v vòng dưới chân · _b dấu chân 4 × 4 khung · _l tranh sau lưng · _h mảnh bay quanh, 8 nhịp × 4 loại (tu: hươu chạy, ve: ve vỗ cánh 4 × 4 khung) · olu_klt_r rồng nhỏ 12 nhịp xếp dọc
 // ============================================================
-import { art as anh } from './olart.js?v=388998';
+import { art as anh } from './olart.js?v=392120';
 
 export const RI = { atadiem: 've', ltadiem: 'lt', lcovandao: 'lu', anguykhisuong: 'nk', bnguykhisuong: 'nl', cnguykhisuong: 'tl', atantamtu: 'tt', ctantamtu: 'tl', atadaouan: 'tu', btadaouan: 'tl', aduchongnhan: 'dh', cduchongnhan: 'tl', acovandao: 'cv' };   // chữ đầu mã ngoại hình + nhân vật → mã hai chữ
 export const KIEU2 = { thuphong: 've', longthan: 'lt', kimo: 'nk', nguyetlien: 'nl', kimdiep: 'tt', bachloc: 'tu', tinhha: 'dh', tuvi: 'cv', bichdao: 'tl' };

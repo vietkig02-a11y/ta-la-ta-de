@@ -6,9 +6,9 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=388998';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=388998';
-import { pathEdge } from './edgefx.js?v=388998';
+import { assets } from './core.js?v=392120';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=392120';
+import { pathEdge } from './edgefx.js?v=392120';
 
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -119,7 +119,7 @@ let frames = null; if (p.frames) { frames = [key]; p.frames.forEach((b, i) => { 
   // trận truyền tống: bước vào vòng thái cực nhỏ là mở bảng chọn nơi tới (online.js: __olPortal)
   if (L.tele) { const T = [].concat(L.tele); def.teleName = T[0].name; if (!(def.portals || []).some(q => q.tele)) T.forEach((t, i) => (def.portals = def.portals || []).push({ id: i ? 'tele' + i : 'tele', x: t.x * S, y: t.y * S, r: t.r * S, r0: t.r, tele: true, smooth: !!L.smooth, label: t.name })); }
   if (L.paint && !L.noWaterFx) props.push(...waterFx(L, R, S));
-  Object.assign(def, { w: L.w * S, h: L.h * S, groundArt: L.paint || gk, groundFb: L.paint ? gk : null, paint: !!L.paint, smooth: !!L.smooth, ...(L.smooth ? { softDark: true } : {}), pixel: S, colMask: ck, roadMask: null, props, decals: [], blocks: [], paths: [], haze: null, minY: L.side ? 1 : 400, walk: [[[0, L.side ? 0 : 400], [L.w * S, L.side ? 0 : 400], [L.w * S, L.h * S], [0, L.h * S]]], _cg: true });
+  Object.assign(def, { w: L.w * S, h: L.h * S, groundArt: L.paint || gk, groundFb: L.paint ? gk : null, paint: !!L.paint, smooth: !!L.smooth, ...(L.smooth ? { softDark: true } : {}), ...(L.sky ? { sky: L.sky, dark: false } : {}), pixel: S, colMask: ck, roadMask: null, props, decals: [], blocks: [], paths: [], haze: null, minY: L.side ? 1 : 400, walk: [[[0, L.side ? 0 : 400], [L.w * S, L.side ? 0 : 400], [L.w * S, L.h * S], [0, L.h * S]]], _cg: true });
   console.log(`[tilemap] ${id}: ${L.w}×${L.h}, ${props.length} mô hình, ${Math.round(performance.now() - t0)}ms`);
 }
 export function buildCodeMap(def, id) { if (def && def.tileMap) buildTileMap(def, id); }

@@ -1,8 +1,9 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, gfx, veAn } from './core.js?v=388998';
-import { SCENES } from './data.js?v=388998';
-import { groundFx } from './olgfx.js?v=388998';
-import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=388998';
+import { W, H, assets, clamp, gfx, veAn } from './core.js?v=392120';
+import { SCENES } from './data.js?v=392120';
+import { groundFx } from './olgfx.js?v=392120';
+import { anhTroi, veTroi, mayChan, thaTroi } from './olsky.js?v=392120';
+import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=392120';
 
 const RONG = (() => { const c = document.createElement('canvas'); c.width = c.height = 1; return c; })();
 export class Scene {
@@ -26,7 +27,7 @@ export class Scene {
     };
     this.props = src.map(p => ({ ...p, ...gan(p) }));
     // mô hình nào ảnh còn đang tải: chờ đủ rồi thế ảnh thật vào (màn tải vẫn che bản đồ)
-    const cho = new Set(); for (const p of this.props) for (const c of [p.im, ...(p.fr || [])]) if (c && c._ph) cho.add(c._ph);
+    const cho = new Set(); for (const p of this.props) for (const c of [p.im, ...(p.fr || [])]) if (c && c._ph) cho.add(c._ph); for (const k of anhTroi(this.def)) cho.add(k);
     const theAnh = () => { if (!cho.size) return; src.forEach((p, i) => { for (const k of [p.img, ...(p.frames || [])]) assets.that(k); Object.assign(this.props[i], gan(p)); }); };
     this.water = [];
     this.indoor = !!this.def.interior;
@@ -82,7 +83,7 @@ export class Scene {
     }
     if (lay) { out.globalCompositeOperation = 'destination-in'; out.drawImage(land, 0, 0, w, h); g.drawImage(lay, 0, 0); }
     this._landImg = land || null;
-    if (d.online && !d.interior) edgeBake(c, land, !!this.olEdit?.land && !d.noEdgeLine);   // mép bản đồ: bóng, viền, rìa tối
+    if (d.sky) c._mist = [214, 206, 234]; else if (d.online && !d.interior) edgeBake(c, land, !!this.olEdit?.land && !d.noEdgeLine);   // mép bản đồ: bóng, viền, rìa tối (đảo nổi trên mây thì không)
     return c;
   }
 
@@ -101,6 +102,7 @@ export class Scene {
     const k = Math.min(200 / this.w, 150 / this.h), c = document.createElement('canvas');
     c.width = Math.round(this.w * k); c.height = Math.round(this.h * k);
     const g = c.getContext('2d');
+    const troi = this.def.sky && assets.real(this.def.sky.im); if (troi) g.drawImage(troi, 0, 0, c.width, c.height);
     g.drawImage(this.ground, 0, 0, c.width, c.height);
     for (const p of this.props) if (p.flip) { g.save(); g.translate(p.x * k, 0); g.scale(-1, 1); g.drawImage(p.im, -p.pw / 2 * k, (p.y - p.ph) * k, p.pw * k, p.ph * k); g.restore(); } else g.drawImage(p.im, (p.x - p.pw / 2) * k, (p.y - p.ph) * k, p.pw * k, p.ph * k);
     this.miniK = k; return c;
@@ -204,7 +206,7 @@ export class Scene {
   // rời bản đồ: trả ngay bộ nhớ nền và các lớp phát sáng (15–60 MB mỗi bản đồ), không chờ trình duyệt dọn
   dispose() {
     if (this.dead) return; this.dead = true; const z = c => { if (c && c.getContext && c.width) c.width = c.height = 0; }, F = this._fx;
-    z(this.ground); z(this.vignette); if (F) { for (const L of F.layers || []) { z(L.em); z(L.bloom); } z(F.lc); z(F.fc); z(F.so); F.layers = []; }
+    z(this.ground); z(this.vignette); thaTroi(this.def); if (F) { for (const L of F.layers || []) { z(L.em); z(L.bloom); } z(F.lc); z(F.fc); z(F.so); F.layers = []; }
   }
   draw(ctx, actors, under, over, player) {
     if (this.dead) return;
@@ -214,9 +216,11 @@ export class Scene {
     ctx.fillStyle = '#120c08'; ctx.fillRect(0, 0, W, H);
     // bản đồ pixel: khóa máy quay vào đúng điểm ảnh màn hình để nền không lăn tăn khi đi
     ctx.save(); ctx.scale(z, z); if (this.def.pixel) ctx.translate(-Math.round(cx * z * gfx.ss) / (z * gfx.ss), -Math.round(cy * z * gfx.ss) / (z * gfx.ss)); else ctx.translate(-cx, -cy);
+    if (this.def.sky) veTroi(ctx, this, cx, cy, vw, vh, t);   // đảo nổi: trời ở sau, trôi chậm hơn đảo
     { const sx = Math.max(0, Math.floor(cx)), sy = Math.max(0, Math.floor(cy)), sw = Math.min(this.w, Math.ceil(cx + vw) + 1) - sx, sh = Math.min(this.h, Math.ceil(cy + vh) + 1) - sy;
       if (this.def.pixel && !this.def.paint && gfx.ss === 1) ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.ground, sx, sy, sw, sh, sx, sy, sw, sh); ctx.imageSmoothingEnabled = true; }
+    if (this.def.sky) mayChan(ctx, this, cx, cy, vw, vh, t);
     // wk: 1 = đủ các lớp phủ cả màn hình (sương mép, quầng sáng nền, viền tối) · 0 = đang đánh đông trên máy yếu hoặc chọn đồ họa Thấp → nhường sức tô cho nhân vật, chuyển dần không giật hình
     if (this.def.online) gfx.wk = Math.max(0, Math.min(1, (gfx.wk ?? 1) + (gfx.mode === 'low' || (gfx.war && (gfx.touch || gfx.ft > 24)) ? -1.4 : 1.4) * dt)); else gfx.wk = 1;
     if (this.def.online && !this.def.interior && gfx.anim) edgeMist(ctx, this, cx, cy, vw, vh, t);   // mây mù trôi ở mép

@@ -4,34 +4,34 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { moThe, hangPhu } from './olthe.js?v=388998';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=388998';
-import { W, H, bus, input, assets, gfx } from './core.js?v=388998';
-import { addText, addFx, pfx, PFX } from './combat.js?v=388998';
-import { ui, button, toast, note } from './ui.js?v=388998';
-import { save } from './quest.js?v=388998';
-import { atlases } from './entities.js?v=388998';
-import { idlePose } from './sprites.js?v=388998';
-import { SCENES } from './data.js?v=388998';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=388998';
-import { ogRecalc, laThem, OG_ALL, OG_SLOTS2, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS, ogWorn } from './olgear.js?v=388998';
-import { askBox } from './olbao.js?v=388998';
-import { askBag } from './olbag.js?v=388998';
-import { giveGem, GEMS } from './olextra.js?v=388998';
-import { panel, txt, GOLD, INK, DIM, rgb } from './olui.js?v=388998';
-import { skImg, skTrim } from './olskfx.js?v=388998';
-import { cell, art } from './olart.js?v=388998';
-import { allMats, matsOf, giveMat } from './olbreak.js?v=388998';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=388998';
-import { TB, titleByName, drawPlaque } from './oldanh.js?v=388998';
-import { olStats } from './online.js?v=388998';
-import { powerOf, teamToggle } from './olbot.js?v=388998';
-import { duelStart, duelAsk } from './olinst.js?v=388998';
-import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=388998';
-import { teleOut, teleBusy } from './oltele.js?v=388998';
-import { ngNpcFn } from './olngui.js?v=388998';
-import { anOpen } from './olng.js?v=388998';
-import { pillOf } from './olvital.js?v=388998';
+import { moThe, hangPhu } from './olthe.js?v=392120';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=392120';
+import { W, H, bus, input, assets, gfx } from './core.js?v=392120';
+import { addText, addFx, pfx, PFX } from './combat.js?v=392120';
+import { ui, button, toast, note } from './ui.js?v=392120';
+import { save } from './quest.js?v=392120';
+import { atlases } from './entities.js?v=392120';
+import { idlePose } from './sprites.js?v=392120';
+import { SCENES } from './data.js?v=392120';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=392120';
+import { ogRecalc, laThem, OG_ALL, OG_SLOTS2, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS, ogWorn } from './olgear.js?v=392120';
+import { askBox } from './olbao.js?v=392120';
+import { askBag } from './olbag.js?v=392120';
+import { giveGem, GEMS } from './olextra.js?v=392120';
+import { panel, txt, GOLD, INK, DIM, rgb } from './olui.js?v=392120';
+import { skImg, skTrim } from './olskfx.js?v=392120';
+import { cell, art } from './olart.js?v=392120';
+import { allMats, matsOf, giveMat } from './olbreak.js?v=392120';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=392120';
+import { TB, titleByName, drawPlaque } from './oldanh.js?v=392120';
+import { olStats } from './online.js?v=392120';
+import { powerOf, teamToggle } from './olbot.js?v=392120';
+import { duelStart, duelAsk } from './olinst.js?v=392120';
+import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=392120';
+import { teleOut, teleBusy } from './oltele.js?v=392120';
+import { ngNpcFn } from './olngui.js?v=392120';
+import { anOpen } from './olng.js?v=392120';
+import { pillOf } from './olvital.js?v=392120';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------

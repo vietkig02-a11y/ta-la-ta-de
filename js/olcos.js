@@ -1,14 +1,14 @@
 // Bản Online · TRANG PHỤC: mặc lên thì thay hẳn hình hiển thị của nhân vật (không ảnh hưởng chỉ số trang bị), kèm một chút chỉ số.
 // Bảy bộ chung: Vạn Hóa Tiên Y, Thủy Mặc Huyền Y, Huyết Mặc Tà Y, Lăng Ba Kiếm Tiên, Thanh Xuân Học Phủ (ai cũng mặc được), Quốc Sắc Kỳ Bào, Bích Đào Điệp Mộng (bốn nữ), Vạn Ma Tướng Khải, Long Thần Giáng Thế (hai nam); bộ riêng: Ngọc Thiền Hắc Y (Tạ Diệm, mã thuphong), Kim Ô, Tố Nguyệt (Ngụy Khi Sương), Kim Điệp (Tần Tâm Từ), Bạch Lộc (Tạ Đạo Uẩn), Tinh Hà (Dục Hồng Nhan), Tử Vi (Cơ Vân Đào). Trừ Tiên Y, bộ nào cũng giảm 8% sát thương phải nhận và hiệu ứng riêng (olmuc.js). Mỗi nhân vật một kiểu riêng. Bộ nào cũng đổi màu đánh thường (olnhuom.js) và có danh hiệu chữ đi kèm (olchu.js). Hình trong trận là bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny, js/olvk.js).
-import { bus } from './core.js?v=388998';
-import { ui, button, toast, note } from './ui.js?v=388998';
-import { save } from './quest.js?v=388998';
-import { txt, GOLD, INK, DIM } from './olui.js?v=388998';
-import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=388998';
-import { cell } from './olart.js?v=388998';
-import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=388998';
-import { tach } from './olngu.js?v=388998';
-import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=388998';
+import { bus } from './core.js?v=392120';
+import { ui, button, toast, note } from './ui.js?v=392120';
+import { save } from './quest.js?v=392120';
+import { txt, GOLD, INK, DIM } from './olui.js?v=392120';
+import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=392120';
+import { cell } from './olart.js?v=392120';
+import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=392120';
+import { tach } from './olngu.js?v=392120';
+import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=392120';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 // ma: chữ đầu trong mã ngoại hình gửi cho người khác (olvk.js) · art: tờ hình lớn 6 nhân vật · nm: tên riêng của từng nhân vật

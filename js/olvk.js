@@ -4,19 +4,19 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { mucAura, mucOn, mucSau } from './olmuc.js?v=388998';
-import { phuDraw } from './olphu.js?v=388998';
-import { pbPlayer } from './olphapbao.js?v=388998';
-import { gfx } from './core.js?v=388998';
-import { atlases } from './entities.js?v=388998';
-import './sprites.js?v=388998';
-import { olBranch } from './oldata.js?v=388998';
-import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=388998';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=388998';
-import { art } from './olart.js?v=388998';
-import { drawAura } from './combat.js?v=388998';
-import { tinyAtlas, dropTiny } from './pets.js?v=388998';
-import { nhSan } from './olskfx.js?v=388998';
+import { mucAura, mucOn, mucSau } from './olmuc.js?v=392120';
+import { phuDraw } from './olphu.js?v=392120';
+import { pbPlayer } from './olphapbao.js?v=392120';
+import { gfx } from './core.js?v=392120';
+import { atlases } from './entities.js?v=392120';
+import './sprites.js?v=392120';
+import { olBranch } from './oldata.js?v=392120';
+import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=392120';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=392120';
+import { art } from './olart.js?v=392120';
+import { drawAura } from './combat.js?v=392120';
+import { tinyAtlas, dropTiny } from './pets.js?v=392120';
+import { nhSan } from './olskfx.js?v=392120';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;

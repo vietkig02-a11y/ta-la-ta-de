@@ -4,29 +4,29 @@
 //  · Ba khoảng cấp 60–75 · 76–90 · 91–100, cùng cấp được ghép trước. Mỗi ngày 10 ván, mỗi ván có 1 phút chuẩn bị ở sân chờ
 //  · Một ván: ba hiệp thắng hai, cả ván 5 phút, đếm ngược 3 giây trước mỗi hiệp. Sang hiệp hồi đầy khí huyết và chân khí, chiêu đang hồi thì hồi tiếp. Hết giờ mà chưa ngã ngũ là hòa
 //  · Thắng +50 · hòa +15 · thua trừ theo mốc điểm (tru) · bỏ ngang tính thua
-//  · Mọi người ở chung một phòng (phong 'vodai'): ai đang đấu thì đứng trên sàn, ai chờ thì đi quanh vòng đá mà xem. Nhiều trận cùng lúc thì mỗi người chọn một trận để xem
+//  · Mọi người ở chung một phòng (phong 'vodai'): ai đang đấu thì ở đảo giữa, ai chờ thì đi quanh vành đài mà xem. Nhiều trận cùng lúc thì mỗi người chọn một trận để xem
 //  · Ghép người thật: mỗi máy báo tình trạng của mình trong thẻ thông tin (vd), hai máy cùng sẵn sàng thì máy mã nhỏ hơn ngỏ lời. Không có ai cùng khoảng cấp thì đấu với đạo hữu máy ngang sức
 //  · Tin: vm ngỏ lời { m } · va trả lời { m, ok } · vh thôi { m } · vr mình gục { m, r } · ve kết quả cho người nhận { m, kq } · vb vị trí, vc chiêu của đối thủ máy (cho người đứng xem)
 //  · Bảng điểm chung: dữ liệu giữ lại trên máy chủ, khóa 'vd<mùa>'. Thêm một ít đạo hữu máy cho bảng khỏi trống, điểm của họ cũng thắng thua theo đúng luật trên
 //  · Áo nghề không vào được (olnghe.js)
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=388998';
-import { SCENES } from './data.js?v=388998';
-import { addFx, pfx } from './combat.js?v=388998';
-import { ui, button, toast, note, portrait, FONT } from './ui.js?v=388998';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=388998';
-import { save } from './quest.js?v=388998';
-import { art } from './olart.js?v=388998';
-import { label } from './nhe.js?v=388998';
-import { HX } from './olx.js?v=388998';
-import { OL_CLASSES } from './oldata.js?v=388998';
-import { skPreload, skPreloadFar } from './olskfx.js?v=388998';
-import { instKit, reward } from './olinst.js?v=388998';
-import { Hero, Wander, heroOf, botFit, nameOf, rng, topOf, inspectBot } from './olbot.js?v=388998';
-import { NET, netOn, onNet, toOne, toFast, toHere, peers, peer, myId, phong, nguoiAo } from './olnet.js?v=388998';
-import { pbmIcon } from './olphapbao.js?v=388998';
-import { dgItemIcon } from './olextra.js?v=388998';
-import { askBox } from './olbao.js?v=388998';
+import { W, H, bus, gfx } from './core.js?v=392120';
+import { SCENES } from './data.js?v=392120';
+import { addFx, pfx } from './combat.js?v=392120';
+import { ui, button, toast, note, portrait, FONT } from './ui.js?v=392120';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=392120';
+import { save } from './quest.js?v=392120';
+import { art } from './olart.js?v=392120';
+import { label } from './nhe.js?v=392120';
+import { HX } from './olx.js?v=392120';
+import { OL_CLASSES } from './oldata.js?v=392120';
+import { skPreload, skPreloadFar } from './olskfx.js?v=392120';
+import { instKit, reward } from './olinst.js?v=392120';
+import { Hero, Wander, heroOf, botFit, nameOf, rng, topOf, inspectBot } from './olbot.js?v=392120';
+import { NET, netOn, onNet, toOne, toFast, toHere, peers, peer, myId, phong, nguoiAo } from './olnet.js?v=392120';
+import { pbmIcon } from './olphapbao.js?v=392120';
+import { dgItemIcon } from './olextra.js?v=392120';
+import { askBox } from './olbao.js?v=392120';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, raise, banner, putHero, versus, head, mmss } = K;
 const G = () => globalThis.__tldGame, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), rand = (a, b) => a + Math.random() * (b - a);
@@ -98,11 +98,16 @@ globalThis.__olVeHieu = (ctx, i, x, y, k = 1, sd = 0) => {   // (x, y): chân nh
 HX.over.push((ctx, p) => { const g = G(), o = g && g.state && g.state.ol; if (!o || p.dead || p.hidden || g._kiep || o.noHieu) return; const i = hieuOf(o); if (i >= 0) globalThis.__olVeHieu(ctx, i, p.x, p.y - (p._up || 0), 1); });
 
 // ---------- SÂN ĐẤU ----------
-SCENES.ol_vodai.zoom = 0.86; SCENES.ol_vodai.npcs = [{ id: 'truonglao_a', x: 1024, y: 262, dir: 0, label: 'Trưởng lão chủ trì', talk: 'ol_lv_truonglao', fn: 'ol_vdai' }];
-const C = [1024, 752], SA = 326, SB = 210, HA = 416, HB = 280, KE = 188;   // tâm sàn · nửa trục sàn đi được · nửa trục mép ngoài hào · khoảng đứng hai bên lúc vào hiệp
+const ZS = 0.76, ZD = 0.94;   // độ phóng lúc đứng xem · lúc lên đài
+SCENES.ol_vodai.zoom = ZS; SCENES.ol_vodai.npcs = [{ id: 'truonglao_a', x: 1076, y: 206, dir: 0, label: 'Trưởng lão chủ trì', talk: 'ol_lv_truonglao', fn: 'ol_vdai' }];
+// tranh nền: đảo đấu nổi giữa trời, quanh đảo là khoảng không rồi tới vành đài cho người xem, bốn ban công
+const C = [1070, 611], SA = 332, SB = 208, HV = [1069, 627], HA = 496, HB = 338, KE = 190, BN = [1062, 1090];   // tâm đảo · nửa trục mặt đảo · tâm và nửa trục khoảng không (mép trong vành đài) · khoảng đứng hai bên lúc vào hiệp · ban công phía nam (chỗ vào sân)
+// cờ trận quanh đài: tờ 8 khung, hàng trên đỏ, hàng dưới lam; lá nào cũng lệch nhịp cho tự nhiên
+const CO = [[828, 1100, 1], [1296, 1100, 0], [906, 206, 1], [1246, 206, 0], [272, 636, 1], [330, 556, 1], [1868, 636, 0], [1810, 556, 0]].map(([x, y, h], i) => ({
+  x, y, noDepth: 1, draw(g) { const im = art('olu_vdco'); if (!im) return; const w = im.width / 8, k = im.height / 2, t = gfx.anim ? now() / 1000 * 7.5 + i * 2.7 : i, a = Math.floor(t) % 8, W = 94, H = W * k / w; g.save(); g.fillStyle = 'rgba(20,14,30,0.26)'; g.beginPath(); g.ellipse(x + 6, y - 4, 32, 11, 0, 0, 7); g.fill(); g.drawImage(im, a * w, h * k, w, k, x - W / 2, y - H + 3, W, H); g.restore(); } }));
 const oVd = g => { const D = g && g._inst; return D && D.kind === 'vodai' ? D : null; };
 function kep(e, m = 20) { const dx = e.x - C[0], dy = e.y - C[1], k = Math.hypot(dx / (SA - m), dy / (SB - m * 0.7)); if (k > 1) { e.x = C[0] + dx / k; e.y = C[1] + dy / k; } }   // người đang đấu không rơi khỏi sàn
-function day(e, m = 22) { const dx = e.x - C[0] || 0.01, dy = e.y - C[1], k = Math.hypot(dx / (HA + m), dy / (HB + m * 0.7)); if (k < 1) { e.x = C[0] + dx / k; e.y = C[1] + dy / k; } }   // người xem không lên sàn
+function day(e, m = 22) { const dx = e.x - HV[0] || 0.01, dy = e.y - HV[1], k = Math.hypot(dx / (HA + m), dy / (HB + m * 0.7)); if (k < 1) { e.x = HV[0] + dx / k; e.y = HV[1] + dy / k; } }   // người xem ở lại vành đài, không rơi xuống mây
 const datZoom = (game, z) => { const sc = game.scene; if (!sc || sc.def.zoom === z) return; sc.def.zoom = z; sc.setZoom(z * (game.zoomMul || 1)); };
 
 // tình trạng báo cho máy khác: n đi xem · c chuẩn bị · s sẵn sàng · d đang đấu | khoảng cấp | mã trận | tỉ số | đối thủ (b<mã>.<cấp>: đạo hữu máy)
@@ -134,12 +139,12 @@ const chuanBi = (D, o) => { const S = vdOf(o), M = mua(); D.cb = CHUAN; D.tim = 
 
 MODE.vodai = {
   start(game, D) {
-    const p = game.player, o = game.state.ol; art('olu_vdhh'); p.x = C[0] + rand(-150, 150); p.y = C[1] + HB + 70; p.dir = 0; p.hp = p.maxHp; p.qi = p.maxQi; game.projectiles = []; D.nguoi = []; D.dw = 2; chuanBi(D, o); nhin(game, D, p, 1); if (game.scene.snap) game.scene.snap(game._nhin || p);
-    const n = gfx.low || gfx.touch ? 2 : 4, A = [3.5, -0.36, 2.72, 0.42]; for (let i = 0; i < n; i++) { const h = heroOf(1 + Math.floor(Math.random() * 900), clamp(o.lv + Math.round(rand(-6, 6)), VD_LV, 100)), w = new Wander(h, C[0] + Math.cos(A[i]) * 505, C[1] + Math.sin(A[i]) * 338); w.dir = Math.cos(A[i]) > 0 ? 2 : 6; w.wait = rand(6, 20); D.nguoi.push(w); }
-    banner(D, 'VÕ ĐÀI', D.sn === 'nghi' ? 'Đi quanh vòng đá xem trận, hoặc đăng kí để lên đài' : 'Chuẩn bị một phút rồi lên đài', '#ffd76a', 2.6);
+    const p = game.player, o = game.state.ol; art('olu_vdhh'); p.x = BN[0] + rand(-130, 130); p.y = BN[1] + rand(-16, 16); p.dir = 0; p.hp = p.maxHp; p.qi = p.maxQi; game.projectiles = []; D.nguoi = []; D.dw = 2; chuanBi(D, o); nhin(game, D, p, 1); if (game.scene.snap) game.scene.snap(game._nhin || p);
+    const n = gfx.low || gfx.touch ? 2 : 4, A = [3.5, -0.36, 2.72, 0.42]; for (let i = 0; i < n; i++) { const h = heroOf(1 + Math.floor(Math.random() * 900), clamp(o.lv + Math.round(rand(-6, 6)), VD_LV, 100)), w = new Wander(h, HV[0] + Math.cos(A[i]) * 588, HV[1] + Math.sin(A[i]) * 392); w.dir = Math.cos(A[i]) > 0 ? 2 : 6; w.wait = rand(6, 20); D.nguoi.push(w); }
+    banner(D, 'VÕ ĐÀI', D.sn === 'nghi' ? 'Đi quanh vành đài xem trận, hoặc đăng kí để lên đảo đấu' : 'Chuẩn bị một phút rồi lên đài', '#ffd76a', 2.6);
   },
   tick(game, D, dt, p) {
-    const o = game.state.ol; for (const w of D.nguoi) { w.update(dt, game); day(w); } if (D.T) dauTick(game, D, dt, p); else choTick(game, D, dt, p, o); if (D.kq && now() - D.kq.t > 6000) D.kq = null; if (!oVd(game)) return; nhin(game, D, p, 0); D.props = D.dien ? [...D.nguoi, ...D.dien.L] : D.nguoi;
+    const o = game.state.ol; for (const w of D.nguoi) { w.update(dt, game); day(w); } if (D.T) dauTick(game, D, dt, p); else choTick(game, D, dt, p, o); if (D.kq && now() - D.kq.t > 6000) D.kq = null; if (!oVd(game)) return; nhin(game, D, p, 0); D.props = D.dien ? [...CO, ...D.nguoi, ...D.dien.L] : [...CO, ...D.nguoi];
   },
   dead() {},
   ground(g, game, D) {   // hai vòng báo góc đứng lúc đếm ngược
@@ -148,7 +153,7 @@ MODE.vodai = {
   hud, over,
 };
 // máy quay: ở sân chờ thì ngả về phía sàn cho thấy trận đấu, lúc đấu thì giữ cả sàn trong khung
-function nhin(game, D, p) { const T = D.T, k = T ? 0.62 : 0.5; datZoom(game, T ? 1 : 0.86); const x = p.x + (C[0] - p.x) * k, y = p.y + (C[1] - p.y) * k; game._nhin = { x, y: T ? y + 14 : y - 66 }; }
+function nhin(game, D, p) { const T = D.T, k = T ? 0.62 : 0.5; datZoom(game, T ? ZD : ZS); if (game.scene) game.scene.camOut = 130; const x = p.x + (C[0] - p.x) * k, y = p.y + (C[1] - p.y) * k; game._nhin = { x, y: T ? y + 14 : y - 68 }; }
 HX.tick.push(game => { if (game._nhin && !oVd(game)) game._nhin = null; });
 
 // ---------- SÂN CHỜ ----------
@@ -209,7 +214,7 @@ function ket(game, D, kq, ly = '', nhan) {
   D.kq = { kq, dl: S.d - d0, d: S.d, n: T.h.n, sc: [...T.sc], ly, t: now(), hh: hhMoi(d0, S.d) }; dayBang(o); veSan(game, D); chuanBi(D, o); if (D.sn === 'het') note('Hôm nay đã đấu đủ 10 ván. Mai quay lại, hoặc ở lại xem người khác đấu.', [255, 215, 120]); bus.emit('sfx', kq === 'l' ? 'thua' : 'thang'); save(game.state);
 }
 const hhMoi = (a, b) => { const x = mocOf(a), y = mocOf(b); return y.d > x.d && y.hh >= 0 ? y : null; };
-function veSan(game, D) { const T = D.T, p = game.player; if (T && T.e) game.enemies = game.enemies.filter(e => e !== T.e); D.T = null; AN.t = -1e9; game.projectiles = []; if (game.eproj) game.eproj = []; const cd = p.cd; raise(game, 1); p.cd = cd; p.x = C[0] + rand(-120, 120); p.y = C[1] + HB + 66; p.dir = 0; D.dw = 3; D.xem = ''; if (game.scene.snap) { nhin(game, D, p); game.scene.snap(game._nhin); } }
+function veSan(game, D) { const T = D.T, p = game.player; if (T && T.e) game.enemies = game.enemies.filter(e => e !== T.e); D.T = null; AN.t = -1e9; game.projectiles = []; if (game.eproj) game.eproj = []; const cd = p.cd; raise(game, 1); p.cd = cd; p.x = BN[0] + rand(-120, 120); p.y = BN[1] + rand(-12, 12); p.dir = 0; D.dw = 3; D.xem = ''; if (game.scene.snap) { nhin(game, D, p); game.scene.snap(game._nhin); } }
 // bỏ ngang (rời sân, tải lại trang giữa trận): tính thua
 HX.tick.push(game => { const o = game.state && game.state.ol, S = o && o.vdai; if (!S || !S.cur || !game.scene || game.scene.loading) return; const D = oVd(game); if (D && D.T && D.T.m === S.cur.m) return; if (D && !D.ready) return; const d0 = S.d; S.cur = null; S.d = Math.max(0, d0 - tru(d0)); S.l = (S.l || 0) + 1; dayBang(o); toast(`Bỏ trận Võ Đài giữa chừng: tính thua${d0 - S.d ? `, trừ ${d0 - S.d} điểm` : ''}.`, false); save(game.state); });
 
@@ -272,7 +277,7 @@ export const vdHot = o => { const S = o.vdai; if (o.lv < VD_LV) return false; if
 export const vdThu = (game, k) => { const o = game.state.ol, S = vdOf(o); if (k === 'van') { S.n = 0; const D = oVd(game); if (D && D.sn === 'het') chuanBi(D, o); return; } if (k === 'diem') { if (S.mua !== mua().m && !dangKi(game)) return; S.d += 250; dayBang(o); toast(`+250 điểm thử, đang có ${S.d}.`, true); } if (k === 'mua') { if (!S.mua) return toast('Chưa đăng kí mùa này.', false); if (oVd(game) && oVd(game).T) return toast('Đang trong trận.', false); chot(o, 1); const D = oVd(game); if (D) chuanBi(D, o); } save(game.state); };
 
 // ---------- BẢNG TRONG MỤC HOẠT ĐỘNG ----------
-TABS.push(['vdai', 'Võ Đài', 'olg_ol_vodai']);
+TABS.push(['vdai', 'Võ Đài', 'olu_vdanh']);
 LEFT.vdai = o => { const S = vdOf(o), M = mua(); return o.lv < VD_LV ? `mở ở cấp ${VD_LV}` : (S.chot || []).length ? 'có thưởng chưa nhận' : M.nghi ? 'nghỉ hôm nay, mai mùa mới' : S.mua === M.m ? `${fmt(S.d)} điểm · ván ${S.n}/${VAN}` : 'đang mở đăng kí'; };
 const khung = (ctx, x, y, w, h, on) => { ctx.fillStyle = on ? 'rgba(255,215,120,0.13)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill(); if (on) { ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 1.6; ctx.stroke(); } };
 const QUA = [['phoipb', 'Phôi'], ['huyenthiet', 'Thiết'], ['thanmoc', 'Mộc'], ['thienhoa', 'Hỏa'], ['khilinh', 'Khí Linh']];
