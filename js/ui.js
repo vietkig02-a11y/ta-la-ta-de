@@ -1,13 +1,13 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS } from './core.js?v=495789';
-import { audio } from './sfx.js?v=495789';
-import { CHARACTERS, SPEAKERS, ITEMS } from './data.js?v=495789';
-import './quest.js?v=495789';
-import { atlases } from './entities.js?v=495789';
-import './combat.js?v=495789';
-import './pets.js?v=495789';
-import { label as stamp } from './nhe.js?v=495789';
-import { tach, PHONG, NGU, dich } from './olngu.js?v=495789';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS } from './core.js?v=497933';
+import { audio } from './sfx.js?v=497933';
+import { CHARACTERS, SPEAKERS, ITEMS } from './data.js?v=497933';
+import './quest.js?v=497933';
+import { atlases } from './entities.js?v=497933';
+import './combat.js?v=497933';
+import './pets.js?v=497933';
+import { label as stamp } from './nhe.js?v=497933';
+import { tach, PHONG, NGU, dich } from './olngu.js?v=497933';
 
 export const FONT = PHONG + '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';

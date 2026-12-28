@@ -7,14 +7,14 @@
 //  · Giờ giáng thế của Yêu Đế thế giới dùng chung cho cả phòng: một người hạ là cả giang hồ biết
 //  Mã quái e._nk: m<số> = điểm quái cố định · b<số> = trùm · còn lại = quái của phòng riêng, xe tiêu…
 // ============================================================
-import { bus } from './core.js?v=495789';
-import { ENEMIES } from './data.js?v=495789';
-import { addText } from './combat.js?v=495789';
-import { NET, netOn, netActors, onNet, toHere, toOne, toFast, toAll, myId, phong, isMate } from './olnet.js?v=495789';
-import { OL_BOSS_RESPAWN, OL_BOSSMAP } from './oldata.js?v=495789';
-import { HX } from './olx.js?v=495789';
-import { spawnMob } from './online.js?v=495789';
-import { shot as olShot, bite as olBite } from './olfx.js?v=495789';
+import { bus } from './core.js?v=497933';
+import { ENEMIES } from './data.js?v=497933';
+import { addText } from './combat.js?v=497933';
+import { NET, netOn, netActors, onNet, toHere, toOne, toFast, toAll, myId, phong, isMate } from './olnet.js?v=497933';
+import { OL_BOSS_RESPAWN, OL_BOSSMAP } from './oldata.js?v=497933';
+import { HX } from './olx.js?v=497933';
+import { spawnMob } from './online.js?v=497933';
+import { shot as olShot, bite as olBite } from './olfx.js?v=497933';
 
 const G = () => globalThis.__tldGame, T = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CHET = new Map(), GET = 2200;
 let gui = 0, sv = '';
@@ -83,7 +83,7 @@ onNet('mo', ({ game, d, from }) => {
 });
 onNet('md', ({ game, d, from, r }) => {   // người khác đánh trúng con mình đang giữ
   if (!game) return; const e = byK(game, String(d[0])), n = Math.max(0, Math.min(5e8, +d[1] || 0)); if (!e || !n) return; if (e._pup) { if (e._pup.own !== from) toFast(e._pup.own, 'md', d); return; }
-  const C = e._con || (e._con = new Map()), c = C.get(from) || { s: 0 }; c.s += n; c.t = T(); C.set(from, c); e._cuoi = from; e._hitT = T(); if (e._olProv != null || e.olHome) e._olProv = Math.max(e._olProv || 0, 3); const h = e.hp; e.__proto__.hurt.call(e, n, r && !r.first ? r : { x: e.x, y: e.y }, { projectile: true, net: 1 }); if (h > 0) e._cuoi = e.dead ? from : null;
+  const C = e._con || (e._con = new Map()), c = C.get(from) || { s: 0 }; c.s += n; c.t = T(); C.set(from, c); e._cuoi = from; e._hitT = T(); if (e._olProv != null || e.olHome) e._olProv = Math.max(e._olProv || 0, 3); const h = e.hp, sr = r && !r.first ? r : { x: e.x, y: e.y }, kq = { projectile: true, net: 1 }; if (e._netHurt) e._netHurt(n, sr, kq); else e.__proto__.hurt.call(e, n, sr, kq); if (h > 0) e._cuoi = e.dead ? from : null;
 });
 onNet('mg', ({ game, d }) => { const e = game && byK(game, String(d[0])); if (!e) return; if (e._pup) tra(e); e.hp = Math.min(e.hp, e.maxHp * d[1] / 1000); e._olProv = 9; });
 bus.on('enemy_dead', ({ e }) => { if (!e || !e._nk || e._doiChet || e._pup) return; CHET.set(e._nk, T() + 2500); if (netOn()) toHere('mx', [e._nk, e._cuoi || myId()]); });

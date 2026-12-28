@@ -7,26 +7,26 @@
 //  · Mỗi ngày nhận thưởng một lần theo hạng cao nhất đang có trên các bảng
 //  Người khác trên bảng do máy điều khiển, chỉ số tăng dần theo ngày (nền ngày SAN). Có máy chủ thật thì thay nguoi() bằng danh sách của máy chủ.
 // ============================================================
-import { W, H, bus } from './core.js?v=495789';
-import { ui, button, toast, note, portrait } from './ui.js?v=495789';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=495789';
-import { save } from './quest.js?v=495789';
-import { art, cell } from './olart.js?v=495789';
-import { atlases } from './entities.js?v=495789';
-import { idlePose } from './sprites.js?v=495789';
-import { OL_CLASSES, olExpNeed } from './oldata.js?v=495789';
-import { olStats } from './online.js?v=495789';
-import { powerOf } from './olluat.js?v=495789';
-import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=495789';
-import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=495789';
-import { emblem, ladder, rankOf, actState } from './olinst.js?v=495789';
-import { bangRank } from './olquay.js?v=495789';
-import { bangXH } from './olwdiem.js?v=495789';
-import { bangVd, veHH } from './olvdai.js?v=495789';
-import { ogState } from './olgear.js?v=495789';
-import { OPET } from './olpetd.js?v=495789';
-import { AO, MOC, aoIc, gonBac, maAo, tongNghe } from './olnghe.js?v=495789';
-import { dressOf } from './olvk.js?v=495789';
+import { W, H, bus } from './core.js?v=497933';
+import { ui, button, toast, note, portrait } from './ui.js?v=497933';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=497933';
+import { save } from './quest.js?v=497933';
+import { art, cell } from './olart.js?v=497933';
+import { atlases } from './entities.js?v=497933';
+import { idlePose } from './sprites.js?v=497933';
+import { OL_CLASSES, olExpNeed } from './oldata.js?v=497933';
+import { olStats } from './online.js?v=497933';
+import { powerOf } from './olluat.js?v=497933';
+import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=497933';
+import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=497933';
+import { emblem, ladder, rankOf, actState } from './olinst.js?v=497933';
+import { bangRank } from './olquay.js?v=497933';
+import { bangXH } from './olwdiem.js?v=497933';
+import { bangVd, veHH } from './olvdai.js?v=497933';
+import { ogState } from './olgear.js?v=497933';
+import { OPET } from './olpetd.js?v=497933';
+import { AO, MOC, aoIc, gonBac, maAo, tongNghe } from './olnghe.js?v=497933';
+import { dressOf } from './olvk.js?v=497933';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const today = () => new Date().toLocaleDateString('en-CA'), SAN = 20812, ngay = () => Math.floor(Date.now() / 864e5), tuoi = () => Math.max(0, ngay() - SAN);
@@ -67,7 +67,7 @@ function bangHoi(o) {
   const R = Object.fromEntries(bangRank(o).map(b => [b.n, b.pt])), B = o.bang, lm = globalThis.__olLmDem ? globalThis.__olLmDem(o) : {}, d = tuoi();
   const L = BANGS.map(b => { const mine = !!(B && B.n === b.n), r = rng(b.id * 911 + 5), lv = mine ? B.lv : clamp(2 + b.id % 5 + Math.floor(d * (0.03 + 0.05 * r())), 1, 10), ng = mine ? (B.mem || []).length + 1 : 12 + lv * 4 - b.id % 4, m = lm[mine ? 'me' : b.id] || 0; return { bang: 1, me: mine, n: b.n, e: mine ? B.em : b.e, lv, ng, m, v: Math.round(lv * 900 + ng * 42 + (R[b.n] || 0) * 2 + m * 600) }; });
   if (B && !BANGS.some(b => b.n === B.n)) { const m = lm.me || 0, ng = (B.mem || []).length + 1; L.push({ bang: 1, me: 1, n: B.n, e: B.em || 0, lv: B.lv, ng, m, v: Math.round(B.lv * 900 + ng * 42 + (R[B.n] || 0) * 2 + m * 600) }); }
-  for (const g of globalThis.__olDsBang ? globalThis.__olDsBang(o) : []) if (!(B && B.gid === g.g) && !L.some(b => b.n === g.n)) L.push({ bang: 1, me: false, n: g.n, e: g.e, lv: g.lv, ng: g.ng, m: 0, v: Math.round(g.lv * 900 + g.ng * 42 + (R[g.n] || 0) * 2) }); return xep(L);
+  for (const g of globalThis.__olDsBang ? globalThis.__olDsBang(o) : []) if (!(B && B.gid === g.g) && !L.some(b => b.n === g.n)) L.push({ bang: 1, me: false, n: g.n, e: g.e, lv: g.lv, ng: g.ng, m: lm[g.g] || 0, v: Math.round(g.lv * 900 + g.ng * 42 + (R[g.n] || 0) * 2 + (lm[g.g] || 0) * 600) }); return xep(L);
 }
 // ba nghề trên đường buôn: xếp theo tổng bạc làm được bằng nghề
 const capDiem = v => v >= MOC[2] ? 3 : v >= MOC[1] ? 2 : 1;

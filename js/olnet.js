@@ -3,23 +3,23 @@
 //  · Chọn server (mỗi server một thế giới): olsv.js · có máy chủ riêng (thư mục server/, Cloudflare Worker) thì ghi địa chỉ vào OL_SERVER trong js/olcfg.js
 //  · Thử nhanh địa chỉ khác: thêm ?olserver=ws://… vào thanh địa chỉ (nhiều địa chỉ cách nhau bằng dấu phẩy, ?olserver=0 để về mặc định)
 //  Nhân vật vẫn lưu trên máy của từng người. Quái chung, trùm chung: oldoi.js · danh sách người chơi, chat: olban.js · giao dịch: olgd.js · đạo lữ: olyen.js · đi buôn: olbuon.js
-import { Phong } from './olp2p.js?v=495789';
-import { W, H, bus, input, gfx } from './core.js?v=495789';
-import { addText } from './combat.js?v=495789';
-import { ui, note, FONT } from './ui.js?v=495789';
-import { save } from './quest.js?v=495789';
-import { urls, svNow, svTen } from './olsv.js?v=495789';
-import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS } from './oldata.js?v=495789';
-import { ogState } from './olgear.js?v=495789';
-import { powerOf } from './olluat.js?v=495789';
-import { vkInfo, outfitCode } from './olvk.js?v=495789';
-import { ofSetInfo } from './olforge.js?v=495789';
-import { titleByName, drawPlaque } from './oldanh.js?v=495789';
-import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=495789';
-import { extOf } from './olng.js?v=495789';
-import { HX } from './olx.js?v=495789';
-import { BK0, olSkI } from './olsk2.js?v=495789';
-import { skImg } from './olskfx.js?v=495789';
+import { Phong } from './olp2p.js?v=497933';
+import { W, H, bus, input, gfx } from './core.js?v=497933';
+import { addText } from './combat.js?v=497933';
+import { ui, note, FONT } from './ui.js?v=497933';
+import { save } from './quest.js?v=497933';
+import { urls, svNow, svTen } from './olsv.js?v=497933';
+import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS } from './oldata.js?v=497933';
+import { ogState } from './olgear.js?v=497933';
+import { powerOf } from './olluat.js?v=497933';
+import { vkInfo, outfitCode } from './olvk.js?v=497933';
+import { ofSetInfo } from './olforge.js?v=497933';
+import { titleByName, drawPlaque } from './oldanh.js?v=497933';
+import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=497933';
+import { extOf } from './olng.js?v=497933';
+import { HX } from './olx.js?v=497933';
+import { BK0, olSkI } from './olsk2.js?v=497933';
+import { skImg } from './olskfx.js?v=497933';
 
 const G = () => globalThis.__tldGame, T9 = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const NET = { ph: null, on: false, remotes: new Map(), chat: [], unread: 0, invites: [], party: { lead: '', mem: [] }, posT: 0, danhT: -1e9, st: null, h: new Map() };
@@ -75,14 +75,14 @@ let LK = null, LKT = -1e9;
 function look(st) { const n = T9(); if (!LK || LK.o !== st.ol || n - LKT > 1200) { LKT = n; const v = vkInfo(st), Z = st.ol.noAura ? null : ofSetInfo(st), g = G(), S = g && g.player ? globalThis.__olStats(st, g.player) : null; LK = { o: st.ol, br: v.br, vt: st.ol.noVk ? null : v.tier, of: outfitCode(st), sa: Z ? Z.q + 1 : 0, lc: S ? Math.round(powerOf(S)) : 0, mh: S ? Math.round(S.hp) : 100 }; } return LK; }
 export const lcMinh = () => Math.max(1, (NET.st && look(NET.st).lc) || 1);   // lực chiến của mình
 function info() {
-  const g = G(), st = NET.st, o = st.ol, L = look(st); return { n: o.nm || (OL_CLASSES[o.cls] || {}).who || 'Vô danh', c: o.cls, br: L.br, lv: o.lv, vt: L.vt, of: L.of, sa: L.sa, lc: L.lc, mh: L.mh, pk: o.pk ? 1 : 0, cl: o.bang ? o.bang.n : '', ...(o.bang && o.bang.gid ? { gid: o.bang.gid, gv: o.bang.cv || 0 } : {}), ti: globalThis.__olTitleName ? globalThis.__olTitleName(st) : '', pet: globalThis.__olPetId ? globalThis.__olPetId(st) : '', mt: o.mountOn ? o.mount || '' : '', dl: o.dl && o.dl.id || '', hid: document.hidden ? 1 : 0, ...(g && g._inst && g._inst.phong ? { ph: g._inst.kind } : {}), ...(globalThis.__olTieuTT ? globalThis.__olTieuTT(o) : {}), ...(globalThis.__olVdTT ? globalThis.__olVdTT(o) : {}) };
+  const g = G(), st = NET.st, o = st.ol, L = look(st); return { n: o.nm || (OL_CLASSES[o.cls] || {}).who || 'Vô danh', c: o.cls, br: L.br, lv: o.lv, vt: L.vt, of: L.of, sa: L.sa, lc: L.lc, mh: L.mh, pk: o.pk ? 1 : 0, cl: o.bang ? o.bang.n : '', ...(o.bang && o.bang.gid ? { gid: o.bang.gid, gv: o.bang.cv || 0 } : {}), ti: globalThis.__olTitleName ? globalThis.__olTitleName(st) : '', pet: globalThis.__olPetId ? globalThis.__olPetId(st) : '', mt: o.mountOn ? o.mount || '' : '', dl: o.dl && o.dl.id || '', hid: document.hidden ? 1 : 0, vr: 3, ...(g && g._inst && g._inst.phong ? { ph: g._inst.kind } : {}), ...(globalThis.__olTieuTT ? globalThis.__olTieuTT(o) : {}), ...(globalThis.__olVdTT ? globalThis.__olVdTT(o) : {}) };
 }
 const SK = ['cls', 'br', 'brV', 'lv', 'dp', 'dpG', 'dpPts', 'attr', 'pas', 'sk', 'sk2', 'skset', 'skv', 'title', 'titlesU', 'mount', 'ach', 'kills', 'gb', 'cos', 'bk', 'nc'];
 function sheet() { const o = NET.st.ol, g = ogState(NET.st), worn = g.bag.filter(it => Object.values(g.on).includes(it.uid)), d = { online: true, items: {}, gems: {}, auto: {}, gear: { on: g.on, on2: {}, bag: worn.map(it => ({ ...it, _m: undefined })), seq: g.seq, stone: 0, _v4: 1 }, pets: o.pets ? { active: o.pets.active, list: (o.pets.list || []).filter(p => p.uid === o.pets.active || p.id === o.pets.active).slice(0, 1), eggs: [0, 0, 0, 0], seq: 1 } : undefined }; for (const k of SK) if (o[k] !== undefined) d[k] = o[k]; return d; }
 
 // ai cũng gửi được vào phòng chung nên mọi thứ nhận về đều lọc lại trước khi dùng
 const CHU = (v, n) => (v && typeof v === 'object' ? '' : String(v ?? '')).replace(/[\u0000-\u001f<>]/g, '').slice(0, n), SO = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
-const sach = d => d && typeof d === 'object' && !Array.isArray(d) ? { n: CHU(d.n, 24) || 'Vô danh', c: OL_CLASSES[d.c] ? d.c : 'tadiem', br: d.br === 'm' ? 'm' : 'p', lv: Math.round(SO(d.lv, 1, 100, 1)), vt: d.vt == null ? null : Math.round(SO(d.vt, 0, 5)), of: CHU(d.of, 40), sa: Math.round(SO(d.sa, 0, 6)), lc: SO(d.lc, 0, 1e9), mh: SO(d.mh, 1, 1e10, 100), pk: d.pk ? 1 : 0, cl: CHU(d.cl, 20), ...(d.gid ? { gid: CHU(d.gid, 32), gv: Math.round(SO(d.gv, 0, 3)) } : {}), ti: CHU(d.ti, 40), pet: CHU(d.pet, 16), mt: CHU(d.mt, 16), dl: CHU(d.dl, 24), hid: d.hid ? 1 : 0, ...(d.ph ? { ph: CHU(d.ph, 12) } : {}), ...(d.tx ? { tx: 1 } : {}), ...(d.tc ? { tc: 1 } : {}), ...(d.th ? { th: 1 } : {}), ...(d.tl ? { tl: 1 } : {}), ...(d.bk ? { bk: CHU(d.bk, 24) } : {}), ...(d.vd ? { vd: CHU(d.vd, 48) } : {}), ...(d.vh != null ? { vh: Math.round(SO(d.vh, 0, 5)) } : {}), s: CHU(d.s, 60), l: d.l | 0, pt: CHU(d.pt, 40) } : null;
+const sach = d => d && typeof d === 'object' && !Array.isArray(d) ? { n: CHU(d.n, 24) || 'Vô danh', c: OL_CLASSES[d.c] ? d.c : 'tadiem', br: d.br === 'm' ? 'm' : 'p', lv: Math.round(SO(d.lv, 1, 100, 1)), vt: d.vt == null ? null : Math.round(SO(d.vt, 0, 5)), of: CHU(d.of, 40), sa: Math.round(SO(d.sa, 0, 6)), lc: SO(d.lc, 0, 1e9), mh: SO(d.mh, 1, 1e10, 100), pk: d.pk ? 1 : 0, cl: CHU(d.cl, 20), ...(d.gid ? { gid: CHU(d.gid, 32), gv: Math.round(SO(d.gv, 0, 3)) } : {}), ti: CHU(d.ti, 40), pet: CHU(d.pet, 16), mt: CHU(d.mt, 16), dl: CHU(d.dl, 24), hid: d.hid ? 1 : 0, vr: Math.round(SO(d.vr, 0, 99)), ...(d.ph ? { ph: CHU(d.ph, 12) } : {}), ...(d.tx ? { tx: 1 } : {}), ...(d.tc ? { tc: 1 } : {}), ...(d.th ? { th: 1 } : {}), ...(d.tl ? { tl: 1 } : {}), ...(d.bk ? { bk: CHU(d.bk, 24) } : {}), ...(d.vd ? { vd: CHU(d.vd, 48) } : {}), ...(d.vh != null ? { vh: Math.round(SO(d.vh, 0, 5)) } : {}), s: CHU(d.s, 60), l: d.l | 0, pt: CHU(d.pt, 40) } : null;
 let loi = 0; const nhanTin = m => { try { msg(m); } catch (e) { if (loi++ < 6) console.warn('tin lỗi', m && m.t, e); } };
 
 // ---------- vào / ra phòng chung ----------

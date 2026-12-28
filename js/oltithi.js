@@ -5,13 +5,13 @@
 //  · Mỗi máy tự lo khí huyết của mình, đòn đánh đi qua oldon.js: hai bên thấy cùng một con số sát thương và cùng số khí huyết còn lại
 //  · Tin: tm mời { ph } · tk trả lời { ph, ok } · tr mình gục / hết giờ { ph, kq: kết quả cho người nhận }
 // ============================================================
-import { bus } from './core.js?v=495789';
-import { toast, portrait } from './ui.js?v=495789';
-import { panel, txt, gbar } from './olui.js?v=495789';
-import { skPreload } from './olskfx.js?v=495789';
-import { OL_CLASSES } from './oldata.js?v=495789';
-import { instKit } from './olinst.js?v=495789';
-import { NET, onNet, toOne, moi, peer } from './olnet.js?v=495789';
+import { bus } from './core.js?v=497933';
+import { toast, portrait } from './ui.js?v=497933';
+import { panel, txt, gbar } from './olui.js?v=497933';
+import { skPreload } from './olskfx.js?v=497933';
+import { OL_CLASSES } from './oldata.js?v=497933';
+import { instKit } from './olinst.js?v=497933';
+import { NET, onNet, toOne, moi, peer } from './olnet.js?v=497933';
 
 const { MODE, begin, finish, banner, versus, mmss, ARENA } = instKit(), T0 = MODE.duel, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), GIO = 180, vn = n => Math.max(0, Math.round(n)).toLocaleString('vi-VN');
 const oD = g => { const D = g && g._inst; return D && D.kind === 'duel' && D.nid ? D : null; }, G = () => globalThis.__tldGame, ban = g => !!(g._inst || g._dg || g._kiep || (g.player && g.player.dead));

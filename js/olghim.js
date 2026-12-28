@@ -5,10 +5,10 @@
 //  · Người chơi KHÔNG ghim được: chạm vào người thì bỏ ghim, ưu tiên nhắm người đó 3 giây
 //  p._ghim: mục tiêu · p._ghimC: ghim chắc · p._ghimT: lần đánh trúng cuối · p._ngam: [người, hạn]
 // ============================================================
-import { W, H, bus, input, gfx } from './core.js?v=495789';
-import { ui, toast } from './ui.js?v=495789';
-import { cell } from './olart.js?v=495789';
-import { HX } from './olx.js?v=495789';
+import { W, H, bus, input, gfx } from './core.js?v=497933';
+import { ui, toast } from './ui.js?v=497933';
+import { cell } from './olart.js?v=497933';
+import { HX } from './olx.js?v=497933';
 
 const now = () => performance.now(), XA = 1500, NHE = 4000;
 export const laNguoi = e => !!(e && (e.isHero || e.isPlayer || e._net));

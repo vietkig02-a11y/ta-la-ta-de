@@ -5,30 +5,31 @@
 //  · Đạo hữu máy tới gần ai thì máy người đó điều khiển (l.ch), các máy khác vẽ bóng theo vị trí báo về 4–5 lần mỗi giây
 //  · Mỗi máy tính sát thương theo sức của chính mình (đạo hữu máy luôn vừa tầm người đang đánh nó) rồi chỉ báo PHẦN máu mất, nên bạn bè lệch cấp vẫn đánh chung được
 //  · Người thật đánh người thật (khác phe, Sinh Tử Kỳ) đi đường oldon.js
+//  · Linh mạch (ollm.js) cũng chạy trên lớp TranX nhưng ngoài bản đồ mở: người ra vào bất cứ lúc nào, danh sách quân đổi liên tục nên đánh số riêng (tim) và gửi ảnh chụp riêng (goiChup)
 //  Mỗi chế độ ghi luật riêng vào KIEU: { ten, lv, sids, gui(D) kèm lời mời, mo(game, d) dựng D cho khách, lap(game, D, ds) chủ lập danh sách, nhap(game, D, q) mọi máy vào trận, chup(D), nhan(game, D, q) }
 //  Tin: qm mời · qj trả lời · qb danh sách vào trận · qt nhịp chung (mọi máy, 0,22 giây) · qs ảnh chụp toàn trận (chủ, 1,1 giây) · qe kết thúc · qr rời trận
 // ============================================================
-import { bus, W } from './core.js?v=495789';
-import { addText } from './combat.js?v=495789';
-import { ui, button, toast } from './ui.js?v=495789';
-import { txt, panel } from './olui.js?v=495789';
-import { HX } from './olx.js?v=495789';
-import { Hero, botFit } from './olbot.js?v=495789';
-import { olSkI } from './olsk2.js?v=495789';
-import { skPreloadFar } from './olskfx.js?v=495789';
-import { Tran, Binh, now, rand, clamp } from './olquan.js?v=495789';
-import { ridOf } from './oldon.js?v=495789';
-import { NET, onNet, toOne, toHere, mates, moi, myId, peer } from './olnet.js?v=495789';
-import { instKit, instLeave } from './olinst.js?v=495789';
+import { bus, W } from './core.js?v=497933';
+import { addText } from './combat.js?v=497933';
+import { ui, button, toast } from './ui.js?v=497933';
+import { txt, panel } from './olui.js?v=497933';
+import { HX } from './olx.js?v=497933';
+import { Hero, botFit } from './olbot.js?v=497933';
+import { olSkI } from './olsk2.js?v=497933';
+import { skPreloadFar } from './olskfx.js?v=497933';
+import { Tran, Binh, now, rand, clamp } from './olquan.js?v=497933';
+import { ridOf } from './oldon.js?v=497933';
+import { NET, onNet, toOne, toHere, mates, moi, myId, peer, isMate } from './olnet.js?v=497933';
+import { instKit, instLeave } from './olinst.js?v=497933';
 
 const { begin } = instKit(), G = () => globalThis.__tldGame, R0 = Math.round, num = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; }, CHO = 24, IM = 6500, GUI = 0.22;
 export const KIEU = {};
 // người thật trong tổ đội đang trên mạng
 export const banThat = () => mates().filter(p => p.id !== myId());
 export const laChu = D => !D.phong || D.chu === myId();
-export const tranDang = g => { const D = g && g._inst; return D && D.phong && D.T && D.T.X && !D.done ? D.T : null; };
+export const tranDang = g => { const D = g && g._inst; if (!D) return globalThis.__olLmT ? globalThis.__olLmT(g) : null; return D.phong && D.T && D.T.X && !D.done ? D.T : null; };
 globalThis.__olTran = g => { const T = tranDang(g); return T && !T.D.cho ? T : null; };
-globalThis.__olTranPhe = r => { const T = tranDang(G()); if (!T) return undefined; const g = !T.D.cho && T.ng.get(r.id); return !!(g && !g.st && !g.roi && T.R.thu(T.me, g)); };
+globalThis.__olTranPhe = r => { const T = tranDang(G()); if (!T) return undefined; if (T.lm && isMate(r.id)) return false; const g = !T.D.cho && T.ng.get(r.id); return !!(g && !g.st && !g.roi && T.R.thu(T.me, g)); };
 
 // ---------- gói số thành chữ (91 ký tự an toàn) ----------
 const CH = []; for (let c = 35; c < 127; c++) if (c !== 92) CH.push(String.fromCharCode(c)); const IX = {}; CH.forEach((c, i) => { IX[c] = i; });
@@ -58,6 +59,7 @@ export class TranX extends Tran {
   constructor(R, me, o, D) { super(R, me, o); this.X = 1; this.D = D; this.mine = myId(); this.ng = new Map(); this.NG = []; this.P = []; this.tq = 0.3; this.ts = 0.3; this.ss = ''; this.tss = 0; this.rl = new Map(); this.ngheC = now(); this.moiO(); }
   moiO() { this.o = { a: [], k: [], g: new Set(), r: new Set(), h: new Map(), x: new Map(), q: [] }; }
   chu() { return this.D.chu === this.mine; }
+  tim(i) { return this.L[i]; }
   get sids() { return KIEU[this.D.kind].sids; }
   them(...a) { const l = super.them(...a); l.i = this.L.length - 1; l.ch = ''; l.tc = -1e9; l.tu = 0; return l; }
   that(l) { return l.ch || (l.e && !l.e.bong); }
@@ -79,7 +81,7 @@ export class TranX extends Tran {
   // chủ trận mất: người đứng kế trong danh sách giữ trận tiếp với số liệu đang có
   doiChu() {
     const D = this.D, cu = D.chu, id = D.ds.find(q => q !== cu && (q === this.mine || (this.ng.get(q) && !this.ng.get(q).roi))) || this.mine; this.ngheC = now(); D.chu = id; if (id !== this.mine) return; D.ky = (D.ky || 0) + 1; D.khach = 0; this.ts = 0;
-    for (const l of this.L) { if (l.ch === cu || (l.ch && l.ch !== this.mine && !(this.ng.get(l.ch) && !this.ng.get(l.ch).roi))) { l.ch = ''; l.tc = now(); } if (l.st === 1 && !(l.rt > 0 && l.rt < 60)) l.rt = rand(2, 9); } toast('Chủ trận đã rời, ngươi giữ trận tiếp.', true);
+    for (const l of this.L) { if (l.ch === cu || (l.ch && l.ch !== this.mine && !(this.ng.get(l.ch) && !this.ng.get(l.ch).roi))) { l.ch = ''; l.tc = now(); } if (l.st === 1 && !this.lm && !(l.rt > 0 && l.rt < 60)) l.rt = rand(2, 9); } if (!this.lm) toast('Chủ trận đã rời, ngươi giữ trận tiếp.', true);
   }
   // kẻ địch của một đạo hữu máy do mình giữ: thêm người thật khác phe
   keThu(e, game) { const A = super.keThu(e, game), l = e.l; if (l) for (const g of this.NG) if (g.px && !g.st && !g.roi && g.sid === this.me.sid && !g.px.dead && this.R.thu(l, g)) A.push(g.px); return A; }
@@ -122,7 +124,7 @@ export class TranX extends Tran {
   tick(game, dt) { this.moiNg(); const p = game.player; if (p && !p.dead && this.me.st === 1) { this.me.st = 0; this.tss = 0; } super.tick(game, dt); }
 
   // ---------- gục ngã ----------
-  goc(by) { return !by ? null : by.me || by.ng ? by : this.L[by.i] || by; }
+  goc(by) { return !by ? null : by.me || by.ng ? by : this.tim(by.i) || by; }
   ma(by) { by = this.goc(by); return !by ? '' : by.me ? this.mine : by.ng ? by.id : by.i; }
   nga(e, src) {
     const l = e.l; if (!l || l.st || e.bong) return; let by = src && src.isPlayer ? this.me : this.goc(src && src.l); if (by !== this.me && e.mineD > e.maxHp * 0.45) by = this.me; else if (e.gop) for (const [g, v] of e.gop) if (v > 0.45) by = g;
@@ -144,18 +146,22 @@ export class TranX extends Tran {
       if (O.h.size) m.h = [...O.h].map(([k, f]) => { const [i, c] = k.split('|'); return [+i, Math.round(f * 1e5) / 1e5, +c]; }); if (O.x.size) m.x = [...O.x.values()].map(q => { q[2] = Math.round(q[2] * 100) / 100; return q; }); if (O.q.length) m.q = O.q;
       const s = [me.k, me.d, me.tf || 0, p && p.dead ? 1 : 0, this.sids.indexOf(me.sid), (D.me && D.me.pt) || 0, this.cap, D.out ? 2 : 0], ss = s.join(); if (ss !== this.ss || (this.tss -= GUI) <= 0) { this.ss = ss; this.tss = 2; m.s = s; } if (Object.keys(m).length) toHere('qt', m);
     }
-    if (this.chu() && (this.ts -= dt) <= 0) { this.ts = 1.1; const D = this.D, K = KIEU[D.kind]; toHere('qs', { y: D.ky || 0, c: D.ds.indexOf(this.mine), t: Math.round(D.t * 10) / 10, z: this.L.map(l => e2(l.x) + e2(l.y) + e1(l.hp * 90) + e1(Math.min(2, l.st) * 22 + (l.ch ? D.ds.indexOf(l.ch) + 1 : 0)) + e1(Math.max(0, this.sids.indexOf(l.sid)) * 12 + (l.tf || 0)) + e1(l.k) + e1(l.d)).join(''), q: K.chup ? K.chup(D) : 0 }); }
+    if (this.chu() && (this.ts -= dt) <= 0) { this.ts = 1.1; toHere('qs', this.goiChup()); }
+  }
+  // ảnh chụp toàn trận do chủ gửi
+  goiChup() {
+    const D = this.D, K = KIEU[D.kind]; return { y: D.ky || 0, c: D.ds.indexOf(this.mine), t: Math.round(D.t * 10) / 10, z: this.L.map(l => e2(l.x) + e2(l.y) + e1(l.hp * 90) + e1(Math.min(2, l.st) * 22 + (l.ch ? D.ds.indexOf(l.ch) + 1 : 0)) + e1(Math.max(0, this.sids.indexOf(l.sid)) * 12 + (l.tf || 0)) + e1(l.k) + e1(l.d)).join(''), q: K.chup ? K.chup(D) : 0 };
   }
 
   // ---------- nhận ----------
   nhan(game, from, m) {
     const g = this.ng.get(from), t = now(), D = this.D, me = this.me, sid = me.sid; if (!g || !m || typeof m !== 'object') return; g.nghe = t; if (g.roi) g.roi = 0; const L = v => Array.isArray(v) ? v.slice(0, 60) : [];
     if (Array.isArray(m.s)) { const s = m.s; g.k = num(s[0], 0, 999); g.d = num(s[1], 0, 999); g.tf = num(s[2], 0, 10); g.st = s[7] === 2 ? 2 : s[3] ? 1 : 0; g.sid = this.sids[s[4]] || g.sid; g.pt = num(s[5], 0, 1e6); g.cap = num(s[6], 4, 16, 9); }
-    if (from === D.chu) for (const [i, w, x, y, hp, sd] of L(m.g)) { const l = this.L[i]; if (!l || l.st) continue; l.x = num(x, 0, 9e3); l.y = num(y, 0, 9e3); l.hp = num(hp, 0, 1000) / 1000; l.sid = this.sids[sd] || l.sid; const o = l.ch; l.ch = D.ds[w] || ''; l.tc = t; l.tu = t; if (l.ch === this.mine) { if (l.sid === sid && !(l.e && !l.e.bong)) this.hien(l, game); } else if (l.e && !l.e.bong) { Tran.prototype.cat.call(this, l, game); } else if (!l.ch) this.boBong(l, game); void o; }
-    for (const [i, x, y, hp, sd] of L(m.r)) { const l = this.L[i]; if (!l || l.st || (l.ch && l.ch !== from)) continue; l.x = num(x, 0, 9e3); l.y = num(y, 0, 9e3); l.hp = num(hp, 1, 1000) / 1000; l.sid = this.sids[sd] || l.sid; l.ch = ''; l.tc = t; l.path = null; l.vs = null; this.boBong(l, game); }
-    for (const [i, x, y, d, hp] of L(m.u)) { const l = this.L[i]; if (!l || l.st) continue; if (l.ch !== from) { if (t - l.tc < 1500 || (this.chu() && l.ch === this.mine)) continue; if (l.e && !l.e.bong) Tran.prototype.cat.call(this, l, game); l.ch = from; l.tc = t; } l.tu = t; l.x = num(x, 0, 9e3); l.y = num(y, 0, 9e3); l.hp = num(hp, 1, 1000) / 1000; if (l.sid === sid && Math.hypot(l.x - me.x, l.y - me.y) < 1500) { const e = this.duBong(l, game); if (e && e.bong) e.nhan(l.x, l.y, d | 0, l.hp); } }
-    for (const [i, k, lv, x, y] of L(m.a)) { const l = this.L[i]; if (l && l.e && l.e.bong) l.e.act(k | 0, lv | 0, num(x, 0, 9e3), num(y, 0, 9e3)); }
-    for (const [i, f, c] of L(m.h)) this.nhanDon(game, g, this.L[i], num(f, 0, 0.6), c ? this.L[c - 1] : g, !c); for (const q of L(m.x)) if (q[1] === this.mine) this.biDanh(game, from, q);
+    if (from === D.chu) for (const [i, w, x, y, hp, sd] of L(m.g)) { const l = this.tim(i); if (!l || l.st) continue; l.x = num(x, 0, 9e3); l.y = num(y, 0, 9e3); l.hp = num(hp, 0, 1000) / 1000; l.sid = this.sids[sd] || l.sid; const o = l.ch; l.ch = D.ds[w] || ''; l.tc = t; l.tu = t; if (l.ch === this.mine) { if (l.sid === sid && !(l.e && !l.e.bong)) this.hien(l, game); } else if (l.e && !l.e.bong) { Tran.prototype.cat.call(this, l, game); } else if (!l.ch) this.boBong(l, game); void o; }
+    for (const [i, x, y, hp, sd] of L(m.r)) { const l = this.tim(i); if (!l || l.st || (l.ch && l.ch !== from)) continue; l.x = num(x, 0, 9e3); l.y = num(y, 0, 9e3); l.hp = num(hp, 1, 1000) / 1000; l.sid = this.sids[sd] || l.sid; l.ch = ''; l.tc = t; l.path = null; l.vs = null; this.boBong(l, game); }
+    for (const [i, x, y, d, hp] of L(m.u)) { const l = this.tim(i); if (!l || l.st) continue; if (l.ch !== from) { if (t - l.tc < 1500 || (this.chu() && l.ch === this.mine)) continue; if (l.e && !l.e.bong) Tran.prototype.cat.call(this, l, game); l.ch = from; l.tc = t; } l.tu = t; l.x = num(x, 0, 9e3); l.y = num(y, 0, 9e3); l.hp = num(hp, 1, 1000) / 1000; if (l.sid === sid && Math.hypot(l.x - me.x, l.y - me.y) < 1500) { const e = this.duBong(l, game); if (e && e.bong) e.nhan(l.x, l.y, d | 0, l.hp); } }
+    for (const [i, k, lv, x, y] of L(m.a)) { const l = this.tim(i); if (l && l.e && l.e.bong) l.e.act(k | 0, lv | 0, num(x, 0, 9e3), num(y, 0, 9e3)); }
+    for (const [i, f, c] of L(m.h)) this.nhanDon(game, g, this.tim(i), num(f, 0, 0.6), c ? this.tim(c - 1) : g, !c); for (const q of L(m.x)) if (q[1] === this.mine) this.biDanh(game, from, q);
     for (const [v, b, nm] of L(m.k)) this.nhanGuc(game, v, b, nm); if (m.q) for (const q of L(m.q)) KIEU[D.kind].nhan(game, D, q, g);
   }
   // người ở máy khác đánh trúng đạo hữu máy do mình giữ
@@ -165,12 +171,12 @@ export class TranX extends Tran {
   }
   // đạo hữu máy ở máy khác đánh mình: máy mình tự tính theo sức của mình
   biDanh(game, from, [i, , k, r, sk, ex]) {
-    const l = this.L[i], p = game.player; if (!l || !p || p.dead) return; let b = l.e; if (!b) { b = l.tam || (l.tam = new Bong(l, l.h || (l.h = botFit(l.id, l.lv, this.R.suc ? this.R.suc(l) : 0.95)), l.x, l.y, 'foe', this)); b.x = l.x; b.y = l.y; } const R = this.R, key = from + '|' + r, t = now(); let q = this.rl.get(key); if (!q) { this.rl.set(key, q = { m: new Map(), t }); if (this.rl.size > 80) for (const [z, v] of this.rl) if (t - v.t > 5000) this.rl.delete(z); }
+    const l = this.tim(i), p = game.player; if (!l || !p || p.dead) return; let b = l.e; if (!b) { b = l.tam || (l.tam = new Bong(l, l.h || (l.h = botFit(l.id, l.lv, this.R.suc ? this.R.suc(l) : 0.95)), l.x, l.y, 'foe', this)); b.x = l.x; b.y = l.y; } const R = this.R, key = from + '|' + r, t = now(); let q = this.rl.get(key); if (!q) { this.rl.set(key, q = { m: new Map(), t }); if (this.rl.size > 80) for (const [z, v] of this.rl) if (t - v.t > 5000) this.rl.delete(z); }
     b.dmgK = R.he(l) * (R.gay ? R.gay(l, b.x, b.y) : 1); globalThis.__olDmg(p, 0, b, { olK: num(k, 0, 40, 1), roll: q.m, stagger: 0.12, projectile: true, ...(sk ? { sk: 1 } : {}), ...(ex ? { olExec: num(ex, 0, 3) } : {}) });
   }
   nhanGuc(game, v, b, nm) {
-    const by = b === '' || b == null ? null : typeof b === 'number' ? this.L[b] || null : b === this.mine ? this.me : this.ng.get(b) || null, src = nm ? { n: String(nm).slice(0, 30) } : null;
-    if (typeof v === 'number') { const l = this.L[v]; if (!l || l.st) return; const e = l.e; if (e) { l.x = e.x; l.y = e.y; e.l = { ...l, st: 9 }; e.hp = 0; e.dead = true; e.deadT = 0; e.pose = null; bus.emit('sfx', { n: 'death', by: e }); } l.e = null; l.ch = ''; l.tc = now(); if (by === this.me) bus.emit('ol_ha', e || l); super.guc(l, by, src); return; }
+    const by = b === '' || b == null ? null : typeof b === 'number' ? this.tim(b) || null : b === this.mine ? this.me : this.ng.get(b) || null, src = nm ? { n: String(nm).slice(0, 30) } : null;
+    if (typeof v === 'number') { const l = this.tim(v); if (!l || l.st) return; const e = l.e; if (e) { l.x = e.x; l.y = e.y; e.l = { ...l, st: 9 }; e.hp = 0; e.dead = true; e.deadT = 0; e.pose = null; bus.emit('sfx', { n: 'death', by: e }); } l.e = null; l.ch = ''; l.tc = now(); if (by === this.me) bus.emit('ol_ha', e || l); super.guc(l, by, src); return; }
     const g = this.ng.get(v); if (!g || g.st) return; g.st = 1; if (by) by.k++; if (this.R.haNg) this.R.haNg(g, by, src);
   }
   nhanChup(game, from, d) {
@@ -191,15 +197,15 @@ export function moTran(game, D, M = banThat()) {
 }
 const trongPhong = id => { const r = NET.remotes.get(id); return !!(r && !r.first && r.s === (NET.ph && NET.ph.s)); };
 onNet('qm', ({ from, d, game, p }) => {
-  const K = d && KIEU[d.k], ph = String((d && d.ph) || '').slice(0, 12); if (!K || !ph || !(banThat().some(q => q.id === from) || (K.choMoi && K.choMoi(game, from, d)))) return; const khong = s => { toOne(from, 'qj', { ph, ok: 0 }); if (s) toast(s, false); }; if (game._inst || game._dg || game._kiep) return khong();
+  const K = d && KIEU[d.k], ph = String((d && d.ph) || '').slice(0, 12); if (!K || !K.mo || !ph || !(banThat().some(q => q.id === from) || (K.choMoi && K.choMoi(game, from, d)))) return; const khong = s => { toOne(from, 'qj', { ph, ok: 0 }); if (s) toast(s, false); }; if (game._inst || game._dg || game._kiep) return khong();
   const v = { k: 'tran', from, col: '#ffcf6a', s: `${p.i.n} rủ vào ${K.ten}${K.loi ? K.loi(d) : ''}`, no: () => khong(), ok: () => { const o = game.state.ol; if (game._inst || game._dg || game._kiep) return khong('Đang bận, chưa vào được.'); if (o.lv < K.lv) return khong(`${K.ten} mở từ cấp ${K.lv}.`); if (globalThis.__olCamAo && globalThis.__olCamAo(game)) return khong(); const D = K.mo(game, d, p); if (!D) return khong(); Object.assign(D, { phong: ph, chu: from, nid: from, khach: 1, ds: [from], cho: 1, lvG: num(d.lv, 1, 100, o.lv), ky: 0 }); if (begin(game, D) === false || game._inst !== D) return khong(); toOne(from, 'qj', { ph, ok: 1 }); } };
   if (K.tuNhan && K.tuNhan(game, from, d)) v.ok(); else moi(v);
 });
 onNet('qj', ({ from, d, game, p }) => { const D = game && game._inst; if (!D || !D.moi || !d || d.ph !== D.phong) { if (d && d.ok) toOne(from, 'qr', { ph: d.ph }); return; } if (!d.ok) { D.moi.delete(from); toast(`${p.i.n} không vào được.`, false); return; } if (!D.cho) return toOne(from, 'qr', { ph: D.phong }); if (!D.ds.includes(from)) D.ds.push(from); });
-onNet('qr', ({ from, d, game }) => { const D = game && game._inst; if (!D || !D.phong || !d || d.ph !== D.phong) return; if (D.cho) { if (D.khach && from === D.nid) { toast('Trận đã bắt đầu hoặc đã giải tán.', false); instLeave(game); } else { D.ds = D.ds.filter(i => i !== from); if (D.moi) D.moi.delete(from); } return; } const T = tranDang(game), g = T && T.ng.get(from); if (g) T.roiNg(g); });
+onNet('qr', ({ from, d, game }) => { const D = game && game._inst; if (!D) { const T = tranDang(game), g = T && d && d.ph === T.D.phong && T.ng.get(from); if (g) T.roiNg(g); return; } if (!D.phong || !d || d.ph !== D.phong) return; if (D.cho) { if (D.khach && from === D.nid) { toast('Trận đã bắt đầu hoặc đã giải tán.', false); instLeave(game); } else { D.ds = D.ds.filter(i => i !== from); if (D.moi) D.moi.delete(from); } return; } const T = tranDang(game), g = T && T.ng.get(from); if (g) T.roiNg(g); });
 onNet('qb', ({ from, d, game }) => { const D = game && game._inst; if (D && D.khach && D.cho && from === D.nid && d && d.ph === D.phong) D.qb = d; });
 onNet('qt', ({ from, d, game }) => { const T = tranDang(game); if (T && !T.D.cho) T.nhan(game, from, d); });
-onNet('qs', ({ from, d, game }) => { const T = tranDang(game); if (T && !T.D.cho && d && T.ng.has(from)) T.nhanChup(game, from, d); });
+onNet('qs', ({ from, d, game }) => { const T = tranDang(game); if (T && !T.D.cho && d && (d.lm ? T.lm === d.lm : !T.lm && T.ng.has(from))) T.nhanChup(game, from, d); });
 onNet('qe', ({ from, d, game }) => { const T = tranDang(game); if (T && !T.D.cho && d && d.ph === T.D.phong && T.ng.has(from) && KIEU[T.D.kind].het) KIEU[T.D.kind].het(game, T.D, d); });
 export const baoHet = (D, q) => { for (const g of D.T.NG) if (!g.roi) toOne(g.id, 'qe', { ph: D.phong, ...q }); };
 function nhap(game, D, q) { D.cho = 0; D.ds = q.ng.map(z => String(z[0])); D.T.napNg(q.ng); D.T.ngheC = now(); KIEU[D.kind].nhap(game, D, q); }

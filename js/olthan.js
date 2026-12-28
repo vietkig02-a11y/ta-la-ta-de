@@ -6,29 +6,29 @@
 //  · Thí luyện: thủ vệ của ẩn môn (nghề ẩn), cao thủ của thế lực (nhiệm vụ nhập môn).
 //  Dựng trên bộ công cụ phòng riêng của olinst.js
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=495789';
-import { SCENES } from './data.js?v=495789';
-import { addText, addFx, pfx, fx } from './combat.js?v=495789';
-import { ui, button, toast, portrait } from './ui.js?v=495789';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=495789';
-import { art, cell } from './olart.js?v=495789';
-import { save } from './quest.js?v=495789';
-import { atlases } from './entities.js?v=495789';
-import { OL_CLASSES, olBranch, olMobGold, olDp } from './oldata.js?v=495789';
-import { moiChieu, skLvI } from './olsk2.js?v=495789';
-import { olStats, skLvOf } from './online.js?v=495789';
-import { powerOf } from './olluat.js?v=495789';
-import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=495789';
-import { klMark } from './olketlieu.js?v=495789';
-import { skImg, skStrike, skAround, skPreload } from './olskfx.js?v=495789';
-import { Hero, botNear, nameOf, drawHero } from './olbot.js?v=495789';
-import { outfitCode, vkInfo, dressOf } from './olvk.js?v=495789';
-import { ofSetInfo } from './olforge.js?v=495789';
-import { heroArt } from './olbot.js?v=495789';
-import { drawEyes, eyePre } from './olmat.js?v=495789';
-import { qEvent, tlJoin, ngNext, extAll, slotIx } from './olng.js?v=495789';
-import { NGHE, THELUC } from './olngd.js?v=495789';
-import { tach } from './olngu.js?v=495789';
+import { W, H, bus, gfx } from './core.js?v=497933';
+import { SCENES } from './data.js?v=497933';
+import { addText, addFx, pfx, fx } from './combat.js?v=497933';
+import { ui, button, toast, portrait } from './ui.js?v=497933';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=497933';
+import { art, cell } from './olart.js?v=497933';
+import { save } from './quest.js?v=497933';
+import { atlases } from './entities.js?v=497933';
+import { OL_CLASSES, olBranch, olMobGold, olDp } from './oldata.js?v=497933';
+import { moiChieu, skLvI } from './olsk2.js?v=497933';
+import { olStats, skLvOf } from './online.js?v=497933';
+import { powerOf } from './olluat.js?v=497933';
+import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=497933';
+import { klMark } from './olketlieu.js?v=497933';
+import { skImg, skStrike, skAround, skPreload } from './olskfx.js?v=497933';
+import { Hero, botNear, nameOf, drawHero } from './olbot.js?v=497933';
+import { outfitCode, vkInfo, dressOf } from './olvk.js?v=497933';
+import { ofSetInfo } from './olforge.js?v=497933';
+import { heroArt } from './olbot.js?v=497933';
+import { drawEyes, eyePre } from './olmat.js?v=497933';
+import { qEvent, tlJoin, ngNext, extAll, slotIx } from './olng.js?v=497933';
+import { NGHE, THELUC } from './olngd.js?v=497933';
+import { tach } from './olngu.js?v=497933';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, finish, raise, banner, foes, mob, marksTick, bossTick, versus, head, mmss, ARENA } = K;
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), TAU = Math.PI * 2;
@@ -37,36 +37,38 @@ export const thanOf = o => o.than || (o.than = { best: 0, win: 0 }), tammaOf = o
 SCENES.ol_tamkinh.zoom = 0.74; SCENES.ol_tamkinh.camY = [92, 128]; SCENES.ol_thanminh.zoom = 0.86;
 
 // lời nói của boss: một dòng phụ đề giữa màn hình
-const say = (D, who, s, col, T = 3.6) => { D.say = { who, s, col, t0: performance.now(), T }; };
+export const say = (D, who, s, col, T = 3.6) => { D.say = { who, s, col, t0: performance.now(), T }; if (D.phong && !D.khach && globalThis.__olThanN) globalThis.__olThanN(D, ['s', who, s, col, T]); };
 function sayDraw(ctx, D, y = 190) { const q = D.say; if (!q) return; const t = (performance.now() - q.t0) / 1000; if (t > q.T) { D.say = null; return; } if (D.ban && D.ban.t < D.ban.T) y += 118; const a = Math.min(1, t * 4, (q.T - t) * 3); ctx.save(); ctx.globalAlpha = a; const g = ctx.createLinearGradient(W / 2 - 380, 0, W / 2 + 380, 0); g.addColorStop(0, 'rgba(8,4,10,0)'); g.addColorStop(0.5, 'rgba(8,4,10,0.74)'); g.addColorStop(1, 'rgba(8,4,10,0)'); ctx.fillStyle = g; ctx.fillRect(W / 2 - 380, y - 24, 760, 56); txt(ctx, q.who, W / 2, y - 4, 14, q.col, { align: 'center', bold: true, stroke: 4 }); txt(ctx, `“${q.s}”`, W / 2, y + 20, 17, '#fff4e6', { align: 'center', bold: true, stroke: 5, max: 720 }); ctx.restore(); }
 
 // ============================================================ KHIÊU CHIẾN THẦN MINH
 export const THAN_LV = 50;
 // tên · máu · công · % máu mỗi chiêu lớn · thưởng
 export const TRONG = [['Nhất Trọng', 0.85, 0.55, 0.065, 1], ['Nhị Trọng', 1.3, 0.7, 0.09, 1.5], ['Tam Trọng', 1.9, 0.86, 0.115, 2.1], ['Tứ Trọng', 2.7, 1.05, 0.145, 2.8], ['Ngũ Trọng', 3.7, 1.28, 0.18, 3.6]];
-const C0 = [1536, 1060], REV = 12, BI = {
+export const C0 = [1536, 1060], REV = 12, BI = {
   yen: { t: 'ol_tm_yen', n: 'Thượng Quan Yến', at: [1290, 905], col: '#9fdcff', c: '120,205,255', d: 'Tỷ tỷ. Băng tinh nở thành hoa rồi vỡ nát: thấy trận băng dưới chân thì bước ra ngay, vũng hàn khí còn lại đừng giẫm vào.', sk: 'Bách Hoa Điêu Linh · Đồng Hóa Hàn Vực · Băng Cức Hoàn' },
   dao: { t: 'ol_tm_dao', n: 'Thượng Quan Dao', at: [1782, 905], col: '#ff9a8a', c: '255,96,80', d: 'Muội muội. Nắm lấy khí của ngươi rồi trả ngược lại: thấy hồng liên nở quanh nàng thì ngừng tay, quay sang đánh tỷ tỷ.', sk: 'Hồng Liên Phản Khí · Khống Khí Liên Châu · Huyết Nguyệt Trụy' },
   ydt: { t: 'ol_tm_ydt', n: 'Ý Đạo Trì', at: [1536, 940], col: '#d9a0ff', c: '190,90,255', d: 'Chủ cũ của Tâm Ma Tông, lấy tâm ma nô dịch đệ tử. Tan xác vẫn còn chân linh: phá huyễn ảnh, cắt ngang lúc hắn đoạt xá.', sk: 'Khiên Ti Ngẫu Thủ · Tâm Ma Nhãn · Huyễn Ảnh Tâm Ma · Đoạt Xá' } };
-const TM_ART = ['tm_yen1', 'tm_yen2', 'tm_dao1', 'tm_dao2', 'tm_ydt1', 'tm_ydt2'];
+export const TM_ART = ['tm_yen1', 'tm_yen2', 'tm_dao1', 'tm_dao2', 'tm_ydt1', 'tm_ydt2'];
 export function thanStart(game, d) {
-  const o = game.state.ol, T = thanOf(o); actState(o); if (o.lv < THAN_LV) return toast(`Khiêu chiến thần minh mở từ cấp ${THAN_LV}.`, false); if (d > T.best) return toast(`Vượt ${TRONG[d - 1][0]} trước đã.`, false);
+  const o = game.state.ol, T = thanOf(o); actState(o); if (o.lv < THAN_LV) return toast(`Khiêu chiến thần minh mở từ cấp ${THAN_LV}.`, false); if (d > T.best) return toast(`Vượt ${TRONG[d - 1][0]} trước đã.`, false); if (globalThis.__olThanX && globalThis.__olThanX(game, d)) return;   // tổ đội có người thật: cả nhóm cùng lên đài (olthanx.js)
   TM_ART.forEach(skImg); for (const k in BI) { const A = atlases[BI[k].t]; if (A && A.need) A.need(); } return begin(game, { kind: 'than', scene: 'ol_thanminh', d, t: 540 });
 }
 // vòng báo tròn hoặc vành khăn, kèm hoạt ảnh chiêu khớp lúc nổ
-function zone(D, b, o) {
+export function zone(D, b, o) {
+  if (D.phong && !D.khach && globalThis.__olThanZ) globalThis.__olThanZ(D, b, o);   // đi cùng bạn: máy bạn dựng vòng báo y hệt
   const T = o.T || 1.2, m = { t: -(o.delay || 0), T, k: o.k, e: b, col: o.col, x: o.x, y: o.y, r: o.r, inner: o.inner, line: o.line, a: o.a, w: o.w, after: o.after, big: o.big }; D.marks.push(m);
   if (o.art) skStrike(o.art, { p: b, x: o.x, y: o.y + (o.dy || 0), size: o.size || o.r * 2.1, HT: 0.62, delay: Math.max(0, T + (o.delay || 0) - 0.62), shake: 4, snd: 'crash', cr: 0 });
   return m;
 }
-const nameTag = (b, s, col) => { addText(b.x, b.y - 205, s, col, 21); bus.emit('sfx', 'boss_gam'); };
+export const nameTag = (b, s, col) => { addText(b.x, b.y - 205, s, col, 21); bus.emit('sfx', 'boss_gam'); const D = G()._inst; if (D && D.phong && !D.khach && globalThis.__olThanN) globalThis.__olThanN(D, ['n', b._nk, s, col]); };
 const face = (b, p) => { const a = Math.atan2(p.y - b.y, p.x - b.x); b.face(Math.cos(a), Math.sin(a), 0, true); };
 const hold = (b, s) => { b._klHold = Math.max(b._klHold || 0, now() + s * 1000); };
+export const vungHan = (D, b, x, y) => D.zones.push({ x, y, r: 165, t: 0, T: 7, k: 0.018 + 0.006 * D.d, c: BI.yen.c, e: b, tk: 0 });
 // chiêu: (trò chơi, phòng, boss, người chơi, k: % máu) → hồi chiêu tính riêng
 const SKILL = {
   yen: [
     { cd: 7.5, t: 3, n: 'Bách Hoa Điêu Linh', f(g, D, b, p, k) { for (let i = 0; i < 3 + (D.d > 2 ? 1 : 0); i++) setTimeout(() => { if (b.dead || g._inst !== D) return; zone(D, b, { x: p.x + rand(-18, 18), y: p.y + rand(-10, 10), r: 112, T: 1.15, k, col: BI.yen.c, art: 'tm_yen1' }); }, i * 520); if (D.d > 1) for (let i = 0; i < D.d; i++) zone(D, b, { x: p.x + rand(-300, 300), y: p.y + rand(-170, 170), r: 105, T: 1.5, k, col: BI.yen.c, art: 'tm_yen1' }); } },
-    { cd: 13, t: 7, n: 'Đồng Hóa Hàn Vực', f(g, D, b, p, k) { const x = p.x, y = p.y; hold(b, 0.9); zone(D, b, { x, y, r: 165, T: 1.35, k: k * 0.8, col: BI.yen.c, art: 'tm_yen2', size: 380, after: () => D.zones.push({ x, y, r: 165, t: 0, T: 7, k: 0.018 + 0.006 * D.d, c: BI.yen.c, e: b, tk: 0 }) }); } },
+    { cd: 13, t: 7, n: 'Đồng Hóa Hàn Vực', f(g, D, b, p, k) { const x = p.x, y = p.y; hold(b, 0.9); zone(D, b, { x, y, r: 165, T: 1.35, k: k * 0.8, col: BI.yen.c, art: 'tm_yen2', size: 380, vung: 1, after: () => vungHan(D, b, x, y) }); } },
     { cd: 19, t: 14, n: 'Băng Cức Hoàn · đứng sát nàng!', f(g, D, b, p, k) { hold(b, 2); zone(D, b, { x: b.x, y: b.y, r: 420, inner: 135, T: 1.9, k: k * 1.3, col: BI.yen.c, art: 'tm_yen2', size: 760 }); } }],
   dao: [
     { cd: 8.5, t: 4.5, n: 'Khống Khí Liên Châu', f(g, D, b, p, k) { const a0 = Math.atan2(p.y - b.y, p.x - b.x), n = 3, one = off => { for (let i = 0; i < n; i++) zone(D, b, { x: b.x, y: b.y, line: 1, a: a0 + off + i * Math.PI / n, w: 84, T: 1.15, k, col: BI.dao.c }); }; hold(b, 1.8); one(0); setTimeout(() => { if (!b.dead && g._inst === D) one(Math.PI / n / 2); }, 850); } },
@@ -78,40 +80,46 @@ const SKILL = {
     { cd: 11, t: 12, n: 'Chân Linh Độn', f(g, D, b, p, k) { addFx('mist', b.x, b.y - 40, { life: 0.6 }); const a = Math.random() * TAU; b.x = clamp(p.x + Math.cos(a) * 120, C0[0] - 700, C0[0] + 700); b.y = clamp(p.y + Math.sin(a) * 70, C0[1] - 400, C0[1] + 420); if (g.scene.collide) g.scene.collide(b); addFx('mist', b.x, b.y - 40, { life: 0.6 }); face(b, p); hold(b, 1.1); zone(D, b, { x: b.x, y: b.y, r: 180, T: 1, k: k * 1.1, col: BI.ydt.c, art: 'tm_ydt1', size: 360 }); } }],
 };
 function spawnTM(game, D, k, hp = 1, frac = 1, at) {
-  const B = BI[k], R = TRONG[D.d], o = game.state.ol, [x, y] = at || B.at, e = mob(game, B.t, B.n, Math.max(THAN_LV, o.lv) + 1, x, y, 'boss', hp * R[1], R[2], true); if (!e) return null;
+  const B = BI[k], R = TRONG[D.d], o = game.state.ol, [x, y] = at || B.at; if (D.phong) hp *= D.hs || 1; const e = mob(game, B.t, B.n, Math.max(THAN_LV, o.lv) + 1, x, y, 'boss', hp * R[1], R[2], true); if (!e) return null; if (D.phong) { e._nk = 'i' + (D.nk = (D.nk || 0) + 1); e._hs = hp * R[1]; }
   e.maxHp = Math.round(e.maxHp); e.hp = Math.round(e.maxHp * frac); e._tm = k; e.olName = `${B.n}`; e.K = SKILL[k].map(s => ({ s, t: s.t + rand(0, 1.2) })); e.scale = 1; pfx('g_rong', x, y - 40, { s: 1.1, world: true }); addFx('shock', x, y, { life: 0.7, R: 240, col: B.c.split(',').map(Number), world: true });
   const h0 = e.hurt; e.hurt = function (n, src, q = {}) { if (this._mir > now() && src && src.isPlayer && !q.rf) { const f = Math.round(Math.min(n * 0.35, src.maxHp * 0.035)); n = Math.round(n * 0.4); if (!(this._mirT > now())) { this._mirT = now() + 350; addText(src.x, src.y - 150, 'Khí bị trả ngược −' + fmt(f), '#ff9a8a', 16); src.hurt(f, this, { rf: 1, projectile: true }); } } if (this._veil) n = Math.round(n * 0.15); if (this._open > now()) n = Math.round(n * 1.5); if (this._bar) this._bar.v -= n; return h0.call(this, n, src, q); };
+  e._netHurt = function (n, src, q) { if (this._mir > now()) n = Math.round(n * 0.4); if (this._veil) n = Math.round(n * 0.15); if (this._open > now()) n = Math.round(n * 1.5); if (this._bar) this._bar.v -= n; return h0.call(this, n, src, q); };   // đòn của bạn ở máy khác
   return e;
 }
 function useSkill(game, D, b, dt, k) {
-  const p = game.player; if (b.dead || p.dead) return; D.lock = Math.max(0, D.lock || 0); for (const q of b.K) q.t -= dt; if (b._klHold > now() || b._mir > now() || b._veil || b._bar || b._open > now()) return;
-  if (b._tm !== 'dao') { b.klT = (b.klT ?? rand(20, 24)) - dt; if (b.klT <= 0) { b.klT = [30, 28, 26, 24, 22][D.d] * (b.hp < b.maxHp * 0.4 ? 0.8 : 1); D.marks.push(klMark(b, p, 'b', 300)); D.lock = Math.max(D.lock, 2.6); return; } }
+  const p = D.phong ? D.nham(game) : game.player; if (b.dead || !p || p.dead) return; D.lock = Math.max(0, D.lock || 0); for (const q of b.K) q.t -= dt; if (b._klHold > now() || b._mir > now() || b._veil || b._bar || b._open > now()) return;
+  if (b._tm !== 'dao') { b.klT = (b.klT ?? rand(20, 24)) - dt; if (b.klT <= 0) { b.klT = [30, 28, 26, 24, 22][D.d] * (b.hp < b.maxHp * 0.4 ? 0.8 : 1); if (p._net) D.tuyetSat(b, p); else D.marks.push(klMark(b, p, 'b', 300)); D.lock = Math.max(D.lock, 2.6); return; } }
   if (D.lock > 0) return; const q = b.K.find(v => v.t <= 0); if (!q) return; const rage = b.hp < b.maxHp * 0.35 ? 0.78 : 1; q.t = q.s.cd * rage * rand(0.92, 1.1); D.lock = 1.9; face(b, p); nameTag(b, q.s.n, BI[b._tm].col); q.s.f(game, D, b, p, k);
 }
+// vùng hàn khí còn lại trên sàn: đứng trong thì mất máu dần
+export function vungTick(D, dt, p) {
+  for (const z of D.zones) { z.t += dt; z.tk += dt; if (z.e && z.e.dead) { z.t = 1e9; continue; } if (z.tk >= 0.5) { z.tk -= 0.5; if (!p.dead && !(p.invuln > 0) && Math.hypot(p.x - z.x, (p.y - z.y) * 1.6) < z.r) { p.hurt(Math.round(p.maxHp * z.k * 0.5), z.e, { projectile: true, stagger: 0 }); if (!(z.sT > now())) { z.sT = now() + 1200; addText(p.x, p.y - 158, 'Hàn khí xâm thực · bước ra!', '#9fdcff', 16); } } } } D.zones = D.zones.filter(z => z.t < z.T);
+}
+export const doatXa = (b, p) => { if (p.dead) return; p.hurt(Math.round(p.maxHp * 0.42), b, { projectile: true }); addText(p.x, p.y - 170, 'Bị đoạt xá một thoáng', '#ff8ad0', 20); skStrike('tm_ydt2', { p: b, tg: p, size: 300, HT: 0.2 }); };
 MODE.than = {
   start(game, D) {
     const p = game.player; p.hp = p.maxHp; p.qi = p.maxQi; p.cd = {}; p.dir = 4; D.ph = 0; D.cd = 3; D.zones = []; D.col = '150,190,255'; D.lives = 1; D.t0 = now(); TM_ART.forEach(skImg); banner(D, 'THẦN MINH ĐÀI', `${TRONG[D.d][0]} · tỷ muội tà thần, Ý Đạo Trì`, '#e6dcff', 2.8); bus.emit('sfx', 'boss');
   },
   tick(game, D, dt, p) {
-    marksTick(game, D, dt); const k = TRONG[D.d][3]; D.lock = Math.max(0, (D.lock || 0) - dt);
-    for (const z of D.zones) { z.t += dt; z.tk += dt; if (z.e && z.e.dead) { z.t = 1e9; continue; } if (z.tk >= 0.5) { z.tk -= 0.5; if (!p.dead && !(p.invuln > 0) && Math.hypot(p.x - z.x, (p.y - z.y) * 1.6) < z.r) { p.hurt(Math.round(p.maxHp * z.k * 0.5), z.e, { projectile: true, stagger: 0 }); if (!(z.sT > now())) { z.sT = now() + 1200; addText(p.x, p.y - 158, 'Hàn khí xâm thực · bước ra!', '#9fdcff', 16); } } } } D.zones = D.zones.filter(z => z.t < z.T);
-    if (p.dead) { if (D.lives <= 0) { if (p.deadT > 1.2) this.end(game, D, false, 'Ngã xuống trên Thần Minh Đài. Lượt thưởng không bị trừ.'); return; } D.rez = (D.rez ?? 3) - dt; if (D.rez <= 0) { D.rez = null; D.lives--; raise(game, 0.6); D.zones = []; D.marks = D.marks.filter(m => m.done); addFx('shock', p.x, p.y, { life: 0.6, R: 170, col: [255, 230, 160], world: true }); toast('Đạo tâm bất diệt · đứng dậy lần cuối', true); } return; }
+    if (D.khach) return globalThis.__olThanK(game, D, dt, p);
+    marksTick(game, D, dt); const k = TRONG[D.d][3]; D.lock = Math.max(0, (D.lock || 0) - dt); vungTick(D, dt, p); if (D.phong && globalThis.__olThanC(game, D, dt, p)) return;
+    if (p.dead && !D.phong) { if (D.lives <= 0) { if (p.deadT > 1.2) this.end(game, D, false, 'Ngã xuống trên Thần Minh Đài. Lượt thưởng không bị trừ.'); return; } D.rez = (D.rez ?? 3) - dt; if (D.rez <= 0) { D.rez = null; D.lives--; raise(game, 0.6); D.zones = []; D.marks = D.marks.filter(m => m.done); addFx('shock', p.x, p.y, { life: 0.6, R: 170, col: [255, 230, 160], world: true }); toast('Đạo tâm bất diệt · đứng dậy lần cuối', true); } return; }
     D.t -= dt; if (D.t <= 0) return this.end(game, D, false, 'Hết giờ, thần minh trở về hư không.');
     if (D.ph === 0) { D.cd -= dt; if (D.cd <= 0) { D.ph = 1; D.tw = { yen: { e: spawnTM(game, D, 'yen', 0.8), n: 0 }, dao: { e: spawnTM(game, D, 'dao', 0.72), n: 0 } }; banner(D, 'TỶ MUỘI TÀ THẦN', 'Ngã một người thì phải hạ người kia trong 12 giây', '#ffb0dc', 3); say(D, 'Thượng Quan Yến', 'Lại một kẻ tự dâng thân xác. Để ta đồng hóa ngươi, thật dịu dàng.', '#9fdcff', 4); bus.emit('sfx', 'boss'); } return; }
     if (D.ph === 1) {
       const W2 = ['yen', 'dao']; let dn = 0; for (const id of W2) { const q = D.tw[id], o = D.tw[id === 'yen' ? 'dao' : 'yen']; if (!q.e || q.e.dead) { if (q.down == null) { q.down = REV; q.x = q.e ? q.e.x : C0[0]; q.y = q.e ? q.e.y : C0[1]; q.n++; if (o.e && !o.e.dead) { toast(`${BI[id].n} đã ngã! Hạ ${BI[id === 'yen' ? 'dao' : 'yen'].n} trong ${REV} giây.`, true); say(D, BI[id === 'yen' ? 'dao' : 'yen'].n, id === 'yen' ? 'Tỷ tỷ! Đừng ngủ, khí của muội là khí của tỷ.' : 'Muội muội, dậy đi. Tà thần nào có chết một mình.', BI[id === 'yen' ? 'dao' : 'yen'].col); } } dn++; } }
-      if (dn === 2) { D.ph = 2; D.cd = 4.6; D.marks = []; D.zones = []; p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.45); p.qi = p.maxQi; banner(D, 'SONG SINH ĐÃ TẬN', 'Có kẻ đang gọi tên ngươi từ dưới đài…', '#9fe68a', 3); fx.shake = 10; return; }
+      if (dn === 2) { D.ph = 2; D.cd = 4.6; D.marks = []; D.zones = []; if (!p.dead) { p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.45); p.qi = p.maxQi; } banner(D, 'SONG SINH ĐÃ TẬN', 'Có kẻ đang gọi tên ngươi từ dưới đài…', '#9fe68a', 3); fx.shake = 10; return; }
       for (const id of W2) { const q = D.tw[id]; if (q.down != null) { q.down -= dt; if (q.down <= 0) { q.down = null; q.e = spawnTM(game, D, id, id === 'yen' ? 0.8 : 0.72, [0.4, 0.28, 0.18][Math.min(2, q.n - 1)], [q.x, q.y]); toast(`${BI[id].n} được vực dậy!`, false); } } else useSkill(game, D, q.e, dt, k); }
       return;
     }
     if (D.ph === 2) { D.cd -= dt; if (D.cd <= 0) { D.ph = 3; D.col = BI.ydt.c; D.b = spawnTM(game, D, 'ydt', 1.5); D.sm = [0.7, 0.4]; D.xa = 0.22; banner(D, 'Ý ĐẠO TRÌ', 'Phá huyễn ảnh · cắt ngang đoạt xá', '#d9a0ff', 3); say(D, 'Ý Đạo Trì', 'Hai con rối hỏng rồi. Vậy bản tọa mượn thân xác của ngươi.', '#d9a0ff', 4); bus.emit('sfx', 'boss'); } return; }
     const b = D.b; if (!b || b.dead) { for (const e of foes(game)) { e.onDeath = null; e.dead = true; e.deadT = 0; } return this.end(game, D, true); }
     // huyễn ảnh tâm ma: chân thân ẩn đi, phải diệt hết ảnh
-    if (D.sm.length && b.hp < b.maxHp * D.sm[0] && !b._bar) { D.sm.shift(); b._veil = 1; D.il = []; const n = 3 + (D.d > 1 ? 1 : 0) + (D.d > 3 ? 1 : 0); for (let i = 0; i < n; i++) { const a = i / n * TAU + 0.5, e = mob(game, BI.ydt.t, 'Huyễn Ảnh', b.olLv, C0[0] + Math.cos(a) * 260, C0[1] + Math.sin(a) * 160, 'elite', 0.55 * TRONG[D.d][1], TRONG[D.d][2] * 0.8, true); if (e) { e.scale = 0.92; e._il = 1; e.draw = drawIl; D.il.push(e); } } addFx('mist', b.x, b.y - 40, { life: 0.8 }); b.x = C0[0]; b.y = C0[1] - 120; nameTag(b, 'Huyễn Ảnh Tâm Ma', '#d9a0ff'); say(D, 'Ý Đạo Trì', 'Kẻ nào trong đám này là ta? Ngay cả tâm ngươi cũng không biết.', '#d9a0ff'); }
+    if (D.sm.length && b.hp < b.maxHp * D.sm[0] && !b._bar) { D.sm.shift(); b._veil = 1; D.il = []; const n = 3 + (D.d > 1 ? 1 : 0) + (D.d > 3 ? 1 : 0); for (let i = 0; i < n; i++) { const a = i / n * TAU + 0.5, e = mob(game, BI.ydt.t, 'Huyễn Ảnh', b.olLv, C0[0] + Math.cos(a) * 260, C0[1] + Math.sin(a) * 160, 'elite', 0.55 * TRONG[D.d][1], TRONG[D.d][2] * 0.8, true); if (e) { if (D.phong) { e._nk = 'i' + (D.nk = (D.nk || 0) + 1); e.maxHp = e.hp = Math.round(e.maxHp * (D.hs || 1)); e._hs = 0.55 * TRONG[D.d][1] * (D.hs || 1); } e.scale = 0.92; e._il = 1; e.draw = drawIl; D.il.push(e); } } addFx('mist', b.x, b.y - 40, { life: 0.8 }); b.x = C0[0]; b.y = C0[1] - 120; nameTag(b, 'Huyễn Ảnh Tâm Ma', '#d9a0ff'); say(D, 'Ý Đạo Trì', 'Kẻ nào trong đám này là ta? Ngay cả tâm ngươi cũng không biết.', '#d9a0ff'); }
     if (b._veil) { hold(b, 0.3); if (!D.il.some(e => !e.dead)) { b._veil = 0; b._open = now() + 4500; hold(b, 4.5); toast('Chân thân lộ diện: nhận thêm 50% sát thương trong 4,5 giây!', true); addText(b.x, b.y - 200, 'Lộ chân thân!', '#ffe28a', 24); bus.emit('sfx', 'boss_gam'); } return; }
     // đoạt xá: gây đủ sát thương để cắt ngang
     if (D.xa && b.hp < b.maxHp * D.xa) { D.xa = 0; b._bar = { v: b.maxHp * 0.055, m: b.maxHp * 0.055, t: 8 }; D.marks = D.marks.filter(m => !m.kl || m.done); nameTag(b, 'ĐOẠT XÁ · đánh thật mạnh để cắt ngang!', '#ff8ad0'); say(D, 'Ý Đạo Trì', 'Thân này, thuộc về ta!', '#d9a0ff'); skAround('tm_ydt2', b, 340); }
-    if (b._bar) { const q = b._bar; q.t -= dt; hold(b, 0.3); if (q.v <= 0) { b._bar = null; b._open = now() + 4500; hold(b, 4.5); addText(b.x, b.y - 200, 'Chân linh rúng động!', '#ffe28a', 24); say(D, 'Ý Đạo Trì', 'Chân linh của ta… sao có thể lay động?', '#d9a0ff'); bus.emit('sfx', 'crash'); fx.shake = 12; } else if (q.t <= 0) { b._bar = null; b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.12); p.hurt(Math.round(p.maxHp * 0.42), b, { projectile: true }); addText(p.x, p.y - 170, 'Bị đoạt xá một thoáng', '#ff8ad0', 20); skStrike('tm_ydt2', { p: b, tg: p, size: 300, HT: 0.2 }); D.xa = b.hp > b.maxHp * 0.12 ? 0.12 : 0; } return; }
+    if (b._bar) { const q = b._bar; q.t -= dt; hold(b, 0.3); if (q.v <= 0) { b._bar = null; b._open = now() + 4500; hold(b, 4.5); addText(b.x, b.y - 200, 'Chân linh rúng động!', '#ffe28a', 24); say(D, 'Ý Đạo Trì', 'Chân linh của ta… sao có thể lay động?', '#d9a0ff'); bus.emit('sfx', 'crash'); fx.shake = 12; } else if (q.t <= 0) { b._bar = null; b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.12); doatXa(b, p); if (D.phong) globalThis.__olThanN(D, ['x', b._nk]); D.xa = b.hp > b.maxHp * 0.12 ? 0.12 : 0; } return; }
     useSkill(game, D, b, dt, k);
   },
   end(game, D, win, sub) {
@@ -138,7 +146,7 @@ MODE.than = {
   over(ctx, game, D) { sayDraw(ctx, D, 188); },
 };
 // huyễn ảnh: thân mờ tím, thanh máu nhỏ
-function drawIl(ctx) { const A = this.atlas, t = now() / 1000; if (!A) return; if (A.need) A.need(); const al = this.dead ? Math.max(0, 0.5 - (this.deadT || 0)) : 0.5 + 0.12 * Math.sin(t * 5 + this.x * 0.01); if (al <= 0) return; ctx.fillStyle = 'rgba(60,10,90,0.32)'; ctx.beginPath(); ctx.ellipse(this.x, this.y, 30, 10, 0, 0, 7); ctx.fill(); A.draw(ctx, this.anim === 'attack' ? 'attack' : 'walk', this.dir, this.frame, this.x, this.y, this.scale, { alpha: al, flash: this.flash > 0 }); if (!this.dead) { const w = 66, k = clamp(this.hp / this.maxHp, 0, 1), y = this.y - 158 * this.scale; ctx.fillStyle = 'rgba(8,5,12,0.85)'; ctx.fillRect(this.x - w / 2 - 1, y - 1, w + 2, 7); ctx.fillStyle = '#c070ff'; ctx.fillRect(this.x - w / 2, y, w * k, 5); } }
+export function drawIl(ctx) { const A = this.atlas, t = now() / 1000; if (!A) return; if (A.need) A.need(); const al = this.dead ? Math.max(0, 0.5 - (this.deadT || 0)) : 0.5 + 0.12 * Math.sin(t * 5 + this.x * 0.01); if (al <= 0) return; ctx.fillStyle = 'rgba(60,10,90,0.32)'; ctx.beginPath(); ctx.ellipse(this.x, this.y, 30, 10, 0, 0, 7); ctx.fill(); A.draw(ctx, this.anim === 'attack' ? 'attack' : 'walk', this.dir, this.frame, this.x, this.y, this.scale, { alpha: al, flash: this.flash > 0 }); if (!this.dead) { const w = 66, k = clamp(this.hp / this.maxHp, 0, 1), y = this.y - 158 * this.scale; ctx.fillStyle = 'rgba(8,5,12,0.85)'; ctx.fillRect(this.x - w / 2 - 1, y - 1, w + 2, 7); ctx.fillStyle = '#c070ff'; ctx.fillRect(this.x - w / 2, y, w * k, 5); } }
 
 // ============================================================ TÂM MA ĐẠI CHIẾN
 export const TAMMA_LV = 30, TM_K = 1.15;
@@ -242,11 +250,11 @@ LEFT.tamma = (o, A) => o.lv < TAMMA_LV ? `mở ở cấp ${TAMMA_LV}` : `${Math.
 const wrap = (ctx, s, x, y, w, sz, lh, col, n = 4) => { ctx.font = `${sz}px sans-serif`; let l = '', i = 0; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { if (i < n) txt(ctx, l, x, y + i * lh, sz, col); i++; l = k; } else l = q; } if (l && i < n) txt(ctx, l, x, y + i * lh, sz, col); };
 const boxR = (ctx, x, y, w, h, f = 'rgba(255,255,255,0.05)', s) => { ctx.fillStyle = f; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill(); if (s) { ctx.strokeStyle = s; ctx.lineWidth = 1.4; ctx.stroke(); } };
 VIEW.than = (ctx, game, o, A, x, y, w, h) => {
-  const T = thanOf(o), d = Math.min(ui.thanD ?? T.best, T.best, 4), ok = o.lv >= THAN_LV; head(ctx, x, y, w, `Khiêu chiến thần minh · còn ${Math.max(0, DAILY.than - A.than)}/${DAILY.than} lượt nhận thưởng`, 'Một mình lên Thần Minh Đài. Trận một: tỷ muội tà thần. Trận hai: Ý Đạo Trì. Chiêu lớn nào cũng có vòng báo, bước ra khỏi vòng là né được.');
+  const T = thanOf(o), d = Math.min(ui.thanD ?? T.best, T.best, 4), ok = o.lv >= THAN_LV; head(ctx, x, y, w, `Khiêu chiến thần minh · còn ${Math.max(0, DAILY.than - A.than)}/${DAILY.than} lượt nhận thưởng`, 'Lên Thần Minh Đài một mình hoặc cùng tổ đội. Trận một: tỷ muội tà thần. Trận hai: Ý Đạo Trì. Chiêu lớn nào cũng có vòng báo, bước ra khỏi vòng là né được.');
   Object.values(BI).forEach((B, i) => { const cx = x + i * 298, cy = y + 64, A2 = atlases[B.t]; boxR(ctx, cx, cy, 288, 300, 'rgba(255,255,255,0.045)', `rgba(${B.c},0.5)`); ctx.save(); ctx.beginPath(); ctx.roundRect(cx, cy, 288, 300, 10); ctx.clip(); const g = ctx.createRadialGradient(cx + 144, cy + 100, 10, cx + 144, cy + 100, 170); g.addColorStop(0, `rgba(${B.c},0.38)`); g.addColorStop(1, `rgba(${B.c},0)`); ctx.fillStyle = g; ctx.fillRect(cx, cy, 288, 210); if (A2) { if (A2.need) A2.need(); const t = now() / 1000 + i * 1.4, c = t % 4.2, atk = c > 3.2; A2.draw(ctx, atk ? 'attack' : 'walk', 0, atk ? (c - 3.2) * 8 : 0, cx + 144, cy + 182, 1.12); } ctx.restore(); txt(ctx, B.n, cx + 144, cy + 206, 18, B.col, { align: 'center', bold: true }); wrap(ctx, B.d, cx + 14, cy + 228, 262, 13, 17, INK, 4); });
   const y1 = y + 384; txt(ctx, 'Chọn trọng', x, y1 + 20, 15, GOLD, { bold: true }); TRONG.forEach((R, i) => { const op = i <= T.best; button(ctx, R[0] + (op ? i < T.best ? ' ✓' : '' : ' 🔒'), x + 96 + i * 158, y1, 150, 34, () => { if (op) ui.thanD = i; else toast(`Vượt ${TRONG[i - 1][0]} trước đã.`, false); }, { size: 14.5, primary: d === i }); });
   txt(ctx, `${TRONG[d][0]}: boss cấp ${Math.max(THAN_LV, o.lv) + 1} · mỗi chiêu lớn mất ${Math.round(TRONG[d][3] * 100)}% khí huyết trở lên · thưởng ×${TRONG[d][4]}`, x, y1 + 62, 14, INK, { bold: true }); wrap(ctx, `Thưởng: kinh nghiệm, bạc, đá, ngọc, trang bị ${d > 2 ? 'Địa phẩm (có thể Thiên phẩm)' : d ? 'Địa phẩm' : 'Huyền phẩm'}, Thế Lực Lệnh, Ẩn Môn Lệnh, Bí Tịch Tàn Trang, Thần Minh Tinh Hạch${d ? ', có thể ra Tà Thần Huyết Liên' : ''}. Lần đầu vượt một trọng luôn có thưởng.`, x, y1 + 86, w - 20, 13.5, 19, '#ffe9b0', 3);
-  txt(ctx, 'Ngã xuống được tự đứng dậy một lần. Thua không mất lượt thưởng, đánh lại bao nhiêu lần cũng được.', x, y1 + 146, 13, DIM, { max: w - 20 }); button(ctx, ok ? `Lên Thần Minh Đài · ${TRONG[d][0]}` : `Cần cấp ${THAN_LV}`, x + w / 2 - 190, y + h - 56, 380, 48, () => thanStart(game, d), { size: 18, primary: ok });
+  { const M = globalThis.__olDoiThat ? globalThis.__olDoiThat() : []; txt(ctx, M.length ? `Có ${M.length} người trong tổ đội đang trên mạng (${M.map(q => q.n).join(', ')}): bấm vào là mời cả nhóm. Ngã xuống được đồng đội cứu 2 lần.` : 'Ngã xuống được tự đứng dậy một lần. Thua không mất lượt thưởng, đánh lại bao nhiêu lần cũng được. Có bạn trong tổ đội thì cả nhóm cùng lên.', x, y1 + 146, 13, M.length ? '#9fe68a' : DIM, { max: w - 20, bold: !!M.length }); } button(ctx, ok ? `Lên Thần Minh Đài · ${TRONG[d][0]}` : `Cần cấp ${THAN_LV}`, x + w / 2 - 190, y + h - 56, 380, 48, () => thanStart(game, d), { size: 18, primary: ok });
 };
 VIEW.tamma = (ctx, game, o, A, x, y, w, h) => {
   const T = tammaOf(o), ok = o.lv >= TAMMA_LV, S = olStats(game.state, game.player), t = now() / 1000; head(ctx, x, y, w, `Tâm ma đại chiến · còn ${Math.max(0, DAILY.tamma - A.tamma)}/${DAILY.tamma} lượt nhận thưởng`, 'Đấu với chính mình giữa mặt nước lặng của hư không: cùng trang bị, cùng chiêu thức, nhưng nó mạnh hơn ngươi 15%.');

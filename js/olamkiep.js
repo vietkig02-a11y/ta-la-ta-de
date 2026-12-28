@@ -6,10 +6,10 @@
 //  · Nhạc độ kiếp (k_nhac_*.mp3, tự dựng từ mẫu nhạc cụ FluidR3 GM): mở màn khớp mốc giờ từng lần độ kiếp → thiên lôi lặp vòng → vượt kiếp hoặc thất bại. Đi đường nhạc nền nên thanh "nhạc" chỉnh được; tệp chưa về thì bgm_battle chơi như trước
 //  · Nữ trúng đòn: cả bốn người dùng chung một giọng trầm ấm (tệp n_<mã>1-3 giống nhau, tạo bằng ElevenLabs), ba tiếng thay nhau, cách nhau ít nhất 0,55 giây; người khác thì nhỏ hơn và thưa hơn
 // ============================================================
-import { amNguon, MOC, nhacLui } from './amgoc.js?v=495789';
-import { TL } from './olkcanh.js?v=495789';
-import { tienOpenAt } from './oltien.js?v=495789';
-import { HX } from './olx.js?v=495789';
+import { amNguon, MOC, nhacLui } from './amgoc.js?v=497933';
+import { TL } from './olkcanh.js?v=497933';
+import { tienOpenAt } from './oltien.js?v=497933';
+import { HX } from './olx.js?v=497933';
 
 const rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = L => L[Math.random() * L.length | 0];
 const NHAC = ['mo1', 'mo2', 'loi', 'thang', 'bai'];

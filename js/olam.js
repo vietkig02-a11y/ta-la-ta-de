@@ -1,15 +1,15 @@
 // ============================================================
 // NHẠC THEO NƠI ĐANG ĐỨNG VÀ BẢNG ÂM LƯỢNG (bản Online): mỗi loại bản đồ một bài (bảng NHAC bên dưới), độ kiếp thì đổi sang nhạc chiến
 // ============================================================
-import { W, H, input, bus } from './core.js?v=495789';
-import { audio, toggleMute, datAm } from './sfx.js?v=495789';
-import { gocNhac } from './amgoc.js?v=495789';
-import './olamkiep.js?v=495789';
-import './amco.js?v=495789';
-import { HX } from './olx.js?v=495789';
-import { ui, button } from './ui.js?v=495789';
-import { OL_MAPS, OL_SAFE, olBase, olRoom } from './oldata.js?v=495789';
-import { panel, txt, INK, GOLD, DIM } from './olui.js?v=495789';
+import { W, H, input, bus } from './core.js?v=497933';
+import { audio, toggleMute, datAm } from './sfx.js?v=497933';
+import { gocNhac } from './amgoc.js?v=497933';
+import './olamkiep.js?v=497933';
+import './amco.js?v=497933';
+import { HX } from './olx.js?v=497933';
+import { ui, button } from './ui.js?v=497933';
+import { OL_MAPS, OL_SAFE, olBase, olRoom } from './oldata.js?v=497933';
+import { panel, txt, INK, GOLD, DIM } from './olui.js?v=497933';
 
 // ---- NHẠC NỀN THEO BẢN ĐỒ (tệp assets/sfx/<tên>.mp3) ----
 //  · thành, tông môn (OL_SAFE)                     → bgm_thanh     đàn cổ phong, thong thả
