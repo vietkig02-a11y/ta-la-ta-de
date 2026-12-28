@@ -1,7 +1,7 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand, gfx } from './core.js?v=416967';
-import { floatDraw, floatFree, dot } from './nhe.js?v=416967';
-import './data.js?v=416967';
+import { assets, bus, dist, rand, gfx } from './core.js?v=428144';
+import { floatDraw, floatFree, dot } from './nhe.js?v=428144';
+import './data.js?v=428144';
 
 export const fx = { list: [], texts: [], shake: 0 };
 

@@ -1,14 +1,14 @@
 // ============================================================
 // BẢN ĐỒ THẾ GIỚI (bản Online): sơ đồ các tông môn, đại thành, bãi quái và đường đi giữa chúng
 // ============================================================
-import { W, H, gfx, assets } from './core.js?v=416967';
-import { ui, button } from './ui.js?v=416967';
-import { OL_MAPS, OL_SECT, olHome, olBase, OL_ASC, olDp, OL_BOSSMAP } from './oldata.js?v=416967';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=416967';
-import { SIDE } from './pxside.js?v=416967';
-import { skImg } from './olskfx.js?v=416967';
-import { BIOME } from './olworldart.js?v=416967';
-import { cover } from './olart.js?v=416967';
+import { W, H, gfx, assets } from './core.js?v=428144';
+import { ui, button } from './ui.js?v=428144';
+import { OL_MAPS, OL_SECT, olHome, olBase, OL_ASC, olDp, OL_BOSSMAP } from './oldata.js?v=428144';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=428144';
+import { SIDE } from './pxside.js?v=428144';
+import { skImg } from './olskfx.js?v=428144';
+import { BIOME } from './olworldart.js?v=428144';
+import { cover } from './olart.js?v=428144';
 
 // vị trí trên sơ đồ (tây → đông, bắc → nam)
 const AT = {

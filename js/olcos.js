@@ -1,14 +1,14 @@
 // Bản Online · TRANG PHỤC: mặc lên thì thay hẳn hình hiển thị của nhân vật (không ảnh hưởng chỉ số trang bị), kèm một chút chỉ số.
-// Các bộ chung: Vạn Hóa Tiên Y, Thủy Mặc Huyền Y, Huyết Mặc Tà Y, Lăng Ba Kiếm Tiên, Thanh Xuân Học Phủ (ai cũng mặc được), Quốc Sắc Kỳ Bào, Bích Đào Điệp Mộng, Hồng Mai Ánh Tuyết (bốn nữ), Vạn Ma Tướng Khải, Long Thần Giáng Thế, Hồng Trần Lãng Khách (hai nam); bộ riêng: Ngọc Thiền Hắc Y (Tạ Diệm, mã thuphong), Kim Ô (Ngụy Khi Sương), Tố Nguyệt (Ngụy Khi Sương, Tạ Đạo Uẩn), Kim Điệp, Băng Phách Ngọc Tiêu (Tần Tâm Từ), Bạch Lộc, Yên Vũ Mặc Tán (Tạ Đạo Uẩn), Tinh Hà, Tinh Hoàn Huyễn Mộng (Dục Hồng Nhan), Tử Vi (Cơ Vân Đào). Trừ Tiên Y, bộ nào cũng giảm 8% sát thương phải nhận và hiệu ứng riêng (olmuc.js). Mỗi nhân vật một kiểu riêng. Bộ nào cũng đổi màu đánh thường (olnhuom.js) và có danh hiệu chữ đi kèm (olchu.js). Hình trong trận là bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny, js/olvk.js).
-import { bus } from './core.js?v=416967';
-import { ui, button, toast, note } from './ui.js?v=416967';
-import { save } from './quest.js?v=416967';
-import { txt, GOLD, INK, DIM } from './olui.js?v=416967';
-import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=416967';
-import { cell } from './olart.js?v=416967';
-import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=416967';
-import { tach } from './olngu.js?v=416967';
-import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=416967';
+// Các bộ chung: Vạn Hóa Tiên Y, Thủy Mặc Huyền Y, Huyết Mặc Tà Y, Lăng Ba Kiếm Tiên, Thanh Xuân Học Phủ (ai cũng mặc được), Quốc Sắc Kỳ Bào, Bích Đào Điệp Mộng, Hồng Mai Ánh Tuyết (bốn nữ), Vạn Ma Tướng Khải, Long Thần Giáng Thế, Hồng Trần Lãng Khách (hai nam); bộ riêng: Ngọc Thiền Hắc Y (Tạ Diệm, mã thuphong), Kim Ô, Dạ Yến Tường Vi (Ngụy Khi Sương), Tố Nguyệt (Ngụy Khi Sương, Tạ Đạo Uẩn), Kim Điệp, Băng Phách Ngọc Tiêu, Dạ Hồ Linh Diệm (Tần Tâm Từ), Bạch Lộc, Yên Vũ Mặc Tán, Tuyết Hồ Vân Thường, Bích Hải Triều Sinh (Tạ Đạo Uẩn), Tinh Hà, Tinh Hoàn Huyễn Mộng, Trúc Ảnh Kim Mặc (Dục Hồng Nhan), Tử Vi (Cơ Vân Đào). Trừ Tiên Y, bộ nào cũng giảm 8% sát thương phải nhận và hiệu ứng riêng (olmuc.js). Mỗi nhân vật một kiểu riêng. Bộ nào cũng đổi màu đánh thường (olnhuom.js) và có danh hiệu chữ đi kèm (olchu.js). Hình trong trận là bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny, js/olvk.js).
+import { bus } from './core.js?v=428144';
+import { ui, button, toast, note } from './ui.js?v=428144';
+import { save } from './quest.js?v=428144';
+import { txt, GOLD, INK, DIM } from './olui.js?v=428144';
+import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=428144';
+import { cell } from './olart.js?v=428144';
+import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=428144';
+import { tach } from './olngu.js?v=428144';
+import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=428144';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 // ma: chữ đầu trong mã ngoại hình gửi cho người khác (olvk.js) · art: tờ hình lớn 6 nhân vật · nm: tên riêng của từng nhân vật
@@ -58,6 +58,16 @@ export const COS = {
   langkhach: { name: 'Hồng Trần Lãng Khách', l: ['Hồng Trần', 'Lãng Khách'], ma: 'b', art: 'olu_ch_langkhach', cls: ['tadiem', 'covandao'], col: '#ff9a94', lc: [206, 50, 58], hat: [[255, 150, 140], [120, 20, 30]], tt: 400, gold: 1800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: vòng mực thủy mặc in bóng núi mây sau lưng, vạt áo rách tung bay trong gió, tàn lửa và lá phong đỏ bay quanh, vòng nét cọ đỏ dưới chân, mỗi bước quệt một nét son.',
     nm: { tadiem: 'Túy Quyền Lãng Tử', covandao: 'Phong Nguyệt Du Hiệp' },
     d: { tadiem: 'Áo choàng đỏ rượu sờn rách, áo trong đen, hộ uyển quấn dây, hồ lô rượu bên hông, tóc búi buông dài.', covandao: 'Áo choàng đỏ rượu sờn rách, vạt trong vẽ núi thủy mặc, tóc bạc búi cao, quạt đen mai đỏ.' } },
+  tuyetho: { name: 'Tuyết Hồ Vân Thường', l: ['Tuyết Hồ', 'Vân Thường'], ma: 'g', art: 'olu_ch_tuyetho', cls: ['tadaouan'], col: '#ffd8e4', lc: [132, 186, 240], hat: [[255, 255, 255], [255, 186, 206]], tt: 400, gold: 1800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: chín đuôi hồ ly trắng xòe sau lưng, dải lụa lam viền ren tung bay, tiểu hồ ly ánh sáng chạy quanh, vòng ren hồng bạch dưới chân, mỗi bước nở một dấu chân hồ ly.',
+    nm: { tadaouan: 'Thanh Khâu Linh Hồ' }, d: { tadaouan: 'Tai hồ ly trắng cài hoa ly, voan trắng kết hồng bạch, váy ren dài viền lam, khăn lông, trượng băng hoa hồng.' } },
+  dayen: { name: 'Dạ Yến Tường Vi', l: ['Dạ Yến', 'Tường Vi'], ma: 'f', art: 'olu_ch_dayen', cls: ['nguykhisuong'], col: '#d9b8ff', lc: [130, 70, 200], hat: [[214, 180, 255], [96, 40, 150]], tt: 400, gold: 1800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: cửa hoa gai ôm trăng tím sau lưng, dải sa tanh cánh hồng tung bay, quạ đêm lượn quanh, lông vũ và hồng tím rơi, vòng tường vi dưới chân, mỗi bước nở một đóa hồng.',
+    nm: { nguykhisuong: 'Hắc Tường Vi' }, d: { nguykhisuong: 'Váy dạ hội đen tím thêu dây gai bạc, hai vai phủ lông quạ, hồng đen cài tóc, kiếm bạc chuôi hoa hồng.' } },
+  linhho: { name: 'Dạ Hồ Linh Diệm', l: ['Dạ Hồ', 'Linh Diệm'], ma: 'f', art: 'olu_ch_linhho', cls: ['tantamtu'], col: '#a9d8ff', lc: [70, 130, 250], hat: [[150, 220, 255], [255, 220, 130]], tt: 400, gold: 1800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: chín đuôi hồ hỏa xanh xòe sau lưng, dải lụa nguyệt tướng đầu cháy lửa, hồ hỏa và mặt nạ cáo vàng bay quanh, vòng trăng lửa dưới chân, mỗi bước bùng một đốm hồ hỏa.',
+    nm: { tantamtu: 'Cửu Vĩ Linh Hồ' }, d: { tantamtu: 'Tóc bạc ngả lam, mặt nạ cáo vàng cài bên đầu, áo chàm gấu lửa xanh, đèn hồ hỏa bên hông, kiếm lửa.' } },
+  bichhai: { name: 'Bích Hải Triều Sinh', l: ['Bích Hải', 'Triều Sinh'], ma: 'i', art: 'olu_ch_bichhai', cls: ['tadaouan'], col: '#b6e4ff', lc: [70, 150, 230], hat: [[220, 245, 255], [200, 180, 255]], tt: 400, gold: 1800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: con sóng lớn cuộn vòng ôm vỏ trai ngọc sau lưng, dải lụa nước viền bọt trắng tung bay, cá tiên và bong bóng lượn quanh, vòng sóng dưới chân, mỗi bước dâng một gợn triều.',
+    nm: { tadaouan: 'Thương Hải Tiên Cơ' }, d: { tadaouan: 'Vương miện ngọc trai san hô, tóc xanh biển ngả tím, áo vảy xà cừ, váy bốn tầng sóng, trượng minh châu.' } },
+  truckim: { name: 'Trúc Ảnh Kim Mặc', l: ['Trúc Ảnh', 'Kim Mặc'], ma: 'f', art: 'olu_ch_truckim', cls: ['duchongnhan'], col: '#f4e2b0', lc: [214, 172, 84], hat: [[255, 238, 196], [60, 52, 44]], tt: 400, gold: 1800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: vòng mực lớn dát vàng có trúc vươn qua sau lưng, dải lụa ngà vẽ mây mực tung bay, hạc vàng lượn quanh, lá trúc vàng rơi, vòng kim trúc dưới chân, mỗi bước loang một nét mực vàng.',
+    nm: { duchongnhan: 'Kim Mặc Họa Tiên' }, d: { duchongnhan: 'Tóc bạc đuôi chấm mực, trâm trúc vàng, tay áo đen thêu trúc vàng, vạt ngà vẽ trúc mực, tay cầm đại bút.' } },
   longthan: { name: 'Long Thần Giáng Thế', l: ['Long Thần', 'Giáng Thế'], ma: 'l', art: 'olu_ch_longthan', cls: ['tadiem', 'covandao'], col: '#ffd76a', lc: [240, 180, 60], hat: [[255, 226, 140], [255, 140, 50]], tt: 400, gold: 1800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: long hoàn đội hỏa châu sau lưng, tiểu long sống bay cuộn quanh thân đuổi theo long châu, long trận song long dưới chân, mỗi bước in một dấu long trảo rực sáng.',
     nm: { tadiem: 'Kim Long Chiến Thần', covandao: 'Thương Hải Long Quân' },
     d: { tadiem: 'Khải bào vảy rồng vàng sẫm, vai đầu rồng, sừng rồng kim sắc, choàng đỏ rách sau lưng.', covandao: 'Trường bào trắng loang sang sóng biển, vai vảy bạc lam, sừng rồng bạc, quạt lụa xanh thêu ngân long.' } },

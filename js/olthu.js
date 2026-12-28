@@ -5,19 +5,19 @@
 //    người chỉ một dáng ngồi thiền ghép lên chỗ đệm (ng_<nhân vật>.webp hình gốc · _t Vạn Hóa Tiên Y · _m Thủy Mặc Huyền Y · _h Huyết Mặc Tà Y · _q Kỳ Bào / Ma Tướng · _s Kiếm Tiên · _d Học Phủ · _x hình ma tu · đang hiện trang bị thì dùng bộ khung mặc đồ).
 //  · Cận chiến: đánh thường là đòn của thú, người vẫn ngồi yên, tầm xa hơn một chút (thuDanh). Đánh xa: người phóng đạn từ lưng thú.
 //  · Tung chiêu: người niệm chiêu hoặc vung binh khí trên lưng thú, thú vẫn bay / chạy. Quyền sư thủ quyền ngang hông rồi tung quyền.
-import { W, H, bus, input, gfx } from './core.js?v=416967';
-import { addFx } from './combat.js?v=416967';
-import { ui, button, toast, note } from './ui.js?v=416967';
-import { save } from './quest.js?v=416967';
-import { mountAtlas, dropMount } from './pets.js?v=416967';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=416967';
-import { linhIcon, cell, art } from './olart.js?v=416967';
-import { tach } from './olngu.js?v=416967';
-import { askBox } from './olbao.js?v=416967';
-import { OL_CLASSES } from './oldata.js?v=416967';
-import { showFx } from './olshow.js?v=416967';
-import { nhMa } from './olnhuom.js?v=416967';
-import { dressOf } from './olvk.js?v=416967';
+import { W, H, bus, input, gfx } from './core.js?v=428144';
+import { addFx } from './combat.js?v=428144';
+import { ui, button, toast, note } from './ui.js?v=428144';
+import { save } from './quest.js?v=428144';
+import { mountAtlas, dropMount } from './pets.js?v=428144';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=428144';
+import { linhIcon, cell, art } from './olart.js?v=428144';
+import { tach } from './olngu.js?v=428144';
+import { askBox } from './olbao.js?v=428144';
+import { OL_CLASSES } from './oldata.js?v=428144';
+import { showFx } from './olshow.js?v=428144';
+import { nhMa } from './olnhuom.js?v=428144';
+import { dressOf } from './olvk.js?v=428144';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const THU = [
@@ -79,7 +79,7 @@ const thuTo = (id, mine) => { const A = to('tk_' + id, 0, mine); return A && A.m
 function nguoiNgoi(cls, of, mine) {
   if (of && of[0] === 'k' && globalThis.__olRigSit) { const R = globalThis.__olRigSit(cls, of, mine); if (R && R.kiet) return { R, top: 82 }; }
   if (of && of[0] === 'j') { const e = dressOf(cls, of); return e && e.walk.A.m.anims.sit ? { A: e.walk.A, top: e.walk.A.m.top || 82, mot: 1 } : null; }   // áo nghề: dáng ngồi nằm sẵn trong tờ áo
-  const n = 'ng_' + cls, t = of && 'tmhxqvsdabcefl'.includes(of[0]) ? to(n + '_' + of[0], 1, mine) : null, A = t || to(n, 1, mine); return A && A.m && A.m.anims.sit ? { A, top: A.m.top, mot: A.m.anims.sit[0].n === 1 ? 1 : 0 } : null;   // mot: tờ chỉ có dáng ngồi, đánh trên lưng thú vẫn ngồi yên
+  const n = 'ng_' + cls, t = of && 'tmhxqvsdabcefgil'.includes(of[0]) ? to(n + '_' + of[0], 1, mine) : null, A = t || to(n, 1, mine); return A && A.m && A.m.anims.sit ? { A, top: A.m.top, mot: A.m.anims.sit[0].n === 1 ? 1 : 0 } : null;   // mot: tờ chỉ có dáng ngồi, đánh trên lưng thú vẫn ngồi yên
 }
 export const thuReady = (cls, id, mine, of) => { const a = thuTo(id, mine), b = nguoiNgoi(cls, of, mine); return !!(a && b); };
 export const ngoiSan = (cls, of) => !!nguoiNgoi(cls, of, true);
@@ -115,7 +115,7 @@ export function drawMounted(ctx, M, cls, x, y, dir, sc, { moving = false, t = pe
   ctx.restore();
   // thú ra đòn: thu mình, lao tới theo hướng đòn rồi lùi về; người niệm chiêu: giữ thế thu chiêu thêm một chút cho kịp nhìn
   const thu = act && act.loai === 'thu', k = act ? Math.max(0, Math.min(0.999, act.k)) : 0, L = thu ? (k < 0.24 ? -5 * Math.sin(k / 0.24 * 1.571) : -5 + 27 * Math.sin(Math.min(1, (k - 0.24) / 0.2) * 1.571) - (k > 0.62 ? 22 * (k - 0.62) / 0.38 : 0)) * sc : 0;
-  let ng = 0, S = null; if (act && !thu) { ng = act.loai === 'buff' ? 1 : k < 0.32 ? 1 : k < 0.74 ? 2 : 3; S = { anim: act.anim || 'cast', f: k * 7.99 }; if (who) who._ngT = t; } else if (!act && who && t - (who._ngT ?? -9) < 0.16 && t >= who._ngT) { ng = 3; S = { anim: 'cast', f: 7.6 }; }
+  let ng = 0, S = null; if (act) { ng = act.loai === 'buff' ? 1 : k < (thu ? 0.24 : 0.32) ? 1 : k < (thu ? 0.62 : 0.74) ? 2 : 3; S = { anim: thu ? 'attack' : act.anim || 'cast', f: k * 7.99 }; if (who) who._ngT = t; } else if (!act && who && t - (who._ngT ?? -9) < 0.16 && t >= who._ngT) { ng = 3; S = { anim: 'cast', f: 7.6 }; }
   let fr; if (thu) { let i = DON.length - 1; while (i && DON[i] > k) i--; fr = D.a[Math.min(D.a.length - 1, i)]; } else if (moving || M.fly) { const n = D.m.length, hz = M.hz ? M.hz[moving ? 0 : 1] : kiem ? 1.5 : moving ? (M.fly ? 1.35 : 1.75) : 0.85; fr = D.m[Math.floor((t * hz + (who && who.fr0 || 0)) % 1 * n)]; } else fr = D.i[0];
   const X = x + V[0] * L, Y = y - hov + V[1] * L * 0.6, v = { fr, ng, act: S, moving: moving && !act, t, tho0: !act && !moving && !M.fly ? Math.sin(t * 2) : 0 };
   if (who && (mine || !(gfx.low || gfx.many))) tanAnh(ctx, M, who, X, Y, sc, t, moving && !act, alpha, g => veBo(g, T, N, dir, 0, 0, sc, 1, v));

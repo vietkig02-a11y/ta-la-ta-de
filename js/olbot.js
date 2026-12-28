@@ -5,35 +5,35 @@
 //  · Hero: thực thể biết đánh (đủ 8 chiêu của hệ), dùng cho thách đấu, phó bản tổ đội, bang chiến, Đăng Tiên Lộ
 //  Luôn ghi rõ là "máy": đây không phải người chơi thật.
 // ============================================================
-import { mucAura, mucKieu, mucSau } from './olmuc.js?v=416967';
-import { phuCalc } from './olphu.js?v=416967';
-import { ccOf, ccSet, fleeDir } from './olcc.js?v=416967';
-import { OPET } from './olpetd.js?v=416967';
-import { gfx, dir8, W, H, bus } from './core.js?v=416967';
-import { Actor, atlases } from './entities.js?v=416967';
-import { idlePose } from './sprites.js?v=416967';
-import { addText, addFx, PFX, tickStatus, isStunned } from './combat.js?v=416967';
-import { skBuff, skShot, skDon, skPreload2 } from './olskfx.js?v=416967';
-import { BK0, BKN, olBiKy, moiChieu, skLvI } from './olsk2.js?v=416967';
-import { shot, bite } from './olfx.js?v=416967';
-import { ui, button, toast, FONT } from './ui.js?v=416967';
-import { o6, mayAo, VK, AO, vaiCua } from './olnghe.js?v=416967';
-import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=416967';
-import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=416967';
-import { powerOf } from './olluat.js?v=416967';
-import { dtHeal } from './oldt.js?v=416967';
-import { olStats, castHit, buffVals, nhanTuDoi, dongDoi, PT_R } from './online.js?v=416967';
-import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura, laCos } from './olvk.js?v=416967';
-import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=416967';
-import { TITLES, drawPlaque } from './oldanh.js?v=416967';
-import { addSpots } from './olnav.js?v=416967';
-import { label } from './nhe.js?v=416967';
-import { ofSetInfo } from './olforge.js?v=416967';
-import { OL_ITEMS } from './oldata.js?v=416967';
-import { extCast } from './olng.js?v=416967';
-import { pillOf } from './olvital.js?v=416967';
-import { healK } from './olpvp.js?v=416967';
-import { sockets, gk } from './olextra.js?v=416967';
+import { mucAura, mucKieu, mucSau } from './olmuc.js?v=428144';
+import { phuCalc } from './olphu.js?v=428144';
+import { ccOf, ccSet, fleeDir } from './olcc.js?v=428144';
+import { OPET } from './olpetd.js?v=428144';
+import { gfx, dir8, W, H, bus } from './core.js?v=428144';
+import { Actor, atlases } from './entities.js?v=428144';
+import { idlePose } from './sprites.js?v=428144';
+import { addText, addFx, PFX, tickStatus, isStunned } from './combat.js?v=428144';
+import { skBuff, skShot, skDon, skPreload2 } from './olskfx.js?v=428144';
+import { BK0, BKN, olBiKy, moiChieu, skLvI } from './olsk2.js?v=428144';
+import { shot, bite } from './olfx.js?v=428144';
+import { ui, button, toast, FONT } from './ui.js?v=428144';
+import { o6, mayAo, VK, AO, vaiCua } from './olnghe.js?v=428144';
+import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=428144';
+import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=428144';
+import { powerOf } from './olluat.js?v=428144';
+import { dtHeal } from './oldt.js?v=428144';
+import { olStats, castHit, buffVals, nhanTuDoi, dongDoi, PT_R } from './online.js?v=428144';
+import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura, laCos } from './olvk.js?v=428144';
+import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=428144';
+import { TITLES, drawPlaque } from './oldanh.js?v=428144';
+import { addSpots } from './olnav.js?v=428144';
+import { label } from './nhe.js?v=428144';
+import { ofSetInfo } from './olforge.js?v=428144';
+import { OL_ITEMS } from './oldata.js?v=428144';
+import { extCast } from './olng.js?v=428144';
+import { pillOf } from './olvital.js?v=428144';
+import { healK } from './olpvp.js?v=428144';
+import { sockets, gk } from './olextra.js?v=428144';
 
 const WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const FIGHT = { tadiem: 'hf_tadiem', duchongnhan: 'm_dhn1', tantamtu: 'tantamtu2', tadaouan: 'cb_tadaouan', nguykhisuong: 'cb_nguykhisuong', covandao: 'm_cvd' };
@@ -75,7 +75,7 @@ function sheet(cls, br, lv, r, M) {   // trạng thái giống hệt nhân vật
   st.ol.sk = olSkills(st.ol).map(s => lv >= s.lv ? Math.min(10, 1 + Math.floor((lv - s.lv) / 3)) : 0); st.ol.sk2 = biKyMay(st.ol, lv); st.ol.pas = [...[3, 12, 22].map(l => lv >= l ? Math.min(10, 1 + Math.floor((lv - l) / 3)) : 0), Math.min(10, 1 + Math.floor(lv / 6))];
   const g = ogState(st); for (const [sl] of OG_SLOTS) { if (lv < 8 && r() < 0.5) continue; const u = clamp((lv - 12) / 28, 0, 1), t = Math.max(1, ogTierOfLv(lv) - (r() < 0.3 - 0.15 * u ? 1 : 0)), q0 = Math.min(5, 1 + Math.floor(Math.pow(r(), 1.45 - 0.25 * u) * 5)), e0 = Math.min(15, Math.floor((0.3 + 0.1 * u + (0.7 - 0.1 * u) * r()) * (4 + 0.5 * u + lv / 8))), it = ogMake(st, sl, t, M ? clamp(Math.round(M.q + (r() - 0.6) * 2), 1, 5) : q0, { cls, v: '' });
     it.lv = M ? clamp(Math.round(M.e + (r() - 0.6) * 5), 0, 15) : e0; { const n = sockets(it), gl = M ? M.g : clamp(lv / 28, 0, 4), gf = M ? M.gf : 0.4 * u; if (n && gl >= 0.5) { it.gems = []; for (let i = 0; i < n; i++) it.gems.push(r() < gf ? gk(GEMK[(i + Math.floor(r() * 3)) % 6], clamp(Math.round(gl + (r() - 0.5)), 1, 5)) : null); for (let i = 1; i < n; i++) for (let j = 0; j < i; j++) if (it.gems[i] && it.gems[j] && it.gems[i].slice(0, -1) === it.gems[j].slice(0, -1)) it.gems[i] = null; } } g.bag.push(it); g.on[sl] = it.uid; }
-  if (lv >= 40 && r() < 0.24) { const k = ['tienyi', 'thuymac', 'huyetmac', MALE[cls] ? 'matuong' : 'kybao', 'kiemtien', 'hocduong', MALE[cls] ? 'longthan' : 'bichdao', MALE[cls] ? 'langkhach' : 'ngocmai'][Math.floor(r() * 8)]; st.ol.cos = { own: { [k]: 1 }, on: k }; }   // có người khoác trang phục
+  if (lv >= 40 && r() < 0.24) { const k = ['tienyi', 'thuymac', 'huyetmac', MALE[cls] ? 'matuong' : 'kybao', 'kiemtien', 'hocduong', MALE[cls] ? 'longthan' : 'bichdao', MALE[cls] ? 'langkhach' : 'ngocmai'].concat({ tadaouan: ['tuyetho', 'bichhai'], nguykhisuong: ['dayen'], tantamtu: ['linhho'], duchongnhan: ['truckim'] }[cls] || []), i = k[Math.floor(r() * k.length)]; st.ol.cos = { own: { [i]: 1 }, on: i }; }   // có người khoác trang phục
   // yếm phù của đạo hữu máy: chỉ các loại cộng thẳng sát thương chí mạng, xuyên giáp, phản đòn, cấp thấp
   if (lv >= 55) { const top = lv >= 92 ? 3 : lv >= 76 ? 4 : 5, U = C.main === 'vit' ? 'nl' : 'st'; for (const it of g.bag) { const tr = ['nhan', 'daychuyen', 'ngocboi'].includes(it.slot), ch = ['giay', 'dai', 'hoyen'].includes(it.slot); if (!tr && !ch) continue; const n = r() < 0.5 ? 1 : r() < 0.45 ? 2 : 0; for (let i = 0; i < n; i++) (it.ph = it.ph || []).push((ch ? it.slot === 'dai' && r() < 0.4 ? 'hx' : 'nl' : r() < 0.55 ? U === 'nl' ? 'xg' : 'st' : 'xg') + Math.min(5, top + Math.floor(r() * 2.2))); } }
   ogRecalc(st); return st;
