@@ -6,9 +6,9 @@
 //  · Rồng cuốn cột: tranh olu_rc_m / olu_rc_p, cùng cách nắn, đầu là lớp riêng đè lên thân
 //  · Dữ liệu lưới và xương: assets/rong.json (dựng bằng công cụ rig.py, xuat.py)
 // ============================================================
-import { W, H, gfx } from './core.js?v=471784';
-import { art } from './olart.js?v=471784';
-import { glNen, glChep } from './olgl.js?v=471784';
+import { W, H, gfx } from './core.js?v=472861';
+import { art } from './olart.js?v=472861';
+import { glNen, glChep } from './olgl.js?v=472861';
 
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k, sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 // ---------- dữ liệu ----------

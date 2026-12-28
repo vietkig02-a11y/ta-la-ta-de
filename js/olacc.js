@@ -3,9 +3,9 @@
 //  · "Mã chuyển máy": bản lưu được mã hóa bằng mật khẩu (PBKDF2 + AES-GCM), dán sang máy khác để đăng nhập tiếp
 //  · Mật khẩu không lưu thẳng: chỉ lưu muối + băm PBKDF2-SHA256
 //  · Tài khoản Google (khi olcfg.js có OL_GOOGLE_ID và OL_CLOUD): không mật khẩu, ghi trong sổ là { name, g: mã Google }; nhân vật vẫn nằm trong máy và được olgg.js đồng bộ với máy chủ
-import { input } from './core.js?v=471784';
-import { FONT, toast } from './ui.js?v=471784';
-import { ggOn, ggNut, ggVao, ggLay, ggPhien, ggTheo, ggSan, ggTrang, ggNgay } from './olgg.js?v=471784';
+import { input } from './core.js?v=472861';
+import { FONT, toast } from './ui.js?v=472861';
+import { ggOn, ggNut, ggVao, ggLay, ggPhien, ggTheo, ggSan, ggTrang, ggNgay } from './olgg.js?v=472861';
 
 const ACCS = 'tld_olaccs', CUR = 'tld_olcur', LEGACY = 'talatade_online_v2', SUF = ['', '#1', '#2', '#cur'];   // tối đa 3 nhân vật mỗi tài khoản
 const keyOf = n => 'tld_olacc_' + n.toLowerCase();

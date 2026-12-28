@@ -11,16 +11,8 @@ Không bắt buộc: chưa có máy chủ thì game vẫn chạy như cũ (tài 
 
 - Máy chủ đã chạy tại `https://ta-la-ta-de.vietkig02.workers.dev` (dự án `ta-la-ta-de` trên Cloudflare, nối với nhánh `main` của repo này). Cloudflare đọc `wrangler.toml` ở **gốc repo** và tự triển khai lại mỗi lần `main` đổi.
 - Trạm chuyển tin riêng đã bật (`OL_SERVER` trong `js/olcfg.js`). Muốn quay về hai trạm công cộng: để `OL_SERVER = ''` rồi phát hành lại.
-- Đăng nhập Google: còn thiếu mã ứng dụng Google, làm theo mục dưới.
-
-## Bật đăng nhập Google (làm một lần)
-
-1. Vào console.cloud.google.com → tạo dự án → APIs & Services → OAuth consent screen (loại External, điền tên game và email, rồi Publish app) → Credentials → Create credentials → OAuth client ID → Web application →
-   ô Authorized JavaScript origins ghi `https://vietkig02-a11y.github.io` → Create. Chép lại Client ID (dạng `1234567890-abc.apps.googleusercontent.com`). Không cần Client secret.
-2. Ghi Client ID vào ba chỗ rồi đẩy lên `main`:
-   - `wrangler.toml` (gốc repo) và `server/wrangler.toml`: `GOOGLE_CLIENT_ID = "<Client ID>"`
-   - `js/olcfg.js`: `OL_GOOGLE_ID = '<Client ID>'`
-   - đổi số phiên bản và đóng gói lại `js/game.js` như mọi lần phát hành.
+- Đăng nhập Google đã bật: mã ứng dụng Google (Client ID, giá trị công khai) nằm ở `wrangler.toml` gốc repo, `server/wrangler.toml` và `OL_GOOGLE_ID` trong `js/olcfg.js`. Ba chỗ phải trùng nhau.
+- Bên Google (console.cloud.google.com, dự án `Ta La Ta De`): Authorized JavaScript origins của Client phải có `https://vietkig02-a11y.github.io`; mục Audience phải ở trạng thái In production (bấm Publish app) thì người ngoài mới đăng nhập được.
 
 Mở `https://ta-la-ta-de.vietkig02.workers.dev` trên trình duyệt để xem máy chủ đang chạy và đã gắn mã Google chưa.
 

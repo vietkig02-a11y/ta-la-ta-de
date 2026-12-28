@@ -2,8 +2,8 @@
 //  · Cửu Vĩ Hồ: chín đuôi là chín lớp tranh riêng. Tờ tk_ho.webp có hai dáng đuôi, mỗi dáng một vòng 32 khung sóng lông chạy từ gốc tới chóp;
 //    mỗi đuôi một nhịp lệch nhau, đứng yên thì xòe quạt, chạy thì xuôi ra sau, ra đòn thì bung rộng.
 //  · Dấu chân và lửa / lông vũ lơ lửng: assets/olu_tkb_<thú>.webp, 4×4 ô: 8 khung dấu chân, 8 khung vật lơ lửng.
-import { gfx } from './core.js?v=471784';
-import { art } from './olart.js?v=471784';
+import { gfx } from './core.js?v=472861';
+import { art } from './olart.js?v=472861';
 
 const RAD = Math.PI / 180, W2 = Math.PI * 2;
 // góc từng đuôi trên màn hình (độ: 0 sang phải, 90 lên trên) theo năm hướng vẽ (nhìn thẳng, chéo trước, ngang, chéo sau, sau lưng)

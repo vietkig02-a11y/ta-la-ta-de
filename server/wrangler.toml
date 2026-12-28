@@ -22,4 +22,4 @@ new_sqlite_classes = ["TaiKhoan"]
 
 # Mã ứng dụng Google (OAuth Client ID) của game: giá trị công khai, phải trùng với OL_GOOGLE_ID trong js/olcfg.js. Để trống thì đăng nhập Google tắt.
 [vars]
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "690889836105-vvovdsvapdcn3ifo6nu7uvhg820vc3d1.apps.googleusercontent.com"
