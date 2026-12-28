@@ -1,19 +1,20 @@
 // BẢNG KỸ NĂNG bản Online: người nửa sáng nửa tối (olu_kinhmach) với 8 huyệt chiêu + 3 huyệt tâm pháp bên trái,
 // danh sách chiêu dạng thẻ lớn bên phải (bấm + để nâng ngay), chi tiết chiêu đang chọn ở dưới. Chữ to, không ô nào che nhau.
-import { W, H } from './core.js?v=482289';
-import { ui, button, toast } from './ui.js?v=482289';
-import './quest.js?v=482289';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=482289';
-import { art } from './olart.js?v=482289';
-import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=482289';
-import { dtIcon, dtText } from './oldt.js?v=482289';
-import { olState, olStats, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=482289';
-import { skIcon, skArt } from './olcity.js?v=482289';
-import { askTay } from './olbranch.js?v=482289';
-import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=482289';
-import { extIcon } from './olngui.js?v=482289';
-import { BK0, olBiKy, skLvI } from './olsk2.js?v=482289';
-import { tach } from './olngu.js?v=482289';
+import { W, H } from './core.js?v=485786';
+import { ui, button, toast } from './ui.js?v=485786';
+import './quest.js?v=485786';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=485786';
+import { art } from './olart.js?v=485786';
+import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=485786';
+import { dtIcon, dtText } from './oldt.js?v=485786';
+import { ptTen } from './olphap.js?v=485786';
+import { olState, olStats, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=485786';
+import { skIcon, skArt } from './olcity.js?v=485786';
+import { askTay } from './olbranch.js?v=485786';
+import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=485786';
+import { extIcon } from './olngui.js?v=485786';
+import { BK0, olBiKy, skLvI } from './olsk2.js?v=485786';
+import { tach } from './olngu.js?v=485786';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
 // vị trí huyệt trên tranh (phần trăm ngang, dọc) và tên huyệt
@@ -54,7 +55,7 @@ export function drawOlSkill(ctx, game) {
   const cw = (pw - 10) / 2, chh = 58, y0 = y + 58, card = (k, cx, cy, wd, hg) => { const I = info(k), on = ui.skSel === k, lock = !I.lv && o.lv < I.s.lv; ctx.fillStyle = on ? 'rgba(255,214,130,0.2)' : 'rgba(255,255,255,0.055)'; ctx.beginPath(); ctx.roundRect(cx, cy, wd, hg, 10); ctx.fill(); if (on) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 2; ctx.stroke(); }
     const lo = hg < 56, r = lo ? 21 : 24; icon(I, cx + r + 10, cy + hg / 2, r); ctx.strokeStyle = I.lv ? '#e0b566' : '#6d6355'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + r + 10, cy + hg / 2, r + 1, 0, 7); ctx.stroke(); const tx = cx + r * 2 + 24, mw = wd - r * 2 - 82;
     txt(ctx, `${I.act ? k + 1 + '. ' : ''}${I.s.name}`, tx, cy + (lo ? 19 : 22), lo ? 14.5 : 16, lock ? '#a89c88' : rgb(C.col), { bold: true, max: mw }); const S1 = I.act ? (NODMG.has(I.s.t) ? buffText(buffVals(I.s, Math.max(1, I.eff))) : `${Math.round(skK(I.s, Math.max(1, I.eff)) * 100)}% công · ${I.s.m > 1 ? I.s.m + ' mục tiêu' : '1 mục tiêu'}`) : I.s.dt ? dtText(I.s.dt, Math.max(1, I.eff)) : Object.entries(I.s.b).map(([q, v]) => `${PAS_NAME[q]} +${fmtB(q, v * Math.max(1, I.eff))}`).join(' · ');
-    const XX = I.act && XT[I.i]; txt(ctx, XX ? `⇄ ${XX.s.name} · cấp ${XX.lv}` : lock ? `Mở ở cấp ${I.s.lv}` : S1, tx, cy + (lo ? 36 : 40), lo ? 12.5 : 13.5, XX ? '#9fe6ff' : lock ? '#ff9a7a' : INK, { max: mw }); if (hg >= 74) txt(ctx, `${I.s.bf ? 'Hộ thể' : TYPE_NAME[I.s.t] || ''} · hồi ${I.s.cd} giây · ${I.s.mp} khí`, tx, cy + 57, 12.5, DIM, { max: mw });
+    const XX = I.act && XT[I.i]; txt(ctx, XX ? `⇄ ${XX.s.name} · cấp ${XX.lv}` : lock ? `Mở ở cấp ${I.s.lv}` : S1, tx, cy + (lo ? 36 : 40), lo ? 12.5 : 13.5, XX ? '#9fe6ff' : lock ? '#ff9a7a' : INK, { max: mw }); if (hg >= 74) txt(ctx, `${I.s.pt ? 'Pháp tướng' : I.s.bf ? 'Hộ thể' : TYPE_NAME[I.s.t] || ''} · hồi ${I.s.cd} giây · ${I.s.mp} khí`, tx, cy + 57, 12.5, DIM, { max: mw });
     // vạch cấp: 10 vạch cộng điểm + 10 vạch vàng nhờ trang bị
     const M = OL_SKTOP, gw = (mw + 2) / M; for (let q = 0; q < M; q++) { ctx.fillStyle = q < I.lv ? rgb(C.col, 0.95) : q < I.eff ? '#ffd23f' : q < OL_SKMAX ? 'rgba(255,255,255,0.17)' : 'rgba(255,210,63,0.16)'; ctx.fillRect(tx + q * gw, cy + hg - (lo ? 10 : 12), gw - 2, lo ? 6 : 7); }
     txt(ctx, I.eff > I.lv ? `${I.lv}+${I.eff - I.lv}` : `${I.lv}`, cx + wd - 12, cy + (lo ? 18 : 22), lo ? 14 : 16, I.lv ? '#fff1c8' : DIM, { align: 'right', bold: true }); ui.buttons.push({ x: cx, y: cy, w: wd - 50, h: hg, onClick: () => { ui.skSel = k; } });
@@ -67,11 +68,11 @@ export function drawOlSkill(ctx, game) {
   // ô này dùng chiêu nào: chiêu môn phái, nghề ẩn hay thế lực
   if (I.act && !T2) { const OP = slotOpts(o, I.i); if (OP.length) { const cur = XT[I.i], n = OP.length + 1, by2 = dy + dh - 74, gx = 172 / n; ctx.fillStyle = 'rgba(8,5,12,0.82)'; ctx.beginPath(); ctx.roundRect(px + 12, by2, aw - 4, 62, 10); ctx.fill(); txt(ctx, `Ô ${I.i + 1} đang dùng`, px + 10 + aw / 2, by2 + 13, 12, '#ffe28a', { align: 'center', bold: true });
     [null, ...OP].forEach((q, j) => { const cx = px + 12 + gx * (j + 0.5), cy = by2 + 37, on = q ? cur && cur.code === q.code : !cur; if (q) extIcon(ctx, q.s, cx, cy, 20); else icon(I, cx, cy, 20, true); ctx.strokeStyle = on ? '#ffe28a' : 'rgba(255,255,255,0.35)'; ctx.lineWidth = on ? 3.4 : 1.6; ctx.beginPath(); ctx.arc(cx, cy, 21.5, 0, 7); ctx.stroke(); ui.buttons.push({ x: cx - 24, y: cy - 24, w: 48, h: 48, onClick: () => { if (!on) { setSlot(game, I.i, q ? q.code : null); toast(q ? `Ô ${I.i + 1}: ${q.s.name} · ${q.s.t === 'buff' ? extText(q.s, q.lv) : q.s.m + ' mục tiêu'}` : `Ô ${I.i + 1}: ${I.s.name}`, true); } } }); }); } }
-  const tx = px + aw + 28, tw = pw - aw - 44; txt(ctx, s.name, tx, dy + 34, 21, rgb(C.col), { bold: true, max: tw - 190 }); txt(ctx, I.act ? TYPE_NAME[s.t] || '' : s.dt ? 'Bị động đặc trưng của phái' : 'Tâm pháp, tự phát huy', px + pw - 16, dy + 32, 13.5, '#ffd98a', { align: 'right', max: 190 }); wrapT(ctx, s.desc, tw, 14.5).slice(0, 2).forEach((l, i) => txt(ctx, l, tx, dy + 58 + i * 19, 14.5, INK));
-  const R = []; if (I.act) { if (!NODMG.has(s.t)) R.push(['Sát thương', `${Math.round(skK(s, L) * 100)}% công`]); else R.push(['Tác dụng', `${buffText(buffVals(s, L))} · ${s.dur} giây`]); R.push(['Hồi chiêu', `${(s.cd * skCdK(L) * (1 - S2.cdr)).toFixed(1)} giây`], ['Chân khí', String(s.mp)]); if (OBJ_T.has(s.t)) R.push(['Tầm', C.ranged ? 'xa' : 'gần']); if (I.lv && I.lv < OL_SKMAX && !NODMG.has(s.t)) R.push([`Lên cấp ${I.lv + 1}`, `${Math.round(skK(s, I.eff + 1) * 100)}% công`]); if (I.eff > I.lv) R.push(['Nhờ trang bị', `+${I.eff - I.lv} cấp`]); }
+  const tx = px + aw + 28, tw = pw - aw - 44; txt(ctx, s.name, tx, dy + 34, 21, rgb(C.col), { bold: true, max: tw - 190 }); txt(ctx, I.act ? (s.pt ? ptTen(s.art.slice(3)) : TYPE_NAME[s.t] || '') : s.dt ? 'Bị động đặc trưng của phái' : 'Tâm pháp, tự phát huy', px + pw - 16, dy + 32, 13.5, '#ffd98a', { align: 'right', max: 190 }); wrapT(ctx, s.desc, tw, 14.5).slice(0, 2).forEach((l, i) => txt(ctx, l, tx, dy + 58 + i * 19, 14.5, INK));
+  const R = []; if (I.act) { if (!NODMG.has(s.t)) R.push(['Sát thương', `${Math.round(skK(s, L) * 100)}% công`]); else if (s.pt) R.push(...buffText(buffVals(s, L)).split(' · ').map(q => { const i = q.lastIndexOf(' +'); return [q[0].toUpperCase() + q.slice(1, i), q.slice(i + 1)]; }), ['Kéo dài', `${s.dur} giây`]); else R.push(['Tác dụng', `${buffText(buffVals(s, L))} · ${s.dur} giây`]); R.push(['Hồi chiêu', `${(s.cd * skCdK(L) * (1 - S2.cdr)).toFixed(1)} giây`], ['Chân khí', String(s.mp)]); if (OBJ_T.has(s.t)) R.push(['Tầm', C.ranged ? 'xa' : 'gần']); if (I.lv && I.lv < OL_SKMAX && !NODMG.has(s.t)) R.push([`Lên cấp ${I.lv + 1}`, `${Math.round(skK(s, I.eff + 1) * 100)}% công`]); if (I.eff > I.lv) R.push(['Nhờ trang bị', `+${I.eff - I.lv} cấp`]); }
   else if (s.dt) { R.push(['Đang có', `cấp ${I.eff}`]); if (I.eff > I.lv) R.push(['Nhờ trang bị', `+${I.eff - I.lv} cấp`]); }
   else { const show = l => Object.entries(s.b).map(([k, v]) => `${PAS_NAME[k]} +${fmtB(k, v * l)}`).join(' · '); R.push([I.lv ? 'Đang cộng' : 'Cấp 1', show(I.eff || 1)]); if (I.lv && I.lv < OL_SKMAX) R.push([`Lên cấp ${I.lv + 1}`, show(I.eff + 1)]); if (I.eff > I.lv) R.push(['Nhờ trang bị', `+${I.eff - I.lv} cấp`]); }
-  R.forEach(([a, b], i) => { const cx = tx + (i % 2) * (tw / 2), cy = dy + 100 + Math.floor(i / 2) * 25; ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(cx, cy, tw / 2 - 8, 22); txt(ctx, a, cx + 8, cy + 16, 13.5, DIM); txt(ctx, b, cx + tw / 2 - 16, cy + 16, 14, INK, { align: 'right', bold: true, max: tw / 2 - 110 }); });
+  const ba = R.length > 4; R.forEach(([a, b], i) => { const cx = tx + (i % 2) * (tw / 2), cy = dy + (ba ? 95 + Math.floor(i / 2) * 22.5 : 100 + Math.floor(i / 2) * 25); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(cx, cy, tw / 2 - 8, ba ? 21 : 22); txt(ctx, a, cx + 8, cy + 16, 13.5, DIM); txt(ctx, b, cx + tw / 2 - 16, cy + 16, 14, INK, { align: 'right', bold: true, max: tw / 2 - 110 }); });
   if (s.dt) { const v = dtText(s.dt, L), v2 = I.lv < OL_SKMAX ? dtText(s.dt, L + 1) : ''; txt(ctx, v, tx, dy + 142, 14, '#ffe9a0', { bold: true, max: tw }); if (v2) txt(ctx, 'Lên cấp: ' + v2, tx, dy + 162, 13, DIM, { max: tw }); }
   const bt = dy + dh - 46; if (I.lv < OL_SKMAX) { button(ctx, I.lv ? 'Nâng cấp' : 'Học', tx, bt, 170, 38, () => I.act ? learnSk(game, I.i) : learnPas(game, I.i), { size: 17, primary: I.can }); txt(ctx, `1 điểm · ${vn(I.cost)} bạc · cần cấp ${I.need}`, tx + 184, bt + 25, 14.5, o.lv >= I.need ? INK : '#ff9a7a', { max: tw - 190 }); }
   else txt(ctx, `Đã cộng tối đa ${OL_SKMAX} điểm · thêm cấp nhờ dòng kĩ năng trên vũ khí, dây chuyền, pháp bảo cấp 30 và trọn bộ +15`, tx, bt + 25, 14, '#ffcf6a', { bold: true, max: tw });

@@ -4,19 +4,19 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { mucAura, mucOn, mucSau } from './olmuc.js?v=482289';
-import { phuDraw } from './olphu.js?v=482289';
-import { pbPlayer } from './olphapbao.js?v=482289';
-import { gfx } from './core.js?v=482289';
-import { atlases } from './entities.js?v=482289';
-import './sprites.js?v=482289';
-import { olBranch } from './oldata.js?v=482289';
-import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=482289';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=482289';
-import { art } from './olart.js?v=482289';
-import { drawAura } from './combat.js?v=482289';
-import { tinyAtlas, dropTiny } from './pets.js?v=482289';
-import { nhSan } from './olskfx.js?v=482289';
+import { mucAura, mucOn, mucSau } from './olmuc.js?v=485786';
+import { phuDraw } from './olphu.js?v=485786';
+import { pbPlayer } from './olphapbao.js?v=485786';
+import { gfx } from './core.js?v=485786';
+import { atlases } from './entities.js?v=485786';
+import './sprites.js?v=485786';
+import { olBranch } from './oldata.js?v=485786';
+import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=485786';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=485786';
+import { art } from './olart.js?v=485786';
+import { drawAura } from './combat.js?v=485786';
+import { tinyAtlas, dropTiny } from './pets.js?v=485786';
+import { nhSan } from './olskfx.js?v=485786';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
@@ -88,7 +88,7 @@ export function drawVk(ctx, a, x, y, dir, sc, o) {
 const wornOf = st => { const g = ogState(st), r = {}; for (const [s, u] of Object.entries(g.on)) { const it = g.bag.find(b => b.uid === u); if (it) r[s] = it; } return r; };
 export function vkInfo(st) { const w = wornOf(st).vukhi; return { cls: st.ol.cls, br: olBranch(st.ol), tier: w ? ofTier(w.lv || 0) : 0, wl: w ? ogLook(w) : 0, ph: w && (w.ph || []).some(Boolean) ? 1 : 0, gm: w && (w.gems || []).some(Boolean) ? 1 : 0 }; }
 const MA = { tienyi: 't', thuymac: 'm', huyetmac: 'h', kybao: 'q', matuong: 'v', kiemtien: 's', hocduong: 'd', thuphong: 'a', kimo: 'a', kimdiep: 'a', bachloc: 'a', tinhha: 'a', tuvi: 'a', nguyetlien: 'b', bichdao: 'b', bangtieu: 'b', tinhhoan: 'b', langkhach: 'b', ngocmai: 'e', yenvu: 'f', dayen: 'f', linhho: 'f', truckim: 'f', tuyetho: 'g', bichhai: 'i', longthan: 'l', thanhloan: 'r', satlap: 'r', lamtinh: 'r', tratien: 'n', phithien: 'r', thiennga: 'n', khongtuoc: 'o', suonghoa: 'n', thienquang: 'n', sanho: 'o', daoyen: 'o', hacvu: 'o', camly: 'p', haiduong: 'p' };   // trang phục → chữ đầu của mã ngoại hình
-const maCos = (id, cls) => id === 'bichdao' && cls !== 'tadaouan' || id === 'nguyetlien' && cls === 'tadaouan' ? 'c' : MA[id];   // Bích Đào của ba nữ, Tố Nguyệt của Tạ Đạo Uẩn nằm ở tờ riêng (chữ c)
+export const maCos = (id, cls) => id === 'bichdao' && cls !== 'tadaouan' || id === 'nguyetlien' && cls === 'tadaouan' ? 'c' : MA[id];   // Bích Đào của ba nữ, Tố Nguyệt của Tạ Đạo Uẩn nằm ở tờ riêng (chữ c)
 export const laCos = code => !!code && 'tmhqvsdabcefgilrnopxj'.includes(code[0]);   // hình có bộ hoạt ảnh vẽ riêng: trang phục (t, m, h, q, v, s, d, a, b, c, e, f, g, i, l, r, n, o, p; chữ k là đồ nghề ghép rời), hình ma tu (x), áo nghề đường buôn (j)
 export const wlOf = code => { const c = (code || '').slice(2); return +(laCos(code) ? c[0] : c[6]) || 0; };   // kiểu vũ khí ghi trong mô tả trang phục
 export const vkHeld = (cls, br) => !!vkOf(cls, br).w;   // vật lơ lửng chính là vũ khí: ra đòn thì cầm vào tay
@@ -102,6 +102,7 @@ function vatSau(ctx, p, front) {
 }
 // lớp sau / trước nhân vật của người chơi
 export function vkPlayer(ctx, p, front) {
+  if (!front && p._pt && !p.hidden && globalThis.__olPT) globalThis.__olPT(ctx, p, p.x, p.y - (p._lift || 0) - (p._thuUp || 0), p.scale || 0.85);   // pháp tướng nằm sau cùng
   if (!front && globalThis.__olLvBack && p.state && p.state.online) globalThis.__olLvBack(ctx, p);
   if (!front && p.state && p.state.online && p.state.ol && !p.hidden && !p.dead && p.form !== 'soul' && !p.state.ol.noAura && globalThis.__ofTierNow) { const T = globalThis.__ofTierNow(); if (T.s) setAura(ctx, p.state.ol.cls, olBranch(p.state.ol), T.s.q + 1, p.x, p.y - (p._lift || 0) - (p._thuUp || 0) + 6, p.scale || 0.85); }
   const sau = !front && mucSau(mucOn((p.state || {}).ol)) && (p._of || '')[0] !== 'j'; if (sau) vatSau(ctx, p, front);   // Ma Tướng, Tử Vi, Long Thần, Lãng Khách: tranh sau lưng nằm trước pháp luân, kỳ bàn cho rõ

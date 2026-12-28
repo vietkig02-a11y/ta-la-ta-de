@@ -1,12 +1,12 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=482289';
-import { fx, particle, addFx, PFX } from './combat.js?v=482289';
-import { OL_SKILLS_MA } from './oldata.js?v=482289';
-import { OL_SKILLS2 } from './olsk2.js?v=482289';
-import { crater } from './olfx.js?v=482289';
-import { nhuom, nhMa } from './olnhuom.js?v=482289';
+import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=485786';
+import { fx, particle, addFx, PFX } from './combat.js?v=485786';
+import { OL_SKILLS_MA } from './oldata.js?v=485786';
+import { OL_SKILLS2 } from './olsk2.js?v=485786';
+import { crater } from './olfx.js?v=485786';
+import { nhuom, nhMa } from './olnhuom.js?v=485786';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -44,9 +44,9 @@ for (const k of ['tl_cp4', 'tl_td4', 'tl_dp4', 'tl_tt4', 'tl_gh4', 'ng_dan2', 'n
 const maCls = k => k.slice(3).replace(/\d+$/, '');
 const MA_COL = { td: [255, 60, 80], nks: [255, 55, 85], ttt: [190, 120, 255], cvd: [235, 70, 150], dhn: [205, 110, 255], tdq: [150, 175, 255] };
 const MA_TAIL = { td: 1, nks: 1, ttt: 3, cvd: 1, dhn: 3, tdq: 5 };
-// BÍ KỸ (olsk2.js): 120 tờ b_<nhánh><số>, điểm neo và khung biểu tượng theo vai của chiêu
+// BÍ KỸ (olsk2.js): 108 tờ b_<nhánh><số>, điểm neo và khung biểu tượng theo vai của chiêu
 const BK = {}, BK_ANC = { B: [0.5, 0.5], S: [0.5, 0.5], F: [0.5, 0.86], V: [0.5, 0.86], R: [0.5, 0.88], Q: [0.5, 0.82], N: [0.5, 0.64], H: [0.5, 0.87] }, BK_IC = { B: 5, S: 6, F: 6, V: 5, R: 7, Q: 5, N: 7, H: 6 };
-for (const [cls, q] of Object.entries(OL_SKILLS2)) for (const [br, L] of Object.entries(q)) for (const s of L) { const k = s.art.slice(4); BK[k] = { cls, br, vai: s.vai }; A[k] = BK_ANC[s.vai]; IC[k] = BK_IC[s.vai]; }
+for (const [cls, q] of Object.entries(OL_SKILLS2)) for (const [br, L] of Object.entries(q)) for (const s of L) if (!s.pt) { const k = s.art.slice(4); BK[k] = { cls, br, vai: s.vai }; A[k] = BK_ANC[s.vai]; IC[k] = BK_IC[s.vai]; }
 const bkG = k => k.slice(2).replace(/\d+$/, '');   // b_mtd3 → mtd
 for (const k of Object.keys(IC)) PFX['x16_' + k] = { fw: 384, fh: 384, cols: 4, n: 16, fps: 14, pivot: [384 * A[k][0], 384 * A[k][1]], add: false, ic: IC[k], smooth: true };
 const SETS = { tadiem: ['tdj', 'tdk', 'td1', 'td2', 'td3', 'td4', 'td5', 'td6', 'td7'], nguykhisuong: ['nks2', 'nks2h', 'nks3', 'nks4d', 'nks5', 'nks6', 'nks7', 'nks7h', 'nks8a', 'nks8d'],
@@ -91,7 +91,7 @@ export function skPreload(cls, br) {
 }
 
 // bí kỹ: chỉ nạp những chiêu đã học
-export function skPreload2(L) { for (const s of L) if (s && s.art) skImg(s.art.replace(/^x16_/, '')); }
+export function skPreload2(L) { for (const s of L) if (s && s.pt) { if (globalThis.__olPTTai) globalThis.__olPTTai(s.art.slice(3)); } else if (s && s.art) skImg(s.art.replace(/^x16_/, '')); }
 const laBk = (key, cls, br) => { const b = BK[key.slice(12)]; return !!b && b.cls === cls && b.br === (br === 'm' ? 'm' : 'p'); };
 
 // 'high' bắt máy dựng cả chuỗi ảnh thu nhỏ cho từng tờ: điện thoại dùng 'low' (tờ đã được thu sẵn đúng cỡ)

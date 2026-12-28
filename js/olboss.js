@@ -6,29 +6,29 @@
 //    Người ra đòn kết liễu nhận cả đống đồ: chắc chắn 1 món tím trở lên, 20% ra đồ đỏ. Khu 2 không tăng gì cho boss
 //    Chưa có máy chủ nên đạo hữu do máy điều khiển sẽ chạy tới trợ chiến (tối đa 9 người), luôn nhường đòn cuối cho người chơi
 // ============================================================
-import { ccOf } from './olcc.js?v=482289';
-import { bus, gfx } from './core.js?v=482289';
-import { SCENES } from './data.js?v=482289';
-import { addText, addFx, pfx, fx } from './combat.js?v=482289';
-import { ui, button, toast, note } from './ui.js?v=482289';
-import { panel, txt, INK, DIM } from './olui.js?v=482289';
-import { save } from './quest.js?v=482289';
-import { OL_MAPS, OL_BOSSMAP, OL_BOSS_RESPAWN, OL_BOSS_DAY, olBase, olRoom } from './oldata.js?v=482289';
-import { OL_LOAI } from './olquai.js?v=482289';
-import { refOf, BIG, MOB_ARM, judge } from './olluat.js?v=482289';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogRollQ, ogName, ogIcon } from './olgear.js?v=482289';
-import { spawnMob, statsNow } from './online.js?v=482289';
-import { giveGem, randGem, gemName } from './olextra.js?v=482289';
-import { giveMat, matSet } from './olbreak.js?v=482289';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=482289';
-import { walkable } from './olnav.js?v=482289';
-import { skCast, skImg, skPreloadFar } from './olskfx.js?v=482289';
-import { Hero, heroOf } from './olbot.js?v=482289';
-import { serverNews, wbKey, wbKhu, wbSide, wbList } from './olbao.js?v=482289';
-import { setKhu } from './olcity.js?v=482289';
-import { ENEMIES } from './data.js?v=482289';
-import { atlases } from './entities.js?v=482289';
-import { drawMark, boomMark, klMark, klTick, klBlast, klPreload, KL_T } from './olketlieu.js?v=482289';
+import { ccOf } from './olcc.js?v=485786';
+import { bus, gfx } from './core.js?v=485786';
+import { SCENES } from './data.js?v=485786';
+import { addText, addFx, pfx, fx } from './combat.js?v=485786';
+import { ui, button, toast, note } from './ui.js?v=485786';
+import { panel, txt, INK, DIM } from './olui.js?v=485786';
+import { save } from './quest.js?v=485786';
+import { OL_MAPS, OL_BOSSMAP, OL_BOSS_RESPAWN, OL_BOSS_DAY, olBase, olRoom } from './oldata.js?v=485786';
+import { OL_LOAI } from './olquai.js?v=485786';
+import { refOf, BIG, MOB_ARM, judge } from './olluat.js?v=485786';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogRollQ, ogName, ogIcon } from './olgear.js?v=485786';
+import { spawnMob, statsNow } from './online.js?v=485786';
+import { giveGem, randGem, gemName } from './olextra.js?v=485786';
+import { giveMat, matSet } from './olbreak.js?v=485786';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=485786';
+import { walkable } from './olnav.js?v=485786';
+import { skCast, skImg, skPreloadFar } from './olskfx.js?v=485786';
+import { Hero, heroOf } from './olbot.js?v=485786';
+import { serverNews, wbKey, wbKhu, wbSide, wbList } from './olbao.js?v=485786';
+import { setKhu } from './olcity.js?v=485786';
+import { ENEMIES } from './data.js?v=485786';
+import { atlases } from './entities.js?v=485786';
+import { drawMark, boomMark, klMark, klTick, klBlast, klPreload, KL_T } from './olketlieu.js?v=485786';
 
 const G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const MOC = [0.8, 0.6, 0.4, 0.2, 0.05], WIN_T = 18, WIN_MAX = 8, HIT_N = 3;

@@ -4,35 +4,36 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { moThe, hangPhu } from './olthe.js?v=482289';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=482289';
-import { W, H, bus, input, assets, gfx } from './core.js?v=482289';
-import { addText, addFx, pfx, PFX } from './combat.js?v=482289';
-import { ui, button, toast, note } from './ui.js?v=482289';
-import { save } from './quest.js?v=482289';
-import { atlases } from './entities.js?v=482289';
-import { idlePose } from './sprites.js?v=482289';
-import { SCENES } from './data.js?v=482289';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=482289';
-import { ogRecalc, laThem, OG_ALL, OG_SLOTS2, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS, ogWorn } from './olgear.js?v=482289';
-import { askBox } from './olbao.js?v=482289';
-import { askBag } from './olbag.js?v=482289';
-import { giveGem, GEMS } from './olextra.js?v=482289';
-import { panel, txt, GOLD, INK, DIM, rgb } from './olui.js?v=482289';
-import { skImg, skTrim } from './olskfx.js?v=482289';
-import { BK0, olBiKy } from './olsk2.js?v=482289';
-import { cell, art } from './olart.js?v=482289';
-import { allMats, matsOf, giveMat } from './olbreak.js?v=482289';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=482289';
-import { TB, titleByName, drawPlaque } from './oldanh.js?v=482289';
-import { olStats } from './online.js?v=482289';
-import { powerOf, teamToggle } from './olbot.js?v=482289';
-import { duelStart, duelAsk } from './olinst.js?v=482289';
-import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=482289';
-import { teleOut, teleBusy } from './oltele.js?v=482289';
-import { ngNpcFn } from './olngui.js?v=482289';
-import { anOpen } from './olng.js?v=482289';
-import { pillOf } from './olvital.js?v=482289';
+import { moThe, hangPhu } from './olthe.js?v=485786';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=485786';
+import { W, H, bus, input, assets, gfx } from './core.js?v=485786';
+import { addText, addFx, pfx, PFX } from './combat.js?v=485786';
+import { ui, button, toast, note } from './ui.js?v=485786';
+import { save } from './quest.js?v=485786';
+import { atlases } from './entities.js?v=485786';
+import { idlePose } from './sprites.js?v=485786';
+import { SCENES } from './data.js?v=485786';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=485786';
+import { ogRecalc, laThem, OG_ALL, OG_SLOTS2, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS, ogWorn } from './olgear.js?v=485786';
+import { askBox } from './olbao.js?v=485786';
+import { askBag } from './olbag.js?v=485786';
+import { giveGem, GEMS } from './olextra.js?v=485786';
+import { panel, txt, GOLD, INK, DIM, rgb } from './olui.js?v=485786';
+import { skImg, skTrim } from './olskfx.js?v=485786';
+import { BK0, olBiKy } from './olsk2.js?v=485786';
+import { cell, art } from './olart.js?v=485786';
+import { ptSan, ptIcon, ptBang } from './olphap.js?v=485786';
+import { allMats, matsOf, giveMat } from './olbreak.js?v=485786';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=485786';
+import { TB, titleByName, drawPlaque } from './oldanh.js?v=485786';
+import { olStats } from './online.js?v=485786';
+import { powerOf, teamToggle } from './olbot.js?v=485786';
+import { duelStart, duelAsk } from './olinst.js?v=485786';
+import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=485786';
+import { teleOut, teleBusy } from './oltele.js?v=485786';
+import { ngNpcFn } from './olngui.js?v=485786';
+import { anOpen } from './olng.js?v=485786';
+import { pillOf } from './olvital.js?v=485786';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -48,6 +49,7 @@ function bakeIcon(key, r, dim, paint) {
   ICONS.set(key, c); return c; }
 function putIcon(ctx, c, x, y, dim) { const a = ctx.globalAlpha; if (dim) ctx.globalAlpha = a * 0.42; ctx.drawImage(c, x - c.width / 2, y - c.width / 2); ctx.globalAlpha = a; return true; }
 export function skIcon(ctx, cls, i, x, y, r, dim, art) {
+  if (art && art.startsWith('pt:')) { const k = art.slice(3), c = ptSan(k) ? bakeIcon(`${art}|${r}|${dim ? 1 : 0}`, r, dim, (g, mid) => ptIcon(g, k, mid, r)) : null; return c ? putIcon(ctx, c, x, y, dim) : false; }   // pháp tướng: khuôn mặt của thần tượng theo trang phục đang mặc
   if (art && art.startsWith('x16_')) skImg(art.slice(4));   // gọi tải tờ ảnh nếu chưa có
   if (art) { const m = PFX[art], im2 = m && (assets.img['pfx/pfx_' + art + '_b'] || assets.img['pfx/pfx_' + art]);
     if (im2) { const c = bakeIcon(`${art}|${r}|${dim ? 1 : 0}`, r, dim, (g, mid) => {
@@ -61,7 +63,7 @@ export function skIcon(ctx, cls, i, x, y, r, dim, art) {
 export function skArt(ctx, art, x, y, w, h, col) {
   ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.clip();
   const g = ctx.createRadialGradient(x + w / 2, y + h * 0.55, 10, x + w / 2, y + h / 2, w * 0.7); g.addColorStop(0, rgb(col, 0.35)); g.addColorStop(1, 'rgba(6,4,3,0.95)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
-  if (art && art.startsWith('x16_')) skImg(art.slice(4));
+  if (art && art.startsWith('x16_')) skImg(art.slice(4)); if (art && art.startsWith('pt:')) ptBang(ctx, art.slice(3), x + w / 2, y + h - 8, h * 0.93);
   const m = PFX[art], im = assets.img['pfx/pfx_' + art + '_b'] || assets.img['pfx/pfx_' + art];
   if (m && im) { const t = performance.now() / 1000, i = Math.floor(t * m.fps) % m.n, sx = (i % m.cols) * m.fw, sy = Math.floor(i / m.cols) * m.fh, k = Math.min((w - 20) / m.fw, (h - 20) / m.fh) * 0.95;
     ctx.globalCompositeOperation = m.add === false ? 'source-over' : 'lighter'; ctx.drawImage(im, sx, sy, m.fw, m.fh, x + w / 2 - m.fw * k / 2, y + h / 2 - m.fh * k / 2, m.fw * k, m.fh * k); }

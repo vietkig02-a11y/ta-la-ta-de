@@ -3,26 +3,26 @@
 //  · Chọn server (mỗi server một thế giới): olsv.js · có máy chủ riêng (thư mục server/, Cloudflare Worker) thì ghi địa chỉ vào OL_SERVER trong js/olcfg.js
 //  · Thử nhanh địa chỉ khác: thêm ?olserver=ws://… vào thanh địa chỉ (nhiều địa chỉ cách nhau bằng dấu phẩy, ?olserver=0 để về mặc định)
 //  Nhân vật vẫn lưu trên máy của từng người. Quái chung, trùm chung: oldoi.js · danh sách người chơi, chat: olban.js · giao dịch: olgd.js · đạo lữ: olyen.js · đi buôn: olbuon.js
-import { Phong } from './olp2p.js?v=482289';
-import { W, H, bus, input, gfx } from './core.js?v=482289';
-import { addText } from './combat.js?v=482289';
-import { ui, note, FONT } from './ui.js?v=482289';
-import { save } from './quest.js?v=482289';
-import { urls, svNow, svTen } from './olsv.js?v=482289';
-import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS } from './oldata.js?v=482289';
-import { ogState } from './olgear.js?v=482289';
-import { powerOf } from './olluat.js?v=482289';
-import { vkInfo, outfitCode } from './olvk.js?v=482289';
-import { ofSetInfo } from './olforge.js?v=482289';
-import { titleByName, drawPlaque } from './oldanh.js?v=482289';
-import { pvpK } from './olluat.js?v=482289';
-import { pvpGuard, gapK } from './olpvp.js?v=482289';
-import { dtProc, dtTake, dtDeal } from './oldt.js?v=482289';
-import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=482289';
-import { extOf } from './olng.js?v=482289';
-import { HX } from './olx.js?v=482289';
-import { BK0, olSkI } from './olsk2.js?v=482289';
-import { skImg } from './olskfx.js?v=482289';
+import { Phong } from './olp2p.js?v=485786';
+import { W, H, bus, input, gfx } from './core.js?v=485786';
+import { addText } from './combat.js?v=485786';
+import { ui, note, FONT } from './ui.js?v=485786';
+import { save } from './quest.js?v=485786';
+import { urls, svNow, svTen } from './olsv.js?v=485786';
+import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS } from './oldata.js?v=485786';
+import { ogState } from './olgear.js?v=485786';
+import { powerOf } from './olluat.js?v=485786';
+import { vkInfo, outfitCode } from './olvk.js?v=485786';
+import { ofSetInfo } from './olforge.js?v=485786';
+import { titleByName, drawPlaque } from './oldanh.js?v=485786';
+import { pvpK } from './olluat.js?v=485786';
+import { pvpGuard, gapK } from './olpvp.js?v=485786';
+import { dtProc, dtTake, dtDeal } from './oldt.js?v=485786';
+import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=485786';
+import { extOf } from './olng.js?v=485786';
+import { HX } from './olx.js?v=485786';
+import { BK0, olSkI } from './olsk2.js?v=485786';
+import { skImg } from './olskfx.js?v=485786';
 
 const G = () => globalThis.__tldGame, T9 = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const NET = { ph: null, on: false, remotes: new Map(), chat: [], unread: 0, invites: [], party: { lead: '', mem: [] }, posT: 0, st: null, h: new Map() };
@@ -59,7 +59,7 @@ class Nguoi {
   act(k, lv, P) {
     const game = G(); if (this.dead || !P.length) { P = [[this.x + 60, this.y]]; } const F = this._F = P.map(([x, y]) => ({ x, y, scale: 0.85, r: 20, dead: false, hurt() {}, st: '' })), a = Math.atan2(F[0].y - this.y, F[0].x - this.x);
     if (k === -1) { Hero.prototype.basic.call(this, F[0]); return; } const s = typeof k === 'string' ? (extOf({ cls: this.c, br: this.br, lv: this.lv, ngh: { p: {} }, thl: { p: {} }, nh: { cp: {}, g: {}, ult: 1 } }, k) || {}).s : olSkI(this.h.st.ol, k); if (!s) return; void a;
-    if (k >= BK0 && !skImg(s.art.slice(4)) && (P._cho = (P._cho || 0) + 1) < 5) { setTimeout(() => { try { if (!this.dead) this.act(k, lv, P); } catch (e) {} }, 220); return; }   // tranh bí kỹ của người khác tải khi cần: đợi tranh tới rồi mới diễn
+    if (k >= BK0 && !s.pt && !skImg(s.art.slice(4)) && (P._cho = (P._cho || 0) + 1) < 5) { setTimeout(() => { try { if (!this.dead) this.act(k, lv, P); } catch (e) {} }, 220); return; }   // tranh bí kỹ của người khác tải khi cần: đợi tranh tới rồi mới diễn
     Hero.prototype.cast.call(this, { s, i: 0, lv: lv || 1 }, F[0], game);
   }
 }
