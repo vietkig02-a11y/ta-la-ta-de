@@ -7,22 +7,22 @@
 //  · Vòng Trung Lập quanh chỗ dịch chuyển và chợ: không ai đánh được ai · dưới cấp 10 chưa theo đạo nào nên không dính vào
 //  · Bị hạ mất 3% điểm đang có, không mất kinh nghiệm, không tính điểm đồ sát
 // ============================================================
-import { bus, gfx, W, H } from './core.js?v=479939';
-import './data.js?v=479939';
-import { addText, addFx } from './combat.js?v=479939';
-import { ui, button, toast, note, FONT } from './ui.js?v=479939';
-import { save } from './quest.js?v=479939';
-import { txt, panel, INK, DIM } from './olui.js?v=479939';
-import { label } from './nhe.js?v=479939';
-import { OL_MAPS, olMobGold, olMobExp } from './oldata.js?v=479939';
-import { olGainExp } from './online.js?v=479939';
-import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState } from './olgear.js?v=479939';
-import { Hero, botFit, heroOf, rng, drawHero, topOf, brOf } from './olbot.js?v=479939';
-import { findPath, walkable, los } from './olnav.js?v=479939';
-import { skPreloadFar } from './olskfx.js?v=479939';
-import { teleOut } from './oltele.js?v=479939';
-import { HX } from './olx.js?v=479939';
-import { ghOf, daoCua, diem, bac, addDiem, DV_ATK, PT_NAME, PT_COL, daoIcon, haGuc } from './oldv.js?v=479939';
+import { bus, gfx, W, H } from './core.js?v=481053';
+import './data.js?v=481053';
+import { addText, addFx } from './combat.js?v=481053';
+import { ui, button, toast, note, FONT } from './ui.js?v=481053';
+import { save } from './quest.js?v=481053';
+import { txt, panel, INK, DIM } from './olui.js?v=481053';
+import { label } from './nhe.js?v=481053';
+import { OL_MAPS, olMobGold, olMobExp } from './oldata.js?v=481053';
+import { olGainExp } from './online.js?v=481053';
+import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState } from './olgear.js?v=481053';
+import { Hero, botFit, heroOf, rng, drawHero, topOf, brOf } from './olbot.js?v=481053';
+import { findPath, walkable, los } from './olnav.js?v=481053';
+import { skPreloadFar } from './olskfx.js?v=481053';
+import { teleOut } from './oltele.js?v=481053';
+import { HX } from './olx.js?v=481053';
+import { ghOf, daoCua, diem, bac, addDiem, DV_ATK, PT_NAME, PT_COL, daoIcon, haGuc } from './oldv.js?v=481053';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.25);

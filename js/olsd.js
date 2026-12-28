@@ -7,20 +7,20 @@
 //  · Đời xếp hạng A trở lên giữ được một thiên phú cho đời sau. Cứ bốn kết cục đã thấy thì được thêm một điểm khởi đầu
 //  Sự kiện và kết cục: olsdd.js (đời thường), olsdk.js (sáu kịch bản): mở gương mới tải về cho game nhẹ
 // ============================================================
-import { W, H, bus } from './core.js?v=479939';
-import { ui, button, toast } from './ui.js?v=479939';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=479939';
-import { art } from './olart.js?v=479939';
-import { save } from './quest.js?v=479939';
-import { olMobGold } from './oldata.js?v=479939';
-import { instKit, actState, reward, DAILY } from './olinst.js?v=479939';
-import { askBox } from './olbao.js?v=479939';
-import { tach } from './olngu.js?v=479939';
+import { W, H, bus } from './core.js?v=481053';
+import { ui, button, toast } from './ui.js?v=481053';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=481053';
+import { art } from './olart.js?v=481053';
+import { save } from './quest.js?v=481053';
+import { olMobGold } from './oldata.js?v=481053';
+import { instKit, actState, reward, DAILY } from './olinst.js?v=481053';
+import { askBox } from './olbao.js?v=481053';
+import { tach } from './olngu.js?v=481053';
 
 const K = instKit(), { TABS, VIEW, LEFT, head } = K, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), pickR = L => L[Math.floor(Math.random() * L.length)];
 // dữ liệu tải khi cần
 let TT, TT_ID = [], TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID = [], HANG, SINH, HO, TEN_N, TEN_G, TONG, KB = null, KB_ID = [], KCK_ID = [], TB = {}, dangTai = null;
-const tai = () => dangTai || (dangTai = Promise.all([import('./olsdd.js?v=479939'), import('./olsdk.js?v=479939')]).then(([a, b]) => { ({ TT, TT_ID, TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID, HANG, SINH, HO, TEN_N, TEN_G, TONG } = a); ({ KB, KB_ID, KCK_ID } = b); TB = Object.fromEntries(TL.map(t => [t.id, t])); }).catch(e => { dangTai = null; console.warn('suy diễn', e); }));
+const tai = () => dangTai || (dangTai = Promise.all([import('./olsdd.js?v=481053'), import('./olsdk.js?v=481053')]).then(([a, b]) => { ({ TT, TT_ID, TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID, HANG, SINH, HO, TEN_N, TEN_G, TONG } = a); ({ KB, KB_ID, KCK_ID } = b); TB = Object.fromEntries(TL.map(t => [t.id, t])); }).catch(e => { dangTai = null; console.warn('suy diễn', e); }));
 const kb = R => R && R.kb && KB ? KB[R.kb] : null, cgT = (R, i) => { const B = kb(R); return (B && B.cgT ? B.cgT : CG)[i]; };
 DAILY.sd = 3; export const SD_LV = 10, sdOf = o => o.sd || (o.sd = { n: 0, kc: {}, best: null, kt: null });
 const luot = o => { const A = actState(o); A.sd = A.sd || 0; return Math.max(0, DAILY.sd - A.sd); }, run = o => o && o.sd && o.sd.run;
@@ -35,7 +35,9 @@ function vaoDoi(game) {
 }
 // ---------- công cụ ----------
 const NEN = [0, 125, 235, 460, 920, 1750, 3300], nen = R => { const B = kb(R); return R.cg ? (B && B.nen ? B.nen : NEN)[R.cg] : B && B.tho0 ? B.tho0 + R.a.can * 1.1 : clamp(58 + R.a.can * 1.3 + R.a.van * 0.5, 44, 92); }, tho = R => Math.max(12, Math.round(nen(R) * (R.f.bathoai ? 1.3 : 1) + R.them - R.ton));
-const ghi = (R, s, k = 0, fx) => { R.log.push({ t: Math.round(R.t), s, k, fx: fx && fx.length ? fx : undefined, n: now() }); if (R.log.length > 160) R.log.splice(0, 40); };
+// lúc dòng vừa hiện (để mờ dần vào) và chữ đã ngắt dòng: chỉ giữ trong phiên này, không ghi vào bản lưu. Trước đây ghi mốc giờ của phiên vào bản lưu nên tải lại trang rồi sống tiếp thì cả nhật ký cũ bị vẽ trong suốt
+const MOI = new WeakMap(), NGAT = new WeakMap();
+const ghi = (R, s, k = 0, fx) => { const q = { t: Math.round(R.t), s, k, fx: fx && fx.length ? fx : undefined }; MOI.set(q, now()); R.log.push(q); if (R.log.length > 160) R.log.splice(0, 40); };
 const mat = R => ({ get can() { return R.a.can; }, get ngo() { return R.a.ngo; }, get gia() { return R.a.gia; }, get van() { return R.a.van; }, get tam() { return R.a.tam; }, get t() { return R.t; }, get cg() { return R.cg; }, get dao() { return R.dao; }, f: R.f, get tai() { return R.tai; }, get ng() { return R.ng; }, get tv() { return R.tv; }, get tho() { return tho(R); }, get m() { return R.m || (R.m = {}); } });
 const NAM = 'thu huynh thieu nhi kt dich'.split(' ');
 function cong(R, F) {   // F: danh sách nhãn hiệu ứng để ghi vào nhật ký
@@ -156,8 +158,8 @@ function trangThai(ctx, R) {
   TT_ID.forEach((k, i) => { const cx = x + 20 + i * 86.5; ctx.fillStyle = 'rgba(255,255,255,0.055)'; ctx.beginPath(); ctx.roundRect(cx, y + 88, 82, 46, 8); ctx.fill(); txt(ctx, TT[k], cx + 41, y + 104, 11.5, DIM, { align: 'center' }); txt(ctx, String(R.a[k]), cx + 41, y + 127, 19, R.a[k] >= 10 ? '#ffd76a' : INK, { align: 'center', bold: true }); }); txt(ctx, `${cuaCai(R)[0].toUpperCase() + cuaCai(R).slice(1)} ${fmt(R.tai)}`, x + 20, y + 160, 14.5, '#ffe28a', { bold: true }); txt(ctx, R.ng > 4 ? `Thiện duyên ${R.ng}` : R.ng < -4 ? `Nghiệp chướng ${-R.ng}` : 'Không thiện không ác', x + w / 2, y + 160, 14.5, R.ng > 4 ? '#9fe68a' : R.ng < -4 ? '#ff9a8a' : DIM, { align: 'center', bold: true }); txt(ctx, `★ ${R.tt.length} chuyện đáng kể`, x + w - 20, y + 160, 14.5, '#ffe9b0', { align: 'right', bold: true });
 }
 function nhatKy(ctx, R, x, y, w, h, keo) {   // nhật ký: mới nhất ở dưới, kéo để xem lại
-  const sz = 15.5, lh = 23, out = []; let hh = 0; const sc = keo || !SP.auto ? Math.max(0, SP.sc) : (SP.sc = 0); for (let i = R.log.length - 1; i >= 0 && hh < h + sc + 60; i--) { const q = R.log[i], tuoi = i === 0 || R.log[i - 1].t !== q.t, L = q.L && q.w === w ? q.L : (q.L = dongs(ctx, q.s, w - 86, sz), q.w = w, q.L), fx = q.fx ? 21 : 0; const c = L.length * lh + fx + 8; hh += c; out.push([q, L, c, tuoi]); }
-  ctx.save(); ctx.beginPath(); ctx.rect(x - 8, y, w + 16, h); ctx.clip(); let yy = y + h + sc; for (const [q, L, c, tuoi] of out) { yy -= c; if (yy > y + h || yy + c < y) continue; const a = clamp((now() - (q.n || 0)) / 350, 0, 1); ctx.globalAlpha = a; if (q.k === 4) { ctx.fillStyle = 'rgba(255,215,106,0.1)'; ctx.beginPath(); ctx.roundRect(x - 6, yy, w + 12, c - 4, 8); ctx.fill(); } if (tuoi) txt(ctx, `${fmt(q.t)} tuổi`, x + 68, yy + 18, 13.5, q.k === 4 ? '#ffd76a' : '#8fb4e8', { align: 'right', bold: true }); L.forEach((l, i) => txt(ctx, l, x + 82, yy + 18 + i * lh, sz, q.k === 4 ? '#ffd76a' : q.k === 3 ? '#ffb8a8' : q.k === 2 ? '#fff3d8' : q.k === 1 ? INK : '#b9ae98', { bold: q.k === 4 || q.k === 2, max: w - 82 })); if (q.fx) { let fx = x + 82; for (const [s, ok] of q.fx.slice(0, 5)) { txt(ctx, s, fx, yy + 16 + L.length * lh, 12.5, s[0] === '★' ? '#ffd76a' : ok ? '#8fdc8a' : '#ff9a7a', { bold: true }); ctx.font = 'bold 12.5px sans-serif'; fx += ctx.measureText(s).width * 1.05 + 14; if (fx > x + w - 60) break; } } }
+  const sz = 15.5, lh = 23, out = []; let hh = 0; const sc = keo || !SP.auto ? Math.max(0, SP.sc) : (SP.sc = 0); for (let i = R.log.length - 1; i >= 0 && hh < h + sc + 60; i--) { const q = R.log[i], tuoi = i === 0 || R.log[i - 1].t !== q.t, N0 = NGAT.get(q), L = N0 && N0.w === w ? N0.L : (NGAT.set(q, { w, L: dongs(ctx, q.s, w - 86, sz) }), NGAT.get(q).L), fx = q.fx ? 21 : 0; if (q.n != null || q.L) { delete q.n; delete q.L; delete q.w; }   /* bản lưu cũ còn mang mốc giờ và chữ ngắt sẵn: bỏ đi */ const c = L.length * lh + fx + 8; hh += c; out.push([q, L, c, tuoi]); }
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 8, y, w + 16, h); ctx.clip(); let yy = y + h + sc; for (const [q, L, c, tuoi] of out) { yy -= c; if (yy > y + h || yy + c < y) continue; const a = MOI.has(q) ? clamp((now() - MOI.get(q)) / 350, 0, 1) : 1; ctx.globalAlpha = a; if (q.k === 4) { ctx.fillStyle = 'rgba(255,215,106,0.1)'; ctx.beginPath(); ctx.roundRect(x - 6, yy, w + 12, c - 4, 8); ctx.fill(); } if (tuoi) txt(ctx, `${fmt(q.t)} tuổi`, x + 68, yy + 18, 13.5, q.k === 4 ? '#ffd76a' : '#8fb4e8', { align: 'right', bold: true }); L.forEach((l, i) => txt(ctx, l, x + 82, yy + 18 + i * lh, sz, q.k === 4 ? '#ffd76a' : q.k === 3 ? '#ffb8a8' : q.k === 2 ? '#fff3d8' : q.k === 1 ? INK : '#b9ae98', { bold: q.k === 4 || q.k === 2, max: w - 82 })); if (q.fx) { let fx = x + 82; for (const [s, ok] of q.fx.slice(0, 5)) { txt(ctx, s, fx, yy + 16 + L.length * lh, 12.5, s[0] === '★' ? '#ffd76a' : ok ? '#8fdc8a' : '#ff9a7a', { bold: true }); ctx.font = 'bold 12.5px sans-serif'; fx += ctx.measureText(s).width * 1.05 + 14; if (fx > x + w - 60) break; } } }
   ctx.restore(); if (hh > h && (keo || !SP.auto)) { button(ctx, '▲', x + w - 34, y + 2, 40, 36, () => { SP.sc = Math.min(Math.max(0, R.log.length * 40), SP.sc + h * 0.7); }, { size: 13 }); if (SP.sc > 0) button(ctx, '▼', x + w - 34, y + h - 40, 40, 36, () => { SP.sc = Math.max(0, SP.sc - h * 0.7); }, { size: 13 }); }
 }
 

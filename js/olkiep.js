@@ -10,19 +10,19 @@
 //  Chính đạo: mây tím, sét lam vàng, rồng vàng phượng lửa · Ma đạo: mây máu, ma lôi đỏ, ma long, oan hồn, quỷ tướng, huyết tế đại trận
 //  Tranh vẽ bằng Gemini: pfx/pfx_x16_kp_* (chính đạo) · dm_* (ma đạo) · kr_* (rồng, olrong.js)
 // ============================================================
-import { W, H, bus, input, assets, gfx, dir8 } from './core.js?v=479939';
-import { fx, PFX } from './combat.js?v=479939';
-import { button, FONT, ui } from './ui.js?v=479939';
-import { skImg, skDropFilm } from './olskfx.js?v=479939';
-import { zigzag } from './olforge.js?v=479939';
-import { olBranch } from './oldata.js?v=479939';
-import { KPA_ART, beamArt, ribbonArt } from './olkpa.js?v=479939';
-import { streams3, gl3ok } from './olgl.js?v=479939';
-import { coilDragon, coilRise, orbitDragon, pitch } from './olrong.js?v=479939';
-import { rongTai } from './olrongve.js?v=479939';
-import { INK_ART, inkArt, inkRelease, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=479939';
-import { TL, T1, T2, gather, CANH_ART, canhRelease, canhGround, skyVeil, bigChu, gate } from './olkcanh.js?v=479939';
-import { T_CT, pillarK, TS, RAW2, NAMES2, tienArt, ghosts, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, beasts, giantEyes, eyeArt, bagua, pillars, mainPillar, dragons4, heavenStage, heavenCoil, finBack, finFront, finDragons } from './oltien.js?v=479939';
+import { W, H, bus, input, assets, gfx, dir8 } from './core.js?v=481053';
+import { fx, PFX } from './combat.js?v=481053';
+import { button, FONT, ui } from './ui.js?v=481053';
+import { skImg, skDropFilm } from './olskfx.js?v=481053';
+import { zigzag } from './olforge.js?v=481053';
+import { olBranch } from './oldata.js?v=481053';
+import { KPA_ART, beamArt, ribbonArt } from './olkpa.js?v=481053';
+import { streams3, gl3ok } from './olgl.js?v=481053';
+import { coilDragon, coilRise, orbitDragon, pitch } from './olrong.js?v=481053';
+import { rongTai } from './olrongve.js?v=481053';
+import { INK_ART, inkArt, inkRelease, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=481053';
+import { TL, T1, T2, gather, CANH_ART, canhRelease, canhGround, skyVeil, bigChu, gate } from './olkcanh.js?v=481053';
+import { T_CT, pillarK, TS, RAW2, NAMES2, tienArt, ghosts, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, beasts, giantEyes, eyeArt, bagua, pillars, mainPillar, dragons4, heavenStage, heavenCoil, finBack, finFront, finDragons } from './oltien.js?v=481053';
 
 const ARX = 250, ARY = 150, SQ = 0.55;        // vòng trận (đơn vị bản đồ) · độ dẹt góc nhìn 2.5D
 const T_BURST = 1.7, T_PT = 7, T_VE = T_PT - 0.25;                   // vượt kiếp: lúc cột sáng bùng nổ · lúc pháp tướng hiện trong cột · lúc rồng rời cột bay vòng trở lại

@@ -5,7 +5,7 @@
 //  · Mẫu chưa tải xong thì trả về false để tiếng cũ kêu thay. Tắt hẳn: localStorage tld_am_co = 0
 //  · Mọi câu nhạc nằm trên thang ngũ cung Rê thứ (D F G A C) cho hợp tiếng đàn, tiếng sáo của nhạc nền
 // ============================================================
-import { amNguon, MOC } from './amgoc.js?v=479939';
+import { amNguon, MOC } from './amgoc.js?v=481053';
 
 const NOT = { C3: 48, G3: 55, C4: 60, G4: 67, C5: 72, G5: 79, C6: 84, G6: 91, C7: 96 };
 const BO = { tranh: ['C3', 'G3', 'C4', 'G4', 'C5', 'G5', 'C6'], duong: ['C4', 'G4', 'C5', 'G5', 'C6'], chuong: ['G5', 'C6', 'G6', 'C7'], tieu: ['G4', 'C5', 'G5'], trong: ['C3', 'G3'], mo: ['C4', 'G4', 'C5', 'G5'] };
