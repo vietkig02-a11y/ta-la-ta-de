@@ -2,7 +2,7 @@
 //  Mặc trang phục nào thì tranh đánh thường (16 khung Gemini vẽ, nét chém của kiếm sư, đòn của thú cưỡi) đổi sang màu của trang phục đó:
 //  giữ nguyên nét vẽ, độ sáng tối của từng điểm ảnh được đưa qua dải màu của bộ đồ. Dựng một lần rồi giữ lại, chia nhỏ theo nhịp để không khựng máy.
 //  Thủy Mặc: thân mực đen, viền và lõi sáng tím nhạt · Huyết Mặc: đỏ huyết viền mực · Vạn Hóa Tiên Y: mỗi nhân vật một màu theo bộ của mình
-import { gfx, assets } from './core.js?v=454242';
+import { gfx, assets } from './core.js?v=456435';
 
 const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía sau, đậm bao nhiêu
   m: { h: [168, 152, 255, 0.62], d: [[0, 9, 7, 18], [0.34, 16, 13, 30], [0.56, 46, 36, 92], [0.74, 142, 122, 250], [0.88, 224, 216, 255], [1, 255, 255, 255]] },
@@ -55,12 +55,17 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   fnguykhisuong: { h: [120, 40, 210, 0.5], d: [[0, 20, 4, 40], [0.28, 84, 30, 150], [0.52, 168, 90, 240], [0.76, 232, 190, 255], [1, 255, 250, 255]] },
   ftantamtu: { h: [50, 130, 255, 0.5], d: [[0, 8, 16, 90], [0.28, 30, 90, 220], [0.52, 84, 180, 255], [0.76, 200, 238, 255], [1, 255, 252, 232]] },
   fduchongnhan: { h: [210, 160, 60, 0.46], d: [[0, 30, 20, 8], [0.28, 130, 92, 30], [0.52, 232, 182, 84], [0.76, 255, 234, 180], [1, 255, 255, 250]] },
-  // đợt 28: Thanh Loan Vũ Y · Kim Sa Vũ Lạp · Lam Tinh Ngân Sa · Nguyệt Nha Thiên Nga · Phỉ Thúy Khổng Tước
+  // đợt 28: Thanh Loan Vũ Y · Kim Sa Vũ Lạp · Lam Tinh Ngân Sa · Tố Y Trà Vận · Hải Nguyệt Phi Thiên · Nguyệt Nha Thiên Nga · Phỉ Thúy Khổng Tước · Ngân Tuyến Sương Hoa · Xích Châu San Hô · Hải Đường Xuân Túy
   rtantamtu: { h: [30, 150, 190, 0.46], d: [[0, 6, 40, 62], [0.28, 18, 110, 150], [0.52, 60, 196, 216], [0.76, 255, 206, 140], [1, 250, 255, 255]] },
   rnguykhisuong: { h: [214, 176, 96, 0.42], d: [[0, 60, 44, 16], [0.28, 160, 124, 60], [0.52, 232, 200, 130], [0.76, 250, 238, 206], [1, 255, 255, 255]] },
   rduchongnhan: { h: [90, 190, 230, 0.42], d: [[0, 30, 40, 96], [0.28, 76, 130, 200], [0.52, 120, 220, 244], [0.76, 224, 226, 255], [1, 255, 255, 255]] },
+  nduchongnhan: { h: [140, 170, 200, 0.4], d: [[0, 40, 56, 80], [0.28, 110, 140, 176], [0.52, 176, 204, 228], [0.76, 234, 242, 250], [1, 255, 255, 255]] },
+  rtadaouan: { h: [140, 110, 240, 0.46], d: [[0, 18, 18, 90], [0.28, 70, 80, 210], [0.52, 196, 140, 250], [0.76, 255, 200, 226], [1, 255, 250, 230]] },
   ntantamtu: { h: [150, 200, 250, 0.42], d: [[0, 40, 66, 120], [0.28, 110, 160, 220], [0.52, 178, 220, 255], [0.76, 236, 246, 255], [1, 255, 255, 255]] },
   oduchongnhan: { h: [20, 160, 110, 0.46], d: [[0, 4, 44, 36], [0.28, 10, 112, 84], [0.52, 50, 206, 150], [0.76, 255, 220, 130], [1, 255, 255, 236]] },
+  nnguykhisuong: { h: [90, 160, 250, 0.46], d: [[0, 14, 36, 100], [0.28, 50, 120, 216], [0.52, 130, 206, 255], [0.76, 220, 242, 255], [1, 255, 255, 255]] },
+  onguykhisuong: { h: [230, 60, 40, 0.46], d: [[0, 60, 4, 10], [0.28, 170, 24, 30], [0.52, 246, 96, 60], [0.76, 255, 206, 130], [1, 255, 250, 236]] },
+  ptantamtu: { h: [240, 110, 110, 0.44], d: [[0, 84, 14, 30], [0.28, 200, 62, 80], [0.52, 255, 142, 130], [0.76, 255, 226, 150], [1, 255, 255, 244]] },
   // hình ma tu mặc định: màu theo áo ma đạo của từng nhân vật
   xtadiem: { h: [130, 40, 200, 0.5], d: [[0, 30, 6, 52], [0.3, 104, 26, 168], [0.55, 176, 74, 246], [0.78, 232, 170, 255], [1, 255, 246, 255]] },
   xnguykhisuong: { h: [70, 70, 210, 0.5], d: [[0, 10, 10, 40], [0.3, 42, 42, 150], [0.55, 96, 104, 244], [0.78, 178, 190, 255], [1, 255, 255, 255]] },
@@ -70,7 +75,7 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   xtadaouan: { h: [30, 70, 190, 0.5], d: [[0, 6, 14, 60], [0.3, 24, 64, 170], [0.55, 70, 146, 250], [0.78, 176, 222, 255], [1, 255, 255, 255]] },
 };
 // mã màu của một người: of là mô tả trang phục (chữ đầu: t Tiên Y, m Thủy Mặc, h Huyết Mặc, x hình ma tu), còn lại thì trống
-export const nhMa = (of, cls) => { const c = of && of[0]; return c && 'mhsdz'.includes(c) ? c : c && 'txqvabcefgilrno'.includes(c) && M[c + cls] ? c + cls : ''; };
+export const nhMa = (of, cls) => { const c = of && of[0]; return c && 'mhsdz'.includes(c) ? c : c && 'txqvabcefgilrnop'.includes(c) && M[c + cls] ? c + cls : ''; };
 const LUT = {}, KHO = new Map(), HANG = []; let chay = false;
 const lut = ma => LUT[ma] || (LUT[ma] = (() => { const D = M[ma].d, L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const v = i / 255; let j = 1; while (j < D.length - 1 && D[j][0] < v) j++; const a = D[j - 1], b = D[j], k = Math.max(0, Math.min(1, (v - a[0]) / (b[0] - a[0]))); for (let c = 0; c < 3; c++) L[i * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * k; } return L; })());
 const nhip = f => { if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(f, { timeout: 40 }); else setTimeout(f, 16); };

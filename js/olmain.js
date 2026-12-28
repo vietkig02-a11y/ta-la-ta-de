@@ -1,23 +1,23 @@
 // NHIỆM VỤ CHÍNH bản Online: cốt truyện 9 hồi, 28 nhiệm vụ nhiều bước, cấp 1 → 100 (nội dung ở olcot.js).
 // NPC có dấu ! (giao) và ? (bước kế tiếp). "Chỉ đường": vẽ lối đi tới bước đang làm. "Tự đi": người tự chạy tới đó (omRoute).
 // Bước: gặp người · hạ quái · nhặt tang vật · xem xét hiện trường · giao đấu nhân vật cốt truyện · lựa chọn · làm một việc (rèn, đột phá)
-import { panel } from './olui.js?v=454242';
-import { W, H as SH, bus, input } from './core.js?v=454242';
-import { SCENES, CHARACTERS } from './data.js?v=454242';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=454242';
-import { addFx, pfx } from './combat.js?v=454242';
-import { save } from './quest.js?v=454242';
-import { atlases } from './entities.js?v=454242';
-import { olExpNeed, OL_MAPS, OL_LOCKED, OL_ITEMS, OL_SECT, OL_REGION, OL_CLASSES, olHome, olDp } from './oldata.js?v=454242';
-import { OL_LOAI } from './olquai.js?v=454242';
-import { olGainExp, olState, spawnMob } from './online.js?v=454242';
-import { ogMake, ogGive, ogState, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=454242';
-import { spreadPoints, navSteer, navClear } from './olnav.js?v=454242';
-import { teleBusy } from './oltele.js?v=454242';
-import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=454242';
-import { art } from './olart.js?v=454242';
-import { OM, OM_HOI, OL_QITEMS, OL_QIC, H, HS } from './olcot.js?v=454242';
-import { tach } from './olngu.js?v=454242';
+import { panel } from './olui.js?v=456435';
+import { W, H as SH, bus, input } from './core.js?v=456435';
+import { SCENES, CHARACTERS } from './data.js?v=456435';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=456435';
+import { addFx, pfx } from './combat.js?v=456435';
+import { save } from './quest.js?v=456435';
+import { atlases } from './entities.js?v=456435';
+import { olExpNeed, OL_MAPS, OL_LOCKED, OL_ITEMS, OL_SECT, OL_REGION, OL_CLASSES, olHome, olDp } from './oldata.js?v=456435';
+import { OL_LOAI } from './olquai.js?v=456435';
+import { olGainExp, olState, spawnMob } from './online.js?v=456435';
+import { ogMake, ogGive, ogState, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=456435';
+import { spreadPoints, navSteer, navClear } from './olnav.js?v=456435';
+import { teleBusy } from './oltele.js?v=456435';
+import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=456435';
+import { art } from './olart.js?v=456435';
+import { OM, OM_HOI, OL_QITEMS, OL_QIC, H, HS } from './olcot.js?v=456435';
+import { tach } from './olngu.js?v=456435';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', OKC = '#9fe68a';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }

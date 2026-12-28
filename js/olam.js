@@ -1,13 +1,13 @@
 // ============================================================
 // NHẠC THEO VIỆC ĐANG DIỄN RA VÀ BẢNG ÂM LƯỢNG (bản Online): độ kiếp thì đổi sang nhạc chiến, xong thì về nhạc chính
 // ============================================================
-import { W, H, input, bus } from './core.js?v=454242';
-import { audio, toggleMute, datAm } from './sfx.js?v=454242';
-import { gocNhac } from './amgoc.js?v=454242';
-import './olamkiep.js?v=454242';
-import { HX } from './olx.js?v=454242';
-import { ui, button } from './ui.js?v=454242';
-import { panel, txt, INK, GOLD, DIM } from './olui.js?v=454242';
+import { W, H, input, bus } from './core.js?v=456435';
+import { audio, toggleMute, datAm } from './sfx.js?v=456435';
+import { gocNhac } from './amgoc.js?v=456435';
+import './olamkiep.js?v=456435';
+import { HX } from './olx.js?v=456435';
+import { ui, button } from './ui.js?v=456435';
+import { panel, txt, INK, GOLD, DIM } from './olui.js?v=456435';
 
 HX.tick.push(g => gocNhac(g._kiep ? 'kiep' : 'title'));
 
