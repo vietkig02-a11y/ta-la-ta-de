@@ -4,19 +4,19 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { mucAura, mucOn, mucSau } from './olmuc.js?v=456435';
-import { phuDraw } from './olphu.js?v=456435';
-import { pbPlayer } from './olphapbao.js?v=456435';
-import { gfx } from './core.js?v=456435';
-import { atlases } from './entities.js?v=456435';
-import './sprites.js?v=456435';
-import { olBranch } from './oldata.js?v=456435';
-import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=456435';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=456435';
-import { art } from './olart.js?v=456435';
-import { drawAura } from './combat.js?v=456435';
-import { tinyAtlas, dropTiny } from './pets.js?v=456435';
-import { nhSan } from './olskfx.js?v=456435';
+import { mucAura, mucOn, mucSau } from './olmuc.js?v=458354';
+import { phuDraw } from './olphu.js?v=458354';
+import { pbPlayer } from './olphapbao.js?v=458354';
+import { gfx } from './core.js?v=458354';
+import { atlases } from './entities.js?v=458354';
+import './sprites.js?v=458354';
+import { olBranch } from './oldata.js?v=458354';
+import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=458354';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=458354';
+import { art } from './olart.js?v=458354';
+import { drawAura } from './combat.js?v=458354';
+import { tinyAtlas, dropTiny } from './pets.js?v=458354';
+import { nhSan } from './olskfx.js?v=458354';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
@@ -87,7 +87,7 @@ export function drawVk(ctx, a, x, y, dir, sc, o) {
 }
 const wornOf = st => { const g = ogState(st), r = {}; for (const [s, u] of Object.entries(g.on)) { const it = g.bag.find(b => b.uid === u); if (it) r[s] = it; } return r; };
 export function vkInfo(st) { const w = wornOf(st).vukhi; return { cls: st.ol.cls, br: olBranch(st.ol), tier: w ? ofTier(w.lv || 0) : 0, wl: w ? ogLook(w) : 0, ph: w && (w.ph || []).some(Boolean) ? 1 : 0, gm: w && (w.gems || []).some(Boolean) ? 1 : 0 }; }
-const MA = { tienyi: 't', thuymac: 'm', huyetmac: 'h', kybao: 'q', matuong: 'v', kiemtien: 's', hocduong: 'd', thuphong: 'a', kimo: 'a', kimdiep: 'a', bachloc: 'a', tinhha: 'a', tuvi: 'a', nguyetlien: 'b', bichdao: 'b', bangtieu: 'b', tinhhoan: 'b', langkhach: 'b', ngocmai: 'e', yenvu: 'f', dayen: 'f', linhho: 'f', truckim: 'f', tuyetho: 'g', bichhai: 'i', longthan: 'l', thanhloan: 'r', satlap: 'r', lamtinh: 'r', tratien: 'n', phithien: 'r', thiennga: 'n', khongtuoc: 'o', suonghoa: 'n', sanho: 'o', haiduong: 'p' };   // trang phục → chữ đầu của mã ngoại hình
+const MA = { tienyi: 't', thuymac: 'm', huyetmac: 'h', kybao: 'q', matuong: 'v', kiemtien: 's', hocduong: 'd', thuphong: 'a', kimo: 'a', kimdiep: 'a', bachloc: 'a', tinhha: 'a', tuvi: 'a', nguyetlien: 'b', bichdao: 'b', bangtieu: 'b', tinhhoan: 'b', langkhach: 'b', ngocmai: 'e', yenvu: 'f', dayen: 'f', linhho: 'f', truckim: 'f', tuyetho: 'g', bichhai: 'i', longthan: 'l', thanhloan: 'r', satlap: 'r', lamtinh: 'r', tratien: 'n', phithien: 'r', thiennga: 'n', khongtuoc: 'o', suonghoa: 'n', thienquang: 'n', sanho: 'o', daoyen: 'o', hacvu: 'o', camly: 'p', haiduong: 'p' };   // trang phục → chữ đầu của mã ngoại hình
 const maCos = (id, cls) => id === 'bichdao' && cls !== 'tadaouan' || id === 'nguyetlien' && cls === 'tadaouan' ? 'c' : MA[id];   // Bích Đào của ba nữ, Tố Nguyệt của Tạ Đạo Uẩn nằm ở tờ riêng (chữ c)
 export const laCos = code => !!code && 'tmhqvsdabcefgilrnopxj'.includes(code[0]);   // hình có bộ hoạt ảnh vẽ riêng: trang phục (t, m, h, q, v, s, d, a, b, c, e, f, g, i, l, r, n, o, p; chữ k là đồ nghề ghép rời), hình ma tu (x), áo nghề đường buôn (j)
 export const wlOf = code => { const c = (code || '').slice(2); return +(laCos(code) ? c[0] : c[6]) || 0; };   // kiểu vũ khí ghi trong mô tả trang phục

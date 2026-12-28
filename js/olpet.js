@@ -4,22 +4,22 @@
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; mỗi dòng tiềm năng chứa được bao nhiêu điểm tùy cấp linh thú, cả bốn dòng đều đầy được. Linh châu không khóa, đem bán ở chợ được.
 // · Thôn phệ: cho linh thú ăn trang bị thừa, mỗi món cho năng lượng theo phẩm và bậc; có độ no vơi dần theo giờ và giới hạn mỗi ngày.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import './oldata.js?v=456435';
-import { orbTru } from './olkhoa.js?v=456435';
-import { W, H, bus } from './core.js?v=456435';
-import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=456435';
-import { ui, button, toast, note, FONT } from './ui.js?v=456435';
-import { save } from './quest.js?v=456435';
-import { PETS, EGGS, drawPet, addPet } from './pets.js?v=456435';
-import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=456435';
-import { olState } from './online.js?v=456435';
-import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=456435';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=456435';
-import { panel, txt, gbar } from './olui.js?v=456435';
-import { linhIcon, cell } from './olart.js?v=456435';
-import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=456435';
-import { serverNews, askBox } from './olbao.js?v=456435';
-import { tach } from './olngu.js?v=456435';
+import './oldata.js?v=458354';
+import { orbTru } from './olkhoa.js?v=458354';
+import { W, H, bus } from './core.js?v=458354';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=458354';
+import { ui, button, toast, note, FONT } from './ui.js?v=458354';
+import { save } from './quest.js?v=458354';
+import { PETS, EGGS, drawPet, addPet } from './pets.js?v=458354';
+import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=458354';
+import { olState } from './online.js?v=458354';
+import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=458354';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=458354';
+import { panel, txt, gbar } from './olui.js?v=458354';
+import { linhIcon, cell } from './olart.js?v=458354';
+import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=458354';
+import { serverNews, askBox } from './olbao.js?v=458354';
+import { tach } from './olngu.js?v=458354';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
@@ -221,6 +221,6 @@ globalThis.__olDrawPet = (ctx, a) => drawPet(ctx, a);
 // danh hiệu trên đầu chính mình
 export function drawOwnTitle(ctx, game) {
   const p = game.player, sc = game.scene; if (!p || !sc || p.hidden || p.dead) return; const o = pstate(game.state), t = TB[o.title]; if (!t || !tOk(o, t) || o.noTi) return;
-  const lift = p._thuUp || p._lift || 0, cao = { h: 30, v: 30, q: 14, s: 10, td: 20, nk: 6, nl: 16, tt: 14, tu: 32, dh: 14, cv: 14, tl: 14, ta: 20, ks: 14, lm: 8, pt: 8, tn: 6, kt: 16, sh: 10, so: 14, hg: 16 }[globalThis.__olMucOn ? globalThis.__olMucOn(o) : ''] || 0, [sx, sy] = sc.toScreen(p.x, p.y - (150 + cao) * sc.scaleAt(p.y) - lift); drawPlaque(ctx, t, sx, sy - 16, 0.52, 3);   // cao: huyết long, đầu lâu, vòng lụa vươn trên đầu thì nhấc danh hiệu lên cho khỏi đè
+  const lift = p._thuUp || p._lift || 0, cao = { h: 30, v: 30, q: 14, s: 10, td: 20, nk: 6, nl: 16, tt: 14, tu: 32, dh: 14, cv: 14, tl: 14, ta: 20, ks: 14, lm: 8, pt: 8, tn: 6, kt: 16, sh: 10, tq: 18, so: 14, hv: 8, hg: 16 }[globalThis.__olMucOn ? globalThis.__olMucOn(o) : ''] || 0, [sx, sy] = sc.toScreen(p.x, p.y - (150 + cao) * sc.scaleAt(p.y) - lift); drawPlaque(ctx, t, sx, sy - 16, 0.52, 3);   // cao: huyết long, đầu lâu, vòng lụa vươn trên đầu thì nhấc danh hiệu lên cho khỏi đè
 }
 globalThis.__olToggleMount = toggleMount;
