@@ -1,9 +1,9 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, gfx, veAn } from './core.js?v=498683';
-import { SCENES } from './data.js?v=498683';
-import { groundFx } from './olgfx.js?v=498683';
-import { anhTroi, veTroi, mayChan, thaTroi } from './olsky.js?v=498683';
-import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=498683';
+import { W, H, assets, clamp, gfx, veAn } from './core.js?v=499614';
+import { SCENES } from './data.js?v=499614';
+import { groundFx } from './olgfx.js?v=499614';
+import { anhTroi, veTroi, mayChan, thaTroi } from './olsky.js?v=499614';
+import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=499614';
 
 const RONG = (() => { const c = document.createElement('canvas'); c.width = c.height = 1; return c; })();
 export class Scene {

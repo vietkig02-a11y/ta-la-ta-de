@@ -6,7 +6,7 @@
 //  Nối cùng lúc mọi đường trong urls: mỗi tin chỉ đi trên các đường mà người nhận đang dùng, trùng thì bỏ.
 //  Tổ đội do đội trưởng giữ sổ; đội trưởng rớt mạng thì người kế tiếp giữ.
 // ============================================================
-import { Link } from './olmq.js?v=498683';
+import { Link } from './olmq.js?v=499614';
 
 export const BASE = 'tldol/a1/', PT_MAX = 5, T0 = 179e10;
 const OUT = 45000, HB = 9000, now = () => Date.now(), rid = () => Math.random().toString(36).slice(2, 8);
@@ -14,9 +14,9 @@ const OUT = 45000, HB = 9000, now = () => Date.now(), rid = () => Math.random().
 export class Phong {
   // id: mã nhân vật · urls: các đường nối · info(): dáng vẻ hiện tại (tên, hệ, cấp…) · sheet(): hồ sơ đầy đủ khi người khác bấm xem · on(m): tin tới game
   constructor({ id, urls, info, sheet, on, clean, base = BASE }) {
-    this.clean = clean; this.id = id; this.info = info; this.sheet = sheet; this.on = on; this.B = base; this.P = new Map(); this.seq = now() - T0; this.pt = null; this.s = ''; this.room = ''; this.wait = new Map(); this.got = new Map(); this.kv = new Map(); this.inf = ''; this.infT = 0; this.stat = { tx: 0, rx: 0, b: 0 };
+    this.clean = clean; this.id = id; this.info = info; this.sheet = sheet; this.on = on; this.B = base; this.P = new Map(); this.seq = now() - T0; this.pt = null; this.s = ''; this.room = ''; this.wait = new Map(); this.got = new Map(); this.kv = new Map(); this.kw = new Map(); this.kp = new Map(); this.inf = ''; this.infT = 0; this.stat = { tx: 0, rx: 0, b: 0 };
     const will = [base + 'w', JSON.stringify([id, 0, 'x', 0])];
-    this.L = urls.map((u, i) => new Link(u, { id: 'tld' + id.slice(0, 12), will, on: { up: () => this.up(i), down: () => this.changed(), msg: (t, s) => { try { this.msg(t, s, i); } catch (e) { this.stat.loi = (this.stat.loi || 0) + 1; } } } }));
+    this.L = urls.map((u, i) => new Link(u, { id: 'tld' + id.slice(0, 12), will, on: { up: l => { l.upT = now(); this.up(i); setTimeout(() => this.bu(i), 3200); }, down: () => this.changed(), msg: (t, s) => { try { this.msg(t, s, i); } catch (e) { this.stat.loi = (this.stat.loi || 0) + 1; } } } }));
     for (const l of this.L) { l.sub(base + 'w'); l.sub(base + 'u/' + id); }
     this.iv = setInterval(() => this.tick(), 250);
   }
@@ -42,9 +42,13 @@ export class Phong {
   team(k, d) { if (!this.pt) return; const L = this.mates(); if (L.length) this.out('g/' + this.pt.id, this.frame(k, d), this.cover(L)); }
   mates() { return this.pt ? this.pt.mem.filter(i => i !== this.id).map(i => this.P.get(i)).filter(Boolean) : []; }
   // dữ liệu giữ lại trên máy chủ: ai vào sau cũng đọc được bản mới nhất
-  keep(key, v) { this.out('k/' + key, v == null ? '' : JSON.stringify(v), this.mask(), true); }
-  watch(key, f) { this.kv.set(key, f); for (const l of this.L) l.sub(this.B + 'k/' + key); }
-  unwatch(key) { this.kv.delete(key); for (const l of this.L) l.unsub(this.B + 'k/' + key); }
+  //  Trạm emqx công cộng chỉ chuyển tin chứ không cất tin giữ lại, trạm hivemq mới cất, mà hivemq thường nối chậm hơn 5–9 giây: nên phải nhớ bản đã ghi để ghi bù khi đường kia vừa nối
+  keep(key, v) { const s = v == null ? '' : JSON.stringify(v), m = this.mask(); this.kp.set(key, { s, m }); this.out('k/' + key, s, m, true); }
+  watch(key, f) { const t = this.B + 'k/' + key; this.kv.set(key, f); this.kw.set(key, { t: now(), got: 0 }); for (const l of this.L) { l.unsub(t); l.sub(t); } }
+  unwatch(key) { this.kv.delete(key); this.kw.delete(key); this.kp.delete(key); for (const l of this.L) l.unsub(this.B + 'k/' + key); }
+  bu(i) { const l = this.L[i]; if (!l.up || now() - l.upT < 3000) return; for (const [key, q] of this.kp) if (!(q.m & (1 << i))) { q.m |= 1 << i; l.pub(this.B + 'k/' + key, q.s, true); } }   // đường vừa nối không có sẵn bản nào của khóa này: ghi bù bản của mình
+  // đã đọc xong khóa này chưa: có bản về, hoặc mọi đường đã nối đủ lâu mà không có gì
+  daDoc(key) { const q = this.kw.get(key), t = now(); return !!q && (q.got > 0 || (t - q.t > 3200 && this.L.every(l => l.up && t - l.upT > 3200)) || t - q.t > 22000); }
 
   // ---------- đổi chỗ đứng ----------
   setScene(s) { if (s === this.s) return; const o = this.s; this.s = s; for (const l of this.L) { if (o) l.unsub(this.B + 's/' + o); l.sub(this.B + 's/' + s); } this.pub('w', 'i', this.card()); this.infT = now(); this.inf = JSON.stringify(this.card()); for (const p of this.P.values()) if (p.i.s === o && o) this.on({ t: 'gone', id: p.id, far: 1 }); setTimeout(() => this.scene('e', 0), 350); }
@@ -52,7 +56,7 @@ export class Phong {
   // ---------- nhận ----------
   msg(topic, s, li) {
     const t = topic.slice(this.B.length); this.stat.rx++;
-    if (t[0] === 'k' && t[1] === '/') { const f = this.kv.get(t.slice(2)); if (f) { let v = null; try { v = s ? JSON.parse(s) : null; } catch (e) {} f(v); } return; }
+    if (t[0] === 'k' && t[1] === '/') { const key = t.slice(2), f = this.kv.get(key), w = this.kw.get(key), k0 = this.kp.get(key); if (w && s) w.got = 1; if (k0) k0.m |= 1 << li; if (f) { let v = null; try { v = s ? JSON.parse(s) : null; } catch (e) {} f(v); } return; }
     let m; try { m = JSON.parse(s); } catch (e) { return; } if (!Array.isArray(m) || m[0] === this.id || typeof m[0] !== 'string') return;
     const [id, q, k, d] = m; let p = this.P.get(id);
     if (k === 'x') { if (p) { p.l0 &= ~(1 << li); p.byeT = now() + 5000; } return; }

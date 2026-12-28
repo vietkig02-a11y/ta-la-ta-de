@@ -9,35 +9,35 @@
 //  ĐÁNH CHUNG: chủ của chín mạch dùng chung cho cả server (khóa lm trên trạm tin). Vào khu 5 gặp người thật thì cùng một linh mạch, một đám quân, máu mạch chung (lớp TranM, dựa trên olquanx.js):
 //  người tới trước giữ trận, rời đi thì người kế tiếp giữ. Ai khác bang đánh được nhau, khỏi bật PK. Người bang khác và đạo hữu cùng bang còn lại do máy điều khiển, một mình vẫn chơi như cũ
 // ============================================================
-import { W, H, bus, gfx, assets, isBmp } from './core.js?v=498683';
-import { SCENES } from './data.js?v=498683';
-import { addText, addFx, fx } from './combat.js?v=498683';
-import { ui, button, toast, note, FONT } from './ui.js?v=498683';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=498683';
-import { label } from './nhe.js?v=498683';
-import { art, cover } from './olart.js?v=498683';
-import { save } from './quest.js?v=498683';
-import { serverNews, askBox } from './olbao.js?v=498683';
-import { OL_CLASSES, OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=498683';
-import { olStats, olGainExp, skLvOf } from './online.js?v=498683';
-import { powerOf } from './olluat.js?v=498683';
-import { ogState, ogRecalc } from './olgear.js?v=498683';
-import { olBranch } from './oldata.js?v=498683';
-import { olBiKy } from './olsk2.js?v=498683';
-import { outfitCode, vkInfo } from './olvk.js?v=498683';
-import { ofSetInfo } from './olforge.js?v=498683';
-import { BANGS, nameOf, rng, botFit } from './olbot.js?v=498683';
-import { walkable } from './olnav.js?v=498683';
-import { teleOut } from './oltele.js?v=498683';
-import { instKit, emblem } from './olinst.js?v=498683';
-import { setKhu, KHU_MAX } from './olcity.js?v=498683';
-import { bic } from './olbxh.js?v=498683';
-import { ghOf } from './oldv.js?v=498683';
-import { HX } from './olx.js?v=498683';
-import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=498683';
-import { TranX, KIEU } from './olquanx.js?v=498683';
-import { NET, onNet, toOne, toFast, phong, peers, peer, myId, moi } from './olnet.js?v=498683';
-import { daiDien, banBang } from './olbangt.js?v=498683';
+import { W, H, bus, gfx, assets, isBmp } from './core.js?v=499614';
+import { SCENES } from './data.js?v=499614';
+import { addText, addFx, fx } from './combat.js?v=499614';
+import { ui, button, toast, note, FONT } from './ui.js?v=499614';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=499614';
+import { label } from './nhe.js?v=499614';
+import { art, cover } from './olart.js?v=499614';
+import { save } from './quest.js?v=499614';
+import { serverNews, askBox } from './olbao.js?v=499614';
+import { OL_CLASSES, OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=499614';
+import { olStats, olGainExp, skLvOf } from './online.js?v=499614';
+import { powerOf } from './olluat.js?v=499614';
+import { ogState, ogRecalc } from './olgear.js?v=499614';
+import { olBranch } from './oldata.js?v=499614';
+import { olBiKy } from './olsk2.js?v=499614';
+import { outfitCode, vkInfo } from './olvk.js?v=499614';
+import { ofSetInfo } from './olforge.js?v=499614';
+import { BANGS, nameOf, rng, botFit } from './olbot.js?v=499614';
+import { walkable } from './olnav.js?v=499614';
+import { teleOut } from './oltele.js?v=499614';
+import { instKit, emblem } from './olinst.js?v=499614';
+import { setKhu, KHU_MAX } from './olcity.js?v=499614';
+import { bic } from './olbxh.js?v=499614';
+import { ghOf } from './oldv.js?v=499614';
+import { HX } from './olx.js?v=499614';
+import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=499614';
+import { TranX, KIEU } from './olquanx.js?v=499614';
+import { NET, onNet, toOne, toFast, phong, peers, peer, myId, moi } from './olnet.js?v=499614';
+import { daiDien, banBang } from './olbangt.js?v=499614';
 
 const K = instKit(), { TABS, VIEW, LEFT } = K, G = () => globalThis.__tldGame;
 export const LM_LV = 15, KHU_LM = 5, UP_TT = 10;
@@ -357,18 +357,19 @@ function bao(o, sid, cu, q) {
 }
 
 // ---------- SỔ CHỦ MẠCH CỦA SERVER: bản đồ → [mã bang, tên, huy hiệu, đã nâng, giờ chiếm, giờ ghi, máu ‰, người đánh nổ, bang máy đang đánh hoặc -1, hẹn giờ] ----------
-let LS = {}, LP = null, lsN = 0, lsT = 0, lsG = 0; const gioS = () => Math.floor(Date.now() / 1000), chung = o => NET.on && !o.lmGio && !!phong();   // theo giờ phát hành (nút thử) thì chơi riêng, không đụng tới sổ chung
+let LS = {}, LP = null, lsN = 0, lsG = 0; bus.on('ol_peer', p => { if (lsN && Object.keys(LS).length && !peers().some(q => q.id !== p.id && q.i.vr >= 3 && q.id < myId())) lsG = lsG || now() + 1800 + Math.random() * 2500; });   // người mới lên mạng thì đưa lại sổ
+ const gioS = () => Math.floor(Date.now() / 1000), chung = o => NET.on && !o.lmGio && !!phong();   // theo giờ phát hành (nút thử) thì chơi riêng, không đụng tới sổ chung
 function noiSo(o) {
-  if (!NET.on) return; const P = phong(); if (P && P !== LP) { LP = P; LS = {}; lsN = 0; lsG = 0; lsT = now(); P.watch('lm', docSo); } if (!chung(o)) return;
-  if (!lsN && now() - lsT > 4500) { lsN = 1; if (o.lv >= LM_LV && !peers().some(p => p.i.vr >= 3 && p.id < myId())) for (const m of MACH) ghiSo(o, m.sid); } if (lsG && now() > lsG) { lsG = 0; P.keep('lm', LS); }
+  if (!NET.on) return; const P = phong(); if (P && P !== LP) { LP = P; LS = {}; lsN = 0; lsG = 0; P.watch('lm', docSo); } if (!chung(o)) return;
+  if (!lsN && P.daDoc('lm')) { lsN = 1; if (o.lv >= LM_LV && !peers().some(p => p.i.vr >= 3 && p.id < myId())) for (const m of MACH) ghiSo(o, m.sid, 1); } if (lsG && now() > lsG) { lsG = 0; P.keep('lm', LS); }
 }
-function ghiSo(o, sid) {
-  if (!chung(o) || !lsN || !MB[sid]) return; const q = lmOf(o).v[sid], c = LS[sid], b = q.by; LS[sid] = [raKhoa(o, q.own), q.own == null ? '' : bangTen(o, q.own), q.own == null ? 0 : bangEm(o, q.own), q.up ? 1 : 0, Math.floor((q.t || 0) / 1000), Math.max(gioS(), (c ? c[5] : 0) + 1), Math.round(clamp(q.hp ?? 1, 0, 1) * 1000), b ? b.me ? b : { id: b.id, k: b.k } : 0, q.tc ? q.tc.b : -1, q.tc ? Math.floor(q.tc.t / 1000) : 0]; lsG = lsG || now() + 400 + Math.random() * 600;
+function ghiSo(o, sid, dau) {   // dau: chưa ai ghi sổ bao giờ, bản lót này thua mọi bản khác
+  if (!chung(o) || !lsN || !MB[sid]) return; const q = lmOf(o).v[sid], c = LS[sid], b = q.by; LS[sid] = [raKhoa(o, q.own), q.own == null ? '' : bangTen(o, q.own).replace(/[<>]/g, '').slice(0, 20), q.own == null ? 0 : bangEm(o, q.own), q.up ? 1 : 0, Math.floor((q.t || 0) / 1000), dau ? 1 : Math.max(gioS(), (c ? c[5] : 0) + 1), Math.round(clamp(q.hp ?? 1, 0, 1) * 1000), sachBy(b) || 0, q.tc ? q.tc.b : -1, q.tc ? Math.floor(q.tc.t / 1000) : 0]; lsG = lsG || now() + 400 + Math.random() * 600;
 }
 function docSo(v) {
   const g = G(), o = g && g.state && g.state.online && g.state.ol; if (!o || !v || typeof v !== 'object') return; const dau = !lsN, T = gioS(), so = (x, a, b) => { x = +x; return Number.isFinite(x) ? clamp(x, a, b) : a; }; lsN = 1; let thieu = 0;
   for (const m of MACH) {
-    const r = v[m.sid], c = LS[m.sid]; if (!Array.isArray(r) || r.length < 10) { if (c) thieu = 1; continue; } const R = [String(r[0] || '').slice(0, 32), String(r[1] || '').replace(/[<>]/g, '').slice(0, 20), so(r[2], 0, 47) | 0, r[3] ? 1 : 0, so(r[4], 0, T + 86400), so(r[5], 0, T + 86400), so(r[6], 0, 1000), sachBy(r[7]) || 0, so(r[8], -1, 7) | 0, so(r[9], 0, T + 86400)]; if (c && c[5] >= R[5]) { if (c[5] > R[5]) thieu = 1; continue; }
+    const r = v[m.sid], c = LS[m.sid]; if (!Array.isArray(r) || r.length < 10) { if (c) thieu = 1; continue; } const R = [String(r[0] || '').slice(0, 32), String(r[1] || '').replace(/[<>]/g, '').slice(0, 20), so(r[2], 0, 47) | 0, r[3] ? 1 : 0, so(r[4], 0, T + 86400), so(r[5], 0, T + 86400), so(r[6], 0, 1000), sachBy(r[7]) || 0, so(r[8], -1, 7) | 0, so(r[9], 0, T + 86400)]; if (c && (c[5] > R[5] || (c[5] === R[5] && JSON.stringify(c) >= JSON.stringify(R)))) { if (c[5] > R[5] || JSON.stringify(c) !== JSON.stringify(R)) thieu = 1; continue; }
     LS[m.sid] = R; if (!chung(o)) continue; nhoTen(R[0], R[1], R[2]); const q = lmOf(o).v[m.sid], own = vaoKhoa(o, R[0]);
     if (S && S.sid === m.sid) { if (S.cho > 0 || (R[3] && !q.up && raKhoa(o, q.own) === R[0])) { q.up = R[3]; if (S.T.chu() && !(S.cho > 0) && !S.no) dungHinh(S, 1); } if (!(S.cho > 0)) continue; }   // đang có mặt ở mạch này: người giữ trận lo, chỉ nhận phần nâng cấp
     const cu = { own: q.own, tc: q.tc }; Object.assign(q, { own, up: R[3], t: R[4] * 1000, hp: R[6] / 1000, by: R[7] || null, tc: R[8] >= 0 && R[9] * 1000 > Date.now() - 60000 ? { b: R[8], t: R[9] * 1000 } : null }); if (!dau) bao(o, m.sid, cu, q); else if (q.tc && own === 'me') bao(o, m.sid, { own, tc: null }, q);
