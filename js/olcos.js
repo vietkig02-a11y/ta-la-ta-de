@@ -1,14 +1,14 @@
 // Bản Online · TRANG PHỤC: mặc lên thì thay hẳn hình hiển thị của nhân vật (không ảnh hưởng chỉ số trang bị), kèm một chút chỉ số.
 // Các bộ chung: Vạn Hóa Tiên Y, Thủy Mặc Huyền Y, Huyết Mặc Tà Y, Lăng Ba Kiếm Tiên, Thanh Xuân Học Phủ (ai cũng mặc được), Quốc Sắc Kỳ Bào, Bích Đào Điệp Mộng, Hồng Mai Ánh Tuyết (bốn nữ), Vạn Ma Tướng Khải, Long Thần Giáng Thế, Hồng Trần Lãng Khách (hai nam); bộ riêng: Ngọc Thiền Hắc Y (Tạ Diệm, mã thuphong), Kim Ô, Dạ Yến Tường Vi (Ngụy Khi Sương), Tố Nguyệt (Ngụy Khi Sương, Tạ Đạo Uẩn), Kim Điệp, Băng Phách Ngọc Tiêu, Dạ Hồ Linh Diệm (Tần Tâm Từ), Bạch Lộc, Yên Vũ Mặc Tán, Tuyết Hồ Vân Thường, Bích Hải Triều Sinh (Tạ Đạo Uẩn), Tinh Hà, Tinh Hoàn Huyễn Mộng, Trúc Ảnh Kim Mặc (Dục Hồng Nhan), Tử Vi (Cơ Vân Đào); đợt 28: Thanh Loan Vũ Y (Tần Tâm Từ), Kim Sa Vũ Lạp (Ngụy Khi Sương), Lam Tinh Ngân Sa (Dục Hồng Nhan), Tố Y Trà Vận (Dục Hồng Nhan), Hải Nguyệt Phi Thiên (Tạ Đạo Uẩn), Nguyệt Nha Thiên Nga (Tần Tâm Từ), Phỉ Thúy Khổng Tước (Dục Hồng Nhan), Ngân Tuyến Sương Hoa (Ngụy Khi Sương), Thiên Quang Vô Tướng (Tạ Đạo Uẩn), Xích Châu San Hô (Ngụy Khi Sương), Xuân Yến Đào Sa (Tần Tâm Từ), Thiên Thanh Hạc Vũ (Tạ Đạo Uẩn), Cẩm Lý Lưu Vân (Tạ Đạo Uẩn), Hải Đường Xuân Túy (Tần Tâm Từ). Trừ Tiên Y, bộ nào cũng giảm 8% sát thương phải nhận và hiệu ứng riêng (olmuc.js). Mỗi nhân vật một kiểu riêng. Bộ nào cũng đổi màu đánh thường (olnhuom.js) và có danh hiệu chữ đi kèm (olchu.js). Hình trong trận là bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny, js/olvk.js).
-import { bus } from './core.js?v=474781';
-import { ui, button, toast, note } from './ui.js?v=474781';
-import { save } from './quest.js?v=474781';
-import { txt, GOLD, INK, DIM } from './olui.js?v=474781';
-import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=474781';
-import { cell } from './olart.js?v=474781';
-import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=474781';
-import { tach } from './olngu.js?v=474781';
-import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=474781';
+import { bus } from './core.js?v=475229';
+import { ui, button, toast, note } from './ui.js?v=475229';
+import { save } from './quest.js?v=475229';
+import { txt, GOLD, INK, DIM } from './olui.js?v=475229';
+import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=475229';
+import { cell } from './olart.js?v=475229';
+import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=475229';
+import { tach } from './olngu.js?v=475229';
+import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=475229';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 // ma: chữ đầu trong mã ngoại hình gửi cho người khác (olvk.js) · art: tờ hình lớn 6 nhân vật · nm: tên riêng của từng nhân vật

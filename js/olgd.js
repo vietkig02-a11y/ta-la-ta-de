@@ -5,18 +5,18 @@
 //  · Người xác nhận sau gửi hàng vào giữ hộ (o.gdp) rồi mới báo; bên kia nhận xong báo lại. Rớt mạng giữa chừng: gặp lại nhau là tự hỏi và xong nốt, không mất món nào
 //  · Đạo hữu máy: đưa món cần bán, họ trả bạc theo giá chợ; đưa bạc mà không đòi gì thì họ cũng nhận
 // ============================================================
-import { W, H, bus, input, gfx } from './core.js?v=474781';
-import { ui, button, toast, note, portrait } from './ui.js?v=474781';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=474781';
-import { save } from './quest.js?v=474781';
-import { askLine } from './olnhap.js?v=474781';
-import { HX } from './olx.js?v=474781';
-import { toOne, onNet, moi, peer, netOn } from './olnet.js?v=474781';
-import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=474781';
-import { ogLines } from './olgear.js?v=474781';
-import { olBranch } from './oldata.js?v=474781';
-import { moThe } from './olthe.js?v=474781';
-import { tach } from './olngu.js?v=474781';
+import { W, H, bus, input, gfx } from './core.js?v=475229';
+import { ui, button, toast, note, portrait } from './ui.js?v=475229';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=475229';
+import { save } from './quest.js?v=475229';
+import { askLine } from './olnhap.js?v=475229';
+import { HX } from './olx.js?v=475229';
+import { toOne, onNet, moi, peer, netOn } from './olnet.js?v=475229';
+import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=475229';
+import { ogLines } from './olgear.js?v=475229';
+import { olBranch } from './oldata.js?v=475229';
+import { moThe } from './olthe.js?v=475229';
+import { tach } from './olngu.js?v=475229';
 
 const G = () => globalThis.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN'), O = 8, rid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
 let D = null;   // bàn đang mở: { id, n, cls, bot, tid, A: phần của mình, B: phần của người kia }

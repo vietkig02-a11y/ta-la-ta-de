@@ -4,15 +4,15 @@
 // Đạo quyết định bộ chiêu và 2 tâm pháp cấp 12 · 22. Lần đầu chọn miễn phí; muốn đổi phải uống Tẩy Kỹ Năng Đan (hoàn điểm rồi chọn lại).
 // Đang theo ma đạo mà tẩy kỹ năng: mất hẳn phần kinh nghiệm +10%, tỉ lệ đột phá vẫn là của ma đạo (o.maTay).
 // ============================================================
-import { tnDaDung, hoanHet } from './olng.js?v=474781';
-import { W, H, bus } from './core.js?v=474781';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=474781';
-import { save } from './quest.js?v=474781';
-import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, olBranch, olBrMain } from './oldata.js?v=474781';
-import { skIcon } from './olcity.js?v=474781';
-import { askBox } from './olbao.js?v=474781';
-import { tach } from './olngu.js?v=474781';
-import { OL_SKILLS2, sk2Of } from './olsk2.js?v=474781';
+import { tnDaDung, hoanHet } from './olng.js?v=475229';
+import { W, H, bus } from './core.js?v=475229';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=475229';
+import { save } from './quest.js?v=475229';
+import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, olBranch, olBrMain } from './oldata.js?v=475229';
+import { skIcon } from './olcity.js?v=475229';
+import { askBox } from './olbao.js?v=475229';
+import { tach } from './olngu.js?v=475229';
+import { OL_SKILLS2, sk2Of } from './olsk2.js?v=475229';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e', GOLD = '#e6c27a';
 const rgb = c => `rgb(${c.join(',')})`;

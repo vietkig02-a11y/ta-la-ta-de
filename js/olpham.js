@@ -4,12 +4,12 @@
 //  · Đã đột phá rồi vẫn quay lại độ kiếp để nâng phẩm: thua thì mất nguyên liệu, phẩm cũ giữ nguyên
 //  · Độ kiếp và cảnh diễn: olbreak.js, olkiep.js
 // ============================================================
-import { W, H, bus, input } from './core.js?v=474781';
-import { ui, button, toast, FONT } from './ui.js?v=474781';
-import { save } from './quest.js?v=474781';
-import { cell } from './olart.js?v=474781';
-import { OL_CAP1, OL_CAP2, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_PHAM, olPham, dpThuong, olDp, maRate } from './oldata.js?v=474781';
-import { OL_MATS, OL_MATS2, matsOf, kiepRate, NGQ, giveMat, matIcon, startKiep, drawXem } from './olbreak.js?v=474781';
+import { W, H, bus, input } from './core.js?v=475229';
+import { ui, button, toast, FONT } from './ui.js?v=475229';
+import { save } from './quest.js?v=475229';
+import { cell } from './olart.js?v=475229';
+import { OL_CAP1, OL_CAP2, olCap, olBranch, olExpNeed, olTitle, OL_BRANCH, OL_PHAM, olPham, dpThuong, olDp, maRate } from './oldata.js?v=475229';
+import { OL_MATS, OL_MATS2, matsOf, kiepRate, NGQ, giveMat, matIcon, startKiep, drawXem } from './olbreak.js?v=475229';
 
 // nguyên liệu hiếm của các phẩm cao (tranh olu_nlh, một hàng 6 ô)
 export const OL_HIEM = [
