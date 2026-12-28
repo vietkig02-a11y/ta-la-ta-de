@@ -4,11 +4,11 @@
 //  · Nhạc: bgm_main cho mọi nơi, bgm_battle lúc độ kiếp; tệp chưa về thì nhạc tự tạo chơi tạm
 //  · Các nơi trong game đã đổi sang tên tiếng mới: bảng TEN dịch tên mới về đúng tiếng từng phát ở chỗ đó ngày trước, trống là chỗ ngày trước không có tiếng
 // ============================================================
-import { gfx } from './core.js?v=466193';
+import { gfx } from './core.js?v=466451';
 
 let ac = null, sfxBus, musBus, verb, noiseBuf, chay = false;
-export const MOC = { kiep: null, trung: null };   // olamkiep.js gắn vào: tiếng riêng lúc độ kiếp · tiếng nhân vật nữ trúng đòn
-export const amNguon = () => ac && chay ? { ac, bus: sfxBus, bufs, tai, bo: n => { delete bufs[n]; delete dangTai[n]; } } : null;
+export const MOC = { kiep: null, trung: null, co: null };   // olamkiep.js gắn vào: tiếng riêng lúc độ kiếp · tiếng nhân vật nữ trúng đòn
+export const amNguon = () => ac && chay ? { ac, bus: sfxBus, verb, bufs, tai, bo: n => { delete bufs[n]; delete dangTai[n]; } } : null;
 const VAN = { s: 0.9, m: 0.42 };
 export function gocMo(a, ra, vS, vM) {
   if (!ac) {
@@ -125,7 +125,7 @@ export function gocTieng(o) {
   if (globalThis.__sfxQuiet && Math.random() < 0.72) return; const by = o.by; if ((name === 'hit' || name === 'swing') && by && !by.isPlayer && !(o.tg && o.tg.isPlayer) && Math.random() < 0.75) return;   // người khác đánh nhau: thưa tiếng
   const now = performance.now(); if (now - (LASTS[name] || -1e9) < (gfx.war ? 95 : 40)) return;
   if (gfx.war) { const q = !!globalThis.__sfxQuiet, cap = q ? (gfx.touch ? 3 : 5) : gfx.touch ? 6 : 11; WIN = WIN.filter(w => now - w[0] < 400); let n = 0; for (const w of WIN) if (w[1] === q) n++; if (n >= cap) return; WIN.push([now, q]); } LASTS[name] = now;
-  if (globalThis.__amLog) globalThis.__amLog.push(name); if (playBuf(name)) return; const f = SFX[name]; if (f) f(ac.currentTime + 0.005);
+  if (MOC.co && MOC.co(o)) return; if (globalThis.__amLog) globalThis.__amLog.push(name); if (playBuf(name)) return; const f = SFX[name]; if (f) f(ac.currentTime + 0.005);
 }
 
 // ---------- nhạc ----------

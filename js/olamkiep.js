@@ -3,12 +3,12 @@
 //  · Độ kiếp: tệp chỉ tải khi bắt đầu độ kiếp. Sự kiện tiếng lúc độ kiếp đi qua kiepTieng trước: đổi sang tiếng riêng rồi trả về true; tệp chưa về thì trả về false để tiếng cũ kêu thay
 //  · nhip chạy mỗi khung hình: tiếng giông nền to dần theo số đạo lôi, sấm xa ngẫu nhiên, tiếng dồn sét canh kết thúc đúng lúc sét đánh, tiếng tụ linh khí vừa khít cảnh mở màn
 //  · Ma đạo: mọi tiếng trầm hơn và có thêm oan hồn than khóc
-//  · Nữ trúng đòn: mỗi người một giọng, ba tiếng thay nhau, cách nhau ít nhất 0,55 giây; người khác thì nhỏ hơn và thưa hơn
+//  · Nữ trúng đòn: cả bốn người dùng chung một giọng trầm ấm (tệp n_<mã>1-3 giống nhau, tạo bằng ElevenLabs), ba tiếng thay nhau, cách nhau ít nhất 0,55 giây; người khác thì nhỏ hơn và thưa hơn
 // ============================================================
-import { amNguon, MOC } from './amgoc.js?v=466193';
-import { TL } from './olkcanh.js?v=466193';
-import { tienOpenAt } from './oltien.js?v=466193';
-import { HX } from './olx.js?v=466193';
+import { amNguon, MOC } from './amgoc.js?v=466451';
+import { TL } from './olkcanh.js?v=466451';
+import { tienOpenAt } from './oltien.js?v=466451';
+import { HX } from './olx.js?v=466451';
 
 const rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = L => L[Math.random() * L.length | 0];
 const TEP = ['nen', 'mo', 'tu', 'an', 'tran', 'nap', 'set1', 'set2', 'set3', 'phu1', 'phu2', 'xa1', 'xa2', 'ne', 'rong', 'ho', 'thu', 'phuong', 'cong', 'mocong', 'cot', 'hong', 'chem', 'bang'];
