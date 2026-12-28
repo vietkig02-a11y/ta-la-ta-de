@@ -4,7 +4,7 @@
 //          nen, nhip: thọ nguyên và số năm mỗi nhịp của từng cảnh giới, nếu khác đời thường · chi sự kiện chung được dùng · vat chuyện vặt · mo lời mở · nh(R) số năm mỗi nhịp · moi(s, x) việc của mỗi nhịp · tran(s) thước đo đầy thì dừng ở kết cục nào · het(s, k) đổi kết cục chung thành kết cục riêng · dp chữ lúc đột phá
 //  Sự kiện riêng có thêm: n (chuyện chính, xảy ra lần lượt, n = số nhịp nghỉ trước nó) · cg (đợi tới cảnh giới ấy) · x.m(thước đo, ±) · x.sau(mã, số nhịp) · x.nam(số năm trôi qua ngay)
 // ============================================================
-import { EV, KC, DAO } from './olsdd.js?v=472861';
+import { EV, KC, DAO } from './olsdd.js?v=474781';
 
 DAO.yeu = 'Yêu tu'; DAO.khi = 'Khí linh';
 const CHUNG = ['bequan', 'bicanh', 'baothu', 'luyendan', 'bachho', 'hocuu', 'ngodao', 'daugia', 'codon2', 'tamma', 'phongan2', 'tusang', 'thiendao', 'guong', 'hetho'], bo = (...L) => CHUNG.filter(k => !L.includes(k)), pk = L => L[Math.floor(Math.random() * L.length)], TROI = ['phithang', 'kiemdao', 'songphi', 'matien'], HONG = ['loikiep', 'tauhoa'], ho = x => x.nguoi('duyen').split(' ')[0];
