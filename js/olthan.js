@@ -6,29 +6,29 @@
 //  · Thí luyện: thủ vệ của ẩn môn (nghề ẩn), cao thủ của thế lực (nhiệm vụ nhập môn).
 //  Dựng trên bộ công cụ phòng riêng của olinst.js
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=469779';
-import { SCENES } from './data.js?v=469779';
-import { addText, addFx, pfx, fx } from './combat.js?v=469779';
-import { ui, button, toast, portrait } from './ui.js?v=469779';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=469779';
-import { art, cell } from './olart.js?v=469779';
-import { save } from './quest.js?v=469779';
-import { atlases } from './entities.js?v=469779';
-import { OL_CLASSES, olBranch, olMobGold, olDp } from './oldata.js?v=469779';
-import { moiChieu, skLvI } from './olsk2.js?v=469779';
-import { olStats, skLvOf } from './online.js?v=469779';
-import { powerOf } from './olluat.js?v=469779';
-import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=469779';
-import { klMark } from './olketlieu.js?v=469779';
-import { skImg, skStrike, skAround, skPreload } from './olskfx.js?v=469779';
-import { Hero, botNear, nameOf, drawHero } from './olbot.js?v=469779';
-import { outfitCode, vkInfo, dressOf } from './olvk.js?v=469779';
-import { ofSetInfo } from './olforge.js?v=469779';
-import { heroArt } from './olbot.js?v=469779';
-import { drawEyes, eyePre } from './olmat.js?v=469779';
-import { qEvent, tlJoin, ngNext, extAll, slotIx } from './olng.js?v=469779';
-import { NGHE, THELUC } from './olngd.js?v=469779';
-import { tach } from './olngu.js?v=469779';
+import { W, H, bus, gfx } from './core.js?v=471784';
+import { SCENES } from './data.js?v=471784';
+import { addText, addFx, pfx, fx } from './combat.js?v=471784';
+import { ui, button, toast, portrait } from './ui.js?v=471784';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=471784';
+import { art, cell } from './olart.js?v=471784';
+import { save } from './quest.js?v=471784';
+import { atlases } from './entities.js?v=471784';
+import { OL_CLASSES, olBranch, olMobGold, olDp } from './oldata.js?v=471784';
+import { moiChieu, skLvI } from './olsk2.js?v=471784';
+import { olStats, skLvOf } from './online.js?v=471784';
+import { powerOf } from './olluat.js?v=471784';
+import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=471784';
+import { klMark } from './olketlieu.js?v=471784';
+import { skImg, skStrike, skAround, skPreload } from './olskfx.js?v=471784';
+import { Hero, botNear, nameOf, drawHero } from './olbot.js?v=471784';
+import { outfitCode, vkInfo, dressOf } from './olvk.js?v=471784';
+import { ofSetInfo } from './olforge.js?v=471784';
+import { heroArt } from './olbot.js?v=471784';
+import { drawEyes, eyePre } from './olmat.js?v=471784';
+import { qEvent, tlJoin, ngNext, extAll, slotIx } from './olng.js?v=471784';
+import { NGHE, THELUC } from './olngd.js?v=471784';
+import { tach } from './olngu.js?v=471784';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, finish, raise, banner, foes, mob, marksTick, bossTick, versus, head, mmss, ARENA } = K;
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), TAU = Math.PI * 2;

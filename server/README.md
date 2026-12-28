@@ -7,18 +7,22 @@ Một Cloudflare Worker, chạy được trên gói miễn phí, làm hai việc
 
 Không bắt buộc: chưa có máy chủ thì game vẫn chạy như cũ (tài khoản trong máy, trạm công cộng).
 
-## Bật lên (làm một lần)
+## Tình trạng
 
-1. **Cloudflare**: vào dash.cloudflare.com → Workers & Pages → Create → Import a repository → chọn repo `ta-la-ta-de`, nhánh `main`, ô Root directory ghi `server` → Deploy.
-   Xong sẽ có địa chỉ dạng `https://ta-la-ta-de-may-chu.<tên>.workers.dev`. Từ đó mỗi lần repo đổi, Cloudflare tự triển khai lại.
-2. **Google**: vào console.cloud.google.com → tạo dự án → APIs & Services → OAuth consent screen (loại External, điền tên game và email, rồi Publish app) → Credentials → Create credentials → OAuth client ID → Web application →
+- Máy chủ đã chạy tại `https://ta-la-ta-de.vietkig02.workers.dev` (dự án `ta-la-ta-de` trên Cloudflare, nối với nhánh `main` của repo này). Cloudflare đọc `wrangler.toml` ở **gốc repo** và tự triển khai lại mỗi lần `main` đổi.
+- Trạm chuyển tin riêng đã bật (`OL_SERVER` trong `js/olcfg.js`). Muốn quay về hai trạm công cộng: để `OL_SERVER = ''` rồi phát hành lại.
+- Đăng nhập Google: còn thiếu mã ứng dụng Google, làm theo mục dưới.
+
+## Bật đăng nhập Google (làm một lần)
+
+1. Vào console.cloud.google.com → tạo dự án → APIs & Services → OAuth consent screen (loại External, điền tên game và email, rồi Publish app) → Credentials → Create credentials → OAuth client ID → Web application →
    ô Authorized JavaScript origins ghi `https://vietkig02-a11y.github.io` → Create. Chép lại Client ID (dạng `1234567890-abc.apps.googleusercontent.com`). Không cần Client secret.
-3. **Gắn vào game** (ba chỗ, rồi đẩy lên `main`):
-   - `server/wrangler.toml`: `GOOGLE_CLIENT_ID = "<Client ID>"`
-   - `js/olcfg.js`: `OL_GOOGLE_ID = '<Client ID>'`, `OL_CLOUD = 'https://…workers.dev'`, `OL_SERVER = 'wss://…workers.dev'`
+2. Ghi Client ID vào ba chỗ rồi đẩy lên `main`:
+   - `wrangler.toml` (gốc repo) và `server/wrangler.toml`: `GOOGLE_CLIENT_ID = "<Client ID>"`
+   - `js/olcfg.js`: `OL_GOOGLE_ID = '<Client ID>'`
    - đổi số phiên bản và đóng gói lại `js/game.js` như mọi lần phát hành.
 
-Mở địa chỉ `https://…workers.dev` trên trình duyệt để xem máy chủ đang chạy và đã gắn mã Google chưa.
+Mở `https://ta-la-ta-de.vietkig02.workers.dev` trên trình duyệt để xem máy chủ đang chạy và đã gắn mã Google chưa.
 
 ## Máy chủ giữ gì
 
