@@ -1,0 +1,9 @@
+c_*.mp3 (tiếng nhạc cụ: tranh, duong, chuong, tieu, trong, mo)
+  Nguồn: FluidR3 GM soundfont (Frank Wen), bản dựng sẵn từng nốt của dự án midi-js-soundfonts
+         https://github.com/gleitz/midi-js-soundfonts (FluidR3_GM: koto, dulcimer, tinkle_bell, shakuhachi, taiko_drum, woodblock)
+  Giấy phép: Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/us/)
+  Đã sửa: cắt ngắn, chuẩn hóa độ to, chuyển một kênh 96 kbps.
+
+n_*.mp3 (tiếng nhân vật nữ trúng đòn)
+  Tạo bằng ElevenLabs Sound Effects (eleven_text_to_sound_v3), đã cắt gọn, lọc và cân độ to.
+  Cả bốn nhân vật dùng chung một bộ ba tiếng (n_dhn1-3 chép sang nks, ttt, tdq).
