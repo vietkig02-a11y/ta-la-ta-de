@@ -1,7 +1,7 @@
 // MÀN TẢI: tranh nền ngẫu nhiên + thanh tải hình thanh kiếm.
 // Ảnh người chơi tự thêm được cắt, nén rồi chỉ lưu trên máy này (IndexedDB), không gửi đi đâu.
-import { W, H, assets } from './core.js?v=476991';
-import { PHONG } from './olngu.js?v=476991';
+import { W, H, assets } from './core.js?v=479516';
+import { PHONG } from './olngu.js?v=479516';
 
 const FONT = PHONG + '"Be Vietnam Pro", "Segoe UI", sans-serif';
 

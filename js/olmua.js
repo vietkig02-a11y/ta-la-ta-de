@@ -1,10 +1,10 @@
 // Bản Online · MUA, ĐỔI NHIỀU PHẦN MỘT LẦN: nút "Số lượng ×N" dùng chung cho mọi cửa hàng. Rời bảng thì số lượng về 1.
-import { bus } from './core.js?v=476991';
-import { ui, button, toast } from './ui.js?v=476991';
-import { save } from './quest.js?v=476991';
-import { askLine } from './olnhap.js?v=476991';
-import { khoaDoi } from './olkhoa.js?v=476991';
-import { choTrong } from './olhang.js?v=476991';
+import { bus } from './core.js?v=479516';
+import { ui, button, toast } from './ui.js?v=479516';
+import { save } from './quest.js?v=479516';
+import { askLine } from './olnhap.js?v=479516';
+import { khoaDoi } from './olkhoa.js?v=479516';
+import { choTrong } from './olhang.js?v=479516';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), MAX = 9999;
 export const soLan = () => { if (ui.muaP !== ui.panel) { ui.muaP = ui.panel; ui.muaN = 1; } return ui.muaN || 1; };

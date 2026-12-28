@@ -5,13 +5,13 @@
 //  · Mỗi máy tự lo khí huyết của mình, đòn đánh gửi qua kênh PK (olnet.js, __olVdDoi)
 //  · Tin: tm mời { ph } · tk trả lời { ph, ok } · tr mình gục / hết giờ { ph, kq: kết quả cho người nhận }
 // ============================================================
-import { bus } from './core.js?v=476991';
-import { toast, portrait } from './ui.js?v=476991';
-import { panel, txt, gbar } from './olui.js?v=476991';
-import { skPreload } from './olskfx.js?v=476991';
-import { OL_CLASSES } from './oldata.js?v=476991';
-import { instKit } from './olinst.js?v=476991';
-import { NET, onNet, toOne, moi, peer } from './olnet.js?v=476991';
+import { bus } from './core.js?v=479516';
+import { toast, portrait } from './ui.js?v=479516';
+import { panel, txt, gbar } from './olui.js?v=479516';
+import { skPreload } from './olskfx.js?v=479516';
+import { OL_CLASSES } from './oldata.js?v=479516';
+import { instKit } from './olinst.js?v=479516';
+import { NET, onNet, toOne, moi, peer } from './olnet.js?v=479516';
 
 const { MODE, begin, finish, banner, versus, mmss, ARENA } = instKit(), T0 = MODE.duel, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), GIO = 120;
 const oD = g => { const D = g && g._inst; return D && D.kind === 'duel' && D.nid ? D : null; }, G = () => globalThis.__tldGame, ban = g => !!(g._inst || g._dg || g._kiep || (g.player && g.player.dead));

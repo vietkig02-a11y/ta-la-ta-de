@@ -4,9 +4,11 @@
 //  Mỗi chiêu một tờ hoạt ảnh 16 khung riêng do Gemini vẽ: pfx/m16_b_<nhánh><số>, kịch bản diễn theo vai ở olskfx.js
 //  Vai: B bay thẳng · S nện tại chỗ · H hộ thể · V mưa xuống · Q chạy sát đất · N vòng nổ dưới chân · F giáng từ trời · R trồi từ đất
 // ============================================================
-import { OL_FXS, OL_FXLAST, olBranch, olSkills } from './oldata.js?v=476991';
+import { OL_FXS, OL_FXLAST, olBranch, olSkills } from './oldata.js?v=479516';
 
 export const BK0 = 10, BKN = 10;   // số của bí kỹ đầu tiên, số bí kỹ mỗi nhánh
+// CHUNG HỒI CHIÊU: chiêu gốc ô n và bí kỹ ô n (cùng phím 1–9) dùng chung một đồng hồ hồi, dùng chiêu nào thì chiêu kia hồi theo. Bí kỹ thứ 10 (phím 0) đứng riêng. Trả về số của chiêu cùng ô, -1 nếu không có
+export const CHUNG = 9, oDoi = i => i < CHUNG ? BK0 + i : i >= BK0 && i < BK0 + CHUNG ? i - BK0 : -1;
 const MA2 = { tadiem: 'td', nguykhisuong: 'nks', tantamtu: 'ttt', covandao: 'cvd', duchongnhan: 'dhn', tadaouan: 'tdq' };
 const DS = {
   td: [['Kim Cang Phá Sơn', 'B', 'Kim cang chử xoáy như mũi khoan vàng, xuyên thẳng vào một mục tiêu.'], ['Hổ Khiếu Chấn Sơn', 'S', 'Đầu mãnh hổ bằng kim quang chồm tới gầm vang rồi ngoạm chặt từng mục tiêu.'], ['Kim Chung Hộ Thể', 'H', 'Chuông vàng úp quanh thân'], ['Vạn Thạch Khai Sơn', 'V', 'Đá núi rực vàng rơi như mưa xuống đầu từng mục tiêu.'], ['Địa Long Xuyên Sơn', 'Q', 'Địa long rẽ đất lao đi, húc tung từng mục tiêu.'], ['Chấn Thiên Cước', 'N', 'Giậm chân nứt đất, vòng kình lực hất tung mặt đất dưới chân từng mục tiêu.'], ['Sư Vương Hống', 'H', 'Uy sư vương dâng quanh thân'], ['Thái Sơn Áp Đỉnh', 'F', 'Cả ngọn núi vàng từ trời ép xuống từng mục tiêu.'], ['Cửu Trụ Thông Thiên', 'R', 'Trụ vàng chạm rồng đâm vọt từ lòng đất lên dưới chân từng mục tiêu.'], ['Vô Cực Càn Khôn', 'F', 'Đĩa thái cực khổng lồ giáng xuống nghiền nát từng mục tiêu.']],
