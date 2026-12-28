@@ -2,13 +2,13 @@
 // DANH HIỆU CHỮ của trang phục (bản Online): chỉ có chữ, không khung, không biển
 //  · Chữ bút lông từng nét nhấp nhô như sóng, trong lòng chữ có dải màu chảy ngang và ánh sáng quét qua: vẽ sẵn 16 khung một lần cho mỗi danh hiệu
 //  · Quanh chữ là tranh động Gemini vẽ: t dải kim quang bảy sắc, sen vàng nở khép, lông vũ · m hai làn mực trôi, tiên hạc bay ngang · h lụa huyết mặc, bỉ ngạn nở khép, cánh hoa bay · q lụa đào · v lụa tím lửa ma · s lụa thanh quang, kiếm quang · d lụa hồng, cánh anh đào · z lụa nguyệt bạch, ánh trăng
-//  · Danh hiệu của trang phục riêng từng nhân vật (mã hai chữ ve lt nk nl tt tu tl dh cv yv bt th nm lk tv hd hl bh tr): dải lụa hai màu đổi sắc từ olu_tc_d ngay trong máy (khỏi tải thêm), quanh chữ là mảnh tranh của chính bộ đồ (olu_k<mã>_h, xem olmuc2.js): ve ngọc, tiểu kim long, lông kim ô, cánh sen, bướm vàng, hươu trắng chạy ngang, sao chổi, hành tinh, cánh đào
+//  · Danh hiệu của trang phục riêng từng nhân vật (mã hai chữ ve lt nk nl tt tu tl dh cv yv bt th nm lk tv hd hl bh tr ks lm): dải lụa hai màu đổi sắc từ olu_tc_d ngay trong máy (khỏi tải thêm), quanh chữ là mảnh tranh của chính bộ đồ (olu_k<mã>_h, xem olmuc2.js): ve ngọc, tiểu kim long, lông kim ô, cánh sen, bướm vàng, hươu trắng chạy ngang, sao chổi, hành tinh, cánh đào
 //  Tranh: olu_tc_<t|h|q|v|s|d|z> (4 × 4 khung 336 × 189, bông hoa ở 100 px bên trái, cánh rơi ở 80 px bên phải, giữa là dải lụa kéo giãn theo bề ngang chữ) · olu_tc_m (làn mực 672 × 378, tiên hạc bên phải) · olu_hhoa (cánh bỉ ngạn)
 // ============================================================
-import { gfx } from './core.js?v=428144';
-import { FONT } from './ui.js?v=428144';
-import { art } from './olart.js?v=428144';
-import { dich, NGU } from './olngu.js?v=428144';
+import { gfx } from './core.js?v=450874';
+import { FONT } from './ui.js?v=450874';
+import { art } from './olart.js?v=450874';
+import { dich, NGU } from './olngu.js?v=450874';
 
 const TAU = Math.PI * 2, SZ = 46, CH = 92, N = 16, DEM = 22, CF = new Map(), now = () => performance.now() / 1000;
 const PH = `"Charm",${NGU === 'zh' ? '"STKaiti","KaiTi","Kaiti SC","DFKai-SB",' : ''}${FONT}`, thoS = s => NGU === 'vi' ? s : '\u2060' + s;   // \u2060: chữ đã dịch rồi, khỏi tra lại từng chữ cái
@@ -37,6 +37,8 @@ const K = {
   hl: { fill: ['#ffffff', '#e2f4ff', '#7cc4ff', '#2456d0'], vien: 'rgba(4,10,48,0.98)', sang: 'rgba(90,180,255,0.95)', dai: ['rgba(255,214,110,0)', 'rgba(255,214,110,0.75)', 'rgba(255,255,255,0.85)', 'rgba(70,150,255,0.65)', 'rgba(255,214,110,0)'], quet: 'rgba(255,248,220,0.98)', q: 0.9, lua: [[100, 190, 255], [40, 90, 230]], bay: [[0, 30, 11, 1], [1, 25, 7, 1], [0, 24, 12, 1]], roi: [[0, 2, 0, 0, 2], 14, 9], hat: ['150,220,255', '255,220,130'] },
   bh: { fill: ['#ffffff', '#e6f8ff', '#8ecdf6', '#5a6fd8'], vien: 'rgba(4,20,60,0.97)', sang: 'rgba(150,214,255,0.95)', dai: ['rgba(200,180,255,0)', 'rgba(200,180,255,0.7)', 'rgba(255,255,255,0.85)', 'rgba(90,170,246,0.6)', 'rgba(200,180,255,0)'], quet: 'rgba(255,255,255,0.98)', q: 0.9, lua: [[214, 240, 255], [120, 140, 240]], bay: [[0, 33, 10], [0, 27, 11]], roi: [[1, 1, 2, 1, 1, 3], 14, 6], hat: ['236,250,255', '190,180,255'] },
   tr: { fill: ['#fffdf4', '#ffeebc', '#e2b450', '#6a4a12'], vien: 'rgba(16,10,4,0.98)', sang: 'rgba(255,220,130,0.92)', dai: ['rgba(30,24,16,0)', 'rgba(30,24,16,0.4)', 'rgba(255,240,196,0.85)', 'rgba(30,24,16,0.34)', 'rgba(30,24,16,0)'], quet: 'rgba(255,250,226,0.98)', q: 0.86, lua: [[255, 236, 190], [196, 146, 54]], bay: [[0, 33, 11], [0, 27, 12]], roi: [[1, 1, 2, 1, 1, 3], 16, 8] },
+  ks: { fill: ['#ffffff', '#fff6dc', '#ecd296', '#9a7434'], vien: 'rgba(30,20,8,0.97)', sang: 'rgba(255,232,178,0.92)', dai: ['rgba(255,214,130,0)', 'rgba(255,214,130,0.65)', 'rgba(255,255,255,0.9)', 'rgba(210,214,224,0.6)', 'rgba(255,214,130,0)'], quet: 'rgba(255,255,255,0.98)', q: 0.88, lua: [[250, 240, 214], [206, 170, 100]], bay: [[0, 34, 9], [2, 22, 9]], roi: [[1, 1, 3, 1, 1, 3], 16, 7] },
+  lm: { fill: ['#ffffff', '#ecf8ff', '#a6e2f4', '#6d86d6'], vien: 'rgba(18,24,64,0.97)', sang: 'rgba(170,236,255,0.95)', dai: ['rgba(214,206,255,0)', 'rgba(214,206,255,0.7)', 'rgba(255,255,255,0.88)', 'rgba(80,206,236,0.6)', 'rgba(214,206,255,0)'], quet: 'rgba(255,255,255,0.98)', q: 0.9, lua: [[236, 238, 255], [110, 200, 232]], bay: [[0, 26, 8], [2, 24, 8]], roi: [[3, 1, 3, 2, 3, 1], 14, 7], hat: ['214,248,255', '226,220,255'] },
   dh: { fill: ['#ffffff', '#ece6ff', '#b3a0ff', '#6a50e0'], vien: 'rgba(8,4,40,0.98)', sang: 'rgba(140,112,255,0.95)', dai: ['rgba(120,220,255,0)', 'rgba(120,220,255,0.7)', 'rgba(255,214,160,0.75)', 'rgba(200,130,255,0.7)', 'rgba(120,220,255,0)'], quet: 'rgba(255,255,255,0.98)', q: 0.9, lua: [[92, 130, 255], [150, 84, 240]], choi: 1, hat: ['226,220,255', '140,190,255'] },
   vd: { fill: ['#fffbe8', '#ffe08a', '#ff9a34', '#d8341c'], vien: 'rgba(46,6,2,0.98)', sang: 'rgba(255,150,60,0.98)', dai: ['rgba(255,90,40,0)', 'rgba(255,90,40,0.6)', 'rgba(255,255,220,0.9)', 'rgba(255,190,60,0.7)', 'rgba(255,90,40,0)'], quet: 'rgba(255,255,255,0.98)', q: 0.92, lua: [[255, 190, 70], [214, 44, 32]], hat: ['255,236,170', '255,150,70'] },   // Kẻ Thách Thức (Võ Đài)
   cv: { fill: ['#ffffff', '#f2e4ff', '#caa0f4', '#8046c4'], vien: 'rgba(24,6,46,0.98)', sang: 'rgba(196,130,255,0.92)', dai: ['rgba(230,226,255,0)', 'rgba(230,226,255,0.8)', 'rgba(170,90,240,0.6)', 'rgba(255,220,250,0.7)', 'rgba(230,226,255,0)'], quet: 'rgba(255,255,255,0.98)', q: 0.85, lua: [[206, 200, 236], [146, 84, 224]], bay: [[0, 27, 7, 1], [2, 22, 7, 1], [1, 20, 3, 1]], hat: ['236,226,255', '190,140,255'] },

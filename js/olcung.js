@@ -4,17 +4,17 @@
 //  Không có đạo hữu máy đi kèm; máu quái tăng theo số người. Ai ngã được đồng đội cứu, mỗi người 2 lần. Mỗi người nhận thưởng riêng, trừ lượt của chính mình; hết lượt vẫn vào giúp được, chỉ nhận cống hiến và chút bạc
 //  Tin: fm mời { ph, id, df, lv } · fa trả lời (1 vào, 0 không) · fs chủ báo { r phòng, w đợt, e: 1 thắng 2 thua }
 // ============================================================
-import { W, H, bus } from './core.js?v=428144';
-import { ui, button, toast } from './ui.js?v=428144';
-import { txt, panel } from './olui.js?v=428144';
-import { HX } from './olx.js?v=428144';
-import { walkable } from './olnav.js?v=428144';
-import { olBossOf } from './olquai.js?v=428144';
-import { OL_MAPS } from './oldata.js?v=428144';
-import { pfx, addFx } from './combat.js?v=428144';
-import { instKit, actState, reward, PB, DIFF, DAILY } from './olinst.js?v=428144';
-import { NET, netActors, onNet, toOne, toHere, mates, moi, myId, peer } from './olnet.js?v=428144';
-import { skImg } from './olskfx.js?v=428144';
+import { W, H, bus } from './core.js?v=450874';
+import { ui, button, toast } from './ui.js?v=450874';
+import { txt, panel } from './olui.js?v=450874';
+import { HX } from './olx.js?v=450874';
+import { walkable } from './olnav.js?v=450874';
+import { olBossOf } from './olquai.js?v=450874';
+import { OL_MAPS } from './oldata.js?v=450874';
+import { pfx, addFx } from './combat.js?v=450874';
+import { instKit, actState, reward, PB, DIFF, DAILY } from './olinst.js?v=450874';
+import { NET, netActors, onNet, toOne, toHere, mates, moi, myId, peer } from './olnet.js?v=450874';
+import { skImg } from './olskfx.js?v=450874';
 
 const { MODE, begin, go, finish, raise, banner, foes, spot, mob, bossTick } = instKit(), T0 = MODE.team, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CHO = 20, MAT = 14000;
 export const banThat = () => mates().filter(p => p.id !== myId());

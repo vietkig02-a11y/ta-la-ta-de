@@ -1,12 +1,12 @@
 // Đồ rơi trên đất (bản Online) + TỰ NHẶT theo phẩm chất.
 // Nơi rơi đồ gọi globalThis.__olLoot({ cat: 'gear'|'other', q, label, x, y, col, give(x, y), icon(ctx, x, y, s) }).
-import { W, H, bus } from './core.js?v=428144';
-import { ui, button, toast, FONT } from './ui.js?v=428144';
-import { addText } from './combat.js?v=428144';
-import { save } from './quest.js?v=428144';
-import { cell } from './olart.js?v=428144';
-import { OG_Q } from './olgear.js?v=428144';
-import { panel, txt } from './olui.js?v=428144';
+import { W, H, bus } from './core.js?v=450874';
+import { ui, button, toast, FONT } from './ui.js?v=450874';
+import { addText } from './combat.js?v=450874';
+import { save } from './quest.js?v=450874';
+import { cell } from './olart.js?v=450874';
+import { OG_Q } from './olgear.js?v=450874';
+import { panel, txt } from './olui.js?v=450874';
 
 const LIFE = 45;
 let list = [], sid = null;
