@@ -5,6 +5,7 @@ import { W, H, input, bus } from './core.js?v=459403';
 import { audio, toggleMute, datAm } from './sfx.js?v=459403';
 import { gocNhac } from './amgoc.js?v=459403';
 import './olamkiep.js?v=459403';
+import './amco.js?v=459403';
 import { HX } from './olx.js?v=459403';
 import { ui, button } from './ui.js?v=459403';
 import { panel, txt, INK, GOLD, DIM } from './olui.js?v=459403';
