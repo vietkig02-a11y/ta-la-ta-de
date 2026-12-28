@@ -4,19 +4,19 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { mucAura, mucOn, mucSau } from './olmuc.js?v=402735';
-import { phuDraw } from './olphu.js?v=402735';
-import { pbPlayer } from './olphapbao.js?v=402735';
-import { gfx } from './core.js?v=402735';
-import { atlases } from './entities.js?v=402735';
-import './sprites.js?v=402735';
-import { olBranch } from './oldata.js?v=402735';
-import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=402735';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=402735';
-import { art } from './olart.js?v=402735';
-import { drawAura } from './combat.js?v=402735';
-import { tinyAtlas, dropTiny } from './pets.js?v=402735';
-import { nhSan } from './olskfx.js?v=402735';
+import { mucAura, mucOn, mucSau } from './olmuc.js?v=416967';
+import { phuDraw } from './olphu.js?v=416967';
+import { pbPlayer } from './olphapbao.js?v=416967';
+import { gfx } from './core.js?v=416967';
+import { atlases } from './entities.js?v=416967';
+import './sprites.js?v=416967';
+import { olBranch } from './oldata.js?v=416967';
+import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=416967';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=416967';
+import { art } from './olart.js?v=416967';
+import { drawAura } from './combat.js?v=416967';
+import { tinyAtlas, dropTiny } from './pets.js?v=416967';
+import { nhSan } from './olskfx.js?v=416967';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
@@ -87,9 +87,9 @@ export function drawVk(ctx, a, x, y, dir, sc, o) {
 }
 const wornOf = st => { const g = ogState(st), r = {}; for (const [s, u] of Object.entries(g.on)) { const it = g.bag.find(b => b.uid === u); if (it) r[s] = it; } return r; };
 export function vkInfo(st) { const w = wornOf(st).vukhi; return { cls: st.ol.cls, br: olBranch(st.ol), tier: w ? ofTier(w.lv || 0) : 0, wl: w ? ogLook(w) : 0, ph: w && (w.ph || []).some(Boolean) ? 1 : 0, gm: w && (w.gems || []).some(Boolean) ? 1 : 0 }; }
-const MA = { tienyi: 't', thuymac: 'm', huyetmac: 'h', kybao: 'q', matuong: 'v', kiemtien: 's', hocduong: 'd', thuphong: 'a', kimo: 'a', kimdiep: 'a', bachloc: 'a', tinhha: 'a', tuvi: 'a', nguyetlien: 'b', bichdao: 'b', longthan: 'l' };   // trang phục → chữ đầu của mã ngoại hình
-const maCos = (id, cls) => id === 'bichdao' && cls !== 'tadaouan' ? 'c' : MA[id];   // Bích Đào của ba nữ vẽ sau nằm ở tờ riêng (chữ c)
-export const laCos = code => !!code && 'tmhqvsdabclxj'.includes(code[0]);   // hình có bộ hoạt ảnh vẽ riêng: trang phục (t, m, h, q, v, s, d, a, b, c, l), hình ma tu (x), áo nghề đường buôn (j)
+const MA = { tienyi: 't', thuymac: 'm', huyetmac: 'h', kybao: 'q', matuong: 'v', kiemtien: 's', hocduong: 'd', thuphong: 'a', kimo: 'a', kimdiep: 'a', bachloc: 'a', tinhha: 'a', tuvi: 'a', nguyetlien: 'b', bichdao: 'b', bangtieu: 'b', tinhhoan: 'b', langkhach: 'b', ngocmai: 'e', yenvu: 'f', longthan: 'l' };   // trang phục → chữ đầu của mã ngoại hình
+const maCos = (id, cls) => id === 'bichdao' && cls !== 'tadaouan' || id === 'nguyetlien' && cls === 'tadaouan' ? 'c' : MA[id];   // Bích Đào của ba nữ, Tố Nguyệt của Tạ Đạo Uẩn nằm ở tờ riêng (chữ c)
+export const laCos = code => !!code && 'tmhqvsdabceflxj'.includes(code[0]);   // hình có bộ hoạt ảnh vẽ riêng: trang phục (t, m, h, q, v, s, d, a, b, c, e, f, l), hình ma tu (x), áo nghề đường buôn (j)
 export const wlOf = code => { const c = (code || '').slice(2); return +(laCos(code) ? c[0] : c[6]) || 0; };   // kiểu vũ khí ghi trong mô tả trang phục
 export const vkHeld = (cls, br) => !!vkOf(cls, br).w;   // vật lơ lửng chính là vũ khí: ra đòn thì cầm vào tay
 // model gốc: Ngụy Khi Sương rút kiếm khi đánh và thi triển, Dục Hồng Nhan cầm trượng khi đánh thường → vật lơ lửng sau lưng tạm ẩn
@@ -104,7 +104,7 @@ function vatSau(ctx, p, front) {
 export function vkPlayer(ctx, p, front) {
   if (!front && globalThis.__olLvBack && p.state && p.state.online) globalThis.__olLvBack(ctx, p);
   if (!front && p.state && p.state.online && p.state.ol && !p.hidden && !p.dead && p.form !== 'soul' && !p.state.ol.noAura && globalThis.__ofTierNow) { const T = globalThis.__ofTierNow(); if (T.s) setAura(ctx, p.state.ol.cls, olBranch(p.state.ol), T.s.q + 1, p.x, p.y - (p._lift || 0) - (p._thuUp || 0) + 6, p.scale || 0.85); }
-  const sau = !front && mucSau(mucOn((p.state || {}).ol)) && (p._of || '')[0] !== 'j'; if (sau) vatSau(ctx, p, front);   // Ma Tướng, Tử Vi, Long Thần: tranh sau lưng nằm trước pháp luân, kỳ bàn cho rõ
+  const sau = !front && mucSau(mucOn((p.state || {}).ol)) && (p._of || '')[0] !== 'j'; if (sau) vatSau(ctx, p, front);   // Ma Tướng, Tử Vi, Long Thần, Lãng Khách: tranh sau lưng nằm trước pháp luân, kỳ bàn cho rõ
   { const s = p.state; if (s && s.online && mucOn(s.ol) && !p.hidden && !p.dead && p.form !== 'soul') mucAura(ctx, p.x, p.y - (p._lift || 0) - (p._thuUp || 0), p.scale || 0.85, front, gfx.war ? 1 : 0, 0, mucOn(s.ol), p.dir, s.ol.cls, !!p._mRun || p.anim === 'run'); }   // Thủy Mặc: mặc long quấn thân · Huyết Mặc: huyết long sau lưng
   if (p._phr) phuDraw(ctx, p, front);
   if (p.state && p.state.online && p.state.ol && !p.hidden && !p.dead && p.form !== 'soul') pbPlayer(ctx, p, front);
@@ -162,7 +162,7 @@ class AoAtlas extends TyAtlas {
   pick(a) { const M = this.A.m.anims; return [this.A, M[a] ? a : a === 'cast' || a === 'ult' ? 'attack' : 'walk']; }
   weapon() { return 1; }
 }
-const TYF = { t: ['ty_', 'tf_'], m: ['tm_', 'tn_'], h: ['th_', 'tg_'], x: ['tx_', 'tz_'], q: ['tk_', 'tl_'], v: ['tk_', 'tl_'], s: ['ks_', 'kt_'], d: ['hs_', 'ht_'], a: ['ra_', 'rb_'], b: ['rc_', 'rd_'], c: ['re_', 'rf_'], l: ['rg_', 'rh_'] }, tyFile = k => k[0] === 'j' ? ['jb_' + k.slice(1)] : (TYF[k[0]] || TYF.t).map(q => q + k.slice(1));
+const TYF = { t: ['ty_', 'tf_'], m: ['tm_', 'tn_'], h: ['th_', 'tg_'], x: ['tx_', 'tz_'], q: ['tk_', 'tl_'], v: ['tk_', 'tl_'], s: ['ks_', 'kt_'], d: ['hs_', 'ht_'], a: ['ra_', 'rb_'], b: ['rc_', 'rd_'], c: ['re_', 'rf_'], l: ['rg_', 'rh_'], e: ['ri_', 'rj_'], f: ['rk_', 'rl_'] }, tyFile = k => k[0] === 'j' ? ['jb_' + k.slice(1)] : (TYF[k[0]] || TYF.t).map(q => q + k.slice(1));
 const maMinh = () => { const g = globalThis.__tldGame, st = g && g.state, c = st && st.ol ? outfitCode(st) : ''; return c[0] === 'j' ? 'j' + c.slice(2) : (c[0] || '') + (st && st.ol ? st.ol.cls : ''); };
 function tyOf(cls, ma) {
   const k = ma + cls, n = performance.now(); if (TY[k]) { TY[k].t = n; return TY[k]; } const mk = maMinh(); if (ma === 'x' && k !== mk && Object.keys(TY).length >= (gfx.touch ? 4 : 8)) return null;   // hình ma tu của người khác: đủ hạn mức rồi thì để hình gốc, khỏi tốn bộ nhớ

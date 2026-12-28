@@ -9,32 +9,32 @@
 //  ĐANG LÀ BẢN GIẢ LẬP: người bang khác và đạo hữu cùng bang do máy điều khiển (olquan.js). Có máy chủ thật thì chủ mạch, máu mạch,
 //  người trong khu lấy từ mạng; luật trong luat(), vo(), thuTick() giữ nguyên.
 // ============================================================
-import { W, H, bus, gfx, assets, isBmp } from './core.js?v=402735';
-import { SCENES } from './data.js?v=402735';
-import { addText, addFx, fx } from './combat.js?v=402735';
-import { ui, button, toast, note, FONT } from './ui.js?v=402735';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=402735';
-import { label } from './nhe.js?v=402735';
-import { art, cover } from './olart.js?v=402735';
-import { save } from './quest.js?v=402735';
-import { serverNews, askBox } from './olbao.js?v=402735';
-import { OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=402735';
-import { olStats, olGainExp, skLvOf } from './online.js?v=402735';
-import { powerOf } from './olluat.js?v=402735';
-import { ogState, ogRecalc } from './olgear.js?v=402735';
-import { olBranch } from './oldata.js?v=402735';
-import { olBiKy } from './olsk2.js?v=402735';
-import { outfitCode, vkInfo } from './olvk.js?v=402735';
-import { ofSetInfo } from './olforge.js?v=402735';
-import { BANGS, nameOf, rng, botFit } from './olbot.js?v=402735';
-import { walkable } from './olnav.js?v=402735';
-import { teleOut } from './oltele.js?v=402735';
-import { instKit, emblem } from './olinst.js?v=402735';
-import { setKhu, KHU_MAX } from './olcity.js?v=402735';
-import { bic } from './olbxh.js?v=402735';
-import { ghOf } from './oldv.js?v=402735';
-import { HX } from './olx.js?v=402735';
-import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=402735';
+import { W, H, bus, gfx, assets, isBmp } from './core.js?v=416967';
+import { SCENES } from './data.js?v=416967';
+import { addText, addFx, fx } from './combat.js?v=416967';
+import { ui, button, toast, note, FONT } from './ui.js?v=416967';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=416967';
+import { label } from './nhe.js?v=416967';
+import { art, cover } from './olart.js?v=416967';
+import { save } from './quest.js?v=416967';
+import { serverNews, askBox } from './olbao.js?v=416967';
+import { OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=416967';
+import { olStats, olGainExp, skLvOf } from './online.js?v=416967';
+import { powerOf } from './olluat.js?v=416967';
+import { ogState, ogRecalc } from './olgear.js?v=416967';
+import { olBranch } from './oldata.js?v=416967';
+import { olBiKy } from './olsk2.js?v=416967';
+import { outfitCode, vkInfo } from './olvk.js?v=416967';
+import { ofSetInfo } from './olforge.js?v=416967';
+import { BANGS, nameOf, rng, botFit } from './olbot.js?v=416967';
+import { walkable } from './olnav.js?v=416967';
+import { teleOut } from './oltele.js?v=416967';
+import { instKit, emblem } from './olinst.js?v=416967';
+import { setKhu, KHU_MAX } from './olcity.js?v=416967';
+import { bic } from './olbxh.js?v=416967';
+import { ghOf } from './oldv.js?v=416967';
+import { HX } from './olx.js?v=416967';
+import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=416967';
 
 const K = instKit(), { TABS, VIEW, LEFT } = K, G = () => globalThis.__tldGame;
 export const LM_LV = 15, KHU_LM = 5, UP_TT = 10;

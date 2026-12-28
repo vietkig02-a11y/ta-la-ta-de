@@ -9,12 +9,17 @@
 //  dh Tinh Hà Dạ Vũ (Dục Hồng Nhan): tinh vân xoáy sau lưng, dải lụa sao vắt vòng trên đầu, sao chổi bay vòng, sao nhấp nháy
 //  cv Tử Vi Tinh Bàn (Cơ Vân Đào): tinh bàn ba vòng quay ngược chiều nhau, hành tinh nhỏ bay quanh
 //  tl Bích Đào Điệp Mộng (bốn nữ): cành đào uốn vòng sau lưng, bướm ánh sáng, cánh đào, lá non
+//  yv Yên Vũ Mặc Tán (Tạ Đạo Uẩn): ô mực mở sau vai xoay chậm, lụa san hô và lụa thủy mặc bay, én mực lượn, giọt ngọc
+//  bt Băng Phách Ngọc Tiêu (Tần Tâm Từ): vòng băng tinh cành tuyết tùng, lụa băng, bướm băng, hoa tuyết
+//  th Tinh Hoàn Huyễn Mộng (Dục Hồng Nhan): tinh hoàn tím viền vàng lơ lửng trên đầu, lụa pha lê tím, vòng kim quang xoắn bay quanh
+//  nm Hồng Mai Ánh Tuyết (bốn nữ): vòng cành mai già sau lưng, lụa trắng hồng viền vàng, cánh mai, bướm trắng
+//  lk Hồng Trần Lãng Khách (hai nam): vòng mực in bóng núi sau lưng, vạt áo rách tung bay, tàn lửa, lá phong
 //  Tranh Gemini: olu_k<mã>_v vòng dưới chân · _b dấu chân 4 × 4 khung · _l tranh sau lưng · _h mảnh bay quanh, 8 nhịp × 4 loại (tu: hươu chạy, ve: ve vỗ cánh 4 × 4 khung) · olu_klt_r rồng nhỏ 12 nhịp xếp dọc
 // ============================================================
-import { art as anh } from './olart.js?v=402735';
+import { art as anh } from './olart.js?v=416967';
 
-export const RI = { atadiem: 've', ltadiem: 'lt', lcovandao: 'lu', anguykhisuong: 'nk', bnguykhisuong: 'nl', cnguykhisuong: 'tl', atantamtu: 'tt', ctantamtu: 'tl', atadaouan: 'tu', btadaouan: 'tl', aduchongnhan: 'dh', cduchongnhan: 'tl', acovandao: 'cv' };   // chữ đầu mã ngoại hình + nhân vật → mã hai chữ
-export const KIEU2 = { thuphong: 've', longthan: 'lt', kimo: 'nk', nguyetlien: 'nl', kimdiep: 'tt', bachloc: 'tu', tinhha: 'dh', tuvi: 'cv', bichdao: 'tl' };
+export const RI = { atadiem: 've', ltadiem: 'lt', lcovandao: 'lu', anguykhisuong: 'nk', bnguykhisuong: 'nl', cnguykhisuong: 'tl', atantamtu: 'tt', ctantamtu: 'tl', atadaouan: 'tu', btadaouan: 'tl', aduchongnhan: 'dh', cduchongnhan: 'tl', acovandao: 'cv', ctadaouan: 'nl', ftadaouan: 'yv', btantamtu: 'bt', bduchongnhan: 'th', btadiem: 'lk', bcovandao: 'lk', enguykhisuong: 'nm', etantamtu: 'nm', educhongnhan: 'nm', etadaouan: 'nm' };   // chữ đầu mã ngoại hình + nhân vật → mã hai chữ
+export const KIEU2 = { thuphong: 've', longthan: 'lt', kimo: 'nk', nguyetlien: 'nl', kimdiep: 'tt', bachloc: 'tu', tinhha: 'dh', tuvi: 'cv', bichdao: 'tl', yenvu: 'yv', bangtieu: 'bt', tinhhoan: 'th', ngocmai: 'nm', langkhach: 'lk' };
 export const kieuCos = (id, cls) => id === 'longthan' && cls === 'covandao' ? 'lu' : KIEU2[id];
 // tranh vàng đổi sang lam bạc theo độ sáng: tên bắt đầu bằng dấu ~ · mỗi lần gọi cách nhau 30 phần nghìn giây mới đổi một tờ, xong thì giữ lại
 const XANH = new Map(), BX = [[0, 10, 26, 58], [0.3, 38, 92, 160], [0.55, 110, 176, 226], [0.78, 206, 236, 250], [1.01, 255, 255, 255]]; let LX = null, xT = 0;
@@ -25,9 +30,9 @@ export function tranh(n) {
   for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const l = Math.max(0, Math.min(255, (d[i] * 0.5 + d[i + 1] * 0.4 + d[i + 2] * 0.1 - 20) * 1.133)) | 0; d[i] = LX[l * 3]; d[i + 1] = LX[l * 3 + 1]; d[i + 2] = LX[l * 3 + 2]; }
   g.putImageData(I, 0, 0); c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(m, 0, 0); XANH.set(n, c); return c;
 }
-const MA = [...Object.values(KIEU2), 'lu'], bang = f => Object.fromEntries(MA.map(k => [k, f(k)])), TEN = k => k === 'lu' ? '~olu_klt' : `olu_k${k}`, CX = { lt: 0.64, lu: 0.64, ve: 0.5, nk: 0.668, nl: 0.655, tt: 0.655, tu: 0.66, dh: 0.66, cv: 0.64, tl: 0.67 };
-export const VONG2 = bang(k => `${TEN(k)}_v`), CO2 = bang(k => k === 'nk' || k === 'lt' || k === 'lu' ? 168 : 162), QUAY2 = { ve: 0, lt: 0.26, lu: -0.26, nk: 0.24, nl: -0.2, tt: 0.18, tu: -0.18, dh: 0.34, cv: 0.24, tl: 0.2 };
-export const SG2 = { ve: ['190,250,226,0.4', '90,200,160,0.14', '40,120,90,0'], lt: ['255,240,186,0.8', '244,178,58,0.38', '160,84,10,0'], lu: ['220,244,255,0.8', '84,168,255,0.38', '20,80,200,0'], nk: ['255,236,170,0.8', '255,170,50,0.38', '190,90,0,0'], nl: ['246,255,252,0.78', '186,232,222,0.34', '130,200,200,0'], tt: ['255,240,200,0.72', '236,190,90,0.32', '60,60,140,0'], tu: ['240,250,255,0.78', '160,214,255,0.36', '110,170,240,0'], dh: ['190,190,255,0.7', '96,84,220,0.4', '40,30,130,0'], cv: ['226,200,255,0.72', '144,84,220,0.38', '70,30,130,0'], tl: ['255,240,244,0.74', '255,168,196,0.32', '150,230,190,0'] };
+const MA = [...Object.values(KIEU2), 'lu'], bang = f => Object.fromEntries(MA.map(k => [k, f(k)])), TEN = k => k === 'lu' ? '~olu_klt' : `olu_k${k}`, CX = { lt: 0.64, lu: 0.64, ve: 0.5, nk: 0.668, nl: 0.655, tt: 0.655, tu: 0.66, dh: 0.66, cv: 0.64, tl: 0.67, yv: 0.655, bt: 0.655, th: 0.655, nm: 0.655, lk: 0.655 };
+export const VONG2 = bang(k => `${TEN(k)}_v`), CO2 = bang(k => k === 'nk' || k === 'lt' || k === 'lu' ? 168 : 162), QUAY2 = { ve: 0, lt: 0.26, lu: -0.26, nk: 0.24, nl: -0.2, tt: 0.18, tu: -0.18, dh: 0.34, cv: 0.24, tl: 0.2, yv: 0.2, bt: -0.2, th: 0.3, nm: 0.18, lk: -0.34 };
+export const SG2 = { ve: ['190,250,226,0.4', '90,200,160,0.14', '40,120,90,0'], lt: ['255,240,186,0.8', '244,178,58,0.38', '160,84,10,0'], lu: ['220,244,255,0.8', '84,168,255,0.38', '20,80,200,0'], nk: ['255,236,170,0.8', '255,170,50,0.38', '190,90,0,0'], nl: ['246,255,252,0.78', '186,232,222,0.34', '130,200,200,0'], tt: ['255,240,200,0.72', '236,190,90,0.32', '60,60,140,0'], tu: ['240,250,255,0.78', '160,214,255,0.36', '110,170,240,0'], dh: ['190,190,255,0.7', '96,84,220,0.4', '40,30,130,0'], cv: ['226,200,255,0.72', '144,84,220,0.38', '70,30,130,0'], tl: ['255,240,244,0.74', '255,168,196,0.32', '150,230,190,0'], yv: ['228,224,255,0.76', '140,132,232,0.36', '60,50,150,0'], bt: ['236,252,255,0.78', '140,220,250,0.36', '60,150,220,0'], th: ['228,208,255,0.74', '142,92,232,0.4', '50,20,130,0'], nm: ['255,244,246,0.76', '255,176,190,0.32', '220,90,110,0'], lk: ['255,238,232,0.7', '214,96,88,0.3', '90,6,16,0'] };
 export const DAU2 = { ...bang(k => ({ im: `${TEN(k)}_b`, cach: 60, leo: 12, w: k === 'nk' || k === 'cv' ? 96 : 102, cx: 0.5, cy: CX[k], s: 1.5 })), ve: { im: 'olu_kve_v', cach: 60, leo: 10, w: 58, s: 1.15, gon: 1 } };   // gon: một gợn nước loang ra, không phải tờ 16 khung
 
 export function tao({ linhAnh, daiLua, hat, sang, quan, H, SQ, art }) {
@@ -79,6 +84,26 @@ export function tao({ linhAnh, daiLua, hat, sang, quan, H, SQ, art }) {
     cv(ctx, S, t, front, ld, dir) {
       if (!front) { quang(ctx, 'cv', S, t, 0.46, 1.1); const im = art('olu_kcv_l'); if (im) treo(ctx, S, dir, -90, () => { const c = im.height, d = 172 * S; const vong = (i, g, z = 1) => { ctx.save(); ctx.rotate(g); ctx.drawImage(im, i * c, 0, c, c, -d * z / 2, -d * z / 2, d * z, d * z); ctx.restore(); }; ctx.globalAlpha = 0.95; vong(0, t * 0.22); vong(1, -t * 0.34); vong(2, t * 0.6); if (!ld) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.2 + 0.12 * Math.sin(t * 2.2); vong(0, t * 0.22); vong(1, -t * 0.34); vong(2, t * 0.6); } }); }
       const B = art('olu_kcv_h'); if (B) { luon(ctx, B, [[0, 23, 66, 40, 0.8, 7, 0], [1, 17, 80, 78, -0.62, 3, 0], [2, 20, 58, 112, 1, 7, 0]].slice(0, ld ? 2 : 3), S, t, front); if (!ld) roi(ctx, B, [3], 7, S, t, front, 9, true, 8); } if (!ld && front) hat(ctx, 6, S, t, 'rgb(214,176,255)', 1, 126, true);
+    },
+    yv(ctx, S, t, front, ld, dir, cls, mov) {   // ô giấy mở sau vai: nhìn thẳng thì tròn, nhìn nghiêng thì dẹt lại sau lưng
+      if (!front) { quang(ctx, 'yv', S, t, 0.36, 1.08); const im = art('olu_kyv_l'); if (im) treo(ctx, S, dir, -94 + Math.sin(t * 1.2) * 2, () => { ctx.rotate(-0.14 + Math.sin(t * 0.7) * 0.05); ctx.rotate(t * 0.2); const d = 168 * S; dan(ctx, im, d, d, 0.98, 1, t); }); } daiLua(ctx, 'yv', S, t, front, 1, dir, mov);
+      const B = art('olu_kyv_h'); if (B) { luon(ctx, B, [[0, 30, 72, 60, 0.96, 13, 1], [0, 25, 84, 104, 1.1, 14, 1]].slice(0, ld ? 1 : 2), S, t, front); roi(ctx, B, [2, 1, 3, 2, 1], ld ? 4 : 12, S, t, front, 11, false, 7); } if (!ld && front) hat(ctx, 5, S, t, 'rgb(226,222,255)', 0.9, 126, true);
+    },
+    bt(ctx, S, t, front, ld, dir, cls, mov) {
+      if (!front) { quang(ctx, 'bt', S, t, 0.38, 1.06); const im = art('olu_kbt_l'); if (im) treo(ctx, S, dir, -88 + Math.sin(t * 1.3) * 2, () => { ctx.rotate(Math.sin(t * 0.7) * 0.05); const h = 172 * S; dan(ctx, im, h * im.width / im.height, h, 0.96, ld, t, 0.14); }); } daiLua(ctx, 'bt', S, t, front, 1, dir, mov);
+      const B = art('olu_kbt_h'); if (B) { luon(ctx, B, [[0, 28, 66, 44, 0.86, 12, 1], [0, 23, 78, 92, 1, 13, 1]].slice(0, ld ? 1 : 2), S, t, front); roi(ctx, B, [1, 3, 1, 2, 1], ld ? 5 : 13, S, t, front, 11, false, 7); } if (!ld && front) hat(ctx, 7, S, t, 'rgb(232,252,255)', 0.9, 128, true);
+    },
+    th(ctx, S, t, front, ld, dir, cls, mov) {   // tinh hoàn nằm nghiêng lơ lửng trên đầu, luôn ở phía sau tóc
+      if (!front) { quang(ctx, 'th', S, t, 0.42, 1.1); const im = art('olu_kth_l'); if (im) { const w = 158 * S, h = w * im.height / im.width; ctx.save(); ctx.translate((dir >= 1 && dir <= 3 ? 8 : dir >= 5 ? -8 : 0) * S, (-138 + Math.sin(t * 1.5) * 4) * S); if (dir >= 5) ctx.scale(-1, 1); ctx.rotate(-0.1 + Math.sin(t * 0.9) * 0.07); dan(ctx, im, w, h, 0.98, ld, t, 0.16); ctx.restore(); } } daiLua(ctx, 'th', S, t, front, ld, dir, mov);
+      const B = art('olu_kth_h'); if (B) { luon(ctx, B, [[0, 38, 66, 40, 0.82, 8, 0], [0, 27, 80, 92, -0.66, 7, 0], [2, 20, 60, 118, 1.05, 7, 0]].slice(0, ld ? 1 : 3), S, t, front); roi(ctx, B, [1, 3, 2, 3], ld ? 4 : 12, S, t, front, 11, true, 7); } if (!ld && front) hat(ctx, 5, S, t, 'rgb(255,226,170)', 1, 128, true);
+    },
+    nm(ctx, S, t, front, ld, dir, cls, mov) {
+      if (!front) { quang(ctx, 'nm', S, t, 0.34, 1.08); const im = art('olu_knm_l'); if (im) treo(ctx, S, dir, -88 + Math.sin(t * 1.2) * 1.6, () => { ctx.rotate(Math.sin(t * 0.8) * 0.04); const h = 174 * S; dan(ctx, im, h * im.width / im.height, h, 0.98, 1, t); }); } daiLua(ctx, 'nm', S, t, front, 1, dir, mov);
+      const B = art('olu_knm_h'); if (B) { luon(ctx, B, [[3, 27, 68, 44, 0.86, 13, 1], [3, 22, 80, 96, 1.02, 14, 1]].slice(0, ld ? 1 : 2), S, t, front); roi(ctx, B, [0, 1, 1, 0, 1], ld ? 5 : 14, S, t, front, 11, false, 8); } if (!ld && front) hat(ctx, 5, S, t, 'rgb(255,226,178)', 0.9, 126, true);
+    },
+    lk(ctx, S, t, front, ld, dir, cls, mov) {
+      if (!front) { quang(ctx, 'lk', S, t, 0.4, 1.14); const im = art('olu_klk_l'); if (im) treo(ctx, S, dir, -92, () => { ctx.rotate(Math.sin(t * 0.6) * 0.03); const h = 178 * S; dan(ctx, im, h * im.width / im.height, h, 0.95, 1, t); }); } daiLua(ctx, 'lk', S, t, front, 1, dir, mov);
+      const B = art('olu_klk_h'); if (B) roi(ctx, B, [2, 1, 0, 1, 2, 3], ld ? 5 : 14, S, t, front, 11, true, 8); if (!ld && front) hat(ctx, 8, S, t, 'rgb(255,110,80)', 1, 130, true);
     },
     tl(ctx, S, t, front, ld, dir) {
       if (!front) { quang(ctx, 'tl', S, t, 0.36); const im = art('olu_ktl_l'); if (im) treo(ctx, S, dir, -86 + Math.sin(t * 1.3) * 1.6, () => { ctx.rotate(Math.sin(t * 0.9) * 0.045); const h = 172 * S; dan(ctx, im, h * im.width / im.height, h, 0.98, 1, t); }); }

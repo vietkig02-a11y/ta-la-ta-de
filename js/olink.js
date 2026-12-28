@@ -5,11 +5,11 @@
 //  · Mực: vòng mực vẽ dưới đất, dải mực cuốn quanh cột, mây mực bay quanh, mực bung, tranh núi thủy mặc
 //  Ảnh vẽ bằng Gemini: pfx/pfx_x16_kf_* · tm_* (chính đạo) · dm_* (ma đạo)
 // ============================================================
-import { W, H, gfx } from './core.js?v=402735';
-import { skImg } from './olskfx.js?v=402735';
-import { phoenix3, glRelease, gl3ok } from './olgl.js?v=402735';
-import { beamArt } from './olkpa.js?v=402735';
-import { rongRelease } from './olrong.js?v=402735';
+import { W, H, gfx } from './core.js?v=416967';
+import { skImg } from './olskfx.js?v=416967';
+import { phoenix3, glRelease, gl3ok } from './olgl.js?v=416967';
+import { beamArt } from './olkpa.js?v=416967';
+import { rongRelease } from './olrong.js?v=416967';
 
 // máy dựng được khối 3D thì tải bộ ảnh của olgl.js, không thì tải bộ kiểu cũ
 const OLDART = ['kf_turn'], NEWART = ['kf_fly', 'kq_rib'];

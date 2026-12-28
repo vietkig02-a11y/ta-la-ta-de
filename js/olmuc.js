@@ -11,10 +11,10 @@
 //  Tranh Gemini, đều nền trong: olu_mtc, olu_mxoay (4×4), olu_mtruc (4×4 lá), olu_mgon · olu_hvong, olu_hlinh, olu_hnet (3 dải), olu_hgon, olu_hhoa · olu_qvong, olu_lua_<phái>_f|s (4×4 khung: chính diện, nghiêng trái), olu_qbuom (8 nhịp × 4 người), olu_qgon · olu_vvong, olu_vso, olu_vgon · olu_svong, olu_skiem (4×4), olu_lua_s_f|s, olu_sgon · olu_dvong, olu_dhac (8 nhịp × hạc, hạc, trang vở, cánh đào), olu_dgon
 //  Đông người thì người khác chỉ còn vòng dưới chân, của mình luôn vẽ đủ
 // ============================================================
-import { gfx } from './core.js?v=402735';
-import { art } from './olart.js?v=402735';
-import { HX } from './olx.js?v=402735';
-import { RI, KIEU2, VONG2, CO2, QUAY2, SG2, DAU2, tao, tranh, kieuCos } from './olmuc2.js?v=402735';
+import { gfx } from './core.js?v=416967';
+import { art } from './olart.js?v=416967';
+import { HX } from './olx.js?v=416967';
+import { RI, KIEU2, VONG2, CO2, QUAY2, SG2, DAU2, tao, tranh, kieuCos } from './olmuc2.js?v=416967';
 
 const now = () => performance.now(), SQ = 0.27;
 const GL = {}, SG = { m: ['238,232,250,0.85', '214,204,240,0.4', '200,190,235,0'], h: ['255,120,104,0.7', '214,26,40,0.34', '120,0,14,0'], q: ['255,226,190,0.75', '255,150,160,0.34', '255,120,150,0'], v: ['255,90,70,0.62', '130,30,170,0.36', '60,0,90,0'], s: ['210,246,255,0.75', '120,206,255,0.34', '80,160,255,0'], d: ['255,240,214,0.7', '255,186,206,0.32', '255,160,190,0'], kh: ['26,6,38,0.9', '34,8,48,0.45', '20,0,34,0'], ...SG2 };
@@ -62,7 +62,7 @@ function linhAnh(ctx, ten, t, S, ld, fl, co, day, lech, lac) {
 }
 // DẢI LỤA ÁNH SÁNG: một vòng lớn vắt trên đầu, hai đuôi bay sang hai bên (nghiêng thì bay ra sau lưng). Nhìn mặt thì ở sau người, nhìn lưng thì ở trước · thêm một lớp cộng sáng phập phồng
 function daiLua(ctx, ten, S, t, front, ld, dir, mov) {
-  const thang = dir === 0 || dir === 4, im = front === (dir >= 3 && dir <= 5) && art(`olu_lua_${ten}_${thang ? 'f' : 's'}`); if (!im) return;
+  if (front !== (dir >= 3 && dir <= 5)) return; const thang = dir === 0 || dir === 4, F0 = art(`olu_lua_${ten}_f`), S0 = art(`olu_lua_${ten}_s`), im = thang ? F0 : S0; if (!im) return;   // gọi sẵn cả hai tờ, quay người không bị hụt dải lụa
   const cw = im.width / 4, ch = im.height / 4, i = Math.floor(t * 13) & 15, Z = 0.76 * S, ox = thang ? cw / 2 : 62, ve = () => ctx.drawImage(im, (i & 3) * cw, (i >> 2) * ch, cw, ch, -ox * Z, -(ch - 10) * Z, cw * Z, ch * Z);
   ctx.save(); ctx.globalAlpha = 1; ctx.translate(0, 19 * S); if (dir >= 5) ctx.scale(-1, 1); if (!thang) ctx.scale((dir & 1 ? 0.92 : 1) * (mov ? 1.12 : 1), 1); ve(); if (!ld) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.34 + 0.16 * Math.sin(t * 2.6); ve(); } ctx.restore();
 }
@@ -116,7 +116,7 @@ const GIOT = [], VET = new WeakMap();
 function buoc(a, kieu) { const D = DAU[kieu], n = now(), v = VET.get(a); if (!v || n - v.t > 1500 || Math.hypot(a.x - v.x, a.y - v.y) > 320) { VET.set(a, { x: a.x, y: a.y, t: n, k: 0 }); return; } const dx = a.x - v.x, dy = a.y - v.y, l = Math.hypot(dx, dy); if (l < D.cach) { if (l < 1) v.t = n; return; } v.k ^= 1; const s = (v.k ? 1 : -1) * D.leo; GIOT.push({ x: a.x - dy / l * s - dx / l * 12, y: a.y + dx / l * s * 0.6 - dy / l * 12, t: n, D, z: 0.9 + Math.random() * 0.25, lat: dx > 0 ? -1 : 1, ng: (dy / l) * 0.2 }); if (GIOT.length > 46) GIOT.shift(); v.x = a.x; v.y = a.y; v.t = n; }
 const KIEU = { thuymac: 'm', huyetmac: 'h', kybao: 'q', matuong: 'v', kiemtien: 's', hocduong: 'd', ...KIEU2 }, macMuc = o => (o && o.cos && !o.cos.hide && !o.noMuc && o.cos.own && o.cos.own[o.cos.on] && !(globalThis.__olNgheOf && globalThis.__olNgheOf({ ol: o })) && (kieuCos(o.cos.on, o.cls) || KIEU[o.cos.on])) || '';   // chữ kiểu hiệu ứng, trống khi không có
 export const mucKieu = (of, cls) => of ? RI[of[0] + cls] || (DAU[of[0]] ? of[0] : '') : '';
-export const mucSau = k => k === 'v' || k === 'cv' || k === 'lt' || k === 'lu';   // tranh sau lưng nằm trước pháp luân, kỳ bàn cho khỏi bị che
+export const mucSau = k => k === 'v' || k === 'cv' || k === 'lt' || k === 'lu' || k === 'lk';   // tranh sau lưng nằm trước pháp luân, kỳ bàn cho khỏi bị che
 export const mucOn = macMuc; globalThis.__olMucOn = macMuc;
 HX.ground.push((g, game) => {
   if (game._kiep) return; const p = game.player, L = []; if (p && !p.dead && !p.hidden && macMuc(game.state.ol)) L.push(p);
