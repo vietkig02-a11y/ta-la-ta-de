@@ -7,14 +7,14 @@
 //  · Giờ giáng thế của Yêu Đế thế giới dùng chung cho cả phòng: một người hạ là cả giang hồ biết
 //  Mã quái e._nk: m<số> = điểm quái cố định · b<số> = trùm · còn lại = quái của phòng riêng, xe tiêu…
 // ============================================================
-import { bus } from './core.js?v=485786';
-import { ENEMIES } from './data.js?v=485786';
-import { addText } from './combat.js?v=485786';
-import { NET, netOn, netActors, onNet, toHere, toOne, toFast, toAll, myId, phong, isMate } from './olnet.js?v=485786';
-import { OL_BOSS_RESPAWN, OL_BOSSMAP } from './oldata.js?v=485786';
-import { HX } from './olx.js?v=485786';
-import { spawnMob } from './online.js?v=485786';
-import { shot as olShot, bite as olBite } from './olfx.js?v=485786';
+import { bus } from './core.js?v=489853';
+import { ENEMIES } from './data.js?v=489853';
+import { addText } from './combat.js?v=489853';
+import { NET, netOn, netActors, onNet, toHere, toOne, toFast, toAll, myId, phong, isMate } from './olnet.js?v=489853';
+import { OL_BOSS_RESPAWN, OL_BOSSMAP } from './oldata.js?v=489853';
+import { HX } from './olx.js?v=489853';
+import { spawnMob } from './online.js?v=489853';
+import { shot as olShot, bite as olBite } from './olfx.js?v=489853';
 
 const G = () => globalThis.__tldGame, T = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CHET = new Map(), GET = 2200;
 let gui = 0, sv = '';

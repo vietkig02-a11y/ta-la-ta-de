@@ -1,7 +1,10 @@
 // Ảnh giao diện và tờ khung hình tải sau (assets/olu_*.webp) dùng chung cho các bảng Online
-import { assets } from './core.js?v=485786';
+import { assets } from './core.js?v=489853';
 const bad = new Set();
 export function art(n) { const v = assets.img[n]; if (v) return v; if (!bad.has(n) && assets.lazy) assets.lazy(n).catch(() => { bad.add(n); setTimeout(() => bad.delete(n), 8000); }); return null; }
+// tranh pháp tướng ở đoạn đột phá: tờ pfx riêng, hoặc chính tranh của bí kỹ pháp tướng (olph_*, một khung)
+export const ptAnh = k => k.startsWith('olph_') ? art(k) : assets.img['pfx/pfx_' + k + '_b'];
+export const ptO = (P, k, im) => P[k] || { fw: im.width, fh: im.height, cols: 1, n: 1 };
 // vẽ ô thứ i của tờ cols × rows, canh giữa ở (x, y), rộng w
 export function cell(ctx, n, cols, rows, i, x, y, w, o = {}) {
   const im = typeof n === 'string' ? art(n) : n; if (!im) return false; const cw = im.width / cols, ch = im.height / rows, h = w * ch / cw, k = ((i % (cols * rows)) + cols * rows) % (cols * rows);

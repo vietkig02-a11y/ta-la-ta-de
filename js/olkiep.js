@@ -10,19 +10,20 @@
 //  Chính đạo: mây tím, sét lam vàng, rồng vàng phượng lửa · Ma đạo: mây máu, ma lôi đỏ, ma long, oan hồn, quỷ tướng, huyết tế đại trận
 //  Tranh vẽ bằng Gemini: pfx/pfx_x16_kp_* (chính đạo) · dm_* (ma đạo) · kr_* (rồng, olrong.js)
 // ============================================================
-import { W, H, bus, input, assets, gfx, dir8 } from './core.js?v=485786';
-import { fx, PFX } from './combat.js?v=485786';
-import { button, FONT, ui } from './ui.js?v=485786';
-import { skImg, skDropFilm } from './olskfx.js?v=485786';
-import { zigzag } from './olforge.js?v=485786';
-import { olBranch } from './oldata.js?v=485786';
-import { KPA_ART, beamArt, ribbonArt } from './olkpa.js?v=485786';
-import { streams3, gl3ok } from './olgl.js?v=485786';
-import { coilDragon, coilRise, orbitDragon, pitch } from './olrong.js?v=485786';
-import { rongTai } from './olrongve.js?v=485786';
-import { INK_ART, inkArt, inkRelease, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=485786';
-import { TL, T1, T2, gather, CANH_ART, canhRelease, canhGround, skyVeil, bigChu, gate } from './olkcanh.js?v=485786';
-import { T_CT, pillarK, TS, RAW2, NAMES2, tienArt, ghosts, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, beasts, giantEyes, eyeArt, bagua, pillars, mainPillar, dragons4, heavenStage, heavenCoil, finBack, finFront, finDragons } from './oltien.js?v=485786';
+import { W, H, bus, input, assets, gfx, dir8 } from './core.js?v=489853';
+import { fx, PFX } from './combat.js?v=489853';
+import { button, FONT, ui } from './ui.js?v=489853';
+import { skImg, skDropFilm } from './olskfx.js?v=489853';
+import { zigzag } from './olforge.js?v=489853';
+import { ptAnh, ptO } from './olart.js?v=489853';
+import { olBranch } from './oldata.js?v=489853';
+import { KPA_ART, beamArt, ribbonArt } from './olkpa.js?v=489853';
+import { streams3, gl3ok } from './olgl.js?v=489853';
+import { coilDragon, coilRise, orbitDragon, pitch } from './olrong.js?v=489853';
+import { rongTai } from './olrongve.js?v=489853';
+import { INK_ART, inkArt, inkRelease, drawPhoenixCoil, drawInkRibbons, drawInkMist, drawInkRing, drawInkBurst, drawInkWorld, drawInkLand, drawBeam } from './olink.js?v=489853';
+import { TL, T1, T2, gather, CANH_ART, canhRelease, canhGround, skyVeil, bigChu, gate } from './olkcanh.js?v=489853';
+import { T_CT, pillarK, TS, RAW2, NAMES2, tienArt, ghosts, finArt, tienSpec, tienOpenAt, tienRelease, hills, cranes, beasts, giantEyes, eyeArt, bagua, pillars, mainPillar, dragons4, heavenStage, heavenCoil, finBack, finFront, finDragons } from './oltien.js?v=489853';
 
 const ARX = 250, ARY = 150, SQ = 0.55;        // vòng trận (đơn vị bản đồ) · độ dẹt góc nhìn 2.5D
 const T_BURST = 1.7, T_PT = 7, T_VE = T_PT - 0.25;                   // vượt kiếp: lúc cột sáng bùng nổ · lúc pháp tướng hiện trong cột · lúc rồng rời cột bay vòng trở lại
@@ -61,11 +62,11 @@ const HERO = {
   nguykhisuong: { im: 'bt_nks', h: 225, pt: { p: 'pt_nks' } },
   tantamtu: { im: 'bt_ttt', h: 227, pt: { p: 'pt_ttt' } },
   covandao: { im: 'bt_cvd', h: 230, pt: { p: 'pt_cvd2', m: 'pt_cvd3' } },
-  duchongnhan: { im: 'bt_dhn', h: 230, pt: { p: 'pt_dhn' } },
+  duchongnhan: { im: 'bt_dhn', h: 230, pt: { p: 'olph_duchongnhanp', m: 'olph_duchongnhanm' } },
   tadaouan: { im: 'bt_tdq', h: 226, pt: { p: 'pt_tdu' } },
 };
-const PT_H = { pt_tdu: 540, pt_mt: 560, pt_td: 520 }, PT_UP = { pt_tdu: 26, pt_mt: 22, pt_td: 30 };   // cao và nhấc thêm: pháp tướng có mũ, vầng hào quang hoặc giang tay rộng
-const PT_HEAD = { pt_td: 0.11, pt_mt: 0.21, pt_nks: 0.27, pt_ttt: 0.16, pt_cvd2: 0.22, pt_cvd3: 0.2, pt_dhn: 0.2, pt_tdu: 0.226 };
+const PT_H = { pt_tdu: 540, pt_td: 520, olph_duchongnhanp: 530, olph_duchongnhanm: 530 }, PT_UP = { pt_tdu: 26, pt_td: 30, olph_duchongnhanp: 24, olph_duchongnhanm: 24 };   // cao và nhấc thêm: pháp tướng có mũ, vầng hào quang hoặc giang tay rộng
+const PT_HEAD = { pt_td: 0.11, pt_nks: 0.27, pt_ttt: 0.16, pt_cvd2: 0.22, pt_cvd3: 0.2, olph_duchongnhanp: 0.2, olph_duchongnhanm: 0.2, pt_tdu: 0.226 };
 const artOf = br => [...CANH_ART(br), ...(br === 'm' ? [...KPA_ART, 'dm_sky', 'dm_eye', 'dm_clouds', 'dm_bolts', 'dm_impact', 'dm_loilong', 'dm_tran', 'dm_hon', ...(gl3ok() ? [] : ['kr_vm', 'kr_bm']), ...INK_ART.m] : [...KPA_ART, 'kp_sky', 'kp_eye', 'kp_clouds', 'kp_bolts', 'kp_bolts_g', 'kp_impact', 'kp_impact_g', 'kp_loilong', 'dt_bagua', ...(gl3ok() ? [] : ['kr_v', 'kr_b']), ...INK_ART.p])];
 // mây rời trôi vào che trời: [ô trong tờ, x, y, cỡ, lật, trễ]
 const PUFFS = [
@@ -109,7 +110,7 @@ function inArena(K, x, y, m = 0) {
 
 function need(K) {
   let ok = true; for (const k of [K.H.im, ...eyeArt(K.br), ...(K.tien ? [...tienArt(K.br), ...finArt(K.sp)] : artOf(K.br)), ...inkArt(K.br)]) if (!skImg(k)) ok = false;
-  if ((!K.tien || K.sp.fin === 'co') && !assets.img['pfx/pfx_' + K.pt + '_b']) ok = false;
+  if ((!K.tien || K.sp.fin === 'co') && !ptAnh(K.pt)) ok = false;
   if (gl3ok()) rongTai(K.br);
   if (K.tien && !assets.real('ol_vk')) assets.lazy('ol_vk').catch(() => {});
   return ok;
@@ -308,10 +309,10 @@ function tinted(key, im) {
   c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
   g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(${PT_TINT[key] || '90,255,215'},0.72)`; g.fillRect(0, 0, c.width, c.height); TINT.set(key, c); return c;
 }
-const PT_TINT = { pt_td: '255,196,110', pt_dhn: '255,140,50', pt_mt: '214,90,255', pt_nks: '255,84,84', pt_ttt: '255,140,190', pt_cvd2: '170,170,255', pt_cvd3: '206,120,255', pt_tdu: '130,220,255' };   // quầng sáng quanh pháp tướng theo màu từng phái
+const PT_TINT = { pt_td: '255,196,110', olph_duchongnhanp: '255,150,96', olph_duchongnhanm: '255,96,120', pt_nks: '255,84,84', pt_ttt: '255,140,190', pt_cvd2: '170,170,255', pt_cvd3: '206,120,255', pt_tdu: '130,220,255' };   // quầng sáng quanh pháp tướng theo màu từng phái
 // pháp tướng: cao hp điểm ảnh, đầu nằm ở (cx, headY)
 function drawPT(ctx, K, cx, headY, hp, a, t) {
-  const m = PFX[K.pt], im = assets.img['pfx/pfx_' + K.pt + '_b']; if (!m || !im || a <= 0.01) return;
+  const im = ptAnh(K.pt); if (!im || !im.width || a <= 0.01) return; const m = ptO(PFX, K.pt, im);
   const i = Math.floor(t * 10) % m.n, sx = (i % m.cols) * m.fw, sy = Math.floor(i / m.cols) * m.fh, w = m.fw * hp / m.fh;
   const x = cx - w / 2, y = headY - (PT_HEAD[K.pt] || 0.18) * hp + Math.sin(t * 1.3) * 5, J = tinted(K.pt, im);
   ctx.save(); ctx.imageSmoothingQuality = 'high';

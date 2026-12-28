@@ -4,29 +4,29 @@
 //  · Quyên đồ cho sư môn · thuê săn quái ngay trên bản đồ đó · nghe ngóng tin tức · quyên bạc cứu tế / huyết tế đồ thừa lấy điểm · chợ đen · lái đò
 //  · Thiên Cơ Lão Nhân (Suy Diễn Thiên Cơ), Lục Tiểu Đăng (Thám Hiểm Bí Cảnh), Độc Nhãn Lâu Chủ (treo thưởng) ở các đại thành
 // ============================================================
-import { khoaDoi } from './olkhoa.js?v=485786';
-import { bus, W, H } from './core.js?v=485786';
-import { SCENES, DIALOGUE } from './data.js?v=485786';
-import { addText, addFx } from './combat.js?v=485786';
-import { ui, button, toast, note } from './ui.js?v=485786';
-import { save } from './quest.js?v=485786';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=485786';
-import { art } from './olart.js?v=485786';
-import { olMobGold, olMobExp, OL_MAPS } from './oldata.js?v=485786';
-import { olGainExp, spawnMob, olRefresh } from './online.js?v=485786';
-import { NPC_FN } from './olcity.js?v=485786';
-import { ogState, ogMake, ogGive, ogTierOfLv, ogIcon, ogName, ogWorn, ogSalvage, OG_Q } from './olgear.js?v=485786';
-import { quaiOf } from './olquai.js?v=485786';
-import { vitalRevive } from './olvital.js?v=485786';
-import { karma } from './olpk.js?v=485786';
-import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=485786';
-import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=485786';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=485786';
-import { pvpRoom } from './olng.js?v=485786';
-import { rng } from './olbot.js?v=485786';
-import { daoCua, addDiem, PT_NAME, haGuc } from './oldv.js?v=485786';
-import { HX } from './olx.js?v=485786';
-import { vlToi, VL } from './olvl.js?v=485786';
+import { khoaDoi } from './olkhoa.js?v=489853';
+import { bus, W, H } from './core.js?v=489853';
+import { SCENES, DIALOGUE } from './data.js?v=489853';
+import { addText, addFx } from './combat.js?v=489853';
+import { ui, button, toast, note } from './ui.js?v=489853';
+import { save } from './quest.js?v=489853';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=489853';
+import { art } from './olart.js?v=489853';
+import { olMobGold, olMobExp, OL_MAPS } from './oldata.js?v=489853';
+import { olGainExp, spawnMob, olRefresh } from './online.js?v=489853';
+import { NPC_FN } from './olcity.js?v=489853';
+import { ogState, ogMake, ogGive, ogTierOfLv, ogIcon, ogName, ogWorn, ogSalvage, OG_Q } from './olgear.js?v=489853';
+import { quaiOf } from './olquai.js?v=489853';
+import { vitalRevive } from './olvital.js?v=489853';
+import { karma } from './olpk.js?v=489853';
+import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=489853';
+import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=489853';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=489853';
+import { pvpRoom } from './olng.js?v=489853';
+import { rng } from './olbot.js?v=489853';
+import { daoCua, addDiem, PT_NAME, haGuc } from './oldv.js?v=489853';
+import { HX } from './olx.js?v=489853';
+import { vlToi, VL } from './olvl.js?v=489853';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), today = () => new Date().toLocaleDateString('en-CA'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const open = p => g => { void g; ui.panel = p; }, gh = t => () => { ui.ghTab = t; ui.panel = 'olgh'; }, act = t => () => { ui.actTab = t; ui.panel = 'olact'; };

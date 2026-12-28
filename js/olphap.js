@@ -1,54 +1,58 @@
 // ============================================================
 // PHÁP TƯỚNG (bản Online): bí kỹ thứ mười, chiêu hộ thể gọi thần tượng khổng lồ hiện sau lưng
-//  · Mỗi trang phục một pháp tướng riêng. Không mặc trang phục thì hiện pháp tướng gốc của nhân vật: chính đạo (p) hoặc ma đạo (m)
+//  · Mỗi trang phục một pháp tướng riêng. Không mặc trang phục thì hiện pháp tướng gốc: chính là pháp tướng hiện ra ở đoạn đột phá (olkiep.js)
 //  · Năm bộ cả sáu người cùng mặc có hai tranh: nam (n), nữ (u) · Long Thần của Cơ Vân Đào nhuộm xanh từ tranh vàng (dấu ~, như olmuc2.js)
-//  · Tranh Gemini assets/olph_<mã>: một hàng bốn khung nghỉ · mở mắt · lấy đà · ra đòn (ra đòn về phía trái, mục tiêu bên phải thì lật tranh)
-//  · Pháp tướng không gây sát thương riêng: chủ nhân ra chiêu thì nó vung đòn theo. Chỉ số cộng thêm nằm ở olsk2.js
-//  · Bộ mới: vẽ tranh, chạy cat31.py rồi thêm một dòng vào PT và KH
+//  · Mỗi pháp tướng đúng một ảnh đứng yên assets/olph_<mã>: gọi ra thì dâng lên trong cột sáng, hết giờ thì tan. Không gây sát thương riêng, chỉ số cộng thêm nằm ở olsk2.js
+//  · Bộ mới: vẽ tranh, chạy dat32.py rồi thêm một dòng vào PT và KH
 // ============================================================
-import { gfx, assets } from './core.js?v=485786';
-import { addFx, fx } from './combat.js?v=485786';
-import { art } from './olart.js?v=485786';
-import { tranh } from './olmuc2.js?v=485786';
-import { mucVong, mucKieu } from './olmuc.js?v=485786';
-import { COS } from './olcos.js?v=485786';
-import { maCos } from './olvk.js?v=485786';
-import { HX } from './olx.js?v=485786';
+import { gfx, assets } from './core.js?v=489853';
+import { art } from './olart.js?v=489853';
+import { tranh } from './olmuc2.js?v=489853';
+import { mucVong, mucKieu } from './olmuc.js?v=489853';
+import { COS } from './olcos.js?v=489853';
+import { maCos } from './olvk.js?v=489853';
+import { HX } from './olx.js?v=489853';
 
 // tên và màu hào quang
 export const PT = {
-  tadiemp: ['Kim Cang Chiến Tôn', [255, 206, 96]], tadiemm: ['Tu La Chiến Vương', [255, 82, 52]], nguykhisuongp: ['Vạn Kiếm Thần Nữ', [206, 226, 255]], nguykhisuongm: ['Huyết Kiếm Ma Nữ', [255, 62, 66]], tantamtup: ['Bách Hoa Thần Nữ', [255, 158, 204]], tantamtum: ['Hoàng Tuyền Nữ Chủ', [186, 96, 240]],
-  covandaop: ['Thiên Khu Tinh Quân', [126, 226, 224]], covandaom: ['Vĩnh Dạ Chúa Tể', [160, 92, 255]], duchongnhanp: ['Cửu Thiên Phượng Hậu', [255, 146, 58]], duchongnhanm: ['Ám Phượng Ma Hậu', [176, 78, 255]], tadaouanp: ['Băng Nguyệt Thần Nữ', [168, 222, 255]], tadaouanm: ['U Minh Băng Đế', [92, 156, 255]],
+  tadiemp: ['Chiến Đế Chân Thân', [255, 158, 160]], tadiemm: ['Tà Đế Chân Thân', [255, 120, 140]], nguykhisuongp: ['Vạn Kiếm Thần Nữ', [255, 104, 92]], nguykhisuongm: ['Huyết Kiếm Ma Nữ', [255, 62, 66]], tantamtup: ['Bách Hoa Thần Nữ', [240, 112, 190]], tantamtum: ['Hoàng Tuyền Nữ Chủ', [196, 84, 220]],
+  covandaop: ['Thiên Khu Tinh Quân', [150, 176, 255]], covandaom: ['Vĩnh Dạ Chúa Tể', [128, 104, 255]], duchongnhanp: ['Cửu Thiên Phượng Hậu', [255, 128, 96]], duchongnhanm: ['Ám Phượng Ma Hậu', [226, 70, 170]], tadaouanp: ['Băng Nguyệt Thần Nữ', [156, 232, 246]], tadaouanm: ['U Minh Băng Đế', [110, 196, 240]],
   tienyin: ['Vạn Hóa Thiên Tôn', [255, 222, 146]], tienyiu: ['Vạn Hóa Thiên Phi', [255, 222, 146]], thuymacn: ['Thái Cực Mặc Tổ', [206, 200, 255]], thuymacu: ['Thái Cực Mặc Phi', [206, 200, 255]], huyetmacn: ['Huyết Long Ma Tôn', [255, 66, 58]], huyetmacu: ['Huyết Long Ma Hậu', [255, 66, 58]],
   kiemtienn: ['Vạn Kiếm Chi Chủ', [150, 218, 255]], kiemtienu: ['Lăng Ba Kiếm Thần', [150, 218, 255]], hocduongn: ['Văn Uyển Thư Thánh', [255, 178, 206]], hocduongu: ['Văn Uyển Thư Tiên', [255, 178, 206]], kybao: ['Mẫu Đơn Phượng Hậu', [255, 164, 150]], matuong: ['Vạn Ma Chi Vương', [184, 88, 255]],
   thuphong: ['Ngọc Thiền Tịch Tôn', [116, 236, 196]], kimo: ['Kim Ô Nhật Thần', [255, 186, 66]], nguyetlien: ['Bạch Liên Nguyệt Thần', [214, 240, 244]], kimdiep: ['Kim Điệp Hoa Thần', [255, 212, 110]], bachloc: ['Bạch Lộc Tuyết Thần', [156, 218, 255]], bichdao: ['Đào Nguyên Hoa Thần', [255, 176, 202]],
   yenvu: ['Giang Nam Vũ Thần', [176, 168, 255]], bangtieu: ['Băng Tiêu Nhạc Thần', [140, 226, 246]], tinhhoan: ['Tinh Hoàn Mộng Thần', [186, 130, 255]], ngocmai: ['Hồng Mai Tuyết Thần', [255, 162, 176]], langkhach: ['Túy Kiếm Hiệp Thánh', [255, 98, 74]], tuyetho: ['Cửu Vĩ Tuyết Hồ', [255, 206, 220]],
-  dayen: ['Dạ Nha Hắc Hậu', [172, 96, 240]], linhho: ['U Lam Hồ Thần', [92, 172, 255]], bichhai: ['Thương Hải Thần Nữ', [116, 200, 255]], truckim: ['Kim Mặc Họa Thánh', [240, 204, 112]], thanhloan: ['Thanh Loan Thần Nữ', [84, 206, 230]], satlap: ['Kim Sa Nguyệt Ảnh', [246, 218, 150]],
-  lamtinh: ['Lam Tinh Ngân Phi', [150, 226, 250]], tratien: ['Tố Vân Trà Thánh', [214, 240, 220]], phithien: ['Phi Thiên Nhạc Thần', [150, 210, 255]], thiennga: ['Thiên Nga Nguyệt Hậu', [220, 236, 255]], khongtuoc: ['Khổng Tước Thần Hậu', [120, 236, 170]], suonghoa: ['Sương Hoa Băng Hậu', [176, 216, 255]],
+  dayen: ['Dạ Yến Nữ Hoàng', [172, 96, 240]], linhho: ['U Lam Hồ Thần', [92, 172, 255]], bichhai: ['Bích Hải Long Nữ', [116, 200, 255]], truckim: ['Kim Mặc Họa Thánh', [240, 204, 112]], thanhloan: ['Thanh Loan Thần Nữ', [84, 206, 230]], satlap: ['Kim Sa Nguyệt Ảnh', [246, 218, 150]],
+  lamtinh: ['Lam Tinh Ngân Phi', [150, 226, 250]], tratien: ['Tố Vân Trà Thánh', [214, 240, 220]], phithien: ['Hải Nguyệt Phi Thiên', [150, 210, 255]], thiennga: ['Nghê Thường Vũ Tiên', [220, 236, 255]], khongtuoc: ['Khổng Tước Thần Hậu', [120, 236, 170]], suonghoa: ['Dao Đài Sương Tiên', [176, 216, 255]],
   thienquang: ['Thiên Quang Nhật Tôn', [255, 226, 150]], sanho: ['Xích San Hải Hậu', [255, 128, 96]], daoyen: ['Xuân Yến Đào Thần', [255, 176, 190]], hacvu: ['Tiên Hạc Vân Thần', [186, 220, 255]], camly: ['Cẩm Lý Thủy Thần', [132, 206, 246]], haiduong: ['Hải Đường Hoa Hậu', [255, 176, 150]],
   longthan: ['Cửu Thiên Long Thần', [255, 196, 74]], tinhha: ['Tinh Hà Dạ Thần', [130, 136, 255]], tuvi: ['Tử Vi Đại Đế', [186, 126, 255]],
 };
-// khung hình: rộng, cao, trục người, chân (điểm ảnh) · mặt: x, y, cỡ ô cắt làm biểu tượng (tỉ lệ khung)
+// một tranh dùng chung cho hai đạo
+const CHUNG = { tadiemp: 'tadiem', tadiemm: 'tadiem', nguykhisuongp: 'nguykhisuong', nguykhisuongm: 'nguykhisuong', tantamtup: 'tantamtu', tantamtum: 'tantamtu', tadaouanp: 'tadaouan', tadaouanm: 'tadaouan' };
+// khung hình: rộng, cao, trục người, chân (điểm ảnh) · mặt: x, y, cỡ ô cắt làm biểu tượng (tỉ lệ khung) · hệ số to nhỏ trong trận
 /*KH*/const KH = {
-  bachloc: [466, 514, 251, 499], bangtieu: [505, 510, 244, 499], bichdao: [512, 522, 266, 499], bichhai: [502, 519, 261, 499], camly: [496, 521, 258, 499], covandaom: [490, 528, 262, 499],
-  covandaop: [496, 523, 264, 499], daoyen: [516, 513, 258, 499], dayen: [468, 520, 253, 499], duchongnhanm: [519, 526, 262, 499], duchongnhanp: [533, 521, 267, 499], hacvu: [527, 532, 263, 499],
-  haiduong: [487, 518, 254, 499], hocduongn: [522, 523, 270, 499], hocduongu: [520, 523, 264, 499], huyetmacn: [500, 526, 274, 499], huyetmacu: [492, 526, 245, 499], khongtuoc: [513, 516, 256, 499],
-  kiemtienn: [473, 515, 255, 499], kiemtienu: [455, 513, 250, 499], kimdiep: [519, 524, 265, 499], kimo: [514, 518, 257, 499], kybao: [495, 520, 262, 499], lamtinh: [486, 512, 255, 499],
-  langkhach: [490, 514, 255, 499], linhho: [514, 513, 257, 499], longthan: [520, 518, 262, 499, [0.504, 0.37, 0.44]], matuong: [500, 516, 256, 499], ngocmai: [485, 518, 249, 499], nguyetlien: [502, 521, 259, 499],
-  nguykhisuongm: [475, 516, 256, 499], nguykhisuongp: [473, 514, 259, 499, [0.547, 0.36, 0.44]], phithien: [516, 518, 257, 499], sanho: [495, 511, 247, 499, [0.498, 0.35, 0.44]], satlap: [525, 522, 261, 499], suonghoa: [513, 510, 256, 499],
-  tadaouanm: [487, 524, 252, 499], tadaouanp: [505, 518, 264, 499], tadiemm: [508, 522, 273, 499], tadiemp: [513, 524, 260, 499], tantamtum: [490, 520, 245, 499], tantamtup: [498, 524, 249, 499],
-  thanhloan: [493, 513, 253, 499, [0.513, 0.37, 0.44]], thiennga: [510, 518, 263, 499, [0.515, 0.37, 0.44]], thienquang: [478, 517, 264, 499], thuphong: [539, 524, 273, 499], thuymacn: [489, 522, 261, 499], thuymacu: [507, 523, 258, 499],
-  tienyin: [513, 518, 263, 499], tienyiu: [502, 515, 256, 499], tinhha: [494, 515, 255, 499], tinhhoan: [517, 519, 258, 499], tratien: [523, 523, 269, 499], truckim: [510, 526, 259, 499],
-  tuvi: [480, 522, 262, 499], tuyetho: [518, 516, 259, 499], yenvu: [503, 519, 256, 499, [0.508, 0.35, 0.44]],
+  bachloc: [643, 787, 324, 760, [0.498, 0.303, 0.389]], bangtieu: [753, 760, 368, 746, [0.507, 0.341, 0.273]], bichdao: [705, 783, 348, 760, [0.497, 0.251, 0.287]], bichhai: [654, 766, 326, 760, [0.5, 0.308, 0.394]],
+  camly: [661, 781, 325, 760, [0.489, 0.33, 0.422]], covandaom: [451, 606, 224, 596, [0.497, 0.262, 0.29]], covandaop: [436, 609, 219, 600, [0.484, 0.2, 0.27]], daoyen: [579, 792, 282, 760, [0.497, 0.228, 0.329]],
+  dayen: [682, 806, 346, 760, [0.507, 0.315, 0.366]], duchongnhanm: [539, 778, 274, 760, [0.498, 0.236, 0.271]], duchongnhanp: [554, 770, 277, 760, [0.497, 0.221, 0.27]], hacvu: [650, 740, 326, 712, [0.498, 0.347, 0.399]],
+  haiduong: [708, 783, 346, 760, [0.489, 0.297, 0.351]], hocduongn: [700, 801, 348, 759, [0.498, 0.304, 0.306]], hocduongu: [673, 784, 324, 760, [0.5, 0.265, 0.309]], huyetmacn: [538, 739, 262, 702, [0.465, 0.299, 0.364]],
+  huyetmacu: [640, 739, 326, 701, [0.506, 0.306, 0.366]], khongtuoc: [685, 779, 341, 760, [0.503, 0.28, 0.307]], kiemtienn: [627, 737, 314, 716, [0.501, 0.31, 0.288]], kiemtienu: [654, 787, 325, 760, [0.485, 0.316, 0.407]],
+  kimdiep: [689, 784, 341, 760, [0.505, 0.277, 0.393]], kimo: [722, 787, 359, 760, [0.496, 0.313, 0.355]], kybao: [545, 735, 269, 705, [0.467, 0.282, 0.366]], lamtinh: [584, 790, 292, 760, [0.5, 0.274, 0.287]],
+  langkhach: [559, 744, 275, 719, [0.487, 0.251, 0.3]], linhho: [762, 761, 381, 741, [0.502, 0.313, 0.361]], longthan: [761, 756, 384, 730, [0.5, 0.39, 0.3]], matuong: [534, 749, 265, 723, [0.504, 0.326, 0.323]],
+  ngocmai: [637, 739, 298, 712, [0.502, 0.311, 0.321]], nguyetlien: [686, 755, 338, 725, [0.488, 0.32, 0.401]], nguykhisuong: [366, 595, 186, 581, [0.498, 0.288, 0.186]], phithien: [673, 788, 338, 760, [0.5, 0.239, 0.284]],
+  sanho: [640, 799, 272, 760, [0.427, 0.253, 0.293]], satlap: [765, 757, 380, 729, [0.5, 0.313, 0.38]], suonghoa: [661, 788, 325, 760, [0.487, 0.32, 0.393]], tadaouan: [529, 723, 268, 697, [0.502, 0.233, 0.233]],
+  tadiem: [436, 618, 217, 610, [0.5, 0.128, 0.253], 0.96], tantamtu: [466, 614, 235, 598, [0.502, 0.122, 0.277]], thanhloan: [659, 790, 339, 760, [0.497, 0.295, 0.33]], thiennga: [796, 777, 399, 760, [0.501, 0.284, 0.304]],
+  thienquang: [573, 748, 287, 725, [0.501, 0.31, 0.3]], thuphong: [639, 778, 313, 760, [0.492, 0.278, 0.339]], thuymacn: [769, 795, 382, 760, [0.498, 0.29, 0.28]], thuymacu: [683, 752, 337, 719, [0.486, 0.307, 0.395]],
+  tienyin: [698, 742, 334, 715, [0.496, 0.307, 0.35]], tienyiu: [667, 735, 342, 712, [0.502, 0.31, 0.344]], tinhha: [587, 758, 300, 735, [0.486, 0.282, 0.381]], tinhhoan: [720, 794, 365, 760, [0.498, 0.3, 0.392]],
+  tratien: [615, 784, 316, 760, [0.517, 0.294, 0.379]], truckim: [714, 735, 364, 698, [0.51, 0.264, 0.344]], tuvi: [671, 787, 331, 760, [0.498, 0.283, 0.332]], tuyetho: [766, 762, 382, 739, [0.499, 0.322, 0.39]],
+  yenvu: [557, 754, 283, 727, [0.498, 0.333, 0.344]],
 };/*KH*/
-const K0 = [500, 520, 250, 500], CAO = 500;   // CAO: chiều cao người trong tranh, mọi tờ bằng nhau
+const K0 = [720, 750, 360, 730];
 
 const NAM = { tadiem: 1, covandao: 1 }, HAI = { tienyi: 1, thuymac: 1, huyetmac: 1, kiemtien: 1, hocduong: 1 }, SAU = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 // mã ngoại hình (chữ đầu) + nhân vật → trang phục
 let NG = null; const cosCua = (of, cls) => { if (!of) return ''; if (!NG) { NG = {}; for (const [id, c] of Object.entries(COS)) for (const q of c.cls || SAU) NG[maCos(id, q) + q] = id; } return NG[of[0] + cls] || ''; };
 export const ptCos = (id, cls) => id === 'longthan' && cls === 'covandao' ? '~longthan' : HAI[id] ? id + (NAM[cls] ? 'n' : 'u') : id;
 export const ptMa = (of, cls, br) => { const id = cosCua(of, cls), k = id && ptCos(id, cls); return k && PT[k.replace('~', '')] ? k : cls + (br === 'm' ? 'm' : 'p'); };
-const goc = k => k[0] === '~' ? k.slice(1) : k, XANH = [120, 196, 255], mau = k => k[0] === '~' ? XANH : (PT[k] || PT.tadiemp)[1];
+const goc = k => k[0] === '~' ? k.slice(1) : CHUNG[k] || k, XANH = [120, 196, 255], mau = k => k[0] === '~' ? XANH : (PT[k] || PT.tadiemp)[1];
 export const ptMau = mau;
 export const ptTen = k => k[0] === '~' ? 'Thương Hải Long Thần' : (PT[k] || ['Pháp tướng'])[0];
 export const ptSan = k => { const im = ptTranh(k); return !!(im && im.width); };   // tranh đã tải xong chưa (gọi là bắt đầu tải)
@@ -58,7 +62,7 @@ export function ptTranh(k) {
   if (TO.size > max) for (const [m, u] of TO) { if (t - u < 12) break; if ([...SONG].some(a => a._pt && 'olph_' + goc(a._pt.k) === m)) continue; TO.delete(m); const im = assets.real(m); if (im) { delete assets.img[m]; delete assets._lz[m]; if (im.close) setTimeout(() => im.close(), 500); } if (TO.size <= max) break; }
   return k[0] === '~' ? tranh('~' + n) : art(n);
 }
-const K01 = v => v < 0 ? 0 : v > 1 ? 1 : v, muot = v => v * v * (3 - 2 * v), rgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const K01 = v => v < 0 ? 0 : v > 1 ? 1 : v, rgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
 // ---------- sáng nền dựng sẵn theo màu ----------
 const KHO = new Map(), cua = (k, f) => { let c = KHO.get(k); if (!c) { c = f(); KHO.set(k, c); if (KHO.size > 60) KHO.delete(KHO.keys().next().value); } return c; }, giay = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
@@ -70,39 +74,22 @@ const tran = (m, c) => { const im = art('olph_tran'); if (!im) return null; retu
 // ---------- gọi, tan ----------
 let DEM = 0;
 // o: { of: mã ngoại hình, cls, br, nm: tên chiêu (người chơi: còn hộ thể thì pháp tướng còn), k: mã chỉ định }
-export function goiPT(who, secs, o) { const k = o.k || ptMa(o.of, o.cls, o.br), n = now(); ptTranh(k); if (!o.of || k.startsWith(o.cls)) art('olph_tran'); who._pt = { k, kv: mucKieu(o.of || '', o.cls), m: o.br === 'm' ? 1 : 0, t0: n, cho: n, T: secs, nm: o.nm || '', d0: -9, dx: 0, v: n }; SONG.add(who); }
-// chủ nhân ra đòn: pháp tướng vung theo (nhe: đánh thường, thưa hơn · tre: đợi mấy giây cho khớp lúc chiêu chạm)
-export function danhPT(who, tg, nhe, tre = 0) {
-  const P = who && who._pt; if (!P || P.h0 != null || !tg) return; const n = now() + Math.max(0, tre); if (n - P.t0 < 0.7 || n - P.d0 < (nhe ? 1.9 : 0.72)) return; P.d0 = n; P.dx = tg.x > who.x ? 1 : -1; const c = mau(P.k), x = tg.x, y = tg.y, mine = who.isPlayer;
-  if (mine || !gfx.many) setTimeout(() => { addFx('ring', x, y - 8, { color: `rgb(${c.join(',')})`, life: 0.45, world: true }); if (mine) fx.shake = Math.max(fx.shake, 4); }, 190 + Math.max(0, tre) * 1000);
-}
+export function goiPT(who, secs, o) { const k = o.k || ptMa(o.of, o.cls, o.br), n = now(); ptTranh(k); if (!o.of || k.startsWith(o.cls)) art('olph_tran'); who._pt = { k, kv: mucKieu(o.of || '', o.cls), m: o.br === 'm' ? 1 : 0, t0: n, cho: n, T: secs, nm: o.nm || '', v: n }; SONG.add(who); }
 const conLai = (a, P, t) => { if (a.dead) return 0; if (a.isPlayer && P.nm) { const B = a.olBufs && a.olBufs[P.nm]; return t < 1.3 ? 9 : B ? B.t : 0; } return P.T + 0.8 - t; };
 
-// ---------- vẽ một khung ----------
-function khung(ctx, im, K, f, x, y, z, al, lat, add) {
-  if (al <= 0.01) return; const w = im.width / 4, h = im.height, s = z * K[1] / h; ctx.globalAlpha = al > 1 ? 1 : al; if (add) ctx.globalCompositeOperation = 'lighter';
-  if (lat) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(im, f * w, 0, w, h, -K[2] * z, -K[3] * z, w * s, h * s); ctx.restore(); } else ctx.drawImage(im, f * w, 0, w, h, x - K[2] * z, y - K[3] * z, w * s, h * s);
-  if (add) ctx.globalCompositeOperation = 'source-over';
-}
-// thở: hai khung nghỉ hòa vào nhau, mở mắt nhiều hơn nhắm mắt
-function tho(ctx, im, K, x, y, z, al, t) { const w = muot(K01(0.62 + 0.72 * Math.sin(t * 1.55))); khung(ctx, im, K, 0, x, y, z, al * (1 - w) ** 0.62); khung(ctx, im, K, 1, x, y, z, al * w ** 0.62); return w; }
-// pháp tướng sau lưng người (x, y: gót chân) · sc: cỡ nhân vật
+// ---------- vẽ ----------
+const dan = (ctx, im, K, x, y, z, al) => { ctx.globalAlpha = al > 1 ? 1 : al; ctx.drawImage(im, x - K[2] * z, y - K[3] * z, K[0] * z, K[1] * z); };
+// pháp tướng sau lưng người (x, y: gót chân) · sc: cỡ nhân vật · một ảnh đứng yên, chỉ có lúc hiện ra và lúc tan là chuyển động
 export function vePT(ctx, a, x, y, sc = 0.85) {
   const P = a._pt; if (!P) return; const im = ptTranh(P.k), n = now(), mine = !!a.isPlayer; P.v = n; SONG.add(a);
   if (!im || !im.width) { if (n - P.cho > 5) { a._pt = null; SONG.delete(a); } else P.t0 = n; return; }   // tranh của người khác chưa tải xong thì đợi rồi mới hiện
   const t = n - P.t0, r = conLai(a, P, t); if (r <= 0.6 && P.h0 == null) P.h0 = t; const tan = P.h0 == null ? 1 : 1 - (t - P.h0) / 0.6; if (tan <= 0) { a._pt = null; SONG.delete(a); return; }
   if (!mine && ++DEM > (gfx.touch ? 3 : 6)) return;   // đông người: chỉ vẽ vài pháp tướng gần nhất trong lượt
-  const K = KH[goc(P.k)] || K0, c = mau(P.k), S = sc / 0.85, nho = gfx.low || (!mine && (gfx.many || gfx.crowd > 2)), q = K01(t / 0.8), len = 1 - (1 - q) ** 3, z = (mine ? 348 : 268) * S / CAO * (0.62 + 0.38 * len + 0.07 * Math.sin(q * Math.PI)) * (1 + 0.1 * (1 - tan));
-  const bob = Math.sin(t * 1.35) * 5 * S, Y = y - 12 * S + bob - (1 - tan) * 36 * S + (1 - len) * 46 * S, A = (mine ? 0.92 - 0.12 * K01((t - 3) / 2) : 0.66) * Math.min(1, q * 1.6) * tan, cao = CAO * z;
-  ctx.save(); ctx.imageSmoothingQuality = gfx.touch ? 'low' : 'high';
-  if (!nho) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.42 + 0.1 * Math.sin(t * 2)) * len * tan; const d = cao * 1.35; ctx.drawImage(quang(c), x - d / 2, Y - cao * 0.6 - d / 2, d, d);
+  const K = KH[goc(P.k)] || K0, c = mau(P.k), S = sc / 0.85, nho = gfx.low || (!mine && (gfx.many || gfx.crowd > 2)), q = K01(t / 0.8), len = 1 - (1 - q) ** 3, cao = (mine ? 352 : 272) * S * (K[5] || 1) * (0.62 + 0.38 * len + 0.07 * Math.sin(q * Math.PI)) * (1 + 0.1 * (1 - tan)), z = cao / K[3];
+  const Y = y - 10 * S - (1 - tan) * 36 * S + (1 - len) * 46 * S, A = (mine ? 0.9 : 0.7) * Math.min(1, q * 1.6) * tan; ctx.save(); ctx.imageSmoothingQuality = gfx.touch ? 'low' : 'high';
+  if (!nho) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.42 * len * tan; const d = cao * 1.35; ctx.drawImage(quang(c), x - d / 2, Y - cao * 0.6 - d / 2, d, d);
     if (t < 1) { const w = (210 * (1 - q) + 26) * S; ctx.globalAlpha = Math.min(1, t * 7) * (1 - q) ** 0.8; ctx.drawImage(cot(c), x - w / 2, y - cao * 1.12, w, cao * 1.15); } ctx.globalCompositeOperation = 'source-over'; }   // cột sáng lúc gọi ra
-  const u = n < P.d0 ? 9 : n - P.d0, lat = P.dx > 0; ctx.translate(x, Y); ctx.rotate(Math.sin(t * 0.85) * 0.011);
-  if (u < 0.12) khung(ctx, im, K, 2, 0, 0, z * 1.02, A * 1.08, lat);
-  else if (u < 0.5) { const k = (u - 0.12) / 0.38, d = (1 - (1 - K01(k * 2.4)) ** 2) * 20 * S * (lat ? 1 : -1), B = Math.min(1, A * 1.28) * (1 - 0.25 * k); khung(ctx, im, K, 3, d, 5 * S, z * 1.05, B, lat); if (!nho) khung(ctx, im, K, 3, d, 5 * S, z * 1.05, 0.5 * (1 - k) * tan, lat, 1); }
-  else if (u < 0.72) { const k = muot((u - 0.5) / 0.22); khung(ctx, im, K, 3, 20 * S * (lat ? 1 : -1) * (1 - k), 5 * S * (1 - k), z * (1.05 - 0.05 * k), A * (1 - k) ** 0.62, lat); khung(ctx, im, K, 1, 0, 0, z, A * k ** 0.62); }
-  else { const w = nho && !mine ? (khung(ctx, im, K, 1, 0, 0, z, A), 1) : tho(ctx, im, K, 0, 0, z, A, t); const s = q < 1 ? (1 - q) * 0.9 : nho ? 0 : 0.1 + 0.05 * Math.sin(t * 2.3); if (s > 0.01) khung(ctx, im, K, w > 0.5 ? 1 : 0, 0, 0, z, s * tan * Math.min(1, q * 3), 0, 1); }
-  if (!nho) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = rgb(c, 1); for (let i = 0; i < (mine ? 12 : 6); i++) { const v = (t * (0.2 + i % 3 * 0.05) + i * 0.137) % 1, e = (1.5 + i % 3 * 0.7) * S; ctx.globalAlpha = Math.sin(v * Math.PI) * 0.9 * tan; ctx.beginPath(); ctx.arc(Math.cos(i * 2.4 + t * 0.35) * (46 + i % 4 * 30) * S, -v * cao * 0.96, e, 0, 7); ctx.fill(); } }
+  dan(ctx, im, K, x, Y, z, A); if (q < 1) { ctx.globalCompositeOperation = 'lighter'; dan(ctx, im, K, x, Y, z, (1 - q) * 0.9 * tan * Math.min(1, q * 3)); }
   ctx.restore();
 }
 // trận pháp dưới chân, sát mặt đất, nằm dưới mọi nhân vật · mặc trang phục thì dùng vòng của chính bộ ấy
@@ -116,15 +103,11 @@ HX.ground.push(ctx => {
 
 // ---------- trong bảng ----------
 // biểu tượng: khuôn mặt và vầng hào quang
-export function ptIcon(g, k, mid, r) { const im = ptTranh(k), K = KH[goc(k)] || K0, m = K[4] || [K[2] / K[0], 0.33, 0.44]; if (!im || !im.width) return false; const w = im.width / 4, h = im.height, s = h * m[2], c = mau(k), v = g.createRadialGradient(mid, mid, 1, mid, mid, r); v.addColorStop(0, rgb(c, 0.55)); v.addColorStop(1, 'rgba(10,8,16,1)'); g.fillStyle = v; g.fillRect(mid - r, mid - r, r * 2, r * 2); g.drawImage(im, w + w * m[0] - s / 2, h * m[1] - s / 2, s, s, mid - r, mid - r, r * 2, r * 2); return true; }
+export function ptIcon(g, k, mid, r) { const im = ptTranh(k), K = KH[goc(k)] || K0, m = K[4] || [K[2] / K[0], 0.33, 0.44]; if (!im || !im.width) return false; const w = im.width, h = im.height, s = h * m[2], c = mau(k), v = g.createRadialGradient(mid, mid, 1, mid, mid, r); v.addColorStop(0, rgb(c, 0.55)); v.addColorStop(1, 'rgba(10,8,16,1)'); g.fillStyle = v; g.fillRect(mid - r, mid - r, r * 2, r * 2); g.drawImage(im, w * m[0] - s / 2, h * m[1] - s / 2, s, s, mid - r, mid - r, r * 2, r * 2); return true; }
 // nút tròn trong bảng trang phục
 export function ptNut(ctx, k, x, y, r, on) { const c = ptSan(k) && cua(`n${k}|${r}`, () => giay(r * 4, r * 4, g => { g.scale(2, 2); g.imageSmoothingQuality = 'high'; g.beginPath(); g.arc(r, r, r - 1, 0, 7); g.clip(); ptIcon(g, k, r, r); })), m = mau(k); ctx.fillStyle = 'rgba(10,8,16,0.85)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); if (c) ctx.drawImage(c, x - r, y - r, r * 2, r * 2); ctx.strokeStyle = on ? '#ffe28a' : rgb(m, 0.9); ctx.lineWidth = on ? 3 : 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); }
-// tranh động trong bảng: chân ở (x, y), cao h · cứ vài giây ra một đòn
-export function ptBang(ctx, k, x, y, h, al = 1) {
-  const im = ptTranh(k), K = KH[goc(k)] || K0, z = h / CAO, t = now(), c = mau(k); if (!im || !im.width) return false; ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * al; const d = h * 1.2; ctx.drawImage(quang(c), x - d / 2, y - h * 0.58 - d / 2, d, d); ctx.globalCompositeOperation = 'source-over'; const u = t % 5.2, Y = y + Math.sin(t * 1.35) * h * 0.012;
-  if (u < 0.14) khung(ctx, im, K, 2, x, Y, z, al); else if (u < 0.6) { khung(ctx, im, K, 3, x - 6 * z, Y, z * 1.02, al); khung(ctx, im, K, 3, x - 6 * z, Y, z * 1.02, 0.45 * (1 - (u - 0.14) / 0.46) * al, 0, 1); } else if (u < 0.84) { const q = muot((u - 0.6) / 0.24); khung(ctx, im, K, 3, x, Y, z, al * (1 - q) ** 0.62); khung(ctx, im, K, 1, x, Y, z, al * q ** 0.62); } else tho(ctx, im, K, x, Y, z, al, t);
-  ctx.restore(); return true;
-}
+// tranh trong bảng: chân ở (x, y), cao h
+export function ptBang(ctx, k, x, y, h, al = 1) { const im = ptTranh(k), K = KH[goc(k)] || K0; if (!im || !im.width) return false; ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * al; const d = h * 1.2; ctx.drawImage(quang(mau(k)), x - d / 2, y - h * 0.58 - d / 2, d, d); ctx.globalCompositeOperation = 'source-over'; dan(ctx, im, K, x, y, h / K[3], al); ctx.restore(); return true; }
 globalThis.__olPT = vePT; globalThis.__olPTTai = k => { if (SAU.includes(k.slice(0, -1))) art('olph_tran'); return ptTranh(k); };
 // pháp tướng của người chơi với bộ đang mặc (bảng Kỹ năng, nút chiêu); hệ khác thì lấy tranh gốc của hệ ấy
 globalThis.__olPTMinh = (cls, br) => { const g = globalThis.__tldGame, o = g && g.state && g.state.ol, p = g && g.player; return ptMa(o && o.cls === cls && p ? p._of || '' : '', cls, br); };

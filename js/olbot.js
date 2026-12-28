@@ -5,36 +5,36 @@
 //  · Hero: thực thể biết đánh (đủ 8 chiêu của hệ), dùng cho thách đấu, phó bản tổ đội, bang chiến, Đăng Tiên Lộ
 //  Luôn ghi rõ là "máy": đây không phải người chơi thật.
 // ============================================================
-import { mucAura, mucKieu, mucSau } from './olmuc.js?v=485786';
-import { phuCalc } from './olphu.js?v=485786';
-import { ccOf, ccSet, fleeDir } from './olcc.js?v=485786';
-import { OPET } from './olpetd.js?v=485786';
-import { gfx, dir8, W, H, bus } from './core.js?v=485786';
-import { Actor, atlases } from './entities.js?v=485786';
-import { idlePose } from './sprites.js?v=485786';
-import { addText, addFx, PFX, tickStatus, isStunned } from './combat.js?v=485786';
-import { skBuff, skShot, skDon, skPreload2 } from './olskfx.js?v=485786';
-import { BK0, BKN, olBiKy, moiChieu, skLvI, oDoi } from './olsk2.js?v=485786';
-import { shot, bite } from './olfx.js?v=485786';
-import { ui, button, toast, FONT } from './ui.js?v=485786';
-import { o6, mayAo, VK, AO, vaiCua } from './olnghe.js?v=485786';
-import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=485786';
-import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=485786';
-import { powerOf } from './olluat.js?v=485786';
-import { dtHeal } from './oldt.js?v=485786';
-import { olStats, castHit, buffVals, nhanTuDoi, dongDoi, PT_R } from './online.js?v=485786';
-import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura, laCos } from './olvk.js?v=485786';
-import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=485786';
-import { TITLES, drawPlaque } from './oldanh.js?v=485786';
-import { addSpots } from './olnav.js?v=485786';
-import { label } from './nhe.js?v=485786';
-import { ofSetInfo } from './olforge.js?v=485786';
-import { OL_ITEMS } from './oldata.js?v=485786';
-import { extCast } from './olng.js?v=485786';
-import { pillOf } from './olvital.js?v=485786';
-import { healK } from './olpvp.js?v=485786';
-import { goiPT, danhPT, vePT, ptMa, ptTen, ptTranh } from './olphap.js?v=485786';
-import { sockets, gk } from './olextra.js?v=485786';
+import { mucAura, mucKieu, mucSau } from './olmuc.js?v=489853';
+import { phuCalc } from './olphu.js?v=489853';
+import { ccOf, ccSet, fleeDir } from './olcc.js?v=489853';
+import { OPET } from './olpetd.js?v=489853';
+import { gfx, dir8, W, H, bus } from './core.js?v=489853';
+import { Actor, atlases } from './entities.js?v=489853';
+import { idlePose } from './sprites.js?v=489853';
+import { addText, addFx, PFX, tickStatus, isStunned } from './combat.js?v=489853';
+import { skBuff, skShot, skDon, skPreload2 } from './olskfx.js?v=489853';
+import { BK0, BKN, olBiKy, moiChieu, skLvI, oDoi } from './olsk2.js?v=489853';
+import { shot, bite } from './olfx.js?v=489853';
+import { ui, button, toast, FONT } from './ui.js?v=489853';
+import { o6, mayAo, VK, AO, vaiCua } from './olnghe.js?v=489853';
+import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=489853';
+import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=489853';
+import { powerOf } from './olluat.js?v=489853';
+import { dtHeal } from './oldt.js?v=489853';
+import { olStats, castHit, buffVals, nhanTuDoi, dongDoi, PT_R } from './online.js?v=489853';
+import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura, laCos } from './olvk.js?v=489853';
+import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=489853';
+import { TITLES, drawPlaque } from './oldanh.js?v=489853';
+import { addSpots } from './olnav.js?v=489853';
+import { label } from './nhe.js?v=489853';
+import { ofSetInfo } from './olforge.js?v=489853';
+import { OL_ITEMS } from './oldata.js?v=489853';
+import { extCast } from './olng.js?v=489853';
+import { pillOf } from './olvital.js?v=489853';
+import { healK } from './olpvp.js?v=489853';
+import { goiPT, vePT, ptMa, ptTen, ptTranh } from './olphap.js?v=489853';
+import { sockets, gk } from './olextra.js?v=489853';
 
 const WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const FIGHT = { tadiem: 'hf_tadiem', duchongnhan: 'm_dhn1', tantamtu: 'tantamtu2', tadaouan: 'cb_tadaouan', nguykhisuong: 'cb_nguykhisuong', covandao: 'm_cvd' };
@@ -149,7 +149,7 @@ export class Hero extends Actor {
     B.forEach((e, j) => setTimeout(() => { if (!e.dead) { this.hitOne(e, k, s, roll); if (seen(e.x, e.y)) bite(e.x, e.y - 46, 'slash', a, 1.3); } }, 420 + j * 50)); if (s.heal) this.hp = Math.min(this.maxHp, this.hp + this.maxHp * s.heal * (t.isPlayer || t.isHero ? 0.25 : 0.5) * dtHeal(this));
   }
   basic(t) {
-    if (this._pt) danhPT(this, t, 1, 0.1); const a = Math.atan2(t.y - this.y, t.x - this.x); this.dir = dir8(Math.cos(a), Math.sin(a)); this.atkCd = (this.lite ? rand(0.6, 0.8) : 0.46) * (this.cham || 1); this.pose = { anim: 'attack', t: 0, dur: 0.36 }; if (!this.lite || Math.random() < 0.3) bus.emit('sfx', { n: 'vung', by: this });
+    const a = Math.atan2(t.y - this.y, t.x - this.x); this.dir = dir8(Math.cos(a), Math.sin(a)); this.atkCd = (this.lite ? rand(0.6, 0.8) : 0.46) * (this.cham || 1); this.pose = { anim: 'attack', t: 0, dur: 0.36 }; if (!this.lite || Math.random() < 0.3) bus.emit('sfx', { n: 'vung', by: this });
     if (this.C.ranged) { const s0 = olSkills({ cls: this.cls })[0], art = this.C.bArt || s0.art; if (this.C.jArt && !gfx.many && seen(this.x, this.y) && skShot(this.C.jArt, this, t, 140, () => this.hitOne(t, 1))) return; shot({ x: this.x, y: this.y }, t, { foe: this.side === 'foe', art: PFX[art] ? art : 'nguyetnha', asize: 78, col: this.C.col, speed: 720, onHit: e => this.hitOne(e, 1) }); }
     else setTimeout(() => { if (this.dead || t.dead || Math.hypot(t.x - this.x, (t.y - this.y) * 1.2) > 205) return; this.hitOne(t, 1); if ((this.cls === 'tantamtu' || this.cls === 'tadiem' && laCos(this.h.of)) && !gfx.many && seen(this.x, this.y)) skDon(this, a, this.nA = (this.nA || 0) + 1); else bite(t.x, t.y - 50, 'slash', a, 1); }, 150);
   }

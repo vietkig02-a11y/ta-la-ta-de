@@ -7,16 +7,17 @@
 //          · phượng hoàng xé trời · bốn băng long phóng lên cuộn một vòng → tiên giới hiện ra sau vết rách
 //  Ảnh Gemini: pfx/pfx_x16_dt_*
 // ============================================================
-import { W, H, gfx, assets, bus } from './core.js?v=485786';
-import { fx, PFX } from './combat.js?v=485786';
-import { FONT } from './ui.js?v=485786';
-import { skImg } from './olskfx.js?v=485786';
-import { drawInkMist, dyed } from './olink.js?v=485786';
-import { orbitDragons, coilDragon, coilRise, pitch } from './olrong.js?v=485786';
-import { gl3ok } from './olgl.js?v=485786';
-import { T2, CANH_ART } from './olkcanh.js?v=485786';
-import { drawEyes, EYE_ART } from './olmat.js?v=485786';
-import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt } from './olkpa.js?v=485786';
+import { W, H, gfx, assets, bus } from './core.js?v=489853';
+import { fx, PFX } from './combat.js?v=489853';
+import { FONT } from './ui.js?v=489853';
+import { skImg } from './olskfx.js?v=489853';
+import { drawInkMist, dyed } from './olink.js?v=489853';
+import { orbitDragons, coilDragon, coilRise, pitch } from './olrong.js?v=489853';
+import { gl3ok } from './olgl.js?v=489853';
+import { ptAnh, ptO } from './olart.js?v=489853';
+import { T2, CANH_ART } from './olkcanh.js?v=489853';
+import { drawEyes, EYE_ART } from './olmat.js?v=489853';
+import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt } from './olkpa.js?v=489853';
 
 export const TS = T2.ts;                              // hết cảnh mở màn, thiên lôi bắt đầu
 export const RAW2 = [                                // 12 đạo: giây báo trước · bán kính · % máu · tia phụ · độ to · cấp · nghỉ sau đạo này. Thuần tia sét, đạo cuối có lôi long
@@ -233,7 +234,7 @@ function goBoard(ctx, K, t, w, sx, sy, z) {
   for (let i = 0; i < 54; i++) { const u = (w - 1.2 - hash(i) * 0.9) / 1.1; if (u <= 0 || u >= 1) continue; const [x0, y0] = at(Math.floor(hash(i * 1.9) * 19), Math.floor(hash(i * 2.7 + 1) * 19)), [x1, y1] = STARS[i % STARS.length], P = k => { const e = k * k * (3 - 2 * k); return [lerp(x0, x1, e) + Math.sin(k * Math.PI) * jag(i, 3) * 160, lerp(y0, y1, e)]; }, p = P(u), p2 = P(Math.min(1, u + 0.03)); ctx.save(); ctx.globalAlpha = Math.min(1, u * 8) * (1 - ramp(u, 0.88, 0.12)); ctx.translate(...p); shardArt(ctx, 4 + i % 2, 74 - 24 * u, Math.atan2(p2[1] - p[1], p2[0] - p[0])); ctx.restore(); }
 }
 function ziwei(ctx, K, t, w) {   // chòm sao Tử Vi trên trời, pháp tướng mờ phía sau
-  const a = win0(w, 2.0, 5.4, 0.8); if (a <= 0.01) return; { const v = win0(w, 1.7, 4.1, 0.6); if (v > 0 && !K.open) { const g = ctx.createRadialGradient(W / 2, 170, 60, W / 2, 170, 760); g.addColorStop(0, `rgba(10,8,48,${0.8 * v})`); g.addColorStop(1, `rgba(6,4,26,${0.5 * v})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); } } const c = K.sp.c, m = PFX[K.pt], pt = assets.img['pfx/pfx_' + K.pt + '_b'];
+  const a = win0(w, 2.0, 5.4, 0.8); if (a <= 0.01) return; { const v = win0(w, 1.7, 4.1, 0.6); if (v > 0 && !K.open) { const g = ctx.createRadialGradient(W / 2, 170, 60, W / 2, 170, 760); g.addColorStop(0, `rgba(10,8,48,${0.8 * v})`); g.addColorStop(1, `rgba(6,4,26,${0.5 * v})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); } } const c = K.sp.c, pt = ptAnh(K.pt), m = pt && ptO(PFX, K.pt, pt);
   if (m && pt) { const f = Math.floor(t * 9) % m.n, hp = 560, wd = m.fw * hp / m.fh; ctx.save(); ctx.globalAlpha = 0.62 * win0(w, 2.3, 4.6, 0.9); ctx.drawImage(pt, (f % m.cols) * m.fw, Math.floor(f / m.cols) * m.fh, m.fw, m.fh, 640 - wd / 2, -70, wd, hp); ctx.restore(); }
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
   LINKS.forEach(([i, j], k) => { const q = ease(ramp(w, 2.35 + k * 0.1, 0.22)); if (q <= 0) return; const [x0, y0] = STARS[i], [x1, y1] = STARS[j]; ribbonArt(ctx, x0, y0, lerp(x0, x1, q), lerp(y0, y1, q), k === 7 ? 4 : 6.5, c, a * (k === 7 ? 0.6 : 1), t + k * 0.6); });
