@@ -5,13 +5,13 @@
 //  · Mỗi máy tự lo khí huyết của mình, đòn đánh đi qua oldon.js: hai bên thấy cùng một con số sát thương và cùng số khí huyết còn lại
 //  · Tin: tm mời { ph } · tk trả lời { ph, ok } · tr mình gục / hết giờ { ph, kq: kết quả cho người nhận }
 // ============================================================
-import { bus } from './core.js?v=491843';
-import { toast, portrait } from './ui.js?v=491843';
-import { panel, txt, gbar } from './olui.js?v=491843';
-import { skPreload } from './olskfx.js?v=491843';
-import { OL_CLASSES } from './oldata.js?v=491843';
-import { instKit } from './olinst.js?v=491843';
-import { NET, onNet, toOne, moi, peer } from './olnet.js?v=491843';
+import { bus } from './core.js?v=495789';
+import { toast, portrait } from './ui.js?v=495789';
+import { panel, txt, gbar } from './olui.js?v=495789';
+import { skPreload } from './olskfx.js?v=495789';
+import { OL_CLASSES } from './oldata.js?v=495789';
+import { instKit } from './olinst.js?v=495789';
+import { NET, onNet, toOne, moi, peer } from './olnet.js?v=495789';
 
 const { MODE, begin, finish, banner, versus, mmss, ARENA } = instKit(), T0 = MODE.duel, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), GIO = 180, vn = n => Math.max(0, Math.round(n)).toLocaleString('vi-VN');
 const oD = g => { const D = g && g._inst; return D && D.kind === 'duel' && D.nid ? D : null; }, G = () => globalThis.__tldGame, ban = g => !!(g._inst || g._dg || g._kiep || (g.player && g.player.dead));
@@ -20,6 +20,7 @@ export function thachDau(game, id) {
   const p = peer(id); if (!p) return toast('Người đó không còn trên mạng.', false); if (ban(game)) return toast('Đang bận, chưa thách đấu được.', false); if (MOI && now() - MOI.t < 6000) return toast('Vừa gửi lời thách đấu, chờ trả lời.', false);
   const ph = 'u' + Math.random().toString(36).slice(2, 8); MOI = { id, ph, t: now() }; toOne(id, 'tm', { ph }, () => { MOI = null; toast(`${p.i.n} không trả lời.`, false); }); toast(`Đã thách đấu ${p.i.n}, chờ trả lời.`, true);
 }
+globalThis.__olThachDau = (game, id) => thachDau(game, id);
 const the = p => ({ n: p.i.n, cls: OL_CLASSES[p.i.c] ? p.i.c : 'tadiem', br: p.i.br, lv: p.i.lv, pw: p.i.lc || 0 });
 const vao = (game, p, ph, trai) => begin(game, { kind: 'duel', scene: 'ol_luanvo', phong: ph, pkNet: 1, nid: p.id, h: the(p), trai, t: GIO, cd: 3.6, ph: 'cho', cho: 0, mat: 0 });
 onNet('tm', ({ from, d, game, p }) => { const ph = String((d && d.ph) || '').slice(0, 12); if (!ph) return; if (ban(game)) return toOne(from, 'tk', { ph, ok: 0 }); moi({ k: 'tithi', from, col: '#ff8a6a', s: `${p.i.n} (cấp ${p.i.lv}) thách đấu ngươi`, ok: () => { if (ban(game)) { toOne(from, 'tk', { ph, ok: 0 }); return toast('Đang bận, chưa nhận lời được.', false); } toOne(from, 'tk', { ph, ok: 1 }); vao(game, p, ph, false); }, no: () => toOne(from, 'tk', { ph, ok: 0 }) }); });

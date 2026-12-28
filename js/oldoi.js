@@ -7,19 +7,21 @@
 //  · Giờ giáng thế của Yêu Đế thế giới dùng chung cho cả phòng: một người hạ là cả giang hồ biết
 //  Mã quái e._nk: m<số> = điểm quái cố định · b<số> = trùm · còn lại = quái của phòng riêng, xe tiêu…
 // ============================================================
-import { bus } from './core.js?v=491843';
-import { ENEMIES } from './data.js?v=491843';
-import { addText } from './combat.js?v=491843';
-import { NET, netOn, netActors, onNet, toHere, toOne, toFast, toAll, myId, phong, isMate } from './olnet.js?v=491843';
-import { OL_BOSS_RESPAWN, OL_BOSSMAP } from './oldata.js?v=491843';
-import { HX } from './olx.js?v=491843';
-import { spawnMob } from './online.js?v=491843';
-import { shot as olShot, bite as olBite } from './olfx.js?v=491843';
+import { bus } from './core.js?v=495789';
+import { ENEMIES } from './data.js?v=495789';
+import { addText } from './combat.js?v=495789';
+import { NET, netOn, netActors, onNet, toHere, toOne, toFast, toAll, myId, phong, isMate } from './olnet.js?v=495789';
+import { OL_BOSS_RESPAWN, OL_BOSSMAP } from './oldata.js?v=495789';
+import { HX } from './olx.js?v=495789';
+import { spawnMob } from './online.js?v=495789';
+import { shot as olShot, bite as olBite } from './olfx.js?v=495789';
 
 const G = () => globalThis.__tldGame, T = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CHET = new Map(), GET = 2200;
 let gui = 0, sv = '';
+// chiến trường đánh chung (olquanx.js): quái vừa sức từng người (e._mhC = khí huyết tối đa ở máy chủ quái), sát thương gửi đi quy ra phần máu của chủ
 const byK = (game, k) => game.enemies.find(e => e._nk === k && !e.dead);
 const nong = e => !e.dead && (e.st !== 'idle' || e._olProv > 0 || e._olRet || e.hp < e.maxHp);
+const xaMap = (game, from) => { const D = game && game._inst; return !!(D && D.T && D.T.X && !D.T.cungMap(from)); };   // chiến trường nhiều bản đồ: người đang ở bản đồ khác
 const nameOf = e => (e.olName || '').replace(/^【.*?】| · Cấp.*$/g, '');
 
 // ---------- con quái do máy khác điều khiển ----------
@@ -37,7 +39,7 @@ function dienDon(e, dt, game) {
   if (Q.t >= A.wind + 0.3) e._pa = null;
 }
 globalThis.__olQuaiDanh = (e, tg) => { if (e._pup || !netOn() || !NET.ph.here().length || !tg) return; toHere('ma', [e._nk, tg.isRemote ? tg.id : '', Math.round(tg.x), Math.round(tg.y)]); };
-onNet('ma', ({ game, d, from }) => { const e = game && Array.isArray(d) && !document.hidden ? byK(game, String(d[0])) : null; if (!e || !e._pup || e._pup.own !== from || e._pa) return; const me = d[1] === myId(), x = +d[2] || e.x, y = +d[3] || e.y; e._pa = { t: 0, me, x, y, a: Math.atan2((me ? game.player.y : y) - e.y, (me ? game.player.x : x) - e.x) }; });
+onNet('ma', ({ game, d, from }) => { if (xaMap(game, from)) return; const e = game && Array.isArray(d) && !document.hidden ? byK(game, String(d[0])) : null; if (!e || !e._pup || e._pup.own !== from || e._pa) return; const me = d[1] === myId(), x = +d[2] || e.x, y = +d[3] || e.y; e._pa = { t: 0, me, x, y, a: Math.atan2((me ? game.player.y : y) - e.y, (me ? game.player.x : x) - e.x) }; });
 // ai khác đang đánh con mình giữ thì nó cũng nhắm họ · trong phó bản đi chung: mọi người trong phòng
 const xaCua = (e, D, n) => { let L; if (D && D.phong) L = netActors(G()); else { if (!e._con) return null; L = []; for (const [id, c] of e._con) if (n - c.t < 6000) { const r = NET.remotes.get(id); if (r && !r.first && r.s === NET.ph.s) L.push(r); } } L = L.filter(r => !r.dead && Math.hypot(r.x - e.x, r.y - e.y) < 950); return L.length ? L : null; };
 // vị trí theo chủ, chân bước theo quãng đường
@@ -55,7 +57,7 @@ export function doiTick(game, dt) {
   for (const e of game.enemies) {
     if (!e._nk || e.dead) continue; const P = e._pup;
     if (P) {
-      if (n - P.t > GET && !(D && D.khach)) { tra(e); if (e.olHome == null && !e._olbI && e._nk[0] !== 'm' && e._nk[0] !== 'b') { e.dead = true; e.deadT = 9; } continue; } while (P.q.length && n - P.q[0][0] > 700) P.q.shift(); e.hp = Math.max(1, P.hp * e.maxHp - P.q.reduce((a, q) => a + q[1], 0)); if (P.d > 0 && (P.dt -= dt) <= 0) { P.dt = 0.22; toFast(P.own, 'md', [e._nk, P.d]); P.d = 0; } continue;
+      if (n - P.t > GET && !(D && D.khach)) { tra(e); if (e.olHome == null && !e._olbI && e._nk[0] !== 'm' && e._nk[0] !== 'b') { e.dead = true; e.deadT = 9; } continue; } while (P.q.length && n - P.q[0][0] > 700) P.q.shift(); e.hp = Math.max(1, P.hp * e.maxHp - P.q.reduce((a, q) => a + q[1], 0)); if (P.d > 0 && (P.dt -= dt) <= 0) { P.dt = 0.22; toFast(P.own, 'md', [e._nk, e._mhC ? Math.max(1, Math.round(P.d * e._mhC / e.maxHp)) : P.d]); P.d = 0; } continue;
     }
     if ((e._xaT = (e._xaT || 0) - dt) <= 0) { e._xaT = 0.4; e._ngXa = xaCua(e, D, n); }
     if (!nong(e) && !(D && D.phong)) continue;
@@ -70,11 +72,11 @@ HX.tick.push((g, dt) => doiTick(g, dt));
 // ---------- nhận ----------
 function sinh(game, m, from) {   // máy mình chưa có con này: dựng ra theo tin của chủ
   const [k, x, y, , , t, lv, kd, mh, nm] = m; if (!ENEMIES[t] || CHET.get(k) > T()) return null; let e = null;
-  if (k[0] === 'm' && globalThis.__olQuaiAt) e = globalThis.__olQuaiAt(game, +k.slice(1), t, lv, kd === 1); else if (k[0] === 'b' && globalThis.__olBossAt) e = globalThis.__olBossAt(game, +k.slice(1)); else if (k[0] !== 'm' && k[0] !== 'b') { e = spawnMob(game, t, String(nm || ENEMIES[t].name || 'Quái').slice(0, 30), clamp(lv | 0, 1, 130), x, y, kd === 1 ? 'elite' : kd >= 2 ? 'lord' : 'mob'); if (e) { e._net1 = 1; if (mh > 0) e.maxHp = e.hp = Math.min(2e9, mh); if (game._inst) { e._inst = true; e.olExp = 0; if (game._inst.kind !== 'team') e.onDeath = () => { e.olLv = null; }; e.st = 'chase'; } e.olHome = null; } }
+  if (k[0] === 'm' && globalThis.__olQuaiAt) e = globalThis.__olQuaiAt(game, +k.slice(1), t, lv, kd === 1); else if (k[0] === 'b' && globalThis.__olBossAt) e = globalThis.__olBossAt(game, +k.slice(1)); else if (k[0] !== 'm' && k[0] !== 'b') { const D = game._inst, vua = D && D.chu && D.lvG; e = spawnMob(game, t, String(nm || ENEMIES[t].name || 'Quái').slice(0, 30), vua ? clamp(game.state.ol.lv + (lv | 0) - D.lvG, 1, 130) : clamp(lv | 0, 1, 130), x, y, kd === 1 ? 'elite' : kd >= 2 ? 'lord' : 'mob'); if (e) { e._net1 = 1; if (mh > 0) { if (vua) e._mhC = Math.min(2e9, mh); else e.maxHp = e.hp = Math.min(2e9, mh); } if (game._inst) { e._inst = true; e.olExp = 0; if (game._inst.kind !== 'team' && game._inst.kind !== 'son' && game._inst.kind !== 'lien') e.onDeath = () => { e.olLv = null; }; e.st = 'chase'; } e.olHome = null; } }
   if (e) { e._nk = k; e.x = x; e.y = y; nhan(e, from); } return e;
 }
 onNet('mo', ({ game, d, from }) => {
-  if (!game || !Array.isArray(d) || document.hidden) return; for (const m of d.slice(0, 14)) {
+  if (!game || !Array.isArray(d) || document.hidden || xaMap(game, from)) return; for (const m of d.slice(0, 14)) {
     const k = String(m[0]); let e = byK(game, k); if (e && !e._pup && nong(e) && myId() < from && !(game._inst && game._inst.khach)) { e.hp = Math.min(e.hp, e.maxHp * m[3] / 1000); continue; }   // cùng khơi chiến một lúc: mã nhỏ hơn giữ
     if (e && (e.olType !== m[5] || e.olLv !== m[6]) && k[0] === 'm') { game.enemies = game.enemies.filter(q => q !== e); e.dead = true; e = null; } if (!e) e = sinh(game, m, from); if (!e) continue; const P = nhan(e, from); P.t = T(); P.x = m[1]; P.y = m[2]; P.hp = m[3] / 1000; P.dir = m[4]; if (P.first == null) { P.first = 1; e.hp = P.hp * e.maxHp; }
   }
@@ -86,8 +88,8 @@ onNet('md', ({ game, d, from, r }) => {   // người khác đánh trúng con m�
 onNet('mg', ({ game, d }) => { const e = game && byK(game, String(d[0])); if (!e) return; if (e._pup) tra(e); e.hp = Math.min(e.hp, e.maxHp * d[1] / 1000); e._olProv = 9; });
 bus.on('enemy_dead', ({ e }) => { if (!e || !e._nk || e._doiChet || e._pup) return; CHET.set(e._nk, T() + 2500); if (netOn()) toHere('mx', [e._nk, e._cuoi || myId()]); });
 onNet('mx', ({ game, d, from }) => {
-  if (!game) return; const k = String(d[0]); CHET.set(k, T() + 2500); const e = byK(game, k); if (!e) return; const P = e._pup, sum = P ? P.sum : e._gop || 0, last = d[1] === myId(), wd = e.olKind === 'world'; if (P) tra(e); void from; e._doiChet = 1;
-  const ok = wd ? last : sum > e.maxHp * 0.12 || (last && sum > 0) || (game._inst && game._inst.phong) || (e._tieu && isMate(from)); if (!ok) { e._bossPaid = true; e._olPaid = true; e.olLv = null; e.olExp = 0; } e.hurt(e.hp + 1, ok ? game.player : null, { projectile: true });
+  if (!game || xaMap(game, from)) return; const k = String(d[0]); CHET.set(k, T() + 2500); const e = byK(game, k); if (!e) return; const P = e._pup, sum = P ? P.sum : e._gop || 0, last = d[1] === myId(), wd = e.olKind === 'world'; if (P) tra(e); void from; e._doiChet = 1;
+  const ok = wd ? last : sum > e.maxHp * 0.12 || (last && sum > 0) || (game._inst && game._inst.phong && !game._inst.chu) || (e._tieu && isMate(from)); e._lastMe = last ? 1 : 0; e._gopK = sum / Math.max(1, e.maxHp); if (!ok) { e._bossPaid = true; e._olPaid = true; e.olLv = null; e.olExp = 0; } e.hurt(e.hp + 1, ok ? game.player : null, { projectile: true });
 });
 
 // ---------- giờ của Yêu Đế thế giới: dùng chung ----------

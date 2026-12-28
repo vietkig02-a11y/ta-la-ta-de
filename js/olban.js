@@ -4,20 +4,20 @@
 //  · Bấm vào người trên bản đồ: xem đồ, mời đội, giao dịch, đạo lữ, nhắn riêng · lời mời hiện giữa màn hình
 //  · Vài dòng trò chuyện mới nhất hiện mờ trên màn hình, tự tắt
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=491843';
-import { ui, button, toast, portrait } from './ui.js?v=491843';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=491843';
-import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=491843';
-import { OL_CLASSES } from './oldata.js?v=491843';
-import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=491843';
-import { openAct } from './olinst.js?v=491843';
-import { askLine } from './olnhap.js?v=491843';
-import { moSv, svNow, svTen } from './olsv.js?v=491843';
-import { save } from './quest.js?v=491843';
-import { cell } from './olart.js?v=491843';
-import { toi, ketDuyen, khacGioi } from './olyen.js?v=491843';
-import { moGiaoDich } from './olgd.js?v=491843';
-import { thachDau } from './oltithi.js?v=491843';
+import { W, H, bus, gfx } from './core.js?v=495789';
+import { ui, button, toast, portrait } from './ui.js?v=495789';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=495789';
+import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=495789';
+import { OL_CLASSES } from './oldata.js?v=495789';
+import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=495789';
+import { openAct } from './olinst.js?v=495789';
+import { askLine } from './olnhap.js?v=495789';
+import { moSv, svNow, svTen } from './olsv.js?v=495789';
+import { save } from './quest.js?v=495789';
+import { cell } from './olart.js?v=495789';
+import { toi, ketDuyen, khacGioi } from './olyen.js?v=495789';
+import { moGiaoDich } from './olgd.js?v=495789';
+import { thachDau } from './oltithi.js?v=495789';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = c => `rgb(${c.join(',')})`;
 export const CH = { w: ['Thế giới', '#f3e9d2'], c: ['Bang', '#9fe68a'], p: ['Đội', '#9fd8ff'], m: ['Riêng', '#ffb0e0'], s: ['Tin', '#ffe28a'] };
@@ -30,6 +30,7 @@ export function moiDoi(id) { const P = phong(), p = peer(id); if (!P || !p) retu
 export function nhanRieng(id) { const p = peer(id); if (!p) return; askLine({ title: `Nhắn ${p.i.n}`, max: 120, ok: 'Gửi' }, v => { if (v) say('m', v, id); }); }
 export function viec(game, id) {   // các nút cho một người chơi thật: [nhãn, việc, nổi bật]
   const p = peer(id), o = game.state.ol; if (!p) return []; const dl = o.dl && o.dl.id === id, L = [['Xem thông tin', () => xemNguoi(id), 1], [isMate(id) ? 'Cùng tổ đội' : 'Mời tổ đội', () => isMate(id) ? 0 : moiDoi(id)], ['Thách đấu', () => thachDau(game, id)], ['Giao dịch', () => moGiaoDich(game, { id, n: p.i.n, cls: p.i.c, lv: p.i.lv })], ['Nhắn riêng', () => nhanRieng(id)]];
+  if (o.bang && !p.i.cl && globalThis.__olMoiBang) L.push(['Mời bang', () => globalThis.__olMoiBang(game, id)]); else if (!o.bang && p.i.gid && globalThis.__olXinBang) L.push(['Vào bang', () => globalThis.__olXinBang(game, p.i.gid)]);
   if (dl) L.push(['Tới chỗ đạo lữ', () => toi(game)]); else if (!o.dl && khacGioi(o.cls, p.i.c)) L.push(['Kết duyên', () => ketDuyen(game, { id, n: p.i.n, cls: p.i.c, br: p.i.br, lv: p.i.lv })]); return L;
 }
 

@@ -3,14 +3,14 @@
 //  · Mọi người trong trận (vài chục tới cả trăm) đều có mặt suốt trận: đi lại, giao đấu, gục ngã, hồi sinh.
 //    Ai ở xa người chơi thì tính gọn bằng số (chấm trên bản đồ nhỏ); ai tới gần thì dựng thành người thật biết ra chiêu, tối đa cap người cho nhẹ máy.
 //  · Luật của từng chế độ nằm ở đối tượng R: thu(a, b) có là địch không · dich(l) muốn đi đâu · he(l) hệ số sức mạnh · ha(l, by) có người gục · hoi(l) hồi sinh …
-//  · "Người chơi từ đâu tới" nằm riêng ở nguon(): giờ là máy giả lập. Sau này nối máy chủ thật thì thay nguon() và nhận vị trí, khí huyết từ mạng, phần luật giữ nguyên.
+//  · "Người chơi từ đâu tới" nằm riêng ở nguon(): giờ là máy giả lập. Đánh chung với người thật trong tổ đội: olquanx.js (lớp TranX), phần luật giữ nguyên.
 // ============================================================
-import { gfx, bus } from './core.js?v=491843';
-import { FONT } from './ui.js?v=491843';
-import { Hero, botFit, nameOf, rng, drawHero, topOf } from './olbot.js?v=491843';
-import { label } from './nhe.js?v=491843';
-import { findPath, walkable, los } from './olnav.js?v=491843';
-import { skPreloadFar } from './olskfx.js?v=491843';
+import { gfx, bus } from './core.js?v=495789';
+import { FONT } from './ui.js?v=495789';
+import { Hero, botFit, nameOf, rng, drawHero, topOf } from './olbot.js?v=495789';
+import { label } from './nhe.js?v=495789';
+import { findPath, walkable, los } from './olnav.js?v=495789';
+import { skPreloadFar } from './olskfx.js?v=495789';
 
 export const now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2);
@@ -31,8 +31,8 @@ export function duong(g, x, y, tx, ty) {
 
 // ---------- NGUỒN NGƯỜI CHƠI: giờ do máy giả lập ----------
 // n người, cấp quanh cấp người chơi; điện thoại chỉ dùng tối đa 4 hệ trên sân cho nhẹ bộ nhớ
-export function nguon(n, lv, mine, seed, from = 1100, span = 900) {
-  const lim = gfx.low || gfx.touch ? new Set([mine]) : null, r = rng(seed), L = [], used = new Set(); for (let g = 0; L.length < n && g < n * 40; g++) {
+export function nguon(n, lv, mine, seed, from = 1100, span = 900, nhe) {   // nhe: trận chung, có thể có bạn dùng điện thoại
+  const lim = gfx.low || gfx.touch || nhe ? new Set([mine]) : null, r = rng(seed), L = [], used = new Set(); for (let g = 0; L.length < n && g < n * 40; g++) {
     const id = from + Math.floor(r() * span); if (used.has(id)) continue; const q = nameOf(id); if (lim && !lim.has(q.cls)) { if (lim.size >= 4) continue; lim.add(q.cls); } used.add(id); L.push({ id, n: q.n, cls: q.cls, lv: clamp(lv + Math.round((r() - 0.55) * 7), 10, 100), pw: 0.82 + 0.36 * r() }); }
   return L;
 }
@@ -45,11 +45,13 @@ export class Binh extends Hero {
   }
   foes(game) { return this.T.keThu(this, game); }
   pick(game) {
-    if (this.T.R.lo && this.T.R.lo(this.l, this)) return null; const p = game.player, T = this.T, nP = T.dangDanh(p); let b = null, bd = 1e9; for (const e of T.keThu(this, game)) { let d = dist(e, this); if (d > (e.tru ? 480 : e.group === 'ol' ? 420 : this.sight)) continue; if (e === this.by0) d *= 0.6; if (e === p && nP >= T.maxP && this.tg !== p && this.by0 !== p) d *= 2.8; if (e.tru) d += 260; else if (e.group === 'ol') d += 130; if (d < bd) { bd = d; b = e; } } return b;
+    if (this.T.R.lo && this.T.R.lo(this.l, this)) return null; const p = game.player, T = this.T, nP = T.dangDanh(p); let b = null, bd = 1e9; for (const e of T.keThu(this, game)) { let d = dist(e, this); if (d > (e.tru ? 480 : e.group === 'ol' ? 420 : this.sight)) continue; if (e === this.by0) d *= 0.6; if ((e === p ? nP : e.isNg ? T.dangDanh(e) : 0) >= T.maxP && this.tg !== e && this.by0 !== e) d *= 2.8; if (e.tru) d += 260; else if (e.group === 'ol') d += 130; if (d < bd) { bd = d; b = e; } } return b;
   }
   hitOne(e, k, s, roll) { if (!e || e.dead) return false; if (e.isHero || e.isPlayer) return super.hitOne(e, k, s, roll); if (e.tru) return e.trung(this, k); return this.T.danhQuai(this, e, k); }
   hurt(n, src, o = {}) {
-    const R = this.T.R; n *= (R.chiu ? R.chiu(this.l, this.x, this.y) : 1) / R.he(this.l); if (src && src.isPlayer) this.mineD += n; super.hurt(n, src, o);
+    const R = this.T.R; n *= (R.chiu ? R.chiu(this.l, this.x, this.y) : 1) / R.he(this.l); if (src && src.isPlayer) this.mineD += n; super.hurt(n, src, o); this.traThu(src); }
+  // bị đánh thì quay sang kẻ vừa đánh mình
+  traThu(src) {
     if (!this.dead && src && src !== this && (src.isPlayer || src.isHero)) { this.by0 = src; if (!this.tg || this.tg.tru || this.tg.group === 'ol') { this.tg = src; this.think = 0.8; } }
   }
   update(dt, game) { if (!this.dead) { this.T.nao(this, dt, game); this.dmgK = this.T.R.he(this.l) * (this.T.R.gay ? this.T.R.gay(this.l, this.x, this.y) : 1); } super.update(dt, game); }
@@ -63,13 +65,13 @@ export function tenBinh(ctx, a, col, dau = '') {
 // ---------- TRẬN ----------
 const BUOC = 0.25;
 export class Tran {
-  constructor(R, me, o = {}) { this.R = R; this.L = []; this.me = { me: 1, k: 0, d: 0, tf: 0, st: 0, ...me }; this.acc = 0; this.T0 = o.T0 || 13; this.near = 860; this.far = 1220; this.maxP = o.maxP || 3; this.cap = o.cap || (gfx.touch || gfx.low ? 9 : 14); this.dung = 0; this.nP = [null, 0, 0]; }
+  constructor(R, me, o = {}) { this.R = R; this.L = []; this.me = { me: 1, k: 0, d: 0, tf: 0, st: 0, ...me }; this.acc = 0; this.T0 = o.T0 || 13; this.near = 860; this.far = 1220; this.maxP = o.maxP || 3; this.cap = o.cap || (gfx.touch || gfx.low ? 9 : 14); this.dung = 0; this.nP = new Map(); }
   them(q, team, sid, x, y, o = {}) { const l = { ...q, team, sid, x, y, hp: 1, st: 0, rt: 0, k: 0, d: 0, tf: 0, path: null, pi: 0, vs: null, e: null, h: null, jx: rand(-34, 34), jy: rand(-20, 20), ...o }; this.L.push(l); return l; }
   song(f) { let n = 0; for (const l of this.L) if (!l.st && (!f || f(l))) n++; return n; }
   // sang bản đồ khác: người trên sân cũ trở lại thành số
   moiCanh() { for (const l of this.L) { l.e = null; l.path = null; l.vs = null; } }
   // số người đang nhắm vào p (đệm 0,3 giây)
-  dangDanh(p) { const t = now(); if (this.nP[0] !== p || t - this.nP[2] > 300) { let n = 0; for (const l of this.L) if (l.e && !l.e.dead && l.e.tg === p) n++; this.nP = [p, n, t]; } return this.nP[1]; }
+  dangDanh(p) { const t = now(), q = this.nP.get(p); if (q && t - q[1] <= 300) return q[0]; let n = 0; for (const l of this.L) if (l.e && !l.e.dead && l.e.tg === p) n++; this.nP.set(p, [n, t]); return n; }
   keThu(e, game) {
     const l = e.l, R = this.R, A = []; if (!l) return A; for (const q of this.L) if (q.e && q !== l && !q.st && !q.e.dead && R.thu(l, q)) A.push(q.e); const p = game.player; if (p && !p.dead && !p.hidden && !this.me.st && R.thu(l, this.me)) A.push(p); if (R.vat) for (const v of R.vat(l, e, game)) A.push(v); return A;
   }
@@ -109,13 +111,17 @@ export class Tran {
     if (cho.length && p) { cho.sort((a, b) => a.dp - b.dp); let nf = 0, na = 0; for (const l of here) if (l.e) R.thu(l, me) ? nf++ : na++; const half = Math.ceil(this.cap / 2) + 1;
       for (const l of cho) { const foe = R.thu(l, me); if (real >= this.cap) { let far = null; for (const q of here) if (q.e && q.dp > l.dp + 260 && q.dp > 640 && q.e.tg !== p && (!far || q.dp > far.dp)) far = q; if (!far) break; this.cat(far, game); real--; R.thu(far, me) ? nf-- : na--; }
         if (this.R.phe2 && (foe ? nf : na) >= half) continue; this.hien(l, game); break; } }   // mỗi nhịp dựng nhiều nhất một người để không giật
-    for (const l of this.L) l.nv = 0; for (const l of this.L) if (!l.st && !l.e && l.vs) l.vs.nv++;   // mỗi người ở xa bị nhiều nhất hai người cùng đánh
-    const chat = real >= this.cap;   // quanh người chơi đã đủ người: ai còn là số thì dừng ngoài tầm mắt
+    this.tinhGon(M, dt, sid, real >= this.cap);   // quanh người chơi đã đủ người: ai còn là số thì dừng ngoài tầm mắt
+  }
+  // đã dựng thành người thật (ở đây hoặc ở máy khác) thì không tính bằng số nữa
+  that(l) { return l.e; }
+  tinhGon(M, dt, sid, chat) {
+    const R = this.R; for (const l of this.L) l.nv = 0; for (const l of this.L) if (!l.st && !this.that(l) && l.vs) l.vs.nv++;   // mỗi người ở xa bị nhiều nhất hai người cùng đánh
     for (const [s, A] of M) { const cung = s === sid;
-      for (const l of A) { if (l.e || l.st) continue;
+      for (const l of A) { if (this.that(l) || l.st) continue;
         // giao đấu
-        const q0 = l.vs; if (q0 && (q0.st || q0.e || q0.sid !== s || !R.thu(l, q0) || Math.hypot(q0.x - l.x, q0.y - l.y) > 460)) l.vs = null;
-        if (!l.vs) { let b = null, bd = 260; for (const q of A) if (q !== l && !q.st && !q.e && q.nv < 2 && Math.abs(q.x - l.x) < bd && R.thu(l, q)) { const d = Math.hypot(q.x - l.x, q.y - l.y); if (d < bd) { bd = d; b = q; } } if (b) { l.vs = b; b.nv++; if (!b.vs) { b.vs = l; l.nv++; } } }
+        const q0 = l.vs; if (q0 && (q0.st || this.that(q0) || q0.sid !== s || !R.thu(l, q0) || Math.hypot(q0.x - l.x, q0.y - l.y) > 460)) l.vs = null;
+        if (!l.vs) { let b = null, bd = 260; for (const q of A) if (q !== l && !q.st && !this.that(q) && q.nv < 2 && Math.abs(q.x - l.x) < bd && R.thu(l, q)) { const d = Math.hypot(q.x - l.x, q.y - l.y); if (d < bd) { bd = d; b = q; } } if (b) { l.vs = b; b.nv++; if (!b.vs) { b.vs = l; l.nv++; } } }
         if (l.vs) { const q = l.vs, d = Math.hypot(q.x - l.x, q.y - l.y); l.path = null; if (d > 150) this.buocToi(l, q.x, q.y, 225 * dt, cung, chat); q.hp -= dt / this.T0 * (l.pw * R.he(l) * (R.gay ? R.gay(l, l.x, l.y) : 1)) / (q.pw * R.he(q)) * (R.chiu ? R.chiu(q, q.x, q.y) : 1) * rand(0.6, 1.4); if (q.hp <= 0) this.guc(q, l); continue; }
         l.hp = Math.min(1, l.hp + dt * 0.045); if (R.tai && R.tai(l, dt)) { l.path = null; continue; }
         if (!l.path || l.pi >= l.path.length) { const g = R.dich(l); if (!g) continue; l.path = duong(R.do(s), l.x, l.y, g[0], g[1]); l.pi = 0; }

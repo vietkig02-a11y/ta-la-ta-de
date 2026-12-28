@@ -5,15 +5,15 @@
 //  · Rút thăm: mỗi ngày 3 lượt miễn phí + 7 lượt trả phí giá tăng dần, ra số 1–999. Hết ngày, người giữ số cao nhất nhận toàn bộ bạc rút thăm trả phí của mọi người
 //  Chưa có máy chủ: người chơi khác do máy điều khiển, cùng một vòng (cùng một ngày) thì ai mở cũng ra danh sách giống nhau.
 // ============================================================
-import { askLine } from './olnhap.js?v=491843';
-import { W, H, bus } from './core.js?v=491843';
-import { ui, button, toast, note } from './ui.js?v=491843';
-import { save } from './quest.js?v=491843';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=491843';
-import { art } from './olart.js?v=491843';
-import { rng, BANGS, nameOf } from './olbot.js?v=491843';
-import { emblem } from './olinst.js?v=491843';
-import { serverNews } from './olbao.js?v=491843';
+import { askLine } from './olnhap.js?v=495789';
+import { W, H, bus } from './core.js?v=495789';
+import { ui, button, toast, note } from './ui.js?v=495789';
+import { save } from './quest.js?v=495789';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=495789';
+import { art } from './olart.js?v=495789';
+import { rng, BANGS, nameOf } from './olbot.js?v=495789';
+import { emblem } from './olinst.js?v=495789';
+import { serverNews } from './olbao.js?v=495789';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), P2 = Math.PI * 2;
 const short = n => n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' triệu' : n >= 1e3 ? fmt(n / 1e3) + 'k' : fmt(n);
@@ -26,7 +26,7 @@ export function warPoint(o, win) { const B = o.bang; if (!B) return; B.war = B.w
 export function bangRank(o) {
   const wk = weekOf(), n = new Date(), k = clamp(((n.getDay() + 6) % 7 + n.getHours() / 24 + n.getMinutes() / 1440) / 7, 0.02, 1), B = o && o.bang, mine = B && B.war && B.war.wk === wk ? B.war.pt || 0 : 0;
   const L = BANGS.map(b => { const r = rng(hash('bc', wk, b.id)), t = 150 + r() * 430; return { n: b.n, e: b.e, pt: Math.round(t * k + (B && B.n === b.n ? mine : 0)), mine: !!(B && B.n === b.n) }; });
-  if (B && !BANGS.some(b => b.n === B.n)) L.push({ n: B.n, e: B.em, pt: mine, mine: true }); return L.sort((a, b) => b.pt - a.pt || (a.mine ? -1 : 1));
+  if (B && !BANGS.some(b => b.n === B.n)) L.push({ n: B.n, e: B.em, pt: mine, mine: true }); for (const g of globalThis.__olDsBang ? globalThis.__olDsBang(o) : []) if (!(B && B.gid === g.g) && !L.some(b => b.n === g.n)) L.push({ n: g.n, e: g.e, pt: g.wk === wk ? g.pt : 0, that: 1 }); return L.sort((a, b) => b.pt - a.pt || (a.mine ? -1 : 1));
 }
 export const bangTop = o => bangRank(o)[0];
 
