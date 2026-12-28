@@ -6,14 +6,14 @@
 //  · Tám bang có sẵn do máy làm bang chủ: ai vào cùng bang cũng thành đồng môn thật. Đạo hữu máy vẫn ở lại để một mình cũng chơi được
 //  Tin riêng: gbi mời vào bang · gbx có đơn mới · gbt trả lời ngắn · gby yến tiệc · gbw chiến thư · gbv trả lời chiến thư (vào trận: olwarx.js)
 // ============================================================
-import { bus } from './core.js?v=499614';
-import { toast, note } from './ui.js?v=499614';
-import { save } from './quest.js?v=499614';
-import { HX } from './olx.js?v=499614';
-import { BANGS } from './olbot.js?v=499614';
-import { NET, onNet, toOne, phong, peers, peer, moi, lcMinh, chatPush, cungBang } from './olnet.js?v=499614';
-import { olRefresh } from './online.js?v=499614';
-import { B_MAX, cap, tong, tach, gio, moiS, sachS, gopS, don, giong, nguoiS, coS, laMay, chuS, chucS, TENCHUC, soS, diemS, mayS, xinS, nhatKy } from './olbangs.js?v=499614';
+import { bus } from './core.js?v=500058';
+import { toast, note } from './ui.js?v=500058';
+import { save } from './quest.js?v=500058';
+import { HX } from './olx.js?v=500058';
+import { BANGS } from './olbot.js?v=500058';
+import { NET, onNet, toOne, phong, peers, peer, moi, lcMinh, chatPush, cungBang } from './olnet.js?v=500058';
+import { olRefresh } from './online.js?v=500058';
+import { B_MAX, cap, tong, tach, gio, moiS, sachS, gopS, don, giong, nguoiS, coS, laMay, chuS, chucS, TENCHUC, soS, diemS, mayS, xinS, nhatKy } from './olbangs.js?v=500058';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), chu = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, n), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ten = o => o.nm || 'Ngươi', maOk = v => typeof v === 'string' && /^[\w-]{2,32}$/.test(v) ? v : '';
 export const maMinh = o => o.nid || (o.nid = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join('') + Date.now().toString(36).slice(-4));
@@ -72,7 +72,7 @@ const dongMon = o => o.bang && o.bang.gid ? peers().filter(p => p.i.gid === o.ba
 export const banBang = () => { const o = ol(); return o ? dongMon(o) : []; };
 export const daiDien = o => { const me = NET.ph ? NET.ph.id : ''; return !NET.on || !dongMon(o).some(p => !p.i.hid && p.id < me); };   // một người đứng ra ghi phần chung của bang (mỗi phút, mỗi ngày) để không ghi trùng
 function ghiDs(o) { if (!daiDien(o) || !co) return; const B = o.bang, S = B.s, W = B.war || {}, c = chuS(S), E = [B.n, B.em || 0, B.lv, nguoiS(S).length, c ? S.m[c][0] : '', S.a[0], S.a[1], gio(), 0, W.wk || 0, W.pt || 0], q = DS[B.gid], bo = a => JSON.stringify([...a.slice(0, 7), ...a.slice(8)]); if (q && bo(q) === bo(E) && gio() - q[7] < 6 * 3600) return; if (q) E[7] = sau(q[7]); DS[B.gid] = E; dsT = dsT || now() + 400 + Math.random() * 1500; }
-function guiDs() { if (!dsT || now() < dsT || !P || !NET.on) return; dsT = 0; DS = xepDs(DS); P.keep('bangds', DS); }
+function guiDs() { if (!dsT || now() < dsT || !P || !NET.on || !P.daDoc('bangds')) return; dsT = 0; DS = xepDs(DS); P.keep('bangds', DS); }
 // bang thật trên server, ai đang có người trên mạng xếp trước
 export function dsBang(o, may) {
   const on = {}; for (const p of peers()) if (p.i.gid) on[p.i.gid] = (on[p.i.gid] || 0) + 1; const L = Object.entries(DS).filter(([g, q]) => !q[8] && (may || !laMay(g))).map(([g, q]) => ({ g, n: q[0], e: q[1], lv: q[2], ng: q[3], chu: q[4], tu: q[5], min: q[6], t: q[7], wk: q[9], pt: q[10], on: on[g] || 0 }));
@@ -131,4 +131,4 @@ export function thachBang(game, q) {
 onNet('gbw', ({ game, d, from, p }) => { const o = game && game.state.ol; if (!o || !o.bang || !d || !p.i.gid || o.lv < 20 || game._inst || game._dg || game._kiep) return toOne(from, 'gbv', { ok: 0 }); moi({ k: 'bangchien', from, col: '#ff9a7a', s: `Bang ${chu(d.n, 16)} gửi chiến thư (${d.c | 0} người đang trên mạng)`, ok: () => { globalThis.__olWarHen = { from, t: now() }; toOne(from, 'gbv', { ok: 1 }); toast('Đã nhận chiến thư, chờ vào trận.', true); }, no: () => toOne(from, 'gbv', { ok: 0 }) }); });
 onNet('gbv', ({ game, d, p }) => { const o = game && game.state.ol, q = TH; if (!q || !o || !o.bang || p.i.gid !== q.g || now() - q.t > 45000) return; if (!d || !d.ok) { if (--q.cho <= 0) { TH = null; toast(`${q.n} chưa nhận lời bang chiến.`, false); } return; } TH = null; if (game._inst || game._dg || game._kiep) return; const M = peers().filter(z => z.i.lv >= 20 && z.i.gid && (z.i.gid === q.g || z.i.gid === o.bang.gid)); if (globalThis.__olWarX) globalThis.__olWarX(game, { n: q.n, e: q.e, g: q.g }, M, 1); });
 globalThis.__olBangKhac = bangKhac; globalThis.__olThachBang = thachBang; globalThis.__olMoiBang = moiBang; globalThis.__olXinBang = xinVao; globalThis.__olDaiDien = daiDien;
-export { TENCHUC, nguoiS, chucS, xinS, laMay, B_MAX, cap, tong, needExp } from './olbangs.js?v=499614';
+export { TENCHUC, nguoiS, chucS, xinS, laMay, B_MAX, cap, tong, needExp } from './olbangs.js?v=500058';

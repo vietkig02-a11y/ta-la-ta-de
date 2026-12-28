@@ -5,18 +5,18 @@
 //  Ải ba · Song Ảnh: Si Mị và Võng Lượng; hạ một con thì phải hạ con kia trong 12 giây, không thì nó sống lại
 //  Hai người chơi thật: người mời là chủ phòng (dựng quái, tính ải), máy kia theo; quái, máu, vị trí dùng chung qua oldoi.js. Đi với đạo hữu máy thì tự chạy một mình
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=499614';
-import { SCENES } from './data.js?v=499614';
-import { addText, addFx, pfx } from './combat.js?v=499614';
-import { toast, portrait } from './ui.js?v=499614';
-import { panel, txt, gbar, INK, DIM } from './olui.js?v=499614';
-import { save } from './quest.js?v=499614';
-import { HX } from './olx.js?v=499614';
-import { instKit, actState, reward, instLeave } from './olinst.js?v=499614';
-import { NET, onNet, toOne, toFast, moi, peer, myId } from './olnet.js?v=499614';
-import { dlOf, botDl, day, YEN } from './olyen.js?v=499614';
-import { quaiOf, olBossOf } from './olquai.js?v=499614';
-import { skStrike, skImg } from './olskfx.js?v=499614';
+import { W, H, bus, gfx } from './core.js?v=500058';
+import { SCENES } from './data.js?v=500058';
+import { addText, addFx, pfx } from './combat.js?v=500058';
+import { toast, portrait } from './ui.js?v=500058';
+import { panel, txt, gbar, INK, DIM } from './olui.js?v=500058';
+import { save } from './quest.js?v=500058';
+import { HX } from './olx.js?v=500058';
+import { instKit, actState, reward, instLeave } from './olinst.js?v=500058';
+import { NET, onNet, toOne, toFast, moi, peer, myId } from './olnet.js?v=500058';
+import { dlOf, botDl, day, YEN } from './olyen.js?v=500058';
+import { quaiOf, olBossOf } from './olquai.js?v=500058';
+import { skStrike, skImg } from './olskfx.js?v=500058';
 
 const heal = (p, v) => { const h = Math.round(Math.min(p.maxHp - p.hp, v)); if (h > 0 && !p.dead) { p.hp += h; addText(p.x, p.y - 128, '+' + h.toLocaleString('vi-VN'), '#ffb0c8', 14); } };
 const K = instKit(), { MODE, begin, finish, raise, banner, mob, marksTick, putHero, mmss } = K, G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
