@@ -1,12 +1,14 @@
-// TÀI KHOẢN BẢN ONLINE: hai loại tài khoản dùng song song
-//  · Tài khoản Google (khi olcfg.js có OL_GOOGLE_ID và OL_CLOUD): không mật khẩu, ghi trong sổ là { name, g: mã Google }; nhân vật nằm trong máy và được olgg.js đồng bộ với máy chủ, đổi máy vẫn còn
-//  · Tài khoản đăng ký tự do: tên + mật khẩu, chỉ nằm trong máy này (mật khẩu chỉ lưu muối + băm PBKDF2-SHA256). Muốn mang sang máy khác: chuyển nhân vật sang tài khoản Google (Chức năng → Tài khoản)
-//  · Đăng ký / đăng nhập / đổi tài khoản nhanh trên cùng máy
-import { input } from './core.js?v=475229';
-import { FONT, toast } from './ui.js?v=475229';
-import { ggOn, ggNut, ggVao, ggLay, ggPhien, ggTheo, ggSan, ggTrang, ggNgay } from './olgg.js?v=475229';
+// TÀI KHOẢN BẢN ONLINE: sổ tài khoản trong máy (tld_olaccs) ghi ba loại
+//  · { name, g: mã Google }   tài khoản Google
+//  · { name, s: 1 }           tài khoản tên + mật khẩu đăng ký trên máy chủ: sang máy khác gõ đúng tên và mật khẩu là có nhân vật. Mật khẩu không lưu trong máy
+//  · { name, salt, hash }     tài khoản cũ chỉ nằm trong máy này (từ trước khi có máy chủ, hoặc khi olcfg.js chưa có OL_CLOUD). Đăng nhập lần tới là được đưa lên máy chủ;
+//                             tên đã có người khác đăng ký thì người chơi đặt tên mới, nhân vật đi theo
+//  Cả ba loại: nhân vật nằm trong máy như cũ; hai loại đầu được olgg.js đồng bộ với máy chủ
+import { input } from './core.js?v=476991';
+import { FONT, toast } from './ui.js?v=476991';
+import { ggOn, mkOn, ggNut, ggVao, ggLay, ggPhien, ggTheo, ggSan, ggTrang, ggNgay, chuanTen, mkDk, mkVao, mkDoi } from './olgg.js?v=476991';
 
-const ACCS = 'tld_olaccs', CUR = 'tld_olcur', LEGACY = 'talatade_online_v2', SUF = ['', '#1', '#2', '#cur'];   // tối đa 3 nhân vật mỗi tài khoản
+const ACCS = 'tld_olaccs', CUR = 'tld_olcur', SAU = 'tld_ollen_sau', LEGACY = 'talatade_online_v2', SUF = ['', '#1', '#2', '#cur'];   // tối đa 3 nhân vật mỗi tài khoản
 const keyOf = n => 'tld_olacc_' + n.toLowerCase();
 const enc = new TextEncoder();
 const b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -16,36 +18,70 @@ async function pbk(pass, salt, bits = 256) { const k = await crypto.subtle.impor
   return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' }, k, bits)); }
 
 export const curAcc = () => globalThis.__olAcc || '';
-// lời nhắn và câu hỏi của phần đồng bộ Google
-const GG = { bao: m => { try { toast(m); } catch (e) { /* chưa vào game */ } }, hoi: () => Promise.resolve(confirm('Tài khoản Google này đã có nhân vật trên máy chủ, khác với bản trong máy này.\n\nOK: dùng bản trên máy chủ (bản trong máy này bị thay).\nHủy: giữ bản trong máy này và ghi đè lên máy chủ.')) };
-let raSau = false, muonSau = false;   // lần useAcc kế tiếp: bỏ phiên Google trên máy chủ (đổi tài khoản) · đang ở trong game nên không được thay bản lưu
+// lời nhắn và câu hỏi của phần đồng bộ với máy chủ
+const GG = { bao: m => { try { toast(m); } catch (e) { /* chưa vào game */ } }, hoi: () => Promise.resolve(confirm('Tài khoản này đã có nhân vật trên máy chủ, khác với bản trong máy này.\n\nOK: dùng bản trên máy chủ (bản trong máy này bị thay).\nHủy: giữ bản trong máy này và ghi đè lên máy chủ.')) };
+let raSau = false, muonSau = false;   // lần useAcc kế tiếp: bỏ phiên trên máy chủ (đổi tài khoản) · đang ở trong game nên không được thay bản lưu
 export function useAcc(name) {
   globalThis.__olAcc = name; globalThis.__olKey = name ? keyOf(name) : null; try { name ? localStorage.setItem(CUR, name) : localStorage.removeItem(CUR); } catch (e) {}
-  const a = name && accs()[name.toLowerCase()]; ggTheo(a && a.g ? keyOf(a.name) : null, { ...GG, ra: raSau, muon: muonSau }); raSau = muonSau = false;
+  const a = name && accs()[name.toLowerCase()]; ggTheo(a && (a.g || a.s) ? keyOf(a.name) : null, { ...GG, ra: raSau, muon: muonSau }); raSau = muonSau = false;
 }
 export const ggCho = () => ggSan();   // màn hình đầu chờ lần so với máy chủ xong rồi mới vào game
 // tự vào lại tài khoản dùng lần trước trên máy này (đã nhập mật khẩu lúc đó)
 { let c = ''; try { c = localStorage.getItem(CUR) || ''; } catch (e) {} if (c && accs()[c.toLowerCase()]) useAcc(accs()[c.toLowerCase()].name); }
 
 const NAME_RE = /^[\p{L}\p{N} ]{2,16}$/u;
+const coi = a => !!a && !a.g && !a.s;   // tài khoản cũ chỉ nằm trong máy
+const khopMay = async (a, pass) => !!(a && a.hash && b64(await pbk(pass, unb64(a.salt))) === a.hash);
+const doiKhoa = (tu, den) => { for (const sf of SUF) { const v = localStorage.getItem(tu + sf); if (v != null) { localStorage.setItem(den + sf, v); localStorage.removeItem(tu + sf); } } };   // dời bản lưu sang khóa khác
+// tài khoản máy chủ vừa đăng ký / đăng nhập xong: ghi vào sổ rồi dùng luôn · cu: mục cũ trong sổ được đưa lên (bản lưu của nó đi theo, kể cả khi tên đổi) · giua: đang ở trong game
+async function nhanTK(r, cu, giua) {
+  const A = accs(), k = r.ten.toLowerCase();
+  if (cu && cu.name.toLowerCase() !== k) { try { doiKhoa(keyOf(cu.name), keyOf(r.ten)); } catch (e) { /* máy đầy */ } delete A[cu.name.toLowerCase()]; }
+  A[k] = { name: r.ten, s: 1, created: (cu && cu.created) || (A[k] && A[k].created) || Date.now() }; putAccs(A);
+  ggPhien(keyOf(r.ten), r.tok); muonSau = !!giua; useAcc(r.ten); await ggSan(8000); return r.ten;
+}
+// tài khoản trong máy trùng tên với tài khoản máy chủ của người khác vừa đăng nhập trên máy này: đổi tên bản trong máy để hai bên không lẫn bản lưu
+function deRieng(a) { const A = accs(); let i = 1, n; do n = a.name.slice(0, 13).trim() + ' ' + ++i; while (A[n.toLowerCase()]); try { doiKhoa(keyOf(a.name), keyOf(n)); } catch (e) { /* máy đầy */ } delete A[a.name.toLowerCase()]; A[n.toLowerCase()] = { ...a, name: n }; putAccs(A); }
 export async function register(name, pass, takeLegacy) {
-  name = name.trim().replace(/\s+/g, ' '); const A = accs(), k = name.toLowerCase();
+  name = chuanTen(name); const A = accs(), k = name.toLowerCase();
   if (!NAME_RE.test(name)) throw new Error('Tên 2–16 ký tự, chỉ gồm chữ, số, khoảng trắng.');
   if (pass.length < 8) throw new Error('Mật khẩu ít nhất 8 ký tự.');
   if (A[k]) throw new Error('Tên này đã có trên máy, hãy đăng nhập.');
-  const salt = crypto.getRandomValues(new Uint8Array(16)); A[k] = { name, salt: b64(salt), hash: b64(await pbk(pass, salt)), created: Date.now() }; putAccs(A);
-  if (takeLegacy) { try { for (const sf of SUF) { const s = localStorage.getItem(LEGACY + sf); if (s) localStorage.setItem(keyOf(name) + sf, s); } } catch (e) {} }
-  useAcc(name); return name;
+  const lay = n => { if (takeLegacy) { try { for (const sf of SUF) { const v = localStorage.getItem(LEGACY + sf); if (v) localStorage.setItem(keyOf(n) + sf, v); } } catch (e) { /* máy đầy */ } } };
+  if (mkOn()) { const r = await mkDk(name, pass); lay(r.ten); return nhanTK(r); }
+  const salt = crypto.getRandomValues(new Uint8Array(16)); A[k] = { name, salt: b64(salt), hash: b64(await pbk(pass, salt)), created: Date.now() }; putAccs(A); lay(name); useAcc(name); return name;
 }
-export async function loginLocal(name, pass) {
-  const A = accs(), a = A[name.trim().toLowerCase()]; if (!a) throw new Error('Không có tài khoản này trên máy. Hãy đăng ký.');
-  if (a.g) throw new Error('Đây là tài khoản Google: bấm nút "Đăng nhập bằng Google".');
-  if (b64(await pbk(pass, unb64(a.salt))) !== a.hash) throw new Error('Sai mật khẩu.');
-  useAcc(a.name); return a.name;
+// giua: đăng nhập lại / đưa tài khoản lên máy chủ giữa lúc chơi (không được thay bản lưu đang chơi)
+export async function loginLocal(name, pass, giua) {
+  const A = accs(), a = A[chuanTen(name).toLowerCase()] || A[name.trim().toLowerCase()];
+  if (a && a.g) throw new Error('Đây là tài khoản Google: bấm nút "Đăng nhập bằng Google".');
+  if (!mkOn()) { if (!a) throw new Error('Không có tài khoản này trên máy. Hãy đăng ký.'); if (!await khopMay(a, pass)) throw new Error('Sai mật khẩu.'); useAcc(a.name); return a.name; }
+  if (!chuanTen(name)) throw new Error('Hãy nhập tên tài khoản.'); if (!pass) throw new Error('Hãy nhập mật khẩu.');
+  const cu = coi(a) && await khopMay(a, pass); let r;   // cu: đây là tài khoản cũ trong máy và mật khẩu đúng
+  try { r = await mkVao(a ? a.name : name, pass); } catch (e) {
+    if (e.s === 404 && cu) { let q; try { q = await mkDk(a.name, pass); } catch (e2) { if (e2.s !== 409) throw e2; e.s = 401; } if (q) return nhanTK(q, a, giua); }   // máy chủ chưa có tên này: đưa tài khoản trong máy lên
+    if (e.s === 404) throw new Error(coi(a) ? 'Sai mật khẩu.' : 'Chưa có tài khoản này. Hãy bấm Đăng ký.');
+    if (e.s === 401 && cu) { const er = new Error(`Tên "${a.name}" đã có người khác đăng ký trên máy chủ.`); er.trung = a.name; throw er; }
+    if (e.mang && cu) { useAcc(a.name); GG.bao('Chưa nối được máy chủ: tài khoản này tạm thời chỉ lưu trong máy.'); return a.name; }
+    throw e;
+  }
+  if (coi(a) && !cu) deRieng(a);
+  return nhanTK(r, cu ? a : null, giua);
 }
-export async function changePass(name, oldP, newP) { await loginLocal(name, oldP); if (newP.length < 8) throw new Error('Mật khẩu mới ít nhất 8 ký tự.');
-  const A = accs(), salt = crypto.getRandomValues(new Uint8Array(16)); A[name.toLowerCase()] = { ...A[name.toLowerCase()], salt: b64(salt), hash: b64(await pbk(newP, salt)) }; putAccs(A); }
-export function accList() { return Object.values(accs()).map(a => { let lv = 0, cls = '', n = 0; for (const sf of SUF.slice(0, 3)) { try { const s = JSON.parse(localStorage.getItem(keyOf(a.name) + sf)); if (!s || !s.ol) continue; n++; if (s.ol.lv > lv) { lv = s.ol.lv; cls = s.ol.cls; } } catch (e) {} } return { name: a.name, lv, cls, n, g: !!a.g }; }); }
+// tài khoản cũ trong máy trùng tên người khác trên máy chủ: đăng ký tên mới, nhân vật đi theo
+export async function lenTenMoi(cuTen, moiTen, pass, giua) {
+  const A = accs(), a = A[cuTen.toLowerCase()]; moiTen = chuanTen(moiTen);
+  if (!coi(a) || !await khopMay(a, pass)) throw new Error('Sai mật khẩu.');
+  if (!NAME_RE.test(moiTen)) throw new Error('Tên 2–16 ký tự, chỉ gồm chữ, số, khoảng trắng.');
+  if (A[moiTen.toLowerCase()]) throw new Error('Tên này đã có trên máy.');
+  return nhanTK(await mkDk(moiTen, pass), a, giua);
+}
+export async function changePass(name, oldP, newP) {
+  const A = accs(), a = A[name.toLowerCase()]; if (newP.length < 8) throw new Error('Mật khẩu mới ít nhất 8 ký tự.');
+  if (a && a.s) return mkDoi(a.name, oldP, newP);
+  if (!await khopMay(a, oldP)) throw new Error('Sai mật khẩu.'); const salt = crypto.getRandomValues(new Uint8Array(16)); A[name.toLowerCase()] = { ...a, salt: b64(salt), hash: b64(await pbk(newP, salt)) }; putAccs(A);
+}
+export function accList() { return Object.values(accs()).map(a => { let lv = 0, cls = '', n = 0; for (const sf of SUF.slice(0, 3)) { try { const s = JSON.parse(localStorage.getItem(keyOf(a.name) + sf)); if (!s || !s.ol) continue; n++; if (s.ol.lv > lv) { lv = s.ol.lv; cls = s.ol.cls; } } catch (e) {} } return { name: a.name, lv, cls, n, g: !!a.g, s: !!a.s }; }); }
 
 // ---------- đăng nhập Google ----------
 const tenHop = (t, i) => { let n = String(t || '').normalize('NFC').replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 13).trim(); if (n.length < 2) n = 'Google'; return i ? n + ' ' + i : n; };
@@ -77,51 +113,78 @@ function box(html) {
 export function hideAcc() { if (el && el.parentNode) el.parentNode.removeChild(el); el = null; input.keys.clear(); }
 const INP = 'width:100%;box-sizing:border-box;margin:5px 0 9px;padding:10px;font:16px inherit;background:#120c08;color:#f3e9d2;border:1px solid #8a6a3a;border-radius:8px';
 const BT = 'flex:1;padding:10px;margin:4px;font:bold 15px inherit;border-radius:8px;border:1px solid #d9b56a;cursor:pointer';
+// đăng nhập / đưa lên máy chủ từ một khung có ô mật khẩu; tên đã có người khác đăng ký thì hỏi tên mới. Trả về tên tài khoản, hoặc null nếu người chơi thôi
+async function vaoHoiTen(name, pass, giua) {
+  try { return await loginLocal(name, pass, giua); } catch (e) {
+    if (!e.trung) throw e; const n = prompt(e.message + '\n\nĐặt tên mới cho tài khoản trong máy này để đưa lên máy chủ. Nhân vật giữ nguyên, mật khẩu như cũ:'); if (n == null) return null;
+    return lenTenMoi(e.trung, n, pass, giua);
+  }
+}
 // màn tài khoản ở màn hình đầu. onIn(name) → vào game của tài khoản đó; onGuest() → chơi không tài khoản (bản lưu cũ)
 export function showAcc(onIn, onGuest, onBack) {
-  const L = accList(), legacy = (() => { try { return !!localStorage.getItem(LEGACY); } catch (e) { return false; } })();
+  const L = accList(), legacy = (() => { try { return !!localStorage.getItem(LEGACY); } catch (e) { return false; } })(), mk = mkOn();
   const $ = box(`<div style="text-align:center;font:bold 24px ${FONT};color:#d9b56a">Tài khoản Bản Online</div>
     <div style="text-align:center;font-size:12px;color:#b9ab8e;margin:4px 0 10px">Mỗi tài khoản tối đa 3 nhân vật.</div>
-    ${ggOn() ? `<div id="aGg" style="display:flex;justify-content:center;min-height:44px;color-scheme:light"></div><div style="text-align:center;font-size:12px;color:#b9ab8e;margin:6px 0 10px">Đăng nhập Google: nhân vật lưu trên máy chủ, đổi máy vẫn còn.<br>— hoặc dùng tài khoản lưu trong máy này —</div>` : ''}
-    ${L.length ? `<div style="font-size:13px;color:#d9b56a;margin-bottom:4px">Tài khoản trên máy này</div><div id="aL" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${L.map(a => `<button data-n="${a.name}" style="padding:6px 10px;border-radius:8px;border:1px solid #8a6a3a;background:#1e1610;color:#f3e9d2;font:14px inherit;cursor:pointer">${a.name}${a.g ? ' (Google)' : ''}${a.lv ? ` · ${a.n} nhân vật · ${CLS_NAME[a.cls] || ''} cấp ${a.lv}` : ' · chưa có nhân vật'}</button>`).join('')}</div>` : ''}
+    ${ggOn() ? `<div id="aGg" style="display:flex;justify-content:center;min-height:44px;color-scheme:light"></div><div style="text-align:center;font-size:12px;color:#b9ab8e;margin:6px 0 10px">— hoặc dùng tên và mật khẩu —</div>` : ''}
+    ${L.length ? `<div style="font-size:13px;color:#d9b56a;margin-bottom:4px">Tài khoản trên máy này</div><div id="aL" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${L.map(a => `<button data-n="${a.name}" style="padding:6px 10px;border-radius:8px;border:1px solid #8a6a3a;background:#1e1610;color:#f3e9d2;font:14px inherit;cursor:pointer">${a.name}${a.g ? ' (Google)' : ''}${a.lv ? ` · ${a.n} nhân vật · ${CLS_NAME[a.cls] || ''} cấp ${a.lv}` : ' · chưa có nhân vật'}${mk && !a.g && !a.s ? ' · chỉ trong máy' : ''}</button>`).join('')}</div>` : ''}
     <label>Tên tài khoản</label><input id="aN" maxlength="16" style="${INP}" autocomplete="username">
     <label>Mật khẩu <span style="font-size:12px;color:#b9ab8e">(tạo mới: ít nhất 8 ký tự)</span></label><input id="aP" type="password" maxlength="64" style="${INP}" autocomplete="current-password">
     ${legacy && !L.length ? `<label style="font-size:13px;color:#ffe9b0"><input id="aG" type="checkbox" checked> Gắn nhân vật đang chơi (chưa có tài khoản) vào tài khoản mới</label>` : ''}
     <div id="aE" style="min-height:20px;color:#ff9a7a;font-size:14px;margin:4px 0"></div>
     <div style="display:flex"><button id="aI" style="${BT};background:#8a1c14;color:#fff">Đăng nhập</button><button id="aR" style="${BT};background:#3a2a18;color:#f3e9d2">Đăng ký</button></div>
     <div style="display:flex"><button id="aO" style="${BT};background:#1e1610;color:#b9ab8e">Chơi không tài khoản</button><button id="aB" style="${BT};background:#1e1610;color:#b9ab8e;flex:0.5">Quay lại</button></div>
-    <div style="font-size:12px;color:#b9ab8e;margin-top:6px">Tài khoản mật khẩu chỉ nằm trong máy này: đổi máy hoặc xóa dữ liệu trình duyệt là mất, quên mật khẩu thì không mở lại được. Muốn giữ lâu dài hãy đăng nhập Google.</div>`);
+    <div style="font-size:12px;color:#b9ab8e;margin-top:6px">${mk ? 'Tài khoản và nhân vật lưu trên máy chủ: sang máy khác, đăng nhập đúng tên và mật khẩu là có nhân vật. Game không thu email nên quên mật khẩu thì không lấy lại được.' : 'Tài khoản mật khẩu chỉ nằm trong máy này: đổi máy hoặc xóa dữ liệu trình duyệt là mất, quên mật khẩu thì không mở lại được.'}
+    ${mk ? ' <a href="quyen-rieng-tu.html" target="_blank" rel="noopener" style="color:#9fd0ff">Quyền riêng tư</a>' : ''}</div>`);
   const err = s => { $('aE').textContent = s; };
   for (const b of el.querySelectorAll('#aL button')) b.onclick = () => { if (L.find(a => a.name === b.dataset.n && a.g)) return err('Tài khoản Google: bấm nút "Đăng nhập bằng Google" ở trên.'); $('aN').value = b.dataset.n; $('aP').focus(); };
-  const run = async f => { err('Đang xử lý…'); try { const n = await f(); hideAcc(); onIn(n); } catch (e) { err(e.message || String(e)); } };
+  let ban = false;   // đang chờ máy chủ: không nhận bấm lần nữa
+  const run = async f => { if (ban) return; ban = true; err('Đang xử lý…'); try { const n = await f(); if (n == null) { ban = false; return err(''); } hideAcc(); onIn(n); } catch (e) { ban = false; if (el) err(e.message || String(e)); } };
   if ($('aGg')) ggNut($('aGg'), c => run(() => loginGoogle(c, $('aG') && $('aG').checked ? LEGACY : null))).catch(e => { if ($('aGg')) $('aGg').textContent = e.message; });
-  $('aI').onclick = () => run(() => loginLocal($('aN').value, $('aP').value));
+  $('aI').onclick = () => run(() => vaoHoiTen($('aN').value, $('aP').value));
   $('aR').onclick = () => run(() => register($('aN').value, $('aP').value, $('aG') && $('aG').checked));
   $('aP').addEventListener('keydown', e => { if (e.key === 'Enter') $('aI').click(); });
   $('aO').onclick = () => { hideAcc(); useAcc(''); onGuest(); };
   $('aB').onclick = () => { hideAcc(); onBack && onBack(); };
   setTimeout(() => $('aN').focus(), 50);
 }
-// trong game: xem tài khoản, tình trạng lưu trên máy chủ, đổi mật khẩu, chuyển nhân vật sang Google, đổi tài khoản
+// bấm "Vào game" bằng tài khoản cũ chỉ nằm trong máy: mời đưa lên máy chủ (mỗi ngày hỏi một lần). Trả về true nếu đã hiện lời mời; xong() được gọi khi người chơi đưa lên xong hoặc để sau
+export function moiLen(name, xong) {
+  const a = accs()[String(name || '').toLowerCase()]; if (!mkOn() || !coi(a)) return false; try { if (Date.now() - (+localStorage.getItem(SAU) || 0) < 86400e3) return false; } catch (e) { /* không đọc được thì cứ hỏi */ }
+  const $ = box(`<div style="text-align:center;font:bold 22px ${FONT};color:#d9b56a">Đưa tài khoản lên máy chủ</div>
+    <div style="font-size:14px;color:#f3e9d2;margin:8px 0">Tài khoản <b style="color:#9fe68a">${a.name}</b> mới chỉ nằm trong máy này. Đưa lên máy chủ thì sang máy khác, đăng nhập đúng tên và mật khẩu là có nhân vật.</div>
+    <label>Mật khẩu của tài khoản này</label><input id="lP" type="password" maxlength="64" style="${INP}" autocomplete="current-password">
+    <div id="lE" style="min-height:20px;color:#ff9a7a;font-size:14px;margin:4px 0"></div>
+    <div style="display:flex"><button id="lOk" style="${BT};background:#8a1c14;color:#fff">Đưa lên máy chủ</button><button id="lSau" style="${BT};background:#1e1610;color:#b9ab8e;flex:0.6">Để sau</button></div>`);
+  let ban = false; const err = s => { if ($('lE')) $('lE').textContent = s; };
+  $('lOk').onclick = async () => { if (ban) return; ban = true; err('Đang xử lý…'); try { const n = await vaoHoiTen(a.name, $('lP').value); if (n == null) { ban = false; return err(''); } hideAcc(); xong(); } catch (e) { ban = false; err(e.message || String(e)); } };
+  $('lP').addEventListener('keydown', e => { if (e.key === 'Enter') $('lOk').click(); });
+  $('lSau').onclick = () => { try { localStorage.setItem(SAU, String(Date.now())); } catch (e) { /* máy đầy */ } hideAcc(); xong(); };
+  setTimeout(() => $('lP') && $('lP').focus(), 50); return true;
+}
+// trong game: xem tài khoản, tình trạng lưu trên máy chủ, đổi mật khẩu, đưa tài khoản cũ lên máy chủ hoặc sang Google, đổi tài khoản
 export function showAccMenu(onSwitch) {
-  const n = curAcc(), gg = !!(n && (accs()[n.toLowerCase()] || {}).g), T = gg ? ggTrang() : null, tt = T ? T.tt : 'het';
+  const n = curAcc(), a = (n && accs()[n.toLowerCase()]) || {}, gg = !!a.g, sv = !!a.s, chu = gg || sv, cu = !!n && !chu, mk = mkOn(), T = chu ? ggTrang() : null, tt = T ? T.tt : 'het';
   const $ = box(`<div style="text-align:center;font:bold 22px ${FONT};color:#d9b56a">Tài khoản</div>
     <div style="text-align:center;margin:6px 0 12px">${n ? `Đang dùng: <b style="color:#9fe68a">${n}</b>${gg ? ' (Google)' : ''}` : '<span style="color:#ffcf6a">Đang chơi không tài khoản</span>'}</div>
-    ${gg ? `<div style="text-align:center;font-size:14px;margin-bottom:8px">Lưu trên máy chủ: <b id="mTt" style="color:${tt === 'ok' ? '#9fe68a' : '#ffcf6a'}">${ggOn() ? TT[tt] : 'đang tắt'}</b>${T && T.luc ? ` · lần gần nhất ${new Date(T.luc).toLocaleTimeString('vi-VN')}` : ''}</div>
-    ${ggOn() && tt === 'het' ? `<div id="mGg" style="display:flex;justify-content:center;min-height:44px;margin-bottom:8px;color-scheme:light"></div>` : ggOn() ? `<div style="display:flex"><button id="mN" style="${BT};background:#1e2a36;color:#cfe6ff">Lưu lên máy chủ ngay</button></div>` : ''}` : n ? `<label>Mật khẩu hiện tại (để đổi mật khẩu)</label><input id="mP" type="password" maxlength="64" style="${INP}">
-    <div style="display:flex"><button id="mC" style="${BT};background:#3a2a18;color:#f3e9d2">Đổi mật khẩu</button></div>
-    ${ggOn() ? `<div style="font-size:13px;color:#b9ab8e;margin:8px 0 4px">Chuyển nhân vật của tài khoản này sang tài khoản Google (lưu trên máy chủ, đổi máy vẫn còn):</div><div id="mGc" style="display:flex;justify-content:center;min-height:44px;color-scheme:light"></div>` : ''}` : `<div style="font-size:13px;color:#b9ab8e">Về màn hình đầu → Bản Online để tạo tài khoản và gắn nhân vật này vào.</div>`}
+    ${chu ? `<div style="text-align:center;font-size:14px;margin-bottom:8px">Lưu trên máy chủ: <b id="mTt" style="color:${tt === 'ok' ? '#9fe68a' : '#ffcf6a'}">${mk ? TT[tt] : 'đang tắt'}</b>${T && T.luc ? ` · lần gần nhất ${new Date(T.luc).toLocaleTimeString('vi-VN')}` : ''}</div>` : ''}
+    ${chu && mk && tt !== 'het' ? `<div style="display:flex"><button id="mN" style="${BT};background:#1e2a36;color:#cfe6ff">Lưu lên máy chủ ngay</button></div>` : ''}
+    ${gg && ggOn() && tt === 'het' ? `<div id="mGg" style="display:flex;justify-content:center;min-height:44px;margin-bottom:8px;color-scheme:light"></div>` : ''}
+    ${sv && mk && tt === 'het' ? `<label>Mật khẩu</label><input id="mP" type="password" maxlength="64" style="${INP}" autocomplete="current-password"><div style="display:flex"><button id="mVl" style="${BT};background:#8a1c14;color:#fff">Đăng nhập lại</button></div>` : ''}
+    ${(sv && mk && tt !== 'het') || (cu && !mk) ? `<label>Mật khẩu hiện tại (để đổi mật khẩu)</label><input id="mP" type="password" maxlength="64" style="${INP}" autocomplete="current-password"><div style="display:flex"><button id="mC" style="${BT};background:#3a2a18;color:#f3e9d2">Đổi mật khẩu</button></div>` : ''}
+    ${cu && mk ? `<div style="font-size:13px;color:#ffe9b0;margin:4px 0">Tài khoản này mới chỉ nằm trong máy. Nhập mật khẩu để đưa lên máy chủ, sang máy khác vẫn còn nhân vật:</div><input id="mP" type="password" maxlength="64" style="${INP}" autocomplete="current-password"><div style="display:flex"><button id="mL" style="${BT};background:#8a1c14;color:#fff">Đưa lên máy chủ</button></div>` : ''}
+    ${cu && ggOn() ? `<div style="font-size:13px;color:#b9ab8e;margin:8px 0 4px">Hoặc chuyển nhân vật của tài khoản này sang tài khoản Google:</div><div id="mGc" style="display:flex;justify-content:center;min-height:44px;color-scheme:light"></div>` : ''}
+    ${n ? '' : `<div style="font-size:13px;color:#b9ab8e">Về màn hình đầu → Bản Online để tạo tài khoản và gắn nhân vật này vào.</div>`}
     <div id="mE" style="min-height:20px;color:#ff9a7a;font-size:14px"></div>
     <div style="display:flex"><button id="mS" style="${BT};background:#8a1c14;color:#fff">Đổi tài khoản</button><button id="mB" style="${BT};background:#1e1610;color:#b9ab8e">Đóng</button></div>`);
-  const err = s => { $('mE').style.color = '#ff9a7a'; $('mE').textContent = s; };
-  const xanh = s => { $('mE').style.color = '#9fe68a'; $('mE').textContent = s; };
-  if (gg) {
-    if ($('mN')) $('mN').onclick = () => { err('Đang gửi…'); ggNgay().then(() => { const q = ggTrang(); q && q.tt === 'ok' ? xanh('Đã lưu lên máy chủ.') : err('Chưa lưu được: ' + (q ? TT[q.tt] : 'chưa đăng nhập') + '.'); }); };
-    if ($('mGg')) ggNut($('mGg'), c => { err('Đang xử lý…'); loginGoogle(c, null, n).then(() => { hideAcc(); showAccMenu(onSwitch); }, e => err(e.message)); }).catch(e => err(e.message));
-  } else if (n) {
-    if ($('mGc')) ggNut($('mGc'), c => { err('Đang xử lý…'); globalThis.__olLuuNgay && globalThis.__olLuuNgay(); loginGoogle(c, keyOf(n)).then(() => { hideAcc(); location.reload(); }, e => err(e.message)); }).catch(e => err(e.message));
-    $('mC').onclick = () => { const np = prompt('Mật khẩu mới (ít nhất 8 ký tự):'); if (np == null) return; changePass(n, $('mP').value, np).then(() => { $('mE').style.color = '#9fe68a'; $('mE').textContent = 'Đã đổi mật khẩu.'; }, e => err(e.message)); };
-  }
-  $('mS').onclick = () => { hideAcc(); raSau = gg; onSwitch(); };
+  const err = s => { if ($('mE')) { $('mE').style.color = '#ff9a7a'; $('mE').textContent = s; } };
+  const xanh = s => { if ($('mE')) { $('mE').style.color = '#9fe68a'; $('mE').textContent = s; } };
+  const luuNgay = () => { try { globalThis.__olLuuNgay && globalThis.__olLuuNgay(); } catch (e) { /* chưa vào game */ } };
+  if ($('mN')) $('mN').onclick = () => { err('Đang gửi…'); luuNgay(); ggNgay().then(() => { const q = ggTrang(); q && q.tt === 'ok' ? xanh('Đã lưu lên máy chủ.') : err('Chưa lưu được: ' + (q ? TT[q.tt] : 'chưa đăng nhập') + '.'); }); };
+  if ($('mGg')) ggNut($('mGg'), c => { err('Đang xử lý…'); loginGoogle(c, null, n).then(() => { hideAcc(); showAccMenu(onSwitch); }, e => err(e.message)); }).catch(e => err(e.message));
+  if ($('mVl')) $('mVl').onclick = () => { err('Đang xử lý…'); loginLocal(n, $('mP').value, true).then(() => { hideAcc(); showAccMenu(onSwitch); }, e => err(e.message)); };
+  if ($('mC')) $('mC').onclick = () => { const cuP = $('mP').value, np = prompt('Mật khẩu mới (ít nhất 8 ký tự):'); if (np == null) return; err('Đang xử lý…'); changePass(n, cuP, np).then(() => xanh(sv ? 'Đã đổi mật khẩu. Các máy khác sẽ phải đăng nhập lại.' : 'Đã đổi mật khẩu.'), e => err(e.message)); };
+  if ($('mL')) $('mL').onclick = () => { err('Đang xử lý…'); luuNgay(); vaoHoiTen(n, $('mP').value, true).then(t => { if (t == null) return err(''); hideAcc(); location.reload(); }, e => err(e.message)); };
+  if ($('mGc')) ggNut($('mGc'), c => { err('Đang xử lý…'); luuNgay(); loginGoogle(c, keyOf(n)).then(() => { hideAcc(); location.reload(); }, e => err(e.message)); }).catch(e => err(e.message));
+  $('mS').onclick = () => { hideAcc(); raSau = chu; onSwitch(); };
   $('mB').onclick = () => hideAcc();
 }

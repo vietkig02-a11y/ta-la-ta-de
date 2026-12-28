@@ -1,15 +1,16 @@
 // ============================================================
-// ĐĂNG NHẬP GOOGLE VÀ BẢN LƯU TRÊN MÁY CHỦ (bản Online). Chỉ chạy khi js/olcfg.js có đủ OL_GOOGLE_ID và OL_CLOUD; máy chủ: server/src/taikhoan.js
+// TÀI KHOẢN VÀ BẢN LƯU TRÊN MÁY CHỦ (bản Online). Chạy khi js/olcfg.js có OL_CLOUD (nút Google cần thêm OL_GOOGLE_ID); máy chủ: server/src/taikhoan.js
+//  · Tài khoản tên + mật khẩu: mật khẩu được băm ngay trong máy (PBKDF2 120.000 vòng, muối theo tên) rồi mới gửi đi; máy chủ không bao giờ thấy mật khẩu thật
 //  · Nút Google do chính Google vẽ (accounts.google.com/gsi/client). Bấm xong Google trả một mã, game gửi mã đó cho máy chủ; máy chủ tự kiểm rồi cấp phiên đăng nhập
 //  · Game vẫn đọc, ghi nhân vật trong máy như cũ. Phần này đứng ngoài: 30 giây một lần, và lúc rời trang, ô nhân vật nào đổi thì gửi lên máy chủ
 //  · Lúc đăng nhập và lúc mở trang: so số rev với máy chủ. Máy chủ mới hơn (đã chơi ở máy khác) thì lấy về; cả hai cùng đổi thì hỏi người chơi giữ bản nào
 //  · Đang chơi mà máy khác lưu đè (409) thì máy này ngừng gửi và báo tải lại trang, không tự ghi đè lên nhau
 //  Trạng thái tt: 'cho' chưa so được với máy chủ · 'ok' · 'lech' máy khác vừa lưu · 'het' phiên hết hạn · 'tuchoi' máy chủ không nhận bản lưu
 // ============================================================
-import { OL_GOOGLE_ID, OL_CLOUD } from './olcfg.js?v=475229';
+import { OL_GOOGLE_ID, OL_CLOUD } from './olcfg.js?v=476991';
 
 const CLOUD = String(OL_CLOUD || '').replace(/\/+$/, ''), O = 3, NHIP = 30000;
-export const ggOn = () => !!(OL_GOOGLE_ID && CLOUD);
+export const ggOn = () => !!(OL_GOOGLE_ID && CLOUD), mkOn = () => !!CLOUD;
 async function goi(m, p, tok, body, keep) {
   const txt = body ? JSON.stringify(body) : undefined; let r;
   try { r = await fetch(CLOUD + p, { method: m, headers: { ...(tok ? { Authorization: 'Bearer ' + tok } : {}), ...(txt ? { 'content-type': 'application/json' } : {}) }, body: txt, keepalive: !!keep && (!txt || new Blob([txt]).size < 60000) }); }
@@ -30,6 +31,15 @@ export async function ggNut(el, onCred) {
 export const ggVao = cred => goi('POST', '/auth/google', null, { credential: cred });
 export const ggLay = tok => goi('GET', '/save', tok);
 
+// ---------- tài khoản tên + mật khẩu ----------
+const hex = u => [...u].map(b => b.toString(16).padStart(2, '0')).join('');
+export const chuanTen = t => String(t || '').normalize('NFC').trim().replace(/\s+/g, ' ');
+async function mkBam(ten, pass) { const E = new TextEncoder(), k = await crypto.subtle.importKey('raw', E.encode(pass), 'PBKDF2', false, ['deriveBits']);
+  return hex(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: E.encode('tld-mk-v1:' + chuanTen(ten).toLowerCase()), iterations: 120000, hash: 'SHA-256' }, k, 256))); }
+export const mkDk = async (ten, pass) => goi('POST', '/auth/mk/dk', null, { ten: chuanTen(ten), mk: await mkBam(ten, pass) });     // → { tok, ten } · lỗi .s: 409 tên đã có người dùng
+export const mkVao = async (ten, pass) => goi('POST', '/auth/mk/vao', null, { ten: chuanTen(ten), mk: await mkBam(ten, pass) });   // → { tok, ten } · lỗi .s: 404 chưa có tên này, 401 sai mật khẩu, 429 tạm khóa · .mang: không nối được
+export const mkDoi = async (ten, cu, moi) => { if (!D || !D.M.tok) throw new Error('Phiên đăng nhập đã hết, hãy đăng nhập lại.'); return goi('POST', '/auth/mk/doi', D.M.tok, { cu: await mkBam(ten, cu), moi: await mkBam(ten, moi) }); };
+
 // ---------- đồng bộ ----------
 const doc = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, ghi = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* máy đầy */ } };
 const bam = s => { if (s == null) return ''; let a = 0x811c9dc5, b = 0x1b873593; for (let i = 0; i < s.length; i++) { const k = s.charCodeAt(i); a = Math.imul(a ^ k, 0x01000193); b = Math.imul(b ^ (k + 77), 0x85ebca6b); } return s.length + '.' + (a >>> 0).toString(36) + (b >>> 0).toString(36); };
@@ -37,12 +47,12 @@ const kM = base => 'tld_gg:' + base, kO = (base, i) => base + (i ? '#' + i : '')
 const may = d => ({ chars: [0, 1, 2].map(i => doc(kO(d.base, i))), cur: Math.max(0, Math.min(O - 1, +doc(d.base + '#cur') || 0)) });
 const doi = (d, L) => L.chars.map((s, i) => bam(s) !== (d.M.h[i] || ''));
 const luuM = d => ghi(kM(d.base), JSON.stringify(d.M));
-let D = null;   // tài khoản Google đang theo: { base, M: { tok, rev, h: [băm 3 ô lần đồng bộ gần nhất], cur }, tt, luc, dang, muon, bao, hoi, iv, san }
+let D = null;   // tài khoản (Google hoặc tên + mật khẩu) đang theo: { base, M: { tok, rev, h: [băm 3 ô lần đồng bộ gần nhất], cur }, tt, luc, dang, muon, bao, hoi, iv, san }
 
 function loi(d, e) {
   const bao = (tt, m) => { if (d.tt !== tt && D === d) d.bao(m); d.tt = tt; };
   if (e.s === 409) bao('lech', 'Tài khoản này vừa được lưu từ máy khác. Hãy tải lại trang để lấy bản mới nhất; máy này tạm ngừng gửi bản lưu lên máy chủ.');
-  else if (e.s === 401) bao('het', 'Phiên đăng nhập Google đã hết. Mở Chức năng → Tài khoản để đăng nhập lại, nhân vật trong máy vẫn còn.');
+  else if (e.s === 401) bao('het', 'Phiên đăng nhập đã hết. Mở Chức năng → Tài khoản để đăng nhập lại, nhân vật trong máy vẫn còn.');
   else if (e.s === 422 || e.s === 413) bao('tuchoi', 'Máy chủ không nhận bản lưu: ' + e.message);
 }   // 429 hoặc rớt mạng: để nhịp sau thử lại
 async function day(d, ep, keep) {   // gửi các ô đã đổi lên máy chủ · ep: ghi đè dù máy chủ đã có bản khác
@@ -69,7 +79,7 @@ function dung(d, ra) {   // thôi theo tài khoản này: gửi nốt phần ch�
 export function ggPhien(base, tok) { let M = null; try { M = JSON.parse(doc(kM(base))); } catch (e) { /* chưa có */ } if (D && D.base === base) { D.bo = 1; clearInterval(D.iv); D = null; } ghi(kM(base), JSON.stringify({ rev: -1, h: ['', '', ''], cur: 0, ...(M || {}), tok })); }   // bo: lượt gửi dở của phiên cũ không được ghi đè phiên mới
 // theo tài khoản có khóa lưu base (null = thôi). o: { bao(lời nhắn), hoi() → Promise<true = lấy bản máy chủ>, muon, ra }
 export function ggTheo(base, o = {}) {
-  if (D && D.base === base) return D.san; if (D) dung(D, o.ra); if (!base || !ggOn()) return Promise.resolve();
+  if (D && D.base === base) return D.san; if (D) dung(D, o.ra); if (!base || !mkOn()) return Promise.resolve();
   let M = null; try { M = JSON.parse(doc(kM(base))); } catch (e) { /* chưa đăng nhập Google trên máy này */ } if (!M) return Promise.resolve();
   const d = D = { base, M: { rev: -1, h: ['', '', ''], cur: 0, ...M }, tt: M.tok ? 'cho' : 'het', luc: 0, dang: 0, muon: !!o.muon, bao: o.bao || (() => {}), hoi: o.hoi || (() => Promise.resolve(true)) };
   d.iv = setInterval(() => { if (D !== d || !d.M.tok) return; if (d.tt === 'cho') { d.muon = true; keo(d); } else day(d); }, NHIP);
