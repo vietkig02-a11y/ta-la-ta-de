@@ -1,16 +1,31 @@
 // ============================================================
-// NHẠC THEO VIỆC ĐANG DIỄN RA VÀ BẢNG ÂM LƯỢNG (bản Online): độ kiếp thì đổi sang nhạc chiến, xong thì về nhạc chính
+// NHẠC THEO NƠI ĐANG ĐỨNG VÀ BẢNG ÂM LƯỢNG (bản Online): mỗi loại bản đồ một bài (bảng NHAC bên dưới), độ kiếp thì đổi sang nhạc chiến
 // ============================================================
-import { W, H, input, bus } from './core.js?v=479046';
-import { audio, toggleMute, datAm } from './sfx.js?v=479046';
-import { gocNhac } from './amgoc.js?v=479046';
-import './olamkiep.js?v=479046';
-import './amco.js?v=479046';
-import { HX } from './olx.js?v=479046';
-import { ui, button } from './ui.js?v=479046';
-import { panel, txt, INK, GOLD, DIM } from './olui.js?v=479046';
+import { W, H, input, bus } from './core.js?v=479939';
+import { audio, toggleMute, datAm } from './sfx.js?v=479939';
+import { gocNhac } from './amgoc.js?v=479939';
+import './olamkiep.js?v=479939';
+import './amco.js?v=479939';
+import { HX } from './olx.js?v=479939';
+import { ui, button } from './ui.js?v=479939';
+import { OL_MAPS, OL_SAFE, olBase, olRoom } from './oldata.js?v=479939';
+import { panel, txt, INK, GOLD, DIM } from './olui.js?v=479939';
 
-HX.tick.push(g => gocNhac(g._kiep ? 'kiep' : 'title'));
+// ---- NHẠC NỀN THEO BẢN ĐỒ (tệp assets/sfx/<tên>.mp3) ----
+//  · thành, tông môn (OL_SAFE)                     → bgm_thanh     đàn cổ phong, thong thả
+//  · bãi quái cảnh núi rừng, hồ đảo, tiên cảnh      → bgm_tieudao   sáo trúc tiêu dao
+//  · ma vực, chiến trường, cấm địa, Vô Luật Thành,
+//    phòng boss, phó bản và mọi hoạt động có đấu    → bgm_kichtinh  dồn dập
+//  Bản đồ mới: thêm mã vào NHAC.hiem nếu là nơi hiểm địa; không thêm thì mặc định là bgm_tieudao
+export const NHAC = { thanh: 'bgm_thanh', yen: 'bgm_tieudao', dau: 'bgm_kichtinh',
+  hiem: new Set(['ol_tm_hauson', 'ol_tm_sondao', 'ol_quanhung', 'ol_umminh', 'ol_hoangmac', 'ol_hoadiem', 'ol_kiemtrung', 'ol_diacung', 'ol_mavuc', 'ol_loitrach', 'ol_huyethai', 'ol_thienkiep', 'ol_tienkhu', 'ol_longuyen', 'ol_loidai',
+    'ol_manhoang', 'ol_hoangtuyen', 'ol_bangviem', 'ol_thienco', 'ol_tinhha']) };
+export function nhacCua(g) {
+  const sid = g && g.scene && g.scene.id; if (!sid) return null; if (g._inst) return NHAC.dau; if (OL_SAFE[sid]) return NHAC.thanh;
+  const b = olBase(sid), m = OL_MAPS[b]; if (!m) return /^ol_/.test(sid) ? NHAC.dau : null;   // cảnh online ngoài danh sách (võ đài, đấu trường…): nhạc đấu
+  return olRoom(sid) || m.vl || NHAC.hiem.has(b) ? NHAC.dau : NHAC.yen;
+}
+HX.tick.push(g => gocNhac(g._kiep ? 'kiep' : 'title', nhacCua(g)));
 
 let KEOT = null;   // thanh đang kéo
 export function drawAmPanel(ctx) {
