@@ -1,8 +1,8 @@
 // TRỜI DƯỚI CHÂN ĐẢO NỔI. Bản đồ có mục sky thì tranh nền chỉ gồm khối đảo (chỗ còn lại trong suốt), trời là một tấm riêng nằm sau:
 //  máy quay đi thì trời trôi chậm hơn đảo → thấy độ cao; mây rời lướt qua khoảng trống giữa trời và đảo; vài cụm mây ôm chân vách đá.
 //  sky: { im: tranh trời, f: 0 đứng yên … 1 dính vào đất, may: tờ mây 2 cột × 3 hàng, chan: [[x, y, rộng, ô, độ đậm], …] mây ôm chân vách (tọa độ thế giới) }
-import { assets, gfx } from './core.js?v=497933';
-import { art, cell } from './olart.js?v=497933';
+import { assets, gfx } from './core.js?v=498683';
+import { art, cell } from './olart.js?v=498683';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, LE = 0.03;
 // mây rời: z nhỏ ở xa (nhỏ, mờ, chậm), z lớn ở gần đáy đảo
 const MAY = Array.from({ length: 10 }, (_, i) => { const z = (i + 0.5) / 10, r = k => { const v = Math.sin(i * 91.7 + k * 47.3) * 9631.7; return v - Math.floor(v); }; return { z, o: (i * 5 + 1) % 6, f: 0.62 + z * 0.3, w: 400 + z * 430 + r(1) * 110, x: (i * 0.618 + 0.13) % 1, y: (i * 0.381 + 0.09) % 1, v: (6 + z * 12) * (0.8 + r(2) * 0.5), a: 0.55 + z * 0.33, lat: r(3) < 0.5 }; });

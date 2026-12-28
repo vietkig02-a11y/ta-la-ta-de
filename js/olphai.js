@@ -4,13 +4,13 @@
 //  · Ba mốc đầu cộng chỉ số, mốc đủ 10 món cộng 1 cấp kĩ năng: Sát Phạt, Thái Hòa kĩ năng tấn công · Trường Sinh, Kim Cương kĩ năng phòng thủ
 //  Chỉ số từng món: olgear.js · phù hiệu: olu_phai.webp (Gemini vẽ)
 // ============================================================
-import { W, H, gfx } from './core.js?v=497933';
-import { ui, button, toast, FONT } from './ui.js?v=497933';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=497933';
-import { cover } from './olart.js?v=497933';
-import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=497933';
-import { OG_SLOTS, PHAI, phaiOf, phaiHang, ogMacPhai, ogState, ogIcon, ogName, phaiBadge } from './olgear.js?v=497933';
-import { tach } from './olngu.js?v=497933';
+import { W, H, gfx } from './core.js?v=498683';
+import { ui, button, toast, FONT } from './ui.js?v=498683';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=498683';
+import { cover } from './olart.js?v=498683';
+import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=498683';
+import { OG_SLOTS, PHAI, phaiOf, phaiHang, ogMacPhai, ogState, ogIcon, ogName, phaiBadge } from './olgear.js?v=498683';
+import { tach } from './olngu.js?v=498683';
 
 const now = () => performance.now(), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const MOC = [3, 5, 7, 10];

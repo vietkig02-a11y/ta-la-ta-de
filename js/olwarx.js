@@ -4,14 +4,14 @@
 //  · Bang thật đấu bang thật: bang chủ hai bên đồng ý (olbangt.js) thì mọi thành viên đang trên mạng được mời, ai thuộc bang nào đứng phe bang đó
 //  · Luật như cũ: ba linh kỳ ghi điểm mỗi giây, hạ một người 5 điểm, 500 điểm hoặc hết 5 phút. Chủ trận giữ điểm (olquanx.js)
 // ============================================================
-import { bus, gfx } from './core.js?v=497933';
-import { toast } from './ui.js?v=497933';
-import { save } from './quest.js?v=497933';
-import { instKit, actState, DAILY, Flag, WF, WB, WMAX } from './olinst.js?v=497933';
-import { nameOf, botAt } from './olbot.js?v=497933';
-import { peer } from './olnet.js?v=497933';
-import { now, rand, clamp } from './olquan.js?v=497933';
-import { TranX, KIEU, moTran, choTran, laChu, baoHet, banThat } from './olquanx.js?v=497933';
+import { bus, gfx } from './core.js?v=498683';
+import { toast } from './ui.js?v=498683';
+import { save } from './quest.js?v=498683';
+import { instKit, actState, DAILY, Flag, WF, WB, WMAX } from './olinst.js?v=498683';
+import { nameOf, botAt } from './olbot.js?v=498683';
+import { peer } from './olnet.js?v=498683';
+import { now, rand, clamp } from './olquan.js?v=498683';
+import { TranX, KIEU, moTran, choTran, laChu, baoHet, banThat } from './olquanx.js?v=498683';
 
 const MINH = () => { const g = globalThis.__tldGame; return g && g.state && g.state.ol && g.state.ol.bang; };
 const { MODE, banner, raise } = instKit(), W0 = MODE.war, SID = 'ol_bangchien', NB = 10, KY = ['Bắc', 'Trung', 'Nam'];
