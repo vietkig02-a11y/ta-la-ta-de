@@ -5,17 +5,17 @@
 //  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời (olkiep.js); xong thì bấm Tiếp tục mới quay lại game
 //  · Năm phẩm đột phá và bảng Đột phá: olpham.js · mã quà thử nghiệm: olma.js
 // ============================================================
-import { W, H, bus, input, assets } from './core.js?v=466451';
-import { addText } from './combat.js?v=466451';
-import { ui, button, toast, note, FONT } from './ui.js?v=466451';
-import { save } from './quest.js?v=466451';
-import { cell } from './olart.js?v=466451';
-import { OL_CAP1, OL_CAP2, olTitle, OL_PHAM, olPham, dpThuong, olDp, maRate } from './oldata.js?v=466451';
-import { olGainExp, olStats } from './online.js?v=466451';
-import './oldata.js?v=466451';
-import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=466451';
-import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=466451';
-import { OL_HIEM, hiemIcon, matNeed, tiLe, xong, lanMd, phamMd, vuotDuoc } from './olpham.js?v=466451';
+import { W, H, bus, input, assets } from './core.js?v=468304';
+import { addText } from './combat.js?v=468304';
+import { ui, button, toast, note, FONT } from './ui.js?v=468304';
+import { save } from './quest.js?v=468304';
+import { cell } from './olart.js?v=468304';
+import { OL_CAP1, OL_CAP2, olTitle, OL_PHAM, olPham, dpThuong, olDp, maRate } from './oldata.js?v=468304';
+import { olGainExp, olStats } from './online.js?v=468304';
+import './oldata.js?v=468304';
+import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=468304';
+import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=468304';
+import { OL_HIEM, hiemIcon, matNeed, tiLe, xong, lanMd, phamMd, vuotDuoc } from './olpham.js?v=468304';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },

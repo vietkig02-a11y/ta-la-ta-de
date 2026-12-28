@@ -7,3 +7,8 @@ c_*.mp3 (tiếng nhạc cụ: tranh, duong, chuong, tieu, trong, mo)
 n_*.mp3 (tiếng nhân vật nữ trúng đòn)
   Tạo bằng ElevenLabs Sound Effects (eleven_text_to_sound_v3), đã cắt gọn, lọc và cân độ to.
   Cả bốn nhân vật dùng chung một bộ ba tiếng (n_dhn1-3 chép sang nks, ttt, tdq).
+
+k_nhac_*.mp3 (nhạc cảnh độ kiếp: mở màn lần một / lần hai, thiên lôi lặp vòng, vượt kiếp, thất bại)
+  Tự soạn và dựng bằng mã từ mẫu nhạc cụ FluidR3 GM (CC BY 3.0, cùng nguồn ở trên):
+  contrabass, tremolo_strings, string_ensemble_1, choir_aahs, french_horn, violin, flute, shakuhachi,
+  koto, shamisen, dulcimer, taiko_drum, timpani, tubular_bells, tinkle_bell.

@@ -3,14 +3,16 @@
 //  · Độ kiếp: tệp chỉ tải khi bắt đầu độ kiếp. Sự kiện tiếng lúc độ kiếp đi qua kiepTieng trước: đổi sang tiếng riêng rồi trả về true; tệp chưa về thì trả về false để tiếng cũ kêu thay
 //  · nhip chạy mỗi khung hình: tiếng giông nền to dần theo số đạo lôi, sấm xa ngẫu nhiên, tiếng dồn sét canh kết thúc đúng lúc sét đánh, tiếng tụ linh khí vừa khít cảnh mở màn
 //  · Ma đạo: mọi tiếng trầm hơn và có thêm oan hồn than khóc
+//  · Nhạc độ kiếp (k_nhac_*.mp3, tự dựng từ mẫu nhạc cụ FluidR3 GM): mở màn khớp mốc giờ từng lần độ kiếp → thiên lôi lặp vòng → vượt kiếp hoặc thất bại. Đi đường nhạc nền nên thanh "nhạc" chỉnh được; tệp chưa về thì bgm_battle chơi như trước
 //  · Nữ trúng đòn: cả bốn người dùng chung một giọng trầm ấm (tệp n_<mã>1-3 giống nhau, tạo bằng ElevenLabs), ba tiếng thay nhau, cách nhau ít nhất 0,55 giây; người khác thì nhỏ hơn và thưa hơn
 // ============================================================
-import { amNguon, MOC } from './amgoc.js?v=466451';
-import { TL } from './olkcanh.js?v=466451';
-import { tienOpenAt } from './oltien.js?v=466451';
-import { HX } from './olx.js?v=466451';
+import { amNguon, MOC, nhacLui } from './amgoc.js?v=468304';
+import { TL } from './olkcanh.js?v=468304';
+import { tienOpenAt } from './oltien.js?v=468304';
+import { HX } from './olx.js?v=468304';
 
 const rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = L => L[Math.random() * L.length | 0];
+const NHAC = ['mo1', 'mo2', 'loi', 'thang', 'bai'];
 const TEP = ['nen', 'mo', 'tu', 'an', 'tran', 'nap', 'set1', 'set2', 'set3', 'phu1', 'phu2', 'xa1', 'xa2', 'ne', 'rong', 'ho', 'thu', 'phuong', 'cong', 'mocong', 'cot', 'hong', 'chem', 'bang'];
 
 // phát một tệp: v độ to · p tốc độ (cao thấp) · off bắt đầu từ giây thứ mấy · pan trái phải · a hiện dần · lap lặp mãi
@@ -24,18 +26,26 @@ function phat(n, { v = 1, p = 1, d = 0, off = 0, pan = 0, a = 0, lap = false } =
 function tat(q, giay = 0.5) {   // nhỏ dần rồi dừng
   const A = amNguon(); if (!q || !A) return; const t = A.ac.currentTime; try { q.g.gain.cancelScheduledValues(t); q.g.gain.setTargetAtTime(0, t, giay / 3); q.s.stop(t + giay * 1.6); } catch (e) { /* đã dừng */ }
 }
+// một tệp nhạc độ kiếp. Tệp thiên lôi có 0,15 giây gối ở đầu và đuôi để vòng lặp 51,2 giây liền mạch dù trình duyệt giải mã mp3 lệch vài mili giây
+// N_TO: độ to từng phần. Để nhạc không chìm dưới tiếng giông và sấm sét, mở màn và thiên lôi to hơn nhạc nền thường (bgm phát ở 0,55); muốn nhạc lùi xuống thì hạ các số này
+const N_TO = { mo1: 1.5, mo2: 1.5, loi: 1.25, thang: 1, bai: 1 }, GOI = 0.15, VONG = 51.2;
+function nhac(n, { off = 0, lap = false, a = 0.02 } = {}) {
+  const A = amNguon(), b = A && A.bufs['k_nhac_' + n]; if (!b) return null; if (globalThis.__amLog) globalThis.__amLog.push('k_nhac_' + n);
+  const ac = A.ac, s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime; s.buffer = b; if (lap) { s.loop = true; s.loopStart = GOI; s.loopEnd = GOI + VONG; }
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(N_TO[n], t + a); s.connect(g); g.connect(A.mus); s.start(t, clamp(off, 0, Math.max(0, b.duration - 0.05))); return { s, g, v: N_TO[n], t0: t - off };
+}
 function toi(q, v, t = 0.4) { const A = amNguon(); if (!q || !A || Math.abs(q.v - v) < 0.015) return; q.v = v; q.g.gain.setTargetAtTime(v, A.ac.currentTime, t); }
 
 // ---------- ĐỘ KIẾP ----------
 let S = null;   // phiên độ kiếp đang phát
 const loi = g => g && g._kiep, G = () => globalThis.__tldGame;
-function dong() { if (!S) return; for (const k of ['nen', 'oan', 'tu', 'nap', 'dai']) tat(S[k], 1.4); S = null; setTimeout(() => { const A = amNguon(); if (!S && A) for (const n of [...TEP, 'oan']) A.bo('k_' + n); }, 9000); }   // xong thì trả lại bộ nhớ
+function dong() { if (!S) return; for (const k of ['nen', 'oan', 'tu', 'nap', 'dai', 'nMo', 'nLoi']) tat(S[k], 1.4); tat(S.nKet, 2.6); nhacLui(1); S = null; setTimeout(() => { const A = amNguon(); if (!S && A) for (const n of [...TEP, 'oan', ...NHAC.map(k => 'nhac_' + k)]) A.bo('k_' + n); }, 9000); }   // xong thì trả lại bộ nhớ
 const khoa = (k, ms) => { const t = performance.now(); if (t - (S.l[k] || -1e9) < ms) return true; S.l[k] = t; return false; };   // cùng loại trong tích tắc thì chỉ kêu một lần
 const keu = (n, o = {}) => phat('k_' + n, { ...o, p: (o.p || 1) * S.p });
 
 function nhip(game) {
   const K = loi(game), A = amNguon(); if (!K) { if (S) dong(); return; } if (!A) return;
-  if (!S || S.K !== K) { dong(); S = { K, p: 1, l: {}, xa: 2.6, napK: -1 }; for (const n of TEP) A.tai('k_' + n); }
+  if (!S || S.K !== K) { dong(); S = { K, p: 1, l: {}, xa: 2.6, napK: -1 }; A.tai('k_nhac_' + (K.tien ? 'mo2' : 'mo1')); for (const n of TEP) A.tai('k_' + n); A.tai('k_nhac_loi'); }
   if (!K.ready) return; const ma = K.br === 'm', t = K.t, Q = TL(K), ph = K.phase, w = K.tEnd ? t - K.tEnd : 0; S.p = ma ? 0.87 : 1; if (ma) A.tai('k_oan');
   // giông bão nền
   const mo = clamp(t / 3, 0, 1), to = ph === 'intro' ? mo * (0.3 + 0.2 * clamp(t / Q.ts, 0, 1)) : ph === 'storm' ? 0.5 + 0.05 * (K.n || 0) : ph === 'win' ? (w < (K.tien ? tienOpenAt(K) : 1.7) ? 0.5 : 0) : w < 2.4 ? 0.5 : 0.12;
@@ -49,6 +59,21 @@ function nhip(game) {
   // dồn sét: tệp dài 3 giây, sét nổ ở cuối tệp
   if (ph === 'storm') { const s = (K.plan || []).find(q => q.main && q.on && !q.done); if (s && S.napK !== s.k) { S.napK = s.k; tat(S.nap, 0.2); S.nap = keu('nap', { v: 0.5 + 0.05 * s.k, off: Math.max(0, 3 - (s.hitAt - t) * S.p), a: 0.25 }); } }
   else if (S.nap) { tat(S.nap, 0.3); S.nap = null; }
+  // nhạc: mở màn bám giờ của cảnh (bấm bỏ qua thì nhảy theo) → thiên lôi lặp vòng → đoạn kết; cú mở đầu đoạn vượt kiếp rơi đúng lúc trời mở
+  if (ph === 'intro') {
+    const ten = K.tien ? 'mo2' : 'mo1', lech = S.nMo ? A.ac.currentTime - S.nMo.t0 - t : 0;
+    if ((!S.nMo || Math.abs(lech) > 0.8) && t < K.ts - 0.4 && A.bufs['k_nhac_' + ten] && !khoa('nmo', 1200)) { tat(S.nMo, 0.15); S.nMo = nhac(ten, { off: t, a: t < 0.5 ? 0.02 : 0.25 }); }
+    if (t > K.ts - 6) { A.tai('k_nhac_thang'); A.tai('k_nhac_bai'); }
+  } else if (ph === 'storm') {
+    if (!S.nLoi && (S.nLoi = nhac('loi', { off: GOI, lap: true, a: t - K.ts < 0.5 ? 0.02 : 0.4 }))) { A.tai('k_nhac_thang'); A.tai('k_nhac_bai'); }
+    if ((S.nLoi || t > K.ts + 1.2) && S.nMo) { tat(S.nMo, 0.25); S.nMo = null; }
+  } else if (!S.nKet) {
+    const luc = ph === 'win' ? (K.tien ? tienOpenAt(K) : 1.7) : 0;
+    if (S.nLoi || S.nMo) { tat(S.nLoi, ph === 'win' ? 0.9 : 0.35); tat(S.nMo, 0.3); S.nLoi = S.nMo = null; S.nCho = 1; }
+    if (w >= luc && w < luc + 1.2) S.nKet = nhac(ph === 'win' ? 'thang' : 'bai');
+    if (w >= luc + 1.2) S.nCho = 0;
+  }
+  nhacLui(S.nMo || S.nLoi || S.nKet || S.nCho ? 0 : 1);
   // vượt kiếp lần hai: trời mở thì cột sáng bùng lên
   if (ph === 'win' && K.tien && !S.cot && w >= tienOpenAt(K)) { S.cot = 1; S.dai = keu('cot', { v: 1 }); }
 }

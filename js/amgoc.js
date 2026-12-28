@@ -4,11 +4,11 @@
 //  · Nhạc: bgm_main cho mọi nơi, bgm_battle lúc độ kiếp; tệp chưa về thì nhạc tự tạo chơi tạm
 //  · Các nơi trong game đã đổi sang tên tiếng mới: bảng TEN dịch tên mới về đúng tiếng từng phát ở chỗ đó ngày trước, trống là chỗ ngày trước không có tiếng
 // ============================================================
-import { gfx } from './core.js?v=466451';
+import { gfx } from './core.js?v=468304';
 
 let ac = null, sfxBus, musBus, verb, noiseBuf, chay = false;
 export const MOC = { kiep: null, trung: null, co: null };   // olamkiep.js gắn vào: tiếng riêng lúc độ kiếp · tiếng nhân vật nữ trúng đòn
-export const amNguon = () => ac && chay ? { ac, bus: sfxBus, verb, bufs, tai, bo: n => { delete bufs[n]; delete dangTai[n]; } } : null;
+export const amNguon = () => ac && chay ? { ac, bus: sfxBus, mus: musBus, verb, bufs, tai, bo: n => { delete bufs[n]; delete dangTai[n]; } } : null;
 const VAN = { s: 0.9, m: 0.42 };
 export function gocMo(a, ra, vS, vM) {
   if (!ac) {
@@ -130,13 +130,15 @@ export function gocTieng(o) {
 
 // ---------- nhạc ----------
 const BGM_OF = { title: 'bgm_main', boss: 'bgm_battle' }; let bgmCur = null, bgmNode = null;
+let bgmLui = 1;   // cảnh có nhạc riêng (độ kiếp) thì nhạc nền lùi xuống: 0 = im hẳn, 1 = như thường
+export function nhacLui(v) { if (v === bgmLui) return; bgmLui = v; if (!ac) return; if (bgmNode) bgmNode.g.gain.setTargetAtTime(0.55 * v, ac.currentTime, v < 1 ? 0.25 : 1.2); else if (chay) setDrone(); }
 function playBgm(m) {
   const want = BGM_OF[m] || 'bgm_main'; if (want === bgmCur && bgmNode) return; bgmCur = want;
   if (bgmNode) { const o = bgmNode; o.g.gain.setTargetAtTime(0, ac.currentTime, 0.7); setTimeout(() => { try { o.s.stop(); } catch (e) { /* bỏ qua */ } }, 3000); bgmNode = null; }
   if (!bufs[want]) { tai(want).then(b => { if (b && chay && bgmCur === want && !bgmNode) { playBgm(mood); setDrone(); } }); return; }
-  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = bufs[want]; s.loop = true; s.loopStart = 0.05; s.loopEnd = s.buffer.duration - 0.03; g.gain.value = 0; s.connect(g); g.connect(musBus); s.start(); g.gain.setTargetAtTime(0.55, ac.currentTime, 1.2); bgmNode = { s, g };
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = bufs[want]; s.loop = true; s.loopStart = 0.05; s.loopEnd = s.buffer.duration - 0.03; g.gain.value = 0; s.connect(g); g.connect(musBus); s.start(); g.gain.setTargetAtTime(0.55 * bgmLui, ac.currentTime, 1.2); bgmNode = { s, g };
 }
-const fileMusic = () => !!bgmNode;
+const fileMusic = () => !!bgmNode || bgmLui < 1;   // đang lùi thì nhạc tự tạo cũng nghỉ
 const MOODS = {
   title: { bpm: 64, root: 146.83, scale: [0, 3, 5, 7, 10], drone: [0, 7], density: 0.35, flute: 0.25, drum: 0 },
   boss: { bpm: 132, root: 110.0, scale: [0, 3, 5, 7, 10], drone: [0, 1], density: 0.8, flute: 0, drum: 1 },
