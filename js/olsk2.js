@@ -4,7 +4,7 @@
 //  Mỗi chiêu một tờ hoạt ảnh 16 khung riêng do Gemini vẽ: pfx/m16_b_<nhánh><số>, kịch bản diễn theo vai ở olskfx.js
 //  Vai: B bay thẳng · S nện tại chỗ · H hộ thể · V mưa xuống · Q chạy sát đất · N vòng nổ dưới chân · F giáng từ trời · R trồi từ đất
 // ============================================================
-import { OL_FXS, OL_FXLAST, olBranch, olSkills } from './oldata.js?v=464530';
+import { OL_FXS, OL_FXLAST, olBranch, olSkills } from './oldata.js?v=466193';
 
 export const BK0 = 10, BKN = 10;   // số của bí kỹ đầu tiên, số bí kỹ mỗi nhánh
 const MA2 = { tadiem: 'td', nguykhisuong: 'nks', tantamtu: 'ttt', covandao: 'cvd', duchongnhan: 'dhn', tadaouan: 'tdq' };

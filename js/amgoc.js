@@ -4,11 +4,11 @@
 //  · Nhạc: bgm_main cho mọi nơi, bgm_battle lúc độ kiếp; tệp chưa về thì nhạc tự tạo chơi tạm
 //  · Các nơi trong game đã đổi sang tên tiếng mới: bảng TEN dịch tên mới về đúng tiếng từng phát ở chỗ đó ngày trước, trống là chỗ ngày trước không có tiếng
 // ============================================================
-import { gfx } from './core.js?v=464530';
+import { gfx } from './core.js?v=466193';
 
 let ac = null, sfxBus, musBus, verb, noiseBuf, chay = false;
-export const MOC = { kiep: null, trung: null, co: null };   // olamkiep.js gắn vào: tiếng riêng lúc độ kiếp · tiếng nhân vật nữ trúng đòn
-export const amNguon = () => ac && chay ? { ac, bus: sfxBus, verb, bufs, tai, bo: n => { delete bufs[n]; delete dangTai[n]; } } : null;
+export const MOC = { kiep: null, trung: null };   // olamkiep.js gắn vào: tiếng riêng lúc độ kiếp · tiếng nhân vật nữ trúng đòn
+export const amNguon = () => ac && chay ? { ac, bus: sfxBus, bufs, tai, bo: n => { delete bufs[n]; delete dangTai[n]; } } : null;
 const VAN = { s: 0.9, m: 0.42 };
 export function gocMo(a, ra, vS, vM) {
   if (!ac) {
@@ -117,7 +117,7 @@ function playBuf(name) {
 // ---------- tên mới → tiếng ngày trước ----------
 const TEN = { ui_mo: '', ui_dong: '', ui_cham: 'click', ui_bao: 'ding', ui_loi: 'hurt', ui_chat: 'ding', bac: 'ding', tien_thach: 'upgrade', nhat: 'pop', nhat_hiem: 'upgrade', roi_do: 'ding', roi_hang: 'crash', mac_do: 'ding', ruong: 'upgrade', nv_nhan: 'ding', nv_xong: 'upgrade', hoc_chieu: 'upgrade', len_cap: 'upgrade', thang: 'upgrade', thua: 'death', chet: 'death',
   cuong_ok: 'upgrade', cuong_hong: 'hurt', ngoc_ok: 'upgrade', phu_ok: 'upgrade', bua: 'qihit', uong_thuoc: 'ding', hoi_mau: 'ding', hoi_sinh: 'upgrade', dich_chuyen: 'soul', cong: 'soul', phap_bao: 'soul', ngu_hanh: 'boss', cot_sang: 'boss', dot_pha_ok: 'upgrade', boss_gam: 'boss', boss_dap: 'crash', boss_canh: 'boss', cuop: 'boss', bia_mo: 'soul', buff_chinh: 'soul', buff_ma: 'soul',
-  vung: 'swing', trung: 'hit', bidanh: 'hurt', quyen_trung: 'hit', ne: '', phandon: 'parry', luot: 'dash', sao_ban: 'swing', ma_ban: 'hgkc', hac: 'dash', phuong_keu: 'dash', su_tu: 'dash', rong_gam: 'dash', kiem_vung: 'swing', bo: 'pop', lua: 'pop', lac_da: 'pop' };
+  vung: 'swing', trung: 'hit', bidanh: 'hurt', quyen_trung: 'hit', ne: '', phandon: 'parry', luot: 'dash', sao_ban: 'swing', ma_ban: 'hgkc', hac: 'dash', phuong_keu: 'dash', su_tu: 'dash', rong_gam: 'dash', ho_ly: 'dash', ky_lan: 'dash', con_bang: 'dash', kiem_vung: 'swing', bo: 'pop', lua: 'pop', lac_da: 'pop' };
 // đông người: cùng một tiếng không chồng nhau trong tích tắc, và mỗi 0,4 giây chỉ phát một số tiếng
 const LASTS = {}; let WIN = [];
 export function gocTieng(o) {
@@ -125,7 +125,7 @@ export function gocTieng(o) {
   if (globalThis.__sfxQuiet && Math.random() < 0.72) return; const by = o.by; if ((name === 'hit' || name === 'swing') && by && !by.isPlayer && !(o.tg && o.tg.isPlayer) && Math.random() < 0.75) return;   // người khác đánh nhau: thưa tiếng
   const now = performance.now(); if (now - (LASTS[name] || -1e9) < (gfx.war ? 95 : 40)) return;
   if (gfx.war) { const q = !!globalThis.__sfxQuiet, cap = q ? (gfx.touch ? 3 : 5) : gfx.touch ? 6 : 11; WIN = WIN.filter(w => now - w[0] < 400); let n = 0; for (const w of WIN) if (w[1] === q) n++; if (n >= cap) return; WIN.push([now, q]); } LASTS[name] = now;
-  if (MOC.co && MOC.co(o)) return; if (globalThis.__amLog) globalThis.__amLog.push(name); if (playBuf(name)) return; const f = SFX[name]; if (f) f(ac.currentTime + 0.005);
+  if (globalThis.__amLog) globalThis.__amLog.push(name); if (playBuf(name)) return; const f = SFX[name]; if (f) f(ac.currentTime + 0.005);
 }
 
 // ---------- nhạc ----------

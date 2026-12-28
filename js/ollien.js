@@ -8,23 +8,23 @@
 //  ĐANG LÀ BẢN GIẢ LẬP: 99 người kia lấy từ nguon() trong olquan.js. Khi có máy chủ thật: thay nguon() bằng danh sách người vào trận,
 //  mỗi dòng l (server, bản đồ, x, y, hp, tf) nhận từ mạng thay cho Tran.buoc(); giai đoạn, vòng thu (pha, vong) và cách tính điểm dưới đây để máy chủ chạy y nguyên.
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=464530';
-import { addText, addFx, fx } from './combat.js?v=464530';
-import { ui, button, toast } from './ui.js?v=464530';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=464530';
-import { art, cover } from './olart.js?v=464530';
-import { save } from './quest.js?v=464530';
-import { serverNews } from './olbao.js?v=464530';
-import { OL_MAPS, olMobGold } from './oldata.js?v=464530';
-import { spawnMob } from './online.js?v=464530';
-import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=464530';
-import { SIDE } from './pxside.js?v=464530';
-import { walkable } from './olnav.js?v=464530';
-import { teamOf } from './olbot.js?v=464530';
-import { HX } from './olx.js?v=464530';
-import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=464530';
-import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=464530';
-import { tabCon, vien } from './olson.js?v=464530';
+import { W, H, bus, gfx } from './core.js?v=466193';
+import { addText, addFx, fx } from './combat.js?v=466193';
+import { ui, button, toast } from './ui.js?v=466193';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=466193';
+import { art, cover } from './olart.js?v=466193';
+import { save } from './quest.js?v=466193';
+import { serverNews } from './olbao.js?v=466193';
+import { OL_MAPS, olMobGold } from './oldata.js?v=466193';
+import { spawnMob } from './online.js?v=466193';
+import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=466193';
+import { SIDE } from './pxside.js?v=466193';
+import { walkable } from './olnav.js?v=466193';
+import { teamOf } from './olbot.js?v=466193';
+import { HX } from './olx.js?v=466193';
+import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=466193';
+import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=466193';
+import { tabCon, vien } from './olson.js?v=466193';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, go, raise, banner, mmss } = K, G = () => globalThis.__tldGame;
 export const LIEN_LV = 30, MAIN = 'ol_vangioi'; DAILY.lien = 2;
