@@ -1,4 +1,5 @@
-# Máy chủ riêng cho bản Online "Ta Là Tà Đế" · Cloudflare Worker + 1 Durable Object, chạy được trên gói miễn phí
+# Máy chủ riêng cho bản Online "Ta Là Tà Đế" · Cloudflare Worker + Durable Object, chạy được trên gói miễn phí
+#  PHONG: trạm chuyển tin giữa các máy chơi · TAIKHOAN: mỗi tài khoản Google một kho bản lưu
 name = "ta-la-ta-de-may-chu"
 main = "src/index.js"
 compatibility_date = "2026-01-01"
@@ -10,3 +11,15 @@ class_name = "Phong"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Phong"]
+
+[[durable_objects.bindings]]
+name = "TAIKHOAN"
+class_name = "TaiKhoan"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["TaiKhoan"]
+
+# Mã ứng dụng Google (OAuth Client ID) của game: giá trị công khai, phải trùng với OL_GOOGLE_ID trong js/olcfg.js. Để trống thì đăng nhập Google tắt.
+[vars]
+GOOGLE_CLIENT_ID = ""

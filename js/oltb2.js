@@ -2,19 +2,19 @@
 // BẢNG TRANG BỊ 2 (bản Online): những thứ mặc THÊM bên cạnh 10 món chính, mọi ô có tác dụng cùng lúc
 //  trái: Áo nghề · Trang phục · Thú cưỡi · Linh thú · Dấu chân      phải: Pháp bảo, rồi tới phi phong, nhĩ hoàn, lệnh bài, thiên châu (bốn món này đã ngừng phát: chỉ hiện ô nếu người chơi đang có món đó)
 // ============================================================
-import { W } from './core.js?v=468304';
-import { ui, toast } from './ui.js?v=468304';
-import { txt, GOLD, INK } from './olui.js?v=468304';
-import { art } from './olart.js?v=468304';
-import { ogState, ogIcon, OG_SLOTS2 } from './olgear.js?v=468304';
-import { moTu } from './oltudo.js?v=468304';
-import { AO, vaiCua, capAo, aoIc } from './olnghe.js?v=468304';
-import { cosOn, cosArt, COS } from './olcos.js?v=468304';
-import { thuOf, veThuIc, thuNow } from './olthu.js?v=468304';
-import { petNow, petHinh } from './olpet.js?v=468304';
-import { ghOf, BUOC } from './oldv.js?v=468304';
-import { pbCur, pbState, pbIcon } from './olphapbao.js?v=468304';
-import { olBranch } from './oldata.js?v=468304';
+import { W } from './core.js?v=469779';
+import { ui, toast } from './ui.js?v=469779';
+import { txt, GOLD, INK } from './olui.js?v=469779';
+import { art } from './olart.js?v=469779';
+import { ogState, ogIcon, OG_SLOTS2 } from './olgear.js?v=469779';
+import { moTu } from './oltudo.js?v=469779';
+import { AO, vaiCua, capAo, aoIc } from './olnghe.js?v=469779';
+import { cosOn, cosArt, COS } from './olcos.js?v=469779';
+import { thuOf, veThuIc, thuNow } from './olthu.js?v=469779';
+import { petNow, petHinh } from './olpet.js?v=469779';
+import { ghOf, BUOC } from './oldv.js?v=469779';
+import { pbCur, pbState, pbIcon } from './olphapbao.js?v=469779';
+import { olBranch } from './oldata.js?v=469779';
 
 const SS = 62, mo = f => () => { f(); };
 function o_(ctx, x, y, w, h, col, nm) {   // khung một ô
