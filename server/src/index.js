@@ -1,19 +1,21 @@
 // MÁY CHỦ RIÊNG cho bản Online "Ta Là Tà Đế": trạm chuyển tin giữa các máy chơi (Cloudflare Worker + 1 Durable Object)
-//  Máy chủ chỉ chuyển tin theo kênh và giữ vài tin chung (giờ Yêu Đế, rương đôi của đạo lữ). Nhân vật, đồ đạc vẫn nằm ở máy người chơi.
+//  Phần này chỉ chuyển tin theo kênh và giữ vài tin chung (giờ Yêu Đế, rương đôi của đạo lữ). Đăng nhập Google và bản lưu nhân vật trên máy chủ: taikhoan.js
 //  Máy chơi gửi (chữ JSON): {o:'h',id,w:[kênh,tin]} chào, w là tin phát hộ khi rớt mạng · {o:'s',t:[kênh]} nghe · {o:'u',t:[kênh]} thôi nghe
 //                           {o:'p',t,d,r:1} gửi, r là giữ lại cho người vào sau · {o:'g'} hỏi thăm
 //  Máy chủ trả: {t,d} · {o:'g'}
 import { DurableObject } from 'cloudflare:workers';
+import { taiKhoan, TaiKhoan, WEB } from './taikhoan.js';
+export { TaiKhoan };
 
 const NGUOI = 60, KENH = 24, DAI = 120, TO = 64 * 1024, GIU = 32 * 1024, SO_GIU = 400, NHIP = 200;   // người tối đa · kênh mỗi người · chữ mỗi tên kênh · cỡ một tin · cỡ tin giữ · số tin giữ · tin mỗi giây
-const WEB = o => /^https:\/\/vietkig02-a11y\.github\.io$/.test(o || '') || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o || '');
 
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), room = env.PHONG.get(env.PHONG.idFromName('chung'));
     if (req.headers.get('Upgrade') === 'websocket') { if (!WEB(req.headers.get('Origin'))) return new Response('Chỉ nhận kết nối từ trang game.', { status: 403 }); return room.fetch(req); }
     if (u.pathname === '/status') return room.fetch(req);
-    const wss = 'wss://' + u.host; return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Máy chủ Ta Là Tà Đế</title><body style="font:18px system-ui;max-width:34em;margin:3em auto;padding:0 1em;line-height:1.6"><h1>Máy chủ đang chạy</h1><p>Địa chỉ để gắn vào game:</p><p><code style="font-size:1.1em;word-break:break-all">${wss}</code></p><p>Gửi địa chỉ này cho Claude, hoặc mở game với đuôi <code>?olserver=${wss}</code> để thử ngay.</p>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    if (u.pathname === '/save' || u.pathname.startsWith('/auth/')) return taiKhoan(req, env, u);   // tài khoản Google và bản lưu nhân vật: taikhoan.js
+    const wss = 'wss://' + u.host; return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Máy chủ Ta Là Tà Đế</title><body style="font:18px system-ui;max-width:34em;margin:3em auto;padding:0 1em;line-height:1.6"><h1>Máy chủ đang chạy</h1><p>Địa chỉ để gắn vào game:</p><p><code style="font-size:1.1em;word-break:break-all">${wss}</code></p><p>Gửi địa chỉ này cho Claude, hoặc mở game với đuôi <code>?olserver=${wss}</code> để thử ngay.</p><p>Đăng nhập Google: ${env.GOOGLE_CLIENT_ID ? 'đã gắn mã ứng dụng' : 'chưa gắn mã ứng dụng (GOOGLE_CLIENT_ID trong wrangler.toml)'}.</p>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
   }
 };
 
