@@ -34,6 +34,7 @@ keymap.of = function (act) { return this.bind[act] || act; };
 keymap.label = function (k) { const N = { ' ': 'Space', tab: 'Tab', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', shift: 'Shift', control: 'Ctrl', alt: 'Alt', enter: 'Enter', backspace: '⌫' }; return N[k] || (k.length === 1 ? k.toUpperCase() : k.replace(/^./, c => c.toUpperCase())); };
 keymap.load();
 
+const MAC = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform || '');
 export const input = {
   keys: new Set(), pressed: new Set(), capture: null,
   mouse: { x: 0, y: 0, down: false, right: false, clicked: false, rclicked: false, moved: 0 },
@@ -48,20 +49,20 @@ export const input = {
       this.keys.add(k);
     });
     addEventListener('keyup', e => this.keys.delete(tr(e.key.toLowerCase())));
-    addEventListener('blur', () => { this.keys.clear(); this.mouse.down = false; });
+    addEventListener('blur', () => { this.keys.clear(); this.mouse.down = this.mouse.right = false; });
     const pos = e => {
       const r = canvas.getBoundingClientRect();
       this.mouse.x = this.mouse.rx = (e.clientX - r.left) * W / r.width;
       this.mouse.y = this.mouse.ry = (e.clientY - r.top) * H / r.height; this.mouse.rt = performance.now();   // rx, ry: chỗ con trỏ thật (x, y còn bị tự đánh mượn để ngắm)
     };
-    addEventListener('mousemove', e => { pos(e); this.mouse.moved = performance.now(); if (!(e.buttons & 1)) this.mouse.down = false; });   // nghe cả trang: rê qua lớp nút ảo, khung chat vẫn biết con trỏ ở đâu
+    addEventListener('mousemove', e => { pos(e); this.mouse.moved = performance.now(); if (!(e.buttons & 1)) this.mouse.down = false; if (!(e.buttons & 2) && !e.ctrlKey) this.mouse.right = false; });   // nghe cả trang: rê qua lớp nút ảo, khung chat vẫn biết con trỏ ở đâu
     canvas.addEventListener('mousedown', e => {
       pos(e);
-      if (e.button === 2) { this.mouse.right = true; this.mouse.rclicked = true; }
+      if (e.button === 2 || (e.button === 0 && e.ctrlKey && MAC)) { this.mouse.right = true; this.mouse.rclicked = true; }   // máy Mac: giữ Ctrl rồi bấm là chuột phải
       else { this.mouse.down = true; this.mouse.clicked = true; }
     });
-    addEventListener('mouseup', e => { if (e.button === 2) this.mouse.right = false; else this.mouse.down = false; });
-    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    addEventListener('mouseup', e => { if (e.button === 2) this.mouse.right = false; else { this.mouse.down = false; if (MAC) this.mouse.right = false; } });
+    addEventListener('contextmenu', e => { if (e.target === canvas || (e.target && e.target.closest && e.target.closest('#tc'))) e.preventDefault(); });   // chuột phải là nút đi: không mở bảng của trình duyệt
   },
   hit(k) { return this.pressed.has(k); },
   down(k) { return this.keys.has(k); },

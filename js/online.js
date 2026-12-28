@@ -2,60 +2,60 @@
 // · Tạo nhân vật: chọn 1 trong 6 hệ · đánh quái lấy kinh nghiệm · lên cấp +5 tiềm năng, +1 điểm kỹ năng
 // · Chỉ số, sát thương, kỹ năng, giao diện, phím tắt đều riêng: không dùng cảnh giới / công pháp / thuốc / trang bị của bản cốt truyện
 // · Tên cảnh giới chỉ là danh hiệu theo cấp (Phàm thể → Hậu Thiên nhất/nhị/tam trọng)
-import { audio, toggleMute } from './sfx.js?v=481053';
-import { W, H, bus, input, dir8, gfx, LINK } from './core.js?v=481053';
-import { askBox } from './olbao.js?v=481053';
-import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=481053';
-import { Enemy, Player } from './entities.js?v=481053';
-import { addText, pfx, fitS, PFX, Projectile, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=481053';
-import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=481053';
-import { save } from './quest.js?v=481053';
-import { ogRecalc, ogState } from './olgear.js?v=481053';
-import { daoOf, OL_LOAI } from './olquai.js?v=481053';
-import { klHud } from './olketlieu.js?v=481053';
-import { bossTick as olBossTick, bossAfter, drawBossHud, drawWbPins } from './olboss.js?v=481053';
-import { wbTick } from './olbao.js?v=481053';
-import { hoiSo } from './olmua.js?v=481053';
-import { powerOf, calc, judge, olTaken, olMobStat, MOB_JUDGE, MOB_ARM, gapOut, gapIn, gapBig, BOSS_GAP, olLvMul, pvpK, REFLECT, CRIT_K } from './olluat.js?v=481053';
-import { oqState } from './olquest.js?v=481053';
-import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=481053';
-import { dgTick, drawDgHud, giftTick } from './olextra.js?v=481053';
-import './mapedits.js?v=481053';
-import { hudLayer, hudDirty } from './nhe.js?v=481053';
-import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=481053';
-import { lootTick, lootCfg } from './olloot.js?v=481053';
-import { npcMenu, khuTick, skIcon } from './olcity.js?v=481053';
-import { BK0, BKN, olBiKy, olSkI, skLvI, datLvI, sk2Of, oDoi } from './olsk2.js?v=481053';
-import './olcol.js?v=481053';
-import { skCast, skBuff, skPreload2 } from './olskfx.js?v=481053';
-import { dtProc, dtTake, dtDeal, dtHeal, dtTick, dtList, dtIconOf } from './oldt.js?v=481053';
-import { shot as olShot, bite as olBite, olFxUpdate, castRing as olCastRing, artAt } from './olfx.js?v=481053';
-import { navSteer, navClear, spreadPoints, findPath, los } from './olnav.js?v=481053';
-import { pillOf, vitalUpdate, vitalHit, usePot, autoPot, potSlot, drawVitalHud, drawThien, thienToggle, thienExp } from './olvital.js?v=481053';
-import { outfitTick } from './olvk.js?v=481053';
-import { botTick } from './olbot.js?v=481053';
-import { instTick, drawInstHud, instOver } from './olinst.js?v=481053';
-import { bangTick } from './olbang.js?v=481053';
-import { PNU, phuNgocSet, maExp, MA_EXP, OL_DP, OL_DP2, olDp, OL_ASC, OL_MAXLV, olCap, olBase, olRoom, olTitle, olStage, olExpNeed, OL_SKTOP, skCdK, OL_RULE, OL_ATTR, OL_CLASSES, OL_SKILLS, olSkills, OL_BUFF_CAST, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olSkNeed, olSkGold, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=481053';
-import { teleTick } from './oltele.js?v=481053';
-import { cell } from './olart.js?v=481053';
-import { reviveTick, rezFx } from './olsinh.js?v=481053';
-import { karma, PK_RED } from './olpk.js?v=481053';
-import { olSlot, ngBonus, ngTick, ngDeal, ngTake, ngShield, ngSpd, extMul, extEx, extAfter, extPre, extCast, extBuff, tlB, danOn, execAt, useQk } from './olng.js?v=481053';
-import { extIcon, qkSlot } from './olngui.js?v=481053';
-import { ncBonus, ncTick, ncDeal, ncTake, ncCrit, ncMana, ncSoft, ncShield, ncHud } from './olnc.js?v=481053';
-import { pvpGuard } from './olpvp.js?v=481053';
-import { ccOf, ccMiss, ccTake, ccHit, fleeDir, ccReset, troiCast } from './olcc.js?v=481053';
-import { OPET, actId, petExp, petGold } from './olpetd.js?v=481053';
-import { quayTick, openQuay } from './olquay.js?v=481053';
-import { phuAtk, phuTrue, phuDef, phuTake, phuVal, phuChips, phuCell, phuCast, phuMp } from './olphu.js?v=481053';
-import { vlExp, vlGold, dvDeal, dvTake, dvShield, buocTick, danCon } from './oldv.js?v=481053';
-import { HX } from './olx.js?v=481053';
-import { pbHurt, pbTick, pbBuffed, PB_BUFF } from './olphapbao.js?v=481053';
-import { hanhCua, canHanh, thuTu, HANH } from './olhanh.js?v=481053';
-import { theoGhim, conGhim, ghimNut } from './olghim.js?v=481053';
-import { tach } from './olngu.js?v=481053';
-import { nhMa } from './olnhuom.js?v=481053';
+import { audio, toggleMute } from './sfx.js?v=482289';
+import { W, H, bus, input, dir8, gfx, LINK } from './core.js?v=482289';
+import { askBox } from './olbao.js?v=482289';
+import { ENEMIES, SCENES, DIALOGUE } from './data.js?v=482289';
+import { Enemy, Player } from './entities.js?v=482289';
+import { addText, pfx, fitS, PFX, Projectile, tickStatus, isStunned, addFx, fx, STATUS } from './combat.js?v=482289';
+import { ui, button, toast, note, FONT, portrait, startDialog } from './ui.js?v=482289';
+import { save } from './quest.js?v=482289';
+import { ogRecalc, ogState } from './olgear.js?v=482289';
+import { daoOf, OL_LOAI } from './olquai.js?v=482289';
+import { klHud } from './olketlieu.js?v=482289';
+import { bossTick as olBossTick, bossAfter, drawBossHud, drawWbPins } from './olboss.js?v=482289';
+import { wbTick } from './olbao.js?v=482289';
+import { hoiSo } from './olmua.js?v=482289';
+import { powerOf, calc, judge, olTaken, olMobStat, MOB_JUDGE, MOB_ARM, gapOut, gapIn, gapBig, BOSS_GAP, olLvMul, pvpK, REFLECT, CRIT_K } from './olluat.js?v=482289';
+import { oqState } from './olquest.js?v=482289';
+import { omState, omTick, drawOmTracker, omMarker, omTalk, omRoute } from './olmain.js?v=482289';
+import { dgTick, drawDgHud, giftTick } from './olextra.js?v=482289';
+import './mapedits.js?v=482289';
+import { hudLayer, hudDirty } from './nhe.js?v=482289';
+import { panel, gbar, orb, cdSweep, badge, chip, txt } from './olui.js?v=482289';
+import { lootTick, lootCfg } from './olloot.js?v=482289';
+import { npcMenu, khuTick, skIcon } from './olcity.js?v=482289';
+import { BK0, BKN, olBiKy, olSkI, skLvI, datLvI, sk2Of, oDoi } from './olsk2.js?v=482289';
+import './olcol.js?v=482289';
+import { skCast, skBuff, skPreload2 } from './olskfx.js?v=482289';
+import { dtProc, dtTake, dtDeal, dtHeal, dtTick, dtList, dtIconOf } from './oldt.js?v=482289';
+import { shot as olShot, bite as olBite, olFxUpdate, castRing as olCastRing, artAt } from './olfx.js?v=482289';
+import { navSteer, navClear, spreadPoints, findPath, los } from './olnav.js?v=482289';
+import { pillOf, vitalUpdate, vitalHit, usePot, autoPot, potSlot, drawVitalHud, drawThien, thienToggle, thienExp } from './olvital.js?v=482289';
+import { outfitTick } from './olvk.js?v=482289';
+import { botTick } from './olbot.js?v=482289';
+import { instTick, drawInstHud, instOver } from './olinst.js?v=482289';
+import { bangTick } from './olbang.js?v=482289';
+import { PNU, phuNgocSet, maExp, MA_EXP, OL_DP, OL_DP2, olDp, OL_ASC, OL_MAXLV, olCap, olBase, olRoom, olTitle, olStage, olExpNeed, OL_SKTOP, skCdK, OL_RULE, OL_ATTR, OL_CLASSES, OL_SKILLS, olSkills, OL_BUFF_CAST, OL_SKMAX, OL_RANGE, OL_BOSSMAP, OL_HOME, olSkNeed, olSkGold, OL_SKSET, olPas, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV, olPasNeed, OL_MAPS, OL_LOCKED, OL_SAFE, OL_ITEMS, OL_VITAL } from './oldata.js?v=482289';
+import { teleTick } from './oltele.js?v=482289';
+import { cell } from './olart.js?v=482289';
+import { reviveTick, rezFx } from './olsinh.js?v=482289';
+import { karma, PK_RED } from './olpk.js?v=482289';
+import { olSlot, ngBonus, ngTick, ngDeal, ngTake, ngShield, ngSpd, extMul, extEx, extAfter, extPre, extCast, extBuff, tlB, danOn, execAt, useQk } from './olng.js?v=482289';
+import { extIcon, qkSlot } from './olngui.js?v=482289';
+import { ncBonus, ncTick, ncDeal, ncTake, ncCrit, ncMana, ncSoft, ncShield, ncHud } from './olnc.js?v=482289';
+import { pvpGuard } from './olpvp.js?v=482289';
+import { ccOf, ccMiss, ccTake, ccHit, fleeDir, ccReset, troiCast } from './olcc.js?v=482289';
+import { OPET, actId, petExp, petGold } from './olpetd.js?v=482289';
+import { quayTick, openQuay } from './olquay.js?v=482289';
+import { phuAtk, phuTrue, phuDef, phuTake, phuVal, phuChips, phuCell, phuCast, phuMp } from './olphu.js?v=482289';
+import { vlExp, vlGold, dvDeal, dvTake, dvShield, buocTick, danCon } from './oldv.js?v=482289';
+import { HX } from './olx.js?v=482289';
+import { pbHurt, pbTick, pbBuffed, PB_BUFF } from './olphapbao.js?v=482289';
+import { hanhCua, canHanh, thuTu, HANH } from './olhanh.js?v=482289';
+import { theoGhim, conGhim, ghimNut } from './olghim.js?v=482289';
+import { tach } from './olngu.js?v=482289';
+import { nhMa } from './olnhuom.js?v=482289';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', SYS = '#9fe6ff';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }
@@ -222,7 +222,7 @@ function olPlayerUpdate(p, dt, game) {
   tickStatus(p, dt);
   if (p.dead) { p.deadT += dt; return; }
   if (isStunned(p)) { p.combo = null; p.anim = 'walk'; p.frame = 0; p.move(0, 0, 0, dt, game.scene); return; }
-  let mx = 0, my = 0;
+  let mx = 0, my = 0; const cj = game._chuotJ; game._chuotJ = 0;   // cj: phím Đánh do chuột bấm vào quái, không phải để nói chuyện
   if (input.down('a') || input.down('arrowleft')) mx -= 1; if (input.down('d') || input.down('arrowright')) mx += 1;
   if (input.down('w') || input.down('arrowup')) my -= 1; if (input.down('s') || input.down('arrowdown')) my += 1;
   { const J = globalThis.__joy; if (J) { mx = J[0]; my = J[1]; globalThis.__autoMove = null; } }
@@ -239,7 +239,7 @@ function olPlayerUpdate(p, dt, game) {
   // bình thuốc
   if (input.hit('q')) usePot(game, 'hp'); if (input.hit('f')) usePot(game, 'mp');
   // đánh thường · đứng gần NPC thì nút Đánh (J) là nói chuyện
-  if (input.hit('j') && !st.autoFight && game._chuot !== 2 && ((game.near && game.near.kind === 'npc') || (game.spot && (game.spot.kind === 'khu' || game.spot.kind === 'hai' || game.spot.kind === 'tuong'))) && !game.cutscene && !ui.dialog) { input.pressed.add('e'); input.pressed.delete('j'); return; }
+  if (input.hit('j') && !cj && !st.autoFight && game._chuot !== 2 && ((game.near && game.near.kind === 'npc') || (game.spot && (game.spot.kind === 'khu' || game.spot.kind === 'hai' || game.spot.kind === 'tuong'))) && !game.cutscene && !ui.dialog) { input.pressed.add('e'); input.pressed.delete('j'); return; }
   if ((input.hit('j') || input.mouse.clicked) && p.dashT <= 0 && !(cc && cc.flee)) {
     const C = OL_CLASSES[st.ol.cls];
     if (C.ranged) { if (ready(p, 'basic')) basicShot(game, p, S); }

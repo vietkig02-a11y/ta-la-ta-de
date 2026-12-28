@@ -5,10 +5,10 @@
 //  · Người chơi KHÔNG ghim được: chạm vào người thì bỏ ghim, ưu tiên nhắm người đó 3 giây
 //  p._ghim: mục tiêu · p._ghimC: ghim chắc · p._ghimT: lần đánh trúng cuối · p._ngam: [người, hạn]
 // ============================================================
-import { W, H, bus, input, gfx } from './core.js?v=481053';
-import { ui, toast } from './ui.js?v=481053';
-import { cell } from './olart.js?v=481053';
-import { HX } from './olx.js?v=481053';
+import { W, H, bus, input, gfx } from './core.js?v=482289';
+import { ui, toast } from './ui.js?v=482289';
+import { cell } from './olart.js?v=482289';
+import { HX } from './olx.js?v=482289';
 
 const now = () => performance.now(), XA = 1500, NHE = 4000;
 export const laNguoi = e => !!(e && (e.isHero || e.isPlayer || e._net));
@@ -34,11 +34,12 @@ export function theoGhim(game, p, R, tim) {
 globalThis.__olGhimCan = (p, tg, R) => { const game = globalThis.__tldGame; return game ? theoGhim(game, p, R, () => tg) : tg; };
 
 // ---------- chạm vào mục tiêu trên màn hình ----------
+export function ngamVao(p, e) { if (laNguoi(e)) { boGhim(p); p._ngam = [e, now() + 3000]; } else ghim(p, e, true); }
 export function ghimTap(game) {
   if (ui.panel || ui.map || ui.dialog || ui.ask || ui.menu || game._kiep || !game.scene || !game.scene.toScreen) return; const sc = game.scene, p = game.player, z = sc.zoom || 1, L = [];
   for (const e of game.enemies) { if (!song(e)) continue; const [x, y] = sc.toScreen(e.x, e.y); if (x < -40 || x > W + 40 || y < -20 || y > H + 90) continue; L.push([e, x, y]); }
   L.sort((a, b) => a[0].y - b[0].y); const m = gfx.touch ? 54 : 40;
-  for (const [e, x, y] of L) { const s = (e.scale || 0.85) / 0.85, w = Math.max(m, Math.min(150, 62 * s * z)), h = Math.max(m, Math.min(220, 104 * s * z)); ui.buttons.push({ x: x - w / 2, y: y - h, w, h: h + 8, onClick: () => { if (laNguoi(e)) { boGhim(p); p._ngam = [e, now() + 3000]; } else ghim(p, e, true); if (!gfx.touch && globalThis.__chuotQuai && globalThis.__chuotQuai(e)) return; input.pressed.add('j'); } }); }   // máy tính: bấm chuột vào mục tiêu là chạy tới đánh (olchuot.js)
+  for (const [e, x, y] of L) { const s = (e.scale || 0.85) / 0.85, w = Math.max(m, Math.min(150, 62 * s * z)), h = Math.max(m, Math.min(220, 104 * s * z)); ui.buttons.push({ x: x - w / 2, y: y - h, w, h: h + 8, q: e, onClick: () => { ngamVao(p, e); game._chuotJ = 1; input.pressed.add('j'); } }); }   // q: chuột phải nhận ra mục tiêu dưới con trỏ (olchuot.js)
 }
 
 // ---------- vòng dưới chân + ghim trên đầu ----------

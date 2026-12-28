@@ -4,35 +4,35 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { moThe, hangPhu } from './olthe.js?v=481053';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=481053';
-import { W, H, bus, input, assets, gfx } from './core.js?v=481053';
-import { addText, addFx, pfx, PFX } from './combat.js?v=481053';
-import { ui, button, toast, note } from './ui.js?v=481053';
-import { save } from './quest.js?v=481053';
-import { atlases } from './entities.js?v=481053';
-import { idlePose } from './sprites.js?v=481053';
-import { SCENES } from './data.js?v=481053';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=481053';
-import { ogRecalc, laThem, OG_ALL, OG_SLOTS2, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS, ogWorn } from './olgear.js?v=481053';
-import { askBox } from './olbao.js?v=481053';
-import { askBag } from './olbag.js?v=481053';
-import { giveGem, GEMS } from './olextra.js?v=481053';
-import { panel, txt, GOLD, INK, DIM, rgb } from './olui.js?v=481053';
-import { skImg, skTrim } from './olskfx.js?v=481053';
-import { BK0, olBiKy } from './olsk2.js?v=481053';
-import { cell, art } from './olart.js?v=481053';
-import { allMats, matsOf, giveMat } from './olbreak.js?v=481053';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=481053';
-import { TB, titleByName, drawPlaque } from './oldanh.js?v=481053';
-import { olStats } from './online.js?v=481053';
-import { powerOf, teamToggle } from './olbot.js?v=481053';
-import { duelStart, duelAsk } from './olinst.js?v=481053';
-import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=481053';
-import { teleOut, teleBusy } from './oltele.js?v=481053';
-import { ngNpcFn } from './olngui.js?v=481053';
-import { anOpen } from './olng.js?v=481053';
-import { pillOf } from './olvital.js?v=481053';
+import { moThe, hangPhu } from './olthe.js?v=482289';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=482289';
+import { W, H, bus, input, assets, gfx } from './core.js?v=482289';
+import { addText, addFx, pfx, PFX } from './combat.js?v=482289';
+import { ui, button, toast, note } from './ui.js?v=482289';
+import { save } from './quest.js?v=482289';
+import { atlases } from './entities.js?v=482289';
+import { idlePose } from './sprites.js?v=482289';
+import { SCENES } from './data.js?v=482289';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=482289';
+import { ogRecalc, laThem, OG_ALL, OG_SLOTS2, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS, ogWorn } from './olgear.js?v=482289';
+import { askBox } from './olbao.js?v=482289';
+import { askBag } from './olbag.js?v=482289';
+import { giveGem, GEMS } from './olextra.js?v=482289';
+import { panel, txt, GOLD, INK, DIM, rgb } from './olui.js?v=482289';
+import { skImg, skTrim } from './olskfx.js?v=482289';
+import { BK0, olBiKy } from './olsk2.js?v=482289';
+import { cell, art } from './olart.js?v=482289';
+import { allMats, matsOf, giveMat } from './olbreak.js?v=482289';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=482289';
+import { TB, titleByName, drawPlaque } from './oldanh.js?v=482289';
+import { olStats } from './online.js?v=482289';
+import { powerOf, teamToggle } from './olbot.js?v=482289';
+import { duelStart, duelAsk } from './olinst.js?v=482289';
+import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=482289';
+import { teleOut, teleBusy } from './oltele.js?v=482289';
+import { ngNpcFn } from './olngui.js?v=482289';
+import { anOpen } from './olng.js?v=482289';
+import { pillOf } from './olvital.js?v=482289';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------

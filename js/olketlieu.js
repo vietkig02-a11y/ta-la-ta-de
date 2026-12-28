@@ -4,12 +4,12 @@
 //  · CHIÊU KẾT LIỄU: kl_b (người) · kl_q (thú) · kl_f (loài bay) · kl_w (Yêu Đế). Vòng rất rộng đặt đúng chỗ người chơi đang đứng, đếm ngược 3,2 giây;
 //    còn đứng trong vòng khi hết giờ là gục ngay, máu nhiều tới đâu, né đòn hay giáp dày cũng không đỡ được. Tự đánh không tự né: phải tự tay chạy ra.
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=481053';
-import { addText, addFx, fx } from './combat.js?v=481053';
-import { txt } from './olui.js?v=481053';
-import { art } from './olart.js?v=481053';
-import { skImg } from './olskfx.js?v=481053';
-import { showFx } from './olshow.js?v=481053';
+import { W, H, bus, gfx } from './core.js?v=482289';
+import { addText, addFx, fx } from './combat.js?v=482289';
+import { txt } from './olui.js?v=482289';
+import { art } from './olart.js?v=482289';
+import { skImg } from './olskfx.js?v=482289';
+import { showFx } from './olshow.js?v=482289';
 
 export const KL_T = 3.2;
 const NAME = { b: 'Huyết Kiếm Đoạn Hồn', q: 'Cuồng Long Thôn Thiên', f: 'Cửu Thiên Phong Lôi', w: 'Huyết Nguyệt Diệt Thế' };
