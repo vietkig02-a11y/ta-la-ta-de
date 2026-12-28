@@ -1,0 +1,26 @@
+# Cloudflare dựng máy chủ của game từ gốc repo này (dự án "ta-la-ta-de" trên Cloudflare, tự triển khai lại mỗi lần main đổi).
+# Chỉ đưa lên phần máy chủ trong thư mục server/ (trạm chuyển tin + tài khoản Google và bản lưu nhân vật). Game vẫn chạy trên GitHub Pages.
+# Tệp server/wrangler.toml là bản để chạy thử tại chỗ; đổi GOOGLE_CLIENT_ID thì đổi ở cả hai tệp và ở OL_GOOGLE_ID trong js/olcfg.js.
+name = "ta-la-ta-de"
+main = "server/src/index.js"
+compatibility_date = "2026-01-01"
+
+[[durable_objects.bindings]]
+name = "PHONG"
+class_name = "Phong"
+
+[[durable_objects.bindings]]
+name = "TAIKHOAN"
+class_name = "TaiKhoan"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Phong"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["TaiKhoan"]
+
+# Mã ứng dụng Google (OAuth Client ID) của game: giá trị công khai. Để trống thì đăng nhập Google tắt.
+[vars]
+GOOGLE_CLIENT_ID = ""
