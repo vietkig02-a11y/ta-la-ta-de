@@ -134,7 +134,7 @@ export const OM = [
     rew: { exp: 0.8, gold: 14000, gear: ['hoyen', 7, 4], items: { hp3: 20, mp3: 15 } } },
   { id: 'thienco', h: 6, name: 'Khuôn đúc của Thiên Cơ', lv: 79, giver: ['ol_thienkiem', 'cotruongvo'],
     talk: [['cotruongvo', 'Thiên Cơ Cổ Trận do một người không có thân xác trông coi. Nó gọi mình là Vạn Pháp Võ Linh, nhớ mọi chiêu thức trên đời.'], ['cotruongvo', 'Trận Linh giữ Cơ Quan Tỏa. Mở đủ khóa, ngươi sẽ gặp được nó.']],
-    steps: [I('coquan', 'ol_tc_tran', 6, 'ol_thienco', 0.45), DU('ol_thienco', 0.95, 'dq_vanphap', 'Vạn Pháp Võ Linh', 80, [['cuuthang', 'Ta biết một vạn chiêu. Ngươi biết mấy chiêu?', 'Vạn Pháp Võ Linh'], [me, 'Đủ để qua đây.']], [['cuuthang', 'Một vạn chiêu của ta không có chiêu nào là của ta. Khuôn đúc này, ngươi mang đi, đúc thứ của ngươi.', 'Vạn Pháp Võ Linh']], 1.1),
+    steps: [I('coquan', 'ol_tc_tran', 6, 'ol_thienco', 0.45), DU('ol_thienco', 0.95, 'dq_vanphap', 'Vạn Pháp Võ Linh', 80, [['vanphap', 'Ta biết một vạn chiêu. Ngươi biết mấy chiêu?', 'Vạn Pháp Võ Linh'], [me, 'Đủ để qua đây.']], [['vanphap', 'Một vạn chiêu của ta không có chiêu nào là của ta. Khuôn đúc này, ngươi mang đi, đúc thứ của ngươi.', 'Vạn Pháp Võ Linh']], 1.1),
       T(['ol_thienkiem', 'cotruongvo'], ['cotruongvo', 'Khuôn, lửa, nước đều đủ. Lần này khóa sẽ do người thời nay đúc.'], ['longtieuthien', 'Tính cả ta vào. Ta vừa học được cách cười.'])],
     rew: { exp: 0.8, gold: 16000, gear: ['ngocboi', 7, 4], stone: 36 } },
   // ---------- HỒI VIII ----------
@@ -159,3 +159,23 @@ export const OM = [
       T(['ol_tiencung', 'ol_suGia'], ['ol_suGia', 'Có một kẻ tên Cát Hoài Ngọc nhờ ngươi hỏi trời một câu, phải không?', 'Tiên sứ tiếp dẫn'], [me, 'Hắn hỏi: ta là ai.'], ['ol_suGia', 'Trời đáp: đi hết đường của mình thì biết.', 'Tiên sứ tiếp dẫn'], [me, 'Vậy ta còn phải đi tiếp.'])],
     rew: { gold: 60000, stone: 100, gear: ['vukhi', 11, 5], tt: 20 } },
 ];
+
+// ĐỐI THỦ CỐT TRUYỆN: mười ba trận giao đấu (bước 'duel'), mượn đúng hình của người ấy trong truyện.
+//   c: nhân vật (CHARACTERS) · atk: cách đánh thường như quái · spd: tốc chạy · d: đường tu ('p' Chính Đạo, 'm' Ma Đạo) · sc: cỡ · col: màu vòng báo
+//   sk: chiêu tủ đánh xoay vòng, có vòng báo trước — 'c' giáng ngay chỗ người chơi đứng · 'q' chấn quanh thân · 'd' dải xé gió; [loại, tên, kịch bản, tờ hiệu ứng]
+const CAU = (r, g, b) => ['fireball', [r, g, b]], CHUONG = (r, g, b) => ['palm', [r, g, b]], KIEM = (r, g, b) => ['sword', [r, g, b]];
+export const OL_DICH = {
+  dq_phanuy: { c: 'phanuy', atk: 'slash', spd: 170, d: 'm', col: '255,150,80', sk: [['c', 'Ngũ Hổ Đoạn Môn Đao', 'ma_stamp', 'ma_dhn7'], ['d', 'Mãnh Hổ Xung']] },
+  dq_vht: { c: 'vuonghungthien', atk: CHUONG(255, 210, 110), spd: 165, d: 'p', sc: 0.7, col: '255,200,90', sk: [['c', 'Thường Thắng Quyền', 'td_uppercut', 'td7'], ['q', 'Bá Vương Chấn Địa'], ['c', 'Lôi Quyền', 'cvd_bolt', 'cvd7b']] },
+  hyl_lead: { c: 'phongthapnhi', atk: 'slash', spd: 205, d: 'm', col: '255,70,90', sk: [['c', 'Huyết Ảnh Đao', 'ma_stamp', 'ma_ttt7'], ['d', 'Ảnh Sát Đột']] },
+  hitammuoi_b: { c: 'hitammuoi', atk: CAU(140, 255, 120), spd: 175, d: 'm', col: '150,240,130', sk: [['c', 'Ngã Quỷ Nạn', 'ma_fall', 'ma_dhn5'], ['q', 'Độc Tủy Nguyên Tinh'], ['c', 'Độc Xà Triền Thân', 'ma_rise', 'ma_ttt5']] },
+  dq_ltt: { c: 'longtieuthien', atk: CAU(255, 140, 60), spd: 180, d: 'm', col: '255,130,60', sk: [['c', 'Ma Diễm Chưởng', 'dhn_dive', 'dhn5'], ['d', 'Long Tức Xung'], ['c', 'Long Diễm Quyền', 'dhn_coil', 'dhn8']] },
+  lieuthanhmi_b: { c: 'lieuthanhmi', atk: CAU(120, 255, 180), spd: 175, d: 'm', col: '255,110,160', sk: [['c', 'Huyết Liên Khai', 'ma_rise', 'ma_ttt4'], ['q', 'Cực Lạc Phù Đồ Thân'], ['c', 'Tiêu Cốt Huyết Hải', 'ma_fall', 'ma_ttt8']] },
+  cathoaingoc_b: { c: 'cathoaingoc', atk: CAU(255, 110, 170), spd: 180, d: 'm', col: '220,120,255', sk: [['c', 'Vô Tướng Quyết', 'ma_fall', 'ma_dhn8'], ['d', 'Thiên Diện Phân Thân'], ['c', 'Thiên Lôi Dẫn', 'cvd_bolt', 'cvd7b']] },
+  ar_danghongtran: { c: 'danghongtran', atk: CAU(200, 140, 255), spd: 175, d: 'm', col: '200,130,255', sk: [['c', 'Cực Lạc Chỉ', 'ma_rise', 'ma_dhn4'], ['q', 'Kiến Tâm Ma'], ['c', 'Cực Lạc Liên Đài', 'ma_rise', 'ma_ttt4'], ['d', 'Độ Hóa Chúng Sinh']] },
+  dq_tranhoang: { c: 'tranhoang', atk: 'slash', spd: 190, d: 'm', col: '255,90,70', sk: [['c', 'Tu La Phá Địa', 'ma_fall', 'ma_td8'], ['q', 'Địa Ngục Nạn'], ['c', 'Tu La Loạn Vũ', 'ma_stamp', 'ma_td7'], ['d', 'Tu La Hắc Diễm']] },
+  dq_lamphong: { c: 'lamphong', atk: CAU(120, 255, 210), spd: 185, d: 'm', col: '120,230,210', sk: [['c', 'Âm Phong Quỷ Trảo', 'ma_rise', 'ma_td4'], ['d', 'Hoàng Tuyền Lộ'], ['c', 'U Minh Quan', 'ma_rise', 'ma_tdq4'], ['q', 'Bách Quỷ Dạ Hành']] },
+  dq_vanphap: { c: 'vanphap', atk: CHUONG(255, 215, 120), spd: 195, d: 'p', sc: 1.08, col: '255,215,110', sk: [['c', 'Vạn Pháp · Kiếm Ý', 'tdq_sword', 'tdq8'], ['c', 'Vạn Pháp · Quyền Ý', 'td_uppercut', 'td7'], ['q', 'Vạn Pháp Quy Nhất'], ['c', 'Vạn Pháp · Tinh Ý', 'ma_fall', 'ma_cvd8'], ['d', 'Vạn Pháp Vô Ngân']] },
+  ar_detieudao: { c: 'detieudao', atk: KIEM(255, 225, 140), spd: 190, d: 'p', col: '255,220,130', sk: [['c', 'Thiên Môn Kiếm Giáng', 'nks_great', 'nks5'], ['q', 'Vạn Niên Thủ Môn'], ['c', 'Cửu Thiên Lôi Phạt', 'cvd_bolt', 'cvd7b'], ['d', 'Thiên Môn Khai']] },
+  dq_tamma: { c: 'tadiem', atk: 'slash', spd: 215, d: 'm', col: '190,90,255', sk: [] },   // Tâm Ma: mang hình và chiêu ma đạo của chính người chơi (olmain.js)
+};

@@ -6,16 +6,16 @@
 //  · Truy tung: tự đi báo thù, kẻ đó bị lần ra ở Vô Luật Thành trong 10 phút
 //  · Bảng truy nã: cứ 4 giờ 5 cái tên khác đạo, nhận từng lệnh một, mỗi ngày 8 lệnh
 // ============================================================
-import { bus } from './core.js?v=479516';
-import { toast, note } from './ui.js?v=479516';
-import { save } from './quest.js?v=479516';
-import { olMobGold, olMobExp } from './oldata.js?v=479516';
-import { olGainExp } from './online.js?v=479516';
-import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState, OG_Q } from './olgear.js?v=479516';
-import { botFit, brOf, nameOf, rng } from './olbot.js?v=479516';
-import { HX } from './olx.js?v=479516';
-import { ghOf, daoCua, addDiem, PT_NAME } from './oldv.js?v=479516';
-import { vlTha, vlToi, vlOfLv, vlState, VL, giaDau, ghiThu } from './olvl.js?v=479516';
+import { bus } from './core.js?v=479046';
+import { toast, note } from './ui.js?v=479046';
+import { save } from './quest.js?v=479046';
+import { olMobGold, olMobExp } from './oldata.js?v=479046';
+import { olGainExp } from './online.js?v=479046';
+import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState, OG_Q } from './olgear.js?v=479046';
+import { botFit, brOf, nameOf, rng } from './olbot.js?v=479046';
+import { HX } from './olx.js?v=479046';
+import { ghOf, daoCua, addDiem, PT_NAME } from './oldv.js?v=479046';
+import { vlTha, vlToi, vlOfLv, vlState, VL, giaDau, ghiThu } from './olvl.js?v=479046';
 
 const G = () => globalThis.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a);
 // ---------- LỆNH TREO THƯỞNG CỦA MÌNH ----------

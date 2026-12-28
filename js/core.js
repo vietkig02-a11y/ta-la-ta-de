@@ -48,13 +48,13 @@ export const input = {
       this.keys.add(k);
     });
     addEventListener('keyup', e => this.keys.delete(tr(e.key.toLowerCase())));
-    addEventListener('blur', () => this.keys.clear());
+    addEventListener('blur', () => { this.keys.clear(); this.mouse.down = false; });
     const pos = e => {
       const r = canvas.getBoundingClientRect();
-      this.mouse.x = (e.clientX - r.left) * W / r.width;
-      this.mouse.y = (e.clientY - r.top) * H / r.height;
+      this.mouse.x = this.mouse.rx = (e.clientX - r.left) * W / r.width;
+      this.mouse.y = this.mouse.ry = (e.clientY - r.top) * H / r.height; this.mouse.rt = performance.now();   // rx, ry: chỗ con trỏ thật (x, y còn bị tự đánh mượn để ngắm)
     };
-    canvas.addEventListener('mousemove', e => { pos(e); this.mouse.moved = performance.now(); });
+    addEventListener('mousemove', e => { pos(e); this.mouse.moved = performance.now(); if (!(e.buttons & 1)) this.mouse.down = false; });   // nghe cả trang: rê qua lớp nút ảo, khung chat vẫn biết con trỏ ở đâu
     canvas.addEventListener('mousedown', e => {
       pos(e);
       if (e.button === 2) { this.mouse.right = true; this.mouse.rclicked = true; }

@@ -6,9 +6,9 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=479516';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=479516';
-import { pathEdge } from './edgefx.js?v=479516';
+import { assets } from './core.js?v=479046';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=479046';
+import { pathEdge } from './edgefx.js?v=479046';
 
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -113,7 +113,7 @@ let frames = null; if (p.frames) { frames = [key]; p.frames.forEach((b, i) => { 
   // (ảnh chưa tải xong thì dựng bằng khung trống đúng cỡ; bản nhuộm màu, cổng nối rộng làm lại khi ảnh gốc về)
   const phai = (k2, goc, f) => { const co = assets.real(k2); if (co && !co._ph) return; const im = assets.khung(goc), c = f(im); if (im._ph) { c._ph = im._ph; c._lam = () => { const g = assets.that(goc); return g && f(g); }; } assets.img[k2] = c; };
   for (const e of R.lib || []) { if (!assets.khung(e.k)) continue; if (e.tint) { const tk = 'cg/' + def.tileMap + '/' + e.k, t = e.tint; phai(tk, e.k, im => tintImg(im, t)); e.k = tk; } if (e.wide) { const wk = 'cg/' + def.tileMap + '/gate_wide', w = e.wide; phai(wk, e.k, im => wideGate(im, w)); e.k = wk; } props.push({ img: e.k, x: Math.round(e.x * S), y: Math.round(e.y * S), s: e.s, col: null, nofade: !(e.big || e.tree), noshadow: !!e.small, walkOver: true, ...(e.flip ? { flip: true } : {}) }); }
-  for (const n of def.npcs || []) if (L.npc && L.npc[n.id]) [n.x, n.y] = L.npc[n.id];
+  if (!def.npcXY) for (const n of def.npcs || []) if (L.npc && L.npc[n.id]) [n.x, n.y] = L.npc[n.id];   // npcXY: bản đồ phụ ghi chỗ đứng theo nửa cỡ và đã đổi ra tọa độ thật từ lúc nạp (pxside.js), đặt lại lần nữa là người văng ra ngoài vách
   if (L.spawn) Object.assign(def.spawn, L.spawn);
   if (L.gates) for (const g of def.portals || []) if (L.gates[g.id]) [g.x, g.y] = [L.gates[g.id][0] * S, L.gates[g.id][1] * S];
   // trận truyền tống: bước vào vòng thái cực nhỏ là mở bảng chọn nơi tới (online.js: __olPortal)

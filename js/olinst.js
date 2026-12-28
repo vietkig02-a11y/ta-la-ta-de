@@ -4,34 +4,34 @@
 //  · Đăng Tiên Lộ: 100 tầng, leo dần lên 5 đài     · Bang chiến: 3 linh kỳ, hai phe giao tranh
 //  Đồng đội và đối thủ là người luyện võ do máy điều khiển (olbot.js).
 // ============================================================
-import { warPoint, bangRank } from './olquay.js?v=479516';
-import { petGold, PIDS, OPET } from './olpetd.js?v=479516';
-import { drawMark, boomMark, klMark, klTick, klBlast, KL_T } from './olketlieu.js?v=479516';
-import { W, H, bus, assets, gfx } from './core.js?v=479516';
-import './data.js?v=479516';
-import { addText, addFx, pfx, fx } from './combat.js?v=479516';
-import { ui, button, toast, note, portrait } from './ui.js?v=479516';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=479516';
-import { cell, cover } from './olart.js?v=479516';
-import { save } from './quest.js?v=479516';
-import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpNeed, olDp, olMobGold } from './oldata.js?v=479516';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=479516';
-import { spawnMob, olGainExp, olStats } from './online.js?v=479516';
-import { vitalRevive } from './olvital.js?v=479516';
-import { giveGem, randGem, gemName, DG_ITEMS, dgBody } from './olextra.js?v=479516';
-import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=479516';
-import { OF_MATS } from './olforge.js?v=479516';
-import { spreadPoints, walkable } from './olnav.js?v=479516';
-import { olBossOf, OL_LOAI } from './olquai.js?v=479516';
-import { askReset } from './olreset.js?v=479516';
-import { PB_MATS } from './olphapbao.js?v=479516';
-import { skCast, skPreload, skPreloadFar, skTrim, skImg } from './olskfx.js?v=479516';
-import { olFxClear } from './olfx.js?v=479516';
-import { lootAll } from './olloot.js?v=479516';
-import { Hero, heroOf, botAt, botFit, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=479516';
-import { drawPlaque, TB } from './oldanh.js?v=479516';
-import { drawBossTab, drawWbTab } from './olboss.js?v=479516';
-import { wbList } from './olbao.js?v=479516';
+import { warPoint, bangRank } from './olquay.js?v=479046';
+import { petGold, PIDS, OPET } from './olpetd.js?v=479046';
+import { drawMark, boomMark, klMark, klTick, klBlast, KL_T } from './olketlieu.js?v=479046';
+import { W, H, bus, assets, gfx } from './core.js?v=479046';
+import './data.js?v=479046';
+import { addText, addFx, pfx, fx } from './combat.js?v=479046';
+import { ui, button, toast, note, portrait } from './ui.js?v=479046';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=479046';
+import { cell, cover } from './olart.js?v=479046';
+import { save } from './quest.js?v=479046';
+import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpNeed, olDp, olMobGold } from './oldata.js?v=479046';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=479046';
+import { spawnMob, olGainExp, olStats } from './online.js?v=479046';
+import { vitalRevive } from './olvital.js?v=479046';
+import { giveGem, randGem, gemName, DG_ITEMS, dgBody } from './olextra.js?v=479046';
+import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=479046';
+import { OF_MATS } from './olforge.js?v=479046';
+import { spreadPoints, walkable } from './olnav.js?v=479046';
+import { olBossOf, OL_LOAI } from './olquai.js?v=479046';
+import { askReset } from './olreset.js?v=479046';
+import { PB_MATS } from './olphapbao.js?v=479046';
+import { skCast, skPreload, skPreloadFar, skTrim, skImg } from './olskfx.js?v=479046';
+import { olFxClear } from './olfx.js?v=479046';
+import { lootAll } from './olloot.js?v=479046';
+import { Hero, heroOf, botAt, botFit, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=479046';
+import { drawPlaque, TB } from './oldanh.js?v=479046';
+import { drawBossTab, drawWbTab } from './olboss.js?v=479046';
+import { wbList } from './olbao.js?v=479046';
 
 const G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 const lazy = n => { const im = assets.real(n); if (!im && !lazy[n]) { lazy[n] = 1; assets.lazy(n).catch(() => { lazy[n] = 0; }); } return im; };
@@ -162,7 +162,8 @@ function blast(game, D, m) {
   const hit = u => { if (!u || u.dead || u.invuln > 0 || (m.inner && Math.hypot(u.x - m.x, (u.y - m.y) * 1.6) < m.inner)) return; if (m.line ? Math.abs((u.x - m.x) * Math.sin(m.a) - (u.y - m.y) * Math.cos(m.a)) < m.w / 2 : Math.hypot(u.x - m.x, (u.y - m.y) * 1.6) < m.r) u.hurt(Math.round(u.maxHp * m.k), m.e || D.boss, { stagger: 0.2 }); }; hit(game.player); game.allies.forEach(hit); fx.shake = Math.max(fx.shake, 7);
 }
 function marksTick(game, D, dt) {
-  for (const m of D.marks) { m.t += dt; if (m.kl) klTick(m); if (!m.done && m.t >= m.T) { m.done = true; if (m.kl) { klBlast(game, m); continue; } if (m.e && m.e.dead) continue; blast(game, D, m); if (m.line) { boomMark(m); bus.emit('sfx', 'thunder'); } else if (m.big) { boomMark(m); bus.emit('sfx', 'crash'); } if (m.after) m.after(m); } } D.marks = D.marks.filter(m => m.t < m.T + 0.12);
+  for (const m of D.marks) { m.t += dt; if (!m.done && m.e && m.e.dead) { m.done = true; m.t = 1e9; continue; }   // kẻ ra chiêu đã gục: vòng báo tắt luôn, không nổ
+    if (m.kl) klTick(m); if (!m.done && m.t >= m.T) { m.done = true; if (m.kl) { klBlast(game, m); continue; } blast(game, D, m); if (m.line) { boomMark(m); bus.emit('sfx', 'thunder'); } else if (m.big) { boomMark(m); bus.emit('sfx', 'crash'); } if (m.after) m.after(m); } } D.marks = D.marks.filter(m => m.t < m.T + 0.12);
 }
 function bossTick(game, D, dt) {
   marksTick(game, D, dt);

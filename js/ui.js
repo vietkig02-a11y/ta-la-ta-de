@@ -1,13 +1,13 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS } from './core.js?v=479516';
-import { audio } from './sfx.js?v=479516';
-import { CHARACTERS, SPEAKERS, ITEMS } from './data.js?v=479516';
-import './quest.js?v=479516';
-import { atlases } from './entities.js?v=479516';
-import './combat.js?v=479516';
-import './pets.js?v=479516';
-import { label as stamp } from './nhe.js?v=479516';
-import { tach, PHONG, NGU, dich } from './olngu.js?v=479516';
+import { W, H, assets, input, bus, keymap, KEY_ACTIONS } from './core.js?v=479046';
+import { audio } from './sfx.js?v=479046';
+import { CHARACTERS, SPEAKERS, ITEMS } from './data.js?v=479046';
+import './quest.js?v=479046';
+import { atlases } from './entities.js?v=479046';
+import './combat.js?v=479046';
+import './pets.js?v=479046';
+import { label as stamp } from './nhe.js?v=479046';
+import { tach, PHONG, NGU, dich } from './olngu.js?v=479046';
 
 export const FONT = PHONG + '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -356,6 +356,6 @@ export function drawKeys(ctx, game) {
     } });
   });
   button(ctx, 'Khôi phục mặc định', W / 2 - 110, y + h - 92, 220, 38, () => { keymap.reset(); toast('Đã khôi phục phím mặc định', false); }, { size: 15 });
-  text(ctx, 'Phím số 1–7 và chuột vẫn dùng được như cũ.', W / 2, y + h - 30, 13, DIM, { align: 'center' });
+  text(ctx, isOnline() ? 'Chuột trái: đi, nói chuyện, tới đánh quái · Chuột phải: đánh thường' : 'Phím số 1–7 và chuột vẫn dùng được như cũ.', W / 2, y + h - 30, 13, DIM, { align: 'center' });
 }
 

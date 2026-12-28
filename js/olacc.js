@@ -4,9 +4,9 @@
 //  · { name, salt, hash }     tài khoản cũ chỉ nằm trong máy này (từ trước khi có máy chủ, hoặc khi olcfg.js chưa có OL_CLOUD). Đăng nhập lần tới là được đưa lên máy chủ;
 //                             tên đã có người khác đăng ký thì người chơi đặt tên mới, nhân vật đi theo
 //  Cả ba loại: nhân vật nằm trong máy như cũ; hai loại đầu được olgg.js đồng bộ với máy chủ
-import { input } from './core.js?v=479516';
-import { FONT, toast } from './ui.js?v=479516';
-import { ggOn, mkOn, ggNut, ggVao, ggLay, ggPhien, ggTheo, ggSan, ggTrang, ggNgay, chuanTen, mkDk, mkVao, mkDoi } from './olgg.js?v=479516';
+import { input } from './core.js?v=479046';
+import { FONT, toast } from './ui.js?v=479046';
+import { ggOn, mkOn, ggNut, ggVao, ggLay, ggPhien, ggTheo, ggSan, ggTrang, ggNgay, chuanTen, mkDk, mkVao, mkDoi } from './olgg.js?v=479046';
 
 const ACCS = 'tld_olaccs', CUR = 'tld_olcur', SAU = 'tld_ollen_sau', LEGACY = 'talatade_online_v2', SUF = ['', '#1', '#2', '#cur'];   // tối đa 3 nhân vật mỗi tài khoản
 const keyOf = n => 'tld_olacc_' + n.toLowerCase();
@@ -108,7 +108,7 @@ function box(html) {
   Object.assign(el.style, { position: 'fixed', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: 'min(94vw,460px)', maxHeight: '92vh', overflowY: 'auto', padding: '20px 22px 14px', background: 'rgba(24,16,10,0.97)', border: '2px solid #d9b56a', borderRadius: '14px', zIndex: 60, font: `16px ${FONT}`, color: '#f3e9d2', boxShadow: '0 10px 40px #000' });
   el.innerHTML = html; document.body.appendChild(el); input.keys.clear();
   for (const i of el.querySelectorAll('input,textarea')) { i.addEventListener('keydown', e => e.stopPropagation()); i.addEventListener('keyup', e => e.stopPropagation()); }
-  return id => el.querySelector('#' + id);
+  const o = el; return id => o.querySelector('#' + id);   // giữ đúng khung này: nút Google tải xong sau khi khung đã đóng thì không báo lỗi
 }
 export function hideAcc() { if (el && el.parentNode) el.parentNode.removeChild(el); el = null; input.keys.clear(); }
 const INP = 'width:100%;box-sizing:border-box;margin:5px 0 9px;padding:10px;font:16px inherit;background:#120c08;color:#f3e9d2;border:1px solid #8a6a3a;border-radius:8px';

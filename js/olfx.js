@@ -3,18 +3,18 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { assets, bus, gfx } from './core.js?v=479516';
-import { pfx, fitS, PFX, addFx, particle } from './combat.js?v=479516';
-import { dot } from './nhe.js?v=479516';
-import { dtGround, dtTop } from './oldt.js?v=479516';
-import { olSkills } from './oldata.js?v=479516';
-import { olBiKy, sk2Of } from './olsk2.js?v=479516';
-import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skPreload2, skImg, tail, tailRowOf } from './olskfx.js?v=479516';
-import { teleGround, teleTop } from './oltele.js?v=479516';
-import { ngGround } from './olng.js?v=479516';
-import { rezDraw } from './olsinh.js?v=479516';
-import { ccDraw } from './olcc.js?v=479516';
-import { showDraw } from './olshow.js?v=479516';
+import { assets, bus, gfx } from './core.js?v=479046';
+import { pfx, fitS, PFX, addFx, particle } from './combat.js?v=479046';
+import { dot } from './nhe.js?v=479046';
+import { dtGround, dtTop } from './oldt.js?v=479046';
+import { olSkills } from './oldata.js?v=479046';
+import { olBiKy, sk2Of } from './olsk2.js?v=479046';
+import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skPreload2, skImg, tail, tailRowOf } from './olskfx.js?v=479046';
+import { teleGround, teleTop } from './oltele.js?v=479046';
+import { ngGround } from './olng.js?v=479046';
+import { rezDraw } from './olsinh.js?v=479046';
+import { ccDraw } from './olcc.js?v=479046';
+import { showDraw } from './olshow.js?v=479046';
 
 const L = { craters: [], shots: [], pins: [], bites: [], rings: [], sp: [], motes: [], sid: null };
 // cấp sáng do đập đồ (olforge.js): w = vũ khí, b = toàn thân · 0…5
@@ -89,7 +89,8 @@ export function olFxUpdate(dt, game) {
   const o = game.state && game.state.online && game.state.ol, key = o && o.cls + (o.br || 'p') + (o.lv >= 90 ? 9 : ''); if (o && L.pre !== key) { L.pre = key; skPreload(o.cls, o.br || 'p'); if (o.lv >= 90) skImg(olSkills(o)[8].art.replace(/^x16_/, '')); const n2 = sk2Of(o); skPreload2(olBiKy(o).filter((s, i) => n2[i])); }
   for (const b of L.bites) b.t += dt; L.bites = L.bites.filter(b => b.t < b.life);
   for (const s of L.shots) {
-    s.t += dt; if (s.t < 0) continue;
+    s.t += dt; if (s.t < 0) { if (s.own && s.own.dead) s.done = true; continue; }
+    if (s.own && s.own.dead) { s.done = true; spark(s.x, s.y, s.col || [200, 200, 200], 5, 80); continue; }   // kẻ phóng đã gục: vật đang bay tan ra, không trúng ai nữa
     if (s.tg && !s.tg.dead) { s.tx = s.tg.x; s.ty = s.tg.y - H * (s.tg.scale || 1); }
     const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy), st = s.speed * dt; s.ang = Math.atan2(dy, dx);
     s.hist.push([s.x, s.y]); if (s.hist.length > 9 + s.tier * 2) s.hist.shift();

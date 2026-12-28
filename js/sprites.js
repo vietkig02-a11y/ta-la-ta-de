@@ -1,5 +1,5 @@
 // Atlas nhân vật: 5 hướng gốc (S, SW, W, NW, N), 3 hướng còn lại lật gương.
-import { assets, isBmp } from './core.js?v=479516';
+import { assets, isBmp } from './core.js?v=479046';
 const ROWDIR = [0, 1, 2, 3, 4, 3, 2, 1];
 const LV = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]];
 const FLIP = [false, false, false, false, false, true, true, true];
@@ -149,6 +149,9 @@ export class Atlas {
         for (let y = Math.round(y0 + fh * 0.04); y < y0 + fh * 0.17; y++) for (let x = 0; x < cw; x++) if (d[(y * cw + x) * 4 + 3] > 60) { sx += x; n++; }
         const hx = n ? sx / n : cw / 2, side = fh * 0.34;
         box = { x: hx - side / 2, y: hy - side * 0.46, s: side };
+        // đầu to, đội mũ, búi tóc cao thì khung trên cắt mất mặt: tìm mảng màu da ở nửa trên, mặt nằm thấp quá thì nới khung xuống cho đủ cả cằm
+        let fx = 0, fy = 0, k = 0; for (let y = y0; y < y0 + fh * 0.42; y++) for (let x = Math.max(0, Math.round(hx - fh * 0.16)); x < Math.min(cw, hx + fh * 0.16); x++) { const q = (y * cw + x) * 4, r = d[q], v = d[q + 1], b = d[q + 2]; if (d[q + 3] > 200 && r > 150 && v > 95 && b > 60 && r > v + 12 && v > b + 4 && r - b > 26 && r - b < 135) { fx += x; fy += y; k++; } }
+        if (k > fh * fh * 0.0016) { fx /= k; fy /= k; if (fy > box.y + side * 0.6) { const S = Math.max(side, Math.min(fh * 0.5, (fy - y0) * 1.72)); box = { x: (hx + fx) / 2 - S / 2, y: Math.max(y0 - fh * 0.03, fy - S * 0.6), s: S }; } }
       }
     } catch (e) {}
     if (!box) box = { x: 20, y: 4, s: cw - 40 };

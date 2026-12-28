@@ -6,29 +6,29 @@
 //    Người ra đòn kết liễu nhận cả đống đồ: chắc chắn 1 món tím trở lên, 20% ra đồ đỏ. Khu 2 không tăng gì cho boss
 //    Chưa có máy chủ nên đạo hữu do máy điều khiển sẽ chạy tới trợ chiến (tối đa 9 người), luôn nhường đòn cuối cho người chơi
 // ============================================================
-import { ccOf } from './olcc.js?v=479516';
-import { bus, gfx } from './core.js?v=479516';
-import { SCENES } from './data.js?v=479516';
-import { addText, addFx, pfx, fx } from './combat.js?v=479516';
-import { ui, button, toast, note } from './ui.js?v=479516';
-import { panel, txt, INK, DIM } from './olui.js?v=479516';
-import { save } from './quest.js?v=479516';
-import { OL_MAPS, OL_BOSSMAP, OL_BOSS_RESPAWN, OL_BOSS_DAY, olBase, olRoom } from './oldata.js?v=479516';
-import { OL_LOAI } from './olquai.js?v=479516';
-import { refOf, BIG, MOB_ARM, judge } from './olluat.js?v=479516';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogRollQ, ogName, ogIcon } from './olgear.js?v=479516';
-import { spawnMob, statsNow } from './online.js?v=479516';
-import { giveGem, randGem, gemName } from './olextra.js?v=479516';
-import { giveMat, matSet } from './olbreak.js?v=479516';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=479516';
-import { walkable } from './olnav.js?v=479516';
-import { skCast, skImg, skPreloadFar } from './olskfx.js?v=479516';
-import { Hero, heroOf } from './olbot.js?v=479516';
-import { serverNews, wbKey, wbKhu, wbSide, wbList } from './olbao.js?v=479516';
-import { setKhu } from './olcity.js?v=479516';
-import { ENEMIES } from './data.js?v=479516';
-import { atlases } from './entities.js?v=479516';
-import { drawMark, boomMark, klMark, klTick, klBlast, klPreload, KL_T } from './olketlieu.js?v=479516';
+import { ccOf } from './olcc.js?v=479046';
+import { bus, gfx } from './core.js?v=479046';
+import { SCENES } from './data.js?v=479046';
+import { addText, addFx, pfx, fx } from './combat.js?v=479046';
+import { ui, button, toast, note } from './ui.js?v=479046';
+import { panel, txt, INK, DIM } from './olui.js?v=479046';
+import { save } from './quest.js?v=479046';
+import { OL_MAPS, OL_BOSSMAP, OL_BOSS_RESPAWN, OL_BOSS_DAY, olBase, olRoom } from './oldata.js?v=479046';
+import { OL_LOAI } from './olquai.js?v=479046';
+import { refOf, BIG, MOB_ARM, judge } from './olluat.js?v=479046';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogRollQ, ogName, ogIcon } from './olgear.js?v=479046';
+import { spawnMob, statsNow } from './online.js?v=479046';
+import { giveGem, randGem, gemName } from './olextra.js?v=479046';
+import { giveMat, matSet } from './olbreak.js?v=479046';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=479046';
+import { walkable } from './olnav.js?v=479046';
+import { skCast, skImg, skPreloadFar } from './olskfx.js?v=479046';
+import { Hero, heroOf } from './olbot.js?v=479046';
+import { serverNews, wbKey, wbKhu, wbSide, wbList } from './olbao.js?v=479046';
+import { setKhu } from './olcity.js?v=479046';
+import { ENEMIES } from './data.js?v=479046';
+import { atlases } from './entities.js?v=479046';
+import { drawMark, boomMark, klMark, klTick, klBlast, klPreload, KL_T } from './olketlieu.js?v=479046';
 
 const G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const MOC = [0.8, 0.6, 0.4, 0.2, 0.05], WIN_T = 18, WIN_MAX = 8, HIT_N = 3;
@@ -97,7 +97,7 @@ function fight(game, R, e, dt) {
   bus.emit('sfx', 'boss');
 }
 function tickMarks(game, R, dt) {
-  if (!R.marks.length) return; for (const m of R.marks) { m.t += dt; if (m.kl) klTick(m); if (m.done || m.t < m.T) continue; m.done = true; if (m.e.dead) continue; if (m.kl) { klBlast(game, m); continue; } const p = game.player;
+  if (!R.marks.length) return; for (const m of R.marks) { m.t += dt; if (!m.done && m.e.dead) { m.done = true; m.t = 1e9; continue; } if (m.kl) klTick(m); if (m.done || m.t < m.T) continue; m.done = true; if (m.kl) { klBlast(game, m); continue; } const p = game.player;
     for (const u of [p, ...game.allies]) { if (!u || u.dead || u.invuln > 0) continue; if (!(m.line ? Math.abs((u.x - m.x) * Math.sin(m.a) - (u.y - m.y) * Math.cos(m.a)) < m.w / 2 && Math.hypot(u.x - m.x, u.y - m.y) < 640 : Math.hypot(u.x - m.x, (u.y - m.y) * 1.6) < m.r)) continue;
       const S = u.isPlayer ? statsNow(game, u) : u.S || {}, r = judge({}, S); if (r.dodge) { addText(u.x, u.y - 120, 'Né', '#9fd8ff', 18); continue; } u.hurt(Math.round(u.maxHp * m.k * (1 - (S.red || 0))), m.e, { stagger: 0.2 }); if (u === p) bus.emit('sfx', { n: 'bidanh', by: m.e }); }
     fx.shake = Math.max(fx.shake, 7); if (m.line) { boomMark(m); bus.emit('sfx', 'thunder'); } else if (m.boom) { boomMark(m); bus.emit('sfx', 'crash'); } }

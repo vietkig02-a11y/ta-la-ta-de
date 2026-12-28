@@ -6,16 +6,16 @@
 //  o.slot = { chỉ số ô: mã chiêu }  mã: n0 n1 (nghề) · t0 t1 t2 t3 (thế lực)
 //  o.ngm: nguyên liệu · o.ngi: đan, trận bàn, linh phù (mã id:phẩm:giai) · o.danl: đan lực đang có · o.qk: 2 ô dùng nhanh
 // ============================================================
-import { bus, gfx } from './core.js?v=479516';
-import { addText, addFx, pfx, fx, particle } from './combat.js?v=479516';
-import { ui, toast, note } from './ui.js?v=479516';
-import { save } from './quest.js?v=479516';
-import { cell } from './olart.js?v=479516';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=479516';
-import { olRefresh } from './online.js?v=479516';
-import { skStrike, skAround, skImg } from './olskfx.js?v=479516';
-import * as D from './olngd.js?v=479516';
-import { hiemThuong } from './olpham.js?v=479516';
+import { bus, gfx } from './core.js?v=479046';
+import { addText, addFx, pfx, fx, particle } from './combat.js?v=479046';
+import { ui, toast, note } from './ui.js?v=479046';
+import { save } from './quest.js?v=479046';
+import { cell } from './olart.js?v=479046';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=479046';
+import { olRefresh } from './online.js?v=479046';
+import { skStrike, skAround, skImg } from './olskfx.js?v=479046';
+import * as D from './olngd.js?v=479046';
+import { hiemThuong } from './olpham.js?v=479046';
 const { NG_MATS, NGHE, THELUC, MON, PHAM, GIAI, NG_Q, TL_Q, NG_LV, TL_LV } = D;
 
 const G = () => globalThis.__tldGame, now = () => Date.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -187,9 +187,9 @@ export const ngStep = o => { const N = ngOf(o); return N.q >= 9 ? null : NG_Q[N.
 const stepHave = (o, S, X) => S.ev === 'lenh' ? ngmOf(o)[X === 'n' ? 'anlenh' : 'thelenh'] || 0 : (X === 'n' ? ngOf(o) : tlOf(o)).c || 0;
 export const stepDone = (o, X) => { const S = X === 'n' ? ngStep(o) : tlStep(o); return !!S && stepHave(o, S, X) >= S.n && (!S.gold || o.gold >= S.gold); };
 export const stepText = (o, X) => { const S = X === 'n' ? ngStep(o) : tlStep(o); return S ? `${Math.min(S.n, stepHave(o, S, X))}/${S.n}` : ''; };
-export function qEvent(game, ev, n = 1) {
-  const o = game.state.ol; if (o.lv >= NG_LV && !ngIn(o)) { const S = ngStep(o); if (S && S.ev === ev && ngOf(o).c < S.n) { ngOf(o).c += n; if (ngOf(o).c >= S.n) { note(`Nghề ẩn · ${S.t}: xong`, [190, 235, 215]); if (ev !== 'thuve' && ev !== 'baisu') ngNext(game); } save(game.state); } }
-  if (o.lv >= TL_LV && !tlIn(o)) { const S = tlStep(o); if (S && S.ev === ev && tlOf(o).c < S.n) { tlOf(o).c += n; if (tlOf(o).c >= S.n) { note(`Thế lực · ${S.t}: xong`, [255, 220, 150]); if (ev !== 'thi') tlNext(game); } save(game.state); } }
+export function qEvent(game, ev, n = 1, chi = '') {   // chi: chỉ tính cho một chuỗi ('n' nghề ẩn, 't' thế lực). Gặp Ẩn Sĩ không được tính là đã gặp sứ giả thế lực
+  const o = game.state.ol; if (chi !== 't' && o.lv >= NG_LV && !ngIn(o)) { const S = ngStep(o); if (S && S.ev === ev && ngOf(o).c < S.n) { ngOf(o).c += n; if (ngOf(o).c >= S.n) { note(`Nghề ẩn · ${S.t}: xong`, [190, 235, 215]); if (ev !== 'thuve' && ev !== 'baisu') ngNext(game); } save(game.state); } }
+  if (chi !== 'n' && o.lv >= TL_LV && !tlIn(o)) { const S = tlStep(o); if (S && S.ev === ev && tlOf(o).c < S.n) { tlOf(o).c += n; if (tlOf(o).c >= S.n) { note(`Thế lực · ${S.t}: xong`, [255, 220, 150]); if (ev !== 'thi') tlNext(game); } save(game.state); } }
 }
 export function ngNext(game) { const N = ngOf(game.state.ol); if (N.q >= 9) return; N.q++; N.c = 0; const S = NG_Q[N.q]; if (S) note(`Nghề ẩn · bước kế tiếp: ${S.t}`, [190, 235, 215]); save(game.state); }
 export function tlNext(game) { const T = tlOf(game.state.ol); if (T.q >= 9) return; T.q++; T.c = 0; const S = TL_Q[T.q]; if (S) note(`Thế lực · bước kế tiếp: ${S.t}`, [255, 220, 150]); save(game.state); }

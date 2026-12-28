@@ -1,12 +1,12 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=479516';
-import { fx, particle, addFx, PFX } from './combat.js?v=479516';
-import { OL_SKILLS_MA } from './oldata.js?v=479516';
-import { OL_SKILLS2 } from './olsk2.js?v=479516';
-import { crater } from './olfx.js?v=479516';
-import { nhuom, nhMa } from './olnhuom.js?v=479516';
+import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=479046';
+import { fx, particle, addFx, PFX } from './combat.js?v=479046';
+import { OL_SKILLS_MA } from './oldata.js?v=479046';
+import { OL_SKILLS2 } from './olsk2.js?v=479046';
+import { crater } from './olfx.js?v=479046';
+import { nhuom, nhMa } from './olnhuom.js?v=479046';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -566,7 +566,7 @@ function claw(o) { const tg = o.tg, L = [...run(0, 2, 0.15), ...run(3, 5, 0.08),
     draw(g, e) { const s = at(L, e.t); if (!s) return; let ox = 0, oy = 0;
       if (e.t < 0.45) { const q = e.t / 0.45; ox = 0.2 + 0.05 * Math.sin(q * 6); oy = -0.2 - 0.05 * Math.sin(q * 6); }
       else if (e.t < tH) { const q = inQ((e.t - 0.45) / (tH - 0.45)); ox = lerp(0.2, -0.06, q); oy = lerp(-0.2, 0.06, q); }
-      g.save(); g.translate(e.x, e.y); if (o.flip) g.scale(-1, 1); cell(g, 'ma_dhn7', s.f, ox * o.size, oy * o.size, o.size, { alpha: Math.min(1, e.t * 8), glow: 0.3 }); g.restore(); } });
+      cell(g, 'ma_dhn7', s.f, e.x + sd * ox * o.size, e.y + oy * o.size, o.size, { alpha: Math.min(1, e.t * 8), glow: 0.3, sx: sd, sy: 1 }); } });   // truyền tọa độ thật: cell() tự bỏ qua hình nằm ngoài khung nhìn, tính theo gốc tạm là mất hẳn vuốt rồng
 }
 
 // ===== BÍ KỸ: một kịch bản cho mỗi vai, tranh riêng từng chiêu =====

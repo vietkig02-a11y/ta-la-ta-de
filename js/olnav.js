@@ -13,7 +13,8 @@ function free(def, props, x, y, r) {
 }
 // lưới của một bản đồ (tính một lần): ok[] đi được với bán kính PAD, ok0[] với bán kính nhỏ (dự phòng), near[] khoảng cách tới mép (ô)
 export function navGrid(scene) {
-  const def = scene.def, key = scene.id; let G = cache.get(key); if (G) return G;
+  // lưới vật cản mỗi lần vào lại bản đồ được dựng lại (mép có thể lệch một hai điểm): lưới tìm đường phải theo đúng lưới đang chặn chân, không thì chỉ đường húc vào góc cột
+  const def = scene.def, key = scene.id, cg = def.online && globalThis.__olColGrid ? globalThis.__olColGrid(scene) : null; let G = cache.get(key); if (G && G.cg === cg) return G;
   const cw = Math.ceil(def.w / CELL), ch = Math.ceil(def.h / CELL), props = (scene.props || def.props || []).filter(p => p.col);
   const ok = new Uint8Array(cw * ch), ok0 = new Uint8Array(cw * ch);
   for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const x = i * CELL + CELL / 2, y = j * CELL + CELL / 2, k = j * cw + i;
@@ -24,7 +25,7 @@ export function navGrid(scene) {
   for (let k = 0; k < ok.length; k++) if (!ok[k]) { near[k] = 0; Q.push(k); }
   for (let h = 0; h < Q.length; h++) { const k = Q[h], d = near[k] + 1; if (d >= NEAR) continue; const i = k % cw, j = (k / cw) | 0;
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= cw || b >= ch) continue; const n = b * cw + a; if (near[n] > d) { near[n] = d; Q.push(n); } } }
-  G = { cw, ch, ok, ok0, near }; cache.set(key, G); return G;
+  G = { cw, ch, ok, ok0, near, cg }; cache.set(key, G); return G;
 }
 const cellOf = (G, x, y) => [Math.max(0, Math.min(G.cw - 1, Math.floor(x / CELL))), Math.max(0, Math.min(G.ch - 1, Math.floor(y / CELL)))];
 export function walkable(scene, x, y, loose) { const G = navGrid(scene), [i, j] = cellOf(G, x, y); return !!(loose ? G.ok0 : G.ok)[j * G.cw + i]; }
@@ -73,6 +74,13 @@ export function findPath(scene, x1, y1, x2, y2) {
   }
   return null;
 }
+// điểm ĐI TỚI ĐƯỢC gần (x2, y2) nhất tính từ chỗ đang đứng (bấm chuột lên mái nhà, giữa hồ, bờ bên kia)
+export function toiGan(scene, x1, y1, x2, y2) {
+  const G = navGrid(scene), s = nearestOk(G, G.ok, ...cellOf(G, x1, y1)); if (!s) return null; const seen = new Uint8Array(G.cw * G.ch), Q = [s[1] * G.cw + s[0]]; seen[Q[0]] = 1; let b = Q[0], bd = 1e18;
+  for (let h = 0; h < Q.length; h++) { const k = Q[h], i = k % G.cw, j = (k / G.cw) | 0, dx = i * CELL + CELL / 2 - x2, dy = j * CELL + CELL / 2 - y2, d = dx * dx + dy * dy; if (d < bd) { bd = d; b = k; }
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + di, v = j + dj; if (u < 0 || v < 0 || u >= G.cw || v >= G.ch) continue; const n = v * G.cw + u; if (!seen[n] && G.ok[n]) { seen[n] = 1; Q.push(n); } } }
+  return [(b % G.cw) * CELL + CELL / 2, ((b / G.cw) | 0) * CELL + CELL / 2];
+}
 // ---------- bám đường ----------
 // trả về [vx, vy] (vectơ đơn vị đã làm mịn), 'here' khi tới nơi (trong khoảng near), 'fail' khi không có đường / kẹt mãi
 export function navSteer(game, slot, tx, ty, dt, near = 30) {
@@ -83,15 +91,23 @@ export function navSteer(game, slot, tx, ty, dt, near = 30) {
   if (!R.path) { R.path = findPath(sc, p.x, p.y, tx, ty); R.i = 1; if (!R.path) { R.fails++; return 'fail'; } }
   const P = R.path;
   // tới gần điểm hiện tại → điểm sau; nhìn thấy điểm sau nữa thì bỏ qua luôn
-  while (R.i < P.length - 1 && Math.hypot(P[R.i][0] - p.x, P[R.i][1] - p.y) < 34) R.i++;
+  // (chạy nhanh thì vòng nhận điểm rộng ra; đã chạy vượt qua điểm rồi cũng tính là tới, không quay lại nên không bị lượn vòng quanh một chỗ)
+  const v0 = p.speed || 250, rr = Math.max(34, Math.min(78, v0 * 0.12)), qua = i => { const a = P[i - 1] || P[0], b = P[i], ex = b[0] - a[0], ey = b[1] - a[1]; return ex * (p.x - b[0]) + ey * (p.y - b[1]) > 0 && Math.hypot(b[0] - p.x, b[1] - p.y) < 130; };
+  // chỉ bỏ qua điểm khi từ chỗ đang đứng đã nhìn thẳng tới điểm sau: đứng sát góc cột mà bỏ sớm là húc mãi vào cột
+  while (R.i < P.length - 1) { const g = Math.hypot(P[R.i][0] - p.x, P[R.i][1] - p.y); if (!(g < Math.max(13, v0 * dt * 1.6) || ((g < rr || qua(R.i)) && los(sc, p.x, p.y, P[R.i + 1][0], P[R.i + 1][1])))) break; R.i++; R.gan = null; }
   R.lt -= dt; if (R.lt <= 0) { R.lt = 0.25; while (R.i < P.length - 1 && los(sc, p.x, p.y, P[R.i + 1][0], P[R.i + 1][1])) R.i++; }
-  const w = P[Math.min(R.i, P.length - 1)]; let dx = w[0] - p.x, dy = w[1] - p.y; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+  const w = P[Math.min(R.i, P.length - 1)]; let dx = w[0] - p.x, dy = w[1] - p.y;
+  // lệch khỏi đoạn đang đi thì nhắm về một điểm phía trước nằm trên đoạn ấy (về lại đúng lối đã tính, không cạ vào góc tường, góc cột)
+  if (R.i > 1) { const a = P[R.i - 1], ex = w[0] - a[0], ey = w[1] - a[1], L = Math.hypot(ex, ey) || 1, t = Math.max(0, Math.min(L, ((p.x - a[0]) * ex + (p.y - a[1]) * ey) / L)), ox = a[0] + ex / L * t - p.x, oy = a[1] + ey / L * t - p.y; if (Math.hypot(ox, oy) > 5) { const q = Math.min(L, t + Math.max(26, Math.min(80, v0 * 0.13))); dx = a[0] + ex / L * q - p.x; dy = a[1] + ey / L * q - p.y; } }
+  const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
   // làm mịn hướng (không giật khi đổi đoạn)
-  if (R.dir) { const k = 1 - Math.exp(-dt * 9); dx = R.dir[0] + (dx - R.dir[0]) * k; dy = R.dir[1] + (dy - R.dir[1]) * k; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m; }
+  if (R.dir) { const lech = 1 - (R.dir[0] * dx + R.dir[1] * dy), k = 1 - Math.exp(-dt * (9 + 26 * Math.min(1, lech) + Math.max(0, v0 - 250) * 0.02)); dx = R.dir[0] + (dx - R.dir[0]) * k; dy = R.dir[1] + (dy - R.dir[1]) * k; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m; }
   R.dir = [dx, dy];
   // kẹt (đi chưa tới 30% tốc độ): tính lại đường; nhiều lần liền thì bỏ
   if (R.last) { const mv = Math.hypot(p.x - R.last[0], p.y - R.last[1]); if (mv < (p.speed || 250) * dt * 0.3) R.stuck += dt; else R.stuck = Math.max(0, R.stuck - dt); }
   R.last = [p.x, p.y];
+  // chạy mãi mà không gần điểm kế tiếp thêm chút nào (lượn vòng): cũng coi là kẹt
+  { const g = Math.hypot(w[0] - p.x, w[1] - p.y); if (R.gan == null || R.ganI !== R.i || g < R.gan - 12) { R.gan = g; R.ganI = R.i; R.ganT = 0; } else if ((R.ganT += dt) > 1.6) { R.gan = null; R.stuck = 1; } }
   if (R.stuck > 0.7) { R.stuck = 0; R.path = null; R.dir = null; R.fails++; if (R.fails > 4) { R.fails = 0; return 'fail'; } }
   return [dx, dy];
 }

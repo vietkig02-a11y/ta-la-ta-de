@@ -1,17 +1,17 @@
 // ============================================================
 // BẢNG NGHỀ ẨN · THẾ LỰC · CHẾ TÁC · KHO LINH VẬT (bản Online) — luật ở olng.js, dữ liệu ở olngd.js
 // ============================================================
-import { W, H, bus, input } from './core.js?v=479516';
-import { ui, button, toast } from './ui.js?v=479516';
-import { save } from './quest.js?v=479516';
-import { panel, txt, gbar, INK, DIM } from './olui.js?v=479516';
-import { cell } from './olart.js?v=479516';
-import { askBox } from './olbao.js?v=479516';
+import { W, H, bus, input } from './core.js?v=479046';
+import { ui, button, toast } from './ui.js?v=479046';
+import { save } from './quest.js?v=479046';
+import { panel, txt, gbar, INK, DIM } from './olui.js?v=479046';
+import { cell } from './olart.js?v=479046';
+import { askBox } from './olbao.js?v=479046';
 
-import { skArt } from './olcity.js?v=479516';
-import * as D from './olngd.js?v=479516';
-import { ngOf, tlOf, ngmOf, ngiOf, ngP, ngIn, tlIn, ngStep, tlStep, stepDone, stepText, ngJoin, tlJoin, upExt, ngNext, tlNext, useNg, extText, extDur, slotIx, slotFits, setSlot, craft, craftP, giaiW, craftCost, craftWhy, useMon, useCd, monIcon, ngmIcon, danOn, qkOf, tlB, qEvent } from './olng.js?v=479516';
-import { tach } from './olngu.js?v=479516';
+import { skArt } from './olcity.js?v=479046';
+import * as D from './olngd.js?v=479046';
+import { ngOf, tlOf, ngmOf, ngiOf, ngP, ngIn, tlIn, ngStep, tlStep, stepDone, stepText, ngJoin, tlJoin, upExt, ngNext, tlNext, useNg, extText, extDur, slotIx, slotFits, setSlot, craft, craftP, giaiW, craftCost, craftWhy, useMon, useCd, monIcon, ngmIcon, danOn, qkOf, tlB, qEvent } from './olng.js?v=479046';
+import { tach } from './olngu.js?v=479046';
 const { NGHE, NG_ID, THELUC, TL_ID, NG_MATS, MON, PHAM, GIAI, NG_Q, TL_Q, NG_LV, TL_LV, pc } = D;
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, box = (ctx, x, y, w, h, f = 'rgba(255,255,255,0.05)', s, r = 10) => { ctx.fillStyle = f; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); if (s) { ctx.strokeStyle = s; ctx.lineWidth = 1.6; ctx.stroke(); } };
 function wrap(ctx, s, x, y, w, sz, lh, col, n = 3) { ctx.font = `${sz}px sans-serif`; let l = '', i = 0; for (const k of tach(s || '')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { if (i < n) txt(ctx, l, x, y + i * lh, sz, col); i++; l = k; } else l = q; } if (l && i < n) { txt(ctx, l, x, y + i * lh, sz, col); i++; } return i; }
@@ -37,7 +37,8 @@ function quest(ctx, game, o, X, x, y, w) {   // khung bước đang làm, trả 
   const st = X === 'n' ? ngOf(o) : tlOf(o), act = t => () => { ui.actTab = t; ui.panel = 'olact'; };
   const buoc = st.q, tu = (goal, xong) => () => { const g = () => st.q === buoc ? goal() : null; g.xong = xong; globalThis.__olTuDi(game, g); }, sg = THELUC[ui.tlSel] || THELUC[st.want] || THELUC.cp;   // tự đi tới chỗ của bước đang làm
   const toi = (sid, npc, xong) => () => { if (!toHere(game, sid)) go(game, sid); tu(() => ({ sid, npc }), xong)(); };   // ở xa thì dịch chuyển tới nơi rồi đi bộ tiếp
-  if (S.ev === 'gap') B(X === 'n' ? '▶ Tự đi gặp Vô Danh Ẩn Sĩ' : `▶ Tự đi gặp ${sg.who}`, toi('ol_thuongthanh', X === 'n' ? 'ng_an' : sg.npc, 'Đã gặp, xem bước kế tiếp.'));
+  if (X === 't' && S.ev !== 'gap' && !st.want) B(`▶ Chọn thế lực: gặp ${sg.who}`, toi('ol_thuongthanh', sg.npc, 'Chọn “Theo thế lực” để nhận.'));   // đã qua bước đầu mà chưa chọn theo ai: chỉ đường tới sứ giả
+  else if (S.ev === 'gap') B(X === 'n' ? '▶ Tự đi gặp Vô Danh Ẩn Sĩ' : `▶ Tự đi gặp ${sg.who}`, toi('ol_thuongthanh', X === 'n' ? 'ng_an' : sg.npc, 'Đã gặp, xem bước kế tiếp.'));
   else if (S.ev === 'elite') B('▶ Tự đi săn tinh anh', tu(() => ({ sid: globalThis.__olBaiHop(game.state), fight: true, tinh: 1 }), 'Đã đủ số tinh anh.')); else if (S.ev === 'big') B('Mở bảng Hoạt động', act('tienlo'), false); else if (S.ev === 'boss') B('Tới Boss phòng', act('boss'), false); else if (S.ev === 'tran') B('Khiêu chiến thần minh', act('than'), false);
   else if (S.ev === 'lenh' && X === 'n') txt(ctx, 'Chọn ẩn môn bên dưới', x + w - 147, y + 112, 15, '#9fe68a', { align: 'center', bold: true });
   else if (S.ev === 'lenh') B(`Nộp ${S.n} lệnh, ${fmt(S.gold)} bạc`, () => { if (!st.want) return toast('Gặp sứ giả để chọn thế lực trước.', false); if (!stepDone(o, 't')) return toast('Chưa đủ Thế Lực Lệnh hoặc bạc.', false); useNg(o, 'thelenh', S.n); o.gold -= S.gold; tlNext(game); bus.emit('sfx', 'upgrade'); }, stepDone(o, 't'));
@@ -105,9 +106,9 @@ function tabKho(ctx, game, o, x, y, w, h) {
 // ---------- NPC ẨN SĨ · SƯ TÔN · SỨ GIẢ ----------
 export function ngNpcFn(NF) {
   const P = (t, tab) => g => { ui.ngTab = tab; ui.panel = 'olnghe'; void t; };
-  NF.ng_an = { greet: 'Thiên hạ có ba cánh cửa không ai thấy: một mùi thuốc, một bàn cờ, một nét mực. Ngươi muốn gõ cửa nào?', opts: [['Hỏi về Ẩn Môn', g => { const o = g.state.ol; if (o.lv < NG_LV) return toast(`Ẩn sĩ lắc đầu: “Cấp ${NG_LV} hãy quay lại.”`, false); if (!ngIn(o) && ngStep(o).ev === 'gap') { qEvent(g, 'gap'); toast('Ẩn sĩ gật đầu: “Căn cơ còn mỏng. Đi đi, chứng tỏ cho ta xem.”', true); } ui.ngTab = 'nghe'; ui.panel = 'olnghe'; }], ['Đổi 3 Tà Thần Huyết Liên → 40 Bí Tịch Tàn Trang', g => { const o = g.state.ol; if (!useNg(o, 'huyetlien', 3)) return toast('Chưa đủ 3 Tà Thần Huyết Liên.', false); const m = ngmOf(o); m.tantrang = (m.tantrang || 0) + 40; bus.emit('sfx', 'ding'); toast('+40 Bí Tịch Tàn Trang', true); save(g.state); }], ['Nội công phụ · Chu Thiên Tâm Pháp', g => { ui.panel = 'olnc'; }]] };
+  NF.ng_an = { greet: 'Thiên hạ có ba cánh cửa không ai thấy: một mùi thuốc, một bàn cờ, một nét mực. Ngươi muốn gõ cửa nào?', opts: [['Hỏi về Ẩn Môn', g => { const o = g.state.ol; if (o.lv < NG_LV) return toast(`Ẩn sĩ lắc đầu: “Cấp ${NG_LV} hãy quay lại.”`, false); if (!ngIn(o) && ngStep(o).ev === 'gap') { qEvent(g, 'gap', 1, 'n'); toast('Ẩn sĩ gật đầu: “Căn cơ còn mỏng. Đi đi, chứng tỏ cho ta xem.”', true); } ui.ngTab = 'nghe'; ui.panel = 'olnghe'; }], ['Đổi 3 Tà Thần Huyết Liên → 40 Bí Tịch Tàn Trang', g => { const o = g.state.ol; if (!useNg(o, 'huyetlien', 3)) return toast('Chưa đủ 3 Tà Thần Huyết Liên.', false); const m = ngmOf(o); m.tantrang = (m.tantrang || 0) + 40; bus.emit('sfx', 'ding'); toast('+40 Bí Tịch Tàn Trang', true); save(g.state); }], ['Nội công phụ · Chu Thiên Tâm Pháp', g => { ui.panel = 'olnc'; }]] };
   for (const id of NG_ID) { const M = NGHE[id]; NF[M.npc] = { greet: { dan: 'Lò còn đỏ, thuốc còn thơm. Học luyện đan trước phải học kiên nhẫn.', tran: 'Trời đất là một bàn trận lớn. Ngươi nhìn thấy nét nào chưa?', phu: 'Một nét bút, một đạo linh. Tay run thì phù hỏng, lòng run thì người hỏng.' }[id], opts: [['Bái sư', g => { const o = g.state.ol, N = ngOf(o); if (N.id === id) return toast('Ngươi đã là đệ tử của ta rồi.', false); if (ngIn(o)) { ui.ngSel = id; ui.ngTab = 'nghe'; ui.panel = 'olnghe'; return; } const S = ngStep(o); if (S && S.ev === 'baisu' && N.want === id) { ui.panel = null; return ngJoin(g, id, true); } toast('Sư tôn khẽ lắc đầu: chưa tới duyên. Xem bảng Nghề ẩn.', false); }], ['Chế tác', P(0, 'che')], ['Chiêu thức · tay nghề', P(0, 'nghe')]] }; }
-  for (const id of TL_ID) { const M = THELUC[id]; NF[M.npc] = { greet: `“${M.motto}.” ${M.desc}`, opts: [[`Theo ${M.name}`, g => { const o = g.state.ol, T = tlOf(o); if (o.lv < TL_LV) return toast(`Cần cấp ${TL_LV}.`, false); ui.tlSel = id; ui.ngTab = 'tl'; if (!tlIn(o)) { T.want = id; if (tlStep(o).ev === 'gap') qEvent(g, 'gap'); else toast(`Đã chọn theo ${M.name}.`, true); save(g.state); } ui.panel = 'olnghe'; }], ['Xem các thế lực', P(0, 'tl')]] }; }
+  for (const id of TL_ID) { const M = THELUC[id]; NF[M.npc] = { greet: `“${M.motto}.” ${M.desc}`, opts: [[`Theo ${M.name}`, g => { const o = g.state.ol, T = tlOf(o); if (o.lv < TL_LV) return toast(`Cần cấp ${TL_LV}.`, false); ui.tlSel = id; ui.ngTab = 'tl'; if (!tlIn(o)) { T.want = id; if (tlStep(o).ev === 'gap') qEvent(g, 'gap', 1, 't'); else toast(`Đã chọn theo ${M.name}.`, true); save(g.state); } ui.panel = 'olnghe'; }], ['Xem các thế lực', P(0, 'tl')]] }; }
 }
 // ---------- HAI Ô DÙNG NHANH (cạnh bình thuốc) ----------
 export function qkSlot(ctx, game, i, x, y, use) {

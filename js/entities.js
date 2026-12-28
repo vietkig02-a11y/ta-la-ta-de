@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { idlePose, drawSeated } from './sprites.js?v=479516';
-import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=479516';
-import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=479516';
-import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons } from './combat.js?v=479516';
-import { heroHitFx } from './hero.js?v=479516';
+import { idlePose, drawSeated } from './sprites.js?v=479046';
+import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=479046';
+import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=479046';
+import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons } from './combat.js?v=479046';
+import { heroHitFx } from './hero.js?v=479046';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -104,6 +104,9 @@ export class Actor {
     if (still && this instanceof NPC && !this.down && this.dir === 0 && A.m.idle && idleMix(this, A.m.idle.n, opts) && A.drawIdle(ctx, this.x, this.y - (this._lift || 0), this.scale, opts.f0, opts)) return;
     // model nhân vật chính bản mới: có hàng đứng thở riêng (đứng là chạy vòng thở, tóc áo lay theo gió)
     if (A.m.anims.idle && !this.dead && !this.down && (anim === 'walk' || anim === 'idle' || (this._onMount && anim === 'run')) && (this.isPlayer || still)) { const q = idlePose(A, this, this.dir); if (this._onMount && this._sit) drawSeated(A, ctx, q, this.dir, this.x, this.y - (this._lift || 0), this.scale, this._sit, opts); else A.draw(ctx, q[0], this.dir, q[1], this.x, this.y - (this._lift || 0), this.scale, opts); return; }
+    // người chưa có khung ra đòn riêng (đối thủ cốt truyện): ngả ra lấy đà rồi chồm người tới
+    if (anim === 'attack' && !has && !this.dead && !this.isPlayer && !(this instanceof NPC)) { const K = this._olAk, q = Math.min(1, K && this._olA ? K.t / (this._olA.wind + 0.3) : fr / 7.2), v = DIRV[this.dir], w = q < 0.42 ? -Math.sin(q / 0.42 * Math.PI * 0.5) * 0.34 : q < 0.84 ? Math.sin((q - 0.42) / 0.42 * Math.PI) - 0.34 * (1 - Math.min(1, (q - 0.42) / 0.08)) : 0, L = 34 * w * this.scale;
+      ctx.save(); ctx.translate(this.x + v[0] * L, this.y + v[1] * L * 0.6 - (this._lift || 0)); ctx.rotate(v[0] * 0.2 * w); A.draw(ctx, 'walk', this.dir, q < 0.42 ? 1 : q < 0.84 ? 2 : 0, 0, 0, this.scale, opts); ctx.restore(); return; }
     A.draw(ctx, has ? anim : 'walk', this.dir, fr, this.x, this.y - (this._lift || 0), this.scale, opts);
   }
 }

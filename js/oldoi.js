@@ -7,14 +7,14 @@
 //  · Giờ giáng thế của Yêu Đế thế giới dùng chung cho cả phòng: một người hạ là cả giang hồ biết
 //  Mã quái e._nk: m<số> = điểm quái cố định · b<số> = trùm · còn lại = quái của phòng riêng, xe tiêu…
 // ============================================================
-import { bus } from './core.js?v=479516';
-import { ENEMIES } from './data.js?v=479516';
-import { addText } from './combat.js?v=479516';
-import { NET, netOn, netActors, onNet, toHere, toOne, toFast, toAll, myId, phong, isMate } from './olnet.js?v=479516';
-import { OL_BOSS_RESPAWN, OL_BOSSMAP } from './oldata.js?v=479516';
-import { HX } from './olx.js?v=479516';
-import { spawnMob } from './online.js?v=479516';
-import { shot as olShot, bite as olBite } from './olfx.js?v=479516';
+import { bus } from './core.js?v=479046';
+import { ENEMIES } from './data.js?v=479046';
+import { addText } from './combat.js?v=479046';
+import { NET, netOn, netActors, onNet, toHere, toOne, toFast, toAll, myId, phong, isMate } from './olnet.js?v=479046';
+import { OL_BOSS_RESPAWN, OL_BOSSMAP } from './oldata.js?v=479046';
+import { HX } from './olx.js?v=479046';
+import { spawnMob } from './online.js?v=479046';
+import { shot as olShot, bite as olBite } from './olfx.js?v=479046';
 
 const G = () => globalThis.__tldGame, T = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CHET = new Map(), GET = 2200;
 let gui = 0, sv = '';
@@ -33,7 +33,7 @@ function tra(e) { const P = e._pup; if (!P) return; delete e.hurt; e._gop = P.su
 function dienDon(e, dt, game) {
   const Q = e._pa, A = e._olA || { kind: 'slash', range: 95, wind: 0.4 }, p = game.player; e.flash -= dt; if (Q.t === 0) e.face(Math.cos(Q.a), Math.sin(Q.a), 0, true); Q.t += dt; e.vx = e.vy = 0; e.anim = 'attack'; e.frame = Math.min(7, Math.floor(Q.t / (A.wind + 0.3) * 8));
   if (!Q.done && Q.t >= A.wind) { Q.done = 1; const tg = Q.me ? p : { x: Q.x, y: Q.y, scale: 0.85, r: 20, dead: false, hurt() {} }, trung = () => { if (Q.me && !p.dead && !e.dead) globalThis.__olDmg(p, e.d.dmg, e, {}); };
-    if (A.kind === 'proj') olShot({ x: e.x, y: e.y - 30 * (e.scale || 1) + 46 }, tg, { foe: true, kind: A.obj, col: A.col, size: e.olKind === 'boss' ? 1.2 : 0.85, speed: 560, onHit: trung }); else { if (!Q.me || Math.hypot(p.x - e.x, (p.y - e.y) * 1.3) < A.range + 90) trung(); olBite(tg.x, tg.y - 50, A.kind, Q.a, e.olKind === 'boss' ? 1.4 : 1); } }
+    if (A.kind === 'proj') olShot({ x: e.x, y: e.y - 30 * (e.scale || 1) + 46 }, tg, { own: e, foe: true, kind: A.obj, col: A.col, size: e.olKind === 'boss' ? 1.2 : 0.85, speed: 560, onHit: trung }); else { if (!Q.me || Math.hypot(p.x - e.x, (p.y - e.y) * 1.3) < A.range + 90) trung(); olBite(tg.x, tg.y - 50, A.kind, Q.a, e.olKind === 'boss' ? 1.4 : 1); } }
   if (Q.t >= A.wind + 0.3) e._pa = null;
 }
 globalThis.__olQuaiDanh = (e, tg) => { if (e._pup || !netOn() || !NET.ph.here().length || !tg) return; toHere('ma', [e._nk, tg.isRemote ? tg.id : '', Math.round(tg.x), Math.round(tg.y)]); };

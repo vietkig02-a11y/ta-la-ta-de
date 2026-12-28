@@ -1,9 +1,9 @@
 // Dữ liệu tĩnh: mọi nội dung game nằm ở đây, code chỉ đọc theo ID.
 // Mã chương khớp file "Nhân vật theo chương" và "Kỹ năng và chiêu thức".
 
-import { OL_LOAI } from './olquai.js?v=479516';
-import { SIDE as PXSIDE, applySide } from './pxside.js?v=479516';
-import { applyCity } from './pxcity.js?v=479516';
+import { OL_LOAI } from './olquai.js?v=479046';
+import { SIDE as PXSIDE, applySide } from './pxside.js?v=479046';
+import { applyCity } from './pxcity.js?v=479046';
 
 export const CHARACTERS = {
   tadiem: { name: 'Tạ Diệm', atlas: 'tadiem', portrait: 'pt_tadiem' },
@@ -43,7 +43,7 @@ export const CHARACTERS = {
   // ---- chương 41–50 (chờ người dùng thiết kế model; tạm dùng model có sẵn) ----
   thientamhieu: { name: 'Thiên tự tam hiệu', atlas: 'thientamhieu', portrait: 'pt_thientamhieu' },
   hoalienco: { name: 'Hỏa Liên Cô', aura: 0.4, auraCol: [255, 120, 50], atlas: 'hoalienco', portrait: 'pt_hoalienco', auraKind: 'phuong' },
-  danghongtran: { name: 'Đặng Hồng Trần', atlas: 'm_dht', portrait: 'pt_m_dht', aura: 0.6, auraKind: 'tim' },
+  danghongtran: { name: 'Đặng Hồng Trần', atlas: 'm_dht', aura: 0.6, auraKind: 'tim' },
   hoangdinhtien: { name: 'Hoàng Đình Tiên', atlas: 'hoangdinhtien', portrait: 'pt_hoangdinhtien' , aura: 0.6, auraKind: 'phat' },
   laogia: { name: 'Lão giả bí ẩn', atlas: 'nv_laogia' },
   banggiachu: { name: 'Bàng gia chủ', atlas: 'banggiachu', portrait: 'pt_banggiachu' , aura: 0.6, auraKind: 'thanh' },
@@ -55,21 +55,22 @@ export const CHARACTERS = {
   covandao: { name: 'Cơ Vân Đạo', aura: 0.45, auraCol: [190, 150, 255], atlas: 'covandao', portrait: 'pt_covandao', auraKind: 'bang' },
   tadaouan: { name: 'Tạ Đạo Uẩn', auraKind: 'kiem', aura: 0.4, auraCol: [200, 230, 255], atlas: 'nv_tadaouan', portrait: 'pt_nv_tadaouan' },
   nguykhisuong: { name: 'Ngụy Khi Sương', atlas: 'nv_nguykhisuong', portrait: 'pt_nv_nguykhisuong', aura: 0.6, auraKind: 'huyet', auraCol: [235, 40, 60] },
-  tranhoang: { name: 'Trần Hoàng', atlas: 'm_tranhoang', portrait: 'pt_m_tranhoang', aura: 0.7, auraKind: 'hacam' },
-  vuongmylan: { name: 'Vương Mỹ Lan', atlas: 'm_vuongmylan', portrait: 'pt_m_vuongmylan' },
-  vuongtong: { name: 'Vương tổng', atlas: 'nv_vuongtong', portrait: 'pt_nv_vuongtong' },
-  tongdoc: { name: 'Tổng đốc Giang Tỉnh', atlas: 'nv_tongdoc', portrait: 'pt_nv_tongdoc' },
-  vuonghungthien: { name: 'Vương Hùng Thiên', atlas: 'm_vuonghungthien', portrait: 'pt_m_vuonghungthien', aura: 0.45, auraKind: 'huyet' },
-  vuongthieu: { name: 'Vương thiếu gia', atlas: 'nv_vuongthieu', portrait: 'pt_nv_vuongthieu' },
+  tranhoang: { name: 'Trần Hoàng', atlas: 'nv_cuuthang', aura: 0.7, auraKind: 'hacam', auraCol: [255, 40, 60] },
+  vanphap: { name: 'Vạn Pháp Võ Linh', atlas: 'ol_vl_chinh', tint: '#f0c860', aura: 0.9, auraKind: 'ngusac' },   // linh thể do cổ trận tụ thành: thân ánh vàng
+  vuongmylan: { name: 'Vương Mỹ Lan', atlas: 'm_vuongmylan' },
+  vuongtong: { name: 'Vương tổng', atlas: 'nv_vuongtong' },
+  tongdoc: { name: 'Tổng đốc Giang Tỉnh', atlas: 'nv_tongdoc' },
+  vuonghungthien: { name: 'Vương Hùng Thiên', atlas: 'ol_b20', aura: 0.45, auraKind: 'huyet' },
+  vuongthieu: { name: 'Vương thiếu gia', atlas: 'nv_vuongthieu' },
   vuongchuongquy: { name: 'Vương chưởng quỹ', atlas: 'm_vuongchuongquy', portrait: 'pt_m_vuongchuongquy' },
-  chautieudau: { name: 'Châu tiêu đầu', atlas: 'm_chautieudau', portrait: 'pt_m_chautieudau' },
-  chututu: { name: 'Chu Tú Tú', atlas: 'm_chututu', portrait: 'pt_m_chututu' },
+  chautieudau: { name: 'Châu tiêu đầu', atlas: 'm_chautieudau' },
+  chututu: { name: 'Chu Tú Tú', atlas: 'm_chututu' },
   // chương 111–120 (chưa có model riêng: mượn bộ khung có sẵn + tô màu)
   detieudao: { name: 'Đế Tiêu Dao', atlas: 'detieudao', aura: 0.5, auraKind: 'long', auraCol: [120, 230, 200] },
   hitammuoi: { name: 'Hỉ Tam Muội', atlas: 'hitammuoi', aura: 0.7, auraKind: 'doc', auraCol: [140, 255, 120] },
   // chương 181–200 (tạm dùng model có sẵn + nhuộm màu, chờ Gemini vẽ model riêng)
   cuuthang: { name: 'Cừu Thắng (Thần Quỷ Chi Quyền)', atlas: 'nv_cuuthang', aura: 0.8, auraKind: 'hacam', auraCol: [255, 40, 60] },
-  nghiembathoang: { name: 'Nghiêm Bất Hoang (Thần Vũ Hội)', atlas: 'nv_nghiembathoang', portrait: 'pt_nv_nghiembathoang', aura: 0.5 },
+  nghiembathoang: { name: 'Nghiêm Bất Hoang (Thần Vũ Hội)', atlas: 'nv_nghiembathoang', aura: 0.5 },
 };
 // Kỹ năng: id khớp cột ID trong file Kỹ năng và chiêu thức
 export const SKILLS = {
@@ -148,7 +149,7 @@ Object.assign(DIALOGUE, {
 Object.assign(CHARACTERS, {
   ol_suGia: { name: 'Bạch Manh Manh', atlas: 'bachmanhmanh', portrait: 'pt_bachmanhmanh' }, ol_thuKho: { name: 'Phương chưởng quỹ', atlas: 'nv_phuongchuongquy' },
   ol_kyTran: { name: 'Chủ Kỳ Trân Các', atlas: 'kh_phuhao', tint: 'rgba(90,60,110,0.3)' }, ol_nguThu: { name: 'Thanh Nhi', atlas: 'thanhnhi', portrait: 'pt_thanhnhi', aura: 0.25, auraCol: [150, 230, 255] },
-  ol_bangHoi: { name: 'Ngô bang chủ', atlas: 'ngobangchu', portrait: 'pt_ngobangchu', aura: 0.6, auraKind: 'thuy' }, ol_phoBan: { name: 'Truyền công trưởng lão', atlas: 'truyencong', portrait: 'pt_truyencong', aura: 0.6, auraKind: 'ngusac' },
+  ol_bangHoi: { name: 'Ngô bang chủ', atlas: 'ngobangchu', portrait: 'pt_ngobangchu', aura: 0.6, auraKind: 'thuy' }, ol_phoBan: { name: 'Truyền công trưởng lão', atlas: 'truyencong', aura: 0.6, auraKind: 'ngusac' },
   ol_thoren: { name: 'Thợ rèn', atlas: 'ol_thoren' }, ol_duocsu: { name: 'Lão dược sư', atlas: 'ol_duocsu' }, ol_thuongnhan: { name: 'Thương nhân', atlas: 'ol_thuongnhan' },
 });
 const OLD = (char, name, hp, dmg, speed, reach, windup, scale, col, kind, skills = []) => ({ char, realm: 1, hp, dmg, speed, sight: 1100, reach, windup, scale, name, fx: { col, kind }, skills });
@@ -526,7 +527,22 @@ applyCity(SCENES);
 // Nối bản đồ theo đúng hướng: đi ra cạnh nào thì bản kế vào từ cạnh đối diện (các bản đồ vẽ tay dời cổng)
 
 // <<NPCFIX>> NPC bị công trình che kín: chỗ đứng thấy được (main.js áp lúc tạo NPC, sau mọi bản vẽ)
-export const NPC_SPOTS = { ol_lacduong: { tongdoc: [1496, 664] }, ol_thienkiem: { nghiembathoang: [1486, 680] }, ol_vandao: { dongmon: [1390, 1800], ol_thoren: [2210, 1450], ol_thuKho: [540, 1400] }, ol_thaihuyen: { dongmon: [1330, 1800], nudetu: [2040, 1510], detu_a: [1030, 1480], ol_kyTran: [800, 1620] }, ol_quylinh: { dongmon: [1380, 1800], nudetu: [2000, 1520], thientamhieu: [1720, 1470] }, ol_honghoa: { dongmon: [1400, 1800] }, ol_tamma: { dongmon: [880, 1800] } };
+export const NPC_SPOTS = {
+  ol_vanson: { ol_thuongnhan: [1210, 1500], vl_bi: [1395, 1250], vl_co: [1150, 1195] },
+  ol_matinh: { detu_a: [860, 1150] },
+  ol_lacduong: { tongdoc: [1496, 664], ol_thoren: [1975, 1400], ol_nguyetlao: [1340, 1650] },
+  ol_kimlang: { vl_treo: [960, 1690], ol_bangHoi: [700, 960], chututu: [2350, 1240], vuongtong: [1420, 560], vuongmylan: [2425, 1120], ol_kyTran: [2250, 1115] },
+  ol_thienkiem: { nghiembathoang: [1486, 680], ol_kyTran: [1880, 1190], ol_thoren: [1385, 790], ol_thuKho: [1690, 790], cotruongvo: [640, 950], longtieuthien: [2440, 950] },
+  ol_vandao: { dongmon: [1390, 1800], ol_thoren: [2210, 1450], ol_thuKho: [540, 1400], truonglao_b: [1760, 950], ol_duocsu: [1090, 1080], cotruongvo: [1290, 1060], ol_kyTran: [1850, 1500], ol_suGia: [1985, 1020] },
+  ol_thaihuyen: { dongmon: [1330, 1800], nudetu: [2130, 1520], detu_a: [1030, 1480], ol_kyTran: [830, 1700], ol_thoren: [2480, 1375], hoangdinhtien: [1340, 900], truonglao_b: [1730, 900], ol_duocsu: [1245, 1020], ol_suGia: [1835, 1020] },
+  ol_quylinh: { dongmon: [1380, 1800], nudetu: [2000, 1520], thientamhieu: [1840, 1470], truonglao_b: [1800, 920] },
+  ol_honghoa: { dongmon: [1400, 1800], bachhoanu2: [1830, 1085] },
+  ol_tamma: { dongmon: [880, 1800], truonglao_b: [1240, 880], cotruongvo: [2600, 1150], ol_thoren: [2520, 1205] },
+  ol_thuongthanh: { vl_co: [945, 1340], vl_bi: [2130, 1340], vl_treo: [1745, 1470], tl_cp: [2085, 935], tl_td: [2200, 800], tl_dp: [2315, 935], tl_tt: [2080, 1160], tl_gh: [2325, 1150], ol_suGia: [1655, 1850], banggiachu: [2640, 1110], ng_an: [790, 950] },
+  ol_quanhung: { giangho: [1470, 730], hoavanhung: [3330, 950], truongduong: [3340, 1290] },
+  ol_umminh: { onglao: [1110, 510] }, ol_hoangmac: { ol_ngoc: [780, 1340] }, ol_tm_sondao: { ol_hacthi: [2460, 3300] }, ol_luanvo: { truonglao_a: [545, 845] }, ol_voluat: { ol_suGia: [1300, 1655] }, ol_huyetnhai: { ol_suGia: [595, 1795], ol_duocsu: [915, 1880] },
+  ol_haigiac: { giangho: [2160, 1130] }, ol_hoadiem: { truonglao_b: [3310, 1365] }, ol_hauson: { dongmon: [3300, 1180] },
+};
 // <</NPCFIX>>
 // mọi model (nhân vật, quái, NPC) đang dùng: main.js tạo khung trống trước, ảnh tới lúc cần mới tải
 export const NPC_ATLASES = [...new Set(Object.values(CHARACTERS).map(c => c.atlas))];
