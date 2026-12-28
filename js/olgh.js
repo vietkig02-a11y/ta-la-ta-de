@@ -1,23 +1,23 @@
 // ============================================================
 // BẢNG GIANG HỒ (bản Online): Vô Luật Thành · Treo thưởng · Truy nã · Đổi điểm · Bảng vàng
 // ============================================================
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=450874';
-import { bus, W, H } from './core.js?v=450874';
-import { ui, button, toast, note, portrait } from './ui.js?v=450874';
-import { save } from './quest.js?v=450874';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=450874';
-import { art, cell } from './olart.js?v=450874';
-import { OL_CLASSES, OL_ITEMS } from './oldata.js?v=450874';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogReq, ogName, ogIcon, OG_Q } from './olgear.js?v=450874';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=450874';
-import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=450874';
-import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=450874';
-import { heroOf, nameOf, inspectBot, botFit } from './olbot.js?v=450874';
-import { drawPlaque, TB } from './oldanh.js?v=450874';
-import { ghOf, daoCua, diem, tong, bac, bacCua, bacText, tieuDiem, PT_NAME, PT_COL, DAO_NAME, BO_DAO, BUOC, DAN_DAO, uongDan, daoIcon, bangVang, DV_ATK, danCon } from './oldv.js?v=450874';
-import { VL, VL_IDS, vlToi, giaDau, DAU_MIN, batTay } from './olvl.js?v=450874';
-import { GIA, giaTxt, treo, huyLenh, truyTung, phiTung, bangTruyNa, thuongTN, SAO, TN_NGAY, soTN, daXong, nhanTN, traTN, toiTN, xoaDau, xoaDauPhi } from './oltt.js?v=450874';
-import { tach } from './olngu.js?v=450874';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=454242';
+import { bus, W, H } from './core.js?v=454242';
+import { ui, button, toast, note, portrait } from './ui.js?v=454242';
+import { save } from './quest.js?v=454242';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=454242';
+import { art, cell } from './olart.js?v=454242';
+import { OL_CLASSES, OL_ITEMS } from './oldata.js?v=454242';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogReq, ogName, ogIcon, OG_Q } from './olgear.js?v=454242';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=454242';
+import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=454242';
+import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=454242';
+import { heroOf, nameOf, inspectBot, botFit } from './olbot.js?v=454242';
+import { drawPlaque, TB } from './oldanh.js?v=454242';
+import { ghOf, daoCua, diem, tong, bac, bacCua, bacText, tieuDiem, PT_NAME, PT_COL, DAO_NAME, BO_DAO, BUOC, DAN_DAO, uongDan, daoIcon, bangVang, DV_ATK, danCon } from './oldv.js?v=454242';
+import { VL, VL_IDS, vlToi, giaDau, DAU_MIN, batTay } from './olvl.js?v=454242';
+import { GIA, giaTxt, treo, huyLenh, truyTung, phiTung, bangTruyNa, thuongTN, SAO, TN_NGAY, soTN, daXong, nhanTN, traTN, toiTN, xoaDau, xoaDauPhi } from './oltt.js?v=454242';
+import { tach } from './olngu.js?v=454242';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
 const box = (ctx, x, y, w, h, on, col) => { ctx.fillStyle = on ? 'rgba(255,215,120,0.13)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill(); if (on || col) { ctx.strokeStyle = col || '#ffd76a'; ctx.lineWidth = 1.6; ctx.stroke(); } };

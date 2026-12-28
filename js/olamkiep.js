@@ -5,10 +5,10 @@
 //  · Ma đạo: mọi tiếng trầm hơn và có thêm oan hồn than khóc
 //  · Nữ trúng đòn: mỗi người một giọng, ba tiếng thay nhau, cách nhau ít nhất 0,55 giây; người khác thì nhỏ hơn và thưa hơn
 // ============================================================
-import { amNguon, MOC } from './amgoc.js?v=450874';
-import { TL } from './olkcanh.js?v=450874';
-import { tienOpenAt } from './oltien.js?v=450874';
-import { HX } from './olx.js?v=450874';
+import { amNguon, MOC } from './amgoc.js?v=454242';
+import { TL } from './olkcanh.js?v=454242';
+import { tienOpenAt } from './oltien.js?v=454242';
+import { HX } from './olx.js?v=454242';
 
 const rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = L => L[Math.random() * L.length | 0];
 const TEP = ['nen', 'mo', 'tu', 'an', 'tran', 'nap', 'set1', 'set2', 'set3', 'phu1', 'phu2', 'xa1', 'xa2', 'ne', 'rong', 'ho', 'thu', 'phuong', 'cong', 'mocong', 'cot', 'hong', 'chem', 'bang'];
