@@ -1,12 +1,12 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=489853';
-import { fx, particle, addFx, PFX } from './combat.js?v=489853';
-import { OL_SKILLS_MA } from './oldata.js?v=489853';
-import { OL_SKILLS2 } from './olsk2.js?v=489853';
-import { crater } from './olfx.js?v=489853';
-import { nhuom, nhMa } from './olnhuom.js?v=489853';
+import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=491843';
+import { fx, particle, addFx, PFX } from './combat.js?v=491843';
+import { OL_SKILLS_MA } from './oldata.js?v=491843';
+import { OL_SKILLS2 } from './olsk2.js?v=491843';
+import { crater } from './olfx.js?v=491843';
+import { nhuom, nhMa } from './olnhuom.js?v=491843';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -44,8 +44,8 @@ for (const k of ['tl_cp4', 'tl_td4', 'tl_dp4', 'tl_tt4', 'tl_gh4', 'ng_dan2', 'n
 const maCls = k => k.slice(3).replace(/\d+$/, '');
 const MA_COL = { td: [255, 60, 80], nks: [255, 55, 85], ttt: [190, 120, 255], cvd: [235, 70, 150], dhn: [205, 110, 255], tdq: [150, 175, 255] };
 const MA_TAIL = { td: 1, nks: 1, ttt: 3, cvd: 1, dhn: 3, tdq: 5 };
-// BÍ KỸ (olsk2.js): 108 tờ b_<nhánh><số>, điểm neo và khung biểu tượng theo vai của chiêu
-const BK = {}, BK_ANC = { B: [0.5, 0.5], S: [0.5, 0.5], F: [0.5, 0.86], V: [0.5, 0.86], R: [0.5, 0.88], Q: [0.5, 0.82], N: [0.5, 0.64], H: [0.5, 0.87] }, BK_IC = { B: 5, S: 6, F: 6, V: 5, R: 7, Q: 5, N: 7, H: 6 };
+// BÍ KỸ (olsk2.js): 96 tờ b_<nhánh><số>, điểm neo và khung biểu tượng theo vai của chiêu
+const BK = {}, BK_ANC = { B: [0.5, 0.5], S: [0.5, 0.5], F: [0.5, 0.86], V: [0.5, 0.86], R: [0.5, 0.88], Q: [0.5, 0.82], H: [0.5, 0.87] }, BK_IC = { B: 5, S: 6, F: 6, V: 5, R: 7, Q: 5, H: 6 };
 for (const [cls, q] of Object.entries(OL_SKILLS2)) for (const [br, L] of Object.entries(q)) for (const s of L) if (!s.pt) { const k = s.art.slice(4); BK[k] = { cls, br, vai: s.vai }; A[k] = BK_ANC[s.vai]; IC[k] = BK_IC[s.vai]; }
 const bkG = k => k.slice(2).replace(/\d+$/, '');   // b_mtd3 → mtd
 for (const k of Object.keys(IC)) PFX['x16_' + k] = { fw: 384, fh: 384, cols: 4, n: 16, fps: 14, pivot: [384 * A[k][0], 384 * A[k][1]], add: false, ic: IC[k], smooth: true };
@@ -585,16 +585,6 @@ function wave(k, o) {
       else { const h = at(H, t - tF - tv); if (!h) return; f = h.f; x = e.tx; y = e.ty; }
       cell(g, k, f, x, y + 6, o.size, { sx, alpha: al }); } });
 }
-// vòng nổ nằm trên mặt đất: nửa sau vẽ dưới chân, nửa trước vẽ đè lên người cho ra vòng bao quanh
-function ringOut(k, o) {
-  const tg = o.tg, L = [...run(0, 2, 0.06), ...run(3, 5, 0.05), [6, 0.09], ...run(7, 10, 0.075), ...run(11, 15, 0.055)], T = dur(L), tH = 0.33;
-  // nửa sau vẽ dưới chân, nửa trước vẽ đè lên người; chỗ giáp nhau chuyển dần bằng vài dải mỏng cho khỏi thấy đường cắt
-  const n = gfx.touch || gfx.low ? 4 : 6, d = o.size * 0.13, h = d * 2 / n, dai = (g, e, s, y0, cao, al) => { if (al < 0.02) return; g.save(); g.beginPath(); g.rect(e.x - o.size, y0, o.size * 2, cao); g.clip(); cell(g, k, s.f, e.x, e.y + 4, o.size, { alpha: al }); g.restore(); };
-  const half = (g, e, front) => { const s = at(L, e.t); if (!s) return; const a = Math.min(1, e.t * 14 + 0.2), y = Math.round(e.y + 4); if (front) dai(g, e, s, y + d, o.size, a); else dai(g, e, s, y - d - o.size, o.size, a); for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; dai(g, e, s, y - d + i * h, h, a * (front ? u : 1 - u)); } };
-  return add({ tg, x: tg.x, y: tg.y, delay: o.delay, hit0: o.onHit ? tH : null, upd(e) { if (!e.done) track(e);
-      if (!e.done && e.t >= tH) { e.done = true; if (o.nhe) shake(2); else thud(o.shake || 7); crater(e.x, e.y + 4, o.cr || 36, o.col); debris(e.x, e.y, o.col, o.deb || 10, 270); if (o.onHit) o.onHit(e); } return e.t < T; },
-    ground(g, e) { half(g, e, false); }, draw(g, e) { half(g, e, true); } });
-}
 const nhoDan = (L, a, b) => L.length > 5 ? b : a;   // đông mục tiêu thì mỗi hiệu ứng nhỏ lại một chút
 Object.assign(CAST, {
   b_bay(c) { const col = bkCol(c.art); for (const [j, tg] of c.list.entries()) missile(c.art, { tg, delay: j * 0.07, x0: c.p.x + Math.cos(c.a) * 34, y0: c.p.y - 52 + Math.sin(c.a) * 14, size: c.size * 1.2, form: [0, 1, 2], loop: [3, 4, 5, 6, 7, 8], tForm: 0.17, tFly: 0.25, ease: 1.8, hit: run(9, 15, 0.055), hitSize: c.size * 1.35, shake: 7, col, onHit: () => { c.hit(tg, c.k); va('crash'); } }); },
@@ -606,7 +596,6 @@ Object.assign(CAST, {
     fall(k, { tg: { get x() { return tg.x + Math.cos(a) * r; }, get y() { return tg.y + Math.sin(a) * r * 0.45; }, get dead() { return tg.dead; }, scale: tg.scale }, delay: j * 0.05 + i * 0.11, h: 300, size: c.size * (i ? 0.82 : 0.98), col, cr: 24, nhe: 1, tieng: i ? (j ? '' : 'qihit') : j > 1 ? 'qihit' : 'crash', shake: i ? 2 : 5, deb: 3, onHit: () => c.hit(tg, c.k / n),
       p: { hover: [0, 1], fall: [2, 3, 4], slow: 4, th: 0.12, tf: 0.2, ts: 0.07, hit: [[5, 0.05], ...run(6, 11, 0.06), ...run(12, 15, 0.05)] } }); } },
   b_dat(c) { const k = c.art, col = bkCol(k); for (const [j, tg] of c.list.entries()) wave(k, { p: c.p, tg, delay: j * 0.07, size: c.size * nhoDan(c.list, 1.3, 1.2), col, nhe: j > 1, onHit: () => { if (j > 1) tap(); c.hit(tg, c.k); } }); },
-  b_vong(c) { const k = c.art, col = bkCol(k); for (const [j, tg] of c.list.entries()) ringOut(k, { tg, delay: j * 0.07, size: c.size * nhoDan(c.list, 1.42, 1.3), col, nhe: j > 1, onHit: () => { if (j > 1) tap(); c.hit(tg, c.k); } }); },
   b_troi(c) { const k = c.art, col = bkCol(k); for (const [j, tg] of c.list.entries()) rise(k, { tg, delay: j * 0.07, size: c.size * nhoDan(c.list, 1.4, 1.28), col, cr: 42, shake: j ? 5 : 10, deb: j > 3 ? 6 : 13, hitAt: 0.4, popAt: 0.3, under: f => f < 2,
     list: [[0, 0.09], [1, 0.09], [2, 0.06], ...run(3, 5, 0.045), [6, 0.1], ...run(7, 10, 0.08), ...run(11, 15, 0.058)], onHit: () => c.hit(tg, c.k) }); },
 });

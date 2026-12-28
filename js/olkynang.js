@@ -1,20 +1,20 @@
 // BẢNG KỸ NĂNG bản Online: người nửa sáng nửa tối (olu_kinhmach) với 8 huyệt chiêu + 3 huyệt tâm pháp bên trái,
 // danh sách chiêu dạng thẻ lớn bên phải (bấm + để nâng ngay), chi tiết chiêu đang chọn ở dưới. Chữ to, không ô nào che nhau.
-import { W, H } from './core.js?v=489853';
-import { ui, button, toast } from './ui.js?v=489853';
-import './quest.js?v=489853';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=489853';
-import { art } from './olart.js?v=489853';
-import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=489853';
-import { dtIcon, dtText } from './oldt.js?v=489853';
-import { ptTen } from './olphap.js?v=489853';
-import { olState, olStats, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=489853';
-import { skIcon, skArt } from './olcity.js?v=489853';
-import { askTay } from './olbranch.js?v=489853';
-import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=489853';
-import { extIcon } from './olngui.js?v=489853';
-import { BK0, olBiKy, skLvI } from './olsk2.js?v=489853';
-import { tach } from './olngu.js?v=489853';
+import { W, H } from './core.js?v=491843';
+import { ui, button, toast } from './ui.js?v=491843';
+import './quest.js?v=491843';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=491843';
+import { art } from './olart.js?v=491843';
+import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=491843';
+import { dtIcon, dtText } from './oldt.js?v=491843';
+import { ptTen } from './olphap.js?v=491843';
+import { olState, olStats, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=491843';
+import { skIcon, skArt } from './olcity.js?v=491843';
+import { askTay } from './olbranch.js?v=491843';
+import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=491843';
+import { extIcon } from './olngui.js?v=491843';
+import { BK0, olBiKy, skLvI } from './olsk2.js?v=491843';
+import { tach } from './olngu.js?v=491843';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
 // vị trí huyệt trên tranh (phần trăm ngang, dọc) và tên huyệt
@@ -22,9 +22,9 @@ const ND = [[0.372, 0.915, 'Dũng Tuyền trái'], [0.628, 0.915, 'Dũng Tuyền
 const NP = [[0.31, 0.285, 'Kiên Tỉnh trái'], [0.69, 0.285, 'Kiên Tỉnh phải'], [0.605, 0.7, 'Huyết Hải'], [0.395, 0.7, 'Túc Tam Lý']];
 const D0 = [0.5, 0.47], UP = [D0, [0.5, 0.33], [0.5, 0.24], [0.5, 0.16], [0.5, 0.045]], AL = [D0, [0.49, 0.36], [0.4, 0.28], [0.31, 0.285], [0.22, 0.41], [0.15, 0.578]], LL = [D0, [0.44, 0.57], [0.41, 0.7], [0.385, 0.82], [0.372, 0.915]], mir = P => P.map(([x, y]) => [1 - x, y]);
 const PA = [LL, mir(LL), AL, mir(AL), [D0, D0], UP.slice(0, 2), UP.slice(0, 4), UP, [D0, [0.5, 0.585]]], PP = [AL.slice(0, 4), mir(AL).slice(0, 4), mir(LL).slice(0, 3), LL.slice(0, 3)];
-// thẻ Bí kỹ: mười huyệt khác, đường khí riêng
-const ND2 = [[0.15, 0.578], [0.85, 0.578], [0.5, 0.33], [0.372, 0.915], [0.628, 0.915], [0.5, 0.585], [0.5, 0.47], [0.31, 0.285], [0.69, 0.285], [0.5, 0.045]];
-const PA2 = [AL, mir(AL), UP.slice(0, 2), LL, mir(LL), [D0, [0.5, 0.585]], [D0, D0], AL.slice(0, 4), mir(AL).slice(0, 4), UP];
+// thẻ Bí kỹ: chín huyệt khác, đường khí riêng
+const ND2 = [[0.15, 0.578], [0.85, 0.578], [0.5, 0.33], [0.372, 0.915], [0.628, 0.915], [0.5, 0.47], [0.31, 0.285], [0.69, 0.285], [0.5, 0.045]];
+const PA2 = [AL, mir(AL), UP.slice(0, 2), LL, mir(LL), [D0, D0], AL.slice(0, 4), mir(AL).slice(0, 4), UP];
 
 export function drawOlSkill(ctx, game) {
   const st = game.state, o = olState(st), C = OL_CLASSES[o.cls], T2 = ui.skTab === 1, SK = T2 ? olBiKy(o) : olSkills(o), PS = T2 ? [] : olPas(o), NDx = T2 ? ND2 : ND, PAx = T2 ? PA2 : PA, S2 = olStats(st, game.player), br = olBranch(o), t = performance.now() / 1000;

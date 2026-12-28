@@ -8,22 +8,22 @@
 //  · Hiệu ứng nào lên cũng có hào quang riêng (trừ Nghịch Lân, Sát Thần, Liệt Giáp: chỉ cộng số). Cùng lúc nhiều nhất 3 hiệu ứng: đủ 3 thì hiệu ứng khác chờ có chỗ trống mới lên
 //  Ảnh: olu_phu5 … olu_phu1.webp (4×3 biểu tượng, mỗi cấp phù một dáng: giấy vàng → lụa → ngọc bản → kim phù → long tinh lệnh) · olu_phn.webp (ba phù của nhẫn và Hồi Xuân Phù: 5 cột cấp × 4 hàng) · olu_ph_<id>.webp (hào quang 4×2 khung) — Gemini vẽ theo lối hào quang bản cốt truyện
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=489853';
-import { addText, addFx } from './combat.js?v=489853';
-import { ui, button, toast, note, FONT } from './ui.js?v=489853';
-import { snLuck } from './oldv.js?v=489853';
-import { save } from './quest.js?v=489853';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=489853';
-import { art, cell, cover, play } from './olart.js?v=489853';
-import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=489853';
-import { dtClear } from './oldt.js?v=489853';
-import { askBox } from './olbao.js?v=489853';
-import { petLuck } from './olpetd.js?v=489853';
-import { PNU } from './oldata.js?v=489853';
-import { inTown, townOnly } from './olkham.js?v=489853';
-import { HX } from './olx.js?v=489853';
-import { skStrike, skImg } from './olskfx.js?v=489853';
-import { tach } from './olngu.js?v=489853';
+import { W, H, bus, gfx } from './core.js?v=491843';
+import { addText, addFx } from './combat.js?v=491843';
+import { ui, button, toast, note, FONT } from './ui.js?v=491843';
+import { snLuck } from './oldv.js?v=491843';
+import { save } from './quest.js?v=491843';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=491843';
+import { art, cell, cover, play } from './olart.js?v=491843';
+import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=491843';
+import { dtClear } from './oldt.js?v=491843';
+import { askBox } from './olbao.js?v=491843';
+import { petLuck } from './olpetd.js?v=491843';
+import { PNU } from './oldata.js?v=491843';
+import { inTown, townOnly } from './olkham.js?v=491843';
+import { HX } from './olx.js?v=491843';
+import { skStrike, skImg } from './olskfx.js?v=491843';
+import { tach } from './olngu.js?v=491843';
 
 const VK = ['vukhi'], TH = ['mu', 'ao', 'quan', 'giay'], CH = ['giay', 'dai', 'hoyen'], TR = ['nhan', 'daychuyen', 'ngocboi'], p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', fmt = n => Math.round(n).toLocaleString('vi-VN');
 const HX_S = 6;   // Hồi Xuân Phù kéo dài mấy giây
@@ -105,6 +105,7 @@ export function phuTrue(p, t, roll) {
   const S = phuOf(p.state); if (!S || t.dead) return; const n = now(), r = run(p);
   if (S.tl && r.on.tl > n && n - (r.tlA || -1e9) > 500) { r.tlA = n; skImg('tl_td2'); skStrike('tl_td2', { p, tg: t, size: 138, HT: 0.22, tail: 0.4, col: [150, 200, 255], shake: 2, snd: 'qihit', onHit: e => { if (!e.dead && !p.dead) globalThis.__olDmg(e, 0, p, { olK: S.tl.k, pb: 1, stagger: 0.1, projectile: true }); } }); }
   if (!S.pn) return; if (roll) { const D = roll._pnS || (roll._pnS = new Set()); if (D.has(t)) return; D.add(t); }
+  if (t._net || t._oXa) return S.pn.v;   // mục tiêu do máy khác giữ: máy đó tự trừ (oldon.js)
   addText(t.x + 26, t.y - 96 * (t.scale || 1), fmt(S.pn.v), '#e9e9f2', 16); t.hp -= S.pn.v; if (t.hp <= 0) { t.hp = 1; t.hurt(2, p, { projectile: true, tru: 1 }); }
 }
 // người chơi vừa trúng đòn n sát thương

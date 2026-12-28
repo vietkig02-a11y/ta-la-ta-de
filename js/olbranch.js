@@ -4,15 +4,15 @@
 // Đạo quyết định bộ chiêu và 2 tâm pháp cấp 12 · 22. Lần đầu chọn miễn phí; muốn đổi phải uống Tẩy Kỹ Năng Đan (hoàn điểm rồi chọn lại).
 // Đang theo ma đạo mà tẩy kỹ năng: mất hẳn phần kinh nghiệm +10%, tỉ lệ đột phá vẫn là của ma đạo (o.maTay).
 // ============================================================
-import { tnDaDung, hoanHet } from './olng.js?v=489853';
-import { W, H, bus } from './core.js?v=489853';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=489853';
-import { save } from './quest.js?v=489853';
-import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, olBranch, olBrMain } from './oldata.js?v=489853';
-import { skIcon } from './olcity.js?v=489853';
-import { askBox } from './olbao.js?v=489853';
-import { tach } from './olngu.js?v=489853';
-import { OL_SKILLS2, sk2Of } from './olsk2.js?v=489853';
+import { tnDaDung, hoanHet } from './olng.js?v=491843';
+import { W, H, bus } from './core.js?v=491843';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=491843';
+import { save } from './quest.js?v=491843';
+import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, olBranch, olBrMain } from './oldata.js?v=491843';
+import { skIcon } from './olcity.js?v=491843';
+import { askBox } from './olbao.js?v=491843';
+import { tach } from './olngu.js?v=491843';
+import { OL_SKILLS2, sk2Of } from './olsk2.js?v=491843';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e', GOLD = '#e6c27a';
 const rgb = c => `rgb(${c.join(',')})`;
@@ -22,8 +22,8 @@ function wrap(ctx, s, x, y, w, sz, col, lh = sz + 5) {
   for (const wd of tach(s)) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > w && line) { text(ctx, line, x, yy, sz, col); line = wd; yy += lh; } else line = t; }
   if (line) text(ctx, line, x, yy, sz, col); return yy + lh;
 }
-const BONUS = { p: ['Bộ chiêu chính đạo (9 chiêu gốc, 10 bí kỹ)', 'Chí mạng +3% · Xuyên giáp +4%', 'Đột phá cấp 50: tỉ lệ thành công 60%'],
-  m: ['Bộ chiêu ma đạo riêng (9 chiêu, 10 bí kỹ khác)', 'Kinh nghiệm +10% · Sát thương +5%', 'Đột phá cấp 50: tỉ lệ 40% (thấp hơn chính đạo 20%)'] };
+const BONUS = { p: ['Bộ chiêu chính đạo (9 chiêu gốc, 9 bí kỹ)', 'Chí mạng +3% · Xuyên giáp +4%', 'Đột phá cấp 50: tỉ lệ thành công 60%'],
+  m: ['Bộ chiêu ma đạo riêng (9 chiêu, 9 bí kỹ khác)', 'Kinh nghiệm +10% · Sát thương +5%', 'Đột phá cấp 50: tỉ lệ 40% (thấp hơn chính đạo 20%)'] };
 
 export function chooseBranch(game, br) {
   const st = game.state, o = st.ol, C = OL_CLASSES[o.cls]; if (!o || !C) return;

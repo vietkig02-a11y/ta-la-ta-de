@@ -11,22 +11,22 @@
 //  o.nh = { cp: { hành: cấp }, g: { ô: hành }, td: [5 hành], ult: cấp chiêu, au: tự chiêu theo vòng sinh }
 //  Ảnh: olu_nh (biểu tượng) · pfx_x16_nh_<hành>, nh_khac, nh_quy (hiệu ứng) · olu_nhtran (trận đồ) · olu_nhbg (nền) — Gemini vẽ
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=489853';
-import { addText, addFx, pfx } from './combat.js?v=489853';
-import { ui, button, toast, FONT } from './ui.js?v=489853';
-import { save } from './quest.js?v=489853';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=489853';
-import { art, cell, cover } from './olart.js?v=489853';
-import { OL_CLASSES, olSkills } from './oldata.js?v=489853';
-import { olSkillOf, thuanDmg, NODMG } from './online.js?v=489853';
-import { giveNg, ngmOf, useNg, setSlot, slotIx, ngmIcon } from './olng.js?v=489853';
-import { NG_MATS } from './olngd.js?v=489853';
-import { extIcon } from './olngui.js?v=489853';
-import { skIcon } from './olcity.js?v=489853';
-import { skStrike, skImg } from './olskfx.js?v=489853';
-import { phuVal } from './olphu.js?v=489853';
-import { HX } from './olx.js?v=489853';
-import { tach } from './olngu.js?v=489853';
+import { W, H, bus, gfx } from './core.js?v=491843';
+import { addText, addFx, pfx } from './combat.js?v=491843';
+import { ui, button, toast, FONT } from './ui.js?v=491843';
+import { save } from './quest.js?v=491843';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=491843';
+import { art, cell, cover } from './olart.js?v=491843';
+import { OL_CLASSES, olSkills } from './oldata.js?v=491843';
+import { olSkillOf, thuanDmg, NODMG } from './online.js?v=491843';
+import { giveNg, ngmOf, useNg, setSlot, slotIx, ngmIcon } from './olng.js?v=491843';
+import { NG_MATS } from './olngd.js?v=491843';
+import { extIcon } from './olngui.js?v=491843';
+import { skIcon } from './olcity.js?v=491843';
+import { skStrike, skImg } from './olskfx.js?v=491843';
+import { phuVal } from './olphu.js?v=491843';
+import { HX } from './olx.js?v=491843';
+import { tach } from './olngu.js?v=491843';
 
 const now = () => performance.now(), G = () => globalThis.__tldGame, rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, fmt = n => Math.round(n).toLocaleString('vi-VN'), pc = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%';
 export const NH_LV = 60, NH_ULT = 100, CP_MAX = 10, KHI_T = 9000;
@@ -76,7 +76,7 @@ function phanUng(game, p, t, n, h, D, r) {
   if (q === 'khac') { t._khi = null; if (cu) addText(t.x, t.y - 165 * s, khacTen(K.h, h), '#c9b3ff', 15); no('nh_khac', 138, n * khacK(lv) * nb); return; }
   const c = Math.min(4, (K.c || 0) + 1); let v = n * sinhK(lv) * (1 + 0.12 * (c - 1)) * nb; if (D.mob === 'boss' || D.mob === 'elite' || D.mob === 'world') v *= h === 'kim' ? 1.6 : 1.3;   // một mục tiêu máu dày: phản ứng mạnh hơn, bù cho chiêu lan không có ai để lan
   t._khi = { h, end: T + KHI_T, c: c >= 4 ? 0 : c, t0: T }; if (cu) addText(t.x, t.y - 165 * s, `${PU[h].n}${c > 1 ? ` ×${c}` : ''}`, rgb(HANH[h].col), 16 + c);
-  const near = (R, m) => game.enemies.filter(e => e !== t && !e.dead && !e.friendly && !e.yielded && !e.hidden && Math.hypot(e.x - t.x, (e.y - t.y) * 1.25) < R).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y)).slice(0, m);
+  const near = (R, m) => [...game.enemies, ...(globalThis.__olPvpList ? globalThis.__olPvpList() : [])].filter(e => e !== t && !e.dead && !e.friendly && !e.yielded && !e.hidden && Math.hypot(e.x - t.x, (e.y - t.y) * 1.25) < R).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y)).slice(0, m);
   no('nh_' + h, 156, v, () => {
     if (h === 'hoa') for (const e of near(240, 2)) { addFx('ring', e.x, e.y - 30, { color: '#ff9a5a', life: 0.4 }); thuanDmg(game, p, e, v * 0.4); }
     if (h === 'tho') setTimeout(() => { if (!t.dead) { addFx('shock', t.x, t.y, { life: 0.35, R: 70, col: HANH.tho.col, world: true }); thuanDmg(game, p, t, v * 0.35); } }, 700);
@@ -110,7 +110,7 @@ globalThis.__olHanhCast = (p, s, list, k, hitOne) => {
 // trận đồ xoay dưới chân khi tung chiêu cấp 100
 HX.ground.push(g => { if (!TRAN.length) return; const T = now(), im = art('olu_nhtran'); for (let i = TRAN.length - 1; i >= 0; i--) { const q = TRAN[i], k = (T - q.t0) / q.T; if (k >= 1) { TRAN.splice(i, 1); continue; } if (!im) continue; const a = Math.min(1, k * 6, (1 - k) * 4), r = 300 * (0.7 + 0.3 * Math.min(1, k * 5)); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * 0.9; g.translate(q.x, q.y + 6); g.scale(1, 0.5); g.rotate(k * 1.6); g.drawImage(im, -r, -r, r * 2, r * 2); g.restore(); } });
 // khí đang bám trên mục tiêu: viên châu của hành đó cạnh đầu, chấm vàng là số mắt xích đã nối
-HX.top.push((g, game) => { const o = game.state.ol; if (!o || o.lv < NH_LV || !o.nh) return; const T = now(); let n = 0; for (const e of game.enemies) { const K = e._khi; if (!K || e.dead || K.end < T || ++n > 16) continue; const s = (e.scale || 0.85) / 0.85, x = e.x + 40 * Math.min(1.6, s), y = e.y - 104 * s + Math.sin(T / 300 + e.x) * 3, z = 24 * Math.min(1.25, s), a = Math.min(1, (K.end - T) / 900); cell(g, 'olu_nh', 4, 4, HANH[K.h].orb, x, y, z, { a }); for (let i = 0; i < K.c; i++) { g.fillStyle = `rgba(255,226,130,${a})`; g.beginPath(); g.arc(x - 8 + i * 7, y + z * 0.62, 2.4, 0, 7); g.fill(); } } });
+HX.top.push((g, game) => { const o = game.state.ol; if (!o || o.lv < NH_LV || !o.nh) return; const T = now(); let n = 0; for (const e of [...game.enemies, ...(globalThis.__olPvpList ? globalThis.__olPvpList() : [])]) { const K = e._khi; if (!K || e.dead || K.end < T || ++n > 16) continue; const s = (e.scale || 0.85) / 0.85, x = e.x + 40 * Math.min(1.6, s), y = e.y - 104 * s + Math.sin(T / 300 + e.x) * 3, z = 24 * Math.min(1.25, s), a = Math.min(1, (K.end - T) / 900); cell(g, 'olu_nh', 4, 4, HANH[K.h].orb, x, y, z, { a }); for (let i = 0; i < K.c; i++) { g.fillStyle = `rgba(255,226,130,${a})`; g.beginPath(); g.arc(x - 8 + i * 7, y + z * 0.62, 2.4, 0, 7); g.fill(); } } });
 
 // ---------- NGUYÊN LIỆU TỪ CÁC HOẠT ĐỘNG LỚN NHẤT ----------
 const LUOT = { lien: 3, son: 3, mach: 10, world: 5, than: 4, war: 3 }, TENH = { lien: 'Đại Chiến Liên Server', son: 'Công Sơn · Thủ Sơn', mach: 'Chiếm Linh Mạch', world: 'Yêu Đế thế giới', than: 'Khiêu chiến thần minh', war: 'Bang chiến' };

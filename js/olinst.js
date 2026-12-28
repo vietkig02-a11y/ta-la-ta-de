@@ -4,34 +4,34 @@
 //  · Đăng Tiên Lộ: 100 tầng, leo dần lên 5 đài     · Bang chiến: 3 linh kỳ, hai phe giao tranh
 //  Đồng đội và đối thủ là người luyện võ do máy điều khiển (olbot.js).
 // ============================================================
-import { warPoint, bangRank } from './olquay.js?v=489853';
-import { petGold, PIDS, OPET } from './olpetd.js?v=489853';
-import { drawMark, boomMark, klMark, klTick, klBlast, KL_T } from './olketlieu.js?v=489853';
-import { W, H, bus, assets, gfx } from './core.js?v=489853';
-import './data.js?v=489853';
-import { addText, addFx, pfx, fx } from './combat.js?v=489853';
-import { ui, button, toast, note, portrait } from './ui.js?v=489853';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=489853';
-import { cell, cover } from './olart.js?v=489853';
-import { save } from './quest.js?v=489853';
-import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpNeed, olDp, olMobGold } from './oldata.js?v=489853';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=489853';
-import { spawnMob, olGainExp, olStats } from './online.js?v=489853';
-import { vitalRevive } from './olvital.js?v=489853';
-import { giveGem, randGem, gemName, DG_ITEMS, dgBody } from './olextra.js?v=489853';
-import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=489853';
-import { OF_MATS } from './olforge.js?v=489853';
-import { spreadPoints, walkable } from './olnav.js?v=489853';
-import { olBossOf, OL_LOAI } from './olquai.js?v=489853';
-import { askReset } from './olreset.js?v=489853';
-import { PB_MATS } from './olphapbao.js?v=489853';
-import { skCast, skPreload, skPreloadFar, skTrim, skImg } from './olskfx.js?v=489853';
-import { olFxClear } from './olfx.js?v=489853';
-import { lootAll } from './olloot.js?v=489853';
-import { Hero, heroOf, botAt, botFit, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=489853';
-import { drawPlaque, TB } from './oldanh.js?v=489853';
-import { drawBossTab, drawWbTab } from './olboss.js?v=489853';
-import { wbList } from './olbao.js?v=489853';
+import { warPoint, bangRank } from './olquay.js?v=491843';
+import { petGold, PIDS, OPET } from './olpetd.js?v=491843';
+import { drawMark, boomMark, klMark, klTick, klBlast, KL_T } from './olketlieu.js?v=491843';
+import { W, H, bus, assets, gfx } from './core.js?v=491843';
+import './data.js?v=491843';
+import { addText, addFx, pfx, fx } from './combat.js?v=491843';
+import { ui, button, toast, note, portrait } from './ui.js?v=491843';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=491843';
+import { cell, cover } from './olart.js?v=491843';
+import { save } from './quest.js?v=491843';
+import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpNeed, olDp, olMobGold } from './oldata.js?v=491843';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=491843';
+import { spawnMob, olGainExp, olStats } from './online.js?v=491843';
+import { vitalRevive } from './olvital.js?v=491843';
+import { giveGem, randGem, gemName, DG_ITEMS, dgBody } from './olextra.js?v=491843';
+import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=491843';
+import { OF_MATS } from './olforge.js?v=491843';
+import { spreadPoints, walkable } from './olnav.js?v=491843';
+import { olBossOf, OL_LOAI } from './olquai.js?v=491843';
+import { askReset } from './olreset.js?v=491843';
+import { PB_MATS } from './olphapbao.js?v=491843';
+import { skCast, skPreload, skPreloadFar, skTrim, skImg } from './olskfx.js?v=491843';
+import { olFxClear } from './olfx.js?v=491843';
+import { lootAll } from './olloot.js?v=491843';
+import { Hero, heroOf, botAt, botFit, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=491843';
+import { drawPlaque, TB } from './oldanh.js?v=491843';
+import { drawBossTab, drawWbTab } from './olboss.js?v=491843';
+import { wbList } from './olbao.js?v=491843';
 
 const G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 const lazy = n => { const im = assets.real(n); if (!im && !lazy[n]) { lazy[n] = 1; assets.lazy(n).catch(() => { lazy[n] = 0; }); } return im; };
@@ -94,7 +94,7 @@ export const BET = [1000, 100000], BETS = [1000, 5000, 10000, 20000, 50000, 1000
 export const betOf = o => clamp(Math.round(o.cuoc || 10000), BET[0], BET[1]);
 export function duelStart(game, h, o = {}) {
   const me = game.state.ol, bet = o.bet ?? betOf(me); if (game._inst || game._dg) return toast('Đang ở trong phó bản hoặc trận đấu khác.', false); if (me.gold < bet) return toast(`Không đủ ${fmt(bet)} bạc để đặt cược.`, false);
-  const D = { kind: 'duel', scene: 'ol_luanvo', h, t: 120, cd: 3.6, ghost: o.ghost, bet }; skPreload(h.cls, h.br); const r = begin(game, D); if (game._inst === D) { me.gold -= bet; save(game.state); } return r;
+  const D = { kind: 'duel', scene: 'ol_luanvo', h, t: 180, cd: 3.6, ghost: o.ghost, bet }; skPreload(h.cls, h.br); const r = begin(game, D); if (game._inst === D) { me.gold -= bet; save(game.state); } return r;
 }
 // tỉ thí từ bảng xem người khác, xếp hạng…: mở thẻ Luận Võ với đối thủ đó đứng đầu để chọn tiền cược
 export function duelAsk(game, h) { const o = game.state.ol; ui.actTab = 'duel'; ui.panel = 'olact'; ui.duelK = o.lv; ui.duelL = [h, ...Array.from({ length: 4 }, () => 1 + Math.floor(Math.random() * 90)).filter(i => i !== h.id)]; }
@@ -358,7 +358,7 @@ const VIEW = {
     if (!RT.length) button(ctx, 'Ghép đội nhanh', x, y + h - 56, 180, 42, () => { autoTeam(game); save(game.state); }, { size: 15 }); button(ctx, `Vào ${P.name}`, x + w - 320, y + h - 60, 320, 48, () => teamStart(game, P, df), { size: 17, primary: o.lv >= P.lv && A.team < DAILY.team && T.length > 0 });
   },
   duel(ctx, game, o, A, x, y, w, h) {
-    const rk = rankOf(o.lvd), nx = RANKS.find(r => r[0] > o.lvd); head(ctx, x, y, w, 'Luận Võ · tỉ thí 1 chọi 1', `Đối thủ do máy điều khiển, sức xấp xỉ ngươi. 2 phút mỗi trận, thuốc và hồi máu của hai bên còn một nửa. Thắng lấy tiền cược của đối thủ, thua mất tiền cược; ngoài ra không có thưởng.`);
+    const rk = rankOf(o.lvd), nx = RANKS.find(r => r[0] > o.lvd); head(ctx, x, y, w, 'Luận Võ · tỉ thí 1 chọi 1', `Đối thủ do máy điều khiển, sức xấp xỉ ngươi. 3 phút mỗi trận, thuốc và hồi máu của hai bên còn một nửa. Thắng lấy tiền cược của đối thủ, thua mất tiền cược; ngoài ra không có thưởng.`);
     ctx.fillStyle = 'rgba(255,255,255,0.045)'; ctx.beginPath(); ctx.roundRect(x, y + 64, w, 84, 10); ctx.fill(); txt(ctx, rk[1], x + 24, y + 104, 30, rk[2], { bold: true, stroke: 4 }); txt(ctx, `${o.lvd} điểm · đã thắng ${o.ach.duel || 0} trận`, x + 24, y + 130, 14, INK); if (nx) { gbar(ctx, x + 330, y + 98, 380, 16, (o.lvd - rk[0]) / (nx[0] - rk[0]), '#ffe28a', '#a86a1a'); txt(ctx, `còn ${nx[0] - o.lvd} điểm lên hạng ${nx[1]}`, x + 520, y + 134, 13, nx[2], { align: 'center' }); }
     if (!ui.duelL || ui.duelK !== o.lv) { ui.duelK = o.lv; ui.duelL = Array.from({ length: 5 }, () => 1 + Math.floor(Math.random() * 90)); } const my = powerOf(olStats(game.state, game.player));
     { const bet = betOf(o), by = y + 154; ctx.fillStyle = 'rgba(255,215,120,0.08)'; ctx.beginPath(); ctx.roundRect(x, by, w, 46, 10); ctx.fill(); cell(ctx, 'olu_moi', 4, 3, 9, x + 26, by + 23, 44); txt(ctx, 'Tiền cược', x + 54, by + 29, 16, '#ffe9b0', { bold: true }); button(ctx, '−', x + 142, by + 6, 34, 34, () => { o.cuoc = clamp(bet - (bet > 10000 ? 5000 : 1000), ...BET); }, { size: 18 }); txt(ctx, fmt(bet), x + 232, by + 31, 20, o.gold >= bet ? '#ffd76a' : '#ff9a7a', { align: 'center', bold: true }); button(ctx, '+', x + 288, by + 6, 34, 34, () => { o.cuoc = clamp(bet + (bet >= 10000 ? 5000 : 1000), ...BET); }, { size: 18 });

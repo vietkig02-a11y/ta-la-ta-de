@@ -1,19 +1,19 @@
 // ============================================================
 // THÁCH ĐẤU GIỮA HAI NGƯỜI CHƠI THẬT (bản Online)
-//  · Chạm vào một người rồi chọn Thách đấu: bên kia đồng ý thì cả hai lên võ đài Luận Võ, một hiệp, hai phút, ai gục trước là thua; hết giờ thì so phần trăm khí huyết
+//  · Chạm vào một người rồi chọn Thách đấu: bên kia đồng ý thì cả hai lên võ đài Luận Võ, một hiệp, ba phút, ai gục trước là thua; hết giờ thì so phần trăm khí huyết
 //  · Đấu cho vui: không điểm, không tiền cược, không tính đồ sát. Đang mặc áo nghề vẫn đấu được, chỉ số và hình áo tính như ngoài trời (olnghe.js)
-//  · Mỗi máy tự lo khí huyết của mình, đòn đánh gửi qua kênh PK (olnet.js, __olVdDoi)
+//  · Mỗi máy tự lo khí huyết của mình, đòn đánh đi qua oldon.js: hai bên thấy cùng một con số sát thương và cùng số khí huyết còn lại
 //  · Tin: tm mời { ph } · tk trả lời { ph, ok } · tr mình gục / hết giờ { ph, kq: kết quả cho người nhận }
 // ============================================================
-import { bus } from './core.js?v=489853';
-import { toast, portrait } from './ui.js?v=489853';
-import { panel, txt, gbar } from './olui.js?v=489853';
-import { skPreload } from './olskfx.js?v=489853';
-import { OL_CLASSES } from './oldata.js?v=489853';
-import { instKit } from './olinst.js?v=489853';
-import { NET, onNet, toOne, moi, peer } from './olnet.js?v=489853';
+import { bus } from './core.js?v=491843';
+import { toast, portrait } from './ui.js?v=491843';
+import { panel, txt, gbar } from './olui.js?v=491843';
+import { skPreload } from './olskfx.js?v=491843';
+import { OL_CLASSES } from './oldata.js?v=491843';
+import { instKit } from './olinst.js?v=491843';
+import { NET, onNet, toOne, moi, peer } from './olnet.js?v=491843';
 
-const { MODE, begin, finish, banner, versus, mmss, ARENA } = instKit(), T0 = MODE.duel, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), GIO = 120;
+const { MODE, begin, finish, banner, versus, mmss, ARENA } = instKit(), T0 = MODE.duel, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), GIO = 180, vn = n => Math.max(0, Math.round(n)).toLocaleString('vi-VN');
 const oD = g => { const D = g && g._inst; return D && D.kind === 'duel' && D.nid ? D : null; }, G = () => globalThis.__tldGame, ban = g => !!(g._inst || g._dg || g._kiep || (g.player && g.player.dead));
 let MOI = null;
 export function thachDau(game, id) {
@@ -42,7 +42,7 @@ MODE.duel = { ...T0,
     D.t -= dt; if (p.dead) return xong(game, D, 0); if (D.t <= 0 && D.trai) { const a = p.hp / p.maxHp, b = r ? r.hp / r.maxHp : 0; return xong(game, D, Math.abs(a - b) < 0.01 ? 2 : a > b ? 1 : 0, 'Hết giờ, xét theo phần trăm khí huyết còn lại'); }
   },
   hud(ctx, game, D, { cx, quit }) {
-    if (!D.nid) return T0.hud ? T0.hud(ctx, game, D, { cx, quit }) : undefined; const r = NET.remotes.get(D.nid), w = 300, y = 10, hp = r ? clamp(r.hp / r.maxHp, 0, 1) : 1; panel(ctx, cx - w / 2 - 20, y, w + 40, 60, { alpha: 0.85, col: '#ff8a6a' }); portrait(ctx, D.h.cls, cx - w / 2 + 4, y + 30, 40, 'diamond_ink'); txt(ctx, `${D.h.n} · ${OL_CLASSES[D.h.cls].name} cấp ${D.h.lv}`, cx + 16, y + 21, 14, '#ffb8a0', { align: 'center', bold: true, max: 260 }); gbar(ctx, cx - w / 2 + 32, y + 30, w - 32, 16, hp, '#ff8a6a', '#8a1a12', `${Math.ceil(hp * 100)}%`); txt(ctx, D.ph === 'cho' ? 'Chờ đối thủ lên đài…' : mmss(D.t), cx, y + 82, 17, D.t < 20 ? '#ff8a7a' : '#ffe9b0', { align: 'center', bold: true, stroke: 4 }); quit(cx + w / 2 + 30, y + 14);
+    if (!D.nid) return T0.hud ? T0.hud(ctx, game, D, { cx, quit }) : undefined; const r = NET.remotes.get(D.nid), w = 340, y = 10, hp = r ? clamp(r.hp / r.maxHp, 0, 1) : 1; panel(ctx, cx - w / 2 - 20, y, w + 40, 60, { alpha: 0.85, col: '#ff8a6a' }); portrait(ctx, D.h.cls, cx - w / 2 + 4, y + 30, 40, 'diamond_ink'); txt(ctx, `${D.h.n} · ${OL_CLASSES[D.h.cls].name} cấp ${D.h.lv}`, cx + 16, y + 21, 14, '#ffb8a0', { align: 'center', bold: true, max: 260 }); gbar(ctx, cx - w / 2 + 32, y + 29, w - 32, 19, hp, '#ff8a6a', '#8a1a12', r ? `${vn(r.hp)} / ${vn(r.maxHp)} (${Math.ceil(hp * 100)}%)` : '…'); txt(ctx, D.ph === 'cho' ? 'Chờ đối thủ lên đài…' : mmss(D.t), cx, y + 82, 17, D.t < 20 ? '#ff8a7a' : '#ffe9b0', { align: 'center', bold: true, stroke: 4 }); quit(cx + w / 2 + 30, y + 14);
   },
   over(ctx, game, D) { if (D.nid && D.ph === 'cd') versus(ctx, game, { cd: D.cd, h: D.h }); },
 };
