@@ -3,14 +3,14 @@
 //  Mở được ở hành trang (chạm hình món đồ) và khi xem thông tin người khác (chạm ô trang bị)
 //  ui.the = { it, br, worn, own }
 // ============================================================
-import { W, H } from './core.js?v=551800';
-import { ui, button, FONT } from './ui.js?v=551800';
-import { panel, txt, INK, DIM, GOLD } from './olui.js?v=551800';
-import { laThem, ogLines, ogIcon, ogName, ogKind, ogClsName, ogReq, ogStars, OG_STAR_COL, OG_Q, OG_SLOTS, PHAI, phaiOf, phaiBadge } from './olgear.js?v=551800';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=551800';
-import { PH, pparse, phuIcon, phuName, phuSay, phuCalc } from './olphu.js?v=551800';
-import { demPhai, MOC, CONG } from './olphai.js?v=551800';
-import { tach } from './olngu.js?v=551800';
+import { W, H } from './core.js?v=562033';
+import { ui, button, FONT } from './ui.js?v=562033';
+import { panel, txt, INK, DIM, GOLD } from './olui.js?v=562033';
+import { ogState, ogFits, laThem, ogLines, ogIcon, ogName, ogKind, ogClsName, ogReq, ogStars, OG_STAR_COL, OG_Q, OG_SLOTS, PHAI, phaiOf, phaiBadge } from './olgear.js?v=562033';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=562033';
+import { PH, pparse, phuIcon, phuName, phuSay, phuCalc } from './olphu.js?v=562033';
+import { demPhai, MOC, CONG } from './olphai.js?v=562033';
+import { tach } from './olngu.js?v=562033';
 
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const moThe = (it, o = {}) => { ui.the = { it, ...o }; };
@@ -21,8 +21,9 @@ export function drawThe(ctx) {
   const F = ph.map(k => k && PH[pparse(k).id] ? { k, a: lines(ctx, phuSay(k) + '.', iw - 62, 13.5).slice(0, 2), b: bad(k) ? lines(ctx, bad(k) + '.', iw - 62, 12.5).slice(0, 1) : [] } : null).filter(Boolean);
   const nGem = gs.filter(Boolean).length, hG = ns ? 26 + Math.max(1, nGem) * 28 : 0, hF = 26 + (F.length ? F.reduce((s, f) => s + Math.max(44, 22 + f.a.length * 17 + f.b.length * 16) + 6, 0) : 24), B = it.dao && globalThis.__olBoDao ? globalThis.__olBoDao[it.dao] : null, worn = (T.worn || []).filter(Boolean), n = p ? demPhai(worn)[p] : 0, hP = P ? 96 : 0, hB = B ? 56 : 0;
   const h = Math.min(696, 96 + R * 21 + 10 + hG + hF + hP + hB + 62), x = W / 2 - w / 2, y = Math.max(8, H / 2 - h / 2); ui.buttons = []; ctx.fillStyle = 'rgba(4,3,4,0.66)'; ctx.fillRect(0, 0, W, H); ui.buttons.push({ x: 0, y: 0, w: W, h: H, onClick: () => { ui.the = null; } }); panel(ctx, x, y, w, h, { alpha: 0.985, col: Q.col }); ui.buttons.push({ x, y, w, h, onClick: () => {} });
-  const X = x + 22; let yy = y + 20; ogIcon(ctx, it, X, yy, 66, true); txt(ctx, ogName(it), X + 80, yy + 22, 20, Q.col, { bold: true, max: iw - 130 }); txt(ctx, `${Q.name} phẩm · ${ogKind(it)} bậc ${it.t}`, X + 80, yy + 43, 14, '#d8c49a', { max: iw - 90 }); txt(ctx, `Cấp ${ogReq(it.t, it.slot)} · ${ogClsName(it)} · ${it.bd === 0 ? 'không khóa' : 'khóa theo người'}`, X + 80, yy + 63, 13.5, DIM, { max: iw - 90 }); button(ctx, '✕', x + w - 50, y + 12, 38, 34, () => { ui.the = null; }, { size: 15 }); yy += 92;
-  K.forEach((a, i) => txt(ctx, a.sub ? `◆ ${a.name} ${a.txt}${ogStars(a.star)}` : `${a.name} ${a.txt}`, X + (i % 2) * (iw / 2), yy + Math.floor(i / 2) * 21, 14.5, a.sub ? OG_STAR_COL[a.star] || Q.col : a.off ? '#a3977f' : INK, { max: iw / 2 - 10 })); yy += R * 21 + 4;
+  const me = globalThis.__tldGame && globalThis.__tldGame.state, gm = me && me.ol && !T.own ? ogState(me) : null, cur = gm && ogFits(me, it) ? gm.bag.find(b => b.uid === gm.on[it.slot] && b !== it) : null, CK = cur ? ogLines(cur, T.br) : null, so = a => { if (!CK || a.sub || a.off) return 0; const b = CK.find(q => !q.sub && q.k === a.k), d = a.v - (b ? b.v : 0); return d > 1e-4 ? 1 : d < -1e-4 ? -1 : 0; };   // món chưa mặc: đánh dấu hơn kém so với món đang mặc cùng ô
+  const X = x + 22; let yy = y + 20; ogIcon(ctx, it, X, yy, 66, true); txt(ctx, ogName(it), X + 80, yy + 22, 20, Q.col, { bold: true, max: iw - 130 }); txt(ctx, `${Q.name} phẩm · ${ogKind(it)} bậc ${it.t}`, X + 80, yy + 43, 14, '#d8c49a', { max: iw - 90 }); txt(ctx, `Cấp ${ogReq(it.t, it.slot)} · ${ogClsName(it)} · ${it.bd === 0 ? 'không khóa' : 'khóa theo người'}`, X + 80, yy + 63, 13.5, DIM, { max: iw - 90 }); button(ctx, '✕', x + w - 50, y + 12, 38, 34, () => { ui.the = null; }, { size: 15 }); if (CK) txt(ctx, '▲▼ so với món đang mặc', x + w - 22, yy + 63, 12, DIM, { align: 'right' }); yy += 92;
+  K.forEach((a, i) => txt(ctx, a.sub ? `◆ ${a.name} ${a.txt}${ogStars(a.star)}` : `${a.name} ${a.txt}${['', ' ▲', ' ▼'].at(so(a))}`, X + (i % 2) * (iw / 2), yy + Math.floor(i / 2) * 21, 14.5, a.sub ? OG_STAR_COL[a.star] || Q.col : a.off ? '#a3977f' : so(a) > 0 ? '#8ff09a' : so(a) < 0 ? '#ff9a7a' : INK, { max: iw / 2 - 10 })); yy += R * 21 + 4;
   const tieu = (s, r) => { ctx.strokeStyle = 'rgba(217,181,106,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X, yy - 12); ctx.lineTo(X + iw, yy - 12); ctx.stroke(); txt(ctx, s, X, yy + 7, 14.5, GOLD, { bold: true }); if (r) txt(ctx, r, X + iw, yy + 7, 13, DIM, { align: 'right' }); yy += 20; };
   if (ns) { tieu('Ngọc khảm', `${nGem}/${ns} lỗ`); if (!nGem) { txt(ctx, 'Chưa khảm viên nào', X, yy + 12, 13.5, DIM); yy += 28; } gs.forEach(k => { if (!k) return; gemIcon(ctx, k, X, yy - 2, 26); txt(ctx, gemName(k), X + 36, yy + 16, 14, '#9fd0ff', { bold: true }); txt(ctx, gemDesc(k), X + 220, yy + 16, 14, INK); yy += 28; }); yy += 6; }
   tieu('Yếm phù', `${F.length}/3 ô`); if (!F.length) { txt(ctx, 'Chưa yếm lá nào', X, yy + 12, 13.5, DIM); yy += 24; }

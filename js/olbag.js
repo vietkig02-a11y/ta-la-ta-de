@@ -1,44 +1,46 @@
 // HÀNH TRANG + NHÂN VẬT bản Online (lối Hiệp Sĩ Online)
 // Trái: nhân vật đứng giữa, trang Trang bị (10 ô chính, có hai bộ đổi qua lại), trang Trang bị 2 (những thứ mặc thêm cùng lúc: oltb2.js), chỉ số.
 // Phải: túi đồ gộp (trang bị, đan dược, ngọc · đá, nguyên liệu đột phá, linh châu, vật phẩm nhiệm vụ), dọn túi bán hoặc phân giải hàng loạt; tab Trang phục; tab Tiềm năng.
-import { moTu, cungO, lech } from './oltudo.js?v=551800';
-import { moRuong } from './olruong.js?v=551800';
-import { moThe } from './olthe.js?v=551800';
-import { wornNow } from './olphai.js?v=551800';
-import { PH, pparse, phuIcon, phuName, phuSay } from './olphu.js?v=551800';
-import { askLine } from './olnhap.js?v=551800';
-import { ngEntries, ngmIcon, monIcon, useMon } from './olng.js?v=551800';
-import { NG_MATS, monOf, monName, monV } from './olngd.js?v=551800';
-import { W, H, assets, bus } from './core.js?v=551800';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=551800';
-import { save } from './quest.js?v=551800';
-import { atlases } from './entities.js?v=551800';
-import { idlePose } from './sprites.js?v=551800';
-import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=551800';
-import { powerOf } from './olluat.js?v=551800';
+import { moTu, cungO, lech } from './oltudo.js?v=562033';
+import { soSanh } from './olsosanh.js?v=562033';
+import { moRuong } from './olruong.js?v=562033';
+import { moThe } from './olthe.js?v=562033';
+import { wornNow } from './olphai.js?v=562033';
+import { PH, pparse, phuIcon, phuName, phuSay } from './olphu.js?v=562033';
+import { askLine } from './olnhap.js?v=562033';
+import { ngEntries, ngmIcon, monIcon, useMon } from './olng.js?v=562033';
+import { NG_MATS, monOf, monName, monV } from './olngd.js?v=562033';
+import { W, H, assets, bus } from './core.js?v=562033';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=562033';
+import { save } from './quest.js?v=562033';
+import { atlases } from './entities.js?v=562033';
+import { idlePose } from './sprites.js?v=562033';
+import { lonVe } from './ollon.js?v=562033';
+import { OL_CLASSES, OL_ATTR, OL_ITEMS, OL_RULE, olTitle, olExpNeed, olBranch, olBrMain, OL_BRANCH, OL_BRNAME, OL_BRLV } from './oldata.js?v=562033';
+import { powerOf } from './olluat.js?v=562033';
 import { OG_SLOTS, OG_SLOTS2, OG_Q, OG_BAG, ogBagMax, bagUpCost, BAG_STEP, BAG_UPS, OG_MAXLV, ogState, ogIcon, ogName, ogLines, ogKind, ogReq, ogSalvage, ogPrice,
-  ogEquip, ogUnequip, ogSalvageIt, ogSell, ogSweep, ogSweepList, ogSwapSet, ogWorn, ogAutoBest, ogIsOn, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=551800';
-import { gemIcon, gemName, gemDesc, sockets, DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=551800';
-import { usePot } from './olvital.js?v=551800';
-import { OF_MATS, ofMatIcon, ofSetInfo } from './olforge.js?v=551800';
-import { OL_MATS2, allMats, matIcon, matsOf } from './olbreak.js?v=551800';
-import { HIEM_BY } from './olpham.js?v=551800';
-import { OL_QITEMS } from './olcot.js?v=551800';
-import { qIcon } from './olmain.js?v=551800';
-import { karma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=551800';
-import { ORBS, orbsOf, orbIcon } from './olpet.js?v=551800';
-import { linhIcon } from './olart.js?v=551800';
-import { drawCosTab } from './olcos.js?v=551800';
-import { openStall } from './olcho.js?v=551800';
-import { hangCua, hKey } from './olhang.js?v=551800';
-import { addAttr } from './online.js?v=551800';
-import { drawVk, vkInfo, setAura } from './olvk.js?v=551800';
-import { askBox } from './olbao.js?v=551800';
-import { art } from './olart.js?v=551800';
-import { askTay } from './olbranch.js?v=551800';
-import { pbEntries, pbDao, pbCur, pbIcon, pbmIcon, pbFloat, pbWear, pbName, pbPts, pbDmg, pbDef, pbHp, pbCh, pbTu, pbSkill, pbSkName, PB_MATS, PB_MAX } from './olphapbao.js?v=551800';
-import { tach } from './olngu.js?v=551800';
-import { veTB2, tomTB2 } from './oltb2.js?v=551800';
+  ogEquip, ogUnequip, ogSalvageIt, ogSell, ogSweep, ogSweepList, ogSwapSet, ogWorn, ogAutoBest, ogIsOn, ogStars, OG_STAR_COL, ogFits, ogClsName } from './olgear.js?v=562033';
+import { gemIcon, gemName, gemDesc, sockets, DG_ITEMS, dgItemIcon, useDgItem } from './olextra.js?v=562033';
+import { usePot } from './olvital.js?v=562033';
+import { OF_MATS, ofMatIcon, ofSetInfo } from './olforge.js?v=562033';
+import { OL_MATS2, allMats, matIcon, matsOf } from './olbreak.js?v=562033';
+import { HIEM_BY } from './olpham.js?v=562033';
+import { OL_QITEMS } from './olcot.js?v=562033';
+import { qIcon } from './olmain.js?v=562033';
+import { karma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=562033';
+import { ORBS, orbsOf, orbIcon } from './olpet.js?v=562033';
+import { linhIcon } from './olart.js?v=562033';
+import { drawCosTab } from './olcos.js?v=562033';
+import { openStall } from './olcho.js?v=562033';
+import { hangCua, hKey } from './olhang.js?v=562033';
+import { addAttr } from './online.js?v=562033';
+import { drawVk, vkInfo, setAura } from './olvk.js?v=562033';
+import { askBox } from './olbao.js?v=562033';
+import { art } from './olart.js?v=562033';
+import { askTay } from './olbranch.js?v=562033';
+import { pbEntries, pbDao, pbCur, pbIcon, pbmIcon, pbFloat, pbWear, pbName, pbPts, pbDmg, pbDef, pbHp, pbCh, pbTu, pbSkill, pbSkName, PB_MATS, PB_MAX } from './olphapbao.js?v=562033';
+import { tach } from './olngu.js?v=562033';
+import { veTB2, tomTB2 } from './oltb2.js?v=562033';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -101,7 +103,7 @@ function drawEntry(ctx, e, x, y, s) { iconOf(ctx, e, x, y, s); if (e.n > 1) text
 // ---------- BẢNG ----------
 export function drawBagPanel(ctx, game) {
   const st = game.state, o = st.ol, g = ogState(st), C = OL_CLASSES[o.cls], p = game.player, S = globalThis.__olStats(st, p);
-  const x0 = W / 2 - 610, y0 = 18, w = 1220, h = 684, tab = ui.bagTab || 'bag';
+  const x0 = W / 2 - 610, y0 = 18, w = 1220, h = 684, tab = ui.bagTab || 'bag'; { const n = performance.now(); if (n - (ui.ssT || 0) > 500) ui.ssMo = ''; ui.ssT = n; }   // mở lại hành trang thì chưa hiện bảng so sánh, bấm món nào mới hiện
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H);
   box(ctx, x0, y0, w, h, 14, 'rgba(24,16,10,0.97)'); ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x0, y0, w, h, 14); ctx.stroke();
   button(ctx, '✕', x0 + w - 48, y0 + 10, 36, 32, () => { ui.panel = null; }, { size: 15 });
@@ -118,8 +120,8 @@ export function drawBagPanel(ctx, game) {
     const cx = mx + mw / 2, fy = my + mh - 52, gr = ctx.createRadialGradient(cx, fy - 120, 10, cx, fy - 120, 190); if (!im) { gr.addColorStop(0, rgb(C.col, 0.22)); gr.addColorStop(1, rgb(C.col, 0)); ctx.fillStyle = gr; ctx.fillRect(mx, my, mw, mh); }
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(cx, fy, 70, 18, 0, 0, 7); ctx.fill(); ctx.strokeStyle = rgb(C.col, 0.5); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, fy, 82, 22, 0, 0, 7); ctx.stroke();
     const pl = game.player, lk = globalThis.__olLook ? globalThis.__olLook(o) : null, A = lk || (pl && pl._of && pl.atlas) || atlases[WALK[o.cls]] || atlases.tadiem, dir = ui.bagDir ?? 0, vk = f => { if (!o.noVk) drawVk(ctx, ui, cx, fy, dir, 2.05, { ...vkInfo(st), front: f, still: 1 }); }, orb = f => { if (globalThis.__olOrbit) globalThis.__olOrbit(ctx, o.cls, olBranch(o), cx, fy, 2.05, f, o); };
-    { const Z = !o.noAura && ofSetInfo(st); if (Z) setAura(ctx, o.cls, olBranch(o), Z.q + 1, cx, fy + 12, 1.62); } const mu = globalThis.__olMucOn && globalThis.__olMucOn(o); if (mu) { ctx.save(); ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 12); ctx.clip(); globalThis.__olMucVong(ctx, cx, fy, 1.62, 1, mu); globalThis.__olMucAura(ctx, cx, fy, mu === 'h' || mu === 'q' ? 1.62 : 2.05, false, 0, 0, mu, dir, o.cls); ctx.restore(); } orb(false); { const q = pbCur(o); if (q && !o.noPb) pbFloat(ctx, ui, cx, fy, dir, 1.75, { cls: q.cls, br: pbDao(q, olBranch(o)), aw: !!q.aw, on: false, front: false, still: 1 }); } vk(false); if (A) { const t = performance.now() / 1000; if (A.m.anims.idle) { const q = ui.bagWalk ? ['walk', t * 13] : idlePose(A, ui, dir); A.draw(ctx, q[0], dir, q[1], cx, fy, 2.05); } else A.draw(ctx, 'walk', dir, ui.bagWalk ? t * 8 : 0, cx, fy + Math.sin(t * 2) * 1.5, 2.05); }
-    else portrait(ctx, o.cls, cx, fy - 120, 150, 'diamond_ink'); vk(true); orb(true); { const mu = globalThis.__olMucOn && globalThis.__olMucOn(o); if (mu) { ctx.save(); ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 12); ctx.clip(); globalThis.__olMucAura(ctx, cx, fy, mu === 'h' || mu === 'q' ? 1.62 : 2.05, true, 0, 0, mu, ui.bagDir ?? 0, o.cls); ctx.restore(); } } { const q = pbCur(o); if (q && !o.noPb) pbFloat(ctx, ui, cx, fy, dir, 1.75, { cls: q.cls, br: pbDao(q, olBranch(o)), aw: !!q.aw, on: false, front: true, still: 1 }); }
+    { const Z = !o.noAura && ofSetInfo(st); if (Z) setAura(ctx, o.cls, olBranch(o), Z.q + 1, cx, fy + 12, 1.62); } const mu = globalThis.__olMucOn && globalThis.__olMucOn(o); if (mu) { ctx.save(); ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 12); ctx.clip(); globalThis.__olMucVong(ctx, cx, fy, 1.62, 1, mu); globalThis.__olMucAura(ctx, cx, fy, mu === 'h' || mu === 'q' ? 1.62 : 2.05, false, 0, 0, mu, dir, o.cls); globalThis.__olMucAura(ctx, cx, fy, mu === 'h' || mu === 'q' ? 1.62 : 2.05, true, 0, 0, mu, dir, o.cls); ctx.restore(); } orb(false); { const q = pbCur(o); if (q && !o.noPb) pbFloat(ctx, ui, cx, fy, dir, 1.75, { cls: q.cls, br: pbDao(q, olBranch(o)), aw: !!q.aw, on: false, front: false, still: 1 }); } vk(false); if (A) { const t = performance.now() / 1000; if (!ui.bagWalk && lonVe(ctx, A, dir, cx, fy, 2.05, t)); else if (A.m.anims.idle) { const q = ui.bagWalk ? ['walk', t * 13] : idlePose(A, ui, dir); A.draw(ctx, q[0], dir, q[1], cx, fy, 2.05); } else A.draw(ctx, 'walk', dir, ui.bagWalk ? t * 8 : 0, cx, fy + Math.sin(t * 2) * 1.5, 2.05); }
+    else portrait(ctx, o.cls, cx, fy - 120, 150, 'diamond_ink'); vk(true); orb(true); { const q = pbCur(o); if (q && !o.noPb) pbFloat(ctx, ui, cx, fy, dir, 1.75, { cls: q.cls, br: pbDao(q, olBranch(o)), aw: !!q.aw, on: false, front: true, still: 1 }); }
     button(ctx, '◀', cx - 74, fy + 16, 40, 30, () => { ui.bagDir = ((ui.bagDir ?? 0) + 1) % 8; }, { size: 13 });
     button(ctx, ui.bagWalk ? '■' : '▶', cx - 20, fy + 16, 40, 30, () => { ui.bagWalk = !ui.bagWalk; }, { size: 13 });
     button(ctx, '▶', cx + 34, fy + 16, 40, 30, () => { ui.bagDir = ((ui.bagDir ?? 0) + 7) % 8; }, { size: 13 }); }
@@ -130,7 +132,7 @@ export function drawBagPanel(ctx, game) {
     if (it) ogIcon(ctx, it, sx, sy, SS);
     else { box(ctx, sx, sy, SS, SS, 8, 'rgba(14,9,6,0.78)'); ctx.strokeStyle = 'rgba(217,181,106,0.35)'; ctx.setLineDash([4, 4]); ctx.strokeRect(sx + 1, sy + 1, SS - 2, SS - 2); ctx.setLineDash([]); text(ctx, nm, sx + SS / 2, sy + SS / 2 + 5, 11.5, 'rgba(217,181,106,0.7)', { align: 'center', max: SS - 6 }); }
     if (it && ui.bagSel === 'g' + it.uid) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(sx - 2, sy - 2, SS + 4, SS + 4); }
-    if (it) { const k = 'g' + it.uid; ui.buttons.push({ x: sx, y: sy, w: SS, h: SS, onClick: () => { if (ui.bagSel === k && tab === 'bag') return moTu(sl); ui.bagSel = k; ui.bagTab = 'bag'; ui.bagSweep = false; } }); } else ui.buttons.push({ x: sx, y: sy, w: SS, h: SS, onClick: () => moTu(sl) }); });
+    if (it) { const k = 'g' + it.uid; ui.buttons.push({ x: sx, y: sy, w: SS, h: SS, onClick: () => { if (ui.bagSel === k && tab === 'bag' && ui.ssMo === k) return moTu(sl); ui.bagSel = ui.ssMo = k; ui.bagTab = 'bag'; ui.bagSweep = false; } }); } else ui.buttons.push({ x: sx, y: sy, w: SS, h: SS, onClick: () => moTu(sl) }); });
   { const worn = OG_SLOTS.map(([s]) => g.bag.find(b => b.uid === g.on[s])).filter(Boolean), set = worn.length === OG_SLOTS.length && worn.every(it => it.t === worn[0].t);
     text(ctx, b2 ? tomTB2(st) : set ? `Đủ bộ bậc ${worn[0].t}: tấn công, khí huyết +${(worn[0].t / 2).toLocaleString('vi-VN')}% và hào quang bộ` : `Đang mặc ${worn.length}/10 · đủ 10 món cùng bậc có hào quang bộ`, lx + 6, my + mh + 19, 13, set || b2 ? '#9fe68a' : DIM, { max: 336 }); { const kn = karma(o); text(ctx, `Đồ sát ${kn}${kn >= PK_RED ? ` · chết −${Math.round(karmaLoss(o) * 100)}% KN` : ''}`, lx + 450, my + mh + 19, 13, karmaCol(kn), { align: 'right', bold: kn > 0, max: 108 }); } }
   // chỉ số
@@ -158,7 +160,7 @@ export function drawBagPanel(ctx, game) {
     if (!e) { box(ctx, cx, cy, CS, CS, 7, 'rgba(255,255,255,0.04)'); continue; }
     drawEntry(ctx, e, cx, cy, CS);
     if (ui.bagSel === e.k) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(cx - 2, cy - 2, CS + 4, CS + 4); }
-    ui.buttons.push({ x: cx, y: cy, w: CS, h: CS, onClick: () => { ui.bagSel = e.k; } }); }
+    ui.buttons.push({ x: cx, y: cy, w: CS, h: CS, onClick: () => { ui.bagSel = ui.ssMo = e.k; } }); }
   const py = gy + ROWS * (CS + CG) + 2;
   if (pages > 1) { button(ctx, '◀', gx, py, 44, 32, () => { ui.bagPage = Math.max(0, pg - 1); }, { size: 13 }); text(ctx, `${pg + 1}/${pages}`, gx + 68, py + 22, 14, INK, { align: 'center' }); button(ctx, '▶', gx + 92, py, 44, 32, () => { ui.bagPage = Math.min(pages - 1, pg + 1); }, { size: 13 }); }
   button(ctx, 'Dọn túi · bán hàng loạt', rx + 150, py, 230, 32, () => { ui.bagSweep = true; }, { size: 14, primary: true });
@@ -170,6 +172,7 @@ export function drawBagPanel(ctx, game) {
   if (!sel && ui.bagSel && ui.bagSel[0] === 'g') { const it = g.bag.find(b => 'g' + b.uid === ui.bagSel); if (it) sel = { k: ui.bagSel, f: 'gear', it }; }
   if (!sel) { text(ctx, 'Bấm một ô để xem chi tiết.', rx + 20, dy + 36, 15, DIM); text(ctx, 'Ổ khóa vàng mở: món không khóa, đem bán chợ được. Ổ khóa đóng: món bạn chọn giữ lại.', rx + 20, dy + 62, 13.5, DIM); }
   else drawDetail(ctx, game, sel, rx + 14, dy + 12, rw - 28, dh - 24);
+  if (sel && sel.f === 'gear' && !ui.bagSweep) soSanh(ctx, game, sel.it, { trai: [mx, my, mw, mh + 26], phai: [rx - 6, y0 + 50, rw + 12, dy - y0 - 56] });   // món phù hợp hiện ngay bên cạnh để so
   if (ui.bagSweep) drawSweep(ctx, game, rx, y0 + 56, rw, h - 68);
 }
 // ---------- DỌN TÚI: bán lấy bạc hoặc phân giải lấy đá hàng loạt ----------
@@ -214,7 +217,7 @@ function drawDetail(ctx, game, e, x, y, w, h) {
     B(it.lv < OG_MAXLV ? 'Đập đồ' : 'Lò rèn', 0, 1, () => { ui.forgeSel = it.uid; ui.panel = 'olforge'; }); B('Khảm ngọc', 1, 1, () => { if (!on) return toast('Mặc món này vào rồi mới khảm ngọc.', false); ui.panel = 'olgem'; });
     if (on) {   // đang mặc: năm món cùng ô mạnh nhất, bấm là đổi ngay
       B('Xem cả ngăn này', null, 2, () => moTu(it.slot)); const D = cungO(st, it.slot, 40).filter(q => ogFits(st, q) && o.lv >= ogReq(q.t, q.slot)).slice(0, 5); text(ctx, D.length ? 'Đổi nhanh: bấm là mặc luôn' : 'Không có món khác mặc được', ax, y + 141, 12.5, D.length ? '#ffe28a' : DIM, { max: 204 });
-      D.forEach((q, i) => { const cx = ax + i * 41, cy = y + 148, d = lech(st, q); ogIcon(ctx, q, cx, cy, 38); if (d) text(ctx, d > 0 ? '▲' : '▼', cx + 34, cy + 12, 12, d > 0 ? '#8ff09a' : '#ff9a7a', { align: 'right', bold: true }); ui.buttons.push({ x: cx, y: cy, w: 40, h: 42, onClick: () => { ogEquip(game, q); ui.bagSel = 'g' + q.uid; } }); }); return; }
+      D.forEach((q, i) => { const cx = ax + i * 41, cy = y + 148, d = lech(st, q); ogIcon(ctx, q, cx, cy, 38); if (d) text(ctx, d > 0 ? '▲' : '▼', cx + 34, cy + 12, 12, d > 0 ? '#8ff09a' : '#ff9a7a', { align: 'right', bold: true }); ui.buttons.push({ x: cx, y: cy, w: 40, h: 42, onClick: () => { ogEquip(game, q); ui.bagSel = ui.ssMo = 'g' + q.uid; } }); }); return; }
     if (it.bd === 0) { B(`Bán ${kf(ogPrice(it))}`, 0, 2, () => { if (sure('s' + it.uid, it) && ogSell(game, it)) ui.bagSel = null; }); B('Treo chợ', 1, 2, () => openStall(game, { g: it.uid }), { primary: true }); } else B(`Bán · ${fmt(ogPrice(it))} bạc`, null, 2, () => { if (sure('s' + it.uid, it) && ogSell(game, it)) ui.bagSel = null; });
     B(`Tách ${ogSalvage(it)} đá`, 0, 3, () => { if (sure('p' + it.uid, it)) { ogSalvageIt(game, it); ui.bagSel = null; } }); B(it.lock ? 'Bỏ giữ' : 'Giữ lại', 1, 3, () => { it.lock = !it.lock; save(st); });
     return;

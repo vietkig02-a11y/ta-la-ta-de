@@ -7,24 +7,24 @@
 //  · Người sống sót cuối cùng nhận danh hiệu Người Trên Vạn Người. Điểm là Vạn Giới Lệnh, đổi quà ở olwdiem.js
 //  Người lạ trong trận do máy điều khiển (nguon() trong olquan.js). Tổ đội có bạn đang trên mạng thì cả nhóm vào chung một trận, cùng một server cho tới Sinh Tử Kỳ (olquanx.js)
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=551800';
-import { addText, addFx, fx } from './combat.js?v=551800';
-import { ui, button, toast } from './ui.js?v=551800';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=551800';
-import { art, cover } from './olart.js?v=551800';
-import { save } from './quest.js?v=551800';
-import { serverNews } from './olbao.js?v=551800';
-import { OL_MAPS, olMobGold } from './oldata.js?v=551800';
-import { spawnMob } from './online.js?v=551800';
-import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=551800';
-import { SIDE } from './pxside.js?v=551800';
-import { walkable } from './olnav.js?v=551800';
-import { teamOf, nameOf } from './olbot.js?v=551800';
-import { HX } from './olx.js?v=551800';
-import { TranX, KIEU, moTran, choTran, laChu, dongBan } from './olquanx.js?v=551800';
-import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=551800';
-import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=551800';
-import { tabCon, vien } from './olson.js?v=551800';
+import { W, H, bus, gfx } from './core.js?v=562033';
+import { addText, addFx, fx, MAU_ST } from './combat.js?v=562033';
+import { ui, button, toast } from './ui.js?v=562033';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=562033';
+import { art, cover } from './olart.js?v=562033';
+import { save } from './quest.js?v=562033';
+import { serverNews } from './olbao.js?v=562033';
+import { OL_MAPS, olMobGold } from './oldata.js?v=562033';
+import { spawnMob } from './online.js?v=562033';
+import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=562033';
+import { SIDE } from './pxside.js?v=562033';
+import { walkable } from './olnav.js?v=562033';
+import { teamOf, nameOf } from './olbot.js?v=562033';
+import { HX } from './olx.js?v=562033';
+import { TranX, KIEU, moTran, choTran, laChu, dongBan } from './olquanx.js?v=562033';
+import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=562033';
+import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=562033';
+import { tabCon, vien } from './olson.js?v=562033';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, go, raise, banner, mmss } = K, G = () => globalThis.__tldGame;
 export const LIEN_LV = 30, MAIN = 'ol_vangioi'; DAILY.lien = 2;
@@ -147,7 +147,7 @@ const LIEN = {
     T.tick(game, dt); phucTick(D, dt); quaiTick(game, D, dt); if (!D.tu) D.song = T.song() + (p.dead ? 0 : 1); else if (T.X && !D.out) D.song = T.song() + (p.dead ? 0 : 1);
     if (f1 === 2 && !D.tu) { this.sinhTu(game, D, p); return; }
     // đứng ngoài vòng: mất khí huyết
-    if ((D.bt += dt) >= 0.5) { const h = D.bt * D.v ** 0.5; D.bt = 0; const r = dot(D) * h; if (r > 0) { for (const l of T.L) { if (l.st || l.sid !== MAIN || !ngoai(D, l.x, l.y) || (T.X && (l.ch ? l.ch !== T.mine : !chu))) continue; if (l.e) { const e = l.e; if (e.dead) continue; e.hp -= e.maxHp * r; e.flash = 0.08; if (e.hp <= 0) { e.hp = 0; e.dead = true; e.deadT = 0; T.nga(e, VONG); } } else { l.hp -= r; l.vs = null; if (l.hp <= 0) T.guc(l, null, VONG); else if (!l.path || l.pi >= l.path.length || ngoai(D, ...l.path[l.path.length - 1])) { l.path = [trongVong(D, 0.1, 0.7)]; l.pi = 0; } } } if (main && !p.dead && ngoai(D, p.x, p.y)) { p.hp -= p.maxHp * r; p.flash = 0.1; if (p._v) p._v.ct = 0; addText(p.x + rand(-14, 14), p.y - 140, `−${fmt(p.maxHp * r)}`, '#d0a0ff', 17); if (p.hp <= 0) { p.hp = 0; p.dead = true; p.deadT = 0; p._by = VONG; bus.emit('sfx', 'chet'); } } } }
+    if ((D.bt += dt) >= 0.5) { const h = D.bt * D.v ** 0.5; D.bt = 0; const r = dot(D) * h; if (r > 0) { for (const l of T.L) { if (l.st || l.sid !== MAIN || !ngoai(D, l.x, l.y) || (T.X && (l.ch ? l.ch !== T.mine : !chu))) continue; if (l.e) { const e = l.e; if (e.dead) continue; e.hp -= e.maxHp * r; e.flash = 0.08; if (e.hp <= 0) { e.hp = 0; e.dead = true; e.deadT = 0; T.nga(e, VONG); } } else { l.hp -= r; l.vs = null; if (l.hp <= 0) T.guc(l, null, VONG); else if (!l.path || l.pi >= l.path.length || ngoai(D, ...l.path[l.path.length - 1])) { l.path = [trongVong(D, 0.1, 0.7)]; l.pi = 0; } } } if (main && !p.dead && ngoai(D, p.x, p.y)) { p.hp -= p.maxHp * r; p.flash = 0.1; if (p._v) p._v.ct = 0; addText(p.x + rand(-14, 14), p.y - 140, `−${fmt(p.maxHp * r)}`, MAU_ST.dich, 17); if (p.hp <= 0) { p.hp = 0; p.dead = true; p.deadT = 0; p._by = VONG; bus.emit('sfx', 'chet'); } } } }
     D.ng = main && !p.dead && ngoai(D, p.x, p.y);
     // tự đánh mà quanh mình hết địch: tự đi ra cổng, hoặc vào giữa vòng
     const V = nhaCua(D, 0), c = V[4]; D.huong = main ? D.ng ? { x: CX + (p.x - CX) * 0.6 * D.R / xa(p.x, p.y), y: CY + (p.y - CY) * 0.6 * D.R / xa(p.x, p.y), ep: 1 } : { x: CX, y: CY + 60 } : { x: c[0], y: c[1] + 10, ep: D.t > 45 };

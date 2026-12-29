@@ -6,12 +6,12 @@
 //  · Bấm phím đi, kéo cần điều hướng, mở bảng: chuột nhường ngay
 //  Hướng đi đưa qua globalThis.__joy, cùng lối với cần điều hướng trên điện thoại, nên thiền, tự đi, tự đánh, độ kiếp đều hiểu là người chơi đang tự điều khiển.
 // ============================================================
-import { bus, input, gfx } from './core.js?v=551800';
-import { ui } from './ui.js?v=551800';
-import { navSteer, navClear, los, walkable, toiGan } from './olnav.js?v=551800';
-import { ngamVao, laNguoi } from './olghim.js?v=551800';
-import { OL_CLASSES, OL_RANGE } from './oldata.js?v=551800';
-import { HX } from './olx.js?v=551800';
+import { bus, input, gfx } from './core.js?v=562033';
+import { ui } from './ui.js?v=562033';
+import { navSteer, navClear, los, walkable, toiGan } from './olnav.js?v=562033';
+import { ngamVao, laNguoi } from './olghim.js?v=562033';
+import { OL_CLASSES, OL_RANGE } from './oldata.js?v=562033';
+import { HX } from './olx.js?v=562033';
 
 const now = () => performance.now(), PHIM = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
 // lệnh đang chạy: { k: 'dat' | 'nguoi' | 'quai' | 'cong' | 'cho', x, y, o, sid, giu: còn đè chuột phải, theo: đang chạy theo con trỏ, t0 } · D: lúc bắt đầu đè chuột trái để đánh

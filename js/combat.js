@@ -1,7 +1,8 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand, gfx } from './core.js?v=551800';
-import { floatDraw, floatFree, dot } from './nhe.js?v=551800';
-import './data.js?v=551800';
+import { assets, bus, dist, rand, gfx } from './core.js?v=562033';
+import { floatDraw, floatFree, dot, MAU_ST } from './nhe.js?v=562033';
+export { MAU_ST };
+import './data.js?v=562033';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -657,7 +658,7 @@ export function tickStatus(a, dt) {
       s.tick -= dt;
       if (s.tick <= 0) {
         s.tick = 0.5;
-        if (S.dot) { const n = Math.max(1, Math.round((s.dps || a.maxHp * S.dot * (a.isPlayer ? 1 : a.d && a.d.boss ? 0.1 : 1.5)) * 0.5)); a.hp -= n; addText(a.x + rand(-14, 14), a.y - 115 * (a.scale || 1), String(n), `rgb(${S.col.join(',')})`, 15);
+        if (S.dot) { const n = Math.max(1, Math.round((s.dps || a.maxHp * S.dot * (a.isPlayer ? 1 : a.d && a.d.boss ? 0.1 : 1.5)) * 0.5)); a.hp -= n; addText(a.x + rand(-14, 14), a.y - 115 * (a.scale || 1), String(n), a.isPlayer ? MAU_ST.dich : MAU_ST.minh, 15);
           if (a.hp <= 0 && !a.dead) { a.hp = 0; a.dead = true; bus.emit('sfx', 'death'); a.anim = 'fall'; a.frame = 3; a.onDeath && a.onDeath(); } }
         if (S.regen && !hasStatus(a, 'doansinh')) { const h = Math.min(a.maxHp - a.hp, S.regen); if (h > 0) { a.hp += h; addText(a.x, a.y - 120, '+' + Math.round(h), '#9ff0b0', 14); } }
       }

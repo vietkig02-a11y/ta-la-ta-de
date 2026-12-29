@@ -1,13 +1,13 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { W, H, assets, input, bus, keymap, KEY_ACTIONS } from './core.js?v=551800';
-import { audio } from './sfx.js?v=551800';
-import { CHARACTERS, SPEAKERS, ITEMS } from './data.js?v=551800';
-import './quest.js?v=551800';
-import { atlases } from './entities.js?v=551800';
-import './combat.js?v=551800';
-import './pets.js?v=551800';
-import { label as stamp } from './nhe.js?v=551800';
-import { tach, PHONG, NGU, dich } from './olngu.js?v=551800';
+import { W, H, assets, input, bus, gfx, keymap, KEY_ACTIONS } from './core.js?v=562033';
+import { audio } from './sfx.js?v=562033';
+import { CHARACTERS, SPEAKERS, ITEMS } from './data.js?v=562033';
+import './quest.js?v=562033';
+import { atlases } from './entities.js?v=562033';
+import './combat.js?v=562033';
+import './pets.js?v=562033';
+import { label as stamp } from './nhe.js?v=562033';
+import { tach, PHONG, NGU, dich } from './olngu.js?v=562033';
 
 export const FONT = PHONG + '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -27,7 +27,7 @@ function wrap(ctx, s, maxW, sz) {
 }
 function img(ctx, name, x, y, w, h) { const im = assets.img[name]; if (im) ctx.drawImage(im, x, y, w, h); }
 function panelBox(ctx, x, y, w, h, a = 0.78) {
-  const r = assets.img['uk/uk_row']; if (r && h <= 120) { ctx.save(); ctx.globalAlpha = Math.min(1, a + 0.15); slice3(ctx, r, x, y, w, h, 0.5); ctx.restore(); return; }
+  const r = assets.img['uk/uk_row']; if (r && h <= 120) { ctx.save(); ctx.globalAlpha *= Math.min(1, a + 0.15); slice3(ctx, r, x, y, w, h, 0.5); ctx.restore(); return; }
   ctx.fillStyle = `rgba(18,14,10,${a})`; ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke();
 }
@@ -77,10 +77,10 @@ export function handleClicks() {
 // dòng thông báo nhỏ (nhặt vật phẩm, học công pháp...)
 export function note(msg, col = [243, 233, 210]) { ui.notes.push({ msg, col, t0: performance.now() }); if (ui.notes.length > 6) ui.notes.shift(); }
 export function drawNotes(ctx) {
-  const now = performance.now(); ui.notes = ui.notes.filter(n => now - n.t0 < 3800);
+  const now = performance.now(); ui.notes = ui.notes.filter(n => now - n.t0 < 3800); if (ui.olMenu) return; const y0 = gfx.touch ? H - 332 : H - 238;   // lưới chức năng đang mở thì nhường chỗ; điện thoại thì nằm trên nút di chuyển
   ui.notes.forEach((n, i) => {
     const age = (now - n.t0) / 1000, a = Math.min(1, age * 5, (3.8 - age) * 1.5), k = ui.notes.length - 1 - i;
-    const y = H - 238 - k * 24 - Math.max(0, 0.2 - age) * 60;
+    const y = y0 - k * 24 - Math.max(0, 0.2 - age) * 60;
     ctx.save(); ctx.globalAlpha = a; ctx.font = font(14, true); const w = ctx.measureText(n.msg).width + 26;
     ctx.fillStyle = 'rgba(14,10,8,0.62)'; ctx.beginPath(); ctx.roundRect(16, y - 16, w, 22, 5); ctx.fill();
     ctx.fillStyle = `rgb(${n.col.join(',')})`; ctx.fillRect(16, y - 16, 3, 22);

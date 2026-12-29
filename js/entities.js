@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { idlePose, drawSeated } from './sprites.js?v=551800';
-import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=551800';
-import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=551800';
-import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons } from './combat.js?v=551800';
-import { heroHitFx } from './hero.js?v=551800';
+import { idlePose, drawSeated } from './sprites.js?v=562033';
+import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=562033';
+import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=562033';
+import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, MAU_ST } from './combat.js?v=562033';
+import { heroHitFx } from './hero.js?v=562033';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -22,8 +22,9 @@ export class Actor {
     // đòn của Tạ Diệm luôn làm mất máu (ít nhất 1), dù bị đỡ hay bị áp chế cảnh giới
     if (!this.isPlayer && src && src.isPlayer && n < 1 && !(this.d && this.d.still)) n = 1;
     this.hp -= n; this.flash = 0.12;
-    if (opts.km) addText(this.x + rand(-16, 16), this.y - 128 * this.scale, String(n), '#fff', src && src.isPlayer ? (opts.km === 'b' ? 36 : 32) : this.isPlayer ? 29 : 25, opts.km, opts.kn); else
-    addText(this.x + rand(-12, 12), this.y - 125 * this.scale, String(n), this.isPlayer ? '#ff7a7a' : (src && src.isPlayer ? '#ffe28a' : '#fff'), this.isPlayer ? 22 : 21);
+    const me = src && src.isPlayer && !this.isPlayer, mau = this.isPlayer ? MAU_ST.dich : me ? MAU_ST.minh : MAU_ST.khac;
+    if (opts.km) addText(this.x + rand(-16, 16), this.y - 128 * this.scale, String(n), mau, me ? (opts.km === 'b' ? 36 : 32) : this.isPlayer ? 29 : 17, opts.km, opts.kn); else
+    addText(this.x + rand(-12, 12), this.y - 125 * this.scale, String(n), mau, this.isPlayer ? 22 : me ? 21 : 16);
     if (opts.stagger) this.stagger = Math.max(this.stagger, opts.stagger);
     if (src && !opts.projectile) { const d = Math.hypot(this.x - src.x, this.y - src.y) || 1; this.kx = (this.x - src.x) / d * 260; this.ky = (this.y - src.y) / d * 260; }
     if (this.onHurt) this.onHurt(n);

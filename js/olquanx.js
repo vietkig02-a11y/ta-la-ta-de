@@ -9,18 +9,18 @@
 //  Mỗi chế độ ghi luật riêng vào KIEU: { ten, lv, sids, gui(D) kèm lời mời, mo(game, d) dựng D cho khách, lap(game, D, ds) chủ lập danh sách, nhap(game, D, q) mọi máy vào trận, chup(D), nhan(game, D, q) }
 //  Tin: qm mời · qj trả lời · qb danh sách vào trận · qt nhịp chung (mọi máy, 0,22 giây) · qs ảnh chụp toàn trận (chủ, 1,1 giây) · qe kết thúc · qr rời trận
 // ============================================================
-import { bus, W } from './core.js?v=551800';
-import { addText } from './combat.js?v=551800';
-import { ui, button, toast } from './ui.js?v=551800';
-import { txt, panel } from './olui.js?v=551800';
-import { HX } from './olx.js?v=551800';
-import { Hero, botFit } from './olbot.js?v=551800';
-import { olSkI } from './olsk2.js?v=551800';
-import { skPreloadFar } from './olskfx.js?v=551800';
-import { Tran, Binh, now, rand, clamp } from './olquan.js?v=551800';
-import { ridOf } from './oldon.js?v=551800';
-import { NET, onNet, toOne, toHere, mates, moi, myId, peer, isMate } from './olnet.js?v=551800';
-import { instKit, instLeave } from './olinst.js?v=551800';
+import { bus, W } from './core.js?v=562033';
+import { addText, MAU_ST } from './combat.js?v=562033';
+import { ui, button, toast } from './ui.js?v=562033';
+import { txt, panel } from './olui.js?v=562033';
+import { HX } from './olx.js?v=562033';
+import { Hero, botFit } from './olbot.js?v=562033';
+import { olSkI } from './olsk2.js?v=562033';
+import { skPreloadFar } from './olskfx.js?v=562033';
+import { Tran, Binh, now, rand, clamp } from './olquan.js?v=562033';
+import { ridOf } from './oldon.js?v=562033';
+import { NET, onNet, toOne, toHere, mates, moi, myId, peer, isMate } from './olnet.js?v=562033';
+import { instKit, instLeave } from './olinst.js?v=562033';
 
 const { begin } = instKit(), G = () => globalThis.__tldGame, R0 = Math.round, num = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; }, CHO = 24, IM = 6500, GUI = 0.22;
 export const KIEU = {};
@@ -48,7 +48,7 @@ class Bong extends Binh {
   foes() { return this._F; } pick() { return null; } hitOne() { return false; } traThu() {}
   // đòn của máy mình lên bóng: hiện số ngay theo sức của mình, gửi phần máu mất cho máy đang giữ
   hurt(n, src, o = {}) {
-    if (this.dead) return; const R = this.T.R, me = src && src.isPlayer; n = Math.max(1, R0(n * (R.chiu ? R.chiu(this.l, this.x, this.y) : 1) / R.he(this.l))); this.flash = 0.12; if (me || Math.random() < 0.25) addText(this.x + rand(-12, 12), this.y - 125 * this.scale, String(n), me ? '#ffe28a' : '#e8e2d4', me ? 21 : 16, o.km, o.kn);
+    if (this.dead) return; const R = this.T.R, me = src && src.isPlayer; n = Math.max(1, R0(n * (R.chiu ? R.chiu(this.l, this.x, this.y) : 1) / R.he(this.l))); this.flash = 0.12; if (me || Math.random() < 0.25) addText(this.x + rand(-12, 12), this.y - 125 * this.scale, String(n), me ? MAU_ST.minh : MAU_ST.khac, me ? (o.km ? (o.km === 'b' ? 36 : 32) : 21) : 16, o.km, o.kn);
     const f = n / this.h.S.hp; this.cho.push([now(), f]); this.hp = Math.max(1, this.hp - n); this.T.guiDon(this.l, f, src);
   }
   act(k, lv, x, y) { if (this.dead || document.hidden) return; const f = { x, y, scale: 0.85, r: 20, dead: false, hurt() {}, st: '' }; this._F = [f]; if (k === -1) return Hero.prototype.basic.call(this, f); const s = olSkI(this.h.st.ol, k); if (s && !s.pt) Hero.prototype.cast.call(this, { s, i: k, lv: lv || 1 }, f, G()); }

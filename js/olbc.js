@@ -6,25 +6,25 @@
 //  · Mỗi ngày 2 chuyến (Mảnh Bản Đồ Bí Cảnh cho thêm chuyến). Rút lui mang về đủ, ngã xuống mang về một nửa. Đang đi dở thì thoát ra vào lại vẫn còn
 //  Dữ liệu: olbcd.js · phòng đánh dựng trên bộ công cụ của olinst.js
 // ============================================================
-import { W, H, bus } from './core.js?v=551800';
-import { addText, addFx, fx } from './combat.js?v=551800';
-import { ui, button, toast } from './ui.js?v=551800';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=551800';
-import { art, cell, cover } from './olart.js?v=551800';
-import { save } from './quest.js?v=551800';
-import { atlases } from './entities.js?v=551800';
-import { olMobGold, olBranch, OL_BRLV } from './oldata.js?v=551800';
-import { olRefresh } from './online.js?v=551800';
-import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=551800';
-import { klMark } from './olketlieu.js?v=551800';
-import { skImg, skStrike } from './olskfx.js?v=551800';
-import { ccSet } from './olcc.js?v=551800';
-import { askBox } from './olbao.js?v=551800';
-import { HX } from './olx.js?v=551800';
-import { addDiem, daoIcon, PT_NAME } from './oldv.js?v=551800';
-import { hiemThuong } from './olpham.js?v=551800';
-import { CB, CB_COL, CB_R, NG, BC, AFX, EV, EV_ID, NH, NH_ID, SINH, KHAC, QUAI, QUAI_N } from './olbcd.js?v=551800';
-import { tach } from './olngu.js?v=551800';
+import { W, H, bus } from './core.js?v=562033';
+import { addText, addFx, fx, MAU_ST } from './combat.js?v=562033';
+import { ui, button, toast } from './ui.js?v=562033';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=562033';
+import { art, cell, cover } from './olart.js?v=562033';
+import { save } from './quest.js?v=562033';
+import { atlases } from './entities.js?v=562033';
+import { olMobGold, olBranch, OL_BRLV } from './oldata.js?v=562033';
+import { olRefresh } from './online.js?v=562033';
+import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=562033';
+import { klMark } from './olketlieu.js?v=562033';
+import { skImg, skStrike } from './olskfx.js?v=562033';
+import { ccSet } from './olcc.js?v=562033';
+import { askBox } from './olbao.js?v=562033';
+import { HX } from './olx.js?v=562033';
+import { addDiem, daoIcon, PT_NAME } from './oldv.js?v=562033';
+import { hiemThuong } from './olpham.js?v=562033';
+import { CB, CB_COL, CB_R, NG, BC, AFX, EV, EV_ID, NH, NH_ID, SINH, KHAC, QUAI, QUAI_N } from './olbcd.js?v=562033';
+import { tach } from './olngu.js?v=562033';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, go, finish, raise, banner, foes, spot, mob, marksTick, head } = K;
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), TAU = Math.PI * 2, pc = v => Math.round(v * 100) + '%';
@@ -149,7 +149,7 @@ function boc(game, D, R) {   // một đợt quái
   } else if (F.t === 'tinh') {
     const q = T.tinh[Math.floor(Math.random() * T.tinh.length)], af = AFX[F.af] || AFX.giap, e = add(q, 'elite', (1.15 + 0.1 * l) * (F.af === 'giap' ? 1.45 : 1), ATK(l) * 1.05 * (F.af === 'no' ? 1.35 : 1), F.name || q[1]); if (e) { e._af = F.af; e.olName = `【${af[0]}】${F.name || q[1]}`; e.scale = (e.scale || 1) * 1.12; pfxIn(e, T.c); } for (let i = 0; i < 2 + Math.floor(l / 3); i++) add(T.mob[Math.floor(Math.random() * T.mob.length)], 'mob', HPK(l), ATK(l)); banner(D, (F.name || q[1]).toUpperCase(), `${af[0]}: ${af[1]}`, '#ffb08a', 2.4);
   } else { const n = 4 + Math.floor(l / 3); for (let i = 0; i < n; i++) add(T.mob[Math.floor(Math.random() * T.mob.length)], 'mob', HPK(l), ATK(l)); }
-  if (hc(R, 9)) setTimeout(() => { for (const e of out) if (!e.dead) { const v = e.maxHp * (e.olKind === 'boss' ? 0.07 : 0.18); e.hp = Math.max(1, e.hp - v); e.flash = 0.2; addText(e.x, e.y - 130, fmt(v), '#ffe28a', 19); skStrike('td5', { p, tg: e, size: 190, HT: 0.2, shake: 2 }); } bus.emit('sfx', 'thunder'); }, 450);
+  if (hc(R, 9)) setTimeout(() => { for (const e of out) if (!e.dead) { const v = e.maxHp * (e.olKind === 'boss' ? 0.07 : 0.18); e.hp = Math.max(1, e.hp - v); e.flash = 0.2; addText(e.x, e.y - 130, fmt(v), MAU_ST.minh, 19); skStrike('td5', { p, tg: e, size: 190, HT: 0.2, shake: 2 }); } bus.emit('sfx', 'thunder'); }, 450);
   if (hc(R, 8)) for (const e of out) { hold(e, 3.5); addFx('ring', e.x, e.y - 20, { color: '#9fe6ff', life: 0.9 }); }
   return out;
 }

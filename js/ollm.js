@@ -9,35 +9,35 @@
 //  ĐÁNH CHUNG: chủ của chín mạch dùng chung cho cả server (khóa lm trên trạm tin). Vào khu 5 gặp người thật thì cùng một linh mạch, một đám quân, máu mạch chung (lớp TranM, dựa trên olquanx.js):
 //  người tới trước giữ trận, rời đi thì người kế tiếp giữ. Ai khác bang đánh được nhau, khỏi bật PK. Người bang khác và đạo hữu cùng bang còn lại do máy điều khiển, một mình vẫn chơi như cũ
 // ============================================================
-import { W, H, bus, gfx, assets, isBmp } from './core.js?v=551800';
-import { SCENES } from './data.js?v=551800';
-import { addText, addFx, fx } from './combat.js?v=551800';
-import { ui, button, toast, note, FONT } from './ui.js?v=551800';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=551800';
-import { label } from './nhe.js?v=551800';
-import { art, cover } from './olart.js?v=551800';
-import { save } from './quest.js?v=551800';
-import { serverNews, askBox } from './olbao.js?v=551800';
-import { OL_CLASSES, OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=551800';
-import { olStats, olGainExp, skLvOf } from './online.js?v=551800';
-import { powerOf } from './olluat.js?v=551800';
-import { ogState, ogRecalc } from './olgear.js?v=551800';
-import { olBranch } from './oldata.js?v=551800';
-import { olBiKy } from './olsk2.js?v=551800';
-import { outfitCode, vkInfo } from './olvk.js?v=551800';
-import { ofSetInfo } from './olforge.js?v=551800';
-import { BANGS, nameOf, rng, botFit } from './olbot.js?v=551800';
-import { walkable } from './olnav.js?v=551800';
-import { teleOut } from './oltele.js?v=551800';
-import { instKit, emblem } from './olinst.js?v=551800';
-import { setKhu, KHU_MAX } from './olcity.js?v=551800';
-import { bic } from './olbxh.js?v=551800';
-import { ghOf } from './oldv.js?v=551800';
-import { HX } from './olx.js?v=551800';
-import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=551800';
-import { TranX, KIEU } from './olquanx.js?v=551800';
-import { NET, onNet, toOne, toFast, phong, peers, peer, myId, moi } from './olnet.js?v=551800';
-import { daiDien, banBang } from './olbangt.js?v=551800';
+import { W, H, bus, gfx, assets, isBmp } from './core.js?v=562033';
+import { SCENES } from './data.js?v=562033';
+import { addText, addFx, fx, MAU_ST } from './combat.js?v=562033';
+import { ui, button, toast, note, FONT } from './ui.js?v=562033';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=562033';
+import { label } from './nhe.js?v=562033';
+import { art, cover } from './olart.js?v=562033';
+import { save } from './quest.js?v=562033';
+import { serverNews, askBox } from './olbao.js?v=562033';
+import { OL_CLASSES, OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=562033';
+import { olStats, olGainExp, skLvOf } from './online.js?v=562033';
+import { powerOf } from './olluat.js?v=562033';
+import { ogState, ogRecalc } from './olgear.js?v=562033';
+import { olBranch } from './oldata.js?v=562033';
+import { olBiKy } from './olsk2.js?v=562033';
+import { outfitCode, vkInfo } from './olvk.js?v=562033';
+import { ofSetInfo } from './olforge.js?v=562033';
+import { BANGS, nameOf, rng, botFit } from './olbot.js?v=562033';
+import { walkable } from './olnav.js?v=562033';
+import { teleOut } from './oltele.js?v=562033';
+import { instKit, emblem } from './olinst.js?v=562033';
+import { setKhu, KHU_MAX } from './olcity.js?v=562033';
+import { bic } from './olbxh.js?v=562033';
+import { ghOf } from './oldv.js?v=562033';
+import { HX } from './olx.js?v=562033';
+import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=562033';
+import { TranX, KIEU } from './olquanx.js?v=562033';
+import { NET, onNet, toOne, toFast, phong, peers, peer, myId, moi } from './olnet.js?v=562033';
+import { daiDien, banBang } from './olbangt.js?v=562033';
 
 const K = instKit(), { TABS, VIEW, LEFT } = K, G = () => globalThis.__tldGame;
 export const LM_LV = 15, KHU_LM = 5, UP_TT = 10;
@@ -146,7 +146,7 @@ class Muc {
   constructor(c) { const n = LOAI[c.s.m.t].n; Object.assign(this, { c, tru: 1, lmach: 1, group: 'tru', type: 'tru', olKind: 'elite', ch: { name: n, hidden: false }, d: { dmg: 1, hp: 100, still: true, name: n }, r: 8, scale: 1.2, invuln: 0, flash: 0, stagger: 0, frozenT: 0, deadT: 0, olArm: 0.3, dir: 0, skills: [], x: c.x, y: c.y, st: 'idle', olName: n }); }
   get hp() { return this.c.hp; } set hp(v) { void v; } get maxHp() { return this.c.maxHp; } set maxHp(v) { void v; } get dead() { return this.c.dead; } set dead(v) { void v; } get olLv() { return this.c.s.lv; } get friendly() { return this.c.dong || this.c.s.T.me.team < 0 || this.c.thuoc(this.c.s.T.me.team); } set friendly(v) { void v; }
   update(dt, game) { const p = game.player; if (p) [this.x, this.y] = this.c.mep(p.x, p.y); } draw() {} shadow() {} move() {} face() {} dmgMul() { return 1; }
-  hurt(n) { const v = this.c.an(n, S ? S.T.me : { me: 1 }); if (v > 0) addText(this.x + rand(-26, 26), this.y - 120 + rand(-12, 12), fmt(v), '#ffe28a', 20); }
+  hurt(n, src) { const v = this.c.an(n, S ? S.T.me : { me: 1 }); if (v > 0) addText(this.x + rand(-26, 26), this.y - 120 + rand(-12, 12), fmt(v), !src || src.isPlayer ? MAU_ST.minh : MAU_ST.khac, !src || src.isPlayer ? 20 : 16); }
 }
 // chỗ một người máy đánh vào mạch
 class MucB { constructor(c, e) { this.c = c; this.e = e; this.tru = 1; this.r = 8; this.scale = 1; } get x() { return this.c.mep(this.e.x, this.e.y)[0]; } get y() { return this.c.mep(this.e.x, this.e.y)[1]; } get dead() { return this.c.dead || this.c.dong; } trung(a, k) { this.c.an(this.c.maxHp * 0.0052 * (0.55 + 0.45 * k) * rand(0.85, 1.15), a.l); return true; } }
@@ -298,7 +298,7 @@ function noMach(game, by, team) {
 }
 function quet(game, s, dt) {   // từng người ngã xuống khi sóng tới nơi
   for (const l of s.T.L) if (l.chet != null && (l.chet -= dt) <= 0) { l.chet = null; const e = l.e; if (l.st || (e && e.bong) || (!e && !(s.T.chu() && !l.ch))) continue; if (e && !e.dead) { addText(e.x, e.y - 130, fmt(e.hp), '#aef6ec', 20); e.hp = 0; e.dead = true; e.deadT = 0; e.pose = null; s.T.nga(e, NO); } else if (!e) s.T.guc(l, null, NO); }
-  const p = game.player; if (s.chetT != null && (s.chetT -= dt) <= 0) { s.chetT = null; if (p && !p.dead) { addText(p.x, p.y - 140, fmt(p.hp), '#ff8a7a', 24); p.hp = 0; p.dead = true; p.deadT = 0; p._by = NO; p.combo = null; p.heroPose = null; game._veLang = 1; bus.emit('sfx', 'chet'); } }
+  const p = game.player; if (s.chetT != null && (s.chetT -= dt) <= 0) { s.chetT = null; if (p && !p.dead) { addText(p.x, p.y - 140, fmt(p.hp), MAU_ST.dich, 24); p.hp = 0; p.dead = true; p.deadT = 0; p._by = NO; p.combo = null; p.heroPose = null; game._veLang = 1; bus.emit('sfx', 'chet'); } }
 }
 export function nangCap(game, sid) {
   const o = game.state.ol, B = o.bang, q = lmOf(o).v[sid], m = MB[sid]; if (!B || q.own !== 'me') return toast('Bang ngươi chưa giữ mạch này.', false); if (q.up) return toast('Hình nhân ở đây đã được nâng cấp.', false); const kho = B.lead && (B.tt || 0) >= UP_TT; if (!kho && (o.tt || 0) < UP_TT) return toast(`Cần ${UP_TT} tiên thạch${B.lead ? ' trong kho bang hoặc của mình' : ''}.`, false);

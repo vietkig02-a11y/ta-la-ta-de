@@ -6,29 +6,29 @@
 //  · Thí luyện: thủ vệ của ẩn môn (nghề ẩn), cao thủ của thế lực (nhiệm vụ nhập môn).
 //  Dựng trên bộ công cụ phòng riêng của olinst.js
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=551800';
-import { SCENES } from './data.js?v=551800';
-import { addText, addFx, pfx, fx } from './combat.js?v=551800';
-import { ui, button, toast, portrait } from './ui.js?v=551800';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=551800';
-import { art, cell } from './olart.js?v=551800';
-import { save } from './quest.js?v=551800';
-import { atlases } from './entities.js?v=551800';
-import { OL_CLASSES, olBranch, olMobGold, olDp } from './oldata.js?v=551800';
-import { moiChieu, skLvI } from './olsk2.js?v=551800';
-import { olStats, skLvOf } from './online.js?v=551800';
-import { powerOf } from './olluat.js?v=551800';
-import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=551800';
-import { klMark } from './olketlieu.js?v=551800';
-import { skImg, skStrike, skAround, skPreload } from './olskfx.js?v=551800';
-import { Hero, botNear, nameOf, drawHero } from './olbot.js?v=551800';
-import { outfitCode, vkInfo, dressOf } from './olvk.js?v=551800';
-import { ofSetInfo } from './olforge.js?v=551800';
-import { heroArt } from './olbot.js?v=551800';
-import { drawEyes, eyePre } from './olmat.js?v=551800';
-import { qEvent, tlJoin, ngNext, extAll, slotIx } from './olng.js?v=551800';
-import { NGHE, THELUC } from './olngd.js?v=551800';
-import { tach } from './olngu.js?v=551800';
+import { W, H, bus, gfx } from './core.js?v=562033';
+import { SCENES } from './data.js?v=562033';
+import { addText, addFx, pfx, fx, MAU_ST } from './combat.js?v=562033';
+import { ui, button, toast, portrait } from './ui.js?v=562033';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=562033';
+import { art, cell } from './olart.js?v=562033';
+import { save } from './quest.js?v=562033';
+import { atlases } from './entities.js?v=562033';
+import { OL_CLASSES, olBranch, olMobGold, olDp } from './oldata.js?v=562033';
+import { moiChieu, skLvI } from './olsk2.js?v=562033';
+import { olStats, skLvOf } from './online.js?v=562033';
+import { powerOf } from './olluat.js?v=562033';
+import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=562033';
+import { klMark } from './olketlieu.js?v=562033';
+import { skImg, skStrike, skAround, skPreload } from './olskfx.js?v=562033';
+import { Hero, botNear, nameOf, drawHero } from './olbot.js?v=562033';
+import { outfitCode, vkInfo, dressOf } from './olvk.js?v=562033';
+import { ofSetInfo } from './olforge.js?v=562033';
+import { heroArt } from './olbot.js?v=562033';
+import { drawEyes, eyePre } from './olmat.js?v=562033';
+import { qEvent, tlJoin, ngNext, extAll, slotIx } from './olng.js?v=562033';
+import { NGHE, THELUC } from './olngd.js?v=562033';
+import { tach } from './olngu.js?v=562033';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, finish, raise, banner, foes, mob, marksTick, bossTick, versus, head, mmss, ARENA } = K;
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), TAU = Math.PI * 2;
@@ -82,7 +82,7 @@ const SKILL = {
 function spawnTM(game, D, k, hp = 1, frac = 1, at) {
   const B = BI[k], R = TRONG[D.d], o = game.state.ol, [x, y] = at || B.at; if (D.phong) hp *= D.hs || 1; const e = mob(game, B.t, B.n, Math.max(THAN_LV, o.lv) + 1, x, y, 'boss', hp * R[1], R[2], true); if (!e) return null; if (D.phong) { e._nk = 'i' + (D.nk = (D.nk || 0) + 1); e._hs = hp * R[1]; }
   e.maxHp = Math.round(e.maxHp); e.hp = Math.round(e.maxHp * frac); e._tm = k; e.olName = `${B.n}`; e.K = SKILL[k].map(s => ({ s, t: s.t + rand(0, 1.2) })); e.scale = 1; pfx('g_rong', x, y - 40, { s: 1.1, world: true }); addFx('shock', x, y, { life: 0.7, R: 240, col: B.c.split(',').map(Number), world: true });
-  const h0 = e.hurt; e.hurt = function (n, src, q = {}) { if (this._mir > now() && src && src.isPlayer && !q.rf) { const f = Math.round(Math.min(n * 0.35, src.maxHp * 0.035)); n = Math.round(n * 0.4); if (!(this._mirT > now())) { this._mirT = now() + 350; addText(src.x, src.y - 150, 'Khí bị trả ngược −' + fmt(f), '#ff9a8a', 16); src.hurt(f, this, { rf: 1, projectile: true }); } } if (this._veil) n = Math.round(n * 0.15); if (this._open > now()) n = Math.round(n * 1.5); if (this._bar) this._bar.v -= n; return h0.call(this, n, src, q); };
+  const h0 = e.hurt; e.hurt = function (n, src, q = {}) { if (this._mir > now() && src && src.isPlayer && !q.rf) { const f = Math.round(Math.min(n * 0.35, src.maxHp * 0.035)); n = Math.round(n * 0.4); if (!(this._mirT > now())) { this._mirT = now() + 350; addText(src.x, src.y - 150, 'Khí bị trả ngược −' + fmt(f), MAU_ST.dich, 16); src.hurt(f, this, { rf: 1, projectile: true }); } } if (this._veil) n = Math.round(n * 0.15); if (this._open > now()) n = Math.round(n * 1.5); if (this._bar) this._bar.v -= n; return h0.call(this, n, src, q); };
   e._netHurt = function (n, src, q) { if (this._mir > now()) n = Math.round(n * 0.4); if (this._veil) n = Math.round(n * 0.15); if (this._open > now()) n = Math.round(n * 1.5); if (this._bar) this._bar.v -= n; return h0.call(this, n, src, q); };   // đòn của bạn ở máy khác
   return e;
 }

@@ -5,7 +5,7 @@
 //  · dot(): đốm sáng tròn theo màu (thay cho tạo dải màu mới ở từng hạt, từng khung)
 //  · hudLayer(): cụm giao diện vẽ vào tấm riêng, làm mới vài lần mỗi 1/10 giây chứ không phải mỗi khung
 // ============================================================
-import { gfx } from './core.js?v=551800';
+import { gfx } from './core.js?v=562033';
 
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
 let MC = null; const measure = (font, s) => { if (!MC) MC = mk(4, 4).getContext('2d'); if (MC._f !== font) MC.font = MC._f = font; return MC.measureText(s).width; };
@@ -29,13 +29,15 @@ export function label(ctx, s, x, y, o) {
 // ---------- số và chữ bay ----------
 const POOL = [], FF = '"Baloo 2", "Trebuchet MS", sans-serif';
 // số chí mạng, xuyên giáp: chữ to đậm tô chuyển màu, viền dày, quầng sáng · k: c chí mạng · x xuyên giáp · b cả hai · nh: kèm chữ nhỏ phía trên
-const KM = { c: ['#fffde6', '#ffc02e', '#ff2408', '#420500', 'rgba(255,84,20,0.95)', 'Chí mạng'], x: ['#ffffff', '#93f6ff', '#1a78ff', '#00123c', 'rgba(70,180,255,0.95)', 'Xuyên giáp'], b: ['#ffffff', '#ffa2f2', '#a01cff', '#25003f', 'rgba(222,90,255,0.95)', 'Chí mạng · Xuyên giáp'] };
+// SỐ SÁT THƯƠNG chỉ có ba màu, chí mạng hay xuyên giáp cũng vậy (chỉ to hơn và có chữ kèm): vàng là mình gây ra (cả linh thú, pháp bảo, phù, phản đòn) · đỏ là đối thủ và quái gây cho mình, cho phe mình · xám nhạt là người khác đánh nhau
+export const MAU_ST = { minh: '#ffd84a', dich: '#ff5a4a', khac: '#e8e2d4' };
+const KM = { c: 'Chí mạng', x: 'Xuyên giáp', b: 'Chí mạng · Xuyên giáp' }, SAC = { [MAU_ST.minh]: ['#fffdea', '#ffdf4e', '#ff9c10', '#3b1c00', 'rgba(255,186,40,0.95)'], [MAU_ST.dich]: ['#fff0ec', '#ff7460', '#dd0f1c', '#30000a', 'rgba(255,40,46,0.95)'], [MAU_ST.khac]: ['#ffffff', '#efe9dc', '#b3a993', '#241d16', 'rgba(60,50,40,0.7)'] };   // chữ kèm theo loại đòn · dải màu theo bên gây ra
 const tam = (cw, ch) => { for (let i = POOL.length - 1; i >= 0; i--) if (POOL[i].width >= cw && POOL[i].height >= ch && POOL[i].width < cw * 2.2) return POOL.splice(i, 1)[0]; return mk(Math.max(cw, 96), Math.max(ch, 40)); };
 function floatTo(t) {
-  const q = gfx.ss || 1, C = KM[t.k], sz = Math.round(t.size * 1.15), s2 = Math.round(sz * 0.52), f1 = `800 ${sz}px ${FF}`, f2 = `800 ${s2}px ${FF}`, w = Math.max(measure(f1, t.text), t.nh ? measure(f2, C[5]) : 0), p = Math.ceil(sz * 0.14) + 9, up = t.nh ? s2 * 1.08 : 0, W = w + p * 2, H = up + sz * 1.42 + p * 2, c = tam(Math.ceil(W * q), Math.ceil(H * q)), g = c.getContext('2d'); if (!g) return null;
+  const q = gfx.ss || 1, C = SAC[t.color] || SAC[MAU_ST.khac], sz = Math.round(t.size * 1.15), s2 = Math.round(sz * 0.52), f1 = `800 ${sz}px ${FF}`, f2 = `800 ${s2}px ${FF}`, w = Math.max(measure(f1, t.text), t.nh ? measure(f2, KM[t.k]) : 0), p = Math.ceil(sz * 0.14) + 9, up = t.nh ? s2 * 1.08 : 0, W = w + p * 2, H = up + sz * 1.42 + p * 2, c = tam(Math.ceil(W * q), Math.ceil(H * q)), g = c.getContext('2d'); if (!g) return null;
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, c.width, c.height); g.scale(q, q); g.lineJoin = 'round'; const cx = W / 2, by = p + up + sz * 1.02, al = g.textAlign; g.textAlign = 'center';
   const ve = (s, f, y, z) => { g.font = f; g.shadowColor = C[4]; g.shadowBlur = 9 * q; g.lineWidth = z * 0.27; g.strokeStyle = C[3]; g.strokeText(s, cx, y); g.shadowBlur = 0; g.shadowColor = 'transparent'; g.lineWidth = z * 0.09; g.strokeStyle = C[0]; g.strokeText(s, cx, y); const G = g.createLinearGradient(0, y - z * 0.76, 0, y + z * 0.04); G.addColorStop(0, C[0]); G.addColorStop(0.42, C[1]); G.addColorStop(1, C[2]); g.fillStyle = G; g.fillText(s, cx, y); };
-  if (t.nh) ve(C[5], f2, p + s2 * 0.96, s2); ve(t.text, f1, by, sz); g.textAlign = al; return { c, q, by, W: c.width / q, H: c.height / q, cx };
+  if (t.nh) ve(KM[t.k], f2, p + s2 * 0.96, s2); ve(t.text, f1, by, sz); g.textAlign = al; return { c, q, by, W: c.width / q, H: c.height / q, cx };
 }
 export function floatArt(t) {
   if (t.k) return floatTo(t);

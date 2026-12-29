@@ -7,26 +7,27 @@
 //  · Mỗi ngày nhận thưởng một lần theo hạng cao nhất đang có trên các bảng
 //  Người khác trên bảng do máy điều khiển, chỉ số tăng dần theo ngày (nền ngày SAN). Có máy chủ thật thì thay nguoi() bằng danh sách của máy chủ.
 // ============================================================
-import { W, H, bus } from './core.js?v=551800';
-import { ui, button, toast, note, portrait } from './ui.js?v=551800';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=551800';
-import { save } from './quest.js?v=551800';
-import { art, cell } from './olart.js?v=551800';
-import { atlases } from './entities.js?v=551800';
-import { idlePose } from './sprites.js?v=551800';
-import { OL_CLASSES, olExpNeed } from './oldata.js?v=551800';
-import { olStats } from './online.js?v=551800';
-import { powerOf } from './olluat.js?v=551800';
-import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=551800';
-import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=551800';
-import { emblem, ladder, rankOf, actState } from './olinst.js?v=551800';
-import { bangRank } from './olquay.js?v=551800';
-import { bangXH } from './olwdiem.js?v=551800';
-import { bangVd, veHH } from './olvdai.js?v=551800';
-import { ogState } from './olgear.js?v=551800';
-import { OPET } from './olpetd.js?v=551800';
-import { AO, MOC, aoIc, gonBac, maAo, tongNghe } from './olnghe.js?v=551800';
-import { dressOf } from './olvk.js?v=551800';
+import { W, H, bus } from './core.js?v=562033';
+import { ui, button, toast, note, portrait } from './ui.js?v=562033';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=562033';
+import { save } from './quest.js?v=562033';
+import { art, cell } from './olart.js?v=562033';
+import { atlases } from './entities.js?v=562033';
+import { idlePose } from './sprites.js?v=562033';
+import { lonVe } from './ollon.js?v=562033';
+import { OL_CLASSES, olExpNeed } from './oldata.js?v=562033';
+import { olStats } from './online.js?v=562033';
+import { powerOf } from './olluat.js?v=562033';
+import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=562033';
+import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=562033';
+import { emblem, ladder, rankOf, actState } from './olinst.js?v=562033';
+import { bangRank } from './olquay.js?v=562033';
+import { bangXH } from './olwdiem.js?v=562033';
+import { bangVd, veHH } from './olvdai.js?v=562033';
+import { ogState } from './olgear.js?v=562033';
+import { OPET } from './olpetd.js?v=562033';
+import { AO, MOC, aoIc, gonBac, maAo, tongNghe } from './olnghe.js?v=562033';
+import { dressOf } from './olvk.js?v=562033';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const today = () => new Date().toLocaleDateString('en-CA'), SAN = 20812, ngay = () => Math.floor(Date.now() / 864e5), tuoi = () => Math.max(0, ngay() - SAN);
@@ -119,7 +120,7 @@ const MAU = ['#ffd76a', '#e6edf8', '#eab07a'], DUNG = {};
 function nguoiBuc(ctx, o, q, x, y, sc, i) {
   const t = now() / 1000, S = DUNG[i] || (DUNG[i] = {}); if (S.k !== q.n) { S.k = q.n; S.idl = null; } ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 36 * sc * 0.75, 10 * sc * 0.75, 0, 0, 7); ctx.fill();
   if (q.bang) { emblem(ctx, q.e, x, y - 74 * sc * 0.75 + Math.sin(t * 1.6 + i) * 3, 128 * sc * 0.72); ctx.restore(); return y - 150 * sc * 0.75; }
-  const ao = q.ao && dressOf(q.cls, maAo(q.ao, q.cls, capDiem(q.v))), A = (ao && ao.walk) || (q.me && globalThis.__olLook && globalThis.__olLook(o)) || heroArt(q.cls, 0) || atlases.tadiem; if (A.need) A.need(); const p = A.m.anims.idle ? idlePose(A, S, 0) : ['walk', 0]; ctx.imageSmoothingQuality = 'high'; A.draw(ctx, p[0], 0, p[1], x, y, sc * 0.85, {}); ctx.restore(); return y - ((A.topH ? A.topH() : 128) * sc * 0.85) - 6;
+  const ao = q.ao && dressOf(q.cls, maAo(q.ao, q.cls, capDiem(q.v))), A = (ao && ao.walk) || (q.me && globalThis.__olLook && globalThis.__olLook(o)) || heroArt(q.cls, 0) || atlases.tadiem; if (A.need) A.need(); ctx.imageSmoothingQuality = 'high'; if (!lonVe(ctx, A, 0, x, y, sc * 0.85, t)) { const p = A.m.anims.idle ? idlePose(A, S, 0) : ['walk', 0]; A.draw(ctx, p[0], 0, p[1], x, y, sc * 0.85, {}); } ctx.restore(); return y - ((A.topH ? A.topH() : 128) * sc * 0.85) - 6;
 }
 export function drawBxh(ctx, game) {
   const o = game.state.ol, w = 1216, h = 684, x = W / 2 - w / 2, y = H / 2 - h / 2, k = DV[ui.bxh] ? ui.bxh : 'dv', D = DV[k]; actState(o); ctx.fillStyle = 'rgba(0,0,0,0.66)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.98 });

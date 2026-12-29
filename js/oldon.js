@@ -8,22 +8,22 @@
 //   loại: 0 đòn, chiêu · 1 phản đòn dội lại · 2 sát thương thuần (phản ứng ngũ hành) · 3 linh thú, pháp bảo, thiên lôi (không chí mạng, không bị phản)
 //  Gói hq: [số gói, máu mất, cờ (1 né · 2 chí mạng · 4 xuyên giáp · 8 bị chặn hết · 16 gục · 32 đã trừ sát thương chuẩn), khí huyết còn, khí huyết tối đa]
 // ============================================================
-import { bus } from './core.js?v=551800';
-import { addText } from './combat.js?v=551800';
-import { HX } from './olx.js?v=551800';
-import { OL_SAFE, OL_VITAL } from './oldata.js?v=551800';
-import { CAP, CRIT_K, REFLECT, pvpK, olTaken } from './olluat.js?v=551800';
-import { PVP, pvpGuard, gapK } from './olpvp.js?v=551800';
-import { phuAtk, phuTrue, phuVal, phuTake, phuDef } from './olphu.js?v=551800';
-import { pbHurt } from './olphapbao.js?v=551800';
-import { ngDeal, ngTake, ngShield } from './olng.js?v=551800';
-import { ncDeal, ncTake, ncCrit, ncSoft, ncShield } from './olnc.js?v=551800';
-import { dvDeal, dvTake, dvShield } from './oldv.js?v=551800';
-import { dtProc, dtTake, dtDeal } from './oldt.js?v=551800';
-import { ccTake, ccHit } from './olcc.js?v=551800';
-import { vitalHit } from './olvital.js?v=551800';
-import { NET, onNet, toOne, toFast, toHere, pvpOk, lcMinh } from './olnet.js?v=551800';
-import { statsNow, sideOf, hxDeal, petGuard } from './online.js?v=551800';
+import { bus } from './core.js?v=562033';
+import { addText, MAU_ST } from './combat.js?v=562033';
+import { HX } from './olx.js?v=562033';
+import { OL_SAFE, OL_VITAL } from './oldata.js?v=562033';
+import { CAP, CRIT_K, REFLECT, pvpK, olTaken } from './olluat.js?v=562033';
+import { PVP, pvpGuard, gapK } from './olpvp.js?v=562033';
+import { phuAtk, phuTrue, phuVal, phuTake, phuDef } from './olphu.js?v=562033';
+import { pbHurt } from './olphapbao.js?v=562033';
+import { ngDeal, ngTake, ngShield } from './olng.js?v=562033';
+import { ncDeal, ncTake, ncCrit, ncSoft, ncShield } from './olnc.js?v=562033';
+import { dvDeal, dvTake, dvShield } from './oldv.js?v=562033';
+import { dtProc, dtTake, dtDeal } from './oldt.js?v=562033';
+import { ccTake, ccHit } from './olcc.js?v=562033';
+import { vitalHit } from './olvital.js?v=562033';
+import { NET, onNet, toOne, toFast, toHere, pvpOk, lcMinh } from './olnet.js?v=562033';
+import { statsNow, sideOf, hxDeal, petGuard } from './online.js?v=562033';
 
 const G = () => globalThis.__tldGame, T9 = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; }, trung = p => Math.random() * 100 < p;
 const vdDoi = () => globalThis.__olVdDoi ? globalThis.__olVdDoi() : undefined, tran = g => globalThis.__olTran ? globalThis.__olTran(g) : null;   // tran: đang ở chiến trường đánh chung (olquanx.js)
@@ -58,9 +58,9 @@ export const vuaDanh = id => T9() - DANH.get(id) < 20000;
 // kết quả thật: hiện số, khí huyết còn lại, rồi mới tới các hiệu ứng ăn theo đòn trúng
 onNet('hq', ({ game, d }) => {
   if (!Array.isArray(d) || !game) return; const q = CHO.get(d[0]); if (!q) return; CHO.delete(d[0]); const t = q.t, n = num(d[1], 0, 1e9), f = d[2] | 0, p = game.player, top = t.y - 120 * (t.scale || 0.85); if (d[4] > 0) { t.maxHp = num(d[4], 1, 1e10, 1); t.hp = num(d[3], 0, t.maxHp, 0); t._hpT = T9(); }
-  if (f & 32 && q.chuan) addText(t.x + 26, t.y - 96 * (t.scale || 1), fmt(q.chuan), '#e9e9f2', 16);
+  if (f & 32 && q.chuan) addText(t.x + 26, t.y - 96 * (t.scale || 1), fmt(q.chuan), MAU_ST.minh, 17);
   if (f & 1) { addText(t.x, top, 'Né', '#9fd8ff', 16); bus.emit('sfx', { n: 'ne' }); return; } if (f & 8) { addText(t.x, top, 'Chặn', '#8fd8ff', 16); return; } if (!(n > 0)) return;
-  const km = f & 2 ? (f & 4 ? 'b' : 'c') : f & 4 ? 'x' : ''; if (km) addText(t.x + Math.random() * 30 - 15, t.y - 128 * (t.scale || 0.85), String(n), '#fff', km === 'b' ? 36 : 32, km, 1); else addText(t.x + Math.random() * 24 - 12, t.y - 125 * (t.scale || 0.85), String(n), q.nh ? '#fff1b8' : '#ffe28a', 21);
+  const km = f & 2 ? (f & 4 ? 'b' : 'c') : f & 4 ? 'x' : ''; if (km) addText(t.x + Math.random() * 30 - 15, t.y - 128 * (t.scale || 0.85), String(n), MAU_ST.minh, km === 'b' ? 36 : 32, km, 1); else addText(t.x + Math.random() * 24 - 12, t.y - 125 * (t.scale || 0.85), String(n), MAU_ST.minh, 21);
   if (q.nh || !p || p.dead) return; if (!q.o.pet && !q.o.pb) bus.emit('sfx', { n: 'trung', by: p, tg: t, km, kn: km ? 1 : 0, sk: q.o.sk });
   if (q.own) { pbHurt(game, p, q.roll); if (!(f & 16) && !t.dead) for (const h of HX.hit) h(game, p, t, n, { ...q.o, olK: q.k, roll: q.roll }, { man: 1, S: {}, lv: t.lv || t.olLv || 1 }); }
 });
@@ -76,13 +76,13 @@ onNet('hit', ({ game, from, d, r, p: pr }) => {
   if (loai === 2) { const n = Math.max(1, Math.round(Math.min(num(dmg, 0, 2e8), t.maxHp * 0.3))); trung1(game, t, n, src, { nh: 1 }, from); return tra(n, 0); }
   if (t.invuln > 0) return tra(0, 1);
   const key = from + '|' + rid; let V = RID.get(key); if (!V) { RID.set(key, V = { at: now, kq: new Map(), ne: !sure && trung(Math.min(CAP.dodge, S.dodge || 0)), ph: loai === 0 && trung(Math.min(CAP.counter, S.counter || 0)) }); V.kq.set(t, { crit: !!cr, pen: !!pe }); V.kq._cung = V; } V.at = now;
-  { const c = num(chuan, 0, 5000); if (c > 0) { co = 32; addText(t.x + 26, t.y - 96 * (t.scale || 1), fmt(c), '#e9e9f2', 16); t.hp -= c; if (t.hp <= 0) { t.hp = 1; trung1(game, t, 2, src, { tru: 1 }, from); return tra(c, 0); } } }   // Phàm Nhân Phù: không né, không giáp
+  { const c = num(chuan, 0, 5000); if (c > 0) { co = 32; addText(t.x + 26, t.y - 96 * (t.scale || 1), fmt(c), MAU_ST.dich, 17); t.hp -= c; if (t.hp <= 0) { t.hp = 1; trung1(game, t, 2, src, { tru: 1 }, from); return tra(c, 0); } } }   // Phàm Nhân Phù: không né, không giáp
   if (V.ne) { if (!V.baoNe) { V.baoNe = 1; addText(t.x, t.y - 120 * (t.scale || 1), 'Né', '#9fd8ff', 18); bus.emit('sfx', { n: 'ne' }); } return tra(0, 1); }
   let raw = num(dmg, 0, 2e8) * he * (1 - ((br === 'm' ? S.rsM : S.rsP) || 0)); if (t._cc) raw *= ccTake(t); if (t._dt) raw *= dtTake(t); raw *= phuTake(t) * ngTake(game, t) * ncTake() * dvTake(game, src);
   if (exec && t.hp < t.maxHp * 0.35) raw *= 1 + num(exec, 0, 3) * 0.5;
   let n = Math.max(1, Math.round(raw * olTaken(S, num(aLv, 1, 120, 1), !!pe))); { const a = Math.max(1, i.lc || 1), b = lcMinh(); if (a > b) n *= gapK(a, b); }
   n = pvpGuard(null, t, n, { olK: num(kk, 0, 99, 1), roll: V.kq }); n = Math.round(ncSoft(t, n)); n = ncShield(t, n); n = ngShield(t, n); n = dvShield(game, t, n); for (const f of HX.shield) n = f(game, t, n); n = Math.round(petGuard(game, t, n)); if (n <= 0) return tra(0, 8);
-  if (V.ph) { const rf = Math.max(1, Math.round(Math.min(raw * REFLECT * (1 + phuVal(st, 'nl')), (r && r.maxHp > 1 ? r.maxHp : 1e12) * PVP.rf))); DANH.set(from, now); toOne(from, 'hit', [Math.round(rf / he), 0, 0, D.lv, 1, 0, 0, 0, 0, 1, 0]); addText(t.x, t.y - 165, 'Phản đòn ' + fmt(rf), '#ffcf6a', 15); bus.emit('sfx', { n: 'phandon' }); }
+  if (V.ph) { const rf = Math.max(1, Math.round(Math.min(raw * REFLECT * (1 + phuVal(st, 'nl')), (r && r.maxHp > 1 ? r.maxHp : 1e12) * PVP.rf))); DANH.set(from, now); toOne(from, 'hit', [Math.round(rf / he), 0, 0, D.lv, 1, 0, 0, 0, 0, 1, 0]); addText(t.x, t.y - 165, 'Phản đòn ' + fmt(rf), MAU_ST.minh, 15); bus.emit('sfx', { n: 'phandon' }); }
   const km = cr ? (pe ? 'b' : 'c') : pe ? 'x' : ''; trung1(game, t, n, src, { stagger: 0.12, ...(km ? { km, kn: 1 } : {}) }, from); if (t._cc) ccHit(t);
   if (!t.dead) { phuDef(t, n, V); if (loai === 0) pbHurt(game, t, V); bus.emit('sfx', { n: 'bidanh', by: src, tg: t, km, kn: km ? 1 : 0 }); } if (loai === 0 && !t.dead && src.cls) dtProc(src, t, n);
   tra(n, (cr ? 2 : 0) | (pe ? 4 : 0));

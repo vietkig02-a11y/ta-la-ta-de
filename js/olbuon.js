@@ -10,27 +10,27 @@
 //  · Chủ hàng tính mọi thứ; máy khác chỉ nhận vị trí thú, máu thú, bao hàng rơi, gửi đòn đánh và lời xin nhặt. Số viên mỗi người đã mua trong giờ đi kèm hồ sơ để ai cũng tính ra cùng một kho
 //  Tranh: olu_thu_lua|lacda|bo (4 khung × 5 hướng, ô 256×224) · olu_thule (3×2 thẻ thú: vàng, đỏ) · olu_buon (4×3 biểu tượng) · olu_bg_tieu (nền bảng) · olu_np_thuong|ngoc|hacthi
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=551800';
-import { addText, addFx, pfx, fx } from './combat.js?v=551800';
-import { ui, button, toast, note } from './ui.js?v=551800';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=551800';
-import { save } from './quest.js?v=551800';
-import { SCENES } from './data.js?v=551800';
-import { HX } from './olx.js?v=551800';
-import { art, cell, cover } from './olart.js?v=551800';
-import { OL_MAPS, OL_SAFE } from './oldata.js?v=551800';
-import { spawnMob } from './online.js?v=551800';
-import { quaiOf } from './olquai.js?v=551800';
-import { Hero, botFit, rng, topOf } from './olbot.js?v=551800';
-import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors, cungBang } from './olnet.js?v=551800';
-import { themNpc } from './olnpcm.js?v=551800';
-import { findPath, walkable } from './olnav.js?v=551800';
-import { skPreloadFar } from './olskfx.js?v=551800';
-import { askBox } from './olbao.js?v=551800';
-import { setKhu } from './olcity.js?v=551800';
-import { tach } from './olngu.js?v=551800';
-import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua, camAo } from './olnghe.js?v=551800';
-import { so } from './olwdiem.js?v=551800';
+import { W, H, bus, gfx } from './core.js?v=562033';
+import { addText, addFx, pfx, fx, MAU_ST } from './combat.js?v=562033';
+import { ui, button, toast, note } from './ui.js?v=562033';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=562033';
+import { save } from './quest.js?v=562033';
+import { SCENES } from './data.js?v=562033';
+import { HX } from './olx.js?v=562033';
+import { art, cell, cover } from './olart.js?v=562033';
+import { OL_MAPS, OL_SAFE } from './oldata.js?v=562033';
+import { spawnMob } from './online.js?v=562033';
+import { quaiOf } from './olquai.js?v=562033';
+import { Hero, botFit, rng, topOf } from './olbot.js?v=562033';
+import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors, cungBang } from './olnet.js?v=562033';
+import { themNpc } from './olnpcm.js?v=562033';
+import { findPath, walkable } from './olnav.js?v=562033';
+import { skPreloadFar } from './olskfx.js?v=562033';
+import { askBox } from './olbao.js?v=562033';
+import { setKhu } from './olcity.js?v=562033';
+import { tach } from './olngu.js?v=562033';
+import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua, camAo } from './olnghe.js?v=562033';
+import { so } from './olwdiem.js?v=562033';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), nk = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2), tenMap = s => (SCENES[s] || {}).name || s;
 export const LV = 20, GIU = 45, MAT = 100, MANG = 100, DON = 150;   // cấp mở · hàng rơi: mấy giây chỉ người chở nhặt được, mấy giây thì mất · số thú mang tối đa mỗi loại · thú chịu mấy đòn
@@ -76,7 +76,7 @@ function veThu(ctx, q, an) {   // an: tên và thanh máu đã có lớp nhãn q
 class ThuTho {   // chịu đòn theo số nhát: đánh mạnh hay nhẹ, mỗi đòn tính một; một chiêu đánh nhiều lần cũng chỉ là một đòn
   constructor(k, x, y, o = {}) { this.k = k; this.x = x; this.y = y; this.vx = 1; this.vy = 0.2; this.r = 40; this.scale = 1; this.maxHp = DON; this.hp = DON; this.dead = false; this.flash = 0; this.S = { dodge: 0, red: 0 }; this.side = 'ally'; this._xe = 1; this.invuln = 0; this.type = 'xe'; this.st = ''; Object.assign(this, o); }
   hurt() {}
-  trung(n, src, id) { if (this.dead) return false; this.dau = now(); if (src && src.isHero) src.trungT = now(); this.hp -= n; addText(this.x + rand(-20, 20), this.y - 110, `−${n}`, '#ffb08a', 15); if (this.hp <= 0) { this.hp = 0; this.dead = true; this.guc(id); } return true; }
+  trung(n, src, id) { if (this.dead) return false; this.dau = now(); if (src && src.isHero) src.trungT = now(); this.hp -= n; addText(this.x + rand(-20, 20), this.y - 110, `−${n}`, MAU_ST.dich, 15); if (this.hp <= 0) { this.hp = 0; this.dead = true; this.guc(id); } return true; }
 }
 globalThis.__olXeDmg = (t, amount, src, o = {}) => { if (!t.trung || o.dot || o.pet || o.pb) return false; if (o.roll) { const S = o.roll._xe || (o.roll._xe = new Set()); if (S.has(t)) return true; S.add(t); } bus.emit('sfx', { n: 'quyen_trung', x: t.x, y: t.y, v: 0.5 }); return t.trung(1, src, null); };
 
@@ -194,7 +194,7 @@ const boE = (game, q) => { if (q.e) { game.enemies = game.enemies.filter(e => e 
 function thanXe(game, q, lv) {
   const m = quaiOf(5, 0), e = spawnMob(game, m[0], 'Thú thồ', lv, q.x, q.y, 'elite'); if (!e) return null; e.olName = q.nm; e.olHome = null; e.olExp = 0; e.olGold = 0; e._olPaid = e._bossPaid = true; e.r = 40; e._xe = 1; e._xe2 = 1; e.maxHp = DON; e.hp = DON; e.onDeath = () => { e.olLv = null; };
   e.update = function (dt) { this.flash -= dt; this.x = q.x; this.y = q.y; }; e.draw = function (ctx) { veThu(ctx, q, 1); }; e.shadow = () => {};
-  e.trung = (n, src) => { if (e.dead || (src && !src.isPlayer && src.side !== 'ally')) return false; addText(q.x + rand(-20, 20), q.y - 110, `−${n}`, '#ffe28a', 16); q.dau = now(); q.danh(n, src); return true; }; return e;
+  e.trung = (n, src) => { if (e.dead || (src && !src.isPlayer && src.side !== 'ally')) return false; addText(q.x + rand(-20, 20), q.y - 110, `−${n}`, !src || src.isPlayer ? MAU_ST.minh : MAU_ST.khac, 16); q.dau = now(); q.danh(n, src); return true; }; return e;
 }
 function xaTick(game, dt) {
   for (const [id, q] of RX) { if (now() - q.t > 4000) { boE(game, q); RX.delete(id); continue; } const k = Math.min(1, dt * 6); q.x += (q.tx - q.x) * k; q.y += (q.ty - q.y) * k; const ok = danhDuoc(game, q); if (ok && !q.e) { q.dt = 0; q.dm = 0; q.danh = d => { q.dm += d; }; q.e = thanXe(game, q, (peer(id) || { i: {} }).i.lv || 20); } if (!ok && q.e) boE(game, q); if (q.e) { q.e.hp = Math.max(1, q.hp * DON); if (q.dm > 0 && (q.dt -= dt) <= 0) { q.dt = 0.3; toFast(id, 'bd', Math.min(6, q.dm)); q.dm = 0; } } }

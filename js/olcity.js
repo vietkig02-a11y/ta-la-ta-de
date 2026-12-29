@@ -4,36 +4,37 @@
 // · TIÊN THẠCH: đơn vị quý. Có được: xong cả bảng nhiệm vụ hàng ngày (+1/ngày) · nạp (chưa mở). Tiêu ở Kỳ Trân Các và Khu 2.
 // · NPC CHỨC NĂNG: bảng chọn chức năng như Hiệp Sĩ Online (thợ rèn, thủ kho, sứ giả truyền tống, Kỳ Trân Các, ngự thú, bang hội, phó bản).
 // · KHO ĐỒ (thủ kho) · THÁP TRUYỀN TỐNG (bảng đi các thành lớn) · XEM THÔNG TIN người chơi khác.
-import { moThe, hangPhu } from './olthe.js?v=551800';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=551800';
-import { W, H, bus, input, assets, gfx } from './core.js?v=551800';
-import { addText, addFx, pfx, PFX } from './combat.js?v=551800';
-import { ui, button, toast, note } from './ui.js?v=551800';
-import { save } from './quest.js?v=551800';
-import { atlases } from './entities.js?v=551800';
-import { idlePose } from './sprites.js?v=551800';
-import { SCENES } from './data.js?v=551800';
-import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=551800';
-import { ogRecalc, laThem, OG_ALL, OG_SLOTS2, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS, ogWorn } from './olgear.js?v=551800';
-import { askBox } from './olbao.js?v=551800';
-import { askBag } from './olbag.js?v=551800';
-import { giveGem, GEMS } from './olextra.js?v=551800';
-import { panel, txt, GOLD, INK, DIM, rgb } from './olui.js?v=551800';
-import { skImg, skTrim } from './olskfx.js?v=551800';
-import { BK0, olBiKy } from './olsk2.js?v=551800';
-import { cell, art } from './olart.js?v=551800';
-import { ptSan, ptIcon, ptBang } from './olphap.js?v=551800';
-import { allMats, matsOf, giveMat } from './olbreak.js?v=551800';
-import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=551800';
-import { TB, titleByName, drawPlaque } from './oldanh.js?v=551800';
-import { olStats } from './online.js?v=551800';
-import { powerOf, teamToggle } from './olbot.js?v=551800';
-import { duelStart, duelAsk } from './olinst.js?v=551800';
-import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=551800';
-import { teleOut, teleBusy } from './oltele.js?v=551800';
-import { ngNpcFn } from './olngui.js?v=551800';
-import { anOpen } from './olng.js?v=551800';
-import { pillOf } from './olvital.js?v=551800';
+import { moThe, hangPhu } from './olthe.js?v=562033';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=562033';
+import { W, H, bus, input, assets, gfx } from './core.js?v=562033';
+import { addText, addFx, pfx, PFX } from './combat.js?v=562033';
+import { ui, button, toast, note } from './ui.js?v=562033';
+import { save } from './quest.js?v=562033';
+import { atlases } from './entities.js?v=562033';
+import { idlePose } from './sprites.js?v=562033';
+import { lonVe } from './ollon.js?v=562033';
+import { SCENES } from './data.js?v=562033';
+import { OL_CLASSES, OL_ITEMS, OL_SAFE, OL_MAPS, OL_SECT, olHome, olTitle, olSkills } from './oldata.js?v=562033';
+import { ogRecalc, laThem, OG_ALL, OG_SLOTS2, OG_SLOTS, OG_Q, ogState, ogIcon, ogName, ogLines, ogKind, ogMake, ogTierOfLv, ogBagMax, bagUpCost, BAG_UPS, ogWorn } from './olgear.js?v=562033';
+import { askBox } from './olbao.js?v=562033';
+import { askBag } from './olbag.js?v=562033';
+import { giveGem, GEMS } from './olextra.js?v=562033';
+import { panel, txt, GOLD, INK, DIM, rgb } from './olui.js?v=562033';
+import { skImg, skTrim } from './olskfx.js?v=562033';
+import { BK0, olBiKy } from './olsk2.js?v=562033';
+import { cell, art } from './olart.js?v=562033';
+import { ptSan, ptIcon, ptBang } from './olphap.js?v=562033';
+import { allMats, matsOf, giveMat } from './olbreak.js?v=562033';
+import { drawVk, dressOf, vkInfo, outfitCode } from './olvk.js?v=562033';
+import { TB, titleByName, drawPlaque } from './oldanh.js?v=562033';
+import { olStats } from './online.js?v=562033';
+import { powerOf, teamToggle } from './olbot.js?v=562033';
+import { duelStart, duelAsk } from './olinst.js?v=562033';
+import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=562033';
+import { teleOut, teleBusy } from './oltele.js?v=562033';
+import { ngNpcFn } from './olngui.js?v=562033';
+import { anOpen } from './olng.js?v=562033';
+import { pillOf } from './olvital.js?v=562033';
 
 const G = () => globalThis.__tldGame;
 // ---------- BIỂU TƯỢNG CHIÊU (Gemini vẽ): ô 112px, hàng = hệ, cột 0-6 chiêu, 7-9 tâm pháp ----------
@@ -314,7 +315,7 @@ export function drawInspPanel(ctx, game) {
   const mx = x + 20, my = y + 20, mw = 460, mh = h - 40; ctx.save(); ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 14); ctx.clip(); const im = art('olu_sanh_' + d.cls); if (im) { const sw = im.height * mw / mh; ctx.drawImage(im, im.width * 0.497 - sw / 2, 0, sw, im.height, mx, my, mw, mh); for (const [a, b] of [[mx, mx + 110], [mx + mw, mx + mw - 110]]) { const q = ctx.createLinearGradient(a, 0, b, 0); q.addColorStop(0, 'rgba(18,10,6,0.6)'); q.addColorStop(1, 'rgba(18,10,6,0)'); ctx.fillStyle = q; ctx.fillRect(mx, my, mw, mh); } } else { const bg = ctx.createRadialGradient(mx + mw / 2, my + 300, 30, mx + mw / 2, my + 300, 380); bg.addColorStop(0, rgb(C.col, 0.34)); bg.addColorStop(1, 'rgba(12,8,10,0.85)'); ctx.fillStyle = bg; ctx.fillRect(mx, my, mw, mh); }
   const cx = mx + mw / 2, fy = my + mh - 96, t = performance.now() / 1000; ctx.save(); ctx.translate(cx, fy); ctx.scale(1, 0.32); ctx.rotate(t * 0.3); ctx.strokeStyle = rgb(C.col, 0.55); ctx.lineWidth = 4; for (const [r, ds] of [[128, [30, 14]], [104, [8, 10]]]) { ctx.setLineDash(ds); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke(); } ctx.setLineDash([]); ctx.restore(); ctx.restore();
   const dr = V.of ? dressOf(d.cls, V.of) : null, A = (dr && dr.walk) || atlases[WALK[d.cls]] || atlases.tadiem, dir = ui.inspDir ?? 0; if (atlases[WALK[d.cls]] && atlases[WALK[d.cls]].need) atlases[WALK[d.cls]].need(); const vk = f => { if (V.vk) drawVk(ctx, I, cx, fy, dir, 2.3, { ...V.vk, front: f, still: 1 }); };
-  if (A) { vk(0); const q = A.m.anims.idle ? idlePose(A, I, dir) : ['walk', 0]; A.draw(ctx, q[0], dir, q[1], cx, fy, 2.3); vk(1); } button(ctx, '⟲', cx - 78, my + mh - 58, 44, 34, () => { ui.inspDir = (dir + 7) % 8; }, { size: 18 }); button(ctx, '⟳', cx + 34, my + mh - 58, 44, 34, () => { ui.inspDir = (dir + 1) % 8; }, { size: 18 });
+  if (A) { vk(0); if (!lonVe(ctx, A, dir, cx, fy, 2.3, t)) { const q = A.m.anims.idle ? idlePose(A, I, dir) : ['walk', 0]; A.draw(ctx, q[0], dir, q[1], cx, fy, 2.3); } vk(1); } button(ctx, '⟲', cx - 78, my + mh - 58, 44, 34, () => { ui.inspDir = (dir + 7) % 8; }, { size: 18 }); button(ctx, '⟳', cx + 34, my + mh - 58, 44, 34, () => { ui.inspDir = (dir + 1) % 8; }, { size: 18 });
   if (T) drawPlaque(ctx, T, cx, my + 52, 0.62, 5); txt(ctx, I.name, cx, my + (T ? 112 : 60), 24, rgb(C.col), { align: 'center', bold: true, stroke: 5 }); txt(ctx, `${I.bot ? 'đạo hữu do máy điều khiển' : I.online ? '● đang online' : '○ không online'}`, cx, my + mh - 14, 12, I.bot ? DIM : I.online ? '#9fe68a' : DIM, { align: 'center', stroke: 3 });
   const on = (d.gear && d.gear.on) || {}, bag = (d.gear && d.gear.bag) || [], SS = 62, mac = OG_SLOTS.map(([sl]) => bag.find(b => b.uid === on[sl])).filter(Boolean); let hover = null;
   OG_SLOTS.forEach(([sl, nm], i) => { const sx = i < 5 ? mx + 12 : mx + mw - 12 - SS, sy = my + 122 + (i % 5) * 76, it = bag.find(b => b.uid === on[sl]); if (it) { ogIcon(ctx, it, sx, sy, SS, true); if (!gfx.touch && input.mouse.x > sx && input.mouse.x < sx + SS && input.mouse.y > sy && input.mouse.y < sy + SS) hover = { it, sx, sy, r: i >= 5 }; ui.buttons.push({ x: sx, y: sy, w: SS, h: SS, onClick: () => moThe(it, { br: d.br || 'p', worn: mac }) }); } else { ctx.strokeStyle = 'rgba(217,181,106,0.35)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.strokeRect(sx + 1, sy + 1, SS - 2, SS - 2); ctx.setLineDash([]); txt(ctx, nm, sx + SS / 2, sy + SS / 2 + 4, 10, 'rgba(217,181,106,0.6)', { align: 'center', max: SS - 4 }); } });

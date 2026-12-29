@@ -2,19 +2,19 @@
 // BẢNG TRANG BỊ 2 (bản Online): những thứ mặc THÊM bên cạnh 10 món chính, mọi ô có tác dụng cùng lúc
 //  trái: Áo nghề · Trang phục · Thú cưỡi · Linh thú · Dấu chân      phải: Pháp bảo, rồi tới phi phong, nhĩ hoàn, lệnh bài, thiên châu (bốn món này đã ngừng phát: chỉ hiện ô nếu người chơi đang có món đó)
 // ============================================================
-import { W } from './core.js?v=551800';
-import { ui, toast } from './ui.js?v=551800';
-import { txt, GOLD, INK } from './olui.js?v=551800';
-import { art } from './olart.js?v=551800';
-import { ogState, ogIcon, OG_SLOTS2 } from './olgear.js?v=551800';
-import { moTu } from './oltudo.js?v=551800';
-import { AO, vaiCua, capAo, aoIc } from './olnghe.js?v=551800';
-import { cosOn, cosArt, COS } from './olcos.js?v=551800';
-import { thuOf, veThuIc, thuNow } from './olthu.js?v=551800';
-import { petNow, petHinh } from './olpet.js?v=551800';
-import { ghOf, BUOC } from './oldv.js?v=551800';
-import { pbCur, pbState, pbIcon } from './olphapbao.js?v=551800';
-import { olBranch } from './oldata.js?v=551800';
+import { W } from './core.js?v=562033';
+import { ui, toast } from './ui.js?v=562033';
+import { txt, GOLD, INK } from './olui.js?v=562033';
+import { art } from './olart.js?v=562033';
+import { ogState, ogIcon, OG_SLOTS2 } from './olgear.js?v=562033';
+import { moTu } from './oltudo.js?v=562033';
+import { AO, vaiCua, capAo, aoIc } from './olnghe.js?v=562033';
+import { cosOn, cosArt, COS } from './olcos.js?v=562033';
+import { thuOf, veThuIc, thuNow } from './olthu.js?v=562033';
+import { petNow, petHinh } from './olpet.js?v=562033';
+import { ghOf, BUOC } from './oldv.js?v=562033';
+import { pbCur, pbState, pbIcon } from './olphapbao.js?v=562033';
+import { olBranch } from './oldata.js?v=562033';
 
 const SS = 62, mo = f => () => { f(); };
 function o_(ctx, x, y, w, h, col, nm) {   // khung một ô
@@ -34,7 +34,7 @@ export function veTB2(ctx, game, mx, my, mw) {
   // dấu chân
   { const b = ghOf(o).buoc, k = b.on && b.own && b.own[b.use] ? b.use : null, B = k && BUOC[k], y = Y(4); if (B) { o_(ctx, lx, y, SS, SS, '#ffcf8a'); const im = art(B.im || 'olu_buoc'); if (im) { const w = im.width / 4, i = 3 + (B.r ?? (k === 'm' ? 8 : 0)); ctx.drawImage(im, (i % 4) * w, (i >> 2) * w, w, w, lx + 1, y + 1, SS - 2, SS - 2); } } else o_(ctx, lx, y, SS, SS, null, 'Dấu chân'); bam(lx, y, SS, SS, () => { const L = Object.keys(BUOC).filter(q => b.own && b.own[q]); if (!L.length) return toast('Dấu chân đổi bằng danh vọng, sát nghiệp, Chiến công hoặc Vạn Giới Lệnh.', false); const i = b.on ? L.indexOf(b.use) : -1; if (i >= L.length - 1) { b.on = 0; toast('Đã cất dấu chân.', false); } else { b.use = L[i + 1]; b.on = 1; toast(BUOC[b.use].name, true); } }); }
   // món mặc thêm còn giữ từ trước
-  OG_SLOTS2.filter(([sl]) => g.bag.some(b => b.slot === sl)).forEach(([sl, nm], i) => { const y = Y(i + 1), it = g.bag.find(b => b.uid === g.on[sl]); if (it) { ogIcon(ctx, it, rx, y, SS); if (ui.bagSel === 'g' + it.uid) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(rx - 2, y - 2, SS + 4, SS + 4); } } else { o_(ctx, rx, y, SS, SS, null, nm); if (g.bag.some(b => b.slot === sl)) { ctx.fillStyle = '#e0402a'; ctx.beginPath(); ctx.arc(rx + SS - 7, y + 7, 6, 0, 7); ctx.fill(); } } bam(rx, y, SS, SS, () => { if (!it || ui.bagSel === 'g' + it.uid) return moTu(sl); ui.bagSel = 'g' + it.uid; ui.bagTab = 'bag'; ui.bagSweep = false; }); });
+  OG_SLOTS2.filter(([sl]) => g.bag.some(b => b.slot === sl)).forEach(([sl, nm], i) => { const y = Y(i + 1), it = g.bag.find(b => b.uid === g.on[sl]); if (it) { ogIcon(ctx, it, rx, y, SS); if (ui.bagSel === 'g' + it.uid) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(rx - 2, y - 2, SS + 4, SS + 4); } } else { o_(ctx, rx, y, SS, SS, null, nm); if (g.bag.some(b => b.slot === sl)) { ctx.fillStyle = '#e0402a'; ctx.beginPath(); ctx.arc(rx + SS - 7, y + 7, 6, 0, 7); ctx.fill(); } } bam(rx, y, SS, SS, () => { const k = it && 'g' + it.uid; if (!it || (ui.bagSel === k && ui.ssMo === k)) return moTu(sl); ui.bagSel = ui.ssMo = k; ui.bagTab = 'bag'; ui.bagSweep = false; }); });
   // pháp bảo bản mệnh
   { const q = pbCur(o), up = pbState(o).list.find(b => b.up), y = Y(0); o_(ctx, rx, y, SS, SS, q ? '#ffd76a' : null, q ? '' : up ? 'Trong lò' : 'Pháp bảo'); if (q) { pbIcon(ctx, q, olBranch(o), rx + 3, y + 1, SS - 6); nhan(ctx, 'C' + q.lv, rx, y, q.aw ? '#ffe28a' : '#fff'); } bam(rx, y, SS, SS, () => { ui.pbSel = q ? q.uid : null; ui.panel = 'olpb'; }); }
 }

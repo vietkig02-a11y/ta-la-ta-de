@@ -8,22 +8,22 @@
 //  · Hiệu ứng nào lên cũng có hào quang riêng (trừ Nghịch Lân, Sát Thần, Liệt Giáp: chỉ cộng số). Cùng lúc nhiều nhất 3 hiệu ứng: đủ 3 thì hiệu ứng khác chờ có chỗ trống mới lên
 //  Ảnh: olu_phu5 … olu_phu1.webp (4×3 biểu tượng, mỗi cấp phù một dáng: giấy vàng → lụa → ngọc bản → kim phù → long tinh lệnh) · olu_phn.webp (ba phù của nhẫn và Hồi Xuân Phù: 5 cột cấp × 4 hàng) · olu_ph_<id>.webp (hào quang 4×2 khung) — Gemini vẽ theo lối hào quang bản cốt truyện
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=551800';
-import { addText, addFx } from './combat.js?v=551800';
-import { ui, button, toast, note, FONT } from './ui.js?v=551800';
-import { snLuck } from './oldv.js?v=551800';
-import { save } from './quest.js?v=551800';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=551800';
-import { art, cell, cover, play } from './olart.js?v=551800';
-import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=551800';
-import { dtClear } from './oldt.js?v=551800';
-import { askBox } from './olbao.js?v=551800';
-import { petLuck } from './olpetd.js?v=551800';
-import { PNU } from './oldata.js?v=551800';
-import { inTown, townOnly } from './olkham.js?v=551800';
-import { HX } from './olx.js?v=551800';
-import { skStrike, skImg } from './olskfx.js?v=551800';
-import { tach } from './olngu.js?v=551800';
+import { W, H, bus, gfx } from './core.js?v=562033';
+import { addText, addFx, MAU_ST } from './combat.js?v=562033';
+import { ui, button, toast, note, FONT } from './ui.js?v=562033';
+import { snLuck } from './oldv.js?v=562033';
+import { save } from './quest.js?v=562033';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=562033';
+import { art, cell, cover, play } from './olart.js?v=562033';
+import { ogState, ogIcon, ogName, OG_Q, OG_SLOTS, olSure } from './olgear.js?v=562033';
+import { dtClear } from './oldt.js?v=562033';
+import { askBox } from './olbao.js?v=562033';
+import { petLuck } from './olpetd.js?v=562033';
+import { PNU } from './oldata.js?v=562033';
+import { inTown, townOnly } from './olkham.js?v=562033';
+import { HX } from './olx.js?v=562033';
+import { skStrike, skImg } from './olskfx.js?v=562033';
+import { tach } from './olngu.js?v=562033';
 
 const VK = ['vukhi'], TH = ['mu', 'ao', 'quan', 'giay'], CH = ['giay', 'dai', 'hoyen'], TR = ['nhan', 'daychuyen', 'ngocboi'], p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', fmt = n => Math.round(n).toLocaleString('vi-VN');
 const HX_S = 6;   // Hồi Xuân Phù kéo dài mấy giây
@@ -89,11 +89,11 @@ function heal(p, v) { if (!(v >= 1) || p.dead) return; const d = Math.min(p.maxH
 // bên đánh là người chơi: trả hệ số nhân sát thương · D: hồ sơ bên đỡ (sideOf) · roll: bảng phán định chung của một lần ra chiêu
 export function phuAtk(p, D, roll) {
   const S = phuOf(p.state); if (!S) return 1; const r = run(p), n = now(), boss = D.mob === 'boss' || D.mob === 'world', man = !!D.man, mob = !boss && !man; let k = 1; const once = f => { if (!roll) return true; if (roll[f]) return false; roll[f] = 1; return true; };
-  if (S.pq && (boss || man)) { if (!(r.on.pq > n) && once('_pq') && ++r.c.pq >= S.pq.need && !full(r, n)) { r.c.pq = 0; fire(p, 'pq'); if (S.pq.bad) { const lose = Math.floor(p.hp / 2); p.hp = Math.max(1, p.hp - lose); addText(p.x, p.y - 150, 'Phản phệ −' + fmt(lose), '#ff7a7a', 16); } } if (r.on.pq > n) k *= 2; }
+  if (S.pq && (boss || man)) { if (!(r.on.pq > n) && once('_pq') && ++r.c.pq >= S.pq.need && !full(r, n)) { r.c.pq = 0; fire(p, 'pq'); if (S.pq.bad) { const lose = Math.floor(p.hp / 2); p.hp = Math.max(1, p.hp - lose); addText(p.x, p.y - 150, 'Phản phệ −' + fmt(lose), MAU_ST.dich, 16); } } if (r.on.pq > n) k *= 2; }
   if (S.ty && !man && (boss || S.ty.bad)) { if (!(r.on.ty > n) && once('_ty') && !full(r, n) && Math.random() < S.ty.ch) fire(p, 'ty'); if (r.on.ty > n) k *= boss ? 1.5 : 0.5; }
   if (S.dm && !man && (mob || S.dm.bad)) { if (!(r.on.dm > n) && once('_dm') && !full(r, n) && Math.random() < S.dm.ch) fire(p, 'dm'); if (r.on.dm > n) k *= mob ? 1.1 : 0.5; }
   if (S.hc) { const w = Math.max(0, Math.min(1, (1 - p.hp / Math.max(1, p.maxHp)) / 0.9)); k *= 1 + S.hc.v * w; if (w > 0.555) fire(p, 'hc', 2200); }   // máu càng cạn đánh càng đau, đủ mức khi còn 10% máu
-  if (S.tl && !(r.on.tl > n) && once('_tl') && !full(r, n) && Math.random() < S.tl.ch) { fire(p, 'tl'); if (S.tl.bad) { const lose = Math.floor(p.hp * 0.06); p.hp = Math.max(1, p.hp - lose); addText(p.x, p.y - 150, 'Phản phệ −' + fmt(lose), '#ff7a7a', 15); } }
+  if (S.tl && !(r.on.tl > n) && once('_tl') && !full(r, n) && Math.random() < S.tl.ch) { fire(p, 'tl'); if (S.tl.bad) { const lose = Math.floor(p.hp * 0.06); p.hp = Math.max(1, p.hp - lose); addText(p.x, p.y - 150, 'Phản phệ −' + fmt(lose), MAU_ST.dich, 15); } }
   if (S.ht && S.ht.bad && r.on.ht > n) k *= 0.5; return k;
 }
 // vừa tung một chiêu (online.js olCast): Tụ Khí Phù có thể lên
@@ -106,7 +106,7 @@ export function phuTrue(p, t, roll) {
   if (S.tl && r.on.tl > n && n - (r.tlA || -1e9) > 500) { r.tlA = n; skImg('tl_td2'); skStrike('tl_td2', { p, tg: t, size: 138, HT: 0.22, tail: 0.4, col: [150, 200, 255], shake: 2, snd: 'qihit', onHit: e => { if (!e.dead && !p.dead) globalThis.__olDmg(e, 0, p, { olK: S.tl.k, pb: 1, stagger: 0.1, projectile: true }); } }); }
   if (!S.pn) return; if (roll) { const D = roll._pnS || (roll._pnS = new Set()); if (D.has(t)) return; D.add(t); }
   if (t._net) return S.pn.v;   // người chơi ở máy khác: máy đó tự trừ (oldon.js)
-  addText(t.x + 26, t.y - 96 * (t.scale || 1), fmt(S.pn.v), '#e9e9f2', 16); t.hp -= S.pn.v; if (t.hp <= 0) { t.hp = 1; t.hurt(2, p, { projectile: true, tru: 1 }); }
+  addText(t.x + 26, t.y - 96 * (t.scale || 1), fmt(S.pn.v), MAU_ST.minh, 17); t.hp -= S.pn.v; if (t.hp <= 0) { t.hp = 1; t.hurt(2, p, { projectile: true, tru: 1 }); }
 }
 // người chơi vừa trúng đòn n sát thương
 export function phuDef(p, n, roll) {

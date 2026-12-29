@@ -5,17 +5,17 @@
 //  Ngã xuống được đồng đội cứu, mỗi người 2 lần. Bạn chưa mở tới trọng đang đánh thì thắng vẫn chỉ mở thêm được một trọng của mình
 //  Tin: zm mời · za trả lời · zz vòng báo · zn lời nói, tên chiêu, đoạt xá · zk tuyệt sát nhắm một người · zs nhịp chung của người giữ trận
 // ============================================================
-import { W, H, bus } from './core.js?v=551800';
-import { addText, addFx, fx } from './combat.js?v=551800';
-import { ui, button, toast } from './ui.js?v=551800';
-import { txt, panel } from './olui.js?v=551800';
-import { HX } from './olx.js?v=551800';
-import { atlases } from './entities.js?v=551800';
-import { skImg } from './olskfx.js?v=551800';
-import { klMark } from './olketlieu.js?v=551800';
-import { instKit } from './olinst.js?v=551800';
-import { NET, netActors, onNet, toOne, toHere, mates, moi, myId, peer } from './olnet.js?v=551800';
-import { BI, TRONG, THAN_LV, TM_ART, thanOf, zone, vungHan, vungTick, doatXa, drawIl } from './olthan.js?v=551800';
+import { W, H, bus } from './core.js?v=562033';
+import { addText, addFx, fx, MAU_ST } from './combat.js?v=562033';
+import { ui, button, toast } from './ui.js?v=562033';
+import { txt, panel } from './olui.js?v=562033';
+import { HX } from './olx.js?v=562033';
+import { atlases } from './entities.js?v=562033';
+import { skImg } from './olskfx.js?v=562033';
+import { klMark } from './olketlieu.js?v=562033';
+import { instKit } from './olinst.js?v=562033';
+import { NET, netActors, onNet, toOne, toHere, mates, moi, myId, peer } from './olnet.js?v=562033';
+import { BI, TRONG, THAN_LV, TM_ART, thanOf, zone, vungHan, vungTick, doatXa, drawIl } from './olthan.js?v=562033';
 
 const { MODE, begin, raise, banner, marksTick } = instKit(), M0 = MODE.than, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CHO = 20, so = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; }, chu = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, n);
 const banThat = () => mates().filter(p => p.id !== myId() && p.i.vr >= 3), ban = game => game.scene && !game.scene.loading ? netActors(game) : [], cung = game => { const D = game && game._inst; return D && D.kind === 'than' && D.phong && !D.done ? D : null; }, theo = (game, d, from) => { const D = cung(game); return D && D.khach && D.nid === from && d && d.p === D.phong ? D : null; };
@@ -69,7 +69,7 @@ globalThis.__olThanK = (game, D, dt, p) => {
   if (ph !== D.ph) { D.ph = ph; if (ph === 1) banner(D, 'TỶ MUỘI TÀ THẦN', 'Ngã một người thì phải hạ người kia trong 12 giây', '#ffb0dc', 3); else if (ph === 2) { D.marks = []; D.zones = []; if (!p.dead) { p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.45); p.qi = p.maxQi; } banner(D, 'SONG SINH ĐÃ TẬN', 'Có kẻ đang gọi tên ngươi từ dưới đài…', '#9fe68a', 3); fx.shake = 10; } else if (ph === 3) { D.col = BI.ydt.c; banner(D, 'Ý ĐẠO TRÌ', 'Phá huyễn ảnh · cắt ngang đoạt xá', '#d9a0ff', 3); } bus.emit('sfx', 'boss'); }
   // huyễn ảnh, khí bị trả ngược
   D.il = []; for (const e of game.enemies) if (e._pup && /Huyễn Ảnh/.test(e.olName || '')) { if (!e._il) { e._il = 1; e.scale = 0.92; e.draw = drawIl; const h = e.hp / e.maxHp; e.maxHp = Math.round(e.maxHp * 0.55 * R[1] * (0.25 + 0.75 * (1 + L.length))); e.hp = e.maxHp * h; e.olAtk = Math.round(e.olAtk * 0.58 * R[2] * 0.8); } D.il.push(e); }
-  for (const w of [D.tw.yen, D.tw.dao]) { const e = w.e, P = e && e._pup; if (!P) continue; const d = P.sum - (e._sum0 || 0); if (!(e._mir > now())) e._sum0 = P.sum; else if (d > 0 && !(e._mirT > now())) { e._mirT = now() + 350; e._sum0 = P.sum; const f = Math.round(Math.min(d * 0.35, p.maxHp * 0.035)); addText(p.x, p.y - 150, 'Khí bị trả ngược −' + f.toLocaleString('vi-VN'), '#ff9a8a', 16); p.hurt(f, e, { rf: 1, projectile: true }); } }
+  for (const w of [D.tw.yen, D.tw.dao]) { const e = w.e, P = e && e._pup; if (!P) continue; const d = P.sum - (e._sum0 || 0); if (!(e._mir > now())) e._sum0 = P.sum; else if (d > 0 && !(e._mirT > now())) { e._mirT = now() + 350; e._sum0 = P.sum; const f = Math.round(Math.min(d * 0.35, p.maxHp * 0.035)); addText(p.x, p.y - 150, 'Khí bị trả ngược −' + f.toLocaleString('vi-VN'), MAU_ST.dich, 16); p.hurt(f, e, { rf: 1, projectile: true }); } }
 };
 
 // ---------- chung ----------

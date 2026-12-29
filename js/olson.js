@@ -8,29 +8,29 @@
 //  · Quân nhu mua bằng tiên thạch cho cứ điểm phe mình: Kiên Sơn Phù, Thần Nỏ Phù. Cứ điểm mất máu thì không sửa lại được
 //  Người trong trận do máy điều khiển (olquan.js). Tổ đội có bạn đang trên mạng thì cả nhóm vào chung một trận, cùng phe hoặc đối đầu (olquanx.js)
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=551800';
-import { addText, addFx, fx } from './combat.js?v=551800';
-import { ui, button, toast, note, FONT } from './ui.js?v=551800';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=551800';
-import { art, cover } from './olart.js?v=551800';
-import { save } from './quest.js?v=551800';
-import { serverNews } from './olbao.js?v=551800';
-import { label } from './nhe.js?v=551800';
-import { OL_MAPS, olMobGold } from './oldata.js?v=551800';
-import { spawnMob, olStats } from './online.js?v=551800';
-import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=551800';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, ogIcon } from './olgear.js?v=551800';
-import { randPhu, givePhu, phuName } from './olphu.js?v=551800';
-import { randGem, giveGem, gemName } from './olextra.js?v=551800';
-import { olBossOf } from './olquai.js?v=551800';
-import { teamOf } from './olbot.js?v=551800';
-import { walkable } from './olnav.js?v=551800';
-import { HX } from './olx.js?v=551800';
-import { TranX, KIEU, moTran, choTran, laChu, baoHet, dongBan } from './olquanx.js?v=551800';
-import { nameOf } from './olbot.js?v=551800';
-import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=551800';
-import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=551800';
-import { tach } from './olngu.js?v=551800';
+import { W, H, bus, gfx } from './core.js?v=562033';
+import { addText, addFx, fx, MAU_ST } from './combat.js?v=562033';
+import { ui, button, toast, note, FONT } from './ui.js?v=562033';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=562033';
+import { art, cover } from './olart.js?v=562033';
+import { save } from './quest.js?v=562033';
+import { serverNews } from './olbao.js?v=562033';
+import { label } from './nhe.js?v=562033';
+import { OL_MAPS, olMobGold } from './oldata.js?v=562033';
+import { spawnMob, olStats } from './online.js?v=562033';
+import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=562033';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, ogIcon } from './olgear.js?v=562033';
+import { randPhu, givePhu, phuName } from './olphu.js?v=562033';
+import { randGem, giveGem, gemName } from './olextra.js?v=562033';
+import { olBossOf } from './olquai.js?v=562033';
+import { teamOf } from './olbot.js?v=562033';
+import { walkable } from './olnav.js?v=562033';
+import { HX } from './olx.js?v=562033';
+import { TranX, KIEU, moTran, choTran, laChu, baoHet, dongBan } from './olquanx.js?v=562033';
+import { nameOf } from './olbot.js?v=562033';
+import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=562033';
+import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=562033';
+import { tach } from './olngu.js?v=562033';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, raise, banner, mark, marksTick, mmss } = K, G = () => globalThis.__tldGame;
 export const SON_LV = 20, SID = 'ol_sonchien'; DAILY.son = 3;
@@ -81,7 +81,7 @@ class Muc {
   constructor(c) { Object.assign(this, { c, tru: 1, group: 'tru', type: 'tru', olKind: 'elite', ch: { name: c.n, hidden: false }, d: { dmg: 1, hp: 100, still: true, name: c.n }, r: 8, scale: 1.2, invuln: 0, flash: 0, stagger: 0, frozenT: 0, deadT: 0, olArm: 0.3, dir: 0, skills: [], x: c.x, y: c.y, st: 'idle' }); }
   get hp() { return this.c.hp; } set hp(v) { void v; } get maxHp() { return this.c.maxHp; } set maxHp(v) { void v; } get dead() { return this.c.dead; } set dead(v) { void v; } get olName() { return this.c.n; } get olLv() { return this.c.lv; }
   update(dt, game) { this.st2 = null; if (this.c.dead) { this.deadT += dt; return; } const p = game.player; if (p) [this.x, this.y] = this.c.mep(p.x, p.y); } draw() {} shadow() {} move() {} face() {} dmgMul() { return 1; }
-  hurt(n, src) { const c = this.c; if (c.dead) return; const v = c.an(n, src); c.meT = now(); if (v > 0) addText(this.x + rand(-26, 26), this.y - 120 + rand(-12, 12), fmt(v), '#ffe28a', 20); }
+  hurt(n, src) { const c = this.c; if (c.dead) return; const v = c.an(n, src); c.meT = now(); if (v > 0) addText(this.x + rand(-26, 26), this.y - 120 + rand(-12, 12), fmt(v), !src || src.isPlayer || src.me ? MAU_ST.minh : MAU_ST.khac, !src || src.isPlayer || src.me ? 20 : 16); }
 }
 // chỗ để một người máy đánh vào cứ điểm
 class MucB { constructor(c, e) { this.c = c; this.e = e; this.tru = 1; this.r = 8; this.scale = 1; } get x() { return this.c.mep(this.e.x, this.e.y)[0]; } get y() { return this.c.mep(this.e.x, this.e.y)[1]; } get dead() { return this.c.dead; } trung(a, k) { const c = this.c; c.an(c.maxHp * (c.chinh ? 0.0034 : 0.005) * (0.55 + 0.45 * k) * rand(0.85, 1.15) * (datDich(a.l.team, a.x) ? 0.8 : 1), a); return true; } }
