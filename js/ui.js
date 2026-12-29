@@ -1,13 +1,13 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { W, H, assets, input, bus, gfx, keymap, KEY_ACTIONS } from './core.js?v=563483';
-import { audio } from './sfx.js?v=563483';
-import { CHARACTERS, SPEAKERS, ITEMS } from './data.js?v=563483';
-import './quest.js?v=563483';
-import { atlases } from './entities.js?v=563483';
-import './combat.js?v=563483';
-import './pets.js?v=563483';
-import { label as stamp } from './nhe.js?v=563483';
-import { tach, PHONG, NGU, dich } from './olngu.js?v=563483';
+import { W, H, assets, input, bus, gfx, keymap, KEY_ACTIONS } from './core.js?v=570622';
+import { audio } from './sfx.js?v=570622';
+import { CHARACTERS, SPEAKERS, ITEMS } from './data.js?v=570622';
+import './quest.js?v=570622';
+import { atlases } from './entities.js?v=570622';
+import './combat.js?v=570622';
+import './pets.js?v=570622';
+import { label as stamp } from './nhe.js?v=570622';
+import { tach, PHONG, NGU, dich } from './olngu.js?v=570622';
 
 export const FONT = PHONG + '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -311,7 +311,6 @@ export function drawTitle(ctx, hasSave, onNew, onContinue, onHero, heroName, men
   if (menu) {   // trang Online: chỉ các nút được truyền vào
     menu.forEach(([label, fn, primary], i) => item(label, my - 10 + (i ? 66 + (i - 1) * 60 : 0), fn, true, !!primary));
     text(ctx, 'Bản Online', 70, H - 30, 14, '#e8d6ad');
-    text(ctx, `Âm thanh: ${audio.muted ? 'tắt' : 'bật'} (N)`, W - 30, H - 30, 14, '#e8d6ad', { align: 'right' });
     return;
   }
   item('Chơi mới', my - 10, onNew, true, true);

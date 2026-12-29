@@ -4,10 +4,11 @@
 //  · Nhạc: bgm_main là bài mặc định, bgm_battle lúc độ kiếp, bản Online đổi bài theo bản đồ (olam.js gọi gocNhac kèm tên bài); tệp chưa về thì nhạc tự tạo chơi tạm
 //  · Các nơi trong game đã đổi sang tên tiếng mới: bảng TEN dịch tên mới về đúng tiếng từng phát ở chỗ đó ngày trước, trống là chỗ ngày trước không có tiếng
 // ============================================================
-import { gfx } from './core.js?v=563483';
+import { gfx } from './core.js?v=570622';
+import { amTat, loaiTieng } from './olamloai.js?v=570622';
 
 let ac = null, sfxBus, musBus, verb, noiseBuf, chay = false;
-export const MOC = { kiep: null, trung: null, co: null };   // olamkiep.js gắn vào: tiếng riêng lúc độ kiếp · tiếng nhân vật nữ trúng đòn
+export const MOC = { kiep: null, trung: null, co: null, dangKiep: null };   // olamkiep.js gắn vào: tiếng riêng lúc độ kiếp · tiếng nhân vật nữ trúng đòn · có đang độ kiếp không
 export const amNguon = () => ac && chay ? { ac, bus: sfxBus, mus: musBus, verb, bufs, tai, bo: n => { delete bufs[n]; delete dangTai[n]; } } : null;
 const VAN = { s: 0.9, m: 0.42 };
 export function gocMo(a, ra, vS, vM) {
@@ -16,7 +17,7 @@ export function gocMo(a, ra, vS, vM) {
     verb = ac.createConvolver(); const len = ac.sampleRate * 2.6, ir = ac.createBuffer(2, len, ac.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }   // vang: xung phản hồi tự tạo
     verb.buffer = ir; const vg = ac.createGain(); vg.gain.value = 0.35; verb.connect(vg); vg.connect(comp); noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   }
-  gocAm(vS, vM); if (!chay) { chay = true; motif = makeMotif(MOODS[mood]); nextBeat = ac.currentTime + 0.1; beat = 0; playBgm(mood); setDrone(); setInterval(schedule, 90); }
+  gocAm(vS, vM); if (!chay) { chay = true; bgmCam = camNhac(); motif = makeMotif(MOODS[mood]); nextBeat = ac.currentTime + 0.1; beat = 0; playBgm(mood); setDrone(); setInterval(schedule, 90); }
 }
 export function gocAm(vS, vM) { if (!ac) return; sfxBus.gain.setTargetAtTime(VAN.s * vS, ac.currentTime, 0.05); musBus.gain.setTargetAtTime(VAN.m * vM, ac.currentTime, 0.05); }
 
@@ -121,7 +122,8 @@ const TEN = { ui_mo: '', ui_dong: '', ui_cham: 'click', ui_bao: 'ding', ui_loi: 
 // đông người: cùng một tiếng không chồng nhau trong tích tắc, và mỗi 0,4 giây chỉ phát một số tiếng
 const LASTS = {}; let WIN = [];
 export function gocTieng(o) {
-  if (!ac || !chay || ac.state !== 'running') return; if (MOC.kiep && MOC.kiep(o)) return; if (MOC.trung && (o.n === 'bidanh' || o.n === 'trung')) MOC.trung(o); let name = o.n === 'va' ? o.k : o.n === 'chieu' ? (o.s && o.s.t === 'proj' ? 'hgkc' : 'soul') : TEN[o.n] ?? o.n; if (!name) return;
+  if (!ac || !chay || ac.state !== 'running') return; const loai = MOC.dangKiep && MOC.dangKiep() ? 'kiep' : loaiTieng(o), im = !o.thu && amTat(loai);   // loại tiếng người chơi đã tắt (thu: kêu thử trong bảng Âm thanh)
+  if (MOC.trung && (o.n === 'bidanh' || o.n === 'trung') && (o.thu || (!amTat('dau') && !(im && loai === 'khac')))) MOC.trung(o); if (im) return; if (MOC.kiep && MOC.kiep(o)) return; let name = o.n === 'va' ? o.k : o.n === 'chieu' ? (o.s && o.s.t === 'proj' ? 'hgkc' : 'soul') : TEN[o.n] ?? o.n; if (!name) return;
   if (globalThis.__sfxQuiet && Math.random() < 0.72) return; const by = o.by; if ((name === 'hit' || name === 'swing') && by && !by.isPlayer && !(o.tg && o.tg.isPlayer) && Math.random() < 0.75) return;   // người khác đánh nhau: thưa tiếng
   const now = performance.now(); if (now - (LASTS[name] || -1e9) < (gfx.war ? 95 : 40)) return;
   if (gfx.war) { const q = !!globalThis.__sfxQuiet, cap = q ? (gfx.touch ? 3 : 5) : gfx.touch ? 6 : 11; WIN = WIN.filter(w => now - w[0] < 400); let n = 0; for (const w of WIN) if (w[1] === q) n++; if (n >= cap) return; WIN.push([now, q]); } LASTS[name] = now;
@@ -132,13 +134,18 @@ export function gocTieng(o) {
 const BGM_OF = { title: 'bgm_main', boss: 'bgm_battle' }; let bgmCur = null, bgmNode = null, baiRieng = null;   // baiRieng: bài của bản đồ đang đứng (olam.js), thay cho bgm_main
 let bgmLui = 1;   // cảnh có nhạc riêng (độ kiếp) thì nhạc nền lùi xuống: 0 = im hẳn, 1 = như thường
 export function nhacLui(v) { if (v === bgmLui) return; bgmLui = v; if (!ac) return; if (bgmNode) bgmNode.g.gain.setTargetAtTime(0.55 * v, ac.currentTime, v < 1 ? 0.25 : 1.2); else if (chay) setDrone(); }
+let baiNay = '', baiCu = '', loaiNay = 'n_dau', bgmCam = false, epBai = false;   // loaiNay: loại nhạc của nơi đang đứng (olamloai.js) · bgmCam: loại nhạc của nơi này đang bị tắt nên không tải, không phát · epBai: đang nghe thử, kêu dù loại đó đang tắt
+const camNhac = () => !epBai && amTat(loaiNay);
+export const nhacDang = () => bgmNode ? [bgmNode.n, loaiNay] : ['', ''];   // bài và loại nhạc đang kêu
 function playBgm(m) {
+  if (bgmCam) { if (bgmNode) { const o = bgmNode; o.g.gain.setTargetAtTime(0, ac.currentTime, 0.25); setTimeout(() => { try { o.s.stop(); } catch (e) { /* bỏ qua */ } }, 1600); bgmNode = null; } bgmCur = null; return; }
   const want = (m !== 'boss' && baiRieng) || BGM_OF[m] || 'bgm_main'; bgmCur = want; if (bgmNode && bgmNode.n === want) return;
   if (!bufs[want]) { tai(want).then(b => { if (b && chay && bgmCur === want) { playBgm(mood); setDrone(); } }); return; }   // bài mới chưa về: bài đang chơi cứ chơi tiếp
   if (bgmNode) { const o = bgmNode; o.g.gain.setTargetAtTime(0, ac.currentTime, 0.7); setTimeout(() => { try { o.s.stop(); } catch (e) { /* bỏ qua */ } }, 3000); bgmNode = null; }
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = bufs[want]; s.loop = true; s.loopStart = 0.05; s.loopEnd = s.buffer.duration - 0.03; g.gain.value = 0; s.connect(g); g.connect(musBus); s.start(); g.gain.setTargetAtTime(0.55 * bgmLui, ac.currentTime, 1.2); bgmNode = { s, g, n: want };
+  if (want !== baiNay) { baiCu = baiNay; baiNay = want; } for (const n in bufs) if (n.startsWith('bgm_') && n !== baiNay && n !== baiCu) { delete bufs[n]; delete dangTai[n]; }   // mỗi bài giải nén nặng chừng 30 MB: chỉ giữ bài đang kêu và bài trước đó
 }
-const fileMusic = () => !!bgmNode || bgmLui < 1;   // đang lùi thì nhạc tự tạo cũng nghỉ
+const fileMusic = () => !!bgmNode || bgmLui < 1 || bgmCam;   // đang lùi hay đang tắt nhạc thì nhạc tự tạo cũng nghỉ
 const MOODS = {
   title: { bpm: 64, root: 146.83, scale: [0, 3, 5, 7, 10], drone: [0, 7], density: 0.35, flute: 0.25, drum: 0 },
   boss: { bpm: 132, root: 110.0, scale: [0, 3, 5, 7, 10], drone: [0, 1], density: 0.8, flute: 0, drum: 1 },
@@ -189,5 +196,7 @@ function schedule() {
   }
 }
 
-// m: 'kiep' | cảnh thường · bai: tên tệp nhạc riêng của nơi đang đứng (không có thì bgm_main)
-export function gocNhac(m, bai) { m = m === 'kiep' ? 'boss' : 'title'; bai = bai || null; if (m === mood && bai === baiRieng) return; const doi = m !== mood; mood = m; baiRieng = bai; if (ac && chay) { if (doi) { motif = makeMotif(MOODS[mood]); beat = 0; } playBgm(mood); setDrone(); } }
+// m: 'kiep' | cảnh thường · bai: tên tệp nhạc riêng của nơi đang đứng (không có thì bgm_main) · loai: loại nhạc để bật tắt · ep: nghe thử
+export function gocNhac(m, bai, loai, ep) { loai = m === 'kiep' ? 'n_kiep' : loai || 'n_dau'; m = m === 'kiep' ? 'boss' : 'title'; bai = bai || null; if (m === mood && bai === baiRieng && loai === loaiNay && !!ep === epBai) return; const doi = m !== mood; mood = m; baiRieng = bai; loaiNay = loai; epBai = !!ep; bgmCam = camNhac(); if (ac && chay) { if (doi) { motif = makeMotif(MOODS[mood]); beat = 0; } playBgm(mood); setDrone(); } }
+// vừa bật tắt một loại nhạc hay chỉnh độ to: xét lại bài đang kêu
+export function gocDoi() { const c = camNhac(); if (c === bgmCam) return; bgmCam = c; if (ac && chay) { playBgm(mood); setDrone(); } }

@@ -6,10 +6,11 @@
 //  · Nhạc độ kiếp (k_nhac_*.mp3, tự dựng từ mẫu nhạc cụ FluidR3 GM): mở màn khớp mốc giờ từng lần độ kiếp → thiên lôi lặp vòng → vượt kiếp hoặc thất bại. Đi đường nhạc nền nên thanh "nhạc" chỉnh được; tệp chưa về thì bgm_battle chơi như trước
 //  · Nữ trúng đòn: cả bốn người dùng chung một giọng trầm ấm (tệp n_<mã>1-3 giống nhau, tạo bằng ElevenLabs), ba tiếng thay nhau, cách nhau ít nhất 0,55 giây; người khác thì nhỏ hơn và thưa hơn
 // ============================================================
-import { amNguon, MOC, nhacLui } from './amgoc.js?v=563483';
-import { TL } from './olkcanh.js?v=563483';
-import { tienOpenAt } from './oltien.js?v=563483';
-import { HX } from './olx.js?v=563483';
+import { amNguon, MOC, nhacLui } from './amgoc.js?v=570622';
+import { amTat } from './olamloai.js?v=570622';
+import { TL } from './olkcanh.js?v=570622';
+import { tienOpenAt } from './oltien.js?v=570622';
+import { HX } from './olx.js?v=570622';
 
 const rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = L => L[Math.random() * L.length | 0];
 const NHAC = ['mo1', 'mo2', 'loi', 'thang', 'bai'];
@@ -17,7 +18,7 @@ const TEP = ['nen', 'mo', 'tu', 'an', 'tran', 'nap', 'set1', 'set2', 'set3', 'ph
 
 // phát một tệp: v độ to · p tốc độ (cao thấp) · off bắt đầu từ giây thứ mấy · pan trái phải · a hiện dần · lap lặp mãi
 function phat(n, { v = 1, p = 1, d = 0, off = 0, pan = 0, a = 0, lap = false } = {}) {
-  const A = amNguon(); if (!A) return null; const b = A.bufs[n]; if (!b) { A.tai(n); return null; }
+  const A = amNguon(); if (!A || (n[0] === 'k' && amTat('kiep'))) return null; const b = A.bufs[n]; if (!b) { A.tai(n); return null; }
   if (globalThis.__amLog) globalThis.__amLog.push(n); const ac = A.ac, s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + d; s.buffer = b; s.playbackRate.value = p; if (lap) { s.loop = true; s.loopStart = 0.04; s.loopEnd = b.duration - 0.04; }
   if (a) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); } else g.gain.setValueAtTime(v, t);
   s.connect(g); if (pan && ac.createStereoPanner) { const q = ac.createStereoPanner(); q.pan.value = clamp(pan, -1, 1); g.connect(q); q.connect(A.bus); } else g.connect(A.bus);
@@ -30,7 +31,7 @@ function tat(q, giay = 0.5) {   // nhỏ dần rồi dừng
 // N_TO: độ to từng phần. Để nhạc không chìm dưới tiếng giông và sấm sét, mở màn và thiên lôi to hơn nhạc nền thường (bgm phát ở 0,55); muốn nhạc lùi xuống thì hạ các số này
 const N_TO = { mo1: 1.5, mo2: 1.5, loi: 1.25, thang: 1, bai: 1 }, GOI = 0.15, VONG = 51.2;
 function nhac(n, { off = 0, lap = false, a = 0.02 } = {}) {
-  const A = amNguon(), b = A && A.bufs['k_nhac_' + n]; if (!b) return null; if (globalThis.__amLog) globalThis.__amLog.push('k_nhac_' + n);
+  const A = amNguon(), b = A && !amTat('n_kiep') && A.bufs['k_nhac_' + n]; if (!b) return null; if (globalThis.__amLog) globalThis.__amLog.push('k_nhac_' + n);
   const ac = A.ac, s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime; s.buffer = b; if (lap) { s.loop = true; s.loopStart = GOI; s.loopEnd = GOI + VONG; }
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(N_TO[n], t + a); s.connect(g); g.connect(A.mus); s.start(t, clamp(off, 0, Math.max(0, b.duration - 0.05))); return { s, g, v: N_TO[n], t0: t - off };
 }
@@ -45,8 +46,9 @@ const keu = (n, o = {}) => phat('k_' + n, { ...o, p: (o.p || 1) * S.p });
 
 function nhip(game) {
   const K = loi(game), A = amNguon(); if (!K) { if (S) dong(); return; } if (!A) return;
-  if (!S || S.K !== K) { dong(); S = { K, p: 1, l: {}, xa: 2.6, napK: -1 }; A.tai('k_nhac_' + (K.tien ? 'mo2' : 'mo1')); for (const n of TEP) A.tai('k_' + n); A.tai('k_nhac_loi'); }
-  if (!K.ready) return; const ma = K.br === 'm', t = K.t, Q = TL(K), ph = K.phase, w = K.tEnd ? t - K.tEnd : 0; S.p = ma ? 0.87 : 1; if (ma) A.tai('k_oan');
+  const xinN = n => amTat('n_kiep') || A.tai('k_nhac_' + n), xinT = n => amTat('kiep') || A.tai('k_' + n);   // loại nào người chơi tắt thì khỏi tải
+  if (!S || S.K !== K) { dong(); S = { K, p: 1, l: {}, xa: 2.6, napK: -1 }; xinN(K.tien ? 'mo2' : 'mo1'); TEP.forEach(xinT); xinN('loi'); }
+  if (!K.ready) return; const ma = K.br === 'm', t = K.t, Q = TL(K), ph = K.phase, w = K.tEnd ? t - K.tEnd : 0; S.p = ma ? 0.87 : 1; if (ma) xinT('oan');
   // giông bão nền
   const mo = clamp(t / 3, 0, 1), to = ph === 'intro' ? mo * (0.3 + 0.2 * clamp(t / Q.ts, 0, 1)) : ph === 'storm' ? 0.5 + 0.05 * (K.n || 0) : ph === 'win' ? (w < (K.tien ? tienOpenAt(K) : 1.7) ? 0.5 : 0) : w < 2.4 ? 0.5 : 0.12;
   if (!S.nen && t > 0.1) S.nen = phat('k_nen', { v: 0.001, p: S.p, lap: true }); if (S.nen) toi(S.nen, to, ph === 'win' ? 0.9 : 0.45);
@@ -63,9 +65,9 @@ function nhip(game) {
   if (ph === 'intro') {
     const ten = K.tien ? 'mo2' : 'mo1', lech = S.nMo ? A.ac.currentTime - S.nMo.t0 - t : 0;
     if ((!S.nMo || Math.abs(lech) > 0.8) && t < K.ts - 0.4 && A.bufs['k_nhac_' + ten] && !khoa('nmo', 1200)) { tat(S.nMo, 0.15); S.nMo = nhac(ten, { off: t, a: t < 0.5 ? 0.02 : 0.25 }); }
-    if (t > K.ts - 6) { A.tai('k_nhac_thang'); A.tai('k_nhac_bai'); }
+    if (t > K.ts - 6) { xinN('thang'); xinN('bai'); }
   } else if (ph === 'storm') {
-    if (!S.nLoi && (S.nLoi = nhac('loi', { off: GOI, lap: true, a: t - K.ts < 0.5 ? 0.02 : 0.4 }))) { A.tai('k_nhac_thang'); A.tai('k_nhac_bai'); }
+    if (!S.nLoi && (S.nLoi = nhac('loi', { off: GOI, lap: true, a: t - K.ts < 0.5 ? 0.02 : 0.4 }))) { xinN('thang'); xinN('bai'); }
     if ((S.nLoi || t > K.ts + 1.2) && S.nMo) { tat(S.nMo, 0.25); S.nMo = null; }
   } else if (!S.nKet) {
     const luc = ph === 'win' ? (K.tien ? tienOpenAt(K) : 1.7) : 0;
@@ -112,7 +114,7 @@ function kiepTieng(o) {
     default: return false;
   }
 }
-MOC.kiep = kiepTieng; HX.tick.push(nhip);
+MOC.kiep = kiepTieng; MOC.dangKiep = () => !!loi(G()); HX.tick.push(nhip);
 
 // ---------- NỮ TRÚNG ĐÒN ----------
 const NU = { nguykhisuong: 'nks', tantamtu: 'ttt', duchongnhan: 'dhn', tadaouan: 'tdq' }; let truoc = 0, ngoai = 0, cu = -1, taiNu = '';

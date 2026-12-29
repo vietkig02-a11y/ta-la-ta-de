@@ -1,12 +1,12 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=563483';
-import { fx, particle, addFx, PFX } from './combat.js?v=563483';
-import { OL_SKILLS_MA } from './oldata.js?v=563483';
-import { OL_SKILLS2 } from './olsk2.js?v=563483';
-import { crater } from './olfx.js?v=563483';
-import { nhuom, nhMa } from './olnhuom.js?v=563483';
+import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=570622';
+import { fx, particle, addFx, PFX } from './combat.js?v=570622';
+import { OL_SKILLS_MA } from './oldata.js?v=570622';
+import { OL_SKILLS2 } from './olsk2.js?v=570622';
+import { crater } from './olfx.js?v=570622';
+import { nhuom, nhMa } from './olnhuom.js?v=570622';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -680,11 +680,11 @@ export function skCast(id, c) { const f = CAST_ART[c.art] || CAST[id]; if (!f) r
     // đòn đầu tiên gây sát thương đúng c.T giây sau khi thi triển, hệ nào cũng vậy (co giãn cả loạt hoạt ảnh theo cùng một nhịp)
     const nat = Math.min(...NEW.filter(e => e.hit0 != null).map(e => (e.delay || 0) + e.hit0));
     if (c.T && isFinite(nat) && nat > 0) { const sp = Math.max(0.45, Math.min(2.4, nat / c.T)); for (const e of NEW) { e.sp = sp; e.t = -(e.delay || 0) / sp; } }
-    if (c.p && !c.p.isPlayer) for (const e of NEW) e.far = true;   // chiêu của người máy: rung nhẹ, tiếng nhỏ hơn
+    if (c.p && !c.p.isPlayer) { const xa = c.p.isHero || c.p.isRemote ? 1 : 2; for (const e of NEW) e.far = xa; }   // chiêu của kẻ khác (1 người, 2 quái và boss): rung nhẹ, tiếng nhỏ hơn
     NEW = null; } return true; }
 
 let QUIET = false;   // đang chạy chiêu của người khác giữa đám đông: bớt mảnh vụn
-export function skUpdate(dt) { if (!E.length) return; for (const e of E) { e.t += e.t < 0 ? dt : dt * (e.sp || 1); if (e.t < 0) continue; const s0 = fx.shake; QUIET = !!e.far && gfx.many; if (e.far) globalThis.__sfxQuiet = true;
+export function skUpdate(dt) { if (!E.length) return; for (const e of E) { e.t += e.t < 0 ? dt : dt * (e.sp || 1); if (e.t < 0) continue; const s0 = fx.shake; QUIET = !!e.far && gfx.many; if (e.far) globalThis.__sfxQuiet = e.far;
     if (e.upd(e) === false) e.gone = true; QUIET = false; if (e.far) { globalThis.__sfxQuiet = false; if (fx.shake > s0) fx.shake = Math.max(s0, Math.min(fx.shake * 0.3, 3)); } } E = E.filter(e => !e.gone); }
 // rời phòng có nhiều hệ khác: bỏ các tờ chiêu không thuộc hệ đang chơi cho nhẹ bộ nhớ
 // xong cảnh đột phá: thả bộ tranh của cảnh đó khỏi bộ nhớ

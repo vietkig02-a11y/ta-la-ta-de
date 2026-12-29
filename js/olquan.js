@@ -5,12 +5,12 @@
 //  · Luật của từng chế độ nằm ở đối tượng R: thu(a, b) có là địch không · dich(l) muốn đi đâu · he(l) hệ số sức mạnh · ha(l, by) có người gục · hoi(l) hồi sinh …
 //  · "Người chơi từ đâu tới" nằm riêng ở nguon(): giờ là máy giả lập. Đánh chung với người thật trong tổ đội: olquanx.js (lớp TranX), phần luật giữ nguyên.
 // ============================================================
-import { gfx, bus } from './core.js?v=563483';
-import { FONT } from './ui.js?v=563483';
-import { Hero, botFit, nameOf, rng, drawHero, topOf } from './olbot.js?v=563483';
-import { label } from './nhe.js?v=563483';
-import { findPath, walkable, los } from './olnav.js?v=563483';
-import { skPreloadFar } from './olskfx.js?v=563483';
+import { gfx, bus } from './core.js?v=570622';
+import { FONT } from './ui.js?v=570622';
+import { Hero, botFit, nameOf, rng, drawHero, topOf } from './olbot.js?v=570622';
+import { label } from './nhe.js?v=570622';
+import { findPath, walkable, los } from './olnav.js?v=570622';
+import { skPreloadFar } from './olskfx.js?v=570622';
 
 export const now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2);
