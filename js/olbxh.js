@@ -7,26 +7,26 @@
 //  · Mỗi ngày nhận thưởng một lần theo hạng cao nhất đang có trên các bảng
 //  Người khác trên bảng do máy điều khiển, chỉ số tăng dần theo ngày (nền ngày SAN). Có máy chủ thật thì thay nguoi() bằng danh sách của máy chủ.
 // ============================================================
-import { W, H, bus } from './core.js?v=500058';
-import { ui, button, toast, note, portrait } from './ui.js?v=500058';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=500058';
-import { save } from './quest.js?v=500058';
-import { art, cell } from './olart.js?v=500058';
-import { atlases } from './entities.js?v=500058';
-import { idlePose } from './sprites.js?v=500058';
-import { OL_CLASSES, olExpNeed } from './oldata.js?v=500058';
-import { olStats } from './online.js?v=500058';
-import { powerOf } from './olluat.js?v=500058';
-import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=500058';
-import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=500058';
-import { emblem, ladder, rankOf, actState } from './olinst.js?v=500058';
-import { bangRank } from './olquay.js?v=500058';
-import { bangXH } from './olwdiem.js?v=500058';
-import { bangVd, veHH } from './olvdai.js?v=500058';
-import { ogState } from './olgear.js?v=500058';
-import { OPET } from './olpetd.js?v=500058';
-import { AO, MOC, aoIc, gonBac, maAo, tongNghe } from './olnghe.js?v=500058';
-import { dressOf } from './olvk.js?v=500058';
+import { W, H, bus } from './core.js?v=508477';
+import { ui, button, toast, note, portrait } from './ui.js?v=508477';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=508477';
+import { save } from './quest.js?v=508477';
+import { art, cell } from './olart.js?v=508477';
+import { atlases } from './entities.js?v=508477';
+import { idlePose } from './sprites.js?v=508477';
+import { OL_CLASSES, olExpNeed } from './oldata.js?v=508477';
+import { olStats } from './online.js?v=508477';
+import { powerOf } from './olluat.js?v=508477';
+import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=508477';
+import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=508477';
+import { emblem, ladder, rankOf, actState } from './olinst.js?v=508477';
+import { bangRank } from './olquay.js?v=508477';
+import { bangXH } from './olwdiem.js?v=508477';
+import { bangVd, veHH } from './olvdai.js?v=508477';
+import { ogState } from './olgear.js?v=508477';
+import { OPET } from './olpetd.js?v=508477';
+import { AO, MOC, aoIc, gonBac, maAo, tongNghe } from './olnghe.js?v=508477';
+import { dressOf } from './olvk.js?v=508477';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const today = () => new Date().toLocaleDateString('en-CA'), SAN = 20812, ngay = () => Math.floor(Date.now() / 864e5), tuoi = () => Math.max(0, ngay() - SAN);

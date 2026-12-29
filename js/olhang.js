@@ -2,18 +2,18 @@
 // HÀNG HÓA (bản Online): mọi món không khóa có thể treo chợ hoặc giao dịch thẳng với người khác
 //  h = { k, id, n } hoặc { k: 'g', it, n: 1 } · k: g trang bị · p phù · m ngọc · l linh châu · d nguyên liệu độ kiếp · n nguyên liệu ẩn môn, thế lực, ngũ hành · v vật phẩm, nguyên liệu pháp bảo · s đá cường hóa
 // ============================================================
-import { gemFree, orbFree, conLai, layRa, khoaNhip } from './olkhoa.js?v=500058';
-import { ogState, ogWorn, ogName, ogIcon, ogPrice, ogBagMax, OG_Q, OG_SLOTS } from './olgear.js?v=500058';
-import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, DG_ITEMS, dgItemIcon } from './olextra.js?v=500058';
-import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=500058';
-import { PHU, PH, PH_REFINE, phuName, phuSay, phuIcon, pparse, phuInv } from './olphu.js?v=500058';
-import { allMats, matIcon, matsOf } from './olbreak.js?v=500058';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=500058';
-import { PB_MATS, pbmIcon } from './olphapbao.js?v=500058';
-import { NG_MATS } from './olngd.js?v=500058';
-import { ngmIcon } from './olng.js?v=500058';
-import { txt } from './olui.js?v=500058';
-import { HX } from './olx.js?v=500058';
+import { gemFree, orbFree, conLai, layRa, khoaNhip } from './olkhoa.js?v=508477';
+import { ogState, ogWorn, ogName, ogIcon, ogPrice, ogBagMax, OG_Q, OG_SLOTS } from './olgear.js?v=508477';
+import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, DG_ITEMS, dgItemIcon } from './olextra.js?v=508477';
+import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=508477';
+import { PHU, PH, PH_REFINE, phuName, phuSay, phuIcon, pparse, phuInv } from './olphu.js?v=508477';
+import { allMats, matIcon, matsOf } from './olbreak.js?v=508477';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=508477';
+import { PB_MATS, pbmIcon } from './olphapbao.js?v=508477';
+import { NG_MATS } from './olngd.js?v=508477';
+import { ngmIcon } from './olng.js?v=508477';
+import { txt } from './olui.js?v=508477';
+import { HX } from './olx.js?v=508477';
 
 const rgb = c => Array.isArray(c) ? `rgb(${c.join(',')})` : c; let _MD = null; const MDs = () => _MD || (_MD = Object.fromEntries(allMats().map(m => [m.id, m])));
 export const NHOM = [['all', 'Tất cả'], ['g', 'Trang bị'], ['p', 'Phù'], ['m', 'Ngọc'], ['d', 'Độ kiếp'], ['n', 'Ẩn môn'], ['v', 'Vật phẩm'], ['l', 'Linh châu']];

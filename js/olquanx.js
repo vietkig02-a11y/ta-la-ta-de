@@ -9,18 +9,18 @@
 //  Mỗi chế độ ghi luật riêng vào KIEU: { ten, lv, sids, gui(D) kèm lời mời, mo(game, d) dựng D cho khách, lap(game, D, ds) chủ lập danh sách, nhap(game, D, q) mọi máy vào trận, chup(D), nhan(game, D, q) }
 //  Tin: qm mời · qj trả lời · qb danh sách vào trận · qt nhịp chung (mọi máy, 0,22 giây) · qs ảnh chụp toàn trận (chủ, 1,1 giây) · qe kết thúc · qr rời trận
 // ============================================================
-import { bus, W } from './core.js?v=500058';
-import { addText } from './combat.js?v=500058';
-import { ui, button, toast } from './ui.js?v=500058';
-import { txt, panel } from './olui.js?v=500058';
-import { HX } from './olx.js?v=500058';
-import { Hero, botFit } from './olbot.js?v=500058';
-import { olSkI } from './olsk2.js?v=500058';
-import { skPreloadFar } from './olskfx.js?v=500058';
-import { Tran, Binh, now, rand, clamp } from './olquan.js?v=500058';
-import { ridOf } from './oldon.js?v=500058';
-import { NET, onNet, toOne, toHere, mates, moi, myId, peer, isMate } from './olnet.js?v=500058';
-import { instKit, instLeave } from './olinst.js?v=500058';
+import { bus, W } from './core.js?v=508477';
+import { addText } from './combat.js?v=508477';
+import { ui, button, toast } from './ui.js?v=508477';
+import { txt, panel } from './olui.js?v=508477';
+import { HX } from './olx.js?v=508477';
+import { Hero, botFit } from './olbot.js?v=508477';
+import { olSkI } from './olsk2.js?v=508477';
+import { skPreloadFar } from './olskfx.js?v=508477';
+import { Tran, Binh, now, rand, clamp } from './olquan.js?v=508477';
+import { ridOf } from './oldon.js?v=508477';
+import { NET, onNet, toOne, toHere, mates, moi, myId, peer, isMate } from './olnet.js?v=508477';
+import { instKit, instLeave } from './olinst.js?v=508477';
 
 const { begin } = instKit(), G = () => globalThis.__tldGame, R0 = Math.round, num = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; }, CHO = 24, IM = 6500, GUI = 0.22;
 export const KIEU = {};

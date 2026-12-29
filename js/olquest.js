@@ -1,13 +1,13 @@
 // Bản Online · BẢNG NHIỆM VỤ: mỗi ngày 6 nhiệm vụ theo cấp người chơi (săn quái từng bãi, tinh anh, boss, thăng cấp, hạ quái bất kỳ).
 // Thưởng: kinh nghiệm, đá cường hóa, trang bị theo bậc của người chơi; xong cả 6 thêm 1 món Địa phẩm.
-import { W, H, bus } from './core.js?v=500058';
-import './data.js?v=500058';
-import { ui, button, toast, note, FONT } from './ui.js?v=500058';
-import { save } from './quest.js?v=500058';
-import { OL_MAPS, olMobExp } from './oldata.js?v=500058';
-import { olGainExp } from './online.js?v=500058';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=500058';
-import { daoCua, addDiem, bac, PT_NAME, PT_COL } from './oldv.js?v=500058';
+import { W, H, bus } from './core.js?v=508477';
+import './data.js?v=508477';
+import { ui, button, toast, note, FONT } from './ui.js?v=508477';
+import { save } from './quest.js?v=508477';
+import { OL_MAPS, olMobExp } from './oldata.js?v=508477';
+import { olGainExp } from './online.js?v=508477';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=508477';
+import { daoCua, addDiem, bac, PT_NAME, PT_COL } from './oldv.js?v=508477';
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const pick = (a, r) => a[Math.floor(r() * a.length)];
