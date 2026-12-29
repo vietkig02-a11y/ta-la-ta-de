@@ -1,7 +1,7 @@
 // 6 NHÂN VẬT CHÍNH: model đi lại, model ra đòn và nét chém đánh thường.
-import { atlases } from './entities.js?v=562033';
-import { pfx, pfxDir, fitS, PFX } from './combat.js?v=562033';
-import { nhMa, nhPfx } from './olnhuom.js?v=562033';
+import { atlases } from './entities.js?v=563483';
+import { pfx, pfxDir, fitS, PFX } from './combat.js?v=563483';
+import { nhMa, nhPfx } from './olnhuom.js?v=563483';
 
 export const HEROES = {
   tadiem: { name: 'Tạ Diệm', walk: 'tadiem', fight: 'hf_tadiem' },

@@ -13,18 +13,18 @@
 //    Tách thức tỉnh nhận lại 20% nguyên liệu, thức tỉnh lại sẽ gieo tỉ lệ mới.
 //  Ảnh: ol_pb.webp (6 phái × chính / ma) · pfx_x16_pb_on* (hộ thể) · pfx_x16_pb_<phái><đạo> (chiêu) · olu_moi (nguyên liệu) — Gemini vẽ
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=562033';
-import { HX } from './olx.js?v=562033';
-import { addText, addFx, fx } from './combat.js?v=562033';
-import { ui, button, toast, note, FONT } from './ui.js?v=562033';
-import { save } from './quest.js?v=562033';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=562033';
-import { art, cell, cover } from './olart.js?v=562033';
-import { OL_CLASSES, OL_CLASS_IDS, OL_ATTR, OL_RANGE, olBranch } from './oldata.js?v=562033';
-import { askBox } from './olbao.js?v=562033';
-import { skImg, skStrike } from './olskfx.js?v=562033';
-import { bite } from './olfx.js?v=562033';
-import { tach } from './olngu.js?v=562033';
+import { W, H, bus, gfx } from './core.js?v=563483';
+import { HX } from './olx.js?v=563483';
+import { addText, addFx, fx } from './combat.js?v=563483';
+import { ui, button, toast, note, FONT } from './ui.js?v=563483';
+import { save } from './quest.js?v=563483';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=563483';
+import { art, cell, cover } from './olart.js?v=563483';
+import { OL_CLASSES, OL_CLASS_IDS, OL_ATTR, OL_RANGE, olBranch } from './oldata.js?v=563483';
+import { askBox } from './olbao.js?v=563483';
+import { skImg, skStrike } from './olskfx.js?v=563483';
+import { bite } from './olfx.js?v=563483';
+import { tach } from './olngu.js?v=563483';
 
 export const PB_MAX = 30, PB_AWLV = 60, PB_BUFF = 0.3, PB_SWAP = 20;
 const pbR = p => { const o = p.state && p.state.ol, C = o && OL_CLASSES[o.cls]; return C && C.ranged ? OL_RANGE.far + 300 : OL_RANGE.near + 360; };   // tầm chiêu của pháp bảo: phủ gần kín màn hình quanh người (đánh xa 860, cận chiến 680)
