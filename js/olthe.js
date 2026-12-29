@@ -3,14 +3,14 @@
 //  Mở được ở hành trang (chạm hình món đồ) và khi xem thông tin người khác (chạm ô trang bị)
 //  ui.the = { it, br, worn, own }
 // ============================================================
-import { W, H } from './core.js?v=570622';
-import { ui, button, FONT } from './ui.js?v=570622';
-import { panel, txt, INK, DIM, GOLD } from './olui.js?v=570622';
-import { ogState, ogFits, laThem, ogLines, ogIcon, ogName, ogKind, ogClsName, ogReq, ogStars, OG_STAR_COL, OG_Q, OG_SLOTS, PHAI, phaiOf, phaiBadge } from './olgear.js?v=570622';
-import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=570622';
-import { PH, pparse, phuIcon, phuName, phuSay, phuCalc } from './olphu.js?v=570622';
-import { demPhai, MOC, CONG } from './olphai.js?v=570622';
-import { tach } from './olngu.js?v=570622';
+import { W, H } from './core.js?v=586501';
+import { ui, button, FONT } from './ui.js?v=586501';
+import { panel, txt, INK, DIM, GOLD } from './olui.js?v=586501';
+import { ogState, ogFits, laThem, ogLines, ogIcon, ogName, ogKind, ogClsName, ogReq, ogStars, OG_STAR_COL, OG_Q, OG_SLOTS, PHAI, phaiOf, phaiBadge } from './olgear.js?v=586501';
+import { gemIcon, gemName, gemDesc, sockets } from './olextra.js?v=586501';
+import { PH, pparse, phuIcon, phuName, phuSay, phuCalc } from './olphu.js?v=586501';
+import { demPhai, MOC, CONG } from './olphai.js?v=586501';
+import { tach } from './olngu.js?v=586501';
 
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const moThe = (it, o = {}) => { ui.the = { it, ...o }; };

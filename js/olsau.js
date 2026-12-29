@@ -4,16 +4,16 @@
 //  · Chạm một dòng: dòng đó nghĩa là gì, trần bao nhiêu, và từng nguồn góp bao nhiêu (tính bằng cách bỏ thử nguồn đó ra rồi so lại)
 //  Số lấy từ đúng những hàm mà trận đấu dùng (olluat.calc, olphu, olnc, olpetd), không tính lại công thức riêng
 // ============================================================
-import { W, H } from './core.js?v=570622';
-import { ui, button, FONT } from './ui.js?v=570622';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=570622';
-import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=570622';
-import { olStats } from './online.js?v=570622';
-import { powerOf, armOf, CAP, TRAN, TRAN_HOI, TRAN_SPD, CRIT_K, REFLECT, roleOf } from './olluat.js?v=570622';
-import { phuVal, phuOf, phuHeal } from './olphu.js?v=570622';
-import { ncCrit, ncPot } from './olnc.js?v=570622';
-import { petExp, petGold, petPot, petLuck } from './olpetd.js?v=570622';
-import { tach } from './olngu.js?v=570622';
+import { W, H } from './core.js?v=586501';
+import { ui, button, FONT } from './ui.js?v=586501';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=586501';
+import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=586501';
+import { olStats } from './online.js?v=586501';
+import { powerOf, armOf, CAP, TRAN, TRAN_HOI, TRAN_SPD, CRIT_K, REFLECT, roleOf } from './olluat.js?v=586501';
+import { phuVal, phuOf, phuHeal } from './olphu.js?v=586501';
+import { ncCrit, ncPot } from './olnc.js?v=586501';
+import { petExp, petGold, petPot, petLuck } from './olpetd.js?v=586501';
+import { tach } from './olngu.js?v=586501';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', now = () => performance.now();
 const cong = v => (v >= 0 ? '+' : '') + p1(v), n1 = v => (Math.round(v * 10) / 10).toLocaleString('vi-VN');

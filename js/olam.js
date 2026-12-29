@@ -2,16 +2,16 @@
 // NHẠC THEO NƠI ĐANG ĐỨNG VÀ BẢNG ÂM THANH (bản Online): mỗi loại bản đồ một bài (bảng NHAC bên dưới), độ kiếp thì đổi sang nhạc chiến
 //  Bảng Âm thanh mở bằng nút tròn dưới bản đồ nhỏ, hoặc nút góc dưới phải ở màn đầu: tắt riêng nhạc, riêng hiệu ứng, riêng từng loại. Các loại khai báo ở olamloai.js
 // ============================================================
-import { W, H, input, bus } from './core.js?v=570622';
-import { audio, tatHet, datAm, datLoai } from './sfx.js?v=570622';
-import { NHAC_LOAI, TIENG_LOAI, nhomBat } from './olamloai.js?v=570622';
-import { gocNhac, nhacDang, amNguon } from './amgoc.js?v=570622';
-import './olamkiep.js?v=570622';
-import './amco.js?v=570622';
-import { HX } from './olx.js?v=570622';
-import { ui, button, toast } from './ui.js?v=570622';
-import { OL_MAPS, OL_SAFE, olBase, olRoom } from './oldata.js?v=570622';
-import { panel, txt, INK, GOLD, DIM } from './olui.js?v=570622';
+import { W, H, input, bus } from './core.js?v=586501';
+import { audio, tatHet, datAm, datLoai } from './sfx.js?v=586501';
+import { NHAC_LOAI, TIENG_LOAI, nhomBat } from './olamloai.js?v=586501';
+import { gocNhac, nhacDang, amNguon } from './amgoc.js?v=586501';
+import './olamkiep.js?v=586501';
+import './amco.js?v=586501';
+import { HX } from './olx.js?v=586501';
+import { ui, button, toast } from './ui.js?v=586501';
+import { OL_MAPS, OL_SAFE, olBase, olRoom } from './oldata.js?v=586501';
+import { panel, txt, INK, GOLD, DIM } from './olui.js?v=586501';
 
 // ---- NHẠC NỀN THEO BẢN ĐỒ (tệp assets/sfx/<tên>.mp3) ----
 //  · thành, tông môn (OL_SAFE)                     → bgm_thanh     đàn cổ phong, thong thả
