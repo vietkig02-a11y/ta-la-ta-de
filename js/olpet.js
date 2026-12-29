@@ -4,22 +4,22 @@
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; mỗi dòng tiềm năng chứa được bao nhiêu điểm tùy cấp linh thú, cả bốn dòng đều đầy được. Linh châu không khóa, đem bán ở chợ được.
 // · Thôn phệ: cho linh thú ăn trang bị thừa, mỗi món cho năng lượng theo phẩm và bậc; có độ no vơi dần theo giờ và giới hạn mỗi ngày.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import './oldata.js?v=515327';
-import { orbTru } from './olkhoa.js?v=515327';
-import { W, H, bus } from './core.js?v=515327';
-import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=515327';
-import { ui, button, toast, note, FONT } from './ui.js?v=515327';
-import { save } from './quest.js?v=515327';
-import { PETS, EGGS, drawPet, addPet } from './pets.js?v=515327';
-import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=515327';
-import { olState } from './online.js?v=515327';
-import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=515327';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=515327';
-import { panel, txt, gbar } from './olui.js?v=515327';
-import { linhIcon, cell } from './olart.js?v=515327';
-import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=515327';
-import { serverNews, askBox } from './olbao.js?v=515327';
-import { tach } from './olngu.js?v=515327';
+import './oldata.js?v=551800';
+import { orbTru } from './olkhoa.js?v=551800';
+import { W, H, bus } from './core.js?v=551800';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=551800';
+import { ui, button, toast, note, FONT } from './ui.js?v=551800';
+import { save } from './quest.js?v=551800';
+import { PETS, EGGS, drawPet, addPet } from './pets.js?v=551800';
+import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=551800';
+import { olState } from './online.js?v=551800';
+import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=551800';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=551800';
+import { panel, txt, gbar } from './olui.js?v=551800';
+import { linhIcon, cell } from './olart.js?v=551800';
+import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=551800';
+import { serverNews, askBox } from './olbao.js?v=551800';
+import { tach } from './olngu.js?v=551800';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');

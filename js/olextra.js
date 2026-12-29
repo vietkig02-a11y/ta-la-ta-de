@@ -3,17 +3,17 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { gemTru, gemGanKhoa } from './olkhoa.js?v=515327';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=515327';
-import { cell } from './olart.js?v=515327';
-import { W, H, bus, assets } from './core.js?v=515327';
-import { addText, pfx } from './combat.js?v=515327';
-import { ui, button, toast, note, FONT } from './ui.js?v=515327';
-import { save } from './quest.js?v=515327';
-import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=515327';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=515327';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=515327';
-import { ogState, ogMake, ogGive, ogName, ogTierOfLv, OG_Q, OG_SLOTS, laThem } from './olgear.js?v=515327';
+import { gemTru, gemGanKhoa } from './olkhoa.js?v=551800';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=551800';
+import { cell } from './olart.js?v=551800';
+import { W, H, bus, assets } from './core.js?v=551800';
+import { addText, pfx } from './combat.js?v=551800';
+import { ui, button, toast, note, FONT } from './ui.js?v=551800';
+import { save } from './quest.js?v=551800';
+import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=551800';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=551800';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=551800';
+import { ogState, ogMake, ogGive, ogName, ogTierOfLv, OG_Q, OG_SLOTS, laThem } from './olgear.js?v=551800';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -30,8 +30,8 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=515327';
-import { pillOf } from './olvital.js?v=515327';
+import { olBossOf } from './olquai.js?v=551800';
+import { pillOf } from './olvital.js?v=551800';
 // =================== NGỌC ===================
 // v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 80% của trang bị)
 export const GEMS = [

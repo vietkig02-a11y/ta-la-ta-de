@@ -1,15 +1,15 @@
 // Bản Online · TRANG PHỤC: mặc lên thì thay hẳn hình hiển thị của nhân vật (không ảnh hưởng chỉ số trang bị), kèm một chút chỉ số.
 // Các bộ chung: Vạn Hóa Tiên Y, Thủy Mặc Huyền Y, Huyết Mặc Tà Y, Lăng Ba Kiếm Tiên, Thanh Xuân Học Phủ (ai cũng mặc được), Quốc Sắc Kỳ Bào, Bích Đào Điệp Mộng, Hồng Mai Ánh Tuyết (bốn nữ), Vạn Ma Tướng Khải, Long Thần Giáng Thế, Hồng Trần Lãng Khách (hai nam); bộ riêng: Ngọc Thiền Hắc Y (Tạ Diệm, mã thuphong), Kim Ô, Dạ Yến Tường Vi (Ngụy Khi Sương), Tố Nguyệt (Ngụy Khi Sương, Tạ Đạo Uẩn), Kim Điệp, Băng Phách Ngọc Tiêu, Dạ Hồ Linh Diệm (Tần Tâm Từ), Bạch Lộc, Yên Vũ Mặc Tán, Tuyết Hồ Vân Thường, Bích Hải Triều Sinh (Tạ Đạo Uẩn), Tinh Hà, Tinh Hoàn Huyễn Mộng, Trúc Ảnh Kim Mặc (Dục Hồng Nhan), Tử Vi (Cơ Vân Đào); đợt 28: Thanh Loan Vũ Y (Tần Tâm Từ), Kim Sa Vũ Lạp (Ngụy Khi Sương), Lam Tinh Ngân Sa (Dục Hồng Nhan), Tố Y Trà Vận (Dục Hồng Nhan), Hải Nguyệt Phi Thiên (Tạ Đạo Uẩn), Nguyệt Nha Thiên Nga (Tần Tâm Từ), Phỉ Thúy Khổng Tước (Dục Hồng Nhan), Ngân Tuyến Sương Hoa (Ngụy Khi Sương), Thiên Quang Vô Tướng (Tạ Đạo Uẩn), Xích Châu San Hô (Ngụy Khi Sương), Xuân Yến Đào Sa (Tần Tâm Từ), Thiên Thanh Hạc Vũ (Tạ Đạo Uẩn), Cẩm Lý Lưu Vân (Tạ Đạo Uẩn), Hải Đường Xuân Túy (Tần Tâm Từ); đợt 35: Hồng Trần Dạ Yến (Dục Hồng Nhan, Tạ Đạo Uẩn), Mặc Kim Thư Sam (Dục Hồng Nhan, Tạ Đạo Uẩn), Tinh Lộ Lưu Sa (Ngụy Khi Sương), Kim Linh Hồng Tuyến (Tần Tâm Từ), Kim Hạnh Thu Ca (Ngụy Khi Sương), U Lan Dạ Điệp (Dục Hồng Nhan), Huyền Sa Dạ Ảnh (Tần Tâm Từ); đợt 34: Ngân Nguyệt Đoạn Y (Dục Hồng Nhan), Ngân Lang Tuyết Cừu (Dục Hồng Nhan), Thiên Kỳ Ngân Vũ (Dục Hồng Nhan), Tử Đằng Thánh Y (Tần Tâm Từ), Hồng Phong Kim Giáp (Tần Tâm Từ), Lê Hoa Vân Cẩm (Tạ Đạo Uẩn, Ngụy Khi Sương), Thiền Tâm Ngọc Địch (Tạ Đạo Uẩn), Đan Thanh Họa Ảnh (Tạ Đạo Uẩn), Đô Thị Tu Tiên (Tạ Đạo Uẩn), Kim Liên Bảo Kính (Ngụy Khi Sương), Thương Lan Kiếm Vũ (Ngụy Khi Sương), Xích Văn Huyền Bào (Tạ Diệm). Trừ Tiên Y, bộ nào cũng giảm 8% sát thương phải nhận và hiệu ứng riêng (olmuc.js). Mỗi nhân vật một kiểu riêng. Bộ nào cũng đổi màu đánh thường (olnhuom.js) và có danh hiệu chữ đi kèm (olchu.js). Hình trong trận là bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny, js/olvk.js).
-import { bus } from './core.js?v=515327';
-import { ui, button, toast, note } from './ui.js?v=515327';
-import { save } from './quest.js?v=515327';
-import { txt, GOLD, INK, DIM } from './olui.js?v=515327';
-import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=515327';
-import { cell } from './olart.js?v=515327';
-import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=515327';
-import { tach } from './olngu.js?v=515327';
-import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=515327';
-import { ptCos, ptTen, ptSan, ptBang, ptNut } from './olphap.js?v=515327';
+import { bus } from './core.js?v=551800';
+import { ui, button, toast, note } from './ui.js?v=551800';
+import { save } from './quest.js?v=551800';
+import { txt, GOLD, INK, DIM } from './olui.js?v=551800';
+import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=551800';
+import { cell } from './olart.js?v=551800';
+import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=551800';
+import { tach } from './olngu.js?v=551800';
+import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=551800';
+import { ptCos, ptTen, ptSan, ptBang, ptNut } from './olphap.js?v=551800';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 // ma: chữ đầu trong mã ngoại hình gửi cho người khác (olvk.js) · art: tờ hình lớn 6 nhân vật · nm: tên riêng của từng nhân vật
@@ -76,11 +76,11 @@ export const COS = {
   lamtinh: { name: 'Lam Tinh Ngân Sa', l: ['Lam Tinh', 'Ngân Sa'], ma: 'r', art: 'olu_ch_lamtinh', cls: ['duchongnhan'], col: '#bfeefa', lc: [70, 190, 220], hat: [[200, 248, 255], [226, 220, 255]], tt: 400, gold: 1800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: vòng bạc chạm hoa nạm tám viên lam tinh sau lưng, dải sa tanh trắng tung bay, lam tinh và trăng bạc lượn quanh, vòng tinh trận dưới chân, mỗi bước nở một ngôi sao lam.',
     nm: { duchongnhan: 'Lam Tinh Thánh Nữ' }, d: { duchongnhan: 'Vương miện bạc nạm lam tinh, vai trần, đai tay ngọc lam, váy sa tanh trắng ánh tím, trượng bạc lam tinh.' } },
   tratien: { name: 'Tố Y Trà Vận', l: ['Tố Y', 'Trà Vận'], ma: 'n', art: 'olu_ch_tratien', cls: ['duchongnhan'], col: '#e6eef4', lc: [150, 180, 206], hat: [[255, 255, 255], [206, 222, 236]], tt: 400, gold: 1800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: hai làn khói trà cuộn thành vòng kết hoa trà trắng sau lưng, dải lụa trắng mộc tung bay, bướm trắng lượn quanh, vòng sóng trà dưới chân, mỗi bước nở một đóa hoa trà bốc khói.',
-    nm: { duchongnhan: 'Trúc Lâm Trà Tiên' }, d: { duchongnhan: 'Tóc đen buộc dải lụa trắng, áo lụa trắng trơn tay rộng, váy xếp lam nhạt, tay cầm đại chổi trà trúc vàng.' } },
+    nm: { duchongnhan: 'Trúc Lâm Trà Tiên' }, d: { duchongnhan: 'Tóc đen buộc dải lụa trắng, áo lụa trắng trơn tay rộng, váy xếp lam nhạt, tay cầm ngọc trượng hoa trà trắng.' } },
   phithien: { name: 'Hải Nguyệt Phi Thiên', l: ['Hải Nguyệt', 'Phi Thiên'], ma: 'r', art: 'olu_ch_phithien', cls: ['tadaouan'], col: '#d8c4ff', lc: [120, 110, 230], hat: [[236, 206, 255], [255, 220, 130]], tt: 400, gold: 1800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: vầng kim hoàn cánh sen lửa lam như bích họa sau lưng, dải lụa phi thiên ba màu tung bay, đàn vàng và chuông nhỏ lượn quanh, vòng sen dưới chân, mỗi bước ngân một vòng chuông vàng.',
-    nm: { tadaouan: 'Phi Thiên Vũ Cơ' }, d: { tadaouan: 'Tóc bạc gợn sóng cài trăng vàng, áo yếm trắng, khăn hông đồng vàng, váy lam sóng bạc, quyền trượng trăng.' } },
+    nm: { tadaouan: 'Phi Thiên Vũ Cơ' }, d: { tadaouan: 'Tóc bạc búi cao cài kim sức, áo yếm trắng, lụa hồng lam vắt tay, khăn hông đồng vàng, váy lam xẻ tà, quyền trượng trăng.' } },
   thiennga: { name: 'Nguyệt Nha Thiên Nga', l: ['Nguyệt Nha', 'Thiên Nga'], ma: 'n', art: 'olu_ch_thiennga', cls: ['tantamtu'], col: '#e8f4ff', lc: [150, 196, 240], hat: [[255, 255, 255], [190, 224, 255]], tt: 400, gold: 1800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: đôi cánh thiên nga trắng vỗ nhịp dưới vành trăng bạc sau lưng, dải lụa lông vũ tung bay, thiên nga ánh sáng lượn quanh, vòng lông vũ trăng nước dưới chân, mỗi bước dậy một vòng sóng bạc.',
-    nm: { tantamtu: 'Tuyết Vũ Thiên Nga' }, d: { tantamtu: 'Tóc tuyết gợn sóng, cánh thiên nga bên thái dương, váy ba tầng lông vũ đuôi dài, nơ bạc, kiếm lông vũ.' } },
+    nm: { tantamtu: 'Tuyết Vũ Thiên Nga' }, d: { tantamtu: 'Tóc tuyết gợn sóng, cánh thiên nga bên thái dương, váy lông vũ ngắn trước dài sau, đai bạc trăng khuyết, kiếm thiên nga.' } },
   khongtuoc: { name: 'Phỉ Thúy Khổng Tước', l: ['Phỉ Thúy', 'Khổng Tước'], ma: 'o', art: 'olu_ch_khongtuoc', cls: ['duchongnhan'], col: '#9ff0c0', lc: [30, 170, 120], hat: [[150, 255, 200], [255, 216, 120]], tt: 400, gold: 1800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: đuôi khổng tước xòe rộng lay động sau lưng, dải lụa lục mắt công tung bay, tiểu khổng tước lượn quanh, vòng mắt công kim lục dưới chân, mỗi bước xòe một quạt lông công.',
     nm: { duchongnhan: 'Khổng Tước Nữ Hoàng' }, d: { duchongnhan: 'Mũ vàng bảy lông công, vai trần, đai tay lông vũ, váy ngà thêu kim tuyến gấu mắt công, trượng khổng tước.' } },
   suonghoa: { name: 'Ngân Tuyến Sương Hoa', l: ['Ngân Tuyến', 'Sương Hoa'], ma: 'n', art: 'olu_ch_suonghoa', cls: ['nguykhisuong'], col: '#cfeaff', lc: [90, 170, 240], hat: [[224, 246, 255], [150, 200, 255]], tt: 400, gold: 1800000, b: { atk: 0.03, hp: 0.03, defp: 0.03, red: 0.08 }, rieng: 'Riêng bộ này: đóa băng hoa sáu cánh khổng lồ sau lưng, dải lụa băng viền sương tung bay, bướm băng lượn quanh, vòng sương hoa dưới chân, mỗi bước kết một ngôi sao tuyết.',
