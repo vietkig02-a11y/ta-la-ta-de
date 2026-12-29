@@ -7,7 +7,7 @@
 //  · Đang chơi mà máy khác lưu đè (409) thì máy này ngừng gửi và báo tải lại trang, không tự ghi đè lên nhau
 //  Trạng thái tt: 'cho' chưa so được với máy chủ · 'ok' · 'lech' máy khác vừa lưu · 'het' phiên hết hạn · 'tuchoi' máy chủ không nhận bản lưu
 // ============================================================
-import { OL_GOOGLE_ID, OL_CLOUD } from './olcfg.js?v=508477';
+import { OL_GOOGLE_ID, OL_CLOUD } from './olcfg.js?v=515327';
 
 const CLOUD = String(OL_CLOUD || '').replace(/\/+$/, ''), O = 3, NHIP = 30000;
 export const ggOn = () => !!(OL_GOOGLE_ID && CLOUD), mkOn = () => !!CLOUD;

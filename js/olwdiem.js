@@ -4,25 +4,25 @@
 //  · Bảng xếp hạng theo TỔNG điểm đã tích lũy (tiêu điểm không mất hạng). Người khác trên bảng do máy điều khiển, điểm tăng dần theo ngày
 //  · Bảng kết quả cuối trận có danh sách công thần của cả trận
 // ============================================================
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=508477';
-import { bus, W, H, assets, isBmp } from './core.js?v=508477';
-import { ui, button, toast, note, portrait } from './ui.js?v=508477';
-import { save } from './quest.js?v=508477';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=508477';
-import { art, cell, cover } from './olart.js?v=508477';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q, ogRollQ } from './olgear.js?v=508477';
-import { AO, GIA, capAo, aoIc, noiCS } from './olnghe.js?v=508477';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=508477';
-import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=508477';
-import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=508477';
-import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=508477';
-import { nameOf, heroOf, inspectBot, rng } from './olbot.js?v=508477';
-import { drawPlaque, TB } from './oldanh.js?v=508477';
-import { instLeave } from './olinst.js?v=508477';
-import { HX } from './olx.js?v=508477';
-import { BUOC, ghOf } from './oldv.js?v=508477';
-import { HIEM_BY, hiemIcon } from './olpham.js?v=508477';
-import { giveMat } from './olbreak.js?v=508477';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=515327';
+import { bus, W, H, assets, isBmp } from './core.js?v=515327';
+import { ui, button, toast, note, portrait } from './ui.js?v=515327';
+import { save } from './quest.js?v=515327';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=515327';
+import { art, cell, cover } from './olart.js?v=515327';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q, ogRollQ } from './olgear.js?v=515327';
+import { AO, GIA, capAo, aoIc, noiCS } from './olnghe.js?v=515327';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=515327';
+import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=515327';
+import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=515327';
+import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=515327';
+import { nameOf, heroOf, inspectBot, rng } from './olbot.js?v=515327';
+import { drawPlaque, TB } from './oldanh.js?v=515327';
+import { instLeave } from './olinst.js?v=515327';
+import { HX } from './olx.js?v=515327';
+import { BUOC, ghOf } from './oldv.js?v=515327';
+import { HIEM_BY, hiemIcon } from './olpham.js?v=515327';
+import { giveMat } from './olbreak.js?v=515327';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), now = () => performance.now();
 export const wic = (ctx, i, x, y, s, a = 1) => { const im = art('olu_wic'); if (!im) return false; const w = im.width / 4; ctx.save(); ctx.globalAlpha *= a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (i % 4) * w, (i >> 2) * w, w, w, x, y, s, s); ctx.restore(); return true; };   // tờ biểu tượng olu_wic 4 × 4

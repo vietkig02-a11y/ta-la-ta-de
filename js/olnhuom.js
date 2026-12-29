@@ -2,7 +2,7 @@
 //  Mặc trang phục nào thì tranh đánh thường (16 khung Gemini vẽ, nét chém của kiếm sư, đòn của thú cưỡi) đổi sang màu của trang phục đó:
 //  giữ nguyên nét vẽ, độ sáng tối của từng điểm ảnh được đưa qua dải màu của bộ đồ. Dựng một lần rồi giữ lại, chia nhỏ theo nhịp để không khựng máy.
 //  Thủy Mặc: thân mực đen, viền và lõi sáng tím nhạt · Huyết Mặc: đỏ huyết viền mực · Vạn Hóa Tiên Y: mỗi nhân vật một màu theo bộ của mình
-import { gfx, assets } from './core.js?v=508477';
+import { gfx, assets } from './core.js?v=515327';
 
 const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía sau, đậm bao nhiêu
   m: { h: [168, 152, 255, 0.62], d: [[0, 9, 7, 18], [0.34, 16, 13, 30], [0.56, 46, 36, 92], [0.74, 142, 122, 250], [0.88, 224, 216, 255], [1, 255, 255, 255]] },
@@ -70,6 +70,16 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   otadaouan: { h: [90, 160, 240, 0.42], d: [[0, 16, 40, 90], [0.28, 60, 130, 210], [0.52, 140, 204, 255], [0.76, 255, 226, 220], [1, 255, 255, 255]] },
   ptadaouan: { h: [250, 120, 90, 0.42], d: [[0, 90, 16, 20], [0.28, 214, 64, 52], [0.52, 255, 140, 110], [0.76, 190, 232, 255], [1, 255, 255, 255]] },
   ptantamtu: { h: [240, 110, 110, 0.44], d: [[0, 84, 14, 30], [0.28, 200, 62, 80], [0.52, 255, 142, 130], [0.76, 255, 226, 150], [1, 255, 255, 244]] },
+  // đợt 35: Hồng Trần Dạ Yến · Mặc Kim Thư Sam · Tinh Lộ Lưu Sa · Kim Linh Hồng Tuyến · Kim Hạnh Thu Ca · U Lan Dạ Điệp · Huyền Sa Dạ Ảnh
+  '1duchongnhan': { h: [220, 40, 60, 0.46], d: [[0, 50, 0, 10], [0.28, 150, 16, 34], [0.52, 236, 60, 76], [0.76, 255, 196, 140], [1, 255, 248, 236]] },
+  '1tadaouan': { h: [220, 40, 60, 0.46], d: [[0, 50, 0, 10], [0.28, 150, 16, 34], [0.52, 236, 60, 76], [0.76, 255, 196, 140], [1, 255, 248, 236]] },
+  '2duchongnhan': { h: [230, 180, 140, 0.42], d: [[0, 40, 24, 16], [0.28, 130, 84, 62], [0.52, 226, 166, 128], [0.76, 255, 236, 206], [1, 255, 255, 250]] },
+  '2tadaouan': { h: [230, 180, 140, 0.42], d: [[0, 40, 24, 16], [0.28, 130, 84, 62], [0.52, 226, 166, 128], [0.76, 255, 236, 206], [1, 255, 255, 250]] },
+  pnguykhisuong: { h: [160, 214, 244, 0.42], d: [[0, 16, 36, 60], [0.28, 84, 140, 186], [0.52, 176, 220, 244], [0.76, 255, 240, 196], [1, 255, 255, 255]] },
+  utantamtu: { h: [240, 50, 50, 0.46], d: [[0, 60, 0, 6], [0.28, 180, 20, 24], [0.52, 252, 84, 70], [0.76, 255, 220, 130], [1, 255, 252, 240]] },
+  wnguykhisuong: { h: [250, 180, 50, 0.46], d: [[0, 60, 30, 4], [0.28, 170, 96, 20], [0.52, 248, 184, 60], [0.76, 220, 176, 255], [1, 255, 252, 236]] },
+  lduchongnhan: { h: [100, 80, 230, 0.46], d: [[0, 16, 8, 60], [0.28, 62, 44, 160], [0.52, 132, 116, 246], [0.76, 166, 220, 255], [1, 250, 250, 255]] },
+  wtantamtu: { h: [150, 90, 220, 0.46], d: [[0, 18, 6, 36], [0.28, 80, 40, 130], [0.52, 168, 114, 240], [0.76, 226, 214, 250], [1, 255, 255, 255]] },
   // đợt 34: Ngân Nguyệt Đoạn Y · Ngân Lang Tuyết Cừu · Thiên Kỳ Ngân Vũ · Tử Đằng Thánh Y · Hồng Phong Kim Giáp · Lê Hoa Vân Cẩm · Thiền Tâm Ngọc Địch · Đan Thanh Họa Ảnh · Đô Thị Tu Tiên · Kim Liên Bảo Kính · Thương Lan Kiếm Vũ · Xích Văn Huyền Bào
   gduchongnhan: { h: [190, 176, 226, 0.42], d: [[0, 44, 36, 66], [0.28, 128, 110, 170], [0.52, 202, 190, 234], [0.76, 240, 232, 252], [1, 255, 255, 255]] },
   iduchongnhan: { h: [150, 176, 210, 0.42], d: [[0, 24, 30, 44], [0.28, 90, 112, 146], [0.52, 170, 194, 222], [0.76, 232, 240, 250], [1, 255, 255, 255]] },
@@ -93,7 +103,7 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   xtadaouan: { h: [30, 70, 190, 0.5], d: [[0, 6, 14, 60], [0.3, 24, 64, 170], [0.55, 70, 146, 250], [0.78, 176, 222, 255], [1, 255, 255, 255]] },
 };
 // mã màu của một người: of là mô tả trang phục (chữ đầu: t Tiên Y, m Thủy Mặc, h Huyết Mặc, x hình ma tu), còn lại thì trống
-export const nhMa = (of, cls) => { const c = of && of[0]; return c && 'mhsdz'.includes(c) ? c : c && 'txqvabcefgilrnopuwy'.includes(c) && M[c + cls] ? c + cls : ''; };
+export const nhMa = (of, cls) => { const c = of && of[0]; return c && 'mhsdz'.includes(c) ? c : c && 'txqvabcefgilrnopuwy12'.includes(c) && M[c + cls] ? c + cls : ''; };
 const LUT = {}, KHO = new Map(), HANG = []; let chay = false;
 const lut = ma => LUT[ma] || (LUT[ma] = (() => { const D = M[ma].d, L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const v = i / 255; let j = 1; while (j < D.length - 1 && D[j][0] < v) j++; const a = D[j - 1], b = D[j], k = Math.max(0, Math.min(1, (v - a[0]) / (b[0] - a[0]))); for (let c = 0; c < 3; c++) L[i * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * k; } return L; })());
 const nhip = f => { if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(f, { timeout: 40 }); else setTimeout(f, 16); };
