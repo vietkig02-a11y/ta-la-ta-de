@@ -1,7 +1,7 @@
 // TỰ LƯU BẢN ĐỒ VÀO GAME (chỉ trang sửa bản đồ dùng): ghi thẳng bản sửa vào kho GitHub của game
 //  · Chủ game tạo một khóa GitHub chỉ có quyền ghi kho này rồi dán vào đây một lần; khóa nằm trong trình duyệt của máy ấy, không gửi đi đâu ngoài api.github.com
 //  · Sửa xong 12 giây không đụng tới nữa thì đăng, hai lần đăng cách nhau ít nhất 90 giây (nhiều bản đồ gộp một lần). Đóng trang giữa chừng: danh sách chờ còn đó, lần sau mở trang đăng tiếp
-import { ME_DIR, bam } from './mapedits.js?v=598844';
+import { ME_DIR, bam } from './mapedits.js?v=599817';
 export const KHO = 'vietkig02-a11y/ta-la-ta-de', NHANH = 'main';
 const API = 'https://api.github.com/repos/' + KHO, KK = 'tld_gh_khoa', KC = 'tld_gh_cho';
 export const TAO = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: 'Sua ban do Ta La Ta De', description: 'Trang sua ban do tu luu vao game', target_name: KHO.split('/')[0], expires_in: '365', contents: 'write' });

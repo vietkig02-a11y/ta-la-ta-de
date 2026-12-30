@@ -6,9 +6,9 @@
 //  · coilDragon : vẽ hai lượt, lượt sau cột rồi lượt trước cột → cột sáng xuyên giữa các vòng thân
 //  · orbitDragon(s): bay vòng ra trước rồi khuất ra sau, một con hay nhiều con nối đuôi nhau
 // ============================================================
-import { gfx } from './core.js?v=598844';
-import { skImg } from './olskfx.js?v=598844';
-import { rongVeDung, cuonCot, bayVong, rongVeBo } from './olrongve.js?v=598844';
+import { gfx } from './core.js?v=599817';
+import { skImg } from './olskfx.js?v=599817';
+import { rongVeDung, cuonCot, bayVong, rongVeBo } from './olrongve.js?v=599817';
 
 export const RONG_V = { p: 'kr_v', m: 'kr_vm' }, RONG_B = { p: 'kr_b', m: 'kr_bm' };
 const TAU = Math.PI * 2;
