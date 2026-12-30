@@ -3,18 +3,18 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { gemTru, gemGanKhoa } from './olkhoa.js?v=630681';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=630681';
-import { cell } from './olart.js?v=630681';
-import { W, H, bus, assets } from './core.js?v=630681';
-import { addText, pfx } from './combat.js?v=630681';
-import { ui, button, toast, note, FONT } from './ui.js?v=630681';
-import { save } from './quest.js?v=630681';
-import { capTrum } from './olluat.js?v=630681';
-import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=630681';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=630681';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=630681';
-import { ogState, ogMake, ogGive, ogName, ogTierOfLv, OG_Q, OG_SLOTS, laThem } from './olgear.js?v=630681';
+import { gemTru, gemGanKhoa } from './olkhoa.js?v=634233';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=634233';
+import { cell } from './olart.js?v=634233';
+import { W, H, bus, assets } from './core.js?v=634233';
+import { addText, pfx } from './combat.js?v=634233';
+import { ui, button, toast, note, FONT } from './ui.js?v=634233';
+import { save } from './quest.js?v=634233';
+import { capTrum } from './olluat.js?v=634233';
+import { PNU, olExpNeed, olXp, olXpPt, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=634233';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=634233';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=634233';
+import { ogState, ogMake, ogGive, ogName, ogTierOfLv, OG_Q, OG_SLOTS, laThem } from './olgear.js?v=634233';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -31,8 +31,8 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=630681';
-import { pillOf } from './olvital.js?v=630681';
+import { olBossOf } from './olquai.js?v=634233';
+import { pillOf } from './olvital.js?v=634233';
 // =================== NGỌC ===================
 // v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 80% của trang bị)
 export const GEMS = [
@@ -161,7 +161,7 @@ function matDrop(st, id, x, y) {
 bus.on('enemy_dead', ({ e }) => {
   const game = G(); if (!game || !game._dg || !e || !e._dgMob || e._dgPaid) return; e._dgPaid = true;
   const st = game.state, o = olState(st), k = e.olKind || 'mob', R = Math.random;
-  if (k !== 'boss') { const v = Math.max(1, Math.round(olExpNeed(o.lv) * DG.expPct)); olGainExp(game, v, true); addText(e.x, e.y - 172, `+${fmt(v)} kinh nghiệm`, '#c9f3ff', 14); }
+  if (k !== 'boss') { const v = olXp(o, olExpNeed(o.lv) * DG.expPct); olGainExp(game, v, true); addText(e.x, e.y - 172, `+${fmt(v)} kinh nghiệm`, '#c9f3ff', 14); }
   if (k === 'boss') { dgDrop(st, 'tllenh', 8, e.x - 50, e.y); dgDrop(st, 'ngodao', 1, e.x, e.y + 20); dgDrop(st, 'taytuy', 1, e.x + 50, e.y); matDrop(st, 'da_mm', e.x + 90, e.y + 10); dgDrop(st, 'phuongvu', 2, e.x - 90, e.y + 16); }
   else if (k === 'elite') { if (R() < 0.3) dgDrop(st, 'phuongvu', 1, e.x - 56, e.y + 14); if (R() < 0.6) dgDrop(st, 'tllenh', 1 + (R() < 0.5 ? 1 : 0), e.x - 30, e.y); if (R() < 0.25) dgDrop(st, 'ngodao', 1, e.x + 30, e.y); if (R() < 0.1) dgDrop(st, 'taytuy', 1, e.x, e.y + 20); if (R() < 0.3) matDrop(st, 'da_mm', e.x + 50, e.y + 10); }
   else { if (R() < 0.015) dgDrop(st, 'phuongvu', 1, e.x - 46, e.y + 12); if (R() < 0.25) dgDrop(st, 'tllenh', 1, e.x - 24, e.y); if (R() < 0.025) dgDrop(st, 'ngodao', 1, e.x + 24, e.y); if (R() < 0.012) dgDrop(st, 'taytuy', 1, e.x, e.y + 18); if (R() < 0.04) matDrop(st, 'da_mm', e.x + 40, e.y); if (R() < 0.008) matDrop(st, 'bua_bh', e.x - 40, e.y); }
@@ -194,7 +194,7 @@ function dgEnd(game, win) {
   for (const e of game.enemies) if (e.group === 'ol') e.dead = true, e.deadT = 9;
   const floor = win ? DG.floors : Math.max(0, D.wave - 1); dg.top = Math.max(dg.top || 0, floor);
   if (win) { bus.emit('ol_dg_win');
-    const exp = Math.round(olExpNeed(o.lv) * 0.1), gold = dgGold(o.lv), stone = 20;
+    const exp = olXp(o, olExpNeed(o.lv) * 0.1), gold = dgGold(o.lv), stone = 20;
     o.gold += Math.round(gold * (globalThis.__olPetGold ? globalThis.__olPetGold(o) : 1)); ogState(st).stone += stone; const gems = [randGem(o.lv >= 18 ? 2 : 1), randGem(o.lv >= 18 ? 2 : 1), randGem(1)]; gems.forEach(k => giveGem(st, k));
     const it = ogMake(st, null, ogTierOfLv(o.lv), Math.random() < 0.25 ? 4 : 3); ogGive(game, it, p.x, p.y); o.items.tllenh = (o.items.tllenh || 0) + 10; o.items.phuongvu = (o.items.phuongvu || 0) + 1; o.items.thanmoc = (o.items.thanmoc || 0) + 6;
     olGainExp(game, exp); const used = Math.round(DG.time - D.t); dg.best = dg.best ? Math.min(dg.best, used) : used;
@@ -248,9 +248,9 @@ export function dgBody(ctx, game, x, y, w) {
   const L = [
     'Một mình vượt 10 tầng trong Luận Võ Đài. Tầng sau mạnh hơn tầng trước (máu, công, thủ).',
     `Quái cấp ${o.lv}: ${m.mobs.slice(0, 3).map(x => x[1]).join(', ')}… · tầng 10 có ${(m.boss || olBossOf(o.lv))[1]} trấn ải.`,
-    `Mỗi quái hạ được: +${fmt(Math.round(olExpNeed(o.lv) * DG.expPct))} kinh nghiệm (1,5% cấp hiện tại). Đồ rơi nhiều hơn ngoài bãi.`,
+    `Mỗi quái hạ được: +${fmt(olXp(o, olExpNeed(o.lv) * DG.expPct))} kinh nghiệm (${olXpPt(DG.expPct, o.lv)} cấp hiện tại). Đồ rơi nhiều hơn ngoài bãi.`,
     'Chỉ trong phó bản: Phượng Vũ, Ngộ Đạo Đan, Tẩy Tủy Đan, Thí Luyện Lệnh. Giới hạn 10 phút, gục ngã có thể hồi sinh đi tiếp.',
-    `Thưởng đủ 10 tầng: +10% kinh nghiệm, ${fmt(dgGold(o.lv))} bạc, 20 đá, 3 ngọc, 10 lệnh, 1 Phượng Vũ, 1 trang bị Huyền/Địa phẩm.`,
+    `Thưởng đủ 10 tầng: +${olXpPt(0.1, o.lv)} kinh nghiệm, ${fmt(dgGold(o.lv))} bạc, 20 đá, 3 ngọc, 10 lệnh, 1 Phượng Vũ, 1 trang bị Huyền/Địa phẩm.`,
   ];
   L.forEach((s, i) => text(ctx, s, x, y + 14 + i * 28, 14.5, i === 2 || i === 4 ? '#ffe9b0' : INK, { max: w }));
   text(ctx, `Lượt còn hôm nay: ${d.left}/${DG.perDay}${d.top ? ` · cao nhất tầng ${d.top}` : ''}${d.best ? ` · nhanh nhất ${Math.floor(d.best / 60)}:${String(d.best % 60).padStart(2, '0')}` : ''}`, x, y + 168, 16, d.left ? '#9fe68a' : '#ff9a7a', { bold: true });

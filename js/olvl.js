@@ -7,22 +7,22 @@
 //  · Vòng Trung Lập quanh chỗ dịch chuyển và chợ: không ai đánh được ai · dưới cấp 10 chưa theo đạo nào nên không dính vào
 //  · Bị hạ mất 3% điểm đang có, không mất kinh nghiệm, không tính điểm đồ sát
 // ============================================================
-import { bus, gfx, W, H } from './core.js?v=630681';
-import './data.js?v=630681';
-import { addText, addFx } from './combat.js?v=630681';
-import { ui, button, toast, note, FONT } from './ui.js?v=630681';
-import { save } from './quest.js?v=630681';
-import { txt, panel, INK, DIM } from './olui.js?v=630681';
-import { label } from './nhe.js?v=630681';
-import { OL_MAPS, olMobGold, olMobExp } from './oldata.js?v=630681';
-import { olGainExp } from './online.js?v=630681';
-import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState } from './olgear.js?v=630681';
-import { Hero, botFit, heroOf, rng, drawHero, topOf, brOf } from './olbot.js?v=630681';
-import { findPath, walkable, los } from './olnav.js?v=630681';
-import { skPreloadFar } from './olskfx.js?v=630681';
-import { teleOut } from './oltele.js?v=630681';
-import { HX } from './olx.js?v=630681';
-import { ghOf, daoCua, diem, bac, addDiem, DV_ATK, PT_NAME, PT_COL, daoIcon, haGuc } from './oldv.js?v=630681';
+import { bus, gfx, W, H } from './core.js?v=634233';
+import './data.js?v=634233';
+import { addText, addFx } from './combat.js?v=634233';
+import { ui, button, toast, note, FONT } from './ui.js?v=634233';
+import { save } from './quest.js?v=634233';
+import { txt, panel, INK, DIM } from './olui.js?v=634233';
+import { label } from './nhe.js?v=634233';
+import { OL_MAPS, olMobGold, olMobExp, olXp } from './oldata.js?v=634233';
+import { olGainExp } from './online.js?v=634233';
+import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState } from './olgear.js?v=634233';
+import { Hero, botFit, heroOf, rng, drawHero, topOf, brOf } from './olbot.js?v=634233';
+import { findPath, walkable, los } from './olnav.js?v=634233';
+import { skPreloadFar } from './olskfx.js?v=634233';
+import { teleOut } from './oltele.js?v=634233';
+import { HX } from './olx.js?v=634233';
+import { ghOf, daoCua, diem, bac, addDiem, DV_ATK, PT_NAME, PT_COL, daoIcon, haGuc } from './oldv.js?v=634233';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.25);
@@ -129,7 +129,7 @@ const roi = (game, a) => {   // chiến lợi phẩm của người bị hạ
 };
 function minhHa(game, a) {   // người chơi hạ được một người
   const o = game.state.ol, h = a.h, gap = h.lv - o.lv, k = V.kl[h.id] = (V.kl[h.id] || 0) + 1, base = gap < -10 ? 1 : gap < -5 ? 5 : 10 + clamp(gap, 0, 8), br = daoCua(o); haGuc(game);
-  const bacV = Math.round(olMobGold(h.lv) * 30 * rand(0.8, 1.2)); o.gold += bacV; addText(a.x, a.y - 170, `+${fmt(bacV)} bạc`, '#ffd76a', 17); olGainExp(game, Math.round(olMobExp(h.lv) * 18 * (gap < -10 ? 0.1 : 1)), true); roi(game, a);
+  const bacV = Math.round(olMobGold(h.lv) * 30 * rand(0.8, 1.2)); o.gold += bacV; addText(a.x, a.y - 170, `+${fmt(bacV)} bạc`, '#ffd76a', 17); olGainExp(game, olXp(o, olMobExp(h.lv) * 18 * (gap < -10 ? 0.1 : 1)), true); roi(game, a);
   if (br && br !== h.br) addDiem(o, Math.max(1, base * (a.san ? 1.6 : 1) * 0.6 ** (k - 1)), `hạ ${h.n}`); const g = ghOf(o); g.ha = (g.ha || 0) + 1; bus.emit('ol_vl_ha', { h, a, dao: h.br });
   // giá đầu của mình tăng theo số người đã hạ
   g.dau = g.dau || { v: 0, t: Date.now() }; if (a.san) say(`Đánh lui thợ săn ${h.n}!`, '#9fe68a'); else { g.dau.v += Math.round(olMobGold(o.lv) * 22); g.dau.t = Date.now(); }

@@ -4,20 +4,20 @@
 // · Trong thành: hồi mỗi giây 4% · Thiền định (X, đứng yên ngoài giao chiến): hồi mỗi giây 3% và tích lũy một chút kinh nghiệm
 // · Đan dược hồi dần một lượng cố định trong 3 giây (cao nhất 30.000 khí huyết, 10.000 chân khí), mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
-import { W, H, bus, input } from './core.js?v=630681';
-import { addText, addFx } from './combat.js?v=630681';
-import { ui, button, FONT } from './ui.js?v=630681';
-import { save } from './quest.js?v=630681';
-import { dtHeal } from './oldt.js?v=630681';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olCap } from './oldata.js?v=630681';
-import { olGainExp } from './online.js?v=630681';
-import { cell } from './olart.js?v=630681';
-import { dressOf, laCos } from './olvk.js?v=630681';
-import { veNgoi, ngoiSan } from './olthu.js?v=630681';
-import { phuNoHeal, phuHeal, phuHoi } from './olphu.js?v=630681';
-import { petPot } from './olpetd.js?v=630681';
-import { ncPot } from './olnc.js?v=630681';
-import { healK } from './olpvp.js?v=630681';
+import { W, H, bus, input } from './core.js?v=634233';
+import { addText, addFx } from './combat.js?v=634233';
+import { ui, button, FONT } from './ui.js?v=634233';
+import { save } from './quest.js?v=634233';
+import { dtHeal } from './oldt.js?v=634233';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olXp, olCap } from './oldata.js?v=634233';
+import { olGainExp } from './online.js?v=634233';
+import { cell } from './olart.js?v=634233';
+import { dressOf, laCos } from './olvk.js?v=634233';
+import { veNgoi, ngoiSan } from './olthu.js?v=634233';
+import { phuNoHeal, phuHeal, phuHoi } from './olphu.js?v=634233';
+import { petPot } from './olpetd.js?v=634233';
+import { ncPot } from './olnc.js?v=634233';
+import { healK } from './olpvp.js?v=634233';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -35,7 +35,7 @@ export function vitalHit(p) { if (p) { const v = vs(p); v.ct = 0; v.sit = false;
 
 // ---------- THIỀN ĐỊNH: mỗi 10 giây nhận chừng sáu phần mười kinh nghiệm của một con quái cùng cấp (rất ít so với đi săn) ----------
 const THIEN_T = 10;
-export const thienExp = o => o.lv >= olCap(o) ? 0 : Math.max(1, Math.round(olMobExp(o.lv) * 0.6));
+export const thienExp = o => o.lv >= olCap(o) ? 0 : olXp(o, olMobExp(o.lv) * 0.6);
 export function thienToggle(game) {
   const p = game.player; if (!p || p.dead) return; const v = vs(p); if (v.sit) { v.sit = false; return; }
   if (game._inst || game._dg || game._kiep) return addText(p.x, p.y - 140, 'Trong trận không thể thiền định', '#ff9a7a', 15); if (v.ct < V.outT) return addText(p.x, p.y - 140, 'Đang giao chiến, không thể thiền định', '#ff9a7a', 15);

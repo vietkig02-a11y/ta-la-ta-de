@@ -5,20 +5,20 @@
 //    người chỉ một dáng ngồi thiền ghép lên chỗ đệm (ng_<nhân vật>.webp hình gốc · _t Vạn Hóa Tiên Y · _m Thủy Mặc Huyền Y · _h Huyết Mặc Tà Y · _q Kỳ Bào / Ma Tướng · _s Kiếm Tiên · _d Học Phủ · _x hình ma tu · đang hiện trang bị thì dùng bộ khung mặc đồ).
 //  · Cận chiến: đánh thường là đòn của thú, người vẫn ngồi yên, tầm xa hơn một chút (thuDanh). Đánh xa: người phóng đạn từ lưng thú.
 //  · Tung chiêu: người niệm chiêu hoặc vung binh khí trên lưng thú, thú vẫn bay / chạy. Quyền sư thủ quyền ngang hông rồi tung quyền.
-import { W, H, bus, input, gfx } from './core.js?v=630681';
-import { addFx } from './combat.js?v=630681';
-import { ui, button, toast, note } from './ui.js?v=630681';
-import { save } from './quest.js?v=630681';
-import { mountAtlas, dropMount } from './pets.js?v=630681';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=630681';
-import { linhIcon, cell, art } from './olart.js?v=630681';
-import { tach } from './olngu.js?v=630681';
-import { askBox } from './olbao.js?v=630681';
-import { OL_CLASSES } from './oldata.js?v=630681';
-import { showFx } from './olshow.js?v=630681';
-import { nhMa } from './olnhuom.js?v=630681';
-import { dressOf } from './olvk.js?v=630681';
-import { veDuoi, duoiTruoc, nhipDuoi, dauChan, loLung } from './olduoi.js?v=630681';
+import { W, H, bus, input, gfx } from './core.js?v=634233';
+import { addFx } from './combat.js?v=634233';
+import { ui, button, toast, note } from './ui.js?v=634233';
+import { save } from './quest.js?v=634233';
+import { mountAtlas, dropMount } from './pets.js?v=634233';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=634233';
+import { linhIcon, cell, art } from './olart.js?v=634233';
+import { tach } from './olngu.js?v=634233';
+import { askBox } from './olbao.js?v=634233';
+import { OL_CLASSES } from './oldata.js?v=634233';
+import { showFx } from './olshow.js?v=634233';
+import { nhMa } from './olnhuom.js?v=634233';
+import { dressOf } from './olvk.js?v=634233';
+import { veDuoi, duoiTruoc, nhipDuoi, dauChan, loLung } from './olduoi.js?v=634233';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const THU = [

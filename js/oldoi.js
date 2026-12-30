@@ -7,15 +7,15 @@
 //  · Giờ giáng thế của Yêu Đế thế giới dùng chung cho cả server (máu còn lại: olboss.js): một người hạ là cả giang hồ biết
 //  Mã quái e._nk: m<số> = điểm quái cố định · b<số> = trùm · còn lại = quái của phòng riêng, xe tiêu…
 // ============================================================
-import { bus } from './core.js?v=630681';
-import { ENEMIES } from './data.js?v=630681';
-import { addText } from './combat.js?v=630681';
-import { NET, netOn, netActors, onNet, toHere, toOne, toFast, myId, phong, isMate, nhipMang } from './olnet.js?v=630681';
-import { OL_BOSSMAP } from './oldata.js?v=630681';
-import { gioSv } from './olgio.js?v=630681';
-import { HX } from './olx.js?v=630681';
-import { spawnMob } from './online.js?v=630681';
-import { shot as olShot, bite as olBite } from './olfx.js?v=630681';
+import { bus } from './core.js?v=634233';
+import { ENEMIES } from './data.js?v=634233';
+import { addText } from './combat.js?v=634233';
+import { NET, netOn, netActors, onNet, toHere, toOne, toFast, myId, phong, isMate, nhipMang } from './olnet.js?v=634233';
+import { OL_BOSSMAP } from './oldata.js?v=634233';
+import { gioSv } from './olgio.js?v=634233';
+import { HX } from './olx.js?v=634233';
+import { spawnMob } from './online.js?v=634233';
+import { shot as olShot, bite as olBite } from './olfx.js?v=634233';
 
 const G = () => globalThis.__tldGame, T = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CHET = new Map(), GET = 2200;
 let gui = 0, sv = '';

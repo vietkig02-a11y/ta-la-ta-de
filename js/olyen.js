@@ -5,26 +5,26 @@
 //  · Người thật: mỗi máy giữ một bản, gặp nhau thì lấy số lớn hơn. Rương đôi: danh sách món có mã riêng, món đã lấy được ghi lại nên không thể lấy hai lần
 //  o.dl = { id, b: số đạo hữu máy, n, cls, br, lv, t: giây bên nhau, pb: lần vượt, nhan: đã có cặp nhẫn, ok: giờ thành thân, di: đang đi cùng, kho, xk }
 // ============================================================
-import { W, H, bus, gfx, input } from './core.js?v=630681';
-import { addText, addFx, drawAura } from './combat.js?v=630681';
-import { ui, button, toast, note, portrait } from './ui.js?v=630681';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=630681';
-import { save } from './quest.js?v=630681';
-import { HX } from './olx.js?v=630681';
-import { cell, art, cover } from './olart.js?v=630681';
-import { OL_CLASSES, OL_CLASS_IDS, OL_MAPS, OL_SAFE } from './oldata.js?v=630681';
-import { ogState, ogMake, ogIcon, ogName, ogTierOfLv, ogReq, ogBagMax } from './olgear.js?v=630681';
-import { Hero, botAt, botFit, botLv, nameOf, teamOf, teamToggle, laNam } from './olbot.js?v=630681';
-import { NET, onNet, toOne, toFast, toAll, moi, peer, peers, isMate, phong, myId, netOn, noiO } from './olnet.js?v=630681';
-import { hangCua, hKey, hTen, hCol, hIcon, hLay, hNhan, hSach, choTrong, NHOM } from './olhang.js?v=630681';
-import { askLine } from './olnhap.js?v=630681';
-import { askBox, serverNews } from './olbao.js?v=630681';
-import { walkable } from './olnav.js?v=630681';
-import { skBuff } from './olskfx.js?v=630681';
-import { olRefresh } from './online.js?v=630681';
-import { themNpc } from './olnpcm.js?v=630681';
-import { moThe } from './olthe.js?v=630681';
-import { setKhu } from './olcity.js?v=630681';
+import { W, H, bus, gfx, input } from './core.js?v=634233';
+import { addText, addFx, drawAura } from './combat.js?v=634233';
+import { ui, button, toast, note, portrait } from './ui.js?v=634233';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=634233';
+import { save } from './quest.js?v=634233';
+import { HX } from './olx.js?v=634233';
+import { cell, art, cover } from './olart.js?v=634233';
+import { OL_CLASSES, OL_CLASS_IDS, OL_MAPS, OL_SAFE } from './oldata.js?v=634233';
+import { ogState, ogMake, ogIcon, ogName, ogTierOfLv, ogReq, ogBagMax } from './olgear.js?v=634233';
+import { Hero, botAt, botFit, botLv, nameOf, teamOf, teamToggle, laNam } from './olbot.js?v=634233';
+import { NET, onNet, toOne, toFast, toAll, moi, peer, peers, isMate, phong, myId, netOn, noiO } from './olnet.js?v=634233';
+import { hangCua, hKey, hTen, hCol, hIcon, hLay, hNhan, hSach, choTrong, NHOM } from './olhang.js?v=634233';
+import { askLine } from './olnhap.js?v=634233';
+import { askBox, serverNews } from './olbao.js?v=634233';
+import { walkable } from './olnav.js?v=634233';
+import { skBuff } from './olskfx.js?v=634233';
+import { olRefresh } from './online.js?v=634233';
+import { themNpc } from './olnpcm.js?v=634233';
+import { moThe } from './olthe.js?v=634233';
+import { setKhu } from './olcity.js?v=634233';
 
 const sang = c => c.map(v => Math.round(v + (255 - v) * 0.5)), G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = c => `rgb(${c.join(',')})`, rid = () => Math.random().toString(36).slice(2, 9);
 export const YEN = { gio: 48 * 3600, pb: 3, nhan: 299, exp: 0.1, o: 60, lv: 20 };

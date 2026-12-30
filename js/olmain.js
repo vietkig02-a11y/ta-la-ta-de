@@ -1,27 +1,27 @@
 // NHIỆM VỤ CHÍNH bản Online: cốt truyện 9 hồi, 28 nhiệm vụ nhiều bước, cấp 1 → 100 (nội dung ở olcot.js).
 // NPC có dấu ! (giao) và ? (bước kế tiếp). "Chỉ đường": vẽ lối đi tới bước đang làm. "Tự đi": người tự chạy tới đó (omRoute).
 // Bước: gặp người · hạ quái · nhặt tang vật · xem xét hiện trường · giao đấu nhân vật cốt truyện · lựa chọn · làm một việc (rèn, đột phá)
-import { panel } from './olui.js?v=630681';
-import { W, H as SH, bus, input } from './core.js?v=630681';
-import { SCENES, CHARACTERS, ENEMIES, NPC_SPOTS } from './data.js?v=630681';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=630681';
-import { addFx, addText, pfx, fx } from './combat.js?v=630681';
-import { save } from './quest.js?v=630681';
-import { atlases } from './entities.js?v=630681';
-import { olExpNeed, OL_MAPS, OL_LOCKED, OL_ITEMS, OL_SECT, OL_REGION, OL_CLASSES, olHome, olDp } from './oldata.js?v=630681';
-import { OL_LOAI } from './olquai.js?v=630681';
-import { olGainExp, olState, spawnMob, statsNow } from './online.js?v=630681';
-import { judge } from './olluat.js?v=630681';
-import { ccOf } from './olcc.js?v=630681';
-import { skCast, skImg } from './olskfx.js?v=630681';
-import { drawMark, boomMark } from './olketlieu.js?v=630681';
-import { ogMake, ogGive, ogState, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=630681';
-import { spreadPoints, navSteer, navClear, walkable, los } from './olnav.js?v=630681';
-import { teleBusy } from './oltele.js?v=630681';
-import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=630681';
-import { art } from './olart.js?v=630681';
-import { OM, OM_HOI, OL_QITEMS, OL_QIC, OL_DICH, H, HS } from './olcot.js?v=630681';
-import { tach } from './olngu.js?v=630681';
+import { panel } from './olui.js?v=634233';
+import { W, H as SH, bus, input } from './core.js?v=634233';
+import { SCENES, CHARACTERS, ENEMIES, NPC_SPOTS } from './data.js?v=634233';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=634233';
+import { addFx, addText, pfx, fx } from './combat.js?v=634233';
+import { save } from './quest.js?v=634233';
+import { atlases } from './entities.js?v=634233';
+import { olExpNeed, olGiam, OL_MAPS, OL_LOCKED, OL_ITEMS, OL_SECT, OL_REGION, OL_CLASSES, olHome, olDp } from './oldata.js?v=634233';
+import { OL_LOAI } from './olquai.js?v=634233';
+import { olGainExp, olState, spawnMob, statsNow } from './online.js?v=634233';
+import { judge } from './olluat.js?v=634233';
+import { ccOf } from './olcc.js?v=634233';
+import { skCast, skImg } from './olskfx.js?v=634233';
+import { drawMark, boomMark } from './olketlieu.js?v=634233';
+import { ogMake, ogGive, ogState, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=634233';
+import { spreadPoints, navSteer, navClear, walkable, los } from './olnav.js?v=634233';
+import { teleBusy } from './oltele.js?v=634233';
+import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=634233';
+import { art } from './olart.js?v=634233';
+import { OM, OM_HOI, OL_QITEMS, OL_QIC, OL_DICH, H, HS } from './olcot.js?v=634233';
+import { tach } from './olngu.js?v=634233';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', OKC = '#9fe68a';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }
@@ -112,7 +112,7 @@ function pay(game, Rw, quiet) {
 function finish(game) {
   const st = game.state, c = omCur(st); if (!c) return; const { q, m } = c, o = olState(st), p = game.player, Rw = q.rew || {}, L0 = Math.max(1, q.lv);
   for (const s of q.steps) { if (s.item) o.qitems[s.item] = 0; if (s.give && s.give !== 'huyenlenh') o.qitems[s.give] = 0; } if (q.give) o.qitems[q.give] = Math.min(7, (o.qitems[q.give] || 0) + 1);
-  const ex = Rw.exp ? Math.round(olExpNeed(L0) * Rw.exp) : 0, out = pay(game, Rw, true); if (ex) { olGainExp(game, ex); out.unshift(ex.toLocaleString('vi-VN') + ' kinh nghiệm'); }
+  const ex = Rw.exp ? Math.round(olExpNeed(L0) * Rw.exp * olGiam(L0)) : 0, out = pay(game, Rw, true); if (ex) { olGainExp(game, ex); out.unshift(ex.toLocaleString('vi-VN') + ' kinh nghiệm'); }
   note(`Hoàn thành 「${q.name}」: ${out.join(' · ')}`, [255, 226, 138]); toast(`Hoàn thành: ${q.name}`, true);
   pfx('g_rong', p.x, p.y - 40, { s: 0.9, world: true }); bus.emit('sfx', 'nv_xong'); const h0 = q.h; m.i++; m.s = 'avail'; m.k = 0; m.n = 0; m.sp = 0; m.told = false; save(st);
   if (OM[m.i] && OM[m.i].h !== h0) setTimeout(() => { const g = G(); if (g && g.state === st) R.act = { t: 0, h: OM[m.i].h }; }, 1200);
@@ -313,7 +313,7 @@ export function drawOmMarks(ctx, game) {
 }
 
 // ---------- NHẬT KÝ (N): 9 hồi bên trái, nhiệm vụ của hồi bên phải ----------
-const rewText = q => { const r = q.rew || {}, L = []; if (r.exp) L.push(`${Math.round(r.exp * 100)}% kinh nghiệm cấp ${q.lv}`); if (r.gold) L.push(r.gold.toLocaleString('vi-VN') + ' bạc'); if (r.stone) L.push(r.stone + ' đá'); if (r.tt) L.push(r.tt + ' tiên thạch'); if (r.gear) L.push(`${OG_SLOTS.find(a => a[0] === r.gear[0])[1]} ${OG_Q[r.gear[2]].name} phẩm bậc ${r.gear[1]}`); if (r.items) L.push(Object.entries(r.items).map(([k, v]) => `${OL_ITEMS[k].name} ×${v}`).join(', ')); return L.join(' · '); };
+const rewText = q => { const r = q.rew || {}, L = []; if (r.exp) L.push(`${Math.round(r.exp * olGiam(q.lv) * 100)}% kinh nghiệm cấp ${q.lv}`); if (r.gold) L.push(r.gold.toLocaleString('vi-VN') + ' bạc'); if (r.stone) L.push(r.stone + ' đá'); if (r.tt) L.push(r.tt + ' tiên thạch'); if (r.gear) L.push(`${OG_SLOTS.find(a => a[0] === r.gear[0])[1]} ${OG_Q[r.gear[2]].name} phẩm bậc ${r.gear[1]}`); if (r.items) L.push(Object.entries(r.items).map(([k, v]) => `${OL_ITEMS[k].name} ×${v}`).join(', ')); return L.join(' · '); };
 export function drawOmLog(ctx, game) {
   const st = game.state, m = omState(st), o = olState(st), w = 1140, h = 640, x = W / 2 - w / 2, y = SH / 2 - h / 2, cur = OM[m.i], hi = ui.omH ?? (cur ? cur.h : OM_HOI.length - 1);
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, SH); panel(ctx, x, y, w, h, { alpha: 0.98 }); text(ctx, 'Nhật Ký · Bảy mảnh Huyền Lệnh', x + w / 2, y + 40, 25, GOLD, { align: 'center', bold: true });

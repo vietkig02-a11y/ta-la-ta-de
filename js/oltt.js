@@ -6,16 +6,16 @@
 //  · Truy tung: tự đi báo thù, kẻ đó bị lần ra ở Vô Luật Thành trong 10 phút
 //  · Bảng truy nã: cứ 4 giờ 5 cái tên khác đạo, nhận từng lệnh một, mỗi ngày 8 lệnh
 // ============================================================
-import { bus } from './core.js?v=630681';
-import { toast, note } from './ui.js?v=630681';
-import { save } from './quest.js?v=630681';
-import { olMobGold, olMobExp } from './oldata.js?v=630681';
-import { olGainExp } from './online.js?v=630681';
-import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState, OG_Q } from './olgear.js?v=630681';
-import { botFit, brOf, nameOf, rng } from './olbot.js?v=630681';
-import { HX } from './olx.js?v=630681';
-import { ghOf, daoCua, addDiem, PT_NAME } from './oldv.js?v=630681';
-import { vlTha, vlToi, vlOfLv, vlState, VL, giaDau, ghiThu } from './olvl.js?v=630681';
+import { bus } from './core.js?v=634233';
+import { toast, note } from './ui.js?v=634233';
+import { save } from './quest.js?v=634233';
+import { olMobGold, olMobExp, olXp } from './oldata.js?v=634233';
+import { olGainExp } from './online.js?v=634233';
+import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState, OG_Q } from './olgear.js?v=634233';
+import { botFit, brOf, nameOf, rng } from './olbot.js?v=634233';
+import { HX } from './olx.js?v=634233';
+import { ghOf, daoCua, addDiem, PT_NAME } from './oldv.js?v=634233';
+import { vlTha, vlToi, vlOfLv, vlState, VL, giaDau, ghiThu } from './olvl.js?v=634233';
 
 const G = () => globalThis.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a);
 // ---------- LỆNH TREO THƯỞNG CỦA MÌNH ----------
@@ -53,7 +53,7 @@ export function bangTruyNa(o) {
   const br = daoCua(o); if (!br) return []; const op = br === 'm' ? 'p' : 'm', b = Math.floor(Date.now() / 144e5), k = `${b}:${op}:${Math.floor(o.lv / 3)}`; if (TB.k === k) return TB.L; const r = rng(b * 7717 + (op === 'm' ? 3 : 5)), L = [];
   for (let i = 0; i < 400 && L.length < 5; i++) { const id = 501 + Math.floor(r() * 380); if (L.some(q => q.id === id) || brOf(id) !== op) continue; const sao = [0, 0, 1, 1, 2][L.length], lv = clamp(o.lv + Math.floor(r() * 6) - 2, 10, 100); L.push({ key: b + ':' + id, id, lv, sao, br: op, ...nameOf(id), toi: TOI[op][Math.floor(r() * TOI[op].length)], sid: vlOfLv(lv) }); } TB = { k, L }; return L;
 }
-export const thuongTN = (o, q) => { const S = SAO[q.sao]; return { bac: Math.round(olMobGold(q.lv) * S.bac / 10) * 10, d: S.d, x: Math.round(olMobExp(q.lv) * S.x), st: S.st }; };
+export const thuongTN = (o, q) => { const S = SAO[q.sao]; return { bac: Math.round(olMobGold(q.lv) * S.bac / 10) * 10, d: S.d, x: olXp(o, olMobExp(q.lv) * S.x), st: S.st }; };
 export const daXong = (o, q) => !!(ghOf(o).tnx && ghOf(o).tnx[q.key]), soTN = o => ghOf(o).day.tn || 0;
 export function nhanTN(game, q) {
   const o = game.state.ol, g = ghOf(o); if (g.hd) return toast('Đang giữ một lệnh truy nã, xong hoặc trả lại rồi mới nhận tiếp.', false); if (soTN(o) >= TN_NGAY) return toast(`Hôm nay đã xong ${TN_NGAY} lệnh.`, false); if (daXong(o, q)) return toast('Lệnh này đã xong.', false);

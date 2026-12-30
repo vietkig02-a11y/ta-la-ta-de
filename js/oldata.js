@@ -1,7 +1,7 @@
 // DỮ LIỆU BẢN ONLINE — game riêng, không dùng bất kỳ chỉ số / công pháp / cảnh giới sức mạnh nào của bản cốt truyện.
 // Thiết kế theo lối Hiệp Sĩ Online: chọn hệ khi tạo nhân vật, đánh quái lấy kinh nghiệm, lên cấp được điểm tiềm năng + điểm kỹ năng,
 // nhiệm vụ chính dẫn đường tới cấp 30, cấp 31–100 luyện ở các vùng trên cao. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
-import { OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=630681';
+import { OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=634233';
 const NUM = ['nhất', 'nhị', 'tam', 'tứ', 'ngũ', 'lục', 'thất', 'bát', 'cửu'];
 export const OL_MAXLV = 100, OL_CAP1 = 50, OL_CAP2 = 90;   // cấp 50 độ kiếp vào Tiên Thiên (tu tới 90) · cấp 90 Đăng Tiên Kiếp vào Địa Tiên (tu tới 100)
 export const OL_DP = { atk: 1.35, hp: 1.4, mp: 1.3, def: 1.35, crit: 4, pts: 30 };   // thưởng chỉ số cơ bản sau đột phá
@@ -20,6 +20,10 @@ export const olTitle = lv => lv > OL_CAP2 ? `Địa Tiên ${NUM[Math.min(8, Math
 // kinh nghiệm cần để lên từ cấp L → L+1 (từ cấp 36 tăng mạnh), và kinh nghiệm quái cấp L
 const need60 = L => { const b = 60 * L ** 1.6 + 40; return L <= 35 ? b : b * 2 * 1.12 ** (L - 36); };
 export const olExpNeed = L => Math.round(L <= 60 ? need60(L) : need60(60) * 1.038 ** (L - 60) * (L / 60) ** 1.6);   // sau cấp 60 tăng đều, không dựng đứng
+// từ cấp 50 trở xuống kinh nghiệm NHẬN được ít đi: cấp 1–35 còn 40%, từ cấp 36 mỗi cấp thêm 2%, cấp 50 còn 70% · trên cấp 50 nhận đủ. Muốn chỉnh nhanh chậm chỉ sửa hàm này.
+export const olGiam = L => L > OL_CAP1 ? 1 : 0.4 + Math.max(0, L - 35) * 0.02;
+export const olXp = (o, v) => v > 0 ? Math.max(1, Math.round(v * olGiam(o.lv))) : 0;
+export const olXpPt = (k, L) => `${(Math.round(k * olGiam(L) * 1000) / 10).toLocaleString('vi-VN')}%`;   // phần trăm của một cấp, để hiện trên bảng
 export const olMobExp = L => Math.round((10 + 4 * L + 0.25 * L * L) * (L > 60 ? 1.035 ** (L - 60) : 1));
 export const olMobGold = L => Math.round(3 + 1.6 * L + 0.12 * Math.max(0, L - 30) ** 2);   // từ cấp 30 bạc tăng nhanh: đủ nuôi yếm phù, vòng quay
 // chỉ số quái, boss: olluat.js

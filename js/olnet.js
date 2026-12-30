@@ -2,23 +2,23 @@
 //  · Phòng chung: olp2p.js · máy chủ: server/src/tram.js (chạy trên Cloudflare hoặc VPS, địa chỉ ở OL_SERVER trong js/olcfg.js) · chọn server: olsv.js
 //  · Thử nhanh địa chỉ khác: thêm ?olserver=ws://… vào thanh địa chỉ (nhiều địa chỉ cách nhau bằng dấu phẩy, ?olserver=0 để về mặc định)
 //  Nhân vật lưu trên máy của từng người, có tài khoản thì lưu cả trên máy chủ. Quái chung, trùm chung: oldoi.js · danh sách người chơi, chat: olban.js · giao dịch: olgd.js · đạo lữ: olyen.js · đi buôn: olbuon.js
-import { Phong } from './olp2p.js?v=630681';
-import { W, H, bus, input, gfx } from './core.js?v=630681';
-import { addText } from './combat.js?v=630681';
-import { ui, note, FONT } from './ui.js?v=630681';
-import { save } from './quest.js?v=630681';
-import { urls, svNow, svTen } from './olsv.js?v=630681';
-import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS } from './oldata.js?v=630681';
-import { ogState } from './olgear.js?v=630681';
-import { powerOf } from './olluat.js?v=630681';
-import { vkInfo, outfitCode } from './olvk.js?v=630681';
-import { ofSetInfo } from './olforge.js?v=630681';
-import { titleByName, drawPlaque } from './oldanh.js?v=630681';
-import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=630681';
-import { extOf } from './olng.js?v=630681';
-import { HX } from './olx.js?v=630681';
-import { BK0, olSkI } from './olsk2.js?v=630681';
-import { skImg } from './olskfx.js?v=630681';
+import { Phong } from './olp2p.js?v=634233';
+import { W, H, bus, input, gfx } from './core.js?v=634233';
+import { addText } from './combat.js?v=634233';
+import { ui, note, FONT } from './ui.js?v=634233';
+import { save } from './quest.js?v=634233';
+import { urls, svNow, svTen } from './olsv.js?v=634233';
+import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS, olXp } from './oldata.js?v=634233';
+import { ogState } from './olgear.js?v=634233';
+import { powerOf } from './olluat.js?v=634233';
+import { vkInfo, outfitCode } from './olvk.js?v=634233';
+import { ofSetInfo } from './olforge.js?v=634233';
+import { titleByName, drawPlaque } from './oldanh.js?v=634233';
+import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=634233';
+import { extOf } from './olng.js?v=634233';
+import { HX } from './olx.js?v=634233';
+import { BK0, olSkI } from './olsk2.js?v=634233';
+import { skImg } from './olskfx.js?v=634233';
 
 const G = () => globalThis.__tldGame, T9 = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const NET = { ph: null, on: false, remotes: new Map(), chat: [], unread: 0, invites: [], party: { lead: '', mem: [] }, posT: 0, danhT: -1e9, st: null, h: new Map() };
@@ -145,7 +145,7 @@ export function netTick(game, dt) {
 const gan = (game, p) => { let b = null, bd = 420; for (const e of game.enemies) if (!e.dead && !e.friendly) { const q = Math.hypot(e.x - p.x, e.y - p.y); if (q < bd) { bd = q; b = e; } } return b; };
 // hạ quái: đồng đội thật cùng chỗ nhận thêm 40% kinh nghiệm con đó (gom lại gửi mỗi giây)
 const PX = { v: 0, t: 0 }; bus.on('enemy_dead', ({ e }) => { if (!NET.on || !e || e.olLv == null || e._doiChet || !NET.ph.pt) return; PX.v += e.olExp || 0; if (PX.t <= 0) PX.t = 1; });
-onNet('px', ({ game, d, from }) => { if (!isMate(from) || (game && globalThis.__olNgheExp && globalThis.__olNgheExp(game.state.ol) === 0)) return; const v = Math.max(0, Math.min(1e7, Math.round((+d || 0) * 0.4))); if (v && game && globalThis.__olGainExp) { globalThis.__olGainExp(game, v, true); addText(game.player.x, game.player.y - 175, `+${fmt(v)} kinh nghiệm tổ đội`, '#9fe68a', 13); } });
+onNet('px', ({ game, d, from }) => { if (!isMate(from) || (game && globalThis.__olNgheExp && globalThis.__olNgheExp(game.state.ol) === 0)) return; const v = game ? Math.min(1e7, olXp(game.state.ol, (+d || 0) * 0.4)) : 0; if (v && globalThis.__olGainExp) { globalThis.__olGainExp(game, v, true); addText(game.player.x, game.player.y - 175, `+${fmt(v)} kinh nghiệm tổ đội`, '#9fe68a', 13); } });
 // hộ thể tổ đội
 export function netBuff(B) { toTeam('bf', { b: B, x: B.x, y: B.y }); }
 onNet('bf', ({ game, d, r, p, from }) => { if (vdDoi() !== undefined || (r && tranPhe(r) === true)) return; if (d && isMate(from) && r && !r.first && globalThis.__olNhanDoi && d.b) globalThis.__olNhanDoi(game, { x: r.x, y: r.y, n: p.i.n }, String(d.b.nm || 'Hộ thể').slice(0, 30), safeB(d.b), typeof d.b.anim === 'string' ? d.b.anim : null); });

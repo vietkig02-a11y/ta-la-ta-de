@@ -1,13 +1,13 @@
 // Bản Online · BẢNG NHIỆM VỤ: mỗi ngày 6 nhiệm vụ theo cấp người chơi (săn quái từng bãi, tinh anh, boss, thăng cấp, hạ quái bất kỳ).
 // Thưởng: kinh nghiệm, đá cường hóa, trang bị theo bậc của người chơi; xong cả 6 thêm 1 món Địa phẩm.
-import { W, H, bus } from './core.js?v=630681';
-import './data.js?v=630681';
-import { ui, button, toast, note, FONT } from './ui.js?v=630681';
-import { save } from './quest.js?v=630681';
-import { OL_MAPS, olMobExp } from './oldata.js?v=630681';
-import { olGainExp } from './online.js?v=630681';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=630681';
-import { daoCua, addDiem, bac, PT_NAME, PT_COL } from './oldv.js?v=630681';
+import { W, H, bus } from './core.js?v=634233';
+import './data.js?v=634233';
+import { ui, button, toast, note, FONT } from './ui.js?v=634233';
+import { save } from './quest.js?v=634233';
+import { OL_MAPS, olMobExp, olGiam } from './oldata.js?v=634233';
+import { olGainExp } from './online.js?v=634233';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=634233';
+import { daoCua, addDiem, bac, PT_NAME, PT_COL } from './oldv.js?v=634233';
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const pick = (a, r) => a[Math.floor(r() * a.length)];
@@ -19,9 +19,9 @@ function mapsFor(lv) {
 }
 export function oqState(st, force) {
   const o = st.ol = st.ol || {}, lv = o.lv || 1;
-  const Q0 = o.q && o.q.day === today() && o.q.list && o.q.list.length ? o.q : null;
+  const Q0 = o.q && o.q.day === today() && o.q.list && o.q.list.length ? o.q : null; if (Q0 && !Q0.gx) { Q0.gx = 1; const k = olGiam(Q0.lv || lv); for (const q of Q0.list) if (q.rew) q.rew.pts = Math.max(1, Math.round(q.rew.pts * k)); }   // bảng nhận trước khi giảm kinh nghiệm
   if (!force && Q0) { if (Q0.lv == null) { const m = OL_MAPS[(Q0.list[0] || {}).map]; Q0.lv = m ? m.lv[1] : lv; } if (Math.abs(lv - Q0.lv) < 8) return Q0; }
-  const r = rng(Date.now() % 100000 + lv * 7919), ms = mapsFor(lv), list = [], R = olMobExp(lv);
+  const r = rng(Date.now() % 100000 + lv * 7919), ms = mapsFor(lv), list = [], R = olMobExp(lv) * olGiam(lv);
   const add = (q) => { q.id = list.length; q.have = 0; list.push(q); };
   for (let i = 0; i < 3; i++) { const [sid, m] = ms[i % ms.length], mb = pick(m.mobs, r), type = mb[0], need = 20 + 10 * Math.floor(r() * 3);
     add({ kind: 'kill', map: sid, type, need, text: `Săn ${need} ${mb[1]} ở ${m.name}`, rew: { pts: Math.round(R * need * 0.7), stone: 3 + i, gq: 1 + (r() < 0.4 ? 1 : 0) } }); }
@@ -30,7 +30,7 @@ export function oqState(st, force) {
   add({ kind: 'any', need: 120, text: 'Hạ 120 quái bất kỳ (treo máy)', rew: { pts: Math.round(R * 50), stone: 8, gq: 2 } });
   // lên nhiều cấp trong ngày: chỉ đổi những việc chưa làm sang quái hợp cấp mới, việc đã xong / đang dở giữ nguyên
   if (!force && Q0) { const far = Math.abs(lv - Q0.lv) >= 15; Q0.list = Q0.list.map((q, i) => q.claimed || q.have >= q.need || (q.have > 0 && !far) ? q : list[i] || q).map((q, i) => { q.id = i; return q; }); Q0.lv = lv; return Q0; }
-  o.q = { day: today(), lv, list, bonus: false };
+  o.q = { day: today(), lv, list, bonus: false, gx: 1 };
   return o.q;
 }
 bus.on('ol_moc', () => { const g = globalThis.__tldGame; if (!g || !g.state || !g.state.online || !g.state.ol.q) return; for (const q of g.state.ol.q.list) if (q.kind === 'moc' && q.have < q.need) q.have++; });

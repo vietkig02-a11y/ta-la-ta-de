@@ -3,23 +3,23 @@
 //  · nhiệm vụ bang mỗi ngày · cửa hàng cống hiến · chiêu mộ đạo hữu máy · bang chiến (olinst.js, olwarx.js)
 //  · Bang là bang thật: người chơi khác vào chung được, chung cấp, quỹ, kho, thú cưỡi, chức vụ (olbangt.js nối mạng, olbangs.js sổ chung). Cống hiến và kỹ năng bang là của riêng từng người
 // ============================================================
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=630681';
-import { askLine } from './olnhap.js?v=630681';
-import { W, H, bus } from './core.js?v=630681';
-import './combat.js?v=630681';
-import { ui, button, toast, note, portrait } from './ui.js?v=630681';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=630681';
-import { save } from './quest.js?v=630681';
-import { OL_CLASSES, olExpNeed } from './oldata.js?v=630681';
-import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=630681';
-import { olRefresh } from './online.js?v=630681';
-import { giveMat } from './olbreak.js?v=630681';
-import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=630681';
-import { emblem, openAct, actState, DAILY } from './olinst.js?v=630681';
-import { NET, peer, noiO } from './olnet.js?v=630681';
-import { B_MAX, cap, needExp, TENCHUC, nguoiS, chucS, xinS, laMay, maMinh, capMay, botMay, lapSo, vaoMay, xinVao, boXin, roiBang, duyet, duoi, doiChuc, doiNhan, ganMay, tiec, dsBang, trungTen, soNguoi, conCho, banBang } from './olbangt.js?v=630681';
-import './oldanh.js?v=630681';
-import { randPhu, givePhu, phuName } from './olphu.js?v=630681';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=634233';
+import { askLine } from './olnhap.js?v=634233';
+import { W, H, bus } from './core.js?v=634233';
+import './combat.js?v=634233';
+import { ui, button, toast, note, portrait } from './ui.js?v=634233';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=634233';
+import { save } from './quest.js?v=634233';
+import { OL_CLASSES, olExpNeed, olXp, olXpPt } from './oldata.js?v=634233';
+import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=634233';
+import { olRefresh } from './online.js?v=634233';
+import { giveMat } from './olbreak.js?v=634233';
+import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=634233';
+import { emblem, openAct, actState, DAILY } from './olinst.js?v=634233';
+import { NET, peer, noiO } from './olnet.js?v=634233';
+import { B_MAX, cap, needExp, TENCHUC, nguoiS, chucS, xinS, laMay, maMinh, capMay, botMay, lapSo, vaoMay, xinVao, boXin, roiBang, duyet, duoi, doiChuc, doiNhan, ganMay, tiec, dsBang, trungTen, soNguoi, conCho, banBang } from './olbangt.js?v=634233';
+import './oldanh.js?v=634233';
+import { randPhu, givePhu, phuName } from './olphu.js?v=634233';
 
 const G = () => globalThis.__tldGame, today = () => new Date().toLocaleDateString('en-CA'), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const BSK = [
@@ -109,7 +109,7 @@ const VIEW = {
     txt(ctx, 'Nhiệm vụ bang hôm nay', x, y + 20, 16, GOLD, { bold: true }); (B.q || []).forEach((q, i) => { const S = QS.find(s => s[0] === q.id), cy = y + 34 + i * 66, ok = q.have >= q.need; card(ctx, x, cy, 600, 58); txt(ctx, S[1], x + 16, cy + 25, 15, INK, { bold: true }); gbar(ctx, x + 16, cy + 34, 330, 13, q.have / q.need, '#9fe68a', '#2f6a34', `${q.have}/${q.need}`); txt(ctx, '40 cống hiến · 40 exp bang', x + 366, cy + 46, 12, '#ffe9b0'); if (q.got) txt(ctx, '✓ Đã nhận', x + 540, cy + 34, 14, '#8fc79a', { align: 'center', bold: true }); else button(ctx, 'Nhận', x + 496, cy + 10, 90, 34, () => { if (!ok) return toast('Chưa hoàn thành.', false); q.got = 1; B.cong = (B.cong || 0) + 40; gain(game, 40, 500); o.gold += 200 + o.lv * 40; toast('Nhận 40 cống hiến', true); bus.emit('sfx', 'upgrade'); save(game.state); }, { size: 14, primary: ok }); });
     txt(ctx, `Quyên góp · còn ${3 - (B.don || 0)}/3 lần hôm nay`, x, y + 262, 16, GOLD, { bold: true }); [[1000, 'gold', 12, 12], [10000, 'gold', 55, 50], [100000, 'gold', 260, 200], [2, 'tt', 200, 150]].forEach(([n, u, c, e], i) => { const cx = x + i * 276, cy = y + 276; card(ctx, cx, cy, 264, 120); txt(ctx, u === 'tt' ? `${n} tiên thạch` : `${fmt(n)} bạc`, cx + 132, cy + 32, 18, '#ffd76a', { align: 'center', bold: true }); txt(ctx, `+${c} cống hiến · +${e} exp bang`, cx + 132, cy + 56, 12.5, INK, { align: 'center' }); button(ctx, 'Quyên góp', cx + 62, cy + 70, 140, 36, () => { if ((B.don || 0) >= 3) return toast('Hôm nay đã quyên góp đủ 3 lần.', false); if (u === 'tt') { if ((o.tt || 0) < n) return toast('Không đủ tiên thạch.', false); o.tt -= n; } else { if (o.gold < n) return toast('Không đủ bạc.', false); o.gold -= n; } B.don = (B.don || 0) + 1; B.cong = (B.cong || 0) + c; gain(game, e, u === 'tt' ? 5000 : n); toast(`Đa tạ đạo hữu! +${c} cống hiến`, true); bus.emit('sfx', 'bac'); save(game.state); }, { size: 14, primary: (B.don || 0) < 3 }); });
     const rx = x + 630, rw = w - 630, done = B.feast === today(), kho = B.tt || 0, lin = B.bong === today(); txt(ctx, 'Tài sản chung của bang', rx, y + 20, 16, GOLD, { bold: true });
-    card(ctx, rx, y + 34, rw, 104); txt(ctx, 'Yến Tiệc Bang', rx + 16, y + 62, 17, '#ffe28a', { bold: true }); txt(ctx, 'Mỗi ngày một lần, tốn 10.000 bạc quỹ bang.', rx + 16, y + 84, 13, INK, { max: rw - 30 }); txt(ctx, 'Mọi đồng môn đang trên mạng: +4% kinh nghiệm, đầy khí huyết, +30 cống hiến.', rx + 16, y + 104, 13, INK, { max: rw - 30 }); txt(ctx, 'Quỹ bạc còn dùng mở thú cưỡi cho cả bang.', rx + 16, y + 124, 12, DIM, { max: rw - 30 }); button(ctx, done ? 'Đã mở hôm nay' : 'Mở yến tiệc', rx + rw - 176, y + 42, 162, 32, () => { if (done) return toast('Hôm nay đã mở yến tiệc.', false); if ((B.fund || 0) < 10000) return toast('Quỹ bang chưa đủ 10.000 bạc.', false); B.fund -= 10000; huongTiec(game); const n = tiec(); if (n) toast(`${n} đồng môn đang trên mạng cùng hưởng yến tiệc`, true); }, { size: 13.5, primary: !done && (B.fund || 0) >= 10000 });
+    card(ctx, rx, y + 34, rw, 104); txt(ctx, 'Yến Tiệc Bang', rx + 16, y + 62, 17, '#ffe28a', { bold: true }); txt(ctx, 'Mỗi ngày một lần, tốn 10.000 bạc quỹ bang.', rx + 16, y + 84, 13, INK, { max: rw - 30 }); txt(ctx, `Mọi đồng môn đang trên mạng: +${olXpPt(0.04, o.lv)} kinh nghiệm, đầy khí huyết, +30 cống hiến.`, rx + 16, y + 104, 13, INK, { max: rw - 30 }); txt(ctx, 'Quỹ bạc còn dùng mở thú cưỡi cho cả bang.', rx + 16, y + 124, 12, DIM, { max: rw - 30 }); button(ctx, done ? 'Đã mở hôm nay' : 'Mở yến tiệc', rx + rw - 176, y + 42, 162, 32, () => { if (done) return toast('Hôm nay đã mở yến tiệc.', false); if ((B.fund || 0) < 10000) return toast('Quỹ bang chưa đủ 10.000 bạc.', false); B.fund -= 10000; huongTiec(game); const n = tiec(); if (n) toast(`${n} đồng môn đang trên mạng cùng hưởng yến tiệc`, true); }, { size: 13.5, primary: !done && (B.fund || 0) >= 10000 });
     card(ctx, rx, y + 146, rw, 106); txt(ctx, `Kho tiên thạch: ${fmt(kho)}`, rx + 16, y + 174, 17, '#d9a8ff', { bold: true }); txt(ctx, 'Tiên Thạch Linh Mạch bang đang giữ sinh ra tiên thạch cho kho này.', rx + 16, y + 194, 12.5, INK, { max: rw - 30 }); txt(ctx, 'Bang chủ dùng để nâng hình nhân giữ mạch, mở thú cưỡi.', rx + 16, y + 211, 12.5, DIM, { max: rw - 30 });
     button(ctx, lin ? 'Đã lĩnh bổng lộc' : 'Lĩnh 3 tiên thạch · 40 cống hiến', rx + 14, y + 218, 250, 30, () => { if (lin) return toast('Hôm nay đã lĩnh bổng lộc.', false); if (kho < 3) return toast('Kho bang chưa đủ 3 tiên thạch.', false); if ((B.cong || 0) < 40) return toast('Cần 40 cống hiến.', false); B.cong -= 40; B.tt -= 3; o.tt = (o.tt || 0) + 3; B.bong = today(); toast('Lĩnh 3 tiên thạch từ kho bang', true); bus.emit('sfx', 'tien_thach'); save(game.state); }, { size: 13, primary: !lin && kho >= 3 && (B.cong || 0) >= 40 }); button(ctx, 'Tranh linh mạch', rx + 272, y + 218, rw - 286, 30, openAct('lm'), { size: 13 });
   },
@@ -119,7 +119,7 @@ const VIEW = {
 };
 const expNeed = o => olExpNeed(o.lv);
 function huongTiec(game, ten) {
-  const o = game.state.ol, B = o.bang, p = game.player; if (!B || !p || B.feast === today()) return; B.feast = today(); B.cong = (B.cong || 0) + 30; if (!p.dead) { p.hp = p.maxHp; p.qi = p.maxQi; } if (globalThis.__olGainExp) globalThis.__olGainExp(game, Math.round(expNeed(o) * 0.04)); if (ten) note(`${ten} mở Yến Tiệc Bang: +4% kinh nghiệm, +30 cống hiến`, [255, 226, 138]); bus.emit('sfx', 'upgrade'); save(game.state);
+  const o = game.state.ol, B = o.bang, p = game.player; if (!B || !p || B.feast === today()) return; B.feast = today(); B.cong = (B.cong || 0) + 30; if (!p.dead) { p.hp = p.maxHp; p.qi = p.maxQi; } if (globalThis.__olGainExp) globalThis.__olGainExp(game, olXp(o, expNeed(o) * 0.04)); if (ten) note(`${ten} mở Yến Tiệc Bang: +${olXpPt(0.04, o.lv)} kinh nghiệm, +30 cống hiến`, [255, 226, 138]); bus.emit('sfx', 'upgrade'); save(game.state);
 }
 globalThis.__olHuongTiec = huongTiec;
 const truoc = (t, gon) => { const s = Math.max(0, Date.now() / 1000 - t), v = s < 90 ? 'vừa xong' : s < 5400 ? `${Math.round(s / 60)} phút` : s < 129600 ? `${Math.round(s / 3600)} giờ` : `${Math.round(s / 86400)} ngày`; return gon || s < 90 ? v : v + ' trước'; };

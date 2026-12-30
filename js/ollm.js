@@ -9,38 +9,38 @@
 //  ĐÁNH CHUNG: chủ của chín mạch dùng chung cho cả server (khóa lm trên trạm tin). Vào khu 5 gặp người thật thì cùng một linh mạch, một đám quân, máu mạch chung (lớp TranM, dựa trên olquanx.js):
 //  người tới trước giữ trận, rời đi thì người kế tiếp giữ. Ai khác bang đánh được nhau, khỏi bật PK. Người bang khác và đạo hữu cùng bang còn lại do máy điều khiển, một mình vẫn chơi như cũ
 // ============================================================
-import { W, H, bus, gfx, assets, isBmp } from './core.js?v=630681';
-import { SCENES } from './data.js?v=630681';
-import { addText, addFx, fx, MAU_ST } from './combat.js?v=630681';
-import { ui, button, toast, note, FONT } from './ui.js?v=630681';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=630681';
-import { label } from './nhe.js?v=630681';
-import { art, cover } from './olart.js?v=630681';
-import { save } from './quest.js?v=630681';
-import { serverNews, askBox } from './olbao.js?v=630681';
-import { OL_CLASSES, OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=630681';
-import { olStats, olGainExp, skLvOf } from './online.js?v=630681';
-import { powerOf } from './olluat.js?v=630681';
-import { ogState, ogRecalc } from './olgear.js?v=630681';
-import { olBranch } from './oldata.js?v=630681';
-import { olBiKy } from './olsk2.js?v=630681';
-import { outfitCode, vkInfo } from './olvk.js?v=630681';
-import { ofSetInfo } from './olforge.js?v=630681';
-import { BANGS, nameOf, rng, botFit } from './olbot.js?v=630681';
-import { walkable } from './olnav.js?v=630681';
-import { teleOut } from './oltele.js?v=630681';
-import { instKit, emblem } from './olinst.js?v=630681';
-import { setKhu, KHU_MAX } from './olcity.js?v=630681';
-import { bic } from './olbxh.js?v=630681';
-import { ghOf } from './oldv.js?v=630681';
-import { HX } from './olx.js?v=630681';
-import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=630681';
-import { TranX, KIEU } from './olquanx.js?v=630681';
-import { NET, onNet, toOne, toFast, phong, peers, peer, myId, moi } from './olnet.js?v=630681';
-import { daiDien, banBang } from './olbangt.js?v=630681';
-import { dot, cacGio } from './ollich.js?v=630681';
-import { gioSv } from './olgio.js?v=630681';
-import { thuDuoc } from './olgg.js?v=630681';
+import { W, H, bus, gfx, assets, isBmp } from './core.js?v=634233';
+import { SCENES } from './data.js?v=634233';
+import { addText, addFx, fx, MAU_ST } from './combat.js?v=634233';
+import { ui, button, toast, note, FONT } from './ui.js?v=634233';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=634233';
+import { label } from './nhe.js?v=634233';
+import { art, cover } from './olart.js?v=634233';
+import { save } from './quest.js?v=634233';
+import { serverNews, askBox } from './olbao.js?v=634233';
+import { OL_CLASSES, OL_MAPS, OL_SKSET, olMobExp, olGiam, olMobGold, olSkills } from './oldata.js?v=634233';
+import { olStats, olGainExp, skLvOf } from './online.js?v=634233';
+import { powerOf } from './olluat.js?v=634233';
+import { ogState, ogRecalc } from './olgear.js?v=634233';
+import { olBranch } from './oldata.js?v=634233';
+import { olBiKy } from './olsk2.js?v=634233';
+import { outfitCode, vkInfo } from './olvk.js?v=634233';
+import { ofSetInfo } from './olforge.js?v=634233';
+import { BANGS, nameOf, rng, botFit } from './olbot.js?v=634233';
+import { walkable } from './olnav.js?v=634233';
+import { teleOut } from './oltele.js?v=634233';
+import { instKit, emblem } from './olinst.js?v=634233';
+import { setKhu, KHU_MAX } from './olcity.js?v=634233';
+import { bic } from './olbxh.js?v=634233';
+import { ghOf } from './oldv.js?v=634233';
+import { HX } from './olx.js?v=634233';
+import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=634233';
+import { TranX, KIEU } from './olquanx.js?v=634233';
+import { NET, onNet, toOne, toFast, phong, peers, peer, myId, moi } from './olnet.js?v=634233';
+import { daiDien, banBang } from './olbangt.js?v=634233';
+import { dot, cacGio } from './ollich.js?v=634233';
+import { gioSv } from './olgio.js?v=634233';
+import { thuDuoc } from './olgg.js?v=634233';
 
 const K = instKit(), { TABS, VIEW, LEFT } = K, G = () => globalThis.__tldGame;
 export const LM_LV = 15, KHU_LM = 5, UP_TT = 10;
@@ -83,7 +83,7 @@ export const giuMach = (o, t) => o.bang ? MACH.filter(m => (!t || m.t === t) && 
 const MAUB = ['#ff9a8a', '#ffb46a', '#9fc8ff', '#e6d08a', '#ffa0c8', '#c0a8ff', '#8fd8d0', '#d8d8e8'], mauB = own => MAUB[typeof own === 'number' ? own : so8(own)];   // màu tên theo bang
 
 // ---------- THU HOẠCH: mỗi phút một lần cho người đang chơi ----------
-export const lai = o => { const n = t => giuMach(o, t).length; return { exp: Math.round(olMobExp(o.lv) * 5 * n('exp')), bac: Math.round(olMobGold(o.lv) * 8 * n('bac')), quy: Math.round(olMobGold(o.lv) * 16 * n('bac')), tt: 0.25 * n('tt') }; };
+export const lai = o => { const n = t => giuMach(o, t).length; return { exp: Math.round(olMobExp(o.lv) * 5 * n('exp') * olGiam(o.lv)), bac: Math.round(olMobGold(o.lv) * 8 * n('bac')), quy: Math.round(olMobGold(o.lv) * 16 * n('bac')), tt: 0.25 * n('tt') }; };
 let TH = { t: 0, n: 0, e: 0, b: 0, s: 0 };
 function thuTick(game, dt) {
   const o = game.state.ol; if (!o.bang) return; if ((TH.t += dt) < 60) return; TH.t -= 60; const L = lai(o), B = o.bang; if (!L.exp && !L.bac && !L.tt) return; const dd = daiDien(o);   // mỗi người nhận phần của mình, phần vào quỹ và kho chung do một người trong bang ghi

@@ -1,6 +1,6 @@
 // NỘI DUNG HƯỚNG DẪN (bản Online). CO: hướng dẫn nhanh theo bảng / hoạt động [tên, các bước, chương đọc thêm] · CH: quyển hướng dẫn chi tiết
 // Trong chương: ['h', tiêu đề] · ['p', đoạn văn] · ['b', gạch đầu dòng]
-import { cacGio, LICH } from './ollich.js?v=630681';
+import { cacGio, LICH } from './ollich.js?v=634233';
 const PC = typeof matchMedia !== 'undefined' && !matchMedia('(pointer: coarse)').matches;
 export const CO = {
   vao: ['Chào mừng đạo hữu', [...(PC ? ['Chuột phải: bấm xuống đất để đi, giữ để chạy theo con trỏ, bấm vào người dân để nói chuyện, bấm vào quái để chạy tới đánh. Chuột trái: đánh thường, giữ để đánh liên tục.'] : []), 'Cần điều hướng bên trái (hoặc phím W A S D) để đi. Nút Đánh ở góc phải, các nút tròn quanh nó là chiêu.', 'Chạm thẳng vào quái để nhắm nó. Đứng gần người dân thì nút Đánh thành nút nói chuyện.', 'Bốn nút Tự đánh, Tự chiêu, Thuốc, Tự nhặt giúp treo máy. Phó bản, boss, sự kiện nằm ở nút Hoạt động; các bảng khác ở nút Chức năng phía trên.'], 'dau'],
