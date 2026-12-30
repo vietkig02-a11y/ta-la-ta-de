@@ -4,7 +4,7 @@
 //  · gio: các mốc trong ngày (phút) · dai: mở bao lâu (phút, 0 = tới khi bị hạ) · ghi: ghi danh trước bao lâu (phút)
 //  Đổi giờ thì sửa ở đây, mọi chỗ trong game (bảng hoạt động, thông báo, sách hướng dẫn) tự đổi theo
 // ============================================================
-import { gioSv, ngayVN, phutVN, luc, hm } from './olgio.js?v=611239';
+import { gioSv, ngayVN, phutVN, luc, hm } from './olgio.js?v=630681';
 
 const P = (h, m = 0) => h * 60 + m;
 export const LICH = {

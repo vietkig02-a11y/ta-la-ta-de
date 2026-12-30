@@ -6,25 +6,25 @@
 //  o.vd = { id, n, cls, br, lv, sv, me, t, khen, nhan } · o.vdK = { d, n }
 //  Ảnh: olu_be.webp (bệ đá) · pfx nh_hoan (pháo hoa) · olu_phai ô 5 (bàn tay vỗ) — Gemini vẽ
 // ============================================================
-import { bus, gfx } from './core.js?v=611239';
-import { addText } from './combat.js?v=611239';
-import { ui, toast, note } from './ui.js?v=611239';
-import { save } from './quest.js?v=611239';
-import { txt } from './olui.js?v=611239';
-import { art, cell } from './olart.js?v=611239';
-import { OL_CLASSES, olBranch, olMobGold } from './oldata.js?v=611239';
-import { idlePose } from './sprites.js?v=611239';
-import { atlases } from './entities.js?v=611239';
-import { heroArt, heroOf, brOf, nameOf, inspectBot } from './olbot.js?v=611239';
-import { drawPlaque, TB } from './oldanh.js?v=611239';
-import { SV } from './ollien.js?v=611239';
-import { bangXHMay } from './olwdiem.js?v=611239';
-import { giveGem, randGem, gemName } from './olextra.js?v=611239';
-import { givePhu, randPhu, phuName } from './olphu.js?v=611239';
-import { ogState } from './olgear.js?v=611239';
-import { skAround } from './olskfx.js?v=611239';
-import { serverNews } from './olbao.js?v=611239';
-import { HX } from './olx.js?v=611239';
+import { bus, gfx } from './core.js?v=630681';
+import { addText } from './combat.js?v=630681';
+import { ui, toast, note } from './ui.js?v=630681';
+import { save } from './quest.js?v=630681';
+import { txt } from './olui.js?v=630681';
+import { art, cell } from './olart.js?v=630681';
+import { OL_CLASSES, olBranch, olMobGold } from './oldata.js?v=630681';
+import { idlePose } from './sprites.js?v=630681';
+import { atlases } from './entities.js?v=630681';
+import { heroArt, heroOf, brOf, nameOf, inspectBot } from './olbot.js?v=630681';
+import { drawPlaque, TB } from './oldanh.js?v=630681';
+import { SV } from './ollien.js?v=630681';
+import { bangXHMay } from './olwdiem.js?v=630681';
+import { giveGem, randGem, gemName } from './olextra.js?v=630681';
+import { givePhu, randPhu, phuName } from './olphu.js?v=630681';
+import { ogState } from './olgear.js?v=630681';
+import { skAround } from './olskfx.js?v=630681';
+import { serverNews } from './olbao.js?v=630681';
+import { HX } from './olx.js?v=630681';
 
 const now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a);
 export const CHO = { ol_vanson: [1722, 762], ol_thuongthanh: [1536, 1118] }, KHEN_NGAY = 5;

@@ -2,30 +2,31 @@
 // MÃ QUÀ THỬ NGHIỆM (bản Online): tám mã, mỗi mã một nhóm, nhập không giới hạn. Chỉ tài khoản chủ game dùng được, người khác nhập thì báo mã không đúng. Nhận quyền chủ game: đăng nhập tài khoản rồi nhập mã chủ game (chu-…) một lần
 //  admin1 cấp và đột phá · admin2 bạc, tiên thạch, vật phẩm tiêu hao · admin3 trang bị, trang phục · admin4 phù, ngọc, linh châu
 //  admin5 linh thú, tọa kỵ, pháp bảo · admin6 bật/tắt chắc chắn thành công · admin7 bí kỹ, nghề ẩn, thế lực, nội công, ngũ hành · admin8 hoạt động, bang hội, đạo lữ, đường buôn
+//  Mã trang phục (skin-…): mở toàn bộ trang phục của nhân vật đang chơi. Ai có mã cũng dùng được, không cần tài khoản chủ game, không ảnh hưởng xếp hạng
 //  Không mã nào cộng điểm tiềm năng. Mã cũ admin9 tới admin14 đã gộp vào tám mã này
 // ============================================================
-import { bus } from './core.js?v=611239';
-import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=611239';
-import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=611239';
-import { so } from './olwdiem.js?v=611239';
-import { givePhu, PHU } from './olphu.js?v=611239';
-import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=611239';
-import { ORBS, orbsOf } from './olpet.js?v=611239';
-import { khoaNhip } from './olkhoa.js?v=611239';
-import { hanhQua } from './olhanh.js?v=611239';
-import { giftAdmin5 } from './olng.js?v=611239';
-import { giveCos, COS, cosHop } from './olcos.js?v=611239';
-import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=611239';
-import { olGainExp } from './online.js?v=611239';
-import { matsOf } from './olbreak.js?v=611239';
-import { matNeed } from './olpham.js?v=611239';
-import { K2_MS } from './olcity.js?v=611239';
-import { resetAct } from './olreset.js?v=611239';
-import { vdThu, VD_LV } from './olvdai.js?v=611239';
-import { save } from './quest.js?v=611239';
-import { thuDuoc, chuGame } from './olgg.js?v=611239';
-import { BKN, olBiKy, sk2Of } from './olsk2.js?v=611239';
-import { skPreload2 } from './olskfx.js?v=611239';
+import { bus } from './core.js?v=630681';
+import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=630681';
+import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=630681';
+import { so } from './olwdiem.js?v=630681';
+import { givePhu, PHU } from './olphu.js?v=630681';
+import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=630681';
+import { ORBS, orbsOf } from './olpet.js?v=630681';
+import { khoaNhip } from './olkhoa.js?v=630681';
+import { hanhQua } from './olhanh.js?v=630681';
+import { giftAdmin5 } from './olng.js?v=630681';
+import { giveCos, COS, cosHop, moHetCos } from './olcos.js?v=630681';
+import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=630681';
+import { olGainExp } from './online.js?v=630681';
+import { matsOf } from './olbreak.js?v=630681';
+import { matNeed } from './olpham.js?v=630681';
+import { K2_MS } from './olcity.js?v=630681';
+import { resetAct } from './olreset.js?v=630681';
+import { vdThu, VD_LV } from './olvdai.js?v=630681';
+import { save } from './quest.js?v=630681';
+import { thuDuoc, chuGame } from './olgg.js?v=630681';
+import { BKN, olBiKy, sk2Of } from './olsk2.js?v=630681';
+import { skPreload2 } from './olskfx.js?v=630681';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), them = (o, L, n) => { for (const k of L) o.items[k] = (o.items[k] || 0) + n; }, capDo = (o, T, sl) => ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1);
 // toàn bộ phù (đủ 5 cấp, cả lá đã tinh luyện), ngọc, linh châu, mỗi thứ 999, không khóa
@@ -69,8 +70,14 @@ const QUA = {
 };
 const CU = { admin9: 'admin8', admin10: 'admin5', admin11: 'admin3', admin12: 'admin4', admin13: 'admin8', admin14: 'admin8' };
 // trả về câu báo kết quả, null nếu mã không có
+const SKIN = 'c8f248f03757f4f017b4ae145bf2d84dbe91cb887119f52c001c013de3599a00';   // chỉ giữ băm SHA-256 của mã trang phục, đọc mã nguồn không ra mã thật
+async function moSkin(game, C) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(C)); if ([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') !== SKIN) throw new Error('Mã không đúng.');
+  const [n, t] = moHetCos(game); if (globalThis.__olRefresh) globalThis.__olRefresh(); save(game.state); bus.emit('sfx', 'upgrade');
+  return n ? `Đã mở đủ ${t} bộ trang phục của nhân vật này. Vào Hành trang, thẻ Trang phục để chọn bộ muốn mặc.` : `Nhân vật này đã có đủ ${t} bộ trang phục.`;
+}
 export function redeem(game, code) {
-  const C = String(code || '').trim().toLowerCase(); if (/^chu-/.test(C)) return chuGame(C).then(() => 'Tài khoản này từ nay là tài khoản chủ game: dùng được mã admin1 tới admin8 và các nút đặt lại.'); if (!thuDuoc()) return null; if (CU[C]) return `Mã này đã gộp vào ${CU[C]}, bạn nhập ${CU[C]} nhé.`; const f = QUA[C]; if (!f) return null; game.state.ol.thuMa = 1;   // nhân vật đã dùng mã thử thì không ghi tên lên bảng xếp hạng chung
+  const C = String(code || '').trim().toLowerCase(); if (/^skin-/.test(C)) return moSkin(game, C); if (/^chu-/.test(C)) return chuGame(C).then(() => 'Tài khoản này từ nay là tài khoản chủ game: dùng được mã admin1 tới admin8 và các nút đặt lại.'); if (!thuDuoc()) return null; if (CU[C]) return `Mã này đã gộp vào ${CU[C]}, bạn nhập ${CU[C]} nhé.`; const f = QUA[C]; if (!f) return null; game.state.ol.thuMa = 1;   // nhân vật đã dùng mã thử thì không ghi tên lên bảng xếp hạng chung
   const s = f(game); if (globalThis.__olRefresh) globalThis.__olRefresh(); save(game.state); bus.emit('sfx', 'upgrade'); return s;
 }
 globalThis.__olMa = redeem;

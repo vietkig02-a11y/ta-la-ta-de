@@ -1,9 +1,9 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { idlePose, drawSeated } from './sprites.js?v=611239';
-import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=611239';
-import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=611239';
-import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, MAU_ST } from './combat.js?v=611239';
-import { heroHitFx } from './hero.js?v=611239';
+import { idlePose, drawSeated } from './sprites.js?v=630681';
+import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=630681';
+import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=630681';
+import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, MAU_ST } from './combat.js?v=630681';
+import { heroHitFx } from './hero.js?v=630681';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }

@@ -7,17 +7,17 @@
 //          · phượng hoàng xé trời · bốn băng long phóng lên cuộn một vòng → tiên giới hiện ra sau vết rách
 //  Ảnh Gemini: pfx/pfx_x16_dt_*
 // ============================================================
-import { W, H, gfx, assets, bus } from './core.js?v=611239';
-import { fx, PFX } from './combat.js?v=611239';
-import { FONT } from './ui.js?v=611239';
-import { skImg } from './olskfx.js?v=611239';
-import { drawInkMist, dyed } from './olink.js?v=611239';
-import { orbitDragons, coilDragon, coilRise, pitch } from './olrong.js?v=611239';
-import { gl3ok } from './olgl.js?v=611239';
-import { ptAnh, ptO } from './olart.js?v=611239';
-import { T2, CANH_ART } from './olkcanh.js?v=611239';
-import { drawEyes, EYE_ART } from './olmat.js?v=611239';
-import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt } from './olkpa.js?v=611239';
+import { W, H, gfx, assets, bus } from './core.js?v=630681';
+import { fx, PFX } from './combat.js?v=630681';
+import { FONT } from './ui.js?v=630681';
+import { skImg } from './olskfx.js?v=630681';
+import { drawInkMist, dyed } from './olink.js?v=630681';
+import { orbitDragons, coilDragon, coilRise, pitch } from './olrong.js?v=630681';
+import { gl3ok } from './olgl.js?v=630681';
+import { ptAnh, ptO } from './olart.js?v=630681';
+import { T2, CANH_ART } from './olkcanh.js?v=630681';
+import { drawEyes, EYE_ART } from './olmat.js?v=630681';
+import { KPA_ART, kpaRelease, beamArt, slashArt, edgeArt, innerGlow, tornLine, smoothLine, ribbonArt, shardArt, starArt } from './olkpa.js?v=630681';
 
 export const TS = T2.ts;                              // hết cảnh mở màn, thiên lôi bắt đầu
 export const RAW2 = [                                // 12 đạo: giây báo trước · bán kính · % máu · tia phụ · độ to · cấp · nghỉ sau đạo này. Thuần tia sét, đạo cuối có lôi long

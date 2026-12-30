@@ -5,11 +5,11 @@ Máy chủ này lo phần chơi chung (thấy nhau, chat, tổ đội, đánh qu
 ## Cần thuê gì
 
 - VPS đặt ở Việt Nam, **2 GB RAM, 1–2 nhân**, băng thông 100 Mbps trong nước không giới hạn dung lượng, hệ điều hành **Ubuntu 22.04 hoặc 24.04**.
-- Đã thử với 1.000 người giả lập cùng lúc: hết khoảng 1/5 một nhân, 300 MB RAM, 45 Mbps.
+- Đã thử với 1.000 người giả lập cùng lúc (cả phần mã hóa đường truyền): hết khoảng 1/4 một nhân, 450 MB RAM, 50 Mbps. Gói 1 nhân là đủ.
 
 ## Cài
 
-1. Đăng nhập VPS (nhà cung cấp gửi địa chỉ và mật khẩu; đừng gửi mật khẩu cho ai, kể cả trong khung chat).
+1. Đăng nhập VPS (nhà cung cấp gửi địa chỉ IP và mật khẩu; đừng gửi mật khẩu cho ai, kể cả trong khung chat). Trên Windows: mở PowerShell, gõ `ssh root@ĐỊA-CHỈ-IP`, gõ `yes` nếu được hỏi, rồi nhập mật khẩu (lúc gõ không hiện chữ là bình thường).
 2. Dán một dòng này rồi Enter, chờ 2–3 phút:
 
    ```

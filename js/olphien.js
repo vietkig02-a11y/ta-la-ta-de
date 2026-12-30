@@ -6,19 +6,19 @@
 //  · Tổ đội ở cùng phe, hai phe cân số người · phiên có từ hai người thật thì điểm thêm một nửa
 //  · Thẻ "Lịch hôm nay" đứng đầu bảng Hoạt động · báo trước 5 phút và lúc mở
 // ============================================================
-import { bus } from './core.js?v=611239';
-import { ui, button, toast, note } from './ui.js?v=611239';
-import { txt, GOLD, INK, DIM } from './olui.js?v=611239';
-import { cover } from './olart.js?v=611239';
-import { HX } from './olx.js?v=611239';
-import { save } from './quest.js?v=611239';
-import { LICH, dot, dai, gioCua, homNay } from './ollich.js?v=611239';
-import { gioSv } from './olgio.js?v=611239';
-import { NET, netOn, myId, peer } from './olnet.js?v=611239';
-import { instKit } from './olinst.js?v=611239';
-import { serverNews, wbList } from './olbao.js?v=611239';
-import { sonPhien } from './olson.js?v=611239';
-import { lienPhien } from './ollien.js?v=611239';
+import { bus } from './core.js?v=630681';
+import { ui, button, toast, note } from './ui.js?v=630681';
+import { txt, GOLD, INK, DIM } from './olui.js?v=630681';
+import { cover } from './olart.js?v=630681';
+import { HX } from './olx.js?v=630681';
+import { save } from './quest.js?v=630681';
+import { LICH, dot, dai, gioCua, homNay } from './ollich.js?v=630681';
+import { gioSv } from './olgio.js?v=630681';
+import { NET, netOn, myId, peer } from './olnet.js?v=630681';
+import { instKit } from './olinst.js?v=630681';
+import { serverNews, wbList } from './olbao.js?v=630681';
+import { sonPhien } from './olson.js?v=630681';
+import { lienPhien } from './ollien.js?v=630681';
 
 const { TABS, VIEW, LEFT } = instKit(), G = () => globalThis.__tldGame, MO = { son: sonPhien, lien: lienPhien }, NHOM = 16, now = () => performance.now();
 const ma = (k, t) => `${k}.${Math.round(t / 60000)}`, hop = g => Array.isArray(g) && LICH[g[0]] && LICH[g[0]].ghi && g[1] > gioSv() - 120000;
