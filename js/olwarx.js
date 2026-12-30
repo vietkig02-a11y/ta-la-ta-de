@@ -1,17 +1,18 @@
 // ============================================================
 // BANG CHIẾN ĐÁNH CHUNG (bản Online): bạn trong tổ đội, thành viên bang thật và cả bang thật khác cùng vào một trận 10 đấu 10
-//  · Bấm Tuyên chiến lúc trong tổ đội có người thật: cả nhóm vào phe mình, chỗ trống do đạo hữu máy của bang lấp. Một mình thì đánh như cũ (olinst.js)
+//  · Bật bot (olcfg.js) thì tuyên chiến được với bang do máy làm chủ: cả nhóm vào phe mình, chỗ trống do đạo hữu máy của bang lấp. Tắt bot thì chỉ có bang thật đấu bang thật
 //  · Bang thật đấu bang thật: bang chủ hai bên đồng ý (olbangt.js) thì mọi thành viên đang trên mạng được mời, ai thuộc bang nào đứng phe bang đó
 //  · Luật như cũ: ba linh kỳ ghi điểm mỗi giây, hạ một người 5 điểm, 500 điểm hoặc hết 5 phút. Chủ trận giữ điểm (olquanx.js)
 // ============================================================
-import { bus, gfx } from './core.js?v=634233';
-import { toast } from './ui.js?v=634233';
-import { save } from './quest.js?v=634233';
-import { instKit, actState, DAILY, Flag, WF, WB, WMAX } from './olinst.js?v=634233';
-import { nameOf, botAt } from './olbot.js?v=634233';
-import { peer } from './olnet.js?v=634233';
-import { now, rand, clamp } from './olquan.js?v=634233';
-import { TranX, KIEU, moTran, choTran, laChu, baoHet, banThat } from './olquanx.js?v=634233';
+import { bus, gfx } from './core.js?v=639639';
+import { toast } from './ui.js?v=639639';
+import { save } from './quest.js?v=639639';
+import { instKit, actState, DAILY, Flag, WF, WB, WMAX } from './olinst.js?v=639639';
+import { nameOf, botAt } from './olbot.js?v=639639';
+import { peer } from './olnet.js?v=639639';
+import { now, rand, clamp } from './olquan.js?v=639639';
+import { TranX, KIEU, moTran, choTran, laChu, baoHet, banThat, vangDoi, huyTran } from './olquanx.js?v=639639';
+import { coBot } from './olcfg.js?v=639639';
 
 const MINH = () => { const g = globalThis.__tldGame; return g && g.state && g.state.ol && g.state.ol.bang; };
 const { MODE, banner, raise } = instKit(), W0 = MODE.war, SID = 'ol_bangchien', NB = 10, KY = ['Bắc', 'Trung', 'Nam'];
@@ -35,6 +36,7 @@ function luat(game, D) {
   };
 }
 function lapQuan(game, D, ng) {
+  if (!coBot()) return [];
   const o = game.state.ol, B = o.bang || {}, L = [], used = new Set(), cls = new Set(), dem = [0, 0]; for (const [id, t] of ng) { dem[t]++; const p = peer(id); if (p) cls.add(p.i.c); } cls.add(o.cls); const okc = c => cls.has(c) || (cls.size < 4 && !!cls.add(c));   // tối đa 4 hệ trên sân: có thể có bạn dùng điện thoại
   const lay = (team, src, pw) => { let n = NB - dem[team], j = 0; while (n > 0 && j < 500) { const id = src(j++); if (id == null || used.has(id) || !okc(nameOf(id).cls)) continue; used.add(id); const h = botAt(id, o.lv); L.push([id, clamp(h.lv - o.lv, -4, 2), pw, team, L.length]); n--; } };
   const mem = (B.mem || []).slice(); lay(0, j => mem.length ? mem.shift() : 600 + j, 100); lay(1, j => D.en.id != null && j < 20 ? 700 + D.en.id * 20 + j : 1000 + j, D.that ? 100 : 112); return L;
@@ -55,6 +57,7 @@ const WARX = {
   ve(game, D) { const p = game.player, h = WB[D.team], i = D.ds ? Math.max(0, D.ds.indexOf(D.T && D.T.mine)) : 0; p.x = h[0] + (i ? Math.cos(i * 1.7) * 76 : 0); p.y = h[1] + (i ? Math.sin(i * 1.7) * 46 : 0); p.dir = D.team ? 2 : 6; if (game.scene.snap) game.scene.snap(p); },
   tick(game, D, dt, p) {
     if (choTran(game, D, dt)) return; const T = D.T, c = laChu(D), sg = D.team ? -1 : 1; if (D.cd > 0) { D.cd -= dt; T.tick(game, 0); if (D.cd <= 0) { banner(D, 'XUẤT KÍCH!', 'Đứng trong vòng để chiếm linh kỳ', '#9fe6ff', 1.6); bus.emit('sfx', 'boss'); } return; }
+    { const v = vangDoi(D, dt); if (v === 1) return huyTran(game, D, 'Bang kia đã rời hết, trận hủy.'); if (v) { toast('Bang kia đã bỏ trận.', true); return this.end(game, D, true); } }
     D.t -= dt; T.tick(game, dt); const E = []; if (!p.dead) E.push([p.x, p.y, D.team]); for (const l of T.L) if (!l.st) E.push([l.e ? l.e.x : l.x, l.e ? l.e.y : l.y, l.team]); for (const g of T.NG) if (!g.st && !g.roi && g.r) E.push([g.x, g.y, g.team]);
     for (const f of D.fl) { const n = [0, 0]; for (const [x, y, t] of E) if (Math.hypot(x - f.x, (y - f.y) * 1.8) < f.r) n[t]++; const v = Math.sign(n[0] - n[1]) * Math.min(3, Math.abs(n[0] - n[1])) * 0.22; if (n[0] && n[1] ? Math.abs(n[0] - n[1]) > 1 : n[0] || n[1]) f.cA = clamp(f.cA + v * dt, -1, 1); else if (!n[0] && !n[1]) f.cA += Math.sign(f.oA - f.cA) * Math.min(Math.abs(f.oA - f.cA), 0.12 * dt);
       f.oA = f.cA >= 1 ? 1 : f.cA <= -1 ? -1 : f.oA > 0 && f.cA <= 0 ? 0 : f.oA < 0 && f.cA >= 0 ? 0 : f.oA; f.cap = f.cA * sg; const own = f.oA * sg; if (own !== f.own) { if (own) { W0.feed(D, `${own > 0 ? D.ta.n : D.en.n} chiếm linh kỳ ${KY[f.i]}`, own > 0 ? '#9fd8ff' : '#ff9a8a'); bus.emit('sfx', own > 0 ? 'ding' : 'hurt'); if (own > 0 && !p.dead && Math.hypot(p.x - f.x, (p.y - f.y) * 1.8) < f.r) D.me.c++; } f.own = own; } if (f.oA > 0) D.xs[0] += dt; if (f.oA < 0) D.xs[1] += dt; }

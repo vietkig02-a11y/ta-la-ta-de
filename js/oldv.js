@@ -7,13 +7,14 @@
 //  · Đồ độc quyền: Hạo Nhiên (chính), Huyết Sát (ma) — nhẫn, dây chuyền, ngọc bội; mang 2 món và 3 món có hiệu ứng bộ.
 //    Bộ pháp Kim Liên / Huyết Liên: bước chân nở hoa sen.
 // ============================================================
-import { bus, gfx } from './core.js?v=634233';
-import { note, toast } from './ui.js?v=634233';
-import { addText, addFx } from './combat.js?v=634233';
-import './quest.js?v=634233';
-import { art } from './olart.js?v=634233';
-import { HX } from './olx.js?v=634233';
-import { olBranch, OL_BRLV } from './oldata.js?v=634233';
+import { OL_BOT } from './olcfg.js?v=639639';
+import { bus, gfx } from './core.js?v=639639';
+import { note, toast } from './ui.js?v=639639';
+import { addText, addFx } from './combat.js?v=639639';
+import './quest.js?v=639639';
+import { art } from './olart.js?v=639639';
+import { HX } from './olx.js?v=639639';
+import { olBranch, OL_BRLV } from './oldata.js?v=639639';
 
 globalThis.__olBoDao = null;
 const G = () => globalThis.__tldGame, now = () => performance.now();
@@ -79,14 +80,15 @@ bus.on('enemy_dead', () => { const g = G(); if (g && g.state && g.state.online &
 // ---------- BẢNG VÀNG (đạo hữu máy mô phỏng, tăng dần theo ngày) ----------
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 let XH = { k: '', p: null, m: null };
-// names: hàm cho tên theo id (olbot.js nameOf) — truyền vào để không nạp vòng
+// names: hàm cho tên theo id (olbot.js nameOf) — truyền vào để không nạp vòng · đang nối server hoặc bot đã tắt: chỉ xếp người chơi thật (olbxh.js)
 export function bangVang(o, br, nameOf) {
+  const that = globalThis.__olVangThat ? globalThis.__olVangThat(o, br) : null; if (that) return that; if (!OL_BOT) return daoCua(o) === br ? [{ me: 1, n: o.nm || 'Ngươi', v: tong(o, br), cls: o.cls }] : [];
   const d = Math.floor(Date.now() / 864e5), k = d + ':' + (globalThis.__olBrOf ? 1 : 0); if (XH.k !== k) XH = { k, p: null, m: null };
   if (!XH[br]) { const L = [], f = globalThis.__olBrOf; for (let id = 101, n = 0; id < 400 && n < 30; id++) { if (f && f(id) !== br) continue; n++; const r = rng(id * 977 + 41), a = r(); L.push({ id, v: Math.round(120 + a * a * a * 2300 + n % 3 * 60 + Math.max(0, d - 20812) * (3 + 11 * r())) }); } XH[br] = L.sort((a, b) => b.v - a.v); }
   const L = XH[br].map(q => ({ ...q, n: q.n || (nameOf ? nameOf(q.id).n : ''), cls: nameOf ? nameOf(q.id).cls : null })); if (daoCua(o) === br) L.push({ me: 1, n: o.nm || 'Ngươi', v: tong(o, br), cls: o.cls }); return L.sort((a, b) => b.v - a.v || (a.me ? -1 : 1));
 }
 // đang đứng đầu bảng của đạo mình không? (danh hiệu Đệ Nhất)
-export function deNhat(o, br) { if (daoCua(o) !== br) return false; const v = tong(o, br); if (v < 200) return false; const L = bangVang(o, br); return !!(L[0] && L[0].me); }
+export function deNhat(o, br) { if (daoCua(o) !== br) return false; const v = tong(o, br); if (v < 200) return false; if (!OL_BOT) return !!(globalThis.__olNhatThat && globalThis.__olNhatThat(o, br)); const L = bangVang(o, br); return !!(L[0] && L[0].me); }
 export const dauBang = br => { const g = G(), o = g && g.state && g.state.ol; if (!o) return null; const L = bangVang(o, br); return L.find(q => !q.me) || null; };
 
 // đạo hữu máy đang giữ danh hiệu Đệ Nhất (khi người chơi chưa vượt được)

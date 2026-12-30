@@ -1,23 +1,24 @@
 // ============================================================
 // GIANG HỒ (bản Online): người chơi thật đang trên mạng, trò chuyện, tổ đội
-//  · Bảng olban, ba thẻ: Người chơi · Trò chuyện · Tổ đội (người thật tối đa 5, thêm đạo hữu máy đi phó bản)
+//  · Bảng olban, ba thẻ: Người chơi · Trò chuyện · Tổ đội (tối đa 5 người; bật bot thì thêm đạo hữu máy đi phó bản)
 //  · Bấm vào người trên bản đồ: xem đồ, mời đội, giao dịch, đạo lữ, nhắn riêng · lời mời hiện giữa màn hình
 //  · Vài dòng trò chuyện mới nhất hiện mờ trên màn hình, tự tắt
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=634233';
-import { ui, button, toast, portrait } from './ui.js?v=634233';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=634233';
-import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=634233';
-import { OL_CLASSES } from './oldata.js?v=634233';
-import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=634233';
-import { openAct } from './olinst.js?v=634233';
-import { askLine } from './olnhap.js?v=634233';
-import { moSv, svNow, svTen } from './olsv.js?v=634233';
-import { save } from './quest.js?v=634233';
-import { cell } from './olart.js?v=634233';
-import { toi, ketDuyen, khacGioi } from './olyen.js?v=634233';
-import { moGiaoDich } from './olgd.js?v=634233';
-import { thachDau } from './oltithi.js?v=634233';
+import { W, H, bus, gfx } from './core.js?v=639639';
+import { ui, button, toast, portrait } from './ui.js?v=639639';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=639639';
+import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=639639';
+import { OL_CLASSES } from './oldata.js?v=639639';
+import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=639639';
+import { openAct } from './olinst.js?v=639639';
+import { askLine } from './olnhap.js?v=639639';
+import { moSv, svNow, svTen } from './olsv.js?v=639639';
+import { save } from './quest.js?v=639639';
+import { cell } from './olart.js?v=639639';
+import { toi, ketDuyen, khacGioi } from './olyen.js?v=639639';
+import { moGiaoDich } from './olgd.js?v=639639';
+import { thachDau } from './oltithi.js?v=639639';
+import { coBot } from './olcfg.js?v=639639';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = c => `rgb(${c.join(',')})`;
 export const CH = { w: ['Thế giới', '#f3e9d2'], c: ['Bang', '#9fe68a'], p: ['Đội', '#9fd8ff'], m: ['Riêng', '#ffb0e0'], s: ['Tin', '#ffe28a'] };
@@ -40,7 +41,7 @@ globalThis.__olBotViec = (game, h) => { const o = game.state.ol, d = o.dl, L = [
 // ---------- lớp trên màn hình chơi ----------
 // lời mời của người chơi khác: hiện giữa phía trên, đang mở bảng thì nằm đè lên bảng
 export function drawMoi(ctx, y0) {
-  NET.invites.slice(-2).forEach((v, i) => { const bx = W / 2 - 250, by = y0 + i * 74; panel(ctx, bx, by, 500, 66, { alpha: 0.96, col: v.col || '#ffd76a' }); txt(ctx, v.s, bx + 18, by + 30, 15.5, INK, { bold: true, max: 288 }); txt(ctx, `còn ${Math.max(0, Math.ceil(30 - (Date.now() - v.t) / 1000))} giây`, bx + 18, by + 51, 12, DIM);
+  NET.invites.slice(-2).forEach((v, i) => { const bx = W / 2 - 250, by = y0 + i * 74; panel(ctx, bx, by, 500, 66, { alpha: 0.96, col: v.col || '#ffd76a' }); txt(ctx, v.s, bx + 18, by + 30, 15.5, INK, { bold: true, max: 288 }); txt(ctx, `${v.s2 ? v.s2 + ' · ' : ''}còn ${Math.max(0, Math.ceil(30 - (Date.now() - v.t) / 1000))} giây`, bx + 18, by + 51, v.s2 ? 13 : 12, v.s2 ? '#ffe28a' : DIM, { max: 288 });
     const bo = () => { NET.invites = NET.invites.filter(q => q !== v); }; button(ctx, 'Đồng ý', bx + 312, by + 14, 88, 38, () => { bo(); v.ok(); }, { primary: true, size: 15 }); button(ctx, 'Từ chối', bx + 406, by + 14, 82, 38, () => { bo(); if (v.no) v.no(); }, { size: 14 }); });
 }
 export function drawChat(ctx, game) {
@@ -90,13 +91,19 @@ const VE = {
   },
   doi(ctx, game, x, y, w, h) {
     const P = NET.party, o = game.state.ol, real = P.mem.length ? P.mem : [{ id: myId(), n: o.nm || 'Ngươi', lv: o.lv, c: o.cls, me: 1, hp: 1, mh: 1 }], lead = P.lead === myId(), T = teamOf(game);
-    txt(ctx, `Người thật · ${real.length}/5`, x, y + 20, 17, GOLD, { bold: true }); for (let i = 0; i < 5; i++) { const m = real[i], ry = y + 32 + i * 62; box(ctx, x, ry, 500, 56); if (!m) { txt(ctx, 'còn trống · mời ở thẻ Người chơi', x + 250, ry + 34, 14, DIM, { align: 'center' }); continue; } portrait(ctx, m.c, x + 34, ry + 28, 46, 'diamond_ink'); txt(ctx, `${m.id === P.lead ? '★ ' : ''}${m.n}`, x + 66, ry + 24, 16, m.me ? '#ffe28a' : INK, { bold: true, max: 180 }); txt(ctx, `${(OL_CLASSES[m.c] || {}).name || ''} · cấp ${m.lv}${m.me ? '' : ' · ' + (m.off ? 'rớt mạng' : noiO(m.s))}`, x + 66, ry + 44, 12.5, DIM, { max: 250 }); if (!m.me) gbar(ctx, x + 326, ry + 14, 160, 9, clamp(m.hp / m.mh, 0, 1), '#8fe08a', '#2a6a34'); if (lead && !m.me) button(ctx, 'Mời ra', x + 406, ry + 27, 80, 25, () => phong().kick(m.id), { size: 11.5 }); }
+    txt(ctx, `${coBot() ? 'Người thật' : 'Tổ đội của ngươi'} · ${real.length}/5`, x, y + 20, 17, GOLD, { bold: true }); for (let i = 0; i < 5; i++) { const m = real[i], ry = y + 32 + i * 62; box(ctx, x, ry, 500, 56); if (!m) { txt(ctx, 'còn trống · mời ở thẻ Người chơi', x + 250, ry + 34, 14, DIM, { align: 'center' }); continue; } portrait(ctx, m.c, x + 34, ry + 28, 46, 'diamond_ink'); txt(ctx, `${m.id === P.lead ? '★ ' : ''}${m.n}`, x + 66, ry + 24, 16, m.me ? '#ffe28a' : INK, { bold: true, max: 180 }); txt(ctx, `${(OL_CLASSES[m.c] || {}).name || ''} · cấp ${m.lv}${m.me ? '' : ' · ' + (m.off ? 'rớt mạng' : noiO(m.s))}`, x + 66, ry + 44, 12.5, DIM, { max: 250 }); if (!m.me) gbar(ctx, x + 326, ry + 14, 160, 9, clamp(m.hp / m.mh, 0, 1), '#8fe08a', '#2a6a34'); if (lead && !m.me) button(ctx, 'Mời ra', x + 406, ry + 27, 80, 25, () => phong().kick(m.id), { size: 11.5 }); }
     if (P.mem.length) button(ctx, 'Rời tổ đội', x, y + 350, 160, 40, () => phong().leave(), { size: 15 });
-    ['Cùng bản đồ: đánh chung một đàn quái, chung máu trùm, hạ quái chia thêm 40% kinh nghiệm.', 'Chiêu hộ thể truyền cho đồng đội đứng gần. Đồng đội không đánh trúng nhau khi bật PK.', 'Vào Hoạt động chung thì cả nhóm nhận được lời mời, chỗ trống do đạo hữu máy lấp.'].forEach((s, i) => txt(ctx, s, x, y + 420 + i * 24, 13.5, '#bfe8c0', { max: 500 }));
-    const rx = x + 526, rw = w - 526; txt(ctx, `Đạo hữu máy · ${T.length}/3`, rx, y + 20, 17, GOLD, { bold: true }); for (let i = 0; i < 3; i++) { const b = T[i], ry = y + 32 + i * 76; box(ctx, rx, ry, rw, 70); if (!b) { txt(ctx, 'còn trống', rx + rw / 2, ry + 41, 14, DIM, { align: 'center' }); continue; } portrait(ctx, b.cls, rx + 38, ry + 35, 56, 'diamond_ink'); txt(ctx, b.n, rx + 76, ry + 30, 16, INK, { bold: true, max: 190 }); txt(ctx, `${OL_CLASSES[b.cls].name} · cấp ${b.lv} · lực chiến ${fmt(b.pw)}`, rx + 76, ry + 52, 12.5, rgb(OL_CLASSES[b.cls].col), { max: 240 }); button(ctx, 'Xem', rx + rw - 152, ry + 18, 64, 34, () => inspectBot(b), { size: 13 }); button(ctx, 'Mời ra', rx + rw - 82, ry + 18, 72, 34, () => { teamToggle(game, b); save(game.state); }, { size: 13 }); }
-    button(ctx, 'Ghép đội nhanh', rx, y + 268, 200, 42, () => { autoTeam(game); save(game.state); }, { size: 15, primary: T.length < 3 }); button(ctx, 'Phó bản tổ đội', rx + rw - 210, y + 268, 210, 42, openAct('team'), { size: 15, primary: T.length > 0 }); ['Đạo hữu máy đi cùng vào Phó bản tổ đội, Bang chiến, Tình Cốc.', 'Bấm vào họ trong thành để mời.'].forEach((s, i) => txt(ctx, s, rx, y + 338 + i * 21, 13.5, DIM, { max: rw }));
-    { const co = real.length > 1; txt(ctx, co ? 'Đánh chung ngay với cả nhóm' : 'Có từ hai người thật là đánh chung ngay được', rx, y + 398, 16, co ? '#9fe68a' : GOLD, { bold: true, max: rw }); [['lien', 'Liên Server'], ['son', 'Công · Thủ Sơn'], ['war', 'Bang chiến'], ['vdai', 'Võ Đài'], ['than', 'Thần Minh'], ['lm', 'Linh Mạch']].forEach(([k, s], i) => button(ctx, s, rx + (i % 3) * ((rw + 10) / 3), y + 410 + (i / 3 | 0) * 48, (rw - 20) / 3, 41, openAct(k), { size: 14.5, primary: co })); }
+    ['Cùng bản đồ: đánh chung một đàn quái, chung máu trùm, hạ quái chia thêm 40% kinh nghiệm.', 'Chiêu hộ thể truyền cho đồng đội đứng gần. Đồng đội không đánh trúng nhau khi bật PK.', `Vào Hoạt động chung thì cả nhóm nhận được lời mời${coBot() ? ', chỗ trống do đạo hữu máy lấp' : ''}.`].forEach((s, i) => txt(ctx, s, x, y + 420 + i * 24, 13.5, '#bfe8c0', { max: 500 }));
+    const rx = x + 526, rw = w - 526; if (!coBot()) moiVao(ctx, rx, y, rw); else { txt(ctx, `Đạo hữu máy · ${T.length}/3`, rx, y + 20, 17, GOLD, { bold: true }); for (let i = 0; i < 3; i++) { const b = T[i], ry = y + 32 + i * 76; box(ctx, rx, ry, rw, 70); if (!b) { txt(ctx, 'còn trống', rx + rw / 2, ry + 41, 14, DIM, { align: 'center' }); continue; } portrait(ctx, b.cls, rx + 38, ry + 35, 56, 'diamond_ink'); txt(ctx, b.n, rx + 76, ry + 30, 16, INK, { bold: true, max: 190 }); txt(ctx, `${OL_CLASSES[b.cls].name} · cấp ${b.lv} · lực chiến ${fmt(b.pw)}`, rx + 76, ry + 52, 12.5, rgb(OL_CLASSES[b.cls].col), { max: 240 }); button(ctx, 'Xem', rx + rw - 152, ry + 18, 64, 34, () => inspectBot(b), { size: 13 }); button(ctx, 'Mời ra', rx + rw - 82, ry + 18, 72, 34, () => { teamToggle(game, b); save(game.state); }, { size: 13 }); }
+    button(ctx, 'Ghép đội nhanh', rx, y + 268, 200, 42, () => { autoTeam(game); save(game.state); }, { size: 15, primary: T.length < 3 }); button(ctx, 'Phó bản tổ đội', rx + rw - 210, y + 268, 210, 42, openAct('team'), { size: 15, primary: T.length > 0 }); ['Đạo hữu máy đi cùng vào Phó bản tổ đội, Bang chiến, Tình Cốc.', 'Bấm vào họ trong thành để mời.'].forEach((s, i) => txt(ctx, s, rx, y + 338 + i * 21, 13.5, DIM, { max: rw })); }
+    { const co = real.length > 1; txt(ctx, co ? 'Đánh chung ngay với cả nhóm' : coBot() ? 'Có từ hai người thật là đánh chung ngay được' : 'Đủ hai người trở lên là đánh chung ngay được', rx, y + 398, 16, co ? '#9fe68a' : GOLD, { bold: true, max: rw }); [['lien', 'Liên Server'], ['son', 'Công · Thủ Sơn'], ['war', 'Bang chiến'], ['vdai', 'Võ Đài'], ['than', 'Thần Minh'], ['lm', 'Linh Mạch']].forEach(([k, s], i) => button(ctx, s, rx + (i % 3) * ((rw + 10) / 3), y + 410 + (i / 3 | 0) * 48, (rw - 20) / 3, 41, openAct(k), { size: 14.5, primary: co })); }
   },
 };
+// cột bên phải thẻ Tổ đội lúc tắt bot: người đang trên mạng chưa vào đội mình, cùng bản đồ và gần cấp đứng trước
+function moiVao(ctx, x, y, w) {
+  const o = NET.st.ol, s = (phong() || {}).s, L = peers().filter(p => !isMate(p.id) && !p.i.hid).sort((a, b) => (b.i.s === s) - (a.i.s === s) || Math.abs(a.i.lv - o.lv) - Math.abs(b.i.lv - o.lv)); txt(ctx, `Đang trên mạng · ${L.length} người`, x, y + 20, 17, GOLD, { bold: true });
+  for (let i = 0; i < 3; i++) { const p = L[i], ry = y + 32 + i * 76; box(ctx, x, ry, w, 70); if (!p) { txt(ctx, i || !netOn() ? (netOn() ? '' : 'chưa nối được server') : 'chưa có ai khác, gửi đường dẫn game rủ bạn bè vào', x + w / 2, ry + 41, 14, DIM, { align: 'center', max: w - 30 }); continue; } const q = p.i, C = OL_CLASSES[q.c] || OL_CLASSES.tadiem; portrait(ctx, q.c, x + 38, ry + 35, 56, 'diamond_ink'); txt(ctx, q.n, x + 76, ry + 30, 16, INK, { bold: true, max: 200 }); txt(ctx, `${C.name} · cấp ${q.lv} · ${noiO(q.s)}`, x + 76, ry + 52, 12.5, rgb(C.col), { max: 250 }); button(ctx, 'Xem', x + w - 176, ry + 18, 64, 34, () => xemNguoi(p.id), { size: 13 }); button(ctx, 'Mời vào đội', x + w - 106, ry + 18, 98, 34, () => moiDoi(p.id), { size: 13, primary: true }); }
+  button(ctx, 'Xem tất cả người chơi', x, y + 268, 240, 42, () => moBan('ng'), { size: 15 }); button(ctx, 'Phó bản tổ đội', x + w - 210, y + 268, 210, 42, openAct('team'), { size: 15, primary: true }); ['Người chưa có tổ đội nhận lời là vào đội của ngươi ngay.', 'Phó bản tổ đội đi một mình cũng được, càng ít người quái càng ít máu.'].forEach((t, i) => txt(ctx, t, x, y + 338 + i * 21, 13.5, DIM, { max: w }));
+}
 function gui() { const k = ui.chK || 'w', to = ui.chTo, p = k === 'm' && peer(to); askLine({ title: k === 'm' ? `Nhắn ${p ? p.i.n : '…'}` : `Nói với ${{ w: 'cả giang hồ', c: 'bang hội', p: 'tổ đội' }[k]}`, max: 140, ok: 'Gửi' }, v => { if (k === 'm') ui.chK = 'w'; if (v) say(k, v, to); }); }
 void bus; void gfx; void mates; void chatPush;

@@ -1,6 +1,6 @@
 // Nhiệm vụ và lưu game: trạng thái chỉ gồm cờ, đếm và cấp kỹ năng (ID), không chép dữ liệu thiết kế.
-import './data.js?v=634233';
-import { OL_MUA } from './olcfg.js?v=634233';
+import './data.js?v=639639';
+import { OL_MUA, OL_BOT, OL_BANG } from './olcfg.js?v=639639';
 
 const KEY = 'talatade_save_v3';
 const KEY_OL = 'talatade_online_v2';   // BẢN ONLINE: tiến trình riêng, không đụng bản lưu cốt truyện (offline)
@@ -8,7 +8,11 @@ const KEY_OL = 'talatade_online_v2';   // BẢN ONLINE: tiến trình riêng, kh
 export function save(st) {
   try { localStorage.setItem(st && st.online ? olCharKey(olCurChar()) : KEY, JSON.stringify(st)); return true; } catch (e) { return false; }
 }
-export function loadOnline(i = olCurChar()) { try { const s = JSON.parse(localStorage.getItem(olCharKey(i))); if (s && s.v === 3 && s.online && s.ol && s.ol.ver === 2 && s.ol.mua === OL_MUA) return s; } catch (e) {} return null; }
+// bản lưu cũ: bang hội của đời trước thì bỏ (olcfg.js: OL_BANG) · bot đã tắt thì đạo hữu máy trong tổ đội cũng rời đi (đạo lữ máy: olyen.js lo để trả lại đồ trong rương)
+function donBan(s) {
+  const o = s.ol; if ((o.bangV || 1) !== OL_BANG) { if (o.bang) o._bangCu = [String(o.bang.n || '').slice(0, 20) || 'cũ', o.bang.em | 0]; delete o.bang; delete o.bangXin; delete o.lm; o.bangV = OL_BANG; } if (!OL_BOT && o.team && o.team.length) o.team = []; return s;
+}
+export function loadOnline(i = olCurChar()) { try { const s = JSON.parse(localStorage.getItem(olCharKey(i))); if (s && s.v === 3 && s.online && s.ol && s.ol.ver === 2 && s.ol.mua === OL_MUA) return donBan(s); } catch (e) {} return null; }
 // mỗi tài khoản (hoặc chơi không tài khoản) có tối đa 3 nhân vật; nhân vật 1 dùng khóa cũ nên bản lưu trước đây giữ nguyên
 export const OL_CHARS = 3;
 const olAccKey = () => globalThis.__olKey || KEY_OL;

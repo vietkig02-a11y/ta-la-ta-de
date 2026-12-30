@@ -1,13 +1,13 @@
 // Bản Online · BẢNG NHIỆM VỤ: mỗi ngày 6 nhiệm vụ theo cấp người chơi (săn quái từng bãi, tinh anh, boss, thăng cấp, hạ quái bất kỳ).
 // Thưởng: kinh nghiệm, đá cường hóa, trang bị theo bậc của người chơi; xong cả 6 thêm 1 món Địa phẩm.
-import { W, H, bus } from './core.js?v=634233';
-import './data.js?v=634233';
-import { ui, button, toast, note, FONT } from './ui.js?v=634233';
-import { save } from './quest.js?v=634233';
-import { OL_MAPS, olMobExp, olGiam } from './oldata.js?v=634233';
-import { olGainExp } from './online.js?v=634233';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=634233';
-import { daoCua, addDiem, bac, PT_NAME, PT_COL } from './oldv.js?v=634233';
+import { W, H, bus } from './core.js?v=639639';
+import './data.js?v=639639';
+import { ui, button, toast, note, FONT } from './ui.js?v=639639';
+import { save } from './quest.js?v=639639';
+import { OL_MAPS, olMobExp, olGiam } from './oldata.js?v=639639';
+import { olGainExp } from './online.js?v=639639';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=639639';
+import { daoCua, addDiem, bac, PT_NAME, PT_COL } from './oldv.js?v=639639';
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const pick = (a, r) => a[Math.floor(r() * a.length)];
@@ -46,7 +46,7 @@ bus.on('enemy_dead', ({ e }) => {
 // ---------- VIỆC GIANG HỒ: ba việc mỗi ngày, thưởng danh vọng (chính đạo) hoặc sát nghiệp (ma đạo), không tính vào sáu việc trên ----------
 export function ghList(st) {
   const o = st.ol, br = daoCua(o), Q = oqState(st); if (!br) return []; if (Q.gh && Q.ghBr === br) return Q.gh; Q.ghBr = br;
-  Q.gh = br === 'p' ? [{ kind: 'dao', need: 3, text: 'Truy sát 3 ma tu trong Vô Luật Thành', d: 40, st: 8 }, { kind: 'vl', need: 60, text: 'Dẹp 60 quái ở Vô Luật Thành', d: 20, st: 6 }, { kind: 'tn', need: 1, text: 'Hoàn thành 1 lệnh truy nã ma tu', d: 25, st: 6 }] : [{ kind: 'dao', need: 3, text: 'Hạ 3 cao thủ chính phái trong Vô Luật Thành', d: 40, st: 8 }, { kind: 'vl', need: 60, text: 'Giết 60 quái ở Vô Luật Thành', d: 20, st: 6 }, { kind: 'tn', need: 1, text: 'Hoàn thành 1 lệnh truy nã người chính đạo', d: 25, st: 6 }];
+  Q.gh = br === 'p' ? [{ kind: 'dao', need: 3, text: 'Hạ 3 ma tu ở Vô Luật Thành, kẻ bị truy nã cũng tính', d: 40, st: 8 }, { kind: 'vl', need: 60, text: 'Dẹp 60 quái ở Vô Luật Thành', d: 20, st: 6 }, { kind: 'tn', need: 1, text: 'Hoàn thành 1 lệnh truy nã ma tu', d: 25, st: 6 }] : [{ kind: 'dao', need: 3, text: 'Hạ 3 người chính đạo ở Vô Luật Thành, kẻ bị truy nã cũng tính', d: 40, st: 8 }, { kind: 'vl', need: 60, text: 'Giết 60 quái ở Vô Luật Thành', d: 20, st: 6 }, { kind: 'tn', need: 1, text: 'Hoàn thành 1 lệnh truy nã người chính đạo', d: 25, st: 6 }];
   Q.gh.forEach((q, i) => { q.id = 'g' + i; q.have = 0; }); return Q.gh;
 }
 const ghTang = kind => { const g = globalThis.__tldGame; if (!g || !g.state || !g.state.online || !g.state.ol) return; for (const q of ghList(g.state)) if (q.kind === kind && !q.claimed && q.have < q.need) { q.have++; if (q.have >= q.need) note(`Hoàn thành: ${q.text} · mở Bảng nhiệm vụ để nhận thưởng`, [255, 226, 138]); } };

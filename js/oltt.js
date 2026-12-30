@@ -1,21 +1,21 @@
 // ============================================================
 // TREO THƯỞNG (bản Online)
-//  · Sổ cừu nhân: ai từng tập kích hoặc hạ mình đều được ghi lại (olvl.js ghiThu)
+//  · Sổ cừu nhân: kẻ do máy điều khiển từng tập kích hoặc hạ mình (người bị truy nã, và người luyện võ lúc bật bot) đều được ghi lại (olvl.js ghiThu)
 //  · Treo thưởng một kẻ thù: giá càng cao thợ săn đi càng nhanh, càng chắc tay. Tính theo giờ thật, thoát game vẫn chạy.
 //    Hạ được: mang chiến lợi phẩm về, kẻ đó sợ 24 giờ không dám động tới mình. Thất bại: lệnh vẫn treo, thợ săn khác nhận tiếp, không mất thêm bạc
 //  · Truy tung: tự đi báo thù, kẻ đó bị lần ra ở Vô Luật Thành trong 10 phút
 //  · Bảng truy nã: cứ 4 giờ 5 cái tên khác đạo, nhận từng lệnh một, mỗi ngày 8 lệnh
 // ============================================================
-import { bus } from './core.js?v=634233';
-import { toast, note } from './ui.js?v=634233';
-import { save } from './quest.js?v=634233';
-import { olMobGold, olMobExp, olXp } from './oldata.js?v=634233';
-import { olGainExp } from './online.js?v=634233';
-import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState, OG_Q } from './olgear.js?v=634233';
-import { botFit, brOf, nameOf, rng } from './olbot.js?v=634233';
-import { HX } from './olx.js?v=634233';
-import { ghOf, daoCua, addDiem, PT_NAME } from './oldv.js?v=634233';
-import { vlTha, vlToi, vlOfLv, vlState, VL, giaDau, ghiThu } from './olvl.js?v=634233';
+import { bus } from './core.js?v=639639';
+import { toast, note } from './ui.js?v=639639';
+import { save } from './quest.js?v=639639';
+import { olMobGold, olMobExp, olXp } from './oldata.js?v=639639';
+import { olGainExp } from './online.js?v=639639';
+import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState, OG_Q } from './olgear.js?v=639639';
+import { botFit, brOf, nameOf, rng } from './olbot.js?v=639639';
+import { HX } from './olx.js?v=639639';
+import { ghOf, daoCua, addDiem, PT_NAME } from './oldv.js?v=639639';
+import { vlTha, vlToi, vlOfLv, vlState, VL, giaDau, ghiThu } from './olvl.js?v=639639';
 
 const G = () => globalThis.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a);
 // ---------- LỆNH TREO THƯỞNG CỦA MÌNH ----------

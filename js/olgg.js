@@ -7,7 +7,7 @@
 //  · Đang chơi mà máy khác lưu đè (409) thì máy này ngừng gửi và báo tải lại trang, không tự ghi đè lên nhau
 //  Trạng thái tt: 'cho' chưa so được với máy chủ · 'ok' · 'lech' máy khác vừa lưu · 'het' phiên hết hạn · 'tuchoi' máy chủ không nhận bản lưu
 // ============================================================
-import { OL_GOOGLE_ID, OL_CLOUD, OL_MUA } from './olcfg.js?v=634233';
+import { OL_GOOGLE_ID, OL_CLOUD, OL_MUA } from './olcfg.js?v=639639';
 
 const CLOUD = String(OL_CLOUD || '').replace(/\/+$/, ''), O = 3; let NHIP = 240000;
 export const ggOn = () => !!(OL_GOOGLE_ID && CLOUD), mkOn = () => !!CLOUD;
@@ -89,7 +89,7 @@ export function ggTheo(base, o = {}) {
 const nhip = d => { clearInterval(d.iv); d.iv = setInterval(() => { if (D !== d || !d.M.tok) return; if (d.tt === 'cho') { d.muon = true; keo(d); } else day(d); }, NHIP); };
 export async function chuGame(ma) { if (!D || !D.M.tok) throw new Error('Hãy đăng nhập tài khoản trên máy chủ trước: Chức năng, Tài khoản.'); await goi('POST', '/auth/chu', D.M.tok, { ma }); CHU = 1; }   // nhập mã chủ game: tài khoản đang vào được dùng mã thử từ nay về sau, trên mọi máy
 let CHU = 0; export const ggChu = () => !!(D && CHU);   // tài khoản đang vào là của chủ game (máy chủ xác nhận)
-export const thuDuoc = () => ggChu() || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);   // ai được dùng mã admin và các nút đặt lại: chủ game, hoặc bản chạy thử trên máy làm game
+export const thuDuoc = () => ggChu() || /^(localhost|127\.0\.0\.1)$/.test(location.hostname); globalThis.__olLaChu = thuDuoc;   // ai được dùng mã admin và các nút đặt lại: chủ game, hoặc bản chạy thử trên máy làm game
 // chờ lần so đầu tiên với máy chủ xong (tối đa ms) rồi mới cho vào game; quá giờ thì vào luôn, bản máy chủ mới hơn sẽ chỉ được báo chứ không tự thay
 export function ggSan(ms = 6000) { const d = D; if (!d) return Promise.resolve(); if (d.tt !== 'cho') { d.muon = true; return Promise.resolve(); } return Promise.race([d.san, new Promise(r => setTimeout(r, ms))]).then(() => { d.muon = true; }); }
 export const ggTrang = () => D ? { tt: D.tt, luc: D.luc, base: D.base } : null;

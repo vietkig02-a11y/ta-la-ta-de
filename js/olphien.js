@@ -1,24 +1,25 @@
 // ============================================================
 // PHIÊN CHUNG và LỊCH HÔM NAY (bản Online)
-//  · Công Sơn · Thủ Sơn và Đại Chiến Liên Server có phiên chung theo giờ (ollich.js): ghi danh trước 10 phút, tới giờ mọi người ghi danh vào cùng một trận, chỗ trống do đạo hữu máy lấp
-//  · Ngoài phiên chung vẫn vào trận được cả ngày cùng tổ đội hoặc đạo hữu máy
+//  · Công Sơn · Thủ Sơn và Đại Chiến Liên Server có phiên chung theo giờ (ollich.js): ghi danh trước 10 phút, tới giờ mọi người ghi danh vào cùng một trận. Tắt bot thì cần ít nhất hai người ghi danh; bật bot thì chỗ trống do đạo hữu máy lấp
+//  · Ngoài phiên chung vẫn vào trận được cả ngày cùng tổ đội
 //  · Xếp trận: ai ghi danh thì thẻ của người đó mang gd = '<chế độ>.<phút mở>', mọi máy nhìn cùng một danh sách; người đứng đầu mỗi nhóm mở trận rồi gọi cả nhóm vào (olquanx.js), người đó bận thì người kế mở
 //  · Tổ đội ở cùng phe, hai phe cân số người · phiên có từ hai người thật thì điểm thêm một nửa
 //  · Thẻ "Lịch hôm nay" đứng đầu bảng Hoạt động · báo trước 5 phút và lúc mở
 // ============================================================
-import { bus } from './core.js?v=634233';
-import { ui, button, toast, note } from './ui.js?v=634233';
-import { txt, GOLD, INK, DIM } from './olui.js?v=634233';
-import { cover } from './olart.js?v=634233';
-import { HX } from './olx.js?v=634233';
-import { save } from './quest.js?v=634233';
-import { LICH, dot, dai, gioCua, homNay } from './ollich.js?v=634233';
-import { gioSv } from './olgio.js?v=634233';
-import { NET, netOn, myId, peer } from './olnet.js?v=634233';
-import { instKit } from './olinst.js?v=634233';
-import { serverNews, wbList } from './olbao.js?v=634233';
-import { sonPhien } from './olson.js?v=634233';
-import { lienPhien } from './ollien.js?v=634233';
+import { bus } from './core.js?v=639639';
+import { ui, button, toast, note } from './ui.js?v=639639';
+import { txt, GOLD, INK, DIM } from './olui.js?v=639639';
+import { cover } from './olart.js?v=639639';
+import { HX } from './olx.js?v=639639';
+import { save } from './quest.js?v=639639';
+import { LICH, dot, dai, gioCua, homNay } from './ollich.js?v=639639';
+import { gioSv } from './olgio.js?v=639639';
+import { NET, netOn, myId, peer } from './olnet.js?v=639639';
+import { instKit } from './olinst.js?v=639639';
+import { serverNews, wbList } from './olbao.js?v=639639';
+import { sonPhien } from './olson.js?v=639639';
+import { lienPhien } from './ollien.js?v=639639';
+import { coBot } from './olcfg.js?v=639639';
 
 const { TABS, VIEW, LEFT } = instKit(), G = () => globalThis.__tldGame, MO = { son: sonPhien, lien: lienPhien }, NHOM = 16, now = () => performance.now();
 const ma = (k, t) => `${k}.${Math.round(t / 60000)}`, hop = g => Array.isArray(g) && LICH[g[0]] && LICH[g[0]].ghi && g[1] > gioSv() - 120000;
@@ -43,10 +44,10 @@ function xep(k, t) {
   const L = [...C.values()].map(c => c.sort((a, b) => (a.id < b.id ? -1 : 1))).sort((a, b) => b[0].lv - a[0].lv || (a[0].id < b[0].id ? -1 : 1)), R = []; const tong = L.reduce((a, c) => a + c.length, 0), so = Math.max(1, Math.ceil(tong / NHOM)), vua = Math.ceil(tong / so);
   for (const c of L) { let r = R[R.length - 1]; if (!r || (r.length >= vua || r.length + c.length > NHOM)) R.push(r = []); r.push(...c); } return R;
 }
-// hai phe trong một trận: chia theo tổ đội cho cân số người
-export function chiaPhe(ds) {
+// các phe trong một trận: chia theo tổ đội cho cân số người · cả trận chỉ có một tổ đội thì chia từng người
+export function chiaPhe(ds, so = 2) {
   const C = new Map(); for (const id of ds) { const p = peer(id), k = id === myId() ? (NET.ph && NET.ph.pt && NET.ph.pt.id) || id : (p && p.i.pt) || id; if (!C.has(k)) C.set(k, []); C.get(k).push(id); }
-  const n = [0, 0], P = {}; for (const c of [...C.values()].sort((a, b) => b.length - a.length)) { const t = n[0] <= n[1] ? 0 : 1; for (const id of c) P[id] = t; n[t] += c.length; } return ds.map(id => [id, P[id]]);
+  if (C.size < 2) return ds.map((id, i) => [id, i % so]); const n = Array(so).fill(0), P = {}; for (const c of [...C.values()].sort((a, b) => b.length - a.length)) { const t = n.indexOf(Math.min(...n)); for (const id of c) P[id] = t; n[t] += c.length; } return ds.map(id => [id, P[id]]);
 }
 globalThis.__olChiaPhe = chiaPhe;
 // lời gọi vào trận của phiên mình đã ghi danh: vào thẳng, không hỏi lại
@@ -59,9 +60,9 @@ function giuPhien(game) {
   const o = game.state.ol; if (!o.gd) return; if (!hop(o.gd)) { o.gd = null; return; } const [k, t] = o.gd, L = LICH[k], T = gioSv(), c = (t - T) / 1000;
   if (game._inst && game._inst.phien === t) { o.gd = null; save(game.state); return; }
   if (c > 0) { const m = c < 12 ? 1 : c < 62 ? 2 : 0; if (m && nhac !== t + m) { nhac = t + m; toast(m === 1 ? `${L.n} bắt đầu sau 10 giây!` : `${L.n} bắt đầu sau một phút, đã có ${dsGhi(k, t).length} người ghi danh.`, true); bus.emit('sfx', 'ding'); } return; }
-  if (c < -75) { o.gd = null; note(`Phiên ${L.n} đã bắt đầu mà ngươi đang bận. Vẫn vào trận được với tổ đội hoặc đạo hữu máy.`, [255, 200, 140]); return; }
+  if (c < -75) { o.gd = null; note(`Phiên ${L.n} đã bắt đầu mà ngươi đang bận. Vẫn vào trận được với tổ đội.`, [255, 200, 140]); return; }
   if (game._inst || game._dg || game._kiep || game.mode !== 'play' || !netOn() || (game.player && game.player.dead) || now() < mT) return;
-  const n = xep(k, t).find(r => r.some(q => q.id === myId())); if (!n) return; const i = n.findIndex(q => q.id === myId()); if (c > -(1.5 + i * 2.6)) return;   // người đứng đầu mở trận; người đó không mở được thì lần lượt tới người kế
+  const n = xep(k, t).find(r => r.some(q => q.id === myId())); if (!n) return; if (n.length < 2 && !coBot()) { if (c > -4) return; o.gd = null; save(game.state); note(`Phiên ${L.n} chỉ có mình ngươi ghi danh nên trận không mở. Rủ thêm bạn rồi ghi danh phiên sau.`, [255, 200, 140]); return; } const i = n.findIndex(q => q.id === myId()); if (c > -(1.5 + i * 2.6)) return;   // người đứng đầu mở trận; người đó không mở được thì lần lượt tới người kế
   mT = now() + 7000; MO[k](game, t, n.filter(q => q.id !== myId()).map(q => ({ id: q.id })));
 }
 

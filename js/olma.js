@@ -5,28 +5,28 @@
 //  Mã trang phục (skin-…): mở toàn bộ trang phục của nhân vật đang chơi. Ai có mã cũng dùng được, không cần tài khoản chủ game, không ảnh hưởng xếp hạng
 //  Không mã nào cộng điểm tiềm năng. Mã cũ admin9 tới admin14 đã gộp vào tám mã này
 // ============================================================
-import { bus } from './core.js?v=634233';
-import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=634233';
-import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=634233';
-import { so } from './olwdiem.js?v=634233';
-import { givePhu, PHU } from './olphu.js?v=634233';
-import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=634233';
-import { ORBS, orbsOf } from './olpet.js?v=634233';
-import { khoaNhip } from './olkhoa.js?v=634233';
-import { hanhQua } from './olhanh.js?v=634233';
-import { giftAdmin5 } from './olng.js?v=634233';
-import { giveCos, COS, cosHop, moHetCos } from './olcos.js?v=634233';
-import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=634233';
-import { olGainExp } from './online.js?v=634233';
-import { matsOf } from './olbreak.js?v=634233';
-import { matNeed } from './olpham.js?v=634233';
-import { K2_MS } from './olcity.js?v=634233';
-import { resetAct } from './olreset.js?v=634233';
-import { vdThu, VD_LV } from './olvdai.js?v=634233';
-import { save } from './quest.js?v=634233';
-import { thuDuoc, chuGame } from './olgg.js?v=634233';
-import { BKN, olBiKy, sk2Of } from './olsk2.js?v=634233';
-import { skPreload2 } from './olskfx.js?v=634233';
+import { bus } from './core.js?v=639639';
+import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=639639';
+import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=639639';
+import { so } from './olwdiem.js?v=639639';
+import { givePhu, PHU } from './olphu.js?v=639639';
+import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=639639';
+import { ORBS, orbsOf } from './olpet.js?v=639639';
+import { khoaNhip } from './olkhoa.js?v=639639';
+import { hanhQua } from './olhanh.js?v=639639';
+import { giftAdmin5 } from './olng.js?v=639639';
+import { giveCos, COS, cosHop, moHetCos } from './olcos.js?v=639639';
+import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=639639';
+import { olGainExp } from './online.js?v=639639';
+import { matsOf } from './olbreak.js?v=639639';
+import { matNeed } from './olpham.js?v=639639';
+import { K2_MS } from './olcity.js?v=639639';
+import { resetAct } from './olreset.js?v=639639';
+import { vdThu, VD_LV } from './olvdai.js?v=639639';
+import { save } from './quest.js?v=639639';
+import { thuDuoc, chuGame } from './olgg.js?v=639639';
+import { BKN, olBiKy, sk2Of } from './olsk2.js?v=639639';
+import { skPreload2 } from './olskfx.js?v=639639';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), them = (o, L, n) => { for (const k of L) o.items[k] = (o.items[k] || 0) + n; }, capDo = (o, T, sl) => ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1);
 // toàn bộ phù (đủ 5 cấp, cả lá đã tinh luyện), ngọc, linh châu, mỗi thứ 999, không khóa
@@ -65,7 +65,7 @@ const QUA = {
   admin8: game => {
     const st = game.state, o = st.ol, a = globalThis.__olQuaDanh(game), B = globalThis.__olQuaBang(game), n = globalThis.__olYenThu(game); for (const m of ['son', 'lien']) { const q = so(o, m); q.n += 3000; q.t += 3000; } globalThis.__olBuonMoi(o, 1); const b = o.buon; b.diem = b.diem || {}; for (const v of VK) { const d = tongNghe(o, v), k = capAo(o, v); b.diem[v] = Math.max(d, MOC[Math.min(2, k)]); }   // mỗi lần nhập giáp lên một cấp
     for (const k of Object.keys(o.bt || {})) if (k.includes('~w#')) delete o.bt[k]; o.bd3 = null; resetAct(game, 'all'); if (o.lv >= VD_LV) vdThu(game, 'diem');
-    return `${a} Thêm 3.000 Chiến công, 3.000 Vạn Giới Lệnh. ${B} Đủ điều kiện thành thân với ${n}. Đủ ba bộ áo đường buôn (${VK.map(v => `${AO[v].n} cấp ${capAo(o, v)}`).join(', ')}) và 100 con thú thồ mỗi loại. Mọi lượt trong ngày, boss và Yêu Đế được làm mới.${o.lv >= VD_LV ? ' Võ Đài: đủ lại 10 ván và thêm 250 điểm.' : ''}`;
+    return `${a} Thêm 3.000 Chiến công, 3.000 Vạn Giới Lệnh. ${B} ${n ? `Đủ điều kiện thành thân với ${n}.` : 'Chưa có đạo lữ nên chưa thành thân được.'} Đủ ba bộ áo đường buôn (${VK.map(v => `${AO[v].n} cấp ${capAo(o, v)}`).join(', ')}) và 100 con thú thồ mỗi loại. Mọi lượt trong ngày, boss và Yêu Đế được làm mới.${o.lv >= VD_LV ? ' Võ Đài: đủ lại 10 ván và thêm 250 điểm.' : ''}`;
   },
 };
 const CU = { admin9: 'admin8', admin10: 'admin5', admin11: 'admin3', admin12: 'admin4', admin13: 'admin8', admin14: 'admin8' };

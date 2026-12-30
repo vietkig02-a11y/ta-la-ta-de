@@ -2,9 +2,9 @@
 // ÂM THANH VÀ NHẠC (bản Online): tiếng và nhạc như lúc game mới có, dựng ở amgoc.js. Ở đây lo bật tắt, âm lượng và nhận sự kiện.
 //  · Nơi khác chỉ phát sự kiện: bus.emit('sfx', tên | { n: tên, by, tg, … }) · bus.emit('music', bài | cảnh)
 // ============================================================
-import { bus } from './core.js?v=634233';
-import { gocMo, gocAm, gocDoi, gocTieng, gocNhac } from './amgoc.js?v=634233';
-import { audio, luuAm } from './olamloai.js?v=634233';
+import { bus } from './core.js?v=639639';
+import { gocMo, gocAm, gocDoi, gocTieng, gocNhac } from './amgoc.js?v=639639';
+import { audio, luuAm } from './olamloai.js?v=639639';
 
 let ac = null, master;
 export { audio };

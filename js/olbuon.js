@@ -7,31 +7,33 @@
 //  · Hàng rơi: 45 giây đầu chỉ người đang chở nó nhặt lại được, sau đó phe bên kia cũng nhặt được, 100 giây thì mất. Lần nào nhặt cũng phải có thú ở bên cạnh
 //  · Thương Nhân giành lại hàng của người khác từ tay cướp: bán được 20% giá
 //  · Cướp đánh Thương Nhân và Bảo Tiêu tùy ý, hai nghề kia đánh trả được; trong thành thì không ai đánh ai
+//  · Cướp máy, người đi đường và đoàn buôn máy chỉ có lúc bật bot (olcfg.js); tắt bot thì trên đường buôn chỉ có người chơi thật
 //  · Chủ hàng tính mọi thứ; máy khác chỉ nhận vị trí thú, máu thú, bao hàng rơi, gửi đòn đánh và lời xin nhặt. Số viên mỗi người đã mua trong giờ đi kèm hồ sơ để ai cũng tính ra cùng một kho
 //  Tranh: olu_thu_lua|lacda|bo (4 khung × 5 hướng, ô 256×224) · olu_thule (3×2 thẻ thú: vàng, đỏ) · olu_buon (4×3 biểu tượng) · olu_bg_tieu (nền bảng) · olu_np_thuong|ngoc|hacthi
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=634233';
-import { addText, addFx, pfx, fx, MAU_ST } from './combat.js?v=634233';
-import { ui, button, toast, note } from './ui.js?v=634233';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=634233';
-import { save } from './quest.js?v=634233';
-import { SCENES } from './data.js?v=634233';
-import { HX } from './olx.js?v=634233';
-import { art, cell, cover } from './olart.js?v=634233';
-import { OL_MAPS, OL_SAFE } from './oldata.js?v=634233';
-import { spawnMob } from './online.js?v=634233';
-import { quaiOf } from './olquai.js?v=634233';
-import { Hero, botFit, rng, topOf } from './olbot.js?v=634233';
-import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors, cungBang } from './olnet.js?v=634233';
-import { gioSv } from './olgio.js?v=634233';
-import { themNpc } from './olnpcm.js?v=634233';
-import { findPath, walkable } from './olnav.js?v=634233';
-import { skPreloadFar } from './olskfx.js?v=634233';
-import { askBox } from './olbao.js?v=634233';
-import { setKhu } from './olcity.js?v=634233';
-import { tach } from './olngu.js?v=634233';
-import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua, camAo } from './olnghe.js?v=634233';
-import { so } from './olwdiem.js?v=634233';
+import { W, H, bus, gfx } from './core.js?v=639639';
+import { addText, addFx, pfx, fx, MAU_ST } from './combat.js?v=639639';
+import { ui, button, toast, note } from './ui.js?v=639639';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=639639';
+import { save } from './quest.js?v=639639';
+import { SCENES } from './data.js?v=639639';
+import { HX } from './olx.js?v=639639';
+import { art, cell, cover } from './olart.js?v=639639';
+import { OL_MAPS, OL_SAFE } from './oldata.js?v=639639';
+import { spawnMob } from './online.js?v=639639';
+import { quaiOf } from './olquai.js?v=639639';
+import { Hero, botFit, rng, topOf } from './olbot.js?v=639639';
+import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors, cungBang } from './olnet.js?v=639639';
+import { gioSv } from './olgio.js?v=639639';
+import { themNpc } from './olnpcm.js?v=639639';
+import { findPath, walkable } from './olnav.js?v=639639';
+import { skPreloadFar } from './olskfx.js?v=639639';
+import { askBox } from './olbao.js?v=639639';
+import { setKhu } from './olcity.js?v=639639';
+import { tach } from './olngu.js?v=639639';
+import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua, camAo } from './olnghe.js?v=639639';
+import { so } from './olwdiem.js?v=639639';
+import { OL_BOT, coBot } from './olcfg.js?v=639639';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), nk = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2), tenMap = s => (SCENES[s] || {}).name || s;
 export const LV = 20, GIU = 45, MAT = 100, MANG = 100, DON = 150;   // cấp mở · hàng rơi: mấy giây chỉ người chở nhặt được, mấy giây thì mất · số thú mang tối đa mỗi loại · thú chịu mấy đòn
@@ -57,7 +59,7 @@ const cap = (o, v) => capAo(o, v) - 1, tong = c => c ? c.L.reduce((a, q) => a + 
 const GIO = 3600000, gio = () => Math.floor(gioSv() / GIO), conLai = () => { const m = Math.ceil((GIO - gioSv() % GIO) / 60000); return `${m} phút`; };
 export const giaBan = k => { const [a, b] = HANG[k].ban; return Math.round((a + (b - a) * rng(gio() * 131 + KH.indexOf(k) * 977 + 7)()) / 500) * 500; };
 const MAY = { h: 0 }, NG = { h: 0, m: new Map() };   // khách máy mua dần trong giờ · người thật đã mua (nhớ cả người vừa rời đi)
-function mayMua(k) { const h = gio(); if (MAY.h !== h) { MAY.h = h; for (const q of KH) { const r = rng(h * 71 + KH.indexOf(q) * 1301 + 5), n = Math.round(HANG[q].kho * (0.3 + 0.25 * r())); MAY[q] = Array.from({ length: n }, () => Math.pow(r(), 0.8)); } } const u = gioSv() % GIO / GIO; let n = 0; for (const t of MAY[k]) if (t < u) n++; return n; }
+function mayMua(k) { if (!OL_BOT) return 0; const h = gio(); if (MAY.h !== h) { MAY.h = h; for (const q of KH) { const r = rng(h * 71 + KH.indexOf(q) * 1301 + 5), n = Math.round(HANG[q].kho * (0.3 + 0.25 * r())); MAY[q] = Array.from({ length: n }, () => Math.pow(r(), 0.8)); } } const u = gioSv() % GIO / GIO; let n = 0; for (const t of MAY[k]) if (t < u) n++; return n; }
 const muaCua = b => b.mua && b.mua.h === gio() ? b.mua : (b.mua = { h: gio(), lam: 0, hong: 0, kim: 0 });
 function nguoiMua(k) { const h = gio(); if (NG.h !== h) { NG.h = h; NG.m.clear(); } for (const p of peers()) { const q = String((p.i && p.i.bk) || '').split('.').map(Number); if (q.length !== 4 || q[0] !== h % 1000 || !q.every(v => v >= 0 && v < 1000)) continue; const c = NG.m.get(p.id) || [0, 0, 0]; NG.m.set(p.id, c.map((v, i) => Math.max(v, q[i + 1]))); } const i = KH.indexOf(k); let n = 0; for (const c of NG.m.values()) n += c[i]; return n; }
 export const khoCon = (o, k) => Math.max(0, HANG[k].kho - mayMua(k) - nguoiMua(k) - muaCua(ST(o))[k]);
@@ -152,7 +154,7 @@ function cuopTick(game, dt) {
   const b = ST(game.state.ol), L = C ? C.bi : SOT, loc = L.filter(a => { if (a.dead) { if (!a.tinh) { a.tinh = 1; if (a.tui) { roi([a.tui], a.x, a.y, 'may', 'cuop'); a.tui = null; } if (a.by && a.by.isPlayer) haCuop(game, a, b); } return a.deadT < 3; } return game.enemies.includes(a); }); if (C) C.bi = loc; else { SOT.length = 0; SOT.push(...loc); }
   for (const a of loc) { if (a.dead) continue; if (a.tui) { a.run -= dt; if (a.run <= 0) { addText(a.x, a.y - 150, 'Cướp mang hàng chạy mất!', '#ff9a7a', 17); xua(game, a, 1); } continue; }
     if (now() - Math.max(a.t0, a.trungT || 0) > (C ? 45000 : 70000)) { xua(game, a, 1); continue; } const q = a.bao && BAO.find(z => z.id === a.bao); if (q && now() - q.t > GIU * 1000 && nk(q, a) < 40) { a.nhat = (a.nhat || 0) + dt; if (a.nhat > 1.3) { a.nhat = 0; a.tui = { k: q.k, n: q.n, g: q.g }; a.run = 9; BAO = BAO.filter(z => z !== q); guiBao(); const at = choGan(game, a.x, a.y, 700, 1100); a.goal = at ? [...at, 20] : null; a.tg = null; } } else a.nhat = 0; }
-  if (!C) return; const c = C.s; if (!tong(c) || c.v === 'cuop' || thanh(game) || !cung(game, c) || !o6(game)) return; if ((C.cw -= dt) <= 0 && !loc.some(a => !a.dead)) { C.cw = rand(110, 170); dotCuop(game); }
+  if (!C) return; const c = C.s; if (!tong(c) || c.v === 'cuop' || thanh(game) || !cung(game, c) || !o6(game) || !coBot()) return; if ((C.cw -= dt) <= 0 && !loc.some(a => !a.dead)) { C.cw = rand(110, 170); dotCuop(game); }
 }
 function haCuop(game, a, b) {   // tự tay hạ một tên cướp
   const o = game.state.ol, hs = vaiCua(o) === 'hiep', v = Math.round((hs ? 6000 + o.lv * 120 : 3000 + o.lv * 60) * (hs ? 1 + BACP.hiep * cap(o, 'hiep') : 1) / 100) * 100; o.gold += v; if (hs) congNghe(o, 'hiep', v); addText(a.x, a.y - 160, `Diệt cướp +${fmt(v)} bạc`, '#ffd76a', 17); void b; save(game.state);
@@ -163,7 +165,7 @@ let NGDI = [], nw = 3; const DUONG = new Map();
 function duongCua(game) { const sid = game.scene.id, T = TUYEN[sid]; if (!T) return null; if (DUONG.has(sid)) return DUONG.get(sid); const P = (game.scene.def.portals || []), f = to => { const g = P.find(q => q.to === to); return g ? [g.x, g.y] : null; }, a = T[0] === '@' ? NOI[sid].map((v, i) => v + (i ? 60 : 0)) : f(T[0]), b = f(T[1]), V = [a, ...(QUA[sid] || []), b]; let L = a && b ? [a] : null; for (let i = 1; L && i < V.length; i++) { const s = findPath(game.scene, V[i - 1][0], V[i - 1][1], V[i][0], V[i][1]); if (s) L.push(...s.slice(1)); } if (L && L.length < 2) L = null; DUONG.set(sid, L); return L; }
 function chia(P) { const Q = []; for (let i = 1; i < P.length; i++) { const n = Math.max(1, Math.round(Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) / 40)); for (let j = 0; j < n; j++) Q.push([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * j / n, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * j / n]); } Q.push(P[P.length - 1]); return Q; }
 function ngDiTick(game, dt) {
-  const o = game.state.ol, v = vaiCua(o), p = game.player, mo = v && o6(game) && !thanh(game) && !ngoai(game); if (!mo) { if (NGDI.length) { for (const a of NGDI) game.enemies = game.enemies.filter(e => e !== a); NGDI = []; } return; }
+  const o = game.state.ol, v = vaiCua(o), p = game.player, mo = coBot() && v && o6(game) && !thanh(game) && !ngoai(game); if (!mo) { if (NGDI.length) { for (const a of NGDI) game.enemies = game.enemies.filter(e => e !== a); NGDI = []; } return; }
   NGDI = NGDI.filter(a => { if (!game.enemies.includes(a)) return false; if (a.dead) { if (!a.tinh) { a.tinh = 1; if (a.by && a.by.isPlayer) { if (v === 'cuop') { if (a.vaiB === 'thuong') { roi([{ k: Math.random() < 0.7 ? 'lam' : 'hong', g: 'may', n: 1 + Math.floor(Math.random() * 3) }], a.x, a.y, 'may', 'thuong'); toast('Tay buôn đánh rơi ít hàng.', true); } } else haCuop(game, a, null); } } return a.deadT < 3; } return true; });
   for (const a of NGDI) { if (a.dead) continue; a.speed = a.tg ? 235 : 104; const Q = a.duong; if (!Q || a.tg) continue; const w = Q[a.qi]; if (!w) { xua(game, a, 0); continue; } if (Math.hypot(w[0] - a.x, w[1] - a.y) < 46) a.qi += a.huong; const z = Q[a.qi]; if (z) a.goal = [z[0], z[1], 20]; else xua(game, a, 1); }
   if ((nw -= dt) > 0) return; nw = rand(9, 16); const max = v === 'cuop' ? (gfx.touch ? 2 : 3) : 1; if (NGDI.filter(a => !a.dead).length >= max) return; const P = duongCua(game); let Q, i0, hg = Math.random() < 0.5 ? 1 : -1; if (P) { Q = chia(P); const L = Q.map((q, i) => [Math.hypot(q[0] - p.x, q[1] - p.y), i]).filter(q => q[0] > 620 && q[0] < 1250); if (!L.length) return; i0 = L[Math.floor(Math.random() * L.length)][1]; if (Q.length - i0 < 8) hg = -1; else if (i0 < 8) hg = 1; } else { const at = choGan(game, p.x, p.y, 600, 1000), to = at && choGan(game, p.x, p.y, 200, 700); if (!to) return; Q = [at, to]; i0 = 0; hg = 1; }
@@ -212,7 +214,7 @@ function doanMoi(game, vai) {
 }
 function doanBo(game) { if (!D) return; boE(game, D); for (const a of D.H) { game.enemies = game.enemies.filter(e => e !== a || e.dead); game.allies = game.allies.filter(e => e !== a); } for (const a of D.bi) if (!a.dead) xua(game, a, 1); D = null; }
 function doanTick(game, dt) {
-  const o = game.state.ol, b = ST(o), v = vaiCua(o), sid = game.scene.id; if (D && (D.vai !== v || ngoai(game))) doanBo(game); if ((v !== 'cuop' && v !== 'hiep') || !TUYEN[sid] || ngoai(game) || o.lv < LV || !o6(game)) return;
+  const o = game.state.ol, b = ST(o), v = vaiCua(o), sid = game.scene.id; if (D && (D.vai !== v || ngoai(game) || !coBot())) doanBo(game); if (!coBot() || (v !== 'cuop' && v !== 'hiep') || !TUYEN[sid] || ngoai(game) || o.lv < LV || !o6(game)) return;
   if (!D) { if (v === 'cuop' && ((C && cho(C.s) <= 0) || [...RX.values()].some(q => q.e))) return; if (v === 'hiep' && [...RX.values()].some(q => q.co)) return; if ((dw -= dt) > 0) return; dw = 30; doanMoi(game, v); return; }
   const a = D.a, p = game.player; D.hp = a.hp / a.maxHp; const live = D.H.filter(q => !q.dead && (game.enemies.includes(q) || game.allies.includes(q))), hot = now() - Math.max(D.dau || -1e9, a.dau || -1e9) < 4500 || live.some(q => q.tg && q.tg === p && nk(q, p) < 380); D.mv = !hot;
   if (!hot) { let d = 100 * dt; while (d > 0 && D.i < D.Q.length - 1) { const w = D.Q[D.i + 1], l = Math.hypot(w[0] - D.x, w[1] - D.y) || 0.01, m = Math.min(l, d), ux = (w[0] - D.x) / l, uy = (w[1] - D.y) / l, e = Math.min(1, dt * 6); D.x += ux * m; D.y += uy * m; D.vx += (ux - D.vx) * e; D.vy += (uy - D.vy) * e; d -= m; if (m >= l) D.i++; } } a.x = D.x; a.y = D.y; live.forEach((q, i) => { q.goal = [D.x + (i ? 80 : -80), D.y + 46, 36]; }); if (D.e) D.e.hp = Math.max(1, a.hp); D.ph = hot && v === 'hiep' ? 'Đang bị cướp!' : '';
@@ -269,7 +271,7 @@ function diToi(game, sid, npc, at) { const F = () => ({ sid, npc, at: at || (npc
 // việc kế tiếp
 function viec(game) {
   const o = game.state.ol, v = vaiCua(o), c = C && C.s; if (!c) return null; if (!cung(game, c)) { const k = c.khu || 1, day1 = game.scene.id === c.sid; return { s: `Thú đang đợi ở ${tenMap(c.sid)}`, sid: c.sid, at: [c.x, c.y], khu: day1 ? k : 0 }; } if (C.dung) return { s: 'Thú đứng lại rồi, quay lại dắt nó', sid: c.sid, at: [c.x, c.y] };
-  if (v === 'cuop') return tong(c) ? { s: 'Dắt hàng tới Hắc Thị ở U Hồn Sơn Đạo', sid: DEN, npc: 'ol_hacthi' } : { s: 'Tìm đoàn buôn trên đường mà cướp' }; if (tong(c)) return { s: 'Dắt hàng về Thương Hội ở Thiên Kiếm Sơn Thành', sid: HOI, npc: 'ol_thuong' }; if (v === 'hiep') return { s: 'Giành lại hàng từ tay cướp, đem về Thương Hội' }; const d = ST(o).den && HANG[ST(o).den] ? ST(o).den : 'kim'; return { s: `Tới ${tenMap(HANG[d].noi)} mua ${HANG[d].n}`, sid: HANG[d].noi, npc: 'ol_ngoc' };
+  if (v === 'cuop') return tong(c) ? { s: 'Dắt hàng tới Hắc Thị ở U Hồn Sơn Đạo', sid: DEN, npc: 'ol_hacthi' } : { s: coBot() ? 'Tìm đoàn buôn trên đường mà cướp' : 'Tìm Thương Nhân đang chở hàng mà cướp' }; if (tong(c)) return { s: 'Dắt hàng về Thương Hội ở Thiên Kiếm Sơn Thành', sid: HOI, npc: 'ol_thuong' }; if (v === 'hiep') return { s: 'Giành lại hàng từ tay cướp, đem về Thương Hội' }; const d = ST(o).den && HANG[ST(o).den] ? ST(o).den : 'kim'; return { s: `Tới ${tenMap(HANG[d].noi)} mua ${HANG[d].n}`, sid: HANG[d].noi, npc: 'ol_ngoc' };
 }
 
 // ---------- HUD ----------
@@ -304,7 +306,7 @@ export function drawBuon(ctx, game) {
   const cy = y + 462; box(ctx, rx, cy, rw, 174, !!c); if (c) {
     const n = tong(c), R = giaTri(o, c), Q = viec(game), o1 = n && ganNpc(game, c.v === 'cuop' ? 'ol_hacthi' : 'ol_thuong') && thuGan(game); cell(ctx, 'olu_thule', 3, 2, THU[c.k].ic + (c.v === 'cuop' ? 3 : 0), rx + 56, cy + 66, 92); txt(ctx, `Đang dắt ${THU[c.k].n}`, rx + 116, cy + 32, 18, '#ffe28a', { bold: true }); txt(ctx, `chịu được ${Math.ceil(C.a.hp)} đòn nữa`, rx + rw - 18, cy + 32, 14, C.a.hp < 50 ? '#ff9a7a' : INK, { align: 'right' }); KH.forEach((k, i) => { const m = dem(c, k), la = dem(c, k, false), qx = rx + 116 + i * 170; ctx.globalAlpha = m ? 1 : 0.35; cell(ctx, 'olu_buon', 4, 3, HANG[k].ic, qx + 20, cy + 68, 42); txt(ctx, `×${m}`, qx + 46, cy + 75, 19, HANG[k].col, { bold: true }); ctx.globalAlpha = 1; if (la && c.v !== 'cuop') txt(ctx, `${la} viên của người khác`, qx + 46, cy + 91, 11, '#ffb08a', { max: 118 }); });
     txt(ctx, `${n}/${THU[c.k].so} viên ngọc${n ? ` · trị giá ${fmt(R.v)} bạc${c.von ? `, vốn ${fmt(c.von)}` : ''}` : ''}`, rx + 116, cy + 114, 14.5, INK, { max: rw - 136 }); if (n || Q.sid) button(ctx, o1 ? `Bán tất cả hàng · ${fmt(R.v)} bạc` : `▶ ${Q.s}`, rx + 18, cy + 124, 460, 42, () => o1 ? banHang(game) : Q.khu ? setKhu(game, Q.khu) : diToi(game, Q.sid, Q.npc, Q.at), { size: 15.5, primary: true }); else txt(ctx, Q.s, rx + 18, cy + 150, 15, '#ffd0a0', { bold: true, max: 460 }); button(ctx, CATT > now() ? 'Bấm lại: hàng rơi' : 'Cất thú', rx + rw - 178, cy + 124, 160, 42, () => catThu(game), { size: 14 });
-  } else { const L = { thuong: [`Dùng một con thú, tới nơi bán ngọc mua từng viên. Càng xa hàng càng quý, lời càng nhiều.`, 'Dắt thú về Thương Hội ở Thiên Kiếm Sơn Thành. Thú đi chậm, đi trước quá xa thì nó đứng lại.', `Thú gục hay cất thú giữa chừng thì hàng rơi: ${GIU} giây đầu chỉ ngươi nhặt lại được, sau đó tới lượt cướp, ${MAT} giây thì mất.`], cuop: ['Dùng một con thú, đứng trên tuyến buôn chờ đoàn buôn. Đánh thú 150 đòn thì nó gục.', `Hàng rơi phải chờ ${GIU} giây mới nhặt được, và phải có thú của mình ở bên cạnh.`, 'Dắt hàng tới Hắc Thị ở U Hồn Sơn Đạo. Thương Nhân và Bảo Tiêu cướp lại hàng của ngươi y như vậy.'], hiep: ['Đứng trên tuyến buôn, đoàn buôn sẽ đi qua. Diệt cướp bám theo họ, tới cổng an toàn thì có thưởng.', 'Vào tổ đội với Thương Nhân rồi đi cùng: họ bán được giá hơn 8%, ngươi nhận 30% tiền lời.', 'Hạ kẻ mặc áo Cướp được 60.000 bạc. Giành lại hàng rồi đem về Thương Hội bán được 20% giá.'] }[t]; let yy = cy + 34; L.forEach((s, i) => { ctx.fillStyle = V.col; ctx.beginPath(); ctx.arc(rx + 30, yy - 5, 13, 0, 7); ctx.fill(); txt(ctx, String(i + 1), rx + 30, yy, 15, '#241505', { align: 'center', bold: true, flat: 1 }); yy += gap(ctx, s, rx + 54, yy, rw - 78, 15, 20, INK) * 20 + 12; }); }
+  } else { const L = { thuong: [`Dùng một con thú, tới nơi bán ngọc mua từng viên. Càng xa hàng càng quý, lời càng nhiều.`, 'Dắt thú về Thương Hội ở Thiên Kiếm Sơn Thành. Thú đi chậm, đi trước quá xa thì nó đứng lại.', `Thú gục hay cất thú giữa chừng thì hàng rơi: ${GIU} giây đầu chỉ ngươi nhặt lại được, sau đó tới lượt cướp, ${MAT} giây thì mất.`], cuop: [`Dùng một con thú, đứng trên tuyến buôn chờ ${coBot() ? 'đoàn buôn' : 'Thương Nhân dắt hàng đi qua'}. Đánh thú 150 đòn thì nó gục.`, `Hàng rơi phải chờ ${GIU} giây mới nhặt được, và phải có thú của mình ở bên cạnh.`, 'Dắt hàng tới Hắc Thị ở U Hồn Sơn Đạo. Thương Nhân và Bảo Tiêu cướp lại hàng của ngươi y như vậy.'], hiep: [coBot() ? 'Đứng trên tuyến buôn, đoàn buôn sẽ đi qua. Diệt cướp bám theo họ, tới cổng an toàn thì có thưởng.' : 'Đi cạnh thú hàng của Thương Nhân, thấy kẻ mặc áo Cướp tới gần thì đánh lui trước.', 'Vào tổ đội với Thương Nhân rồi đi cùng: họ bán được giá hơn 8%, ngươi nhận 30% tiền lời.', 'Hạ kẻ mặc áo Cướp được 60.000 bạc. Giành lại hàng rồi đem về Thương Hội bán được 20% giá.'] }[t]; let yy = cy + 34; L.forEach((s, i) => { ctx.fillStyle = V.col; ctx.beginPath(); ctx.arc(rx + 30, yy - 5, 13, 0, 7); ctx.fill(); txt(ctx, String(i + 1), rx + 30, yy, 15, '#241505', { align: 'center', bold: true, flat: 1 }); yy += gap(ctx, s, rx + 54, yy, rw - 78, 15, 20, INK) * 20 + 12; }); }
   if (ui.buonCap) capGiap(ctx, o, b, t, x + w / 2 - 400, y + 110);
 }
 // ba cấp giáp của một nghề

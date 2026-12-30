@@ -5,6 +5,7 @@
 //  · Một ván: ba hiệp thắng hai, cả ván 5 phút, đếm ngược 3 giây trước mỗi hiệp. Sang hiệp hồi đầy khí huyết và chân khí, chiêu đang hồi thì hồi tiếp. Hết giờ mà chưa ngã ngũ là hòa
 //  · Thắng +50 · hòa +15 · thua trừ theo mốc điểm (tru) · bỏ ngang tính thua
 //  · Mọi người ở chung một phòng (phong 'vodai'): ai đang đấu thì ở đảo giữa, ai chờ thì đi quanh vành đài mà xem. Nhiều trận cùng lúc thì mỗi người chọn một trận để xem
+//  · Tắt bot (olcfg.js) thì chỉ ghép người chơi thật, ai sẵn sàng thì chờ tới khi có người cùng khoảng cấp
 //  · Ghép người thật: mỗi máy báo tình trạng của mình trong thẻ thông tin (vd), hai máy cùng sẵn sàng thì máy mã nhỏ hơn ngỏ lời. Không có ai cùng khoảng cấp thì đấu với đạo hữu máy ngang sức
 //  · Đấu với bạn: mời thẳng một người trong tổ đội, hai bên vào sân là lên đài ngay, khỏi đăng kí, khỏi chờ, khác khoảng cấp hay ngày nghỉ vẫn đấu được. Cả hai đã đăng kí, cùng khoảng cấp và còn ván thì tính điểm, không thì là giao hữu
 //  · Tin hẹn: vi mời { dk, k } · vj trả lời { ok, dk, k } · vg vào trận { m } · vk nhận { m }
@@ -12,24 +13,25 @@
 //  · Bảng điểm chung: dữ liệu giữ lại trên máy chủ, khóa 'vd<mùa>'. Thêm một ít đạo hữu máy cho bảng khỏi trống, điểm của họ cũng thắng thua theo đúng luật trên
 //  · Áo nghề không vào được (olnghe.js)
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=634233';
-import { SCENES } from './data.js?v=634233';
-import { addFx, pfx } from './combat.js?v=634233';
-import { ui, button, toast, note, portrait, FONT } from './ui.js?v=634233';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=634233';
-import { save } from './quest.js?v=634233';
-import { thuDuoc } from './olgg.js?v=634233';
-import { art } from './olart.js?v=634233';
-import { label } from './nhe.js?v=634233';
-import { HX } from './olx.js?v=634233';
-import { OL_CLASSES } from './oldata.js?v=634233';
-import { skPreload, skPreloadFar } from './olskfx.js?v=634233';
-import { instKit, reward } from './olinst.js?v=634233';
-import { Hero, Wander, heroOf, botFit, nameOf, rng, topOf, inspectBot } from './olbot.js?v=634233';
-import { NET, netOn, onNet, toOne, toFast, toHere, peers, peer, myId, phong, nguoiAo, mates, moi } from './olnet.js?v=634233';
-import { pbmIcon } from './olphapbao.js?v=634233';
-import { dgItemIcon } from './olextra.js?v=634233';
-import { askBox } from './olbao.js?v=634233';
+import { W, H, bus, gfx } from './core.js?v=639639';
+import { SCENES } from './data.js?v=639639';
+import { addFx, pfx } from './combat.js?v=639639';
+import { ui, button, toast, note, portrait, FONT } from './ui.js?v=639639';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=639639';
+import { save } from './quest.js?v=639639';
+import { thuDuoc } from './olgg.js?v=639639';
+import { art } from './olart.js?v=639639';
+import { label } from './nhe.js?v=639639';
+import { HX } from './olx.js?v=639639';
+import { OL_CLASSES } from './oldata.js?v=639639';
+import { skPreload, skPreloadFar } from './olskfx.js?v=639639';
+import { instKit, reward } from './olinst.js?v=639639';
+import { Hero, Wander, heroOf, botFit, nameOf, rng, topOf, inspectBot } from './olbot.js?v=639639';
+import { OL_BOT, coBot } from './olcfg.js?v=639639';
+import { NET, netOn, onNet, toOne, toFast, toHere, peers, peer, myId, phong, nguoiAo, mates, moi } from './olnet.js?v=639639';
+import { pbmIcon } from './olphapbao.js?v=639639';
+import { dgItemIcon } from './olextra.js?v=639639';
+import { askBox } from './olbao.js?v=639639';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, raise, banner, putHero, versus, head, mmss } = K;
 const G = () => globalThis.__tldGame, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), rand = (a, b) => a + Math.random() * (b - a);
@@ -86,7 +88,7 @@ function mayBang(m) {
 }
 let BK = null;
 export function ban(o, m) {
-  const S = vdOf(o); m = m || S.mua || mua().m; if (BK && BK.o === o && BK.m === m && BK.d === S.d && now() - BK.t < 1500) return BK.L; const L = globalThis.__olXhThat && globalThis.__olXhThat() ? [] : mayBang(m).map(q => ({ ...q }));   // đang nối server: chỉ xếp người chơi thật if (BD.k === 'vd' + m) for (const [id, q] of Object.entries(BD.v)) if (id !== o.nid) L.push({ id, that: 1, n: q[0], cls: q[1], br: q[2], lv: q[3], d: q[4], w: q[5], h: q[6], l: q[7] });
+  const S = vdOf(o); m = m || S.mua || mua().m; if (BK && BK.o === o && BK.m === m && BK.d === S.d && now() - BK.t < 1500) return BK.L; const L = !OL_BOT || (globalThis.__olXhThat && globalThis.__olXhThat()) ? [] : mayBang(m).map(q => ({ ...q })); /* đang nối server: chỉ xếp người chơi thật */ if (BD.k === 'vd' + m) for (const [id, q] of Object.entries(BD.v)) if (id !== o.nid) L.push({ id, that: 1, n: q[0], cls: q[1], br: q[2], lv: q[3], d: q[4], w: q[5], h: q[6], l: q[7] });
   if (S.mua === m) L.push({ me: 1, n: o.nm || 'Ngươi', cls: o.cls, lv: o.lv, d: S.d, w: S.w || 0, h: S.h || 0, l: S.l || 0 }); L.sort((a, b) => b.d - a.d || (a.me ? -1 : b.me ? 1 : b.w - a.w)); BK = { o, m, d: S.d, t: now(), L }; return L;
 }
 export const bangVd = o => ban(o).map(q => ({ ...q, v: q.d, id: q.that ? undefined : q.id }));
@@ -143,7 +145,7 @@ const chuanBi = (D, o) => { const S = vdOf(o), M = mua(); D.cb = CHUAN; D.tim = 
 MODE.vodai = {
   start(game, D) {
     const p = game.player, o = game.state.ol; art('olu_vdhh'); p.x = BN[0] + rand(-130, 130); p.y = BN[1] + rand(-16, 16); p.dir = 0; p.hp = p.maxHp; p.qi = p.maxQi; game.projectiles = []; D.nguoi = []; D.dw = 2; chuanBi(D, o); nhin(game, D, p, 1); if (game.scene.snap) game.scene.snap(game._nhin || p);
-    const n = gfx.low || gfx.touch ? 2 : 4, A = [3.5, -0.36, 2.72, 0.42]; for (let i = 0; i < n; i++) { const h = heroOf(1 + Math.floor(Math.random() * 900), clamp(o.lv + Math.round(rand(-6, 6)), VD_LV, 100)), w = new Wander(h, HV[0] + Math.cos(A[i]) * 1010, HV[1] + Math.sin(A[i]) * 674); w.dir = Math.cos(A[i]) > 0 ? 2 : 6; w.wait = rand(6, 20); D.nguoi.push(w); }
+    const n = !coBot() ? 0 : gfx.low || gfx.touch ? 2 : 4, A = [3.5, -0.36, 2.72, 0.42]; for (let i = 0; i < n; i++) { const h = heroOf(1 + Math.floor(Math.random() * 900), clamp(o.lv + Math.round(rand(-6, 6)), VD_LV, 100)), w = new Wander(h, HV[0] + Math.cos(A[i]) * 1010, HV[1] + Math.sin(A[i]) * 674); w.dir = Math.cos(A[i]) > 0 ? 2 : 6; w.wait = rand(6, 20); D.nguoi.push(w); }
     banner(D, 'VÕ ĐÀI', D.hen ? 'Chờ bạn vào sân rồi lên đài ngay' : D.sn === 'nghi' ? 'Đi quanh vành đài xem trận, hoặc đăng kí để lên đảo đấu' : 'Chuẩn bị một phút rồi lên đài', '#ffd76a', 2.6);
   },
   tick(game, D, dt, p) {
@@ -193,7 +195,7 @@ function ghep(game, D, dt, o) {
     const hs = s => { let h = 7; for (const c of s) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return (h >>> 0) / 4294967296; }, ph = Math.floor(Date.now() / 60000), dg = q => Math.abs(q.lv - o.lv) * 2 + (R.length > 1 && q.id === S.cuoi ? 9 : 0) + hs([me, q.id].sort().join('') + ph); R.sort((a, b) => dg(a) - dg(b)); const b = R[0];
     if (me < b.id || D.tim > 4) { const m = Math.random().toString(36).slice(2, 9); D.moi = { id: b.id, m, t: n }; toOne(b.id, 'vm', { m }, () => { if (D.moi && D.moi.m === m) { D.tu.set(b.id, now() + 15000); D.moi = null; } }); } if (D.tim < 30) return;
   }
-  if (D.tim > (cb ? 22 : 7)) {   // không có người thật cùng khoảng cấp: đấu với đạo hữu máy ngang sức, điểm càng cao đối thủ càng mạnh
+  if (coBot() && D.tim > (cb ? 22 : 7)) {   // không có người thật cùng khoảng cấp: đấu với đạo hữu máy ngang sức, điểm càng cao đối thủ càng mạnh
     const d = S.d, kk = d >= 1500 ? 1.2 : d >= 1000 ? 1.13 : d >= 750 ? 1.06 : d >= 500 ? 1 : 0.92, [a, b] = KHOANG[k], lv = clamp(o.lv + (Math.random() < 0.55 ? 0 : Math.round(rand(-3, 3))), a, Math.min(b, 100)); let id; do id = 1 + Math.floor(Math.random() * 900); while (String(id) === S.cuoi); batDau(game, D, { m: Math.random().toString(36).slice(2, 9), h: botFit(id, lv, kk / 1.1), trai: true });
   }
 }
@@ -254,7 +256,7 @@ onNet('vc', ({ from, d, game }) => { const D = oVd(game), r = NET.remotes.get('b
 // ---------- KHÔNG CÓ TRẬN NÀO: HAI ĐẠO HỮU MÁY SO TÀI TRÊN SÀN CHO NGƯỜI CHỜ XEM ----------
 function boDien(D) { D.dien = null; D.dw = 3; }
 function dienTick(game, D, dt, o) {
-  if ((D.tran || []).length || D.sn === 'dau') { if (D.dien) boDien(D); return; } let X = D.dien;
+  if (!coBot() || (D.tran || []).length || D.sn === 'dau') { if (D.dien) boDien(D); return; } let X = D.dien;
   if (!X) { if ((D.dw -= dt) > 0) return; const lv = clamp(o.lv, VD_LV, 100), i = 1 + Math.floor(Math.random() * 900), h = [heroOf(i, lv), heroOf(i % 900 + 1, lv)]; skPreloadFar(h); X = D.dien = { L: [], t: 0 }; for (const s of [0, 1]) { const e = new Hero(h[s], C[0] + (s ? KE : -KE), C[1] + 12, 'xa'); e.dir = s ? 2 : 6; e.hold = 3; e.lite = gfx.low || gfx.touch; X.L.push(e); } const [a, b] = X.L; a.foes = () => b.dead ? [] : [b]; b.foes = () => a.dead ? [] : [a]; return; }
   X.t += dt; for (const e of X.L) { e.update(dt, game); kep(e); } if (X.L.some(e => e.dead)) { if ((X.x = (X.x || 0) + dt) > 2.6) boDien(D); } else if (X.t > 100) boDien(D);
 }
@@ -268,6 +270,7 @@ function hud(ctx, game, D, { cx, quit }) {
   const st = { cb: [`Chuẩn bị ${mmss(D.cb)}`, '#ffe9b0'], san: [`Đang tìm đối thủ cấp ${(KHOANG[khoang(o.lv)] || []).join('–')}… ${mmss(D.tim)}`, '#9fe6ff'], het: ['Đủ 10 ván hôm nay, mai đấu tiếp', '#9fe68a'], nghi: [dk ? 'Đang nghỉ, chỉ đứng xem' : 'Khách xem', '#d8cbb0'] }[D.sn] || ['', INK]; txt(ctx, st[0], x0, 75, 14, st[1], { bold: true, max: 330 });
   const bx = x + w - 236; if (!dk) button(ctx, 'Đăng kí', bx, 16, 108, 30, () => dangKi(game), { size: 14, primary: true }); else if (D.sn === 'cb') button(ctx, 'Sẵn sàng sớm', bx, 16, 108, 30, () => sanSang(D), { size: 12.5, primary: true }); else if (D.sn === 'nghi') button(ctx, 'Vào lượt', bx, 16, 108, 30, () => chuanBi(D, o), { size: 14, primary: true });
   if (dk && (D.sn === 'cb' || D.sn === 'san')) button(ctx, 'Tạm nghỉ', bx, 50, 108, 28, () => { if (D.moi) toFast(D.moi.id, 'vh', { m: D.moi.m }); D.moi = null; D.sn = 'nghi'; }, { size: 12.5 }); button(ctx, 'Bảng điểm', bx + 114, 16, 108, 30, () => { ui.actTab = 'vdai'; ui.panel = 'olact'; }, { size: 13 }); quit(bx + 114, 50);
+  if (!coBot() && D.sn === 'san' && D.tim > 12 && !(D.tran || []).length && !peers().some(q => NET.ph && q.i.s === NET.ph.s && q.i.vd && doc(q.i.vd).k === khoang(o.lv) && doc(q.i.vd).st !== 'n')) txt(ctx, 'Chưa có ai cùng khoảng cấp ở sân. Cứ đứng chờ, có người vào là ghép ngay, hoặc rủ bạn trong tổ đội vào đấu.', cx, 108, 14, '#ffe9b0', { align: 'center', bold: true, stroke: 4, max: 640 });
   const Q = D.tran || [], t = Q.find(q => q.m === D.xem), X = D.dien; if (t || X) { const y = 92, nm = t ? [`${t.a.n} · ${t.a.lv}`, `${t.b.n} · ${t.b.lv}`] : X.L.map(e => `${e.h.n} · ${e.h.lv}`), w2 = 460; panel(ctx, cx - w2 / 2, y, w2, 32, { alpha: 0.78 }); txt(ctx, nm[0], cx - 40, y + 21, 13.5, '#9fd8ff', { align: 'right', bold: true, max: 170 }); txt(ctx, t ? `${t.sc[0]} – ${t.sc[1]}` : 'so tài', cx, y + 22, t ? 17 : 13, '#ffe28a', { align: 'center', bold: true }); txt(ctx, nm[1], cx + 40, y + 21, 13.5, '#ffb0a0', { bold: true, max: 170 }); if (Q.length > 1) { const i = Q.indexOf(t), di = s => () => { D.xem = Q[(i + s + Q.length) % Q.length].m; AN.t = -1e9; }; button(ctx, '◀', cx - w2 / 2 - 44, y, 40, 32, di(-1)); button(ctx, '▶', cx + w2 / 2 + 4, y, 40, 32, di(1)); txt(ctx, `trận ${i + 1}/${Q.length}`, cx, y + 48, 12, DIM, { align: 'center', stroke: 3 }); } }
 }
 function hudKq(ctx, Q) { const t = (now() - Q.t) / 1000, a = Math.min(1, t * 4, (6 - t) * 2), w = 460, x = W / 2 - w / 2, y = 214, c = { w: '#ffd76a', h: '#9fd8ff', l: '#ff9a8a' }[Q.kq]; if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; panel(ctx, x, y, w, Q.hh ? 168 : 126, { alpha: 0.94, col: c }); txt(ctx, { w: 'THẮNG TRẬN', h: 'HÒA', l: 'BẠI TRẬN' }[Q.kq], W / 2, y + 42, 32, c, { align: 'center', bold: true, stroke: 6 }); txt(ctx, `${Q.sc[0]} – ${Q.sc[1]} với ${Q.n}${Q.ly ? ` · ${Q.ly}` : ''}`, W / 2, y + 68, 14.5, INK, { align: 'center', max: w - 30 }); txt(ctx, Q.ban ? 'Giao hữu, không tính điểm' : `${Q.dl > 0 ? '+' : Q.dl < 0 ? '−' : ''}${Math.abs(Q.dl)} điểm → ${fmt(Q.d)}`, W / 2, y + 100, 21, Q.dl < 0 ? '#ffb0a0' : '#9fe68a', { align: 'center', bold: true, stroke: 4 }); if (Q.hh) { veHH(ctx, Q.hh.hh, W / 2 - 92, y + 136, 46); txt(ctx, `Lên ${Q.hh.n}, nhận huy hiệu`, W / 2 - 62, y + 142, 15, Q.hh.col, { bold: true }); } ctx.restore(); }
@@ -320,7 +323,7 @@ VIEW.vdai = (ctx, game, o, A, x, y, w, h) => {
   const tb = ui.vdTab || 0; ['Bảng điểm', 'Thưởng cuối mùa'].forEach((s, i) => button(ctx, s, rx + i * 170, y + 60, 162, 34, () => { ui.vdTab = i; }, { size: 14.5, primary: tb === i }));
   if (!tb) {
     const R = L.slice(0, 11).map((q, i) => [q, i]); if (hg > 11) R[10] = [L[hg - 1], hg - 1]; R.forEach(([q, i], j) => { const ry = y + 102 + j * 36; ctx.fillStyle = q.me ? 'rgba(255,215,120,0.24)' : j % 2 ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.065)'; ctx.fillRect(rx, ry, rw, 33); const hh = i < 3 && q.d >= 100 ? TOP[i].hh : mocOf(q.d).hh; txt(ctx, String(i + 1), rx + 20, ry + 23, 15.5, ['#ffd76a', '#dfe6f2', '#e0a06a'][i] || DIM, { align: 'center', bold: true }); if (hh >= 0) veHH(ctx, hh, rx + 52, ry + 16, 32); portrait(ctx, q.cls, rx + 88, ry + 16, 30, 'diamond_ink'); txt(ctx, q.n, rx + 110, ry + 22, 14.5, q.me ? '#ffe9a0' : q.that ? '#9fe68a' : INK, { bold: !!(q.me || q.that), max: 128 }); txt(ctx, `cấp ${q.lv}`, rx + 246, ry + 22, 12.5, DIM); txt(ctx, `${q.w} thắng`, rx + 302, ry + 22, 12.5, DIM); txt(ctx, fmt(q.d), rx + rw - 14, ry + 23, 16, '#ffd76a', { align: 'right', bold: true }); if (!q.me && !q.that) ui.buttons.push({ x: rx, y: ry, w: rw, h: 33, onClick: () => inspectBot(heroOf(q.id, q.lv)) }); });
-    txt(ctx, L.length ? L.some(q => q.id && !q.that && !q.me) ? 'Tên xanh là người chơi thật, còn lại là đạo hữu máy.' : 'Chỉ tính người chơi thật.' : 'Chưa có ai ghi điểm mùa này.', rx, y + 516, 12.5, DIM, { max: rw });
+    txt(ctx, L.length ? L.some(q => q.id && !q.that && !q.me) ? 'Tên xanh là người chơi thật, còn lại là đạo hữu máy.' : 'Mọi người chơi trên server, xếp theo điểm mùa này.' : 'Chưa có ai ghi điểm mùa này.', rx, y + 516, 12.5, DIM, { max: rw });
   } else {
     txt(ctx, `Bạc: ${fmt(BAC)} mỗi điểm, tối đa ${fmt(MAX_BAC / 1e6)} triệu. Dưới đây là phần theo mốc.`, rx, y + 114, 13, '#ffe9b0', { max: rw });
     MOC.forEach((t, i) => { const ry = y + 124 + i * 58; khung(ctx, rx, ry, rw, 53, dk && t === m); if (t.hh >= 0) veHH(ctx, t.hh, rx + 27, ry + 26, 42); txt(ctx, t.d ? `từ ${fmt(t.d)}` : 'dưới 500', rx + 54, ry + 23, 14.5, t.col, { bold: true }); txt(ctx, t.n, rx + 54, ry + 41, 12, DIM); let X = rx + 134; for (const [id] of QUA) { if (t.q[id]) { pbmIcon(ctx, id, X, ry + 5, 32); txt(ctx, String(t.q[id]), X + 16, ry + 49, 12.5, INK, { align: 'center', bold: true }); } X += 47; } dgItemIcon(ctx, 'vbr', X, ry + 5, 32); txt(ctx, String(t.r), X + 16, ry + 49, 12.5, '#ffe28a', { align: 'center', bold: true }); });

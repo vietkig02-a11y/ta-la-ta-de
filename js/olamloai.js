@@ -13,7 +13,7 @@ export const NHAC_LOAI = [
 // mã · tên · giải thích · tiếng kêu thử lúc bật lên
 export const TIENG_LOAI = [
   ['danh', 'Đánh thường', 'vung vũ khí, đòn trúng đích', 'trung'], ['chieu', 'Chiêu thức', 'tung chiêu, chiêu nổ, pháp bảo, phù', 'phoenix'], ['quai', 'Quái và boss', 'ra đòn, gầm, gục ngã', 'boss_gam'],
-  ['dau', 'Nhân vật bị đánh', 'tiếng kêu, né, phản đòn', 'bidanh'], ['khac', 'Người khác đánh nhau', 'người chơi, đạo hữu máy quanh mình', 'vung'], ['buoc', 'Đi lại, cưỡi thú', 'bước chân, lướt, tọa kỵ, dịch chuyển', 'luot'],
+  ['dau', 'Nhân vật bị đánh', 'tiếng kêu, né, phản đòn', 'bidanh'], ['khac', 'Người khác đánh nhau', 'người chơi khác quanh mình', 'vung'], ['buoc', 'Đi lại, cưỡi thú', 'bước chân, lướt, tọa kỵ, dịch chuyển', 'luot'],
   ['thuong', 'Nhặt đồ, phần thưởng', 'bạc, vật phẩm, nhiệm vụ, lên cấp, đập đồ', 'nhat_hiem'], ['nut', 'Bấm nút, thông báo', 'nút bấm, tin nhắn, báo lỗi', 'ui_bao'], ['kiep', 'Sấm sét độ kiếp', 'giông bão, thiên lôi, thánh thú', 'thunder']];
 
 const HOP = new Set(['M', 'S', ...NHAC_LOAI.map(q => q[0]), ...TIENG_LOAI.map(q => q[0])]), so = (k, d) => { const v = +doc(k, d); return v >= 0 && v <= 1 ? v : 1; };
