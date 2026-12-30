@@ -3,14 +3,14 @@
 //  · Bấm món đang mặc: hiện các món thay được trong túi, món làm tăng lực chiến nhiều nhất đứng trước · bấm món trong túi: đặt cạnh món đang mặc cùng ô
 //  · Mỗi chỉ số một hàng (đã cộng dòng chính với dòng phụ), hơn thì xanh ▲, kém thì đỏ ▼. Bấm ✕ để ẩn, bấm lại món đó để hiện
 // ============================================================
-import { gfx } from './core.js?v=586501';
-import { ui, button, FONT } from './ui.js?v=586501';
-import { txt, GOLD, INK, DIM } from './olui.js?v=586501';
-import { ogState, ogIcon, ogName, ogLines, ogReq, ogFits, ogEquip, ogPctTxt, OG_Q, ogClsName, OG_ALL } from './olgear.js?v=586501';
-import { olBranch } from './oldata.js?v=586501';
-import { cungO, lech, chenh } from './oltudo.js?v=586501';
-import { moThe } from './olthe.js?v=586501';
-import { tach } from './olngu.js?v=586501';
+import { gfx } from './core.js?v=598844';
+import { ui, button, FONT } from './ui.js?v=598844';
+import { txt, GOLD, INK, DIM } from './olui.js?v=598844';
+import { ogState, ogIcon, ogName, ogLines, ogReq, ogFits, ogEquip, ogPctTxt, OG_Q, ogClsName, OG_ALL } from './olgear.js?v=598844';
+import { olBranch } from './oldata.js?v=598844';
+import { cungO, lech, chenh } from './oltudo.js?v=598844';
+import { moThe } from './olthe.js?v=598844';
+import { tach } from './olngu.js?v=598844';
 
 const LUC = { k: '', t: 0, L: [] };   // danh sách món thay được: tính lại khi đổi đồ, khỏi tính mỗi khung hình
 function thay(st, sl) {

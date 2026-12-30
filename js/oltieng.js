@@ -2,11 +2,11 @@
 // CHỌN NGÔN NGỮ (bản Online): dãy nút ở màn đầu và bảng trong mục Chức năng · bộ dịch nằm ở olngu.js
 //  Đổi tiếng: lưu nhân vật rồi tải lại trang, bảng dịch assets/lang/<mã>.json chỉ tải khi dùng tới
 // ============================================================
-import { W, H, bus } from './core.js?v=586501';
-import { ui, button } from './ui.js?v=586501';
-import { panel, txt, INK, GOLD, DIM } from './olui.js?v=586501';
-import { save } from './quest.js?v=586501';
-import { TIENG, NGU, doiTieng } from './olngu.js?v=586501';
+import { W, H, bus } from './core.js?v=598844';
+import { ui, button } from './ui.js?v=598844';
+import { panel, txt, INK, GOLD, DIM } from './olui.js?v=598844';
+import { save } from './quest.js?v=598844';
+import { TIENG, NGU, doiTieng } from './olngu.js?v=598844';
 
 const THAN = '\u2060', DOI = { t: 0 };   // \u2060: chữ giữ nguyên, không đưa qua bộ dịch
 const MO = { vi: 'Bản gốc', en: 'All menus, items and skills', zh: '界面、物品与技能全部翻译', th: 'แปลเมนู ไอเทม และทักษะทั้งหมด' };
