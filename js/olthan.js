@@ -6,29 +6,29 @@
 //  · Thí luyện: thủ vệ của ẩn môn (nghề ẩn), cao thủ của thế lực (nhiệm vụ nhập môn).
 //  Dựng trên bộ công cụ phòng riêng của olinst.js
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=599817';
-import { SCENES } from './data.js?v=599817';
-import { addText, addFx, pfx, fx, MAU_ST } from './combat.js?v=599817';
-import { ui, button, toast, portrait } from './ui.js?v=599817';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=599817';
-import { art, cell } from './olart.js?v=599817';
-import { save } from './quest.js?v=599817';
-import { atlases } from './entities.js?v=599817';
-import { OL_CLASSES, olBranch, olMobGold, olDp } from './oldata.js?v=599817';
-import { moiChieu, skLvI } from './olsk2.js?v=599817';
-import { olStats, skLvOf } from './online.js?v=599817';
-import { powerOf } from './olluat.js?v=599817';
-import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=599817';
-import { klMark } from './olketlieu.js?v=599817';
-import { skImg, skStrike, skAround, skPreload } from './olskfx.js?v=599817';
-import { Hero, botNear, nameOf, drawHero } from './olbot.js?v=599817';
-import { outfitCode, vkInfo, dressOf } from './olvk.js?v=599817';
-import { ofSetInfo } from './olforge.js?v=599817';
-import { heroArt } from './olbot.js?v=599817';
-import { drawEyes, eyePre } from './olmat.js?v=599817';
-import { qEvent, tlJoin, ngNext, extAll, slotIx } from './olng.js?v=599817';
-import { NGHE, THELUC } from './olngd.js?v=599817';
-import { tach } from './olngu.js?v=599817';
+import { W, H, bus, gfx } from './core.js?v=611239';
+import { SCENES } from './data.js?v=611239';
+import { addText, addFx, pfx, fx, MAU_ST } from './combat.js?v=611239';
+import { ui, button, toast, portrait } from './ui.js?v=611239';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=611239';
+import { art, cell } from './olart.js?v=611239';
+import { save } from './quest.js?v=611239';
+import { atlases } from './entities.js?v=611239';
+import { OL_CLASSES, olBranch, olMobGold, olDp } from './oldata.js?v=611239';
+import { moiChieu, skLvI } from './olsk2.js?v=611239';
+import { olStats, skLvOf } from './online.js?v=611239';
+import { powerOf, capTrum } from './olluat.js?v=611239';
+import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=611239';
+import { klMark } from './olketlieu.js?v=611239';
+import { skImg, skStrike, skAround, skPreload } from './olskfx.js?v=611239';
+import { Hero, botNear, nameOf, drawHero } from './olbot.js?v=611239';
+import { outfitCode, vkInfo, dressOf } from './olvk.js?v=611239';
+import { ofSetInfo } from './olforge.js?v=611239';
+import { heroArt } from './olbot.js?v=611239';
+import { drawEyes, eyePre } from './olmat.js?v=611239';
+import { qEvent, tlJoin, ngNext, extAll, slotIx } from './olng.js?v=611239';
+import { NGHE, THELUC } from './olngd.js?v=611239';
+import { tach } from './olngu.js?v=611239';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, finish, raise, banner, foes, mob, marksTick, bossTick, versus, head, mmss, ARENA } = K;
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), TAU = Math.PI * 2;
@@ -226,7 +226,7 @@ globalThis.__olThi = thiStart;
 MODE.thi = {
   start(game, D) {
     const p = game.player; p.hp = p.maxHp; p.qi = p.maxQi; p.cd = {}; game.npcs = [];
-    if (D.X === 'n') { const s = game.scene.def.spawn.start, V = VE[D.id], e = mob(game, V[0], V[1], game.state.ol.lv + 1, s[0], s[1] - 420, 'boss', 0.75, 0.85, true); D.boss = e; if (e) { if (game.scene.collide) game.scene.collide(e); e.spT = 5; e.klT = 22; } skImg(V[2][1]); banner(D, 'HỘ MÔN THỦ VỆ', `${V[1]} · ${NGHE[D.id].sect}`, '#ffe28a', 2.8); bus.emit('sfx', 'boss'); return; }
+    if (D.X === 'n') { const s = game.scene.def.spawn.start, V = VE[D.id], e = mob(game, V[0], V[1], capTrum(game.state.ol.lv), s[0], s[1] - 420, 'boss', 0.75, 0.85, true); D.boss = e; if (e) { if (game.scene.collide) game.scene.collide(e); e.spT = 5; e.klT = 22; } skImg(V[2][1]); banner(D, 'HỘ MÔN THỦ VỆ', `${V[1]} · ${NGHE[D.id].sect}`, '#ffe28a', 2.8); bus.emit('sfx', 'boss'); return; }
     const [cx, cy] = ARENA; p.x = cx - 300; p.y = cy + 40; p.dir = 6; const e = D.e = new Hero(D.h, cx + 300, cy + 40, 'foe'); Object.assign(e, { hold: D.cd, dressed: true }); e.dir = 2; [3, 4, 6].forEach((i, j) => { const v = { s: THELUC[D.id].sk[j], i, lv: 4 }, q = e.sk.findIndex(z => z.i === i); if (q >= 0) e.sk[q] = v; else e.sk.push(v); e.cds[i] = 1.5 + j; }); game.enemies.push(e); game.scene.snap && game.scene.snap(p); game.projectiles = [];
   },
   tick(game, D, dt, p) {

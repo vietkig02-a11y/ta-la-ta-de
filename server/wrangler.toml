@@ -23,3 +23,5 @@ new_sqlite_classes = ["TaiKhoan"]
 # Mã ứng dụng Google (OAuth Client ID) của game: giá trị công khai, phải trùng với OL_GOOGLE_ID trong js/olcfg.js. Để trống thì đăng nhập Google tắt.
 [vars]
 GOOGLE_CLIENT_ID = "690889836105-vvovdsvapdcn3ifo6nu7uvhg820vc3d1.apps.googleusercontent.com"
+# Mã chủ game: băm SHA-256 của mã (mã thật chỉ chủ game giữ). Tài khoản nào nhập đúng mã một lần thì được dùng mã thử và nút đặt lại
+CHU_MA = "f4ee22e73c8e4d0c990b355246625a7e2e3b6f027ff6d272a9f2dd152f7cf264"

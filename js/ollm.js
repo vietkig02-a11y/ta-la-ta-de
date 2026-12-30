@@ -4,40 +4,43 @@
 //  · Mạch có máu. Ai đánh nổ mạch thì mạch về tay bang người đó, đồng thời mọi người trong khu không cùng bang đều chết, chỉ được về làng
 //  · Từ mạch vỡ hiện ra HÌNH NHÂN: bản sao người vừa đánh nổ, đủ 100% chỉ số nhưng không có ngọc và yếm phù. Còn hình nhân thì mạch chưa đánh được
 //    Nâng cấp: hình nhân mạnh gấp 3, gọi thêm 2 hình nhân nữa
-//  · Khi phát hành mở 8:00–9:00 và 20:00–21:00; đang thử nghiệm thì mở cả ngày (o.lmGio = 1 thì theo giờ thật)
+//  · Mở theo giờ trong ollich.js, mỗi đợt một tiếng: vào đợt mới thì cả chín mạch vô chủ, hết giờ bang nào đang giữ thì thu hoạch tới đợt sau
 //  · Hết giờ tranh: bang nào đang giữ mạch thì giữ và vẫn thu hoạch cho tới trận sau; trận mới mở thì mạch nào cũng vô chủ
 //  ĐÁNH CHUNG: chủ của chín mạch dùng chung cho cả server (khóa lm trên trạm tin). Vào khu 5 gặp người thật thì cùng một linh mạch, một đám quân, máu mạch chung (lớp TranM, dựa trên olquanx.js):
 //  người tới trước giữ trận, rời đi thì người kế tiếp giữ. Ai khác bang đánh được nhau, khỏi bật PK. Người bang khác và đạo hữu cùng bang còn lại do máy điều khiển, một mình vẫn chơi như cũ
 // ============================================================
-import { W, H, bus, gfx, assets, isBmp } from './core.js?v=599817';
-import { SCENES } from './data.js?v=599817';
-import { addText, addFx, fx, MAU_ST } from './combat.js?v=599817';
-import { ui, button, toast, note, FONT } from './ui.js?v=599817';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=599817';
-import { label } from './nhe.js?v=599817';
-import { art, cover } from './olart.js?v=599817';
-import { save } from './quest.js?v=599817';
-import { serverNews, askBox } from './olbao.js?v=599817';
-import { OL_CLASSES, OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=599817';
-import { olStats, olGainExp, skLvOf } from './online.js?v=599817';
-import { powerOf } from './olluat.js?v=599817';
-import { ogState, ogRecalc } from './olgear.js?v=599817';
-import { olBranch } from './oldata.js?v=599817';
-import { olBiKy } from './olsk2.js?v=599817';
-import { outfitCode, vkInfo } from './olvk.js?v=599817';
-import { ofSetInfo } from './olforge.js?v=599817';
-import { BANGS, nameOf, rng, botFit } from './olbot.js?v=599817';
-import { walkable } from './olnav.js?v=599817';
-import { teleOut } from './oltele.js?v=599817';
-import { instKit, emblem } from './olinst.js?v=599817';
-import { setKhu, KHU_MAX } from './olcity.js?v=599817';
-import { bic } from './olbxh.js?v=599817';
-import { ghOf } from './oldv.js?v=599817';
-import { HX } from './olx.js?v=599817';
-import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=599817';
-import { TranX, KIEU } from './olquanx.js?v=599817';
-import { NET, onNet, toOne, toFast, phong, peers, peer, myId, moi } from './olnet.js?v=599817';
-import { daiDien, banBang } from './olbangt.js?v=599817';
+import { W, H, bus, gfx, assets, isBmp } from './core.js?v=611239';
+import { SCENES } from './data.js?v=611239';
+import { addText, addFx, fx, MAU_ST } from './combat.js?v=611239';
+import { ui, button, toast, note, FONT } from './ui.js?v=611239';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=611239';
+import { label } from './nhe.js?v=611239';
+import { art, cover } from './olart.js?v=611239';
+import { save } from './quest.js?v=611239';
+import { serverNews, askBox } from './olbao.js?v=611239';
+import { OL_CLASSES, OL_MAPS, OL_SKSET, olMobExp, olMobGold, olSkills } from './oldata.js?v=611239';
+import { olStats, olGainExp, skLvOf } from './online.js?v=611239';
+import { powerOf } from './olluat.js?v=611239';
+import { ogState, ogRecalc } from './olgear.js?v=611239';
+import { olBranch } from './oldata.js?v=611239';
+import { olBiKy } from './olsk2.js?v=611239';
+import { outfitCode, vkInfo } from './olvk.js?v=611239';
+import { ofSetInfo } from './olforge.js?v=611239';
+import { BANGS, nameOf, rng, botFit } from './olbot.js?v=611239';
+import { walkable } from './olnav.js?v=611239';
+import { teleOut } from './oltele.js?v=611239';
+import { instKit, emblem } from './olinst.js?v=611239';
+import { setKhu, KHU_MAX } from './olcity.js?v=611239';
+import { bic } from './olbxh.js?v=611239';
+import { ghOf } from './oldv.js?v=611239';
+import { HX } from './olx.js?v=611239';
+import { Tran, now, rand, clamp, fmt, dist } from './olquan.js?v=611239';
+import { TranX, KIEU } from './olquanx.js?v=611239';
+import { NET, onNet, toOne, toFast, phong, peers, peer, myId, moi } from './olnet.js?v=611239';
+import { daiDien, banBang } from './olbangt.js?v=611239';
+import { dot, cacGio } from './ollich.js?v=611239';
+import { gioSv } from './olgio.js?v=611239';
+import { thuDuoc } from './olgg.js?v=611239';
 
 const K = instKit(), { TABS, VIEW, LEFT } = K, G = () => globalThis.__tldGame;
 export const LM_LV = 15, KHU_LM = 5, UP_TT = 10;
@@ -53,20 +56,17 @@ const MB = Object.fromEntries(MACH.map(m => [m.sid, m]));
 const tenMap = sid => (OL_MAPS[sid] || SCENES[sid] || {}).name || sid;
 
 // ---------- GIỜ MỞ ----------
-const GIO = [[8, 9], [20, 21]];
-const gioThat = (d = new Date()) => GIO.some(([a, b]) => d.getHours() >= a && d.getHours() < b);
-export const moLm = o => !o.lmGio || gioThat();
-export function hanLm(o) {   // còn bao lâu nữa đóng / mở (giây), null khi thử nghiệm
-  if (!o.lmGio) return null; const d = new Date(), h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; for (const [a, b] of GIO) if (h >= a && h < b) return (b - h) * 3600; const n = GIO.map(q => q[0]).find(a => a > h) ?? GIO[0][0] + 24; return (n - h) * 3600;
-}
-const HEN = '8:00–9:00 và 20:00–21:00', dotNay = () => { const d = new Date(), i = GIO.findIndex(([a, b]) => d.getHours() >= a && d.getHours() < b); return i < 0 ? '' : d.toLocaleDateString('en-CA') + '#' + i; };   // mã của đợt đang mở
+const LM = () => dot('lm');
+export const moLm = () => !!globalThis.__olLmThu || LM().mo;   // __olLmThu: chủ game mở thử ngoài giờ
+export const hanLm = () => LM().con;   // còn bao lâu nữa đóng / mở (giây)
+const HEN = () => cacGio('lm'), dotNay = () => String(LM().tr);   // mã của đợt đang mở
 const mmss = t => t >= 3600 ? `${Math.floor(t / 3600)} giờ ${Math.floor(t % 3600 / 60)} phút` : `${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.max(0, t) % 60)).padStart(2, '0')}`;
 
 // ---------- SỔ CHỦ MẠCH ----------
 // o.lm: { b: tên bang lúc ghi, v: { bản đồ: { own: null | 'me' | số bang, hp: 0–1, up, t: lúc chiếm, by: người đánh nổ, ev: lúc có biến động kế, tc: { b, t } đang bị bang b đánh tới lúc t } } }
 const laMa = k => /^m\d$/.test(k || ''), khoaMinh = o => o.bang ? o.bang.gid || 'me' : '', raKhoa = (o, w) => w == null ? '' : w === 'me' ? khoaMinh(o) : typeof w === 'number' ? 'm' + w : w, vaoKhoa = (o, k) => !k ? null : k === khoaMinh(o) ? 'me' : laMa(k) ? +k[1] : k;   // own trong máy: 'me' bang mình, số là bang máy, chữ là bang thật khác · trên mạng: mã bang
 export function lmOf(o) {
-  const q = o.lm || (o.lm = { v: {}, b: '' }), n = o.bang ? o.bang.n : '', k = khoaMinh(o), T = Date.now(); if (q.g === undefined) q.g = q.b === n ? k : (b => b ? 'm' + b.id : '')(BANGS.find(z => z.n === q.b));
+  const q = o.lm || (o.lm = { v: {}, b: '' }), n = o.bang ? o.bang.n : '', k = khoaMinh(o), T = gioSv(); if (q.g === undefined) q.g = q.b === n ? k : (b => b ? 'm' + b.id : '')(BANGS.find(z => z.n === q.b));
   if (q.g !== k) { if (!(q.g === 'me' && q.b === n)) { const cu = q.g; for (const i in q.v) { const v = q.v[i], w = v.own === 'me' ? (laMa(cu) ? +cu[1] : cu && cu !== 'me' && NET.on ? cu : null) : v.own, moi = w != null && raKhoa(o, w) === k ? 'me' : w; if (moi !== v.own) q.v[i] = { own: moi, hp: 1, up: v.up || 0, t: v.t || T, by: v.by }; } } q.g = k; } q.b = n;
   MACH.forEach((m, i) => { if (!q.v[m.sid]) { const r = rng(i * 77 + 9), own = i % 9 < 1 || r() < 0.42 ? null : khac(o, r); q.v[m.sid] = { own, hp: 1, up: 0, t: T, by: own == null ? null : ai(own, r) }; } }); return q;
 }
@@ -263,7 +263,7 @@ function chao(game, s) { const o = game.state.ol, q = s.q, L = LOAI[s.m.t], n = 
 function tha() { if (S) return; for (const n of ['olu_lm_exp', 'olu_lm_bac', 'olu_lm_tt', 'olu_lm_no', 'olu_lm_phun', 'olu_lm_hn']) { const im = assets.real(n); if (!im) continue; delete assets.img[n]; delete assets._lz[n]; if (isBmp(im)) setTimeout(() => im.close(), 2500); } for (const k in PH) delete PH[k]; }
 function don(game) {   // rời khu: người trên sân biến mất, máu mạch và trận đánh dở ghi lại vào sổ (còn người thật ở lại thì họ giữ trận tiếp)
   const s = S; if (!s) return; const o = s.st.ol, con = NET.on && s.T.NG.some(g => !g.roi); S = null; setTimeout(tha, 4000); if (game.scene) for (const p of game.scene.props || []) p._an = false; const xoa = L => L.filter(e => !(e.qn && e.T === s.T) && e !== s.muc); game.enemies = xoa(game.enemies); game.allies = xoa(game.allies); const q = s.q; if (con || s.cho > 0) return; q.hp = clamp(s.c.hp / s.c.maxHp, 0.02, 1);
-  if (q.own === 'me') { const l = s.T.L.find(z => !laTa(s, z.team) && !z.hn && !z.xoa && !z.rut && typeof ownTm(s, z.team) === 'number'); q.tc = l ? { b: ownTm(s, l.team), t: Date.now() + 75000 } : null; if (!q.tc) q.ev = Date.now() + rand(4, 8) * 60000; } else { q.tc = null; q.ev = Date.now() + rand(4, 9) * 60000; } ghiSo(o, s.sid);
+  if (q.own === 'me') { const l = s.T.L.find(z => !laTa(s, z.team) && !z.hn && !z.xoa && !z.rut && typeof ownTm(s, z.team) === 'number'); q.tc = l ? { b: ownTm(s, l.team), t: gioSv() + 75000 } : null; if (!q.tc) q.ev = gioSv() + rand(4, 8) * 60000; } else { q.tc = null; q.ev = gioSv() + rand(4, 9) * 60000; } ghiSo(o, s.sid);
 }
 // hình nhân của chủ mạch · hien: hiện ra kèm hào quang
 function dungHinh(s, hien) {
@@ -290,7 +290,7 @@ function vo(game, by) { const s = S; if (!s || s.no || !s.T.chu() || !by || !s.D
 const dauPhe = s => { const T = s.T; return s.D.ds.find(id => id === T.mine || ((T.ng.get(id) || {}).team === T.me.team && !(T.ng.get(id) || {}).roi)) === T.mine; };
 function noMach(game, by, team) {
   const s = S, o = game.state.ol, me = !!by.me, ng = !!by.ng && by.i == null, ta = laTa(s, team), own = ownTm(s, team), cu = s.q.own, L = LOAI[s.m.t], p = game.player; s.c.hp = 1; s.c.cho = []; s.c.gom.clear(); s.no = { t: 0, x: s.m.x, y: s.m.y, team }; fx.shake = Math.max(fx.shake, 16); bus.emit('sfx', 'crash'); setTimeout(() => bus.emit('sfx', 'thunder'), 240); if (globalThis.__olFlash) globalThis.__olFlash('200,255,245', 0.5);
-  Object.assign(s.q, { own, hp: 1, up: 0, t: Date.now(), tc: null, ev: null, by: me ? chupMinh(game) : ng ? null : { id: by.id, k: +(0.58 + 0.24 * (by.pw || 1)).toFixed(2) } }); s.c.hpM = 1; if (me && NET.on) s.T.o.q.push(['h', s.q.by]); for (const l of [...s.T.L]) if (l.hn) { const e = l.e; if (e && !e.dead && !e.bong) { e.l = null; e.dead = true; e.deadT = 1; l.e = null; } s.T.bo(l, game); }
+  Object.assign(s.q, { own, hp: 1, up: 0, t: gioSv(), tc: null, ev: null, by: me ? chupMinh(game) : ng ? null : { id: by.id, k: +(0.58 + 0.24 * (by.pw || 1)).toFixed(2) } }); s.c.hpM = 1; if (me && NET.on) s.T.o.q.push(['h', s.q.by]); for (const l of [...s.T.L]) if (l.hn) { const e = l.e; if (e && !e.dead && !e.bong) { e.l = null; e.dead = true; e.deadT = 1; l.e = null; } s.T.bo(l, game); }
   const ten = me ? o.nm || 'Ngươi' : by.n; feed(`${me ? 'Ngươi' : ten} đánh nổ ${L.n}!`, ta ? '#9fe68a' : '#ff9a7a'); banner('LINH MẠCH BÙNG NỔ', `${bangTen(o, own)} chiếm ${L.n}`, ta ? L.col : '#ff9a7a', 3.4); serverNews(`【Linh mạch】 ${me ? o.nm || 'Một đạo hữu' : ten} (${bangTen(o, own)}) đánh nổ ${L.n} ở ${tenMap(s.sid)}${cu != null && cu !== own ? `, đoạt từ tay ${bangTen(o, cu)}` : ''}!`, { col: L.col });
   if (ta && o.bang) { const B = o.bang; B.cong = (B.cong || 0) + 60; if ((me || (!ng && dauPhe(s))) && globalThis.__olBangGain) globalThis.__olBangGain(game, 30, 3000 + olMobGold(o.lv) * 60); note(`Bang chiếm được ${L.n}: +60 cống hiến${me ? ' · +15 danh vọng' : ''}`, [150, 240, 210]); if (globalThis.__olKhiThuong) globalThis.__olKhiThuong(game, 'mach', 1, p.x, p.y); if (me && Math.random() < 0.35 && globalThis.__olThemRuong) note(`Trong lòng mạch: ${globalThis.__olThemRuong(o, 1)[0]}`, [255, 215, 118]); if (me) { const g = ghOf(o); g.p.n += 15; g.p.t += 15; o.ach = o.ach || {}; o.ach.lm = (o.ach.lm || 0) + 1; } }
   // sóng linh khí quét qua: ai không cùng bang đều gục, người chơi khác bang chỉ còn cách về làng
@@ -312,7 +312,7 @@ function chan(game, s) {   // chân mạch là vật cản
 }
 export function lmTick(game, dt) {
   const o = game.state && game.state.ol, p = game.player; if (!o || !p) return; thuTick(game, dt); nen(game, dt); const m = trongKhu(game);
-  if (S && (!m || S.sid !== m.sid || S.st !== game.state || S.bn !== khoaMinh(o))) { const het = !m && !moLm(o); lmOf(o); don(game); if (het) note('Hết giờ tranh mạch. Trận sau mở lúc ' + HEN, [255, 226, 138]); } if (!m) { if (game._huongLm) game._huongLm = null; return; } if (!S) dung(game, m);
+  if (S && (!m || S.sid !== m.sid || S.st !== game.state || S.bn !== khoaMinh(o))) { const het = !m && !moLm(o); lmOf(o); don(game); if (het) note('Hết giờ tranh mạch. Trận sau mở lúc ' + HEN(), [255, 226, 138]); } if (!m) { if (game._huongLm) game._huongLm = null; return; } if (!S) dung(game, m);
   const s = S, T = s.T; if (s.cho > 0) { if ((s.hoiT -= dt) <= 0) { s.hoiT = 0.6; hoiMach(s); } if ((s.cho -= dt) > 0) { chan(game, s); return; } moMach(game, s); }
   const chu = T.chu(); if (s.kh !== khach(o)) { s.kh = khach(o); if (chu && !s.kh) tmOwn(s, 'me', 1); T.doiMinh(game); } if ((s.ngT = (s.ngT || 0) - dt) <= 0) { s.ngT = 0.5; T.capNg(); if (T.me.team < 0) T.doiMinh(game); if (chu && !s.no && s.q.own != null && !T.L.some(l => l.hn)) { dungHinh(s, 1); ghiSo(o, s.sid); } } s.t += dt;
   if (!p.dead) { s.pd = 0; T.me.st = 0; } else if (!s.pd) { s.pd = 1; const by = p._by, l = by && by.l; T.baoGuc(l, by === NO ? NO.n : by && (by.n || by.olName)); } if (s.ban && (s.ban.t += dt) > s.ban.T) s.ban = null; if (!game.enemies.includes(s.muc)) game.enemies.push(s.muc);
@@ -321,7 +321,7 @@ export function lmTick(game, dt) {
   if (s.no) { s.no.t += dt; if (s.no.t > 0.9 && !s.no.h && (!chu || s.q.by || s.no.t > 3)) { s.no.h = 1; s.c.hp = s.c.maxHp; s.c.meD = 0; dungHinh(s, 1); bus.emit('sfx', 'phap_bao'); feed(`Hình nhân của ${s.q.by ? s.q.by.me ? s.q.by.n : nameOf(s.q.by.id).n : 'người vừa đánh nổ'} đứng ra hộ mạch`, laTa(s, s.no.team) ? '#9fe68a' : '#ffb08a'); if (chu) ghiSo(o, s.sid); } if (s.no.t > 1.6 && s.no.h) s.no = null; }
   if (!chu) { huong(game, s); return; }   // phần dưới chỉ máy giữ trận lo
   // máy nâng cấp hình nhân sau một lúc giữ mạch
-  if (typeof s.q.own === 'number' && !s.q.up && Date.now() - s.q.t > 200000 && !s.xet) { s.xet = 1; if (Math.random() < 0.3) { s.q.up = 1; dungHinh(s, 1); ghiSo(o, s.sid); feed(`${bangTen(o, s.q.own)} nâng cấp hình nhân!`, '#ff9a7a'); } }
+  if (typeof s.q.own === 'number' && !s.q.up && gioSv() - s.q.t > 200000 && !s.xet) { s.xet = 1; if (Math.random() < 0.3) { s.q.up = 1; dungHinh(s, 1); ghiSo(o, s.sid); feed(`${bangTen(o, s.q.own)} nâng cấp hình nhân!`, '#ff9a7a'); } }
   if (!s.no && (s.dt -= dt) <= 0) {   // từng đợt bang khác kéo tới
     s.dt = rand(75, 115); s.dot++; const b = khac(o, Math.random, typeof s.q.own === 'number' ? s.q.own : -2), n = toan(game, s, b, may() ? rand(2, 3.6) | 0 : rand(3, 5.5) | 0); if (n) { baoToan(s, tmOwn(s, b), n); T.o.q.push(['d', tmOwn(s, b), n]); } }
   huong(game, s);
@@ -335,11 +335,12 @@ function huong(game, s) {
 //  Chung cả server thì một máy lo (mã nhỏ nhất đang trên mạng), kết quả ghi vào sổ chủ mạch
 let nT = 0, laCn = 0;
 function nen(game, dt) {
-  if ((nT += dt) < 1) return; nT = 0; const o = game.state.ol; noiSo(o); if (o.lv < LM_LV) return; const Q = lmOf(o), T = Date.now(), ch = chung(o);
+  if ((nT += dt) < 1) return; nT = 0; const o = game.state.ol; noiSo(o); if (o.lv < LM_LV) return; const Q = lmOf(o), T = gioSv(), ch = chung(o);
   if (!moLm(o)) {   // hết giờ: chốt chủ mạch, ai đang giữ thì giữ tới trận sau
     if (Q.mo !== 0) { Q.mo = 0; for (const m of MACH) { const q = Q.v[m.sid]; q.tc = null; q.hp = 1; } const n = giuMach(o).length; if (n) note(`Hết giờ tranh mạch: bang ngươi giữ ${n} linh mạch tới trận sau, vẫn thu hoạch mỗi phút`, [150, 240, 210]); save(game.state); } return;
   }
-  Q.mo = 1; if (o.lmGio && Q.ca !== dotNay()) { Q.ca = dotNay(); if (S) don(game); for (const m of MACH) Q.v[m.sid] = { own: null, hp: 1, up: 0, t: T, by: null, ev: T + rand(1, 4) * 60000 }; serverNews(`【Linh mạch】 Chín linh mạch vừa trồi lên ở khu ${KHU_LM} của các bản đồ đầu! Tranh đoạt trong một giờ.`, { col: '#8ff0c8' }); save(game.state); }   // đợt mới: mạch nào cũng vô chủ
+  Q.mo = 1; if (Q.ca !== dotNay()) { Q.ca = dotNay(); if (S) don(game); for (const m of MACH) { const c = LS[m.sid]; if (c && c[5] * 1000 >= LM().tr) continue; delete LS[m.sid]; Q.v[m.sid] = { own: null, hp: 1, up: 0, t: T, by: null, ev: T + rand(1, 4) * 60000 }; }   // sổ chung đã ghi trong đợt này rồi thì theo sổ
+    serverNews(`【Linh mạch】 Chín linh mạch vừa trồi lên ở khu ${KHU_LM} của các bản đồ đầu! Tranh đoạt trong một giờ.`, { col: '#8ff0c8' }); save(game.state); }   // đợt mới: mạch nào cũng vô chủ
   if (ch) { const c = lsN && !peers().some(p => p.i.vr >= 3 && !p.i.hid && p.i.lv >= LM_LV && p.id < myId()); if (!c) { laCn = 0; return; } if (!laCn) { laCn = 1; for (const m of MACH) { const q = Q.v[m.sid]; q.ev = T + rand(2, 9) * 60000; } } }
   let dang = MACH.some(m => Q.v[m.sid].tc) || (S && S.q.own === 'me' && S.T.L.some(l => !laTa(S, l.team) && !l.hn && !l.st));   // mỗi lúc chỉ một mạch của bang người thật bị đánh, để kịp xoay xở
   for (const m of MACH) { if ((S && S.sid === m.sid) || (ch && oMach(m.sid).length)) continue; const q = Q.v[m.sid]; if (q.ev == null) q.ev = T + rand(q.own === 'me' ? 4 : 3, 9) * 60000;
@@ -357,8 +358,8 @@ function bao(o, sid, cu, q) {
 }
 
 // ---------- SỔ CHỦ MẠCH CỦA SERVER: bản đồ → [mã bang, tên, huy hiệu, đã nâng, giờ chiếm, giờ ghi, máu ‰, người đánh nổ, bang máy đang đánh hoặc -1, hẹn giờ] ----------
-let LS = {}, LP = null, lsN = 0, lsG = 0; bus.on('ol_peer', p => { if (lsN && Object.keys(LS).length && !peers().some(q => q.id !== p.id && q.i.vr >= 3 && q.id < myId())) lsG = lsG || now() + 1800 + Math.random() * 2500; });   // người mới lên mạng thì đưa lại sổ
- const gioS = () => Math.floor(Date.now() / 1000), chung = o => NET.on && !o.lmGio && !!phong();   // theo giờ phát hành (nút thử) thì chơi riêng, không đụng tới sổ chung
+let LS = {}, LP = null, lsN = 0, lsG = 0;   // máy chủ giữ sổ: người vào sau tự đọc được, không phải đưa lại
+ const gioS = () => Math.floor(gioSv() / 1000), chung = () => NET.on && !!phong();
 function noiSo(o) {
   if (!NET.on) return; const P = phong(); if (P && P !== LP) { LP = P; LS = {}; lsN = 0; lsG = 0; P.watch('lm', docSo); } if (!chung(o)) return;
   if (!lsN && P.daDoc('lm')) { lsN = 1; if (o.lv >= LM_LV && !peers().some(p => p.i.vr >= 3 && p.id < myId())) for (const m of MACH) ghiSo(o, m.sid, 1); } if (lsG && now() > lsG) { lsG = 0; P.keep('lm', LS); }
@@ -370,9 +371,10 @@ function docSo(v) {
   const g = G(), o = g && g.state && g.state.online && g.state.ol; if (!o || !v || typeof v !== 'object') return; const dau = !lsN, T = gioS(), so = (x, a, b) => { x = +x; return Number.isFinite(x) ? clamp(x, a, b) : a; }; lsN = 1; let thieu = 0;
   for (const m of MACH) {
     const r = v[m.sid], c = LS[m.sid]; if (!Array.isArray(r) || r.length < 10) { if (c) thieu = 1; continue; } const R = [String(r[0] || '').slice(0, 32), String(r[1] || '').replace(/[<>]/g, '').slice(0, 20), so(r[2], 0, 47) | 0, r[3] ? 1 : 0, so(r[4], 0, T + 86400), so(r[5], 0, T + 86400), so(r[6], 0, 1000), sachBy(r[7]) || 0, so(r[8], -1, 7) | 0, so(r[9], 0, T + 86400)]; if (c && (c[5] > R[5] || (c[5] === R[5] && JSON.stringify(c) >= JSON.stringify(R)))) { if (c[5] > R[5] || JSON.stringify(c) !== JSON.stringify(R)) thieu = 1; continue; }
+    if (moLm() && R[5] * 1000 < LM().tr && !globalThis.__olLmThu) continue;   // sổ của đợt trước: đợt này mạch nào cũng vô chủ
     LS[m.sid] = R; if (!chung(o)) continue; nhoTen(R[0], R[1], R[2]); const q = lmOf(o).v[m.sid], own = vaoKhoa(o, R[0]);
     if (S && S.sid === m.sid) { if (S.cho > 0 || (R[3] && !q.up && raKhoa(o, q.own) === R[0])) { q.up = R[3]; if (S.T.chu() && !(S.cho > 0) && !S.no) dungHinh(S, 1); } if (!(S.cho > 0)) continue; }   // đang có mặt ở mạch này: người giữ trận lo, chỉ nhận phần nâng cấp
-    const cu = { own: q.own, tc: q.tc }; Object.assign(q, { own, up: R[3], t: R[4] * 1000, hp: R[6] / 1000, by: R[7] || null, tc: R[8] >= 0 && R[9] * 1000 > Date.now() - 60000 ? { b: R[8], t: R[9] * 1000 } : null }); if (!dau) bao(o, m.sid, cu, q); else if (q.tc && own === 'me') bao(o, m.sid, { own, tc: null }, q);
+    const cu = { own: q.own, tc: q.tc }; Object.assign(q, { own, up: R[3], t: R[4] * 1000, hp: R[6] / 1000, by: R[7] || null, tc: R[8] >= 0 && R[9] * 1000 > gioSv() - 60000 ? { b: R[8], t: R[9] * 1000 } : null }); if (!dau) bao(o, m.sid, cu, q); else if (q.tc && own === 'me') bao(o, m.sid, { own, tc: null }, q);
   }
   if (thieu) lsG = lsG || now() + 1500 + Math.random() * 3000; if (dau && g) save(g.state);
 }
@@ -410,7 +412,7 @@ HX.mini.push((dot, game, ic, ctx, X, Y) => { const m = game.scene && MB[game.sce
 globalThis.__olLmMo = (o, sid, k) => k === KHU_LM && !!MB[sid] && o.lv >= LM_LV && moLm(o);
 export function toiMach(game, sid) {
   if (globalThis.__olCamAo && globalThis.__olCamAo(game)) return;
-  const o = game.state.ol; if (o.lv < LM_LV) return toast(`Chiếm Linh Mạch mở từ cấp ${LM_LV}.`, false); if (!moLm(o)) return toast(`Linh mạch chỉ tranh được lúc ${HEN}. Bang đang giữ vẫn thu hoạch tới trận sau.`, false); if (game._inst || game._kiep || game._dg) return toast('Rời chỗ này trước đã.', false); if (!o.bang) { ui.panel = 'olclan'; return toast('Cần vào một bang hội mới tranh linh mạch được.', false); }
+  const o = game.state.ol; if (o.lv < LM_LV) return toast(`Chiếm Linh Mạch mở từ cấp ${LM_LV}.`, false); if (!moLm(o)) return toast(`Linh mạch chỉ tranh được lúc ${HEN()}. Bang đang giữ vẫn thu hoạch tới trận sau.`, false); if (game._inst || game._kiep || game._dg) return toast('Rời chỗ này trước đã.', false); if (!o.bang) { ui.panel = 'olclan'; return toast('Cần vào một bang hội mới tranh linh mạch được.', false); }
   if (game.scene.id === sid) { ui.panel = null; if (o.khu !== KHU_LM) setKhu(game, KHU_LM); return; } if (globalThis.__olBuonChan && globalThis.__olBuonChan(sid)) return; ui.panel = null; ruDi(o, sid); teleOut(game, () => { game._khuToi = KHU_LM; globalThis.__tldLoadScene(sid, 'start'); });
 }
 // tới mạch thì rủ luôn đồng môn đang trên mạng, mỗi mạch hai phút một lần
@@ -421,12 +423,12 @@ onNet('lr', ({ game, d, from, p }) => { const m = d && MB[d.sid], o = game && ga
 TABS.unshift(['lm', 'Chiếm Linh Mạch', 'olu_lmbg']);
 LEFT.lm = o => o.lv < LM_LV ? `mở ở cấp ${LM_LV}` : !moLm(o) ? `${o.bang && giuMach(o).length ? `giữ ${giuMach(o).length} mạch · ` : ''}mở sau ${mmss(hanLm(o))}` : o.bang ? `bang đang giữ ${giuMach(o).length}/9 mạch` : 'cần có bang hội';
 VIEW.lm = (ctx, game, o, A, x, y, w, h) => {
-  const Q = lmOf(o), T = Date.now(), B = o.bang, I = lai(o), mo = moLm(o); ctx.save(); ctx.beginPath(); ctx.roundRect(x - 6, y - 8, w + 10, h + 14, 10); ctx.clip(); cover(ctx, 'olu_lmbg', x - 6, y - 8, w + 10, h + 14); const gr = ctx.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, 'rgba(8,10,12,0.5)'); gr.addColorStop(0.3, 'rgba(8,10,12,0.72)'); gr.addColorStop(1, 'rgba(8,8,10,0.86)'); ctx.fillStyle = gr; ctx.fillRect(x - 6, y - 8, w + 10, h + 14); ctx.restore();
+  const Q = lmOf(o), T = gioSv(), B = o.bang, I = lai(o), mo = moLm(o); ctx.save(); ctx.beginPath(); ctx.roundRect(x - 6, y - 8, w + 10, h + 14, 10); ctx.clip(); cover(ctx, 'olu_lmbg', x - 6, y - 8, w + 10, h + 14); const gr = ctx.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, 'rgba(8,10,12,0.5)'); gr.addColorStop(0.3, 'rgba(8,10,12,0.72)'); gr.addColorStop(1, 'rgba(8,8,10,0.86)'); ctx.fillStyle = gr; ctx.fillRect(x - 6, y - 8, w + 10, h + 14); ctx.restore();
   txt(ctx, 'Chiếm Linh Mạch', x + 6, y + 24, 23, '#ffe28a', { bold: true, stroke: 4 }); txt(ctx, `Mạch hiện ở khu ${KHU_LM} của chín bản đồ đầu. Đánh nổ mạch thì mạch về bang ngươi, ai khác bang trong khu đều gục và phải về làng.`, x + 6, y + 47, 13.5, '#eadfc8', { stroke: 3, max: w - 70 });
   txt(ctx, 'Bản sao của người đánh nổ (100% chỉ số, không ngọc, không phù) ở lại giữ mạch. Hết giờ, bang đang giữ mạch vẫn thu hoạch tới trận sau.', x + 6, y + 67, 13.5, '#eadfc8', { stroke: 3, max: w - 20 });
   // thu hoạch và giờ mở
   ctx.fillStyle = 'rgba(12,14,16,0.72)'; ctx.beginPath(); ctx.roundRect(x, y + 78, w - 4, 40, 9); ctx.fill(); txt(ctx, B ? (I.exp || I.bac || I.tt ? `Mỗi phút: ${[I.exp && `+${fmt(I.exp)} kinh nghiệm`, I.bac && `+${fmt(I.bac)} bạc · quỹ bang +${fmt(I.quy)}`, I.tt && `kho bang +${String(I.tt).replace('.', ',')} tiên thạch`].filter(Boolean).join(' · ')}` : 'Bang chưa giữ mạch nào') : 'Chưa có bang hội', x + 14, y + 103, 14, I.exp || I.bac || I.tt ? '#9fe68a' : INK, { bold: true, max: w - 372 });
-  txt(ctx, o.lmGio ? (mo ? `Đang mở, còn ${mmss(hanLm(o))}` : `Mở sau ${mmss(hanLm(o))}`) : 'Thử nghiệm: mở cả ngày', x + w - 190, y + 104, 13.5, mo ? '#9fe68a' : '#ffb08a', { align: 'right', bold: true, max: 176 }); button(ctx, o.lmGio ? 'Mở cả ngày' : 'Thử giờ thật', x + w - 178, y + 82, 166, 32, () => { o.lmGio = o.lmGio ? 0 : 1; toast(o.lmGio ? `Theo giờ phát hành: ${HEN}. Hết giờ, bang đang giữ mạch vẫn thu hoạch tới trận sau.` : 'Thử nghiệm: linh mạch mở cả ngày.', false); save(game.state); }, { size: 13.5 });
+  txt(ctx, LM().mo ? `Đang mở, còn ${mmss(hanLm())}` : mo ? 'Chủ game đang mở thử' : `Mở ${HEN()}`, x + w - 16, y + (LM().mo || mo ? 104 : 96), 13.5, mo ? '#9fe68a' : '#ffb08a', { align: 'right', bold: true, max: 340 }); if (!LM().mo && !mo) txt(ctx, `còn ${mmss(hanLm())} nữa`, x + w - 16, y + 112, 12, '#eadfc8', { align: 'right' }); if (thuDuoc()) button(ctx, globalThis.__olLmThu ? 'Thôi mở thử' : 'Mở thử', x + w - 100, y - 2, 96, 26, () => { globalThis.__olLmThu = globalThis.__olLmThu ? 0 : 1; }, { size: 12.5 });
   const cw = (w - 20) / 3, ch = 146; MACH.forEach((m, i) => {
     const q = Q.v[m.sid], L = LOAI[m.t], cx = x + (i % 3) * (cw + 8), cy = y + 126 + Math.floor(i / 3) * (ch + 7), minh = q.own === 'me', danh = !!q.tc, dang = S && S.sid === m.sid; ctx.fillStyle = minh ? 'rgba(24,58,38,0.86)' : 'rgba(16,14,18,0.82)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 10); ctx.fill(); ctx.strokeStyle = danh ? '#ff8a6a' : minh ? '#8fe0a0' : `rgba(${L.rgb},0.45)`; ctx.lineWidth = danh || minh ? 2 : 1; ctx.stroke(); bic(ctx, L.ic, cx + 5, cy + 4, 62);
     txt(ctx, L.n, cx + 72, cy + 25, 16, L.col, { bold: true, max: cw - 82 }); txt(ctx, `${tenMap(m.sid)} · khu ${KHU_LM}`, cx + 72, cy + 45, 13, INK, { max: cw - 82 }); if (q.own != null) { emblem(ctx, bangEm(o, q.own), cx + 84, cy + 64, 26); txt(ctx, bangTen(o, q.own) + (minh ? ' (bang ngươi)' : ''), cx + 100, cy + 69, 13.5, minh ? '#bff0c0' : mauB(q.own), { bold: true, max: cw - 108 }); } else txt(ctx, 'Vô chủ', cx + 72, cy + 69, 13.5, '#ffe9b0', { bold: true });
@@ -434,7 +436,7 @@ VIEW.lm = (ctx, game, o, A, x, y, w, h) => {
     const nut = minh && !q.up; button(ctx, dang ? 'Đang ở đây' : minh ? (danh ? 'Về giữ mạch' : 'Tới mạch') : 'Tới đánh', cx + 10, cy + 104, nut ? cw / 2 - 14 : cw - 20, 34, () => dang ? (ui.panel = null) : toiMach(game, m.sid), { size: 14, primary: mo && !dang && o.lv >= LM_LV && !!B }); if (nut) button(ctx, 'Nâng hình nhân', cx + cw / 2 + 4, cy + 104, cw / 2 - 14, 34, () => hoiNang(game, m.sid), { size: 13 }); });
 };
 // khu 5 trên bảng chọn khu: tên mạch và ai đang giữ
-globalThis.__olLmKhu = (o, sid) => { const m = MB[sid]; if (!m) return null; const q = lmOf(o).v[sid], L = LOAI[m.t]; return { k: KHU_LM, n: L.n, col: L.col, s: !moLm(o) && q.own == null ? 'mở 8:00 và 20:00' : q.own === 'me' ? 'Bang ngươi đang giữ' : q.own == null ? 'Vô chủ' : bangTen(o, q.own) + ' đang giữ' }; };
+globalThis.__olLmKhu = (o, sid) => { const m = MB[sid]; if (!m) return null; const q = lmOf(o).v[sid], L = LOAI[m.t]; return { k: KHU_LM, n: L.n, col: L.col, s: !moLm(o) && q.own == null ? `mở ${HEN()}` : q.own === 'me' ? 'Bang ngươi đang giữ' : q.own == null ? 'Vô chủ' : bangTen(o, q.own) + ' đang giữ' }; };
 // đặt lại chín mạch về lúc đầu (thử nghiệm)
 function datLai() { const g = G(), o = g.state.ol; if (S) don(g); o.lm = null; lmOf(o); for (const m of MACH) ghiSo(o, m.sid); }
 // mã admin9: có bang cấp 6, kho bang 200 tiên thạch, mình thêm 100, đủ bốn thú cưỡi, chín mạch về lúc đầu

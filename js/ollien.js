@@ -7,24 +7,24 @@
 //  · Người sống sót cuối cùng nhận danh hiệu Người Trên Vạn Người. Điểm là Vạn Giới Lệnh, đổi quà ở olwdiem.js
 //  Người lạ trong trận do máy điều khiển (nguon() trong olquan.js). Tổ đội có bạn đang trên mạng thì cả nhóm vào chung một trận, cùng một server cho tới Sinh Tử Kỳ (olquanx.js)
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=599817';
-import { addText, addFx, fx, MAU_ST } from './combat.js?v=599817';
-import { ui, button, toast } from './ui.js?v=599817';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=599817';
-import { art, cover } from './olart.js?v=599817';
-import { save } from './quest.js?v=599817';
-import { serverNews } from './olbao.js?v=599817';
-import { OL_MAPS, olMobGold } from './oldata.js?v=599817';
-import { spawnMob } from './online.js?v=599817';
-import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=599817';
-import { SIDE } from './pxside.js?v=599817';
-import { walkable } from './olnav.js?v=599817';
-import { teamOf, nameOf } from './olbot.js?v=599817';
-import { HX } from './olx.js?v=599817';
-import { TranX, KIEU, moTran, choTran, laChu, dongBan } from './olquanx.js?v=599817';
-import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=599817';
-import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=599817';
-import { tabCon, vien } from './olson.js?v=599817';
+import { W, H, bus, gfx } from './core.js?v=611239';
+import { addText, addFx, fx, MAU_ST } from './combat.js?v=611239';
+import { ui, button, toast } from './ui.js?v=611239';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=611239';
+import { art, cover } from './olart.js?v=611239';
+import { save } from './quest.js?v=611239';
+import { serverNews } from './olbao.js?v=611239';
+import { OL_MAPS, olMobGold } from './oldata.js?v=611239';
+import { spawnMob } from './online.js?v=611239';
+import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=611239';
+import { SIDE } from './pxside.js?v=611239';
+import { walkable } from './olnav.js?v=611239';
+import { teamOf, nameOf } from './olbot.js?v=611239';
+import { HX } from './olx.js?v=611239';
+import { TranX, KIEU, moTran, choTran, laChu, dongBan } from './olquanx.js?v=611239';
+import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=611239';
+import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=611239';
+import { tabCon, vien } from './olson.js?v=611239';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, go, raise, banner, mmss } = K, G = () => globalThis.__tldGame;
 export const LIEN_LV = 30, MAIN = 'ol_vangioi'; DAILY.lien = 2;
@@ -115,9 +115,14 @@ export function lienStart(game, nhanh) {
   const o = game.state.ol, A = actState(o); A.lien = A.lien || 0; if (o.lv < LIEN_LV) return toast(`Đại Chiến Liên Server mở từ cấp ${LIEN_LV}.`, false); const tinh = A.lien < DAILY.lien; for (const n of TAI) art(n);
   const D = moi(o, [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5), nhanh, tinh), r = moTran(game, D); if (r === null) return; if ((r || begin(game, D) !== false) && game._inst === D && tinh) { A.lien++; save(game.state); }
 }
+// phiên chung theo giờ (olphien.js)
+export function lienPhien(game, ps, M) {
+  const o = game.state.ol, A = actState(o); A.lien = A.lien || 0; if (o.lv < LIEN_LV) return; const tinh = A.lien < DAILY.lien; for (const n of TAI) art(n); const D = moi(o, [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5), 0, tinh); D.phien = ps; const r = moTran(game, D, M); if (r === null) return;
+  if ((r || begin(game, D) !== false) && game._inst === D) { if (tinh) A.lien++; if (!r) toast('Chưa có ai khác ghi danh, trận này đánh cùng đạo hữu máy.', false); save(game.state); }
+}
 KIEU.lien = {
-  ten: 'Đại Chiến Liên Server', lv: LIEN_LV, sids: [...VUC.map(v => v[0]), MAIN], loi: () => ' (cùng server)', gui: D => ({ v: D.vuc, nh: D.nhanh ? 1 : 0 }),
-  mo(game, d) { const o = game.state.ol, A = actState(o), V = Array.isArray(d.v) && d.v.length === 5 && new Set(d.v).size === 5 && d.v.every(i => VUC[i]) ? d.v : null; if (!V) return null; A.lien = A.lien || 0; const tinh = A.lien < DAILY.lien; for (const n of TAI) art(n); if (tinh) A.lien++; return moi(o, V, !!d.nh, tinh); },
+  ten: 'Đại Chiến Liên Server', lv: LIEN_LV, sids: [...VUC.map(v => v[0]), MAIN], loi: () => ' (cùng server)', gui: D => ({ v: D.vuc, nh: D.nhanh ? 1 : 0, ps: D.phien || 0 }), choMoi: (game, from, d) => globalThis.__olPhienHop('lien', from, d), tuNhan: (game, from, d) => globalThis.__olPhienHop('lien', from, d),
+  mo(game, d) { const o = game.state.ol, A = actState(o), V = Array.isArray(d.v) && d.v.length === 5 && new Set(d.v).size === 5 && d.v.every(i => VUC[i]) ? d.v : null; if (!V) return null; A.lien = A.lien || 0; const tinh = A.lien < DAILY.lien; for (const n of TAI) art(n); if (tinh) A.lien++; const D = moi(o, V, !!d.nh, tinh); D.phien = d.ps || 0; return D; },
   lap(game, D, ds) { return { ng: ds.map(id => [id, 0]), l: lapQuan(game, D, ds.length) }; },
   nhap(game, D, q) { themQuan(game, D, q.l); LIEN.vaoTran(game, D); },
 };
@@ -169,7 +174,7 @@ const LIEN = {
     // người còn sống khi mình đã bị loại: chia thứ hạng nốt theo sức mạnh
     const A = [...T.L, ...(T.NG || [])].filter(l => !l.st && !l.roi).map(l => [l, (l.pw || 1.3) * he(l) * rand(0.6, 1.5)]).sort((a, b) => b[1] - a[1]); A.forEach(([l], i) => { l.rank = i + 1; const m = Math.max(0, Math.round((A.length - i) * rand(0.1, 0.5))); l.k += m; l.tf = Math.min(TF_MAX, l.tf + m); }); const nhat = win ? null : A.length ? A[0][0] : null;
     const th = r === 1 ? 60 : r === 2 ? 40 : r === 3 ? 30 : r <= 10 ? 20 : r <= 25 ? 12 : r <= 50 ? 8 : 4; diem(D, th); q.k += me.k; q.best = q.best ? Math.min(q.best, r) : r; if (win) { q.w++; o.ach.vnvn = (o.ach.vnvn || 0) + 1; } else q.l++; q.last = nhat ? `${SV[nhat.team][0]}·${nhat.n}` : o.nm || 'Ngươi';
-    const L = [[`+${me.pt} Vạn Giới Lệnh (hạng ${r}: +${th})`, DIEM.lien.col]], k = win ? 1.5 : r <= 3 ? 1.2 : r <= 10 ? 1 : r <= 25 ? 0.8 : 0.55;
+    const L = [[`+${me.pt} Vạn Giới Lệnh (hạng ${r}: +${th})`, DIEM.lien.col], ...(v => v ? (cong(o, 'lien', v, true), [[`+${v} Vạn Giới Lệnh thưởng phiên chung`, '#ffe28a']]) : [])(globalThis.__olPhienThuong(D))], k = win ? 1.5 : r <= 3 ? 1.2 : r <= 10 ? 1 : r <= 25 ? 0.8 : 0.55;
     if (D.tinh) L.push(...reward(game, { exp: 0.07 * k, gold: (2000 + olMobGold(o.lv) * 50) * k, stone: 12 * k, cong: Math.round(55 * k), gems: r <= 10 ? 1 : 0, gemL: o.lv >= 60 ? 3 : 2, gear: win ? [4, 3] : r <= 10 ? [3] : [], items: { ...(r <= 25 ? { phuongvu: 1 } : {}), ...(win ? { bua_bh: 1 } : {}), ...(r <= 10 ? { vbr: r === 1 ? 3 : r <= 3 ? 2 : 1 } : {}) } })); else L.push([`Đã nhận đủ phần thưởng ${DAILY.lien} trận hôm nay, Vạn Giới Lệnh vẫn tính`, DIM]);
     if (globalThis.__olKhiThuong && D.tinh) L.push(...globalThis.__olKhiThuong(game, 'lien', r)); if (globalThis.__olVoDich) globalThis.__olVoDich(o, nhat || { me: 1 });
     bus.emit('ol_lien', r); serverNews(`【Liên server】 ${nhat ? `${SV[nhat.team][0]} · ${nhat.n}` : `${SV[0][0]} · ${o.nm || 'Một đạo hữu'}`} vượt ${D.tong - 1} cao thủ, trở thành Người Trên Vạn Người!`, { col: '#ffd76a' }); const S = [...T.L, ...(T.NG || []), { me: 1, n: o.nm || 'Ngươi', team: 0, k: me.k, tf: T.me.tf, rank: r }].filter(l => l.rank).sort((a, b) => a.rank - b.rank), i = S.findIndex(l => l.me), B = S.slice(0, 11); if (i > 10) B[10] = S[i];
@@ -218,6 +223,6 @@ VIEW.lien = (ctx, game, o, A, x, y, w, h) => {
   const y1 = y + 214, lw = Math.round(w * 0.63); ctx.fillStyle = 'rgba(10,9,20,0.62)'; ctx.beginPath(); ctx.roundRect(x + 12, y1, lw, 312, 14); ctx.fill();
   [['1', 'Tự do chinh chiến', 'Săn quái ở vực nhà hoặc qua cổng đánh người server khác. Gục ngã thì 5 giây', 'sau hồi sinh ở vực nhà.', '#ffe28a'], ['2', 'Vòng Thiên Phạt', 'Vòng sét thu dần về giữa chiến trường, đứng ngoài vòng mất khí huyết.', '', '#d9b8ff'], ['3', 'Sinh Tử Kỳ', 'Vòng nhỏ tới mức thì hết hồi sinh, ai cũng là địch. Hạ một người nhận Tăng Phúc:', 'hồi 20% khí huyết, mạnh thêm 20% mỗi viên, dồn tới mạnh gấp 3.', '#ff9a8a'], ['4', 'Người Trên Vạn Người', 'Người cuối cùng còn sống nhận danh hiệu có hiệu ứng và nhiều điểm nhất.', '', '#ffd76a']].forEach(([n, s, a1, a2, c], i) => { const by = y1 + 14 + i * 74; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + 40, by + 24, 17, 0, 7); ctx.fill(); txt(ctx, n, x + 40, by + 31, 19, '#1a0e12', { align: 'center', bold: true }); txt(ctx, s, x + 70, by + 18, 17, c, { bold: true }); txt(ctx, a1, x + 70, by + 39, 14, INK, { max: lw - 76 }); if (a2) txt(ctx, a2, x + 70, by + 57, 14, INK, { max: lw - 76 }); });
   const rx = x + 24 + lw, rw = w - lw - 36; ctx.fillStyle = 'rgba(10,9,20,0.62)'; ctx.beginPath(); ctx.roundRect(rx, y1, rw, 312, 14); ctx.fill(); txt(ctx, 'Vạn Giới Lệnh', rx + 16, y1 + 28, 17, GOLD, { bold: true }); [['Hạ một người', '+3'], ['Hạ người ở Sinh Tử Kỳ', '+6'], ['Hạ quái · tinh anh', '+1 · +4'], ['Theo thứ hạng', '+4 đến +60']].forEach(([s, n], i) => { txt(ctx, s, rx + 16, y1 + 58 + i * 27, 14.5, INK, { max: rw - 120 }); txt(ctx, n, rx + rw - 16, y1 + 58 + i * 27, 15, DIEM.lien.col, { align: 'right', bold: true }); });
-  wic(ctx, 5, rx + 12, y1 + 164, 48); txt(ctx, `Đang có ${fmt(q.n)}`, rx + 66, y1 + 186, 17, DIEM.lien.col, { bold: true, max: rw - 76 }); txt(ctx, `hạng cao nhất ${q.best || '–'} · hạ ${fmt(q.k)} người`, rx + 66, y1 + 206, 13, DIM, { max: rw - 76 }); if (q.last) txt(ctx, `Trận trước: ${q.last} đứng đầu`, rx + 16, y1 + 238, 13.5, '#ffd76a', { max: rw - 28 }); txt(ctx, `Thưởng thêm: ${Math.max(0, DAILY.lien - (A.lien || 0))}/${DAILY.lien} trận hôm nay`, rx + 16, y1 + 264, 14, '#9fe68a', { bold: true, max: rw - 28 }); dongBan(ctx, x + 14, y + h - 74, w - 320);
-  const by = y + h - 64, ok = o.lv >= LIEN_LV; button(ctx, ok ? 'Vào đại chiến' : `Cần cấp ${LIEN_LV}`, x + w - 292, by, 280, 52, () => lienStart(game, ui.lienNhanh), { size: 19, primary: ok }); button(ctx, ui.lienNhanh ? '☑ Trận nhanh · thử nghiệm' : '☐ Trận nhanh · thử nghiệm', x + 12, by + 8, 236, 38, () => { ui.lienNhanh = !ui.lienNhanh; }, { size: 14 }); txt(ctx, 'đồng hồ chạy nhanh gấp đôi, 50 người', x + 260, by + 32, 13, DIM, { max: 260 });
+  wic(ctx, 5, rx + 12, y1 + 164, 48); txt(ctx, `Đang có ${fmt(q.n)}`, rx + 66, y1 + 186, 17, DIEM.lien.col, { bold: true, max: rw - 76 }); txt(ctx, `hạng cao nhất ${q.best || '–'} · hạ ${fmt(q.k)} người`, rx + 66, y1 + 206, 13, DIM, { max: rw - 76 }); if (q.last) txt(ctx, `Trận trước: ${q.last} đứng đầu`, rx + 16, y1 + 238, 13.5, '#ffd76a', { max: rw - 28 }); txt(ctx, `Thưởng thêm: ${Math.max(0, DAILY.lien - (A.lien || 0))}/${DAILY.lien} trận hôm nay`, rx + 16, y1 + 264, 14, '#9fe68a', { bold: true, max: rw - 28 }); dongBan(ctx, x + 14, y + h - 74, w - 320); globalThis.__olVePhien(ctx, game, 'lien', x + 12, y + h - 66, w - 316);
+  const by = y + h - 64, ok = o.lv >= LIEN_LV; button(ctx, ok ? 'Vào đại chiến' : `Cần cấp ${LIEN_LV}`, x + w - 292, by, 280, 52, () => lienStart(game, ui.lienNhanh), { size: 19, primary: ok });
 };

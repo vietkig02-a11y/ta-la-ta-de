@@ -9,9 +9,9 @@
 //  Cấp bị động = điểm kỹ năng (tối đa 10) + dòng "Kĩ năng phòng thủ" trên trang bị. Lên boss và Yêu Đế chỉ còn một nửa hiệu lực.
 //  Ảnh: assets/olu_dt.webp (3×2 ô, Gemini vẽ)
 // ============================================================
-import { gfx } from './core.js?v=599817';
-import { addText } from './combat.js?v=599817';
-import { art } from './olart.js?v=599817';
+import { gfx } from './core.js?v=611239';
+import { addText } from './combat.js?v=611239';
+import { art } from './olart.js?v=611239';
 
 // p: tỉ lệ kích hoạt mỗi đòn (chiêu nhiều nhát tính một lần cho mỗi mục tiêu) · t: giây · v(n): mức theo cấp n
 export const DT = {
@@ -44,9 +44,10 @@ export function dtProc(src, t, dealt) {
 function clear(e, id) { const s = e._dt[id]; if (id === 'tc' && s.mx) { if (e.isPlayer) { if (globalThis.__olRefresh) { delete e._dt[id]; e.maxHp = s.mx; globalThis.__olRefresh(); return; } } e.maxHp = s.mx; } delete e._dt[id]; }
 export function dtClear(e) { if (!e || !e._dt) return; for (const id in e._dt) clear(e, id); e._dt = null; LIST.delete(e); }
 // quái, boss tự hồi máu trong giao chiến (phần mỗi giây): kiếm sư chặn được
-const REG = { mob: 0.01, elite: 0.005, lord: 0.0025, boss: 0.001, world: 0.0003 };
+const REG = { mob: 0.01, elite: 0.005, lord: 0.0025, boss: 0.001, world: 0 };   // Yêu Đế thế giới không tự hồi máu
+export const maxGoc = e => (e._dt && e._dt.tc && e._dt.tc.mx) || e.maxHp;   // khí huyết tối đa gốc, khi đang bị cắt máu tối đa
 export function dtTick(game, dt) {
-  for (const e of game.enemies) if (e.group === 'ol' && !e.dead && e.hp < e.maxHp && !e._olRet) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * (REG[e._lord ? 'lord' : e.olKind] || REG.mob) * dt * (e._dt ? dtHeal(e) : 1));
+  for (const e of game.enemies) if (e.group === 'ol' && !e.dead && e.hp < e.maxHp && !e._olRet) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * (REG[e._lord ? 'lord' : e.olKind] ?? REG.mob) * dt * (e._dt ? dtHeal(e) : 1));
   if (!LIST.size) return;
   for (const e of LIST) { if (e.dead || !e._dt || (!e.isPlayer && !game.enemies.includes(e) && !game.allies.includes(e))) { if (e.isPlayer && e._dt) dtClear(e); LIST.delete(e); continue; } let n = 0;
     for (const id in e._dt) { const s = e._dt[id]; s.t -= dt; n++;

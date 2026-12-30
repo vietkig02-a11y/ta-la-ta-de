@@ -4,16 +4,16 @@
 //  Có từ: đứng đầu và top 10 Đại Chiến Liên Server, thắng Công Sơn · Thủ Sơn, đánh nổ linh mạch, hạ Yêu Đế, Khiêu chiến thần minh, thắng bang chiến, tán thưởng, Kỳ Trân Các, cửa hàng điểm
 //  Ảnh: olu_ruong.webp (8 khung mở nắp) — Gemini vẽ
 // ============================================================
-import { W, H, bus } from './core.js?v=599817';
-import { ui, button, toast, note } from './ui.js?v=599817';
-import { save } from './quest.js?v=599817';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=599817';
-import { cell } from './olart.js?v=599817';
-import { OL_CLASS_IDS, olBranch } from './oldata.js?v=599817';
-import { ogState, ogMake, ogTierOfLv, ogBagMax, ogIcon, ogName, ogKind, ogClsName, ogLines, ogReq, ogFits, ogEquip, OG_Q, OG_SLOTS } from './olgear.js?v=599817';
-import { serverNews } from './olbao.js?v=599817';
-import { moThe } from './olthe.js?v=599817';
-import { wornNow } from './olphai.js?v=599817';
+import { W, H, bus } from './core.js?v=611239';
+import { ui, button, toast, note } from './ui.js?v=611239';
+import { save } from './quest.js?v=611239';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=611239';
+import { cell } from './olart.js?v=611239';
+import { OL_CLASS_IDS, olBranch } from './oldata.js?v=611239';
+import { ogState, ogMake, ogTierOfLv, ogBagMax, ogIcon, ogName, ogKind, ogClsName, ogLines, ogReq, ogFits, ogEquip, OG_Q, OG_SLOTS } from './olgear.js?v=611239';
+import { loanTin } from './olbao.js?v=611239';
+import { moThe } from './olthe.js?v=611239';
+import { wornNow } from './olphai.js?v=611239';
 
 export const TI_LE = [[3, 0.5], [4, 0.33], [5, 0.17]], MO_KHOA = 0.4;
 const now = () => performance.now(), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -25,7 +25,7 @@ function mot(st) {
 }
 export function moRuong(game, n = 1) {
   const st = game.state, o = st.ol, g = ogState(st), co = o.items.vbr || 0, trong = ogBagMax(st) - g.bag.length; if (co < 1) return toast('Không còn Vạn Bảo Rương.', false); n = Math.min(n, co); if (trong < n) { if (trong < 1) return toast('Túi đồ đã đầy, dọn bớt rồi mở.', false); n = trong; }
-  o.items.vbr = co - n; const L = []; for (let i = 0; i < n; i++) { const it = mot(st); g.bag.push(it); L.push(it); } L.sort((a, b) => b.q - a.q); ui.vbr = { L, t0: now(), no: 0 }; ui.panel = 'olruong'; bus.emit('sfx', 'ruong'); const top = L.filter(i => i.q === 5); if (top.length) setTimeout(() => { note(`Vạn Bảo Rương: ${top.map(i => ogName(i)).join(', ')} · Thiên phẩm!`, [255, 120, 110]); if (Math.random() < 0.6) serverNews(`【Toàn server】 ${o.nm || 'Một đạo hữu'} mở Vạn Bảo Rương được ${ogName(top[0])} Thiên phẩm!`, { col: '#ffb0a0' }); }, 1100); save(st);
+  o.items.vbr = co - n; const L = []; for (let i = 0; i < n; i++) { const it = mot(st); g.bag.push(it); L.push(it); } L.sort((a, b) => b.q - a.q); ui.vbr = { L, t0: now(), no: 0 }; ui.panel = 'olruong'; bus.emit('sfx', 'ruong'); const top = L.filter(i => i.q === 5); if (top.length) setTimeout(() => { note(`Vạn Bảo Rương: ${top.map(i => ogName(i)).join(', ')} · Thiên phẩm!`, [255, 120, 110]); if (Math.random() < 0.6) loanTin(`【Toàn server】 ${o.nm || 'Một đạo hữu'} mở Vạn Bảo Rương được ${ogName(top[0])} Thiên phẩm!`, '#ffb0a0'); }, 1100); save(st);
 }
 export function drawRuong(ctx, game) {
   const st = game.state, o = st.ol, S = ui.vbr, co = o.items.vbr || 0, t = S ? (now() - S.t0) / 1000 : 0; ctx.fillStyle = 'rgba(4,3,6,0.74)'; ctx.fillRect(0, 0, W, H); const w = 900, h = 640, x = W / 2 - w / 2, y = H / 2 - h / 2, cx = W / 2; panel(ctx, x, y, w, h, { alpha: 0.96, col: '#ffcf6a' }); txt(ctx, 'Vạn Bảo Rương', cx, y + 42, 26, '#ffe28a', { align: 'center', bold: true, stroke: 4 }); button(ctx, '✕', x + w - 54, y + 14, 40, 36, () => { ui.vbr = null; ui.panel = 'olbag'; }, { size: 16 });

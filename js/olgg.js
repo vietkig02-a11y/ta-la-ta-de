@@ -2,14 +2,14 @@
 // TÀI KHOẢN VÀ BẢN LƯU TRÊN MÁY CHỦ (bản Online). Chạy khi js/olcfg.js có OL_CLOUD (nút Google cần thêm OL_GOOGLE_ID); máy chủ: server/src/taikhoan.js
 //  · Tài khoản tên + mật khẩu: mật khẩu được băm ngay trong máy (PBKDF2 120.000 vòng, muối theo tên) rồi mới gửi đi; máy chủ không bao giờ thấy mật khẩu thật
 //  · Nút Google do chính Google vẽ (accounts.google.com/gsi/client). Bấm xong Google trả một mã, game gửi mã đó cho máy chủ; máy chủ tự kiểm rồi cấp phiên đăng nhập
-//  · Game vẫn đọc, ghi nhân vật trong máy như cũ. Phần này đứng ngoài: 30 giây một lần, và lúc rời trang, ô nhân vật nào đổi thì gửi lên máy chủ
+//  · Game vẫn đọc, ghi nhân vật trong máy như cũ. Phần này đứng ngoài: vài phút một lần (máy chủ chỉ định), và lúc rời trang hay đẩy game xuống nền, ô nhân vật nào đổi thì gửi lên máy chủ
 //  · Lúc đăng nhập và lúc mở trang: so số rev với máy chủ. Máy chủ mới hơn (đã chơi ở máy khác) thì lấy về; cả hai cùng đổi thì hỏi người chơi giữ bản nào
 //  · Đang chơi mà máy khác lưu đè (409) thì máy này ngừng gửi và báo tải lại trang, không tự ghi đè lên nhau
 //  Trạng thái tt: 'cho' chưa so được với máy chủ · 'ok' · 'lech' máy khác vừa lưu · 'het' phiên hết hạn · 'tuchoi' máy chủ không nhận bản lưu
 // ============================================================
-import { OL_GOOGLE_ID, OL_CLOUD } from './olcfg.js?v=599817';
+import { OL_GOOGLE_ID, OL_CLOUD, OL_MUA } from './olcfg.js?v=611239';
 
-const CLOUD = String(OL_CLOUD || '').replace(/\/+$/, ''), O = 3, NHIP = 30000;
+const CLOUD = String(OL_CLOUD || '').replace(/\/+$/, ''), O = 3; let NHIP = 240000;
 export const ggOn = () => !!(OL_GOOGLE_ID && CLOUD), mkOn = () => !!CLOUD;
 async function goi(m, p, tok, body, keep) {
   const txt = body ? JSON.stringify(body) : undefined; let r;
@@ -53,17 +53,18 @@ function loi(d, e) {
   const bao = (tt, m) => { if (d.tt !== tt && D === d) d.bao(m); d.tt = tt; };
   if (e.s === 409) bao('lech', 'Tài khoản này vừa được lưu từ máy khác. Hãy tải lại trang để lấy bản mới nhất; máy này tạm ngừng gửi bản lưu lên máy chủ.');
   else if (e.s === 401) bao('het', 'Phiên đăng nhập đã hết. Mở Chức năng → Tài khoản để đăng nhập lại, nhân vật trong máy vẫn còn.');
+  else if (e.s === 426) bao('cu', 'Game vừa có bản mới: hãy tải lại trang để tiếp tục lưu nhân vật lên máy chủ.');
   else if (e.s === 422 || e.s === 413) bao('tuchoi', 'Máy chủ không nhận bản lưu: ' + e.message);
 }   // 429 hoặc rớt mạng: để nhịp sau thử lại
 async function day(d, ep, keep) {   // gửi các ô đã đổi lên máy chủ · ep: ghi đè dù máy chủ đã có bản khác
   if (!d || d.dang || !d.M.tok || (d.tt !== 'ok' && !ep)) return; const L = may(d), X = doi(d, L); if (!ep && !X.some(Boolean) && L.cur === d.M.cur) return;
   const chars = {}; L.chars.forEach((s, i) => { if (X[i] || ep) chars[i] = s; }); d.dang = 1;
-  try { const r = await goi('PUT', '/save', d.M.tok, { base: d.M.rev, chars, cur: L.cur, ep: ep ? true : undefined }, keep); if (d.bo) return; d.M.rev = r.rev; for (const i in chars) d.M.h[i] = bam(chars[i]); d.M.cur = L.cur; luuM(d); d.tt = 'ok'; d.luc = Date.now(); }
+  try { const r = await goi('PUT', '/save', d.M.tok, { base: d.M.rev, mua: OL_MUA, chars, cur: L.cur, ep: ep ? true : undefined }, keep); if (d.bo) return; d.M.rev = r.rev; for (const i in chars) d.M.h[i] = bam(chars[i]); d.M.cur = L.cur; luuM(d); d.tt = 'ok'; d.luc = d.gui = Date.now(); }
   catch (e) { loi(d, e); } finally { d.dang = 0; }
 }
 function nhan(d, r) { r.chars.forEach((s, i) => ghi(kO(d.base, i), s)); ghi(d.base + '#cur', String(r.cur || 0)); d.M.rev = r.rev; d.M.h = r.chars.map(bam); d.M.cur = r.cur || 0; luuM(d); d.luc = Date.now(); }
 async function keo(d) {   // so với máy chủ. d.muon: người chơi đã vào game rồi → không được thay bản lưu dưới chân họ, chỉ báo
-  let r; try { r = await ggLay(d.M.tok); } catch (e) { loi(d, e); return; } if (D !== d) return;
+  let r; try { r = await ggLay(d.M.tok); } catch (e) { loi(d, e); return; } if (D !== d) return; CHU = r.chu ? 1 : 0; if (r.nhip >= 30 && r.nhip <= 3600 && r.nhip * 1000 !== NHIP) { NHIP = r.nhip * 1000; nhip(d); }
   const L = may(d), ban = doi(d, L).some(Boolean), coMay = L.chars.some(Boolean), coChu = r.chars.some(Boolean);
   if (r.rev === d.M.rev) { d.tt = 'ok'; return day(d); }                                                   // máy chủ chưa đổi từ lần trước: có gì mới thì gửi lên
   if (!coChu) { d.M.rev = r.rev; d.M.h = ['', '', '']; d.tt = 'ok'; luuM(d); return coMay ? day(d, true) : null; }   // máy chủ trống: đưa nhân vật trong máy lên
@@ -82,11 +83,15 @@ export function ggTheo(base, o = {}) {
   if (D && D.base === base) return D.san; if (D) dung(D, o.ra); if (!base || !mkOn()) return Promise.resolve();
   let M = null; try { M = JSON.parse(doc(kM(base))); } catch (e) { /* chưa đăng nhập Google trên máy này */ } if (!M) return Promise.resolve();
   const d = D = { base, M: { rev: -1, h: ['', '', ''], cur: 0, ...M }, tt: M.tok ? 'cho' : 'het', luc: 0, dang: 0, muon: !!o.muon, bao: o.bao || (() => {}), hoi: o.hoi || (() => Promise.resolve(true)) };
-  d.iv = setInterval(() => { if (D !== d || !d.M.tok) return; if (d.tt === 'cho') { d.muon = true; keo(d); } else day(d); }, NHIP);
+  nhip(d);
   return d.san = d.M.tok ? keo(d) : Promise.resolve();
 }
+const nhip = d => { clearInterval(d.iv); d.iv = setInterval(() => { if (D !== d || !d.M.tok) return; if (d.tt === 'cho') { d.muon = true; keo(d); } else day(d); }, NHIP); };
+export async function chuGame(ma) { if (!D || !D.M.tok) throw new Error('Hãy đăng nhập tài khoản trên máy chủ trước: Chức năng, Tài khoản.'); await goi('POST', '/auth/chu', D.M.tok, { ma }); CHU = 1; }   // nhập mã chủ game: tài khoản đang vào được dùng mã thử từ nay về sau, trên mọi máy
+let CHU = 0; export const ggChu = () => !!(D && CHU);   // tài khoản đang vào là của chủ game (máy chủ xác nhận)
+export const thuDuoc = () => ggChu() || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);   // ai được dùng mã admin và các nút đặt lại: chủ game, hoặc bản chạy thử trên máy làm game
 // chờ lần so đầu tiên với máy chủ xong (tối đa ms) rồi mới cho vào game; quá giờ thì vào luôn, bản máy chủ mới hơn sẽ chỉ được báo chứ không tự thay
 export function ggSan(ms = 6000) { const d = D; if (!d) return Promise.resolve(); if (d.tt !== 'cho') { d.muon = true; return Promise.resolve(); } return Promise.race([d.san, new Promise(r => setTimeout(r, ms))]).then(() => { d.muon = true; }); }
 export const ggTrang = () => D ? { tt: D.tt, luc: D.luc, base: D.base } : null;
 export const ggNgay = () => { if (!D) return Promise.resolve(); D.muon = true; return D.tt === 'cho' ? keo(D) : day(D); };   // gọi từ bảng tài khoản trong game
-for (const e of ['visibilitychange', 'pagehide']) addEventListener(e, () => { if (D && (e === 'pagehide' || document.hidden)) day(D, false, true); });
+for (const e of ['visibilitychange', 'pagehide']) addEventListener(e, () => { if (D && (e === 'pagehide' || (document.hidden && !(Date.now() - D.gui < 30000)))) day(D, false, true); });

@@ -4,7 +4,7 @@
 //  · Mỗi lần ra đòn / thi triển chỉ phán định MỘT lần cho mỗi mục tiêu: chiêu nhiều nhát cũng né trọn, chí mạng trọn
 //  · Ba lối đánh, mỗi lối một hệ cận chiến + một hệ tầm xa; cận chiến mạnh hơn 15% (sát thương và khí huyết)
 // ============================================================
-import { OL_CLASSES, dpThuong, olPham, olDp, olMobExp, olMobGold } from './oldata.js?v=599817';
+import { OL_CLASSES, dpThuong, olPham, olDp, olMobExp, olMobGold } from './oldata.js?v=611239';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ROLE = {
@@ -90,6 +90,8 @@ export const olLvMul = diff => { const d = Math.abs(diff); return d > 10 ? 0.03 
 const ttk = L => 2.6 + 5.4 * Math.min(1, L / 60) + 1.6 * clamp((L - 60) / 40, 0, 1);
 const pct = L => 0.026 + 0.012 * Math.min(1, L / 50);
 export const BIG = lv => lv % 10 === 0;
+// trùm phó bản cao hơn người chơi một cấp, trừ cấp 50 và 90: quái cấp 51 và 91 mạnh vọt hẳn vì tính theo người ĐÃ đột phá, người chưa đột phá không đánh nổi
+export const capTrum = L => L === 50 || L === 90 ? L : L + 1;
 // từ cấp 91 trở lên quái mạnh hẳn: khí huyết tới ×1,7, sát thương tới ×1,55 ở cấp 100 · quái từ cấp 90 dày máu thêm 15% (HP9)
 const HP9 = L => L >= 90 ? 1.15 : 1;
 const up9 = (L, k) => L <= 90 ? 1 : 1 + k * (0.4 + 0.6 * Math.min(1, (L - 91) / 9));

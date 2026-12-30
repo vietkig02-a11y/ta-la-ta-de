@@ -4,22 +4,22 @@
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; mỗi dòng tiềm năng chứa được bao nhiêu điểm tùy cấp linh thú, cả bốn dòng đều đầy được. Linh châu không khóa, đem bán ở chợ được.
 // · Thôn phệ: cho linh thú ăn trang bị thừa, mỗi món cho năng lượng theo phẩm và bậc; có độ no vơi dần theo giờ và giới hạn mỗi ngày.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import './oldata.js?v=599817';
-import { orbTru } from './olkhoa.js?v=599817';
-import { W, H, bus } from './core.js?v=599817';
-import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=599817';
-import { ui, button, toast, note, FONT } from './ui.js?v=599817';
-import { save } from './quest.js?v=599817';
-import { PETS, EGGS, drawPet, addPet } from './pets.js?v=599817';
-import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=599817';
-import { olState } from './online.js?v=599817';
-import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=599817';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=599817';
-import { panel, txt, gbar } from './olui.js?v=599817';
-import { linhIcon, cell } from './olart.js?v=599817';
-import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=599817';
-import { serverNews, askBox } from './olbao.js?v=599817';
-import { tach } from './olngu.js?v=599817';
+import './oldata.js?v=611239';
+import { orbTru } from './olkhoa.js?v=611239';
+import { W, H, bus } from './core.js?v=611239';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=611239';
+import { ui, button, toast, note, FONT } from './ui.js?v=611239';
+import { save } from './quest.js?v=611239';
+import { PETS, EGGS, drawPet, addPet } from './pets.js?v=611239';
+import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=611239';
+import { olState } from './online.js?v=611239';
+import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=611239';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=611239';
+import { panel, txt, gbar } from './olui.js?v=611239';
+import { linhIcon, cell } from './olart.js?v=611239';
+import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=611239';
+import { serverNews, loanTin, askBox } from './olbao.js?v=611239';
+import { tach } from './olngu.js?v=611239';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
@@ -63,7 +63,7 @@ globalThis.__olPetAttr = o => { if (!o || !o.pets || !o.pets.list || o.lv < PET_
 function hatch(game, tier) {
   const o = pstate(game.state); if (!(o.pets.eggs[tier] > 0)) return; if (o.pets.list.length >= 12) { toast('Chuồng linh thú đã đầy (12).', false); return; }
   o.pets.eggs[tier]--; const P = PB[eggRoll(tier)], pet = { uid: o.pets.seq++, id: P.id, lv: 1, exp: 0 }; enOf(pet); o.pets.list.push(pet); if (!o.pets.active) o.pets.active = pet.uid; ui.petSel = pet.uid; ui.petDex = 0; ui.petNew = performance.now();
-  toast(`Trứng nở: ${P.name} · ${OPET[P.id].tag}!`, true); if (OPET[P.id].w < 3) serverNews(`【Toàn server】 ${o.nm || 'Một đạo hữu'} ấp nở linh thú hiếm ${P.name}!`, { col: '#ffd76a' }); bus.emit('sfx', 'nhat_hiem'); refresh(); save(game.state);
+  toast(`Trứng nở: ${P.name} · ${OPET[P.id].tag}!`, true); if (OPET[P.id].w < 3) loanTin(`【Toàn server】 ${o.nm || 'Một đạo hữu'} ấp nở linh thú hiếm ${P.name}!`); bus.emit('sfx', 'nhat_hiem'); refresh(); save(game.state);
 }
 function petGain(game, pet, n) { const o = olState(game.state), top = petTop(o); if (pet.lv >= top) return; pet.exp += n * thuK(o, 'petx'); let up = 0; while (pet.lv < top && pet.exp >= petNeed(pet.lv)) { pet.exp -= petNeed(pet.lv); pet.lv++; up++; } if (pet.lv >= top) pet.exp = 0; if (up) { note(`${PB[pet.id].name} lên cấp ${pet.lv}`, colOf(pet.id)); if (RT.a) addFx('ring', RT.a.x, RT.a.y - 30, { color: '#ffe7a8', life: 0.6 }); refresh(); } }
 export function absorb(game, id, all) {

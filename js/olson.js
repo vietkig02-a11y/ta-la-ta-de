@@ -8,29 +8,29 @@
 //  · Quân nhu mua bằng tiên thạch cho cứ điểm phe mình: Kiên Sơn Phù, Thần Nỏ Phù. Cứ điểm mất máu thì không sửa lại được
 //  Người trong trận do máy điều khiển (olquan.js). Tổ đội có bạn đang trên mạng thì cả nhóm vào chung một trận, cùng phe hoặc đối đầu (olquanx.js)
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=599817';
-import { addText, addFx, fx, MAU_ST } from './combat.js?v=599817';
-import { ui, button, toast, note, FONT } from './ui.js?v=599817';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=599817';
-import { art, cover } from './olart.js?v=599817';
-import { save } from './quest.js?v=599817';
-import { serverNews } from './olbao.js?v=599817';
-import { label } from './nhe.js?v=599817';
-import { OL_MAPS, olMobGold } from './oldata.js?v=599817';
-import { spawnMob, olStats } from './online.js?v=599817';
-import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=599817';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, ogIcon } from './olgear.js?v=599817';
-import { randPhu, givePhu, phuName } from './olphu.js?v=599817';
-import { randGem, giveGem, gemName } from './olextra.js?v=599817';
-import { olBossOf } from './olquai.js?v=599817';
-import { teamOf } from './olbot.js?v=599817';
-import { walkable } from './olnav.js?v=599817';
-import { HX } from './olx.js?v=599817';
-import { TranX, KIEU, moTran, choTran, laChu, baoHet, dongBan } from './olquanx.js?v=599817';
-import { nameOf } from './olbot.js?v=599817';
-import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=599817';
-import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=599817';
-import { tach } from './olngu.js?v=599817';
+import { W, H, bus, gfx } from './core.js?v=611239';
+import { addText, addFx, fx, MAU_ST } from './combat.js?v=611239';
+import { ui, button, toast, note, FONT } from './ui.js?v=611239';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=611239';
+import { art, cover } from './olart.js?v=611239';
+import { save } from './quest.js?v=611239';
+import { serverNews } from './olbao.js?v=611239';
+import { label } from './nhe.js?v=611239';
+import { OL_MAPS, olMobGold } from './oldata.js?v=611239';
+import { spawnMob, olStats } from './online.js?v=611239';
+import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=611239';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, ogIcon } from './olgear.js?v=611239';
+import { randPhu, givePhu, phuName } from './olphu.js?v=611239';
+import { randGem, giveGem, gemName } from './olextra.js?v=611239';
+import { olBossOf } from './olquai.js?v=611239';
+import { teamOf } from './olbot.js?v=611239';
+import { walkable } from './olnav.js?v=611239';
+import { HX } from './olx.js?v=611239';
+import { TranX, KIEU, moTran, choTran, laChu, baoHet, dongBan } from './olquanx.js?v=611239';
+import { nameOf } from './olbot.js?v=611239';
+import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=611239';
+import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=611239';
+import { tach } from './olngu.js?v=611239';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, raise, banner, mark, marksTick, mmss } = K, G = () => globalThis.__tldGame;
 export const SON_LV = 20, SID = 'ol_sonchien'; DAILY.son = 3;
@@ -178,6 +178,11 @@ export function sonStart(game, team, nhanh, doi) {   // doi: bạn trong tổ đ
   const o = game.state.ol, A = actState(o); A.son = A.son || 0; if (o.lv < SON_LV) return toast(`Công Sơn · Thủ Sơn mở từ cấp ${SON_LV}.`, false); const tinh = A.son < DAILY.son; for (const n of TAI) art(n); if (team == null) team = Math.random() < 0.5 ? 0 : 1;
   const D = moi(o, team, nhanh, tinh); D.doi = !!doi; const r = moTran(game, D); if (r === null) return; if ((r || begin(game, D) !== false) && game._inst === D && tinh) { A.son++; save(game.state); }
 }
+// phiên chung theo giờ (olphien.js): người mở trận gọi cả nhóm đã ghi danh, hai phe chia cho cân · chỉ có một mình thì đánh cùng đạo hữu máy
+export function sonPhien(game, ps, M) {
+  const o = game.state.ol, A = actState(o); A.son = A.son || 0; if (o.lv < SON_LV) return; const tinh = A.son < DAILY.son; for (const n of TAI) art(n); const D = moi(o, Math.random() < 0.5 ? 0 : 1, 0, tinh); D.phien = ps; const r = moTran(game, D, M); if (r === null) return;
+  if ((r || begin(game, D) !== false) && game._inst === D) { if (tinh) A.son++; if (!r) toast('Chưa có ai khác ghi danh, trận này đánh cùng đạo hữu máy.', false); save(game.state); }
+}
 const TAI = ['olu_cu0', 'olu_cu1', 'olu_dan0', 'olu_dan1', 'olu_no', 'olu_cukh', 'olu_wic'];
 // quân hai phe: đủ mỗi bên 30, trừ chỗ của người thật · mỗi dòng [mã, lệch cấp, sức ×100, phe, vai]
 function lapQuan(game, D, ng) {
@@ -186,9 +191,9 @@ function lapQuan(game, D, ng) {
 }
 function themQuan(game, D, L) { const lv = game.state.ol.lv; for (const [id, dl, pw, team, vai] of L) { const q = nameOf(id), h = NHA[team]; D.T.them({ id, n: q.n, cls: q.cls, lv: clamp(lv + dl, 10, 100), pw: pw / 100 }, team, SID, h[0] + rand(-90, 90), h[1] + rand(-90, 90), { role: VAI[vai] }); } }
 KIEU.son = {
-  ten: 'Công Sơn · Thủ Sơn', lv: SON_LV, sids: [SID], loi: d => d.doi ? ' (ở phe đối địch)' : ' (cùng phe)', gui: D => ({ tm: D.team, nh: D.nhanh ? 1 : 0, doi: D.doi ? 1 : 0 }),
-  mo(game, d) { const o = game.state.ol, A = actState(o); A.son = A.son || 0; const tinh = A.son < DAILY.son; for (const n of TAI) art(n); if (tinh) A.son++; const t = d.tm ? 1 : 0; return moi(o, d.doi ? 1 - t : t, !!d.nh, tinh); },
-  lap(game, D, ds) { const ng = ds.map((id, i) => [id, D.doi && i % 2 ? 1 - D.team : D.team]); return { ng, l: lapQuan(game, D, ng) }; },
+  ten: 'Công Sơn · Thủ Sơn', lv: SON_LV, sids: [SID], loi: d => d.doi ? ' (ở phe đối địch)' : ' (cùng phe)', gui: D => ({ tm: D.team, nh: D.nhanh ? 1 : 0, doi: D.doi ? 1 : 0, ps: D.phien || 0 }), choMoi: (game, from, d) => globalThis.__olPhienHop('son', from, d), tuNhan: (game, from, d) => globalThis.__olPhienHop('son', from, d),
+  mo(game, d) { const o = game.state.ol, A = actState(o); A.son = A.son || 0; const tinh = A.son < DAILY.son; for (const n of TAI) art(n); if (tinh) A.son++; const t = d.tm ? 1 : 0; const D = moi(o, d.doi ? 1 - t : t, !!d.nh, tinh); D.phien = d.ps || 0; return D; },
+  lap(game, D, ds) { const ng = D.phien ? globalThis.__olChiaPhe(ds) : ds.map((id, i) => [id, D.doi && i % 2 ? 1 - D.team : D.team]); return { ng, l: lapQuan(game, D, ng) }; },
   nhap(game, D, q) { D.team = D.T.me.team; themQuan(game, D, q.l); SON.vaoTran(game, D); },
   chup: D => ({ kd: D.kd, cu: D.cu.map(c => c.dead ? -1 : Math.round(c.hp / c.maxHp * 1e4) / 1e4) }),
   nhanChup(game, D, q) { if (Array.isArray(q.kd)) D.kd = [0, 1].map(i => Math.max(0, q.kd[i] | 0)); if (Array.isArray(q.cu)) D.cu.forEach((c, i) => { const v = +q.cu[i]; if (c.dead || !Number.isFinite(v)) return; if (v < 0) { c.hp = 0; noCu(D, c); } else c.hp = Math.max(1, (v - (c.gd || 0)) * c.maxHp); }); },
@@ -221,7 +226,7 @@ const SON = {
   },
   dead(game, D, e, src) { if (e.l && D.T) D.T.nga(e, src); },
   end(game, D, win, het) {
-    if (D.done) return; const o = game.state.ol, q = so(o, 'son'), me = D.me; if (win) { q.w++; o.ach.son = (o.ach.son || 0) + 1; diemCong(D, 10); } else q.l++; q.k += me.k; const k = (win ? 1 : 0.45) * (1 + Math.min(0.6, me.pt * 0.006)), L = [[`+${me.pt} chiến công${win ? ' (gồm 10 điểm phe thắng)' : ''}`, DIEM.son.col]];
+    if (D.done) return; const o = game.state.ol, q = so(o, 'son'), me = D.me; if (win) { q.w++; o.ach.son = (o.ach.son || 0) + 1; diemCong(D, 10); } else q.l++; q.k += me.k; const k = (win ? 1 : 0.45) * (1 + Math.min(0.6, me.pt * 0.006)), L = [[`+${me.pt} chiến công${win ? ' (gồm 10 điểm phe thắng)' : ''}`, DIEM.son.col]]; { const v = globalThis.__olPhienThuong(D); if (v) { cong(o, 'son', v, true); L.push([`+${v} chiến công thưởng phiên chung`, '#ffe28a']); } }
     if (D.tinh) L.push(...reward(game, { exp: 0.06 * k, gold: (1500 + olMobGold(o.lv) * 45) * k, stone: 10 * k, cong: Math.round(50 * k), gems: win ? 1 : 0, gemL: o.lv >= 60 ? 3 : 2, gear: win ? [Math.random() < 0.25 ? 4 : 3] : [], items: { thienhoa: win ? 6 : 2, ...(win ? { phuongvu: 1, vbr: 1 } : {}) } })); else L.push(['Đã nhận đủ phần thưởng 3 trận hôm nay, chiến công vẫn tính', DIM]);
     if (globalThis.__olKhiThuong && D.tinh) L.push(...globalThis.__olKhiThuong(game, 'son', win ? 1 : 0)); bus.emit('ol_son', win); { const t = win ? D.team : 1 - D.team; serverNews(`【Toàn server】 Phe ${PHE[t].n} đại thắng ở Song Sơn Chiến Địa, ${CU[(1 - t) * 3][4]} thất thủ!`, { col: PHE[t].col }); } const A = [...D.T.L, ...(D.T.NG || []), { me: 1, n: o.nm || 'Ngươi', team: D.team, k: me.k, d: me.d, bs: me.b }].sort((a, b) => b.k - a.k || a.d - b.d), i = A.findIndex(l => l.me), S = A.slice(0, 11).map((l, j) => [l, j]); if (i > 10) S[10] = [A[i], i];
     xongTran(game, { win, bg: 'olu_sonbg', title: win ? 'ĐẠI THẮNG' : 'BẠI TRẬN', sub: `${het ? 'Hết giờ, xét theo máu cứ điểm' : win ? `${CU[(1 - D.team) * 3][4]} đã nổ tung` : `${CU[D.team * 3][4]} đã nổ tung`} · hạ ${me.k} người · ${me.b} boss · ${me.q} quái · ngã ${me.d} lần`, lines: L, bang: { title: `Công thần · ${PHE[0].n} ${D.kd[0]} : ${D.kd[1]} ${PHE[1].n}`, head: ['Tên', 'Phe', 'Hạ', 'Ngã'], w: [0, 330, 430, 510], rows: S.map(([l, j]) => ({ i: j + 1, me: l.me || l.ng, col: PHE[l.team].col, c: [l.n, PHE[l.team].n.split(' ')[0], l.k, l.d] })) }, again: ['Vào trận nữa', () => { const g = G(), T = D.team; instLeave(g); setTimeout(() => sonStart(G(), T, D.nhanh, D.doi), 80); }] });
@@ -269,7 +274,7 @@ VIEW.son = (ctx, game, o, A, x, y, w, h) => {
   txt(ctx, 'Trận chiến toàn server, hai phe mỗi bên 30 người. Cứ điểm chính của bên nào nổ trước thì bên đó thua.', x + 12, y + 60, 14.5, '#fff3d8', { stroke: 4, max: w - 40 }); const ch = ui.sonPhe ?? 2, ok = o.lv >= SON_LV;
   [0, 1].forEach(s => { const cw = 268, cx = x + 12 + s * (cw + 12), cy = y + 78, on = ch === s, im = art('olu_cu' + s); ctx.fillStyle = on ? `rgba(${PHE[s].rgb},0.24)` : 'rgba(12,9,14,0.55)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, 262, 14); ctx.fill(); ctx.strokeStyle = on ? PHE[s].col : 'rgba(217,181,106,0.35)'; ctx.lineWidth = on ? 3 : 1; ctx.stroke(); if (im) { ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, 0, 0, im.width / 3, im.height / 2, cx + 32, cy + 4, 204, 204); } txt(ctx, `Phe ${PHE[s].n}`, cx + cw / 2, cy + 222, 20, PHE[s].col, { align: 'center', bold: true, stroke: 4 }); txt(ctx, `giữ ${CU[s * 3][4]}`, cx + cw / 2, cy + 246, 14, INK, { align: 'center', stroke: 3 }); ui.buttons.push({ x: cx, y: cy, w: cw, h: 262, onClick: () => { ui.sonPhe = on ? 2 : s; } }); });
   const rx = x + 582, rw = w - 594; ctx.fillStyle = 'rgba(12,9,14,0.62)'; ctx.beginPath(); ctx.roundRect(rx, y + 78, rw, 262, 14); ctx.fill(); txt(ctx, 'Chiến công', rx + 18, y + 106, 17, GOLD, { bold: true }); [['Hạ một người', 2], ['Hạ một boss', 5], ['Hạ một quái', 1], ['Phe thắng trận', 10]].forEach(([s, n], i) => { txt(ctx, s, rx + 18, y + 136 + i * 28, 15.5, INK); txt(ctx, '+' + n, rx + rw - 22, y + 136 + i * 28, 17, DIEM.son.col, { align: 'right', bold: true }); }); wic(ctx, 4, rx + 14, y + 246, 44); txt(ctx, `Đang có ${fmt(q.n)}`, rx + 64, y + 266, 17, DIEM.son.col, { bold: true, max: rw - 80 }); txt(ctx, `thắng ${q.w} · bại ${q.l} · hạ ${fmt(q.k)} người`, rx + 64, y + 286, 13, DIM, { max: rw - 80 }); txt(ctx, `Thưởng thêm: ${Math.max(0, DAILY.son - (A.son || 0))}/${DAILY.son} trận hôm nay`, rx + 18, y + 322, 14, '#9fe68a', { bold: true, max: rw - 30 });
-  const y1 = y + 352; ctx.fillStyle = 'rgba(12,9,14,0.62)'; ctx.beginPath(); ctx.roundRect(x + 12, y1, w - 24, 176, 14); ctx.fill(); ['Cứ điểm tự bắn người phe kia. Hai cứ điểm phụ còn đứng thì cứ điểm chính nhận ít hơn 80% sát thương, nên phá phụ trước.', 'Giữa thung lũng có ba boss và bãi quái, đánh rơi đồ. Hạ boss lớn: cả phe +10% sát thương, phá cứ điểm mạnh gấp đôi trong 90 giây.', 'Sang đất địch gây ra ít hơn 20% và nhận thêm 20% sát thương. Phá Giới Phù trong Quân nhu xóa bất lợi này 5 phút.', 'Quân nhu mua bằng tiên thạch ngay trong trận: che chắn, tăng hỏa lực hoặc sửa cứ điểm phe mình.', 'Gục ngã thì hồi sinh ở căn cứ. Từ phút thứ 9 mọi cứ điểm tự nứt vỡ dần, bên yếu hơn nổ trước.'].forEach((s, i) => txt(ctx, '• ' + s, x + 28, y1 + 30 + i * 31, 14.5, INK, { max: w - 56 }));
-  const co = dongBan(ctx, x + 14, y + h - 74, w - 380); if (co) button(ctx, ui.sonDoi ? 'Bạn bè: đối đầu' : 'Bạn bè: cùng phe', x + 258, y + h - 56, 196, 38, () => { ui.sonDoi = !ui.sonDoi; }, { size: 14, primary: true });
-  const by = y + h - 64; button(ctx, ok ? (ch === 2 ? 'Vào trận · phe ngẫu nhiên' : `Vào trận · phe ${PHE[ch].n}`) : `Cần cấp ${SON_LV}`, x + w - 352, by, 340, 52, () => sonStart(game, ch === 2 ? null : ch, ui.sonNhanh, co && ui.sonDoi), { size: 18, primary: ok }); button(ctx, ui.sonNhanh ? '☑ Trận nhanh · thử nghiệm' : '☐ Trận nhanh · thử nghiệm', x + 12, by + 8, 236, 38, () => { ui.sonNhanh = !ui.sonNhanh; }, { size: 14 }); if (!co) txt(ctx, 'máu cứ điểm còn một nửa', x + 260, by + 32, 13, DIM, { max: 180 });
+  const y1 = y + 352; ctx.fillStyle = 'rgba(12,9,14,0.62)'; ctx.beginPath(); ctx.roundRect(x + 12, y1, w - 24, 150, 14); ctx.fill(); ['Cứ điểm tự bắn người phe kia. Hai cứ điểm phụ còn đứng thì cứ điểm chính nhận ít hơn 80% sát thương, nên phá phụ trước.', 'Giữa thung lũng có ba boss và bãi quái, đánh rơi đồ. Hạ boss lớn: cả phe +10% sát thương, phá cứ điểm mạnh gấp đôi trong 90 giây.', 'Sang đất địch gây ra ít hơn 20% và nhận thêm 20% sát thương. Phá Giới Phù trong Quân nhu xóa bất lợi này 5 phút.', 'Quân nhu mua bằng tiên thạch ngay trong trận: che chắn, tăng hỏa lực hoặc sửa cứ điểm phe mình.', 'Gục ngã thì hồi sinh ở căn cứ. Từ phút thứ 9 mọi cứ điểm tự nứt vỡ dần, bên yếu hơn nổ trước.'].forEach((s, i) => txt(ctx, '• ' + s, x + 28, y1 + 25 + i * 27, 14.5, INK, { max: w - 56 }));
+  const co = dongBan(ctx, x + 14, y + h - 84, w - 240); globalThis.__olVePhien(ctx, game, 'son', x + 12, y + h - 66, w - 376); if (co) button(ctx, ui.sonDoi ? 'Bạn bè: đối đầu' : 'Bạn bè: cùng phe', x + w - 208, y + h - 102, 196, 30, () => { ui.sonDoi = !ui.sonDoi; }, { size: 14, primary: true });
+  const by = y + h - 64; button(ctx, ok ? (ch === 2 ? 'Vào trận · phe ngẫu nhiên' : `Vào trận · phe ${PHE[ch].n}`) : `Cần cấp ${SON_LV}`, x + w - 352, by, 340, 52, () => sonStart(game, ch === 2 ? null : ch, ui.sonNhanh, co && ui.sonDoi), { size: 18, primary: ok });
 };

@@ -10,27 +10,28 @@
 //  · Chủ hàng tính mọi thứ; máy khác chỉ nhận vị trí thú, máu thú, bao hàng rơi, gửi đòn đánh và lời xin nhặt. Số viên mỗi người đã mua trong giờ đi kèm hồ sơ để ai cũng tính ra cùng một kho
 //  Tranh: olu_thu_lua|lacda|bo (4 khung × 5 hướng, ô 256×224) · olu_thule (3×2 thẻ thú: vàng, đỏ) · olu_buon (4×3 biểu tượng) · olu_bg_tieu (nền bảng) · olu_np_thuong|ngoc|hacthi
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=599817';
-import { addText, addFx, pfx, fx, MAU_ST } from './combat.js?v=599817';
-import { ui, button, toast, note } from './ui.js?v=599817';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=599817';
-import { save } from './quest.js?v=599817';
-import { SCENES } from './data.js?v=599817';
-import { HX } from './olx.js?v=599817';
-import { art, cell, cover } from './olart.js?v=599817';
-import { OL_MAPS, OL_SAFE } from './oldata.js?v=599817';
-import { spawnMob } from './online.js?v=599817';
-import { quaiOf } from './olquai.js?v=599817';
-import { Hero, botFit, rng, topOf } from './olbot.js?v=599817';
-import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors, cungBang } from './olnet.js?v=599817';
-import { themNpc } from './olnpcm.js?v=599817';
-import { findPath, walkable } from './olnav.js?v=599817';
-import { skPreloadFar } from './olskfx.js?v=599817';
-import { askBox } from './olbao.js?v=599817';
-import { setKhu } from './olcity.js?v=599817';
-import { tach } from './olngu.js?v=599817';
-import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua, camAo } from './olnghe.js?v=599817';
-import { so } from './olwdiem.js?v=599817';
+import { W, H, bus, gfx } from './core.js?v=611239';
+import { addText, addFx, pfx, fx, MAU_ST } from './combat.js?v=611239';
+import { ui, button, toast, note } from './ui.js?v=611239';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=611239';
+import { save } from './quest.js?v=611239';
+import { SCENES } from './data.js?v=611239';
+import { HX } from './olx.js?v=611239';
+import { art, cell, cover } from './olart.js?v=611239';
+import { OL_MAPS, OL_SAFE } from './oldata.js?v=611239';
+import { spawnMob } from './online.js?v=611239';
+import { quaiOf } from './olquai.js?v=611239';
+import { Hero, botFit, rng, topOf } from './olbot.js?v=611239';
+import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors, cungBang } from './olnet.js?v=611239';
+import { gioSv } from './olgio.js?v=611239';
+import { themNpc } from './olnpcm.js?v=611239';
+import { findPath, walkable } from './olnav.js?v=611239';
+import { skPreloadFar } from './olskfx.js?v=611239';
+import { askBox } from './olbao.js?v=611239';
+import { setKhu } from './olcity.js?v=611239';
+import { tach } from './olngu.js?v=611239';
+import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua, camAo } from './olnghe.js?v=611239';
+import { so } from './olwdiem.js?v=611239';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), nk = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2), tenMap = s => (SCENES[s] || {}).name || s;
 export const LV = 20, GIU = 45, MAT = 100, MANG = 100, DON = 150;   // cấp mở · hàng rơi: mấy giây chỉ người chở nhặt được, mấy giây thì mất · số thú mang tối đa mỗi loại · thú chịu mấy đòn
@@ -53,10 +54,10 @@ const ST = o => { const b = o.buon || (o.buon = { vai: '', ao: {}, diem: { thuon
 const cap = (o, v) => capAo(o, v) - 1, tong = c => c ? c.L.reduce((a, q) => a + q.n, 0) : 0, dem = (c, k, g) => c.L.reduce((a, q) => a + (q.k === k && (g == null || (q.g === 'ta') === g) ? q.n : 0), 0), gop = (L, k, g, n) => { const q = L.find(z => z.k === k && z.g === g); if (q) q.n += n; else L.push({ k, g, n }); }, chuHang = c => KH.filter(k => dem(c, k)).map(k => `${dem(c, k)} ${HANG[k].n}`).join(', ');
 
 // ---------- GIÁ VÀ KHO THEO GIỜ (mọi máy tính ra như nhau) ----------
-const GIO = 3600000, gio = () => Math.floor(Date.now() / GIO), conLai = () => { const m = Math.ceil((GIO - Date.now() % GIO) / 60000); return `${m} phút`; };
+const GIO = 3600000, gio = () => Math.floor(gioSv() / GIO), conLai = () => { const m = Math.ceil((GIO - gioSv() % GIO) / 60000); return `${m} phút`; };
 export const giaBan = k => { const [a, b] = HANG[k].ban; return Math.round((a + (b - a) * rng(gio() * 131 + KH.indexOf(k) * 977 + 7)()) / 500) * 500; };
 const MAY = { h: 0 }, NG = { h: 0, m: new Map() };   // khách máy mua dần trong giờ · người thật đã mua (nhớ cả người vừa rời đi)
-function mayMua(k) { const h = gio(); if (MAY.h !== h) { MAY.h = h; for (const q of KH) { const r = rng(h * 71 + KH.indexOf(q) * 1301 + 5), n = Math.round(HANG[q].kho * (0.3 + 0.25 * r())); MAY[q] = Array.from({ length: n }, () => Math.pow(r(), 0.8)); } } const u = Date.now() % GIO / GIO; let n = 0; for (const t of MAY[k]) if (t < u) n++; return n; }
+function mayMua(k) { const h = gio(); if (MAY.h !== h) { MAY.h = h; for (const q of KH) { const r = rng(h * 71 + KH.indexOf(q) * 1301 + 5), n = Math.round(HANG[q].kho * (0.3 + 0.25 * r())); MAY[q] = Array.from({ length: n }, () => Math.pow(r(), 0.8)); } } const u = gioSv() % GIO / GIO; let n = 0; for (const t of MAY[k]) if (t < u) n++; return n; }
 const muaCua = b => b.mua && b.mua.h === gio() ? b.mua : (b.mua = { h: gio(), lam: 0, hong: 0, kim: 0 });
 function nguoiMua(k) { const h = gio(); if (NG.h !== h) { NG.h = h; NG.m.clear(); } for (const p of peers()) { const q = String((p.i && p.i.bk) || '').split('.').map(Number); if (q.length !== 4 || q[0] !== h % 1000 || !q.every(v => v >= 0 && v < 1000)) continue; const c = NG.m.get(p.id) || [0, 0, 0]; NG.m.set(p.id, c.map((v, i) => Math.max(v, q[i + 1]))); } const i = KH.indexOf(k); let n = 0; for (const c of NG.m.values()) n += c[i]; return n; }
 export const khoCon = (o, k) => Math.max(0, HANG[k].kho - mayMua(k) - nguoiMua(k) - muaCua(ST(o))[k]);

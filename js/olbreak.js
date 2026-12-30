@@ -5,17 +5,18 @@
 //  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời (olkiep.js); xong thì bấm Tiếp tục mới quay lại game
 //  · Năm phẩm đột phá và bảng Đột phá: olpham.js · mã quà thử nghiệm: olma.js
 // ============================================================
-import { W, H, bus, input, assets } from './core.js?v=599817';
-import { addText } from './combat.js?v=599817';
-import { ui, button, toast, note, FONT } from './ui.js?v=599817';
-import { save } from './quest.js?v=599817';
-import { cell } from './olart.js?v=599817';
-import { OL_CAP1, OL_CAP2, olTitle, OL_PHAM, olPham, dpThuong, olDp, maRate } from './oldata.js?v=599817';
-import { olGainExp, olStats } from './online.js?v=599817';
-import './oldata.js?v=599817';
-import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=599817';
-import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=599817';
-import { OL_HIEM, hiemIcon, matNeed, tiLe, xong, lanMd, phamMd, vuotDuoc } from './olpham.js?v=599817';
+import { W, H, bus, input, assets } from './core.js?v=611239';
+import { addText } from './combat.js?v=611239';
+import { ui, button, toast, note, FONT } from './ui.js?v=611239';
+import { save } from './quest.js?v=611239';
+import { loanTin } from './olbao.js?v=611239';
+import { cell } from './olart.js?v=611239';
+import { OL_CAP1, OL_CAP2, olTitle, OL_PHAM, olPham, dpThuong, olDp, maRate } from './oldata.js?v=611239';
+import { olGainExp, olStats } from './online.js?v=611239';
+import './oldata.js?v=611239';
+import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=611239';
+import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=611239';
+import { OL_HIEM, hiemIcon, matNeed, tiLe, xong, lanMd, phamMd, vuotDuoc } from './olpham.js?v=611239';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },
@@ -97,7 +98,7 @@ export function startKiep(game, s, g) {   // s: lần đột phá · g: phẩm c
   const S2 = s === 2, lai = xong(o, s), cu = lai ? olPham(o, s) : 0, MS = matNeed(s, g), K = game._kiep = kiepNew(`${olTitle(lai ? o.lv : (S2 ? OL_CAP2 : OL_CAP1) + 1)} · ${OL_PHAM[g].name}`, { rate: tiLe(o, g), luck: Math.min(0.4, (olStats(st, p).dodge || 0) / 100), tien: S2 }); K.MS = MS;
   // nguyên liệu chỉ mất khi đạo thiên lôi đầu tiên giáng xuống: thoát game lúc đang tụ linh khí không mất gì
   K.onStorm = () => { if (K.paid) return; K.paid = true; for (const m of MS) matsOf(o)[m.id] = Math.max(0, (matsOf(o)[m.id] || 0) - m.need); save(st); };
-  K.onWin = () => { o.dpG = o.dpG || {}; o.dpG[s] = g; o.dpFail = 0; if (lai) o.pts += dpThuong(s, g).pts - dpThuong(s, cu).pts; else { o.dp = s; if ((o.dpPts || 0) < s) { o.dpPts = s; o.pts += dpThuong(s, g).pts; } } olGainExp(game, 0, true); save(st); bus.emit('ol_break', o.dp); };
+  K.onWin = () => { o.dpG = o.dpG || {}; o.dpG[s] = g; o.dpFail = 0; if (lai) o.pts += dpThuong(s, g).pts - dpThuong(s, cu).pts; else { o.dp = s; if ((o.dpPts || 0) < s) { o.dpPts = s; o.pts += dpThuong(s, g).pts; } } olGainExp(game, 0, true); save(st); bus.emit('ol_break', o.dp); if (!lai) loanTin(`【Toàn server】 ${o.nm || 'Một đạo hữu'} độ kiếp thành công, đạt ${OL_PHAM[g].name} · ${olTitle((S2 ? OL_CAP2 : OL_CAP1) + 1)}!`, '#e0c8ff'); };
   K.onLose = () => { o.dpFail = (o.dpFail || 0) + 1; save(st); K.failMsg = `Đạo cơ chấn động · lần sau tỉ lệ vượt kiếp ${Math.round(tiLe(o, g) * 100)}%`; };
   K.done = () => { const up = S2 && !lai && K.phase === 'win'; endKiep(game); if (up) { globalThis.__tldLoadScene('ol_tiencung', 'start'); toast('Bước vào Cửu Trọng Tiên Cung', true); } };
 }
@@ -128,7 +129,7 @@ export function openCodeBox(game) {
     <div style="display:flex"><button id="gcOk" style="${BT};background:#8a1c14;color:#fff">Nhận quà</button><button id="gcX" style="${BT};background:#3a2a18;color:#f3e9d2">Đóng</button></div>`;
   document.body.appendChild(el); input.keys.clear();
   const inp = el.querySelector('#gcI'), msg = el.querySelector('#gcE');
-  const submit = () => { const r = globalThis.__olMa(game, inp.value); msg.style.color = r ? '#9fe68a' : '#ff9a7a'; msg.textContent = r || 'Mã không đúng.'; };
+  const bao = (r, l) => { msg.style.color = r ? '#9fe68a' : '#ff9a7a'; msg.textContent = r || l || 'Mã không đúng.'; }, submit = () => { const r = globalThis.__olMa(game, inp.value); if (r && r.then) { msg.style.color = '#e8d9b4'; msg.textContent = 'Đang hỏi máy chủ…'; r.then(bao, e => bao('', e.message)); } else bao(r); };
   inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') submit(); if (e.key === 'Escape') closeCodeBox(); });
   inp.addEventListener('keyup', e => e.stopPropagation());
   for (const ev of ['mousedown', 'mouseup', 'touchstart', 'touchend', 'pointerdown', 'pointerup', 'click']) el.addEventListener(ev, e => e.stopPropagation());

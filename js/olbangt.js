@@ -6,14 +6,14 @@
 //  · Tám bang có sẵn do máy làm bang chủ: ai vào cùng bang cũng thành đồng môn thật. Đạo hữu máy vẫn ở lại để một mình cũng chơi được
 //  Tin riêng: gbi mời vào bang · gbx có đơn mới · gbt trả lời ngắn · gby yến tiệc · gbw chiến thư · gbv trả lời chiến thư (vào trận: olwarx.js)
 // ============================================================
-import { bus } from './core.js?v=599817';
-import { toast, note } from './ui.js?v=599817';
-import { save } from './quest.js?v=599817';
-import { HX } from './olx.js?v=599817';
-import { BANGS } from './olbot.js?v=599817';
-import { NET, onNet, toOne, phong, peers, peer, moi, lcMinh, chatPush, cungBang } from './olnet.js?v=599817';
-import { olRefresh } from './online.js?v=599817';
-import { B_MAX, cap, tong, tach, gio, moiS, sachS, gopS, don, giong, nguoiS, coS, laMay, chuS, chucS, TENCHUC, soS, diemS, mayS, xinS, nhatKy } from './olbangs.js?v=599817';
+import { bus } from './core.js?v=611239';
+import { toast, note } from './ui.js?v=611239';
+import { save } from './quest.js?v=611239';
+import { HX } from './olx.js?v=611239';
+import { BANGS } from './olbot.js?v=611239';
+import { NET, onNet, toOne, phong, peers, peer, moi, lcMinh, chatPush, cungBang } from './olnet.js?v=611239';
+import { olRefresh } from './online.js?v=611239';
+import { B_MAX, cap, tong, tach, gio, moiS, sachS, gopS, don, giong, nguoiS, coS, laMay, chuS, chucS, TENCHUC, soS, diemS, mayS, xinS, nhatKy } from './olbangs.js?v=611239';
 
 const G = () => globalThis.__tldGame, now = () => performance.now(), chu = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, n), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ten = o => o.nm || 'Ngươi', maOk = v => typeof v === 'string' && /^[\w-]{2,32}$/.test(v) ? v : '';
 export const maMinh = o => o.nid || (o.nid = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join('') + Date.now().toString(36).slice(-4));
@@ -116,8 +116,8 @@ onNet('gbt', ({ d, p }) => { if (d) toast(d.k === 1 ? `${p.i.n} đã có bang.` 
 onNet('gbx', ({ game, p }) => { const o = game && game.state.ol; if (o && o.bang && o.bang.cv >= 2) { note(`${p.i.n} xin vào bang. Mở Bang hội, mục Thành viên để duyệt.`, [159, 230, 138]); bus.emit('sfx', 'nv_nhan'); } });
 
 // ---------- việc chung khác ----------
-// có người vừa lên mạng: đưa lại sổ cho họ, phòng khi trạm tin không cất được bản cũ
-bus.on('ol_peer', p => { const o = ol(); if (!o || !P) return; if (o.bang && o.bang.gid && p.i.gid === o.bang.gid) { hen(900 + Math.random() * 2600); if (now() - (NET.t0 || 0) > 9000) note(`Đồng môn ${p.i.n} vừa lên mạng`, [159, 230, 138]); } if (Object.keys(DS).length && !peers().some(q => q.id !== p.id && q.i.vr >= 3 && q.id < NET.ph.id)) dsT = dsT || now() + 1500 + Math.random() * 2500; });
+// đồng môn vừa lên mạng thì báo một câu (sổ bang do máy chủ giữ, người vào sau tự đọc được)
+bus.on('ol_peer', p => { const o = ol(); if (o && P && !P.moi && o.bang && o.bang.gid && p.i.gid === o.bang.gid) note(`Đồng môn ${p.i.n} vừa lên mạng`, [159, 230, 138]); });
 onNet('gbs', ({ p }) => { const o = ol(); if (o && o.bang && p) hen(40 + Math.random() * 200); });
 export const ganMay = (o, ngay, e, f) => { const S = o.bang.s; if (!S || S.d >= ngay) return 0; nhat(o); const c = (S.c.may || [0, 0, 0, 0, 0, 0, 0]).slice(); c[0] += Math.round(e); c[1] += Math.round(f); S.c.may = c; S.d = ngay; don(S); tinh(o); hen(500); return 1; };   // đạo hữu máy góp quỹ: mỗi ngày một lần cho cả bang, hai máy cùng ghi vẫn ra một số
 export const tiec = () => { const L = banBang(); for (const p of L) toOne(p.id, 'gby', 0); return L.length; };
@@ -131,4 +131,4 @@ export function thachBang(game, q) {
 onNet('gbw', ({ game, d, from, p }) => { const o = game && game.state.ol; if (!o || !o.bang || !d || !p.i.gid || o.lv < 20 || game._inst || game._dg || game._kiep) return toOne(from, 'gbv', { ok: 0 }); moi({ k: 'bangchien', from, col: '#ff9a7a', s: `Bang ${chu(d.n, 16)} gửi chiến thư (${d.c | 0} người đang trên mạng)`, ok: () => { globalThis.__olWarHen = { from, t: now() }; toOne(from, 'gbv', { ok: 1 }); toast('Đã nhận chiến thư, chờ vào trận.', true); }, no: () => toOne(from, 'gbv', { ok: 0 }) }); });
 onNet('gbv', ({ game, d, p }) => { const o = game && game.state.ol, q = TH; if (!q || !o || !o.bang || p.i.gid !== q.g || now() - q.t > 45000) return; if (!d || !d.ok) { if (--q.cho <= 0) { TH = null; toast(`${q.n} chưa nhận lời bang chiến.`, false); } return; } TH = null; if (game._inst || game._dg || game._kiep) return; const M = peers().filter(z => z.i.lv >= 20 && z.i.gid && (z.i.gid === q.g || z.i.gid === o.bang.gid)); if (globalThis.__olWarX) globalThis.__olWarX(game, { n: q.n, e: q.e, g: q.g }, M, 1); });
 globalThis.__olBangKhac = bangKhac; globalThis.__olThachBang = thachBang; globalThis.__olMoiBang = moiBang; globalThis.__olXinBang = xinVao; globalThis.__olDaiDien = daiDien;
-export { TENCHUC, nguoiS, chucS, xinS, laMay, B_MAX, cap, tong, needExp } from './olbangs.js?v=599817';
+export { TENCHUC, nguoiS, chucS, xinS, laMay, B_MAX, cap, tong, needExp } from './olbangs.js?v=611239';

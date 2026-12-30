@@ -4,25 +4,25 @@
 //  · Bảng xếp hạng theo TỔNG điểm đã tích lũy (tiêu điểm không mất hạng). Người khác trên bảng do máy điều khiển, điểm tăng dần theo ngày
 //  · Bảng kết quả cuối trận có danh sách công thần của cả trận
 // ============================================================
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=599817';
-import { bus, W, H, assets, isBmp } from './core.js?v=599817';
-import { ui, button, toast, note, portrait } from './ui.js?v=599817';
-import { save } from './quest.js?v=599817';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=599817';
-import { art, cell, cover } from './olart.js?v=599817';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q, ogRollQ } from './olgear.js?v=599817';
-import { AO, GIA, capAo, aoIc, noiCS } from './olnghe.js?v=599817';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=599817';
-import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=599817';
-import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=599817';
-import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=599817';
-import { nameOf, heroOf, inspectBot, rng } from './olbot.js?v=599817';
-import { drawPlaque, TB } from './oldanh.js?v=599817';
-import { instLeave } from './olinst.js?v=599817';
-import { HX } from './olx.js?v=599817';
-import { BUOC, ghOf } from './oldv.js?v=599817';
-import { HIEM_BY, hiemIcon } from './olpham.js?v=599817';
-import { giveMat } from './olbreak.js?v=599817';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=611239';
+import { bus, W, H, assets, isBmp } from './core.js?v=611239';
+import { ui, button, toast, note, portrait } from './ui.js?v=611239';
+import { save } from './quest.js?v=611239';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=611239';
+import { art, cell, cover } from './olart.js?v=611239';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q, ogRollQ } from './olgear.js?v=611239';
+import { AO, GIA, capAo, aoIc, noiCS } from './olnghe.js?v=611239';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=611239';
+import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=611239';
+import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=611239';
+import { PB_MATS, pbmIcon, givePbm } from './olphapbao.js?v=611239';
+import { nameOf, heroOf, inspectBot, rng } from './olbot.js?v=611239';
+import { drawPlaque, TB } from './oldanh.js?v=611239';
+import { instLeave } from './olinst.js?v=611239';
+import { HX } from './olx.js?v=611239';
+import { BUOC, ghOf } from './oldv.js?v=611239';
+import { HIEM_BY, hiemIcon } from './olpham.js?v=611239';
+import { giveMat } from './olbreak.js?v=611239';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), now = () => performance.now();
 export const wic = (ctx, i, x, y, s, a = 1) => { const im = art('olu_wic'); if (!im) return false; const w = im.width / 4; ctx.save(); ctx.globalAlpha *= a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, (i % 4) * w, (i >> 2) * w, w, w, x, y, s, s); ctx.restore(); return true; };   // tờ biểu tượng olu_wic 4 × 4
@@ -79,13 +79,16 @@ export function drawDoi(ctx, game, m, x, y, w) {
 // ---------- bảng xếp hạng ----------
 let XH = {};
 export function bangXH(o, m) {
+  const th = globalThis.__olBangThat ? globalThis.__olBangThat(o, m) : null; return th ? th.map(q => ({ ...q, sv: 0 })) : bangXHMay(o, m);   // đang nối server: người chơi thật
+}
+export function bangXHMay(o, m) {
   const d = Math.floor(Date.now() / 864e5), k = m + d; if (!XH[k]) { const L = []; for (let i = 0; i < 40; i++) { const id = (m === 'son' ? 1100 : 2100) + i * 17 % 900, r = rng(id * 733 + (m === 'son' ? 5 : 9)), a = r(); L.push({ id, ...nameOf(id), sv: Math.floor(r() * 5), v: Math.round(60 + a * a * 900 + Math.max(0, d - 20812) * (8 + 34 * r())) }); } XH = { [k]: L }; }
   return [...XH[k], { me: 1, n: o.nm || 'Ngươi', cls: o.cls, v: so(o, m).t, sv: 0 }].sort((a, b) => b.v - a.v || (a.me ? -1 : 1));
 }
 export function drawXH(ctx, game, m, x, y, w, h, svIc) {
-  const o = game.state.ol, D = DIEM[m], L = bangXH(o, m), me = L.findIndex(q => q.me), S = L.slice(0, 11).map((q, i) => [q, i]); if (me > 10) S[10] = [L[me], me]; txt(ctx, 'Xếp theo tổng điểm đã tích lũy. Người khác trên bảng do máy điều khiển.', x, y + 14, 13.5, DIM, { max: w });
+  const o = game.state.ol, D = DIEM[m], L = bangXH(o, m), me = L.findIndex(q => q.me), S = L.slice(0, 11).map((q, i) => [q, i]); if (me > 10) S[10] = [L[me], me]; txt(ctx, L.some(q => q.that) || (globalThis.__olBangThat && globalThis.__olBangThat(o, m)) ? 'Xếp theo tổng điểm đã tích lũy, tính người chơi cả server.' : 'Xếp theo tổng điểm đã tích lũy. Người khác trên bảng do máy điều khiển.', x, y + 14, 13.5, DIM, { max: w }); if (!L.length) txt(ctx, 'Chưa có ai ghi tên.', x + w / 2, y + 90, 17, DIM, { align: 'center' });
   S.forEach(([q, i], j) => { const ry = y + 26 + j * 41; ctx.fillStyle = q.me ? 'rgba(255,215,120,0.24)' : j % 2 ? 'rgba(20,14,12,0.6)' : 'rgba(34,24,20,0.66)'; ctx.fillRect(x, ry, w, 38); txt(ctx, String(i + 1), x + 34, ry + 26, 17, ['#ffd76a', '#dfe6f2', '#e0a06a'][i] || DIM, { align: 'center', bold: true }); portrait(ctx, q.cls, x + 78, ry + 19, 34, 'diamond_ink'); if (svIc) svIc(ctx, q.sv, x + 100, ry + 3, 32); txt(ctx, q.n, x + (svIc ? 142 : 106), ry + 25, 16, q.me ? '#ffe9a0' : INK, { bold: !!q.me, max: 260 }); txt(ctx, fmt(q.v), x + w - 24, ry + 25, 17, D.col, { align: 'right', bold: true });
-    if (!q.me) ui.buttons.push({ x, y: ry, w, h: 38, onClick: () => inspectBot(heroOf(q.id, Math.max(10, Math.min(100, o.lv + (q.id % 9) - 3)))) }); }); void h;
+    if (!q.me && !q.that) ui.buttons.push({ x, y: ry, w, h: 38, onClick: () => inspectBot(heroOf(q.id, Math.max(10, Math.min(100, o.lv + (q.id % 9) - 3)))) }); }); void h;
 }
 
 // ---------- kết quả trận ----------

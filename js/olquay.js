@@ -5,15 +5,15 @@
 //  · Rút thăm: mỗi ngày 3 lượt miễn phí + 7 lượt trả phí giá tăng dần, ra số 1–999. Hết ngày, người giữ số cao nhất nhận toàn bộ bạc rút thăm trả phí của mọi người
 //  Chưa có máy chủ: người chơi khác do máy điều khiển, cùng một vòng (cùng một ngày) thì ai mở cũng ra danh sách giống nhau.
 // ============================================================
-import { askLine } from './olnhap.js?v=599817';
-import { W, H, bus } from './core.js?v=599817';
-import { ui, button, toast, note } from './ui.js?v=599817';
-import { save } from './quest.js?v=599817';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=599817';
-import { art } from './olart.js?v=599817';
-import { rng, BANGS, nameOf } from './olbot.js?v=599817';
-import { emblem } from './olinst.js?v=599817';
-import { serverNews } from './olbao.js?v=599817';
+import { askLine } from './olnhap.js?v=611239';
+import { W, H, bus } from './core.js?v=611239';
+import { ui, button, toast, note } from './ui.js?v=611239';
+import { save } from './quest.js?v=611239';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=611239';
+import { art } from './olart.js?v=611239';
+import { rng, BANGS, nameOf } from './olbot.js?v=611239';
+import { emblem } from './olinst.js?v=611239';
+import { serverNews, loanTin } from './olbao.js?v=611239';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), P2 = Math.PI * 2;
 const short = n => n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' triệu' : n >= 1e3 ? fmt(n / 1e3) + 'k' : fmt(n);
@@ -52,7 +52,7 @@ function bet(game, k, amt) {
 function settle(game, k) {
   const o = game.state.ol, q = qs(o), b = q[k]; if (!b) return; const L = table(o, k, b.rid), R = outcome(o, k, b.rid, L); delete q[k]; const nm = QK[k].name;
   if (R.none) { o.gold += b.amt; note(`${nm}: chỉ có mình ngươi đặt cược, hoàn lại ${fmt(b.amt)} bạc`, [200, 210, 230]); }
-  else { const top = bangTop(o), win = !!R.w.me; if (top && top.mine && o.bang) { o.bang.fund = (o.bang.fund || 0) + R.fee; } if (win) { o.gold += R.get; bus.emit('sfx', 'thang'); if (R.get >= 2e6) serverNews(`【Vòng quay Vạn Giới】 ${o.nm || 'Một đạo hữu'} thắng ${fmt(R.get)} bạc ở ${nm}!`, { col: '#ffd76a' }); } else bus.emit('sfx', 'hurt');
+  else { const top = bangTop(o), win = !!R.w.me; if (top && top.mine && o.bang) { o.bang.fund = (o.bang.fund || 0) + R.fee; } if (win) { o.gold += R.get; bus.emit('sfx', 'thang'); if (R.get >= 2e6) loanTin(`【Vòng quay Vạn Giới】 ${o.nm || 'Một đạo hữu'} thắng ${fmt(R.get)} bạc ở ${nm}!`); } else bus.emit('sfx', 'hurt');
     note(win ? `${nm}: ngươi thắng ${fmt(R.get)} bạc!` : `${nm}: ${R.w.n} thắng ${fmt(R.get)} bạc, ngươi mất ${fmt(b.amt)}`, win ? [255, 222, 120] : [255, 160, 130]); q.h.unshift({ k, rid: b.rid, amt: b.amt, win: win ? R.get : 0, n: R.w.n, T: R.T }); q.h.length = Math.min(q.h.length, 14); }
   save(game.state);
 }

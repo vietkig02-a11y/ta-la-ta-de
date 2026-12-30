@@ -7,13 +7,13 @@
 //  · Đồ độc quyền: Hạo Nhiên (chính), Huyết Sát (ma) — nhẫn, dây chuyền, ngọc bội; mang 2 món và 3 món có hiệu ứng bộ.
 //    Bộ pháp Kim Liên / Huyết Liên: bước chân nở hoa sen.
 // ============================================================
-import { bus, gfx } from './core.js?v=599817';
-import { note, toast } from './ui.js?v=599817';
-import { addText, addFx } from './combat.js?v=599817';
-import './quest.js?v=599817';
-import { art } from './olart.js?v=599817';
-import { HX } from './olx.js?v=599817';
-import { olBranch, OL_BRLV } from './oldata.js?v=599817';
+import { bus, gfx } from './core.js?v=611239';
+import { note, toast } from './ui.js?v=611239';
+import { addText, addFx } from './combat.js?v=611239';
+import './quest.js?v=611239';
+import { art } from './olart.js?v=611239';
+import { HX } from './olx.js?v=611239';
+import { olBranch, OL_BRLV } from './oldata.js?v=611239';
 
 globalThis.__olBoDao = null;
 const G = () => globalThis.__tldGame, now = () => performance.now();

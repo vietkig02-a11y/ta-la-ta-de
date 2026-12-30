@@ -4,17 +4,17 @@
 //  · Quyển hướng dẫn: nút Hướng dẫn trong Chức năng, 21 chương cho ai muốn đọc kỹ
 //  o.hd = { tắt hết: off, xem: { khóa: 1 } } · Nội dung: olhdd.js · Ảnh: olu_dong (Tiểu Linh), olu_hdbg (tàng thư các) — Gemini vẽ
 // ============================================================
-import { W, H, bus, input } from './core.js?v=599817';
-import { ui, button, toast, FONT } from './ui.js?v=599817';
-import { save } from './quest.js?v=599817';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=599817';
-import { cell, cover, art } from './olart.js?v=599817';
-import { CO, CH } from './olhdd.js?v=599817';
-import { tach } from './olngu.js?v=599817';
+import { W, H, bus, input } from './core.js?v=611239';
+import { ui, button, toast, FONT } from './ui.js?v=611239';
+import { save } from './quest.js?v=611239';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=611239';
+import { cell, cover, art } from './olart.js?v=611239';
+import { CO, CH } from './olhdd.js?v=611239';
+import { tach } from './olngu.js?v=611239';
 
 const now = () => performance.now(), hdOf = o => { const q = o.hd || (o.hd = {}); q.x = q.x || {}; return q; };
 // khóa của bảng đang mở
-export function khoaHd() { const p = ui.panel; if (!p) return null; if (p === 'olbag') return ui.bagTab === 'attr' ? 'attr' : ui.bagTab === 'cos' ? 'cos' : ui.bagTab === 'sau' ? 'olsau' : ui.bagTB === 1 ? 'tb2' : 'bag'; if (p === 'olact') return 'act_' + (ui.actTab || 'wb'); return CO[p] ? p : null; }
+export function khoaHd() { const p = ui.panel; if (!p) return null; if (p === 'olbag') return ui.bagTab === 'attr' ? 'attr' : ui.bagTab === 'cos' ? 'cos' : ui.bagTab === 'sau' ? 'olsau' : ui.bagTB === 1 ? 'tb2' : 'bag'; if (p === 'olact') return 'act_' + (ui.actTab || 'lich'); return CO[p] ? p : null; }
 let G0 = null;   // { k, i, t0, len: xem lại }
 function mo(k, xemLai) { if (!CO[k]) return; G0 = { k, i: 0, t0: now(), lai: !!xemLai }; bus.emit('sfx', 'ding'); }
 const dong = (game, k) => { const o = game.state.ol; hdOf(o).x[k] = 1; G0 = null; save(game.state); };

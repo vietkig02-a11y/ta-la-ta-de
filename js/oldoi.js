@@ -4,17 +4,18 @@
 //  · Chủ bỏ đi, gục hoặc rớt mạng: người vừa đánh nó tiếp quản với số máu còn lại
 //  · Quái nhắm cả những người đang đánh nó: chủ báo con nào ra đòn vào ai, máy người bị nhắm tự diễn đòn và tự tính máu mất theo thủ của mình
 //  · Quái gục: ai góp từ 12% máu trở lên nhận đủ bạc, đồ rơi; kinh nghiệm vốn tính theo sát thương mỗi người gây ra · trùm thế giới: người ra đòn cuối nhận kho báu
-//  · Giờ giáng thế của Yêu Đế thế giới dùng chung cho cả phòng: một người hạ là cả giang hồ biết
+//  · Giờ giáng thế của Yêu Đế thế giới dùng chung cho cả server (máu còn lại: olboss.js): một người hạ là cả giang hồ biết
 //  Mã quái e._nk: m<số> = điểm quái cố định · b<số> = trùm · còn lại = quái của phòng riêng, xe tiêu…
 // ============================================================
-import { bus } from './core.js?v=599817';
-import { ENEMIES } from './data.js?v=599817';
-import { addText } from './combat.js?v=599817';
-import { NET, netOn, netActors, onNet, toHere, toOne, toFast, toAll, myId, phong, isMate } from './olnet.js?v=599817';
-import { OL_BOSS_RESPAWN, OL_BOSSMAP } from './oldata.js?v=599817';
-import { HX } from './olx.js?v=599817';
-import { spawnMob } from './online.js?v=599817';
-import { shot as olShot, bite as olBite } from './olfx.js?v=599817';
+import { bus } from './core.js?v=611239';
+import { ENEMIES } from './data.js?v=611239';
+import { addText } from './combat.js?v=611239';
+import { NET, netOn, netActors, onNet, toHere, toOne, toFast, myId, phong, isMate, nhipMang } from './olnet.js?v=611239';
+import { OL_BOSSMAP } from './oldata.js?v=611239';
+import { gioSv } from './olgio.js?v=611239';
+import { HX } from './olx.js?v=611239';
+import { spawnMob } from './online.js?v=611239';
+import { shot as olShot, bite as olBite } from './olfx.js?v=611239';
 
 const G = () => globalThis.__tldGame, T = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CHET = new Map(), GET = 2200;
 let gui = 0, sv = '';
@@ -57,7 +58,7 @@ export function doiTick(game, dt) {
   for (const e of game.enemies) {
     if (!e._nk || e.dead) continue; const P = e._pup;
     if (P) {
-      if (n - P.t > GET && !(D && D.khach)) { tra(e); if (e.olHome == null && !e._olbI && e._nk[0] !== 'm' && e._nk[0] !== 'b') { e.dead = true; e.deadT = 9; } continue; } while (P.q.length && n - P.q[0][0] > 700) P.q.shift(); e.hp = Math.max(1, P.hp * e.maxHp - P.q.reduce((a, q) => a + q[1], 0)); if (P.d > 0 && (P.dt -= dt) <= 0) { P.dt = 0.22; toFast(P.own, 'md', [e._nk, e._mhC ? Math.max(1, Math.round(P.d * e._mhC / e.maxHp)) : P.d]); P.d = 0; } continue;
+      if (n - P.t > GET && !(D && D.khach)) { tra(e); if (e.olHome == null && !e._olbI && e._nk[0] !== 'm' && e._nk[0] !== 'b') { e.dead = true; e.deadT = 9; } continue; } while (P.q.length && n - P.q[0][0] > 700) P.q.shift(); e.hp = Math.max(1, P.hp * e.maxHp - P.q.reduce((a, q) => a + q[1], 0)); if (P.d > 0 && (P.dt -= dt) <= 0) { P.dt = nhipMang(0.22); toFast(P.own, 'md', [e._nk, e._mhC ? Math.max(1, Math.round(P.d * e._mhC / e.maxHp)) : P.d]); P.d = 0; } continue;
     }
     if ((e._xaT = (e._xaT || 0) - dt) <= 0) { e._xaT = 0.4; e._ngXa = xaCua(e, D, n); }
     if (!nong(e) && !(D && D.phong)) continue;
@@ -65,7 +66,7 @@ export function doiTick(game, dt) {
     if (e._con && !(D && D.phong) && !e._xe && (p.dead || e._olRet || Math.hypot(p.x - e.x, p.y - e.y) > 1000)) { let b = null; for (const [id, c] of e._con) if (n - c.t < 3000 && (!b || c.t > b[1].t)) b = [id, c]; if (b && NET.ph.P.has(b[0])) { toOne(b[0], 'mg', [e._nk, Math.round(e.hp / e.maxHp * 1000)]); nhan(e, b[0]).hp = e.hp / e.maxHp; e._olRet = false; continue; } }
     if (gui <= 0) L.push(chep(e));
   }
-  if (gui <= 0) { gui = 0.22; for (let i = 0; i < L.length; i += 12) toHere('mo', L.slice(i, i + 12)); }
+  if (gui <= 0) { gui = nhipMang(0.22); for (let i = 0; i < L.length; i += 12) toHere('mo', L.slice(i, i + 12)); }
 }
 HX.tick.push((g, dt) => doiTick(g, dt));
 
@@ -93,10 +94,17 @@ onNet('mx', ({ game, d, from }) => {
 });
 
 // ---------- giờ của Yêu Đế thế giới: dùng chung ----------
-const WK = new Set(Object.entries(OL_BOSSMAP).flatMap(([s, M]) => M.list.map((_, i) => `${s}~w#${i}`))); let WB = {};
-const gop = v => { const g = G(), o = NET.st && NET.st.ol, n = Date.now(); if (!v || typeof v !== 'object' || !o) return; const bt = o.bt || (o.bt = {}); for (const [k, t] of Object.entries(v)) { if (!WK.has(k) || !(t > n) || t > n + OL_BOSS_RESPAWN * 1000 + 60000) continue; WB[k] = Math.max(WB[k] || 0, t); if (!(bt[k] >= t)) { bt[k] = t; const e = g && g.enemies.find(q => q._key === k && !q.dead); if (e && !e._pup && !(e._hitT > T() - 9000)) { e._bossPaid = true; e.olLv = null; e.dead = true; e.deadT = 9; } } } };
-bus.on('enemy_dead', ({ e }) => { if (!netOn() || !e || e.olKind !== 'world' || !WK.has(e._key)) return; setTimeout(() => { const t = NET.st && (NET.st.ol.bt || {})[e._key]; if (!(t > Date.now()) || e._doiChet && WB[e._key] >= t) return; WB[e._key] = t; const n = Date.now(); for (const k in WB) if (WB[k] < n) delete WB[k]; toAll('wb', { [e._key]: t }); phong().keep('wb', WB); }, 50); });
-onNet('wb', ({ d }) => gop(d));
-let seenPh = null; HX.tick.push(() => { const P = phong(); if (P && P !== seenPh) { seenPh = P; WB = {}; P.watch('wb', gop); } });
-globalThis.__olWbXoa = () => { WB = {}; const P = phong(); if (P && netOn()) P.keep('wb', {}); };   // đặt lại trùm để thử (olreset.js)
+const WK = new Set(Object.entries(OL_BOSSMAP).flatMap(([s, M]) => M.list.map((_, i) => `${s}~w#${i}`))); let WB = {}, WT = {}, ghiT = 0;   // WB: con nào giáng thế lại lúc nào · WT: lúc máy mình vừa ghi
+// sổ của máy chủ là bản đúng: con nào không có trong sổ là đang còn sống
+const gop = v => {
+  const g = G(), o = NET.st && NET.st.ol, n = gioSv(), V = v && typeof v === 'object' ? v : {}; if (!o) return; const bt = o.bt || (o.bt = {});
+  for (const k of WK) {
+    let t = +V[k] || 0; if (t > n + 13 * 3600e3) t = 0; if (WT[k] > T() - 8000 && WB[k] > t) { t = WB[k]; ghiT = ghiT || T() + 300 + Math.random() * 500; }   // mình vừa hạ mà bản người khác ghi đè chưa có: ghi lại
+    WB[k] = t; if ((bt[k] || 0) === t) continue; bt[k] = t; const e = g && g.enemies.find(q => q._key === k && !q.dead); if (e && !e._pup && !(e._hitT > T() - 9000)) { e._bossPaid = true; e.olLv = null; e.dead = true; e.deadT = 9; }
+  }
+};
+const ghiWb = () => { const P = phong(); if (P && netOn()) P.keep('wb', Object.fromEntries(Object.entries(WB).filter(q => q[1] > 0))); };
+bus.on('enemy_dead', ({ e }) => { if (!netOn() || !e || e.olKind !== 'world' || !WK.has(e._key)) return; setTimeout(() => { const t = NET.st && (NET.st.ol.bt || {})[e._key]; if (!(t > gioSv()) || (e._doiChet && WB[e._key] >= t)) return; WB[e._key] = t; WT[e._key] = T(); ghiWb(); }, 50); });
+let seenPh = null; HX.tick.push(() => { const P = phong(); if (P && P !== seenPh) { seenPh = P; WB = {}; WT = {}; P.watch('wb', gop); } if (ghiT && T() > ghiT) { ghiT = 0; ghiWb(); } });
+globalThis.__olWbXoa = () => { WB = {}; WT = {}; ghiWb(); };   // đặt lại trùm để thử (olreset.js)
 void addText;

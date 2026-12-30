@@ -1,0 +1,38 @@
+{
+ "name": "Ta Là Tà Đế Online",
+ "short_name": "Ta Là Tà Đế",
+ "description": "Game nhập vai tu tiên chơi chung ngay trên trình duyệt, điện thoại và máy tính cùng một server: sáu nhân vật, săn Yêu Đế, lập tổ đội, bang hội, tranh linh mạch, đấu Võ Đài. Vào là chơi, không cần cài.",
+ "lang": "vi",
+ "start_url": "./",
+ "scope": "./",
+ "id": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "landscape",
+ "background_color": "#0b0907",
+ "theme_color": "#1a0a14",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "bieu-tuong/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "bieu-tuong/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "bieu-tuong/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

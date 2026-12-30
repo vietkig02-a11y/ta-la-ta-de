@@ -5,8 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Ta Là Tà Đế – Online</title>
-<meta name="claude:search" content="Bản chơi thử khung game nhập vai hành động 2.5D chạy trên trình duyệt. Người chơi điều khiển Tạ Diệm đi lại trong Ma Tình tông, nói chuyện với NPC, qua Cổng Xuyên Giới sang Vân Sơn, đánh gia đinh và boss Phan Uy có lá chắn Khí Vận. Đồ họa nhân vật và kiến trúc võ hiệp cổ phong, giao diện khung vàng.">
+<title>Ta Là Tà Đế Online</title>
+<meta name="description" content="Game nhập vai tu tiên chơi chung ngay trên trình duyệt, điện thoại và máy tính cùng một server: sáu nhân vật, săn Yêu Đế, lập tổ đội, bang hội, tranh linh mạch, đấu Võ Đài. Vào là chơi, không cần cài.">
+<meta name="theme-color" content="#1a0a14">
+<meta name="apple-mobile-web-app-title" content="Ta Là Tà Đế">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="bieu-tuong/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="bieu-tuong/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="bieu-tuong/icon-192.png">
+<link rel="apple-touch-icon" href="bieu-tuong/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://vietkig02-a11y.github.io/ta-la-ta-de/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ta Là Tà Đế Online">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Ta Là Tà Đế Online · Game tu tiên chơi chung">
+<meta property="og:description" content="Sáu nhân vật, săn Yêu Đế, tranh linh mạch, lập bang hội cùng bạn bè. Chơi ngay trên điện thoại hoặc máy tính, không cần cài.">
+<meta property="og:url" content="https://vietkig02-a11y.github.io/ta-la-ta-de/">
+<meta property="og:image" content="https://vietkig02-a11y.github.io/ta-la-ta-de/bieu-tuong/xem-truoc.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sáu nhân vật của Ta Là Tà Đế trước cổng tông môn">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   @font-face { font-family: 'Baloo 2'; font-weight: 800; font-display: swap; src: url(assets/fonts/baloo-2-vietnamese-800-normal.woff2) format('woff2'); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
   @font-face { font-family: 'Baloo 2'; font-weight: 800; font-display: swap; src: url(assets/fonts/baloo-2-latin-ext-800-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
@@ -33,6 +53,6 @@ var el=document.getElementById('upd');el.onclick=function(){try{dispatchEvent(ne
 function chk(){if(!cur)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.v&&String(j.v)!==cur)el.style.display='block'}).catch(function(){})}
 setTimeout(chk,20000);setInterval(chk,180000);})();
 </script>
-<script type="module" src="js/game.js?v=599817"></script>
+<script type="module" src="js/game.js?v=611239"></script>
 </body>
 </html>

@@ -4,19 +4,20 @@
 //  · POST /auth/mk/vao {ten, mk}     đăng nhập → {tok, ten} · 404 chưa có tên này · 401 sai mật khẩu · 429 sai nhiều lần, tạm khóa
 //  · POST /auth/mk/doi {cu, moi}     (Bearer) đổi mật khẩu, bỏ phiên trên các máy khác
 //    mk không phải mật khẩu thật: máy chơi đã băm mật khẩu (PBKDF2, 120.000 vòng, muối theo tên) rồi mới gửi; máy chủ băm thêm lần nữa với muối riêng rồi mới giữ
-//  · GET  /save                      (Authorization: Bearer tok) → {rev, chars: [3 bản lưu | null], cur}
-//  · PUT  /save {base, chars: {ô: bản lưu | null}, cur, ep}  ghi các ô đã đổi. base là số rev máy chơi đang giữ: lệch nghĩa là máy khác vừa ghi → 409, trừ khi ep (ghi đè)
+//  · GET  /save                      (Authorization: Bearer tok) → {rev, chars: [3 bản lưu | null], cur, mua, nhip, chu}   nhip: máy chơi nên gửi bản lưu mỗi bao nhiêu giây · chu: 1 nếu là tài khoản chủ game
+//  · PUT  /save {base, mua, chars: {ô: bản lưu | null}, cur, ep}  ghi các ô đã đổi. base là số rev máy chơi đang giữ: lệch nghĩa là máy khác vừa ghi → 409, trừ khi ep (ghi đè) · mua khác mùa đang chạy (trang game cũ) → 426
 //  · POST /auth/out                  bỏ phiên này
+//  · POST /auth/chu {ma}             (Bearer) nhận quyền chủ game cho tài khoản này bằng mã chủ game; máy chủ chỉ giữ băm SHA-256 của mã (biến CHU_MA)
 //  · POST /auth/xoa {mk}             (Bearer) xóa hẳn tài khoản và mọi bản lưu của nó trên máy chủ; tài khoản tên + mật khẩu phải gửi kèm mật khẩu
 //  Mỗi tài khoản là một Durable Object riêng (Google: theo mã sub; tên + mật khẩu: theo băm của tên). Máy chủ chỉ giữ: tên, bản lưu, phiên (dạng băm), băm mật khẩu. Không giữ email.
 //  Chống dò mật khẩu: sai 5 lần thì tạm khóa đăng nhập tài khoản đó (1 phút, gấp đôi dần tới 15 phút); mỗi địa chỉ mạng có hạn mức số lần đăng ký và đăng nhập.
 //  Bản lưu bị từ chối khi sai khuôn, quá cỡ, hoặc có số không thể có (cấp ngoài 1–100, bạc âm…). Mức tăng bất thường thì chỉ ghi sổ (nghi), chưa chặn.
 import { DurableObject } from 'cloudflare:workers';
+import { WEB, MUA } from './web.js';
 
-export const WEB = o => /^https:\/\/vietkig02-a11y\.github\.io$/.test(o || '') || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o || '');
 const CERTS = 'https://www.googleapis.com/oauth2/v3/certs', ISS = ['accounts.google.com', 'https://accounts.google.com'];
-const TEN = /^[\p{L}\p{N} ]{2,16}$/u, MK = /^[0-9a-f]{64}$/, VONG = 20000, SAI = 5, DK_NGAY = 20, DN_10P = 30;   // tên tài khoản · mật khẩu đã băm ở máy chơi · số vòng băm thêm ở máy chủ · sai mấy lần thì khóa · một địa chỉ mạng: số lần đăng ký mỗi ngày, số lần đăng nhập mỗi 10 phút
-const O = 3, CO = 300 * 1024, PHIEN = 60 * 86400e3, MAY = 5, NHIP = 4000, MAXLV = 100;   // số ô nhân vật · cỡ một bản lưu · phiên sống 60 ngày · số máy đăng nhập cùng lúc · hai lần ghi cách nhau ít nhất · cấp cao nhất
+const TEN = /^[\p{L}\p{N} ]{2,16}$/u, MK = /^[0-9a-f]{64}$/, VONG = 20000, SAI = 5, DK_NGAY = 200, DN_10P = 300;   // tên tài khoản · mật khẩu đã băm ở máy chơi · số vòng băm thêm ở máy chủ · sai mấy lần thì khóa · một địa chỉ mạng: số lần đăng ký mỗi ngày, số lần đăng nhập mỗi 10 phút (mạng di động dồn rất nhiều người vào một địa chỉ nên phải để rộng)
+const O = 3, CO = 300 * 1024, PHIEN = 60 * 86400e3, MAY = 5, NHIP = 4000, NHIP_LUU = 240, MAXLV = 100;   // số ô nhân vật · cỡ một bản lưu · phiên sống 60 ngày · số máy đăng nhập cùng lúc · hai lần ghi cách nhau ít nhất · máy chơi gửi bản lưu mỗi bao nhiêu giây (đổi bằng biến NHIP_LUU khi đông người) · cấp cao nhất
 
 const enc = s => new TextEncoder().encode(s), dec = u => new TextDecoder().decode(u);
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), c => c.charCodeAt(0));
@@ -72,9 +73,9 @@ export async function taiKhoan(req, env, u) {
     return tra(req, r.ok ? { ...d, tok: id + '.' + d.tok } : d, r.status);
   }
   const m = /^Bearer (\d{5,32}|u[0-9a-f]{32})\.([0-9a-f]{64})$/.exec(req.headers.get('Authorization') || ''); if (!m) return tra(req, { loi: 'Chưa đăng nhập.' }, 401);
-  const viec = u.pathname === '/save' && (req.method === 'GET' || req.method === 'PUT') ? 'save' : u.pathname === '/auth/out' && req.method === 'POST' ? 'ra' : u.pathname === '/auth/mk/doi' && req.method === 'POST' && m[1][0] === 'u' ? 'mkdoi' : u.pathname === '/auth/xoa' && req.method === 'POST' ? 'xoa' : ''; if (!viec) return tra(req, { loi: 'Không có đường này.' }, 404);
+  const viec = u.pathname === '/save' && (req.method === 'GET' || req.method === 'PUT') ? 'save' : u.pathname === '/auth/out' && req.method === 'POST' ? 'ra' : u.pathname === '/auth/mk/doi' && req.method === 'POST' && m[1][0] === 'u' ? 'mkdoi' : u.pathname === '/auth/xoa' && req.method === 'POST' ? 'xoa' : u.pathname === '/auth/chu' && req.method === 'POST' ? 'chu' : ''; if (!viec) return tra(req, { loi: 'Không có đường này.' }, 404);
   if (req.method === 'PUT' && +(req.headers.get('content-length') || 0) > O * CO + 4096) return tra(req, { loi: 'Bản lưu quá lớn.' }, 413);
-  const r = await tk(m[1]).fetch('https://tk/' + viec, { method: req.method, headers: { 'x-tok': m[2] }, body: req.method === 'PUT' || viec === 'mkdoi' || viec === 'xoa' ? await req.text() : undefined });
+  const r = await tk(m[1]).fetch('https://tk/' + viec, { method: req.method, headers: { 'x-tok': m[2], 'x-chu': String(env.CHU || '').split(',').includes(m[1]) ? '1' : '' }, body: req.method === 'PUT' || viec === 'mkdoi' || viec === 'xoa' || viec === 'chu' ? await req.text() : undefined });
   return tra(req, await r.json(), r.status);
 }
 
@@ -83,7 +84,7 @@ const so = (v, a, b) => typeof v === 'number' && Number.isFinite(v) && v >= a &&
 function xem(s) {   // bản lưu có đúng là của bản Online và không chứa số không thể có?
   if (typeof s !== 'string' || s.length > CO) return null; let o; try { o = JSON.parse(s); } catch (e) { return null; }
   const l = o && o.ol; if (!o || o.v !== 3 || o.online !== true || !l || l.ver !== 2 || typeof l.cls !== 'string' || l.cls.length > 24) return null;
-  if (!so(l.lv, 1, MAXLV) || !Number.isInteger(l.lv) || !so(l.exp ?? 0, 0, 1e15) || !so(l.gold ?? 0, 0, 1e13)) return null; return { lv: l.lv, gold: l.gold || 0 };
+  if (l.mua !== MUA) return null; if (!so(l.lv, 1, MAXLV) || !Number.isInteger(l.lv) || !so(l.exp ?? 0, 0, 1e15) || !so(l.gold ?? 0, 0, 1e13)) return null; return { lv: l.lv, gold: l.gold || 0 };
 }
 export class TaiKhoan extends DurableObject {
   async fetch(req) {
@@ -93,6 +94,8 @@ export class TaiKhoan extends DurableObject {
       d[k] = d[k].filter(t => now - t < han); if (d[k].length >= toiDa) return J({ loi: 'quá nhiều' }, 429); d[k].push(now); await S.put('d', d); return J({ ok: true });
     }
     let M = await S.get('m'), P = (await S.get('p')) || {};
+    // sang mùa mới: cất nhân vật mùa trước sang ngăn riêng, tài khoản giữ nguyên
+    if (M && (M.mua || 0) < MUA) { const B = await S.get(['b0', 'b1', 'b2']); if (B.size) { await S.put(Object.fromEntries([...B].map(([k, v]) => [`cu${M.mua || 0}:${k}`, v]))); await S.delete(['b0', 'b1', 'b2']); } M.mua = MUA; M.c = {}; M.cur = 0; M.rev = (M.rev || 0) + 1; await S.put('m', M); }
     const phien = async () => { for (const k in P) if (P[k] < now) delete P[k]; const L = Object.keys(P).sort((a, b) => P[a] - P[b]); while (L.length >= MAY) delete P[L.shift()]; const tok = hex(crypto.getRandomValues(new Uint8Array(32))); P[await bam(tok)] = now + PHIEN; return tok; };
     const datMk = async mk => { const salt = crypto.getRandomValues(new Uint8Array(16)); return { s: b64(salt), h: b64(await bamMk(mk, salt)) }; };
     const dungMk = async mk => {   // true: đúng · số: còn bị khóa chừng ấy phút · false: sai (đếm, sai đủ SAI lần thì khóa 1 phút rồi gấp đôi dần, tối đa 15 phút)
@@ -103,7 +106,7 @@ export class TaiKhoan extends DurableObject {
     const saiMk = r => r === false ? J({ loi: 'Sai mật khẩu.' }, 401) : J({ loi: `Sai mật khẩu nhiều lần. Thử lại sau ${r} phút.` }, 429);
     if (u.pathname === '/mkdk') {
       const q = await req.json(); if (M) return J({ loi: 'Tên này đã có người dùng, hãy chọn tên khác.' }, 409);
-      M = { rev: 0, tao: now, cur: 0, nghi: 0, ten: q.ten, vao: now, mk: await datMk(q.mk) }; const tok = await phien(); await S.put({ m: M, p: P }); return J({ tok, moi: true, rev: 0, ten: M.ten });
+      M = { rev: 0, mua: MUA, tao: now, cur: 0, nghi: 0, ten: q.ten, vao: now, mk: await datMk(q.mk) }; const tok = await phien(); await S.put({ m: M, p: P }); return J({ tok, moi: true, rev: 0, ten: M.ten });
     }
     if (u.pathname === '/mkvao') {
       const q = await req.json(); if (!M || !M.mk) return J({ loi: 'Chưa có tài khoản này.' }, 404);
@@ -113,7 +116,7 @@ export class TaiKhoan extends DurableObject {
     if (u.pathname === '/vao') {
       const q = await req.json(), D = (await S.get('j')) || {}; for (const k in D) if (D[k] * 1000 < now) delete D[k];
       if (D[q.jti]) return J({ loi: 'Mã đăng nhập này đã dùng rồi, hãy bấm đăng nhập lại.' }, 401);   // một mã Google chỉ đổi được một phiên
-      D[q.jti] = q.exp; const moi = !M; if (!M) M = { rev: 0, tao: now, cur: 0, nghi: 0 }; M.ten = q.ten; M.vao = now;
+      D[q.jti] = q.exp; const moi = !M; if (!M) M = { rev: 0, mua: MUA, tao: now, cur: 0, nghi: 0 }; M.ten = q.ten; M.vao = now;
       for (const k in P) if (P[k] < now) delete P[k]; const L = Object.keys(P).sort((a, b) => P[a] - P[b]); while (L.length >= MAY) delete P[L.shift()];
       const tok = hex(crypto.getRandomValues(new Uint8Array(32))); P[await bam(tok)] = now + PHIEN; await S.put({ m: M, p: P, j: D }); return J({ tok, moi, rev: M.rev, ten: M.ten });
     }
@@ -123,15 +126,20 @@ export class TaiKhoan extends DurableObject {
       if (M.mk) { let q; try { q = JSON.parse(await req.text()); } catch (e) { q = null; } if (!q || !MK.test(q.mk || '')) return J({ loi: 'Yêu cầu sai khuôn.' }, 400); const r = await dungMk(q.mk); if (r !== true) return saiMk(r); }
       await S.deleteAll(); return J({ ok: true });
     }
+    if (u.pathname === '/chu') {   // mã chủ game: đúng thì tài khoản này được dùng mã thử và nút đặt lại từ nay về sau · thử sai 10 lần trong một ngày thì thôi
+      let q; try { q = JSON.parse(await req.text()); } catch (e) { q = null; } const g = M.chuS && now - M.chuS.t < 86400e3 ? M.chuS : { t: now, n: 0 }, ma = String((q && q.ma) || '').trim().toLowerCase(), h0 = String(this.env.CHU_MA || ''); if (g.n >= 10) return J({ loi: 'Nhập sai nhiều lần, mai thử lại.' }, 429);
+      if (!MK.test(h0) || ma.length < 16 || ma.length > 80 || !giong(enc(await bam(ma)), enc(h0))) { g.n++; M.chuS = g; await S.put('m', M); return J({ loi: 'Mã không đúng.' }, 403); } M.chu = now; delete M.chuS; await S.put('m', M); return J({ ok: true });
+    }
     if (u.pathname === '/mkdoi') {   // đổi mật khẩu: phải đúng mật khẩu cũ; xong thì các máy khác phải đăng nhập lại
       let q; try { q = JSON.parse(await req.text()); } catch (e) { q = null; } if (!M.mk || !q || !MK.test(q.cu || '') || !MK.test(q.moi || '')) return J({ loi: 'Yêu cầu sai khuôn.' }, 400);
       const r = await dungMk(q.cu); if (r !== true) return saiMk(r);
       M.mk = await datMk(q.moi); P = { [h]: P[h] }; await S.put({ m: M, p: P }); return J({ ok: true });
     }
-    if (req.method === 'GET') { const B = await S.get(['b0', 'b1', 'b2']); return J({ rev: M.rev, chars: [0, 1, 2].map(i => B.get('b' + i) ?? null), cur: M.cur || 0 }); }
+    if (req.method === 'GET') { const B = await S.get(['b0', 'b1', 'b2']); return J({ rev: M.rev, chars: [0, 1, 2].map(i => B.get('b' + i) ?? null), cur: M.cur || 0, mua: MUA, nhip: +(this.env.NHIP_LUU || NHIP_LUU), ...(M.chu || req.headers.get('x-chu') ? { chu: 1 } : {}) }); }
     if (now - (M.ghi || 0) < NHIP) return J({ loi: 'Ghi quá dày.' }, 429);
     let q; try { q = JSON.parse(await req.text()); } catch (e) { return J({ loi: 'Yêu cầu sai khuôn.' }, 400); }
     if (!q || typeof q.chars !== 'object' || !q.chars) return J({ loi: 'Yêu cầu sai khuôn.' }, 400);
+    if (q.mua !== MUA) return J({ loi: 'Game vừa có bản mới, hãy tải lại trang.' }, 426);
     if (q.base !== M.rev && !q.ep) return J({ loi: 'Máy khác vừa lưu.', rev: M.rev }, 409);
     const ghi = {}, xoa = [], C = M.c || (M.c = {});
     for (let i = 0; i < O; i++) {

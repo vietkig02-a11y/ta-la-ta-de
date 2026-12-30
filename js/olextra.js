@@ -3,17 +3,18 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { gemTru, gemGanKhoa } from './olkhoa.js?v=599817';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=599817';
-import { cell } from './olart.js?v=599817';
-import { W, H, bus, assets } from './core.js?v=599817';
-import { addText, pfx } from './combat.js?v=599817';
-import { ui, button, toast, note, FONT } from './ui.js?v=599817';
-import { save } from './quest.js?v=599817';
-import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=599817';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=599817';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=599817';
-import { ogState, ogMake, ogGive, ogName, ogTierOfLv, OG_Q, OG_SLOTS, laThem } from './olgear.js?v=599817';
+import { gemTru, gemGanKhoa } from './olkhoa.js?v=611239';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=611239';
+import { cell } from './olart.js?v=611239';
+import { W, H, bus, assets } from './core.js?v=611239';
+import { addText, pfx } from './combat.js?v=611239';
+import { ui, button, toast, note, FONT } from './ui.js?v=611239';
+import { save } from './quest.js?v=611239';
+import { capTrum } from './olluat.js?v=611239';
+import { PNU, olExpNeed, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=611239';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=611239';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=611239';
+import { ogState, ogMake, ogGive, ogName, ogTierOfLv, OG_Q, OG_SLOTS, laThem } from './olgear.js?v=611239';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -30,8 +31,8 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=599817';
-import { pillOf } from './olvital.js?v=599817';
+import { olBossOf } from './olquai.js?v=611239';
+import { pillOf } from './olvital.js?v=611239';
 // =================== NGỌC ===================
 // v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 80% của trang bị)
 export const GEMS = [
@@ -116,6 +117,9 @@ export function fuseGear(game) {
 const dgGold = L => 200 + olMobGold(L) * 25;
 const DG = { scene: 'ol_luanvo', floors: 10, time: 600, perDay: 2, minLv: 5, expPct: 0.015 };
 export const DG_SCALE = f => ({ hp: 1 + 0.15 * (f - 1), atk: 1 + 0.08 * (f - 1), def: 1 + 0.06 * (f - 1) });
+// từ cấp 55 trở xuống nhẹ tay hơn (đồ còn thiếu, chiêu còn ít), cấp 55 tới 70 nhích dần lên mức đầy đủ · [quái và tinh anh, trùm tầng 10]
+const NHE = { hp: [0.7, 0.42], atk: [0.72, 0.5] };
+export const dgNhe = (L, boss) => { const k = Math.max(0, Math.min(1, (70 - L) / 15)), i = boss ? 1 : 0; return { hp: 1 - (1 - NHE.hp[i]) * k, atk: 1 - (1 - NHE.atk[i]) * k }; };
 export const DG_ITEMS = {
   thu_lua: { name: 'Lừa thồ', desc: 'Chở 6 viên ngọc, đi nhanh nhất trong ba loài. Dùng: thú hiện ra ngay bên cạnh. Dùng lần nữa: cất đi, đang chở hàng thì hàng rơi ra đất. Trúng 150 đòn thì gục, mất con thú.', col: [236, 196, 120], th: 0 },
   thu_lacda: { name: 'Lạc đà thồ', desc: 'Chở 12 viên ngọc. Dùng: thú hiện ra ngay bên cạnh. Dùng lần nữa: cất đi, đang chở hàng thì hàng rơi ra đất. Trúng 150 đòn thì gục, mất con thú.', col: [240, 180, 90], th: 1 },
@@ -182,7 +186,7 @@ function dgSpot(game, p) {
 // sinh một quái của tầng f: mạnh dần theo tầng
 function dgSpawn(game, D, t, nm, L, kind) {
   const p = game.player, sp = dgSpot(game, p), e = spawnMob(game, t, nm, L, sp[0], sp[1], kind === 'boss' ? 'lord' : kind); if (!e) return null;
-  const S = DG_SCALE(D.wave); e.maxHp = e.hp = Math.round(e.maxHp * S.hp * (kind === 'boss' ? 0.55 : 1)); e.olAtk = Math.round(e.olAtk * S.atk * (kind === 'boss' ? 0.8 : 0.6)); e.olArm = Math.min(0.55, e.olArm * S.def);
+  const S = DG_SCALE(D.wave), N = dgNhe(D.lv, kind === 'boss'); e.maxHp = e.hp = Math.round(e.maxHp * S.hp * N.hp * (kind === 'boss' ? 0.55 : 1)); e.olAtk = Math.round(e.olAtk * S.atk * N.atk * (kind === 'boss' ? 0.8 : 0.6)); e.olArm = Math.min(0.55, e.olArm * S.def);
   e.olExp = 0; e._dgMob = true; e.st = 'chase'; e.olName = `【Tầng ${D.wave}】${nm} · Cấp ${L}`; return e;
 }
 function dgEnd(game, win) {
@@ -198,8 +202,8 @@ function dgEnd(game, win) {
     pfx('g_rong', p.x, p.y - 40, { s: 1.4, world: true }); bus.emit('sfx', 'dot_pha_ok');
   } else toast(`Rời Ải Thử Luyện · đã vượt ${floor}/${DG.floors} tầng.`, false);
   save(st);
-  if (!win && p.dead) { setTimeout(() => { game._dg = null; }, 300); return; }
-  setTimeout(() => { game._dg = null; const g = G(); if (g && g.state && g.state.online && g.scene && g.scene.id === DG.scene) globalThis.__tldLoadScene('ol_vanson', 'start'); }, win ? 6000 : 1500);
+  if (!win && p.dead) { setTimeout(() => { if (game._dg === D) game._dg = null; }, 300); return; }
+  setTimeout(() => { if (game._dg !== D) return; game._dg = null; const g = G(); if (g && g.state && g.state.online && g.scene && g.scene.id === DG.scene) globalThis.__tldLoadScene('ol_vanson', 'start'); }, win ? 6000 : 1500);
 }
 export const dgQuit = game => dgEnd(game, false);
 export function dgTick(game, dt) {
@@ -219,7 +223,7 @@ export function dgTick(game, dt) {
   toast(f === DG.floors ? `Tầng ${f} · ${(m.boss || olBossOf(L))[1]} trấn ải!` : `Tầng ${f}/${DG.floors}`, true);
   for (let i = 0; i < n; i++) { const [t, nm] = pick(); dgSpawn(game, D, t, nm, L, 'mob'); }
   if (f === 3 || f === 5 || f === 7 || f === 9) dgSpawn(game, D, m.elite[0], m.elite[1], L, 'elite');
-  if (f === DG.floors) { const B = m.boss || olBossOf(L), b = dgSpawn(game, D, B[0], B[1], L + 1, 'boss'); if (b) pfx('g_rong', b.x, b.y - 40, { s: 1.2, world: true }); }
+  if (f === DG.floors) { const B = m.boss || olBossOf(L), b = dgSpawn(game, D, B[0], B[1], capTrum(L), 'boss'); if (b) pfx('g_rong', b.x, b.y - 40, { s: 1.2, world: true }); }
 }
 export function drawDgHud(ctx, game) {
   const D = game._dg; if (!D || D.state === 'end' || !game.scene || game.scene.id !== DG.scene) return;

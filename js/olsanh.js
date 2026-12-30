@@ -1,18 +1,18 @@
 // SẢNH bản Online: mỗi nhân vật một cảnh riêng (olu_sanh_<hệ>, tranh AI vẽ), nhân vật đứng thở giữa sảnh cùng thần binh
 //  · Chọn nhân vật: 3 ô bên trái, thông tin bên phải · Tạo nhân vật: sáu người trên sáu ngọn núi, chạm để lại gần, đặt tên rồi vào game
-import { W, H, input } from './core.js?v=599817';
-import { ui, button, portrait, FONT } from './ui.js?v=599817';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=599817';
-import { art } from './olart.js?v=599817';
-import { atlases } from './entities.js?v=599817';
-import { idlePose } from './sprites.js?v=599817';
-import { lonVe } from './ollon.js?v=599817';
-import { OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SECT, OL_HOME, OL_BRANCH, olTitle } from './oldata.js?v=599817';
-import { ROLE, ROLE_OF, MELEE_K, isMelee } from './olluat.js?v=599817';
-import { drawVk, vkInfo } from './olvk.js?v=599817';
-import { askName } from './olnhap.js?v=599817';
-import { skImg } from './olskfx.js?v=599817';
-import { tach } from './olngu.js?v=599817';
+import { W, H, input } from './core.js?v=611239';
+import { ui, button, portrait, FONT } from './ui.js?v=611239';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=611239';
+import { art } from './olart.js?v=611239';
+import { atlases } from './entities.js?v=611239';
+import { idlePose } from './sprites.js?v=611239';
+import { lonVe } from './ollon.js?v=611239';
+import { OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SECT, OL_HOME, OL_BRANCH, olTitle } from './oldata.js?v=611239';
+import { ROLE, ROLE_OF, MELEE_K, isMelee } from './olluat.js?v=611239';
+import { drawVk, vkInfo } from './olvk.js?v=611239';
+import { askName } from './olnhap.js?v=611239';
+import { skImg } from './olskfx.js?v=611239';
+import { tach } from './olngu.js?v=611239';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const BG = { cur: null, prev: null, t: 0 };
