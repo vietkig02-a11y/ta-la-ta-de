@@ -5,13 +5,13 @@
 //  · Số người đang chơi và độ trễ hỏi thẳng máy chủ (đường /dem), không cần vào phòng
 //  Tờ olu_svic.webp: 2×2 huy hiệu Thanh Long · Chu Tước · Bạch Hổ · Huyền Vũ
 // ============================================================
-import { W, H } from './core.js?v=639639';
-import { ui, button, toast } from './ui.js?v=639639';
-import { panel, txt, INK } from './olui.js?v=639639';
-import { art, cell, cover } from './olart.js?v=639639';
-import { OL_SERVER, OL_MUA, OL_DOT } from './olcfg.js?v=639639';
-import { webOf } from './olmq.js?v=639639';
-import { HX } from './olx.js?v=639639';
+import { W, H } from './core.js?v=655139';
+import { ui, button, toast } from './ui.js?v=655139';
+import { panel, txt, INK } from './olui.js?v=655139';
+import { art, cell, cover } from './olart.js?v=655139';
+import { OL_SERVER, OL_MUA, OL_DOT } from './olcfg.js?v=655139';
+import { webOf } from './olmq.js?v=655139';
+import { HX } from './olx.js?v=655139';
 
 export function urls() {
   try { const q = new URLSearchParams(location.search).get('olserver'); if (q === '0') localStorage.removeItem('tld_olserver'); else if (q) localStorage.setItem('tld_olserver', q); } catch (e) {}

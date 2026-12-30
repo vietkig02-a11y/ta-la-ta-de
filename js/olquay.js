@@ -5,19 +5,19 @@
 //  · Rút thăm: mỗi ngày 3 lượt miễn phí + 7 lượt trả phí giá tăng dần, ra số 1–999. Hết ngày, người giữ số cao nhất nhận toàn bộ bạc rút thăm trả phí của mọi người
 //  Chỉ có người chơi thật của server, danh sách nằm ở sổ chung máy chủ giữ (olvq.js); chưa nối được server thì chỉ xem. Lượt cược, lượt rút của mình ghi thêm ở o.quay, o.tham, o.thamCho (ngày cũ chờ kết quả)
 // ============================================================
-import { askLine } from './olnhap.js?v=639639';
-import { W, H, bus } from './core.js?v=639639';
-import { ui, button, toast, note } from './ui.js?v=639639';
-import { save } from './quest.js?v=639639';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=639639';
-import { art } from './olart.js?v=639639';
-import { rng, BANGS } from './olbot.js?v=639639';
-import { OL_BOT } from './olcfg.js?v=639639';
-import { NET, phong, myId } from './olnet.js?v=639639';
-import { gioSv } from './olgio.js?v=639639';
-import { rongVq, gopVq, sachVq, dsVong, ketQua, timVong, ngan, rongTh, gopTh, sachTh, caoNhat, quy, timNgay, giong, hash } from './olvq.js?v=639639';
-import { emblem } from './olinst.js?v=639639';
-import { loanTin } from './olbao.js?v=639639';
+import { askLine } from './olnhap.js?v=655139';
+import { W, H, bus } from './core.js?v=655139';
+import { ui, button, toast, note } from './ui.js?v=655139';
+import { save } from './quest.js?v=655139';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=655139';
+import { art } from './olart.js?v=655139';
+import { rng, BANGS } from './olbot.js?v=655139';
+import { OL_BOT } from './olcfg.js?v=655139';
+import { NET, phong, myId } from './olnet.js?v=655139';
+import { gioSv } from './olgio.js?v=655139';
+import { rongVq, gopVq, sachVq, dsVong, ketQua, timVong, ngan, rongTh, gopTh, sachTh, caoNhat, quy, timNgay, giong, hash } from './olvq.js?v=655139';
+import { emblem } from './olinst.js?v=655139';
+import { loanTin } from './olbao.js?v=655139';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), P2 = Math.PI * 2;
 const short = n => n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' triệu' : n >= 1e3 ? fmt(n / 1e3) + 'k' : fmt(n);

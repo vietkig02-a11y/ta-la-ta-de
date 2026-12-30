@@ -2,20 +2,20 @@
 //  · Phải có mặt ở Vạn Bảo Phường mới mua bán được; ở nơi khác chỉ xem và gọi dịch chuyển.
 //  · Thẻ Người chơi: sạp của người thật đang trên mạng, mua là trừ thẳng món trên sạp họ. Thẻ Hàng của phường: chính Vạn Bảo Phường bán, đổi mỗi 30 phút (bật bot ở olcfg.js thì ghi tên đạo hữu máy).
 //  · Sạp của mình: Vạn Bảo Phường cũng thu mua, giá càng gần giá thị trường càng bán nhanh, đắt quá thì chỉ người chơi mua. Sạp vẫn bán khi thoát game.
-import { W, H, bus } from './core.js?v=639639';
-import { ui, button, toast, note, FONT } from './ui.js?v=639639';
-import { save } from './quest.js?v=639639';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=639639';
-import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=639639';
-import { OG_Q, ogState, ogLines, ogKind, ogReq, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogTierOfLv } from './olgear.js?v=639639';
-import { randGem } from './olextra.js?v=639639';
-import { randPhu } from './olphu.js?v=639639';
-import { botAt } from './olbot.js?v=639639';
-import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=639639';
-import { askLine } from './olnhap.js?v=639639';
-import { onNet, toOne, toFast, toAll, peer, netOn } from './olnet.js?v=639639';
-import { tach } from './olngu.js?v=639639';
-import { OL_BOT } from './olcfg.js?v=639639';
+import { W, H, bus } from './core.js?v=655139';
+import { ui, button, toast, note, FONT } from './ui.js?v=655139';
+import { save } from './quest.js?v=655139';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=655139';
+import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=655139';
+import { OG_Q, ogState, ogLines, ogKind, ogReq, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogTierOfLv } from './olgear.js?v=655139';
+import { randGem } from './olextra.js?v=655139';
+import { randPhu } from './olphu.js?v=655139';
+import { botAt } from './olbot.js?v=655139';
+import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=655139';
+import { askLine } from './olnhap.js?v=655139';
+import { onNet, toOne, toFast, toAll, peer, netOn } from './olnet.js?v=655139';
+import { tach } from './olngu.js?v=655139';
+import { OL_BOT } from './olcfg.js?v=655139';
 
 const PHUONG = 'Vạn Bảo Phường';
 

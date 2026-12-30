@@ -8,25 +8,25 @@
 //  Tắt bot (olcfg.js): trận chỉ có người thật, mỗi tổ đội là một server, chỉ có một tổ đội thì mỗi người một server; ít người thì đồng hồ chạy nhanh hơn, điểm theo hạng ít hơn
 //  Bật bot: đủ 100 người, người lạ do máy điều khiển (nguon() trong olquan.js), tổ đội có bạn đang trên mạng thì cả nhóm cùng một server cho tới Sinh Tử Kỳ (olquanx.js)
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=639639';
-import { addText, addFx, fx, MAU_ST } from './combat.js?v=639639';
-import { ui, button, toast } from './ui.js?v=639639';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=639639';
-import { art, cover } from './olart.js?v=639639';
-import { save } from './quest.js?v=639639';
-import { serverNews, loanTin } from './olbao.js?v=639639';
-import { OL_MAPS, olMobGold } from './oldata.js?v=639639';
-import { spawnMob } from './online.js?v=639639';
-import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=639639';
-import { SIDE } from './pxside.js?v=639639';
-import { walkable } from './olnav.js?v=639639';
-import { teamOf, nameOf } from './olbot.js?v=639639';
-import { HX } from './olx.js?v=639639';
-import { TranX, KIEU, moTran, choTran, laChu, dongBan, vangDoi, huyTran } from './olquanx.js?v=639639';
-import { coBot } from './olcfg.js?v=639639';
-import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=639639';
-import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=639639';
-import { tabCon, vien } from './olson.js?v=639639';
+import { W, H, bus, gfx } from './core.js?v=655139';
+import { addText, addFx, fx, MAU_ST } from './combat.js?v=655139';
+import { ui, button, toast } from './ui.js?v=655139';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=655139';
+import { art, cover } from './olart.js?v=655139';
+import { save } from './quest.js?v=655139';
+import { serverNews, loanTin } from './olbao.js?v=655139';
+import { OL_MAPS, olMobGold } from './oldata.js?v=655139';
+import { spawnMob } from './online.js?v=655139';
+import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=655139';
+import { SIDE } from './pxside.js?v=655139';
+import { walkable } from './olnav.js?v=655139';
+import { teamOf, nameOf } from './olbot.js?v=655139';
+import { HX } from './olx.js?v=655139';
+import { TranX, KIEU, moTran, choTran, laChu, dongBan, vangDoi, huyTran } from './olquanx.js?v=655139';
+import { coBot } from './olcfg.js?v=655139';
+import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=655139';
+import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=655139';
+import { tabCon, vien } from './olson.js?v=655139';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, go, raise, banner, mmss } = K, G = () => globalThis.__tldGame;
 export const LIEN_LV = 30, MAIN = 'ol_vangioi'; DAILY.lien = 2;

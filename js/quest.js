@@ -1,6 +1,6 @@
 // Nhiệm vụ và lưu game: trạng thái chỉ gồm cờ, đếm và cấp kỹ năng (ID), không chép dữ liệu thiết kế.
-import './data.js?v=639639';
-import { OL_MUA, OL_BOT, OL_BANG } from './olcfg.js?v=639639';
+import './data.js?v=655139';
+import { OL_MUA, OL_BOT, OL_BANG } from './olcfg.js?v=655139';
 
 const KEY = 'talatade_save_v3';
 const KEY_OL = 'talatade_online_v2';   // BẢN ONLINE: tiến trình riêng, không đụng bản lưu cốt truyện (offline)

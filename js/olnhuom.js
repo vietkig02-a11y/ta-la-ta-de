@@ -2,7 +2,7 @@
 //  Mặc trang phục nào thì tranh đánh thường (16 khung Gemini vẽ, nét chém của kiếm sư, đòn của thú cưỡi) đổi sang màu của trang phục đó:
 //  giữ nguyên nét vẽ, độ sáng tối của từng điểm ảnh được đưa qua dải màu của bộ đồ. Dựng một lần rồi giữ lại, chia nhỏ theo nhịp để không khựng máy.
 //  Thủy Mặc: thân mực đen, viền và lõi sáng tím nhạt · Huyết Mặc: đỏ huyết viền mực · Vạn Hóa Tiên Y: mỗi nhân vật một màu theo bộ của mình
-import { gfx, assets } from './core.js?v=639639';
+import { gfx, assets } from './core.js?v=655139';
 
 const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía sau, đậm bao nhiêu
   m: { h: [168, 152, 255, 0.62], d: [[0, 9, 7, 18], [0.34, 16, 13, 30], [0.56, 46, 36, 92], [0.74, 142, 122, 250], [0.88, 224, 216, 255], [1, 255, 255, 255]] },
@@ -70,6 +70,13 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   otadaouan: { h: [90, 160, 240, 0.42], d: [[0, 16, 40, 90], [0.28, 60, 130, 210], [0.52, 140, 204, 255], [0.76, 255, 226, 220], [1, 255, 255, 255]] },
   ptadaouan: { h: [250, 120, 90, 0.42], d: [[0, 90, 16, 20], [0.28, 214, 64, 52], [0.52, 255, 140, 110], [0.76, 190, 232, 255], [1, 255, 255, 255]] },
   ptantamtu: { h: [240, 110, 110, 0.44], d: [[0, 84, 14, 30], [0.28, 200, 62, 80], [0.52, 255, 142, 130], [0.76, 255, 226, 150], [1, 255, 255, 244]] },
+  // đợt 43: Lam Điệp Bách Hợp · Huyết Điệp Hồ Cơ · Thanh Ngọc Vân Thủy · Hồng Lăng Bạch Yến · Bạch Hoa Vân Mộng · Lam Ảnh Cuồng Đao
+  '3tadaouan': { h: [70, 200, 240, 0.44], d: [[0, 6, 34, 56], [0.28, 24, 120, 170], [0.52, 96, 214, 244], [0.76, 196, 250, 246], [1, 255, 255, 255]] },
+  '4tadaouan': { h: [236, 40, 60, 0.46], d: [[0, 50, 0, 12], [0.28, 160, 10, 36], [0.52, 246, 60, 80], [0.76, 255, 206, 206], [1, 255, 252, 250]] },
+  '5tadaouan': { h: [50, 210, 200, 0.44], d: [[0, 4, 38, 48], [0.28, 16, 124, 136], [0.52, 74, 216, 204], [0.76, 255, 236, 170], [1, 252, 255, 250]] },
+  '6tadaouan': { h: [246, 70, 40, 0.46], d: [[0, 58, 4, 4], [0.28, 184, 28, 20], [0.52, 255, 92, 62], [0.76, 255, 226, 146], [1, 255, 253, 242]] },
+  uduchongnhan: { h: [150, 200, 255, 0.42], d: [[0, 20, 36, 70], [0.28, 80, 130, 200], [0.52, 170, 210, 252], [0.76, 232, 242, 255], [1, 255, 255, 255]] },
+  etadiem: { h: [30, 180, 250, 0.5], d: [[0, 2, 20, 50], [0.28, 10, 84, 160], [0.52, 50, 190, 250], [0.76, 170, 244, 255], [1, 255, 255, 255]] },
   // đợt 35: Hồng Trần Dạ Yến · Mặc Kim Thư Sam · Tinh Lộ Lưu Sa · Kim Linh Hồng Tuyến · Kim Hạnh Thu Ca · U Lan Dạ Điệp · Huyền Sa Dạ Ảnh
   '1duchongnhan': { h: [220, 40, 60, 0.46], d: [[0, 50, 0, 10], [0.28, 150, 16, 34], [0.52, 236, 60, 76], [0.76, 255, 196, 140], [1, 255, 248, 236]] },
   '1tadaouan': { h: [220, 40, 60, 0.46], d: [[0, 50, 0, 10], [0.28, 150, 16, 34], [0.52, 236, 60, 76], [0.76, 255, 196, 140], [1, 255, 248, 236]] },
@@ -103,7 +110,7 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   xtadaouan: { h: [30, 70, 190, 0.5], d: [[0, 6, 14, 60], [0.3, 24, 64, 170], [0.55, 70, 146, 250], [0.78, 176, 222, 255], [1, 255, 255, 255]] },
 };
 // mã màu của một người: of là mô tả trang phục (chữ đầu: t Tiên Y, m Thủy Mặc, h Huyết Mặc, x hình ma tu), còn lại thì trống
-export const nhMa = (of, cls) => { const c = of && of[0]; return c && 'mhsdz'.includes(c) ? c : c && 'txqvabcefgilrnopuwy12'.includes(c) && M[c + cls] ? c + cls : ''; };
+export const nhMa = (of, cls) => { const c = of && of[0]; return c && 'mhsdz'.includes(c) ? c : c && 'txqvabcefgilrnopuwy123456'.includes(c) && M[c + cls] ? c + cls : ''; };
 const LUT = {}, KHO = new Map(), HANG = []; let chay = false;
 const lut = ma => LUT[ma] || (LUT[ma] = (() => { const D = M[ma].d, L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const v = i / 255; let j = 1; while (j < D.length - 1 && D[j][0] < v) j++; const a = D[j - 1], b = D[j], k = Math.max(0, Math.min(1, (v - a[0]) / (b[0] - a[0]))); for (let c = 0; c < 3; c++) L[i * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * k; } return L; })());
 const nhip = f => { if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(f, { timeout: 40 }); else setTimeout(f, 16); };

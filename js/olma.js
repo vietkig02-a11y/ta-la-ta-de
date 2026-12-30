@@ -5,28 +5,28 @@
 //  Mã trang phục (skin-…): mở toàn bộ trang phục của nhân vật đang chơi. Ai có mã cũng dùng được, không cần tài khoản chủ game, không ảnh hưởng xếp hạng
 //  Không mã nào cộng điểm tiềm năng. Mã cũ admin9 tới admin14 đã gộp vào tám mã này
 // ============================================================
-import { bus } from './core.js?v=639639';
-import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=639639';
-import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=639639';
-import { so } from './olwdiem.js?v=639639';
-import { givePhu, PHU } from './olphu.js?v=639639';
-import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=639639';
-import { ORBS, orbsOf } from './olpet.js?v=639639';
-import { khoaNhip } from './olkhoa.js?v=639639';
-import { hanhQua } from './olhanh.js?v=639639';
-import { giftAdmin5 } from './olng.js?v=639639';
-import { giveCos, COS, cosHop, moHetCos } from './olcos.js?v=639639';
-import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=639639';
-import { olGainExp } from './online.js?v=639639';
-import { matsOf } from './olbreak.js?v=639639';
-import { matNeed } from './olpham.js?v=639639';
-import { K2_MS } from './olcity.js?v=639639';
-import { resetAct } from './olreset.js?v=639639';
-import { vdThu, VD_LV } from './olvdai.js?v=639639';
-import { save } from './quest.js?v=639639';
-import { thuDuoc, chuGame } from './olgg.js?v=639639';
-import { BKN, olBiKy, sk2Of } from './olsk2.js?v=639639';
-import { skPreload2 } from './olskfx.js?v=639639';
+import { bus } from './core.js?v=655139';
+import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=655139';
+import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=655139';
+import { so } from './olwdiem.js?v=655139';
+import { givePhu, PHU } from './olphu.js?v=655139';
+import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=655139';
+import { ORBS, orbsOf } from './olpet.js?v=655139';
+import { khoaNhip } from './olkhoa.js?v=655139';
+import { hanhQua } from './olhanh.js?v=655139';
+import { giftAdmin5 } from './olng.js?v=655139';
+import { giveCos, COS, cosHop, moHetCos } from './olcos.js?v=655139';
+import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=655139';
+import { olGainExp } from './online.js?v=655139';
+import { matsOf } from './olbreak.js?v=655139';
+import { matNeed } from './olpham.js?v=655139';
+import { K2_MS } from './olcity.js?v=655139';
+import { resetAct } from './olreset.js?v=655139';
+import { vdThu, VD_LV } from './olvdai.js?v=655139';
+import { save } from './quest.js?v=655139';
+import { thuDuoc, chuGame } from './olgg.js?v=655139';
+import { BKN, olBiKy, sk2Of } from './olsk2.js?v=655139';
+import { skPreload2 } from './olskfx.js?v=655139';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), them = (o, L, n) => { for (const k of L) o.items[k] = (o.items[k] || 0) + n; }, capDo = (o, T, sl) => ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1);
 // toàn bộ phù (đủ 5 cấp, cả lá đã tinh luyện), ngọc, linh châu, mỗi thứ 999, không khóa
