@@ -5,20 +5,20 @@
 //  · Người xác nhận sau gửi hàng vào giữ hộ (o.gdp) rồi mới báo; bên kia nhận xong báo lại. Rớt mạng giữa chừng: gặp lại nhau là tự hỏi và xong nốt, không mất món nào
 //  · Đạo hữu máy: đưa món cần bán, họ trả bạc theo giá chợ; đưa bạc mà không đòi gì thì họ cũng nhận
 // ============================================================
-import { gioSv } from './olgio.js?v=686272';
-import { KIN } from './hk.js?v=686272';
-import { W, H, bus, input, gfx } from './core.js?v=686272';
-import { ui, button, toast, note, portrait } from './ui.js?v=686272';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=686272';
-import { save, saveGap } from './quest.js?v=686272';
-import { askLine } from './olnhap.js?v=686272';
-import { HX } from './olx.js?v=686272';
-import { toOne, onNet, moi, peer, netOn } from './olnet.js?v=686272';
-import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=686272';
-import { ogLines } from './olgear.js?v=686272';
-import { olBranch } from './oldata.js?v=686272';
-import { moThe } from './olthe.js?v=686272';
-import { tach } from './olngu.js?v=686272';
+import { gioSv } from './olgio.js?v=686640';
+import { KIN } from './hk.js?v=686640';
+import { W, H, bus, input, gfx } from './core.js?v=686640';
+import { ui, button, toast, note, portrait } from './ui.js?v=686640';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=686640';
+import { save, saveGap } from './quest.js?v=686640';
+import { askLine } from './olnhap.js?v=686640';
+import { HX } from './olx.js?v=686640';
+import { toOne, onNet, moi, peer, netOn } from './olnet.js?v=686640';
+import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=686640';
+import { ogLines } from './olgear.js?v=686640';
+import { olBranch } from './oldata.js?v=686640';
+import { moThe } from './olthe.js?v=686640';
+import { tach } from './olngu.js?v=686640';
 
 const G = () => KIN.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN'), O = 8, rid = () => Math.random().toString(36).slice(2, 9) + gioSv().toString(36).slice(-3);
 let D = null;   // bàn đang mở: { id, n, cls, bot, tid, A: phần của mình, B: phần của người kia }

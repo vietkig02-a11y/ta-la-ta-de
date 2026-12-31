@@ -8,10 +8,10 @@
 //  · Đang chơi mà máy khác lưu đè (409) thì máy này ngừng gửi và báo tải lại trang, không tự ghi đè lên nhau
 //  Trạng thái tt: 'cho' chưa so được với máy chủ · 'ok' · 'lech' máy khác vừa lưu · 'het' phiên hết hạn · 'tuchoi' máy chủ không nhận bản lưu
 // ============================================================
-import { KIN } from './hk.js?v=686272';
-import { OL_GOOGLE_ID, OL_CLOUD, OL_MUA } from './olcfg.js?v=686272';
-import { khoDoc, khoGhi, khoXoa, khoSo, khoSan, khoDong, khoDaXoa } from './olkho.js?v=686272';
-import { datGio } from './olgio.js?v=686272';
+import { KIN } from './hk.js?v=686640';
+import { OL_GOOGLE_ID, OL_CLOUD, OL_MUA } from './olcfg.js?v=686640';
+import { khoDoc, khoGhi, khoXoa, khoSo, khoSan, khoDong, khoDaXoa } from './olkho.js?v=686640';
+import { datGio } from './olgio.js?v=686640';
 
 const CLOUD = String(OL_CLOUD || '').replace(/\/+$/, ''), O = 3; let NHIP = 240000;
 export const ggOn = () => !!(OL_GOOGLE_ID && CLOUD), mkOn = () => !!CLOUD;

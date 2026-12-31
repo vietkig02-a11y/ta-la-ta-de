@@ -1,9 +1,9 @@
 // Nhiệm vụ và lưu game: trạng thái chỉ gồm cờ, đếm và cấp kỹ năng (ID), không chép dữ liệu thiết kế.
-import { KIN } from './hk.js?v=686272';
-import './data.js?v=686272';
-import { OL_MUA, OL_BOT, OL_BANG } from './olcfg.js?v=686272';
-import { khoDoc, khoGhi, khoXoa, khoGap } from './olkho.js?v=686272';
-import { gioSv, gioThat } from './olgio.js?v=686272';
+import { KIN } from './hk.js?v=686640';
+import './data.js?v=686640';
+import { OL_MUA, OL_BOT, OL_BANG } from './olcfg.js?v=686640';
+import { khoDoc, khoGhi, khoXoa, khoGap } from './olkho.js?v=686640';
+import { gioSv, gioThat } from './olgio.js?v=686640';
 
 const KEY = 'talatade_save_v3';
 const KEY_OL = 'talatade_online_v2';   // BẢN ONLINE: tiến trình riêng, không đụng bản lưu cốt truyện (offline)

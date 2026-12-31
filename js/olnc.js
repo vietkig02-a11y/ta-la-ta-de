@@ -8,15 +8,15 @@
 //  · Lên cấp bằng Chân Nguyên: tự ngưng tụ theo thời gian và khi đánh quái vừa cấp, đan điền có hạn nên phải dùng đều. Mỗi 10 cấp có bình cảnh, cần Tâm Ngộ (thắng tâm ma).
 //  o.nc = { a: { mã: cấp }, r: [5 mã], cn: chân nguyên, t: mốc giờ }
 // ============================================================
-import { gioSv } from './olgio.js?v=686272';
-import { KIN } from './hk.js?v=686272';
-import { W, H, bus, input } from './core.js?v=686272';
-import { ui, button, toast, note } from './ui.js?v=686272';
-import { save } from './quest.js?v=686272';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=686272';
-import { art, cell } from './olart.js?v=686272';
-import { olRefresh } from './online.js?v=686272';
-import { ngmOf, useNg, pvpRoom } from './olng.js?v=686272';
+import { gioSv } from './olgio.js?v=686640';
+import { KIN } from './hk.js?v=686640';
+import { W, H, bus, input } from './core.js?v=686640';
+import { ui, button, toast, note } from './ui.js?v=686640';
+import { save } from './quest.js?v=686640';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=686640';
+import { art, cell } from './olart.js?v=686640';
+import { olRefresh } from './online.js?v=686640';
+import { ngmOf, useNg, pvpRoom } from './olng.js?v=686640';
 
 export const NC_LV = 30, NC_STEP = 4, NC_MAX = 50;
 export const EL = { kim: { n: 'Kim', c: [235, 225, 190] }, moc: { n: 'Mộc', c: [120, 225, 120] }, thuy: { n: 'Thủy', c: [100, 180, 255] }, hoa: { n: 'Hỏa', c: [255, 120, 80] }, tho: { n: 'Thổ', c: [230, 180, 100] } };
