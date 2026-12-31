@@ -1,12 +1,12 @@
 // LINH THÚ (nở ngẫu nhiên từ trứng, thăng cấp, theo chủ đánh địch) và bộ tải các tờ khung hình lớn. Tọa kỵ ở olthu.js.
 // Linh thú lấy từ các linh vật trong truyện: năm Diễm quỷ, Thanh Nhi hóa cú, Thanh Nga, Ma Xà, Thiên Kình, Thanh Giao, Hỏa Long Lân, Phượng Hoàng, Nguyên Linh.
-import { KIN } from './hk.js?v=698482';
-import { assets, bitmap, lay } from './core.js?v=698482';
-import './data.js?v=698482';
-import './combat.js?v=698482';
-import { FONT } from './ui.js?v=698482';
-import './quest.js?v=698482';
-import { Atlas } from './sprites.js?v=698482';
+import { KIN } from './hk.js?v=703103';
+import { assets, bitmap, lay } from './core.js?v=703103';
+import './data.js?v=703103';
+import './combat.js?v=703103';
+import { FONT } from './ui.js?v=703103';
+import './quest.js?v=703103';
+import { Atlas } from './sprites.js?v=703103';
 
 const INK = '#f3e9d2';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -61,14 +61,14 @@ export const EGGS = [
 
 // ---------- vẽ ----------
 const petCell = i => { const im = assets.img.pets; if (!im) return null; const c = im.width / 4; return [im, (i % 4) * c, Math.floor(i / 4) * c, c]; };
-function drawPet(ctx, a) {
-  const P = PB[a.pet.id], c = petCell(P.i); let top = 0; const s = a.sz || 64 + 6 * P.q + a.pet.lv * 0.6, bob = Math.abs(Math.sin(a.hop)) * 8, lg = a.lunge > 0 ? a.face * 16 : 0;
+function drawPet(ctx, a) {   // máy kia có linh thú mà bản đang mở chưa biết thì bỏ qua
+  const P = PB[a.pet.id]; if (!P) return; const c = petCell(P.i); let top = 0; const s = a.sz || 64 + 6 * P.q + a.pet.lv * 0.6, bob = Math.abs(Math.sin(a.hop)) * 8, lg = a.lunge > 0 ? a.face * 16 : 0;
   ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, s * 0.32, s * 0.1, 0, 0, 7); ctx.fill();
   if (!a.col && P.q >= 3) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(a.x, a.y - s * 0.4, 2, a.x, a.y - s * 0.4, s * 0.6); g.addColorStop(0, rgb(PET_Q[P.q].col, 0.35)); g.addColorStop(1, rgb(PET_Q[P.q].col, 0)); ctx.fillStyle = g; ctx.fillRect(a.x - s, a.y - s * 1.2, s * 2, s * 1.4); ctx.globalCompositeOperation = 'source-over'; }
   // model linh thú 8 hướng (assets/pets, tải khi cần); chưa có thì dùng ảnh tĩnh cũ
   const PA = (P.q < 4 || a.sz) && petAtlas('pe_' + P.id);
-  if (PA) { const d = a.dir || 0, v = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]][d], lk = a.lunge > 0 ? 16 : 0, fly = P.id === 'thanhnga' || P.id === 'thanhnhi' || P.id === 'thienkinh' || P.id === 'phuonghoang' || P.id === 'nguyenlinh' ? Math.sin(a.t * 3) * 5 - 8 : 0, hit = a.lunge > 0 && PA.m.anims.attack ? 'attack' : 'walk'; top = 1.25 * s - fly;
-    PA.draw(ctx, hit, d, hit === 'attack' ? 3 : a.movT > 0 ? a.hop : fly ? a.t * 6 : 0, a.x + v[0] * lk, a.y + v[1] * lk * 0.5 + fly, s * 1.25 / (PA.m.h * (PA.m.res || 1))); }
+  if (PA) { const d = a.dir || 0, v = [[0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7], [1, 0], [0.7, 0.7]][d], lk = a.lunge > 0 ? 16 : 0, fly = P.id === 'thanhnga' || P.id === 'thanhnhi' || P.id === 'thienkinh' || P.id === 'phuonghoang' || P.id === 'nguyenlinh' || P.id === 'lyngu' ? Math.sin(a.t * 3) * 5 - 8 : 0, toc = PA.m.toc || 1, hit = a.lunge > 0 && PA.m.anims.attack ? 'attack' : PA.m.anims.idle && !fly && !(a.movT > 0) ? 'idle' : 'walk';   // toc: tờ tám khung chạy nhanh hơn tờ bốn khung cho kịp nhịp top = 1.25 * s * (PA.m.tk || 1) - fly;
+    PA.draw(ctx, hit, d, hit === 'attack' ? 3 : a.movT > 0 ? a.hop * toc : fly ? a.t * 6 : 0, a.x + v[0] * lk, a.y + v[1] * lk * 0.5 + fly, s * 1.25 / (PA.m.h * (PA.m.res || 1))); }
   else if (c) { ctx.translate(a.x + lg, a.y - bob); if (a.face < 0) ctx.scale(-1, 1); ctx.drawImage(c[0], c[1], c[2], c[3], c[3], -s / 2, -s * 0.92, s, s); }
   else { ctx.fillStyle = rgb(PET_Q[P.q].col); ctx.beginPath(); ctx.arc(a.x, a.y - 20 - bob, 16, 0, 7); ctx.fill(); }
   ctx.restore();

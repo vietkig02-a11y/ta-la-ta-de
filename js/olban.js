@@ -4,22 +4,22 @@
 //  · Bấm vào người trên bản đồ: xem đồ, mời đội, giao dịch, đạo lữ, nhắn riêng · lời mời hiện giữa màn hình
 //  · Vài dòng trò chuyện mới nhất hiện mờ trên màn hình, tự tắt
 // ============================================================
-import { KIN } from './hk.js?v=698482';
-import { W, H, bus, gfx } from './core.js?v=698482';
-import { ui, button, toast, portrait } from './ui.js?v=698482';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=698482';
-import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=698482';
-import { OL_CLASSES } from './oldata.js?v=698482';
-import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=698482';
-import { openAct } from './olinst.js?v=698482';
-import { askLine } from './olnhap.js?v=698482';
-import { moSv, svNow, svTen } from './olsv.js?v=698482';
-import { save } from './quest.js?v=698482';
-import { cell } from './olart.js?v=698482';
-import { toi, ketDuyen, khacGioi } from './olyen.js?v=698482';
-import { moGiaoDich } from './olgd.js?v=698482';
-import { thachDau } from './oltithi.js?v=698482';
-import { coBot } from './olcfg.js?v=698482';
+import { KIN } from './hk.js?v=703103';
+import { W, H, bus, gfx } from './core.js?v=703103';
+import { ui, button, toast, portrait } from './ui.js?v=703103';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=703103';
+import { NET, netOn, peers, peer, mates, isMate, say, noiO, toFast, phong, myId, chatPush } from './olnet.js?v=703103';
+import { OL_CLASSES } from './oldata.js?v=703103';
+import { teamOf, teamToggle, autoTeam, inspectBot } from './olbot.js?v=703103';
+import { openAct } from './olinst.js?v=703103';
+import { askLine } from './olnhap.js?v=703103';
+import { moSv, svNow, svTen } from './olsv.js?v=703103';
+import { save } from './quest.js?v=703103';
+import { cell } from './olart.js?v=703103';
+import { toi, ketDuyen, khacGioi } from './olyen.js?v=703103';
+import { moGiaoDich } from './olgd.js?v=703103';
+import { thachDau } from './oltithi.js?v=703103';
+import { coBot } from './olcfg.js?v=703103';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = c => `rgb(${c.join(',')})`;
 export const CH = { w: ['Thế giới', '#f3e9d2'], c: ['Bang', '#9fe68a'], p: ['Đội', '#9fd8ff'], m: ['Riêng', '#ffb0e0'], s: ['Tin', '#ffe28a'] };

@@ -5,15 +5,15 @@
 //  · Số người đang chơi và độ trễ hỏi thẳng máy chủ (đường /dem), không cần vào phòng
 //  Tờ olu_svic.webp: 2×2 huy hiệu Thanh Long · Chu Tước · Bạch Hổ · Huyền Vũ
 // ============================================================
-import { KIN, LOCAL } from './hk.js?v=698482';
-import { W, H } from './core.js?v=698482';
-import { ui, button, toast } from './ui.js?v=698482';
-import { panel, txt, INK } from './olui.js?v=698482';
-import { art, cell, cover } from './olart.js?v=698482';
-import { OL_SERVER, OL_MUA, OL_DOT } from './olcfg.js?v=698482';
-import { webOf } from './olmq.js?v=698482';
-import { datGio } from './olgio.js?v=698482';
-import { HX } from './olx.js?v=698482';
+import { KIN, LOCAL } from './hk.js?v=703103';
+import { W, H } from './core.js?v=703103';
+import { ui, button, toast } from './ui.js?v=703103';
+import { panel, txt, INK } from './olui.js?v=703103';
+import { art, cell, cover } from './olart.js?v=703103';
+import { OL_SERVER, OL_MUA, OL_DOT } from './olcfg.js?v=703103';
+import { webOf } from './olmq.js?v=703103';
+import { datGio } from './olgio.js?v=703103';
+import { HX } from './olx.js?v=703103';
 
 export function urls() {
   if (!LOCAL) return OL_SERVER.split(',').map(u => u.trim()).filter(Boolean);   // trang thật luôn vào đúng máy chủ của game, không ai dụ sang máy chủ khác bằng đường dẫn được

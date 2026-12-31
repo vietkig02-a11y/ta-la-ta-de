@@ -5,14 +5,14 @@
 //  · Mỗi pháp tướng đúng một ảnh đứng yên assets/olph_<mã>: gọi ra thì dâng lên trong cột sáng, hết giờ thì tan. Không gây sát thương riêng, chỉ số cộng thêm nằm ở olsk2.js
 //  · Bộ mới: vẽ tranh, chạy dat32.py rồi thêm một dòng vào PT và KH
 // ============================================================
-import { KIN } from './hk.js?v=698482';
-import { gfx, assets } from './core.js?v=698482';
-import { art } from './olart.js?v=698482';
-import { tranh } from './olmuc2.js?v=698482';
-import { mucVong, mucKieu } from './olmuc.js?v=698482';
-import { COS } from './olcos.js?v=698482';
-import { maCos } from './olvk.js?v=698482';
-import { HX } from './olx.js?v=698482';
+import { KIN } from './hk.js?v=703103';
+import { gfx, assets } from './core.js?v=703103';
+import { art } from './olart.js?v=703103';
+import { tranh } from './olmuc2.js?v=703103';
+import { mucVong, mucKieu } from './olmuc.js?v=703103';
+import { COS } from './olcos.js?v=703103';
+import { maCos } from './olvk.js?v=703103';
+import { HX } from './olx.js?v=703103';
 
 // tên và màu hào quang
 export const PT = {

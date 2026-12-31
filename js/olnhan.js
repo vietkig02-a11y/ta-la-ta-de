@@ -5,13 +5,13 @@
 //    bạc: phần vượt để Thương Hội giữ hộ (o.giu), cộng dần vào túi khi hũ đầy lại · đá, ngọc, phù, linh châu: báo trước để hai bên đổi ít lại
 //  · Chủ game tặng quà qua bàn giao dịch thì kèm phiếu của máy chủ (olgd.js), nhận đủ ngay
 // ============================================================
-import { KIN } from './hk.js?v=698482';
-import { gioSv } from './olgio.js?v=698482';
-import { note } from './ui.js?v=698482';
-import { HX } from './olx.js?v=698482';
-import { ggKiem } from './olgg.js?v=698482';
-import { OL_MO } from './olcfg.js?v=698482';
-import { tomTat, muc, huDay } from './olkiem.js?v=698482';
+import { KIN } from './hk.js?v=703103';
+import { gioSv } from './olgio.js?v=703103';
+import { note } from './ui.js?v=703103';
+import { HX } from './olx.js?v=703103';
+import { ggKiem } from './olgg.js?v=703103';
+import { OL_MO } from './olcfg.js?v=703103';
+import { tomTat, muc, huDay } from './olkiem.js?v=703103';
 
 export const NB = 1, ND = 3, NV = 5;   // thứ tự trong 6 con số máy chủ xét: bạc · đá cường hóa · ngọc + phù + linh châu
 const vn = n => Math.round(n).toLocaleString('vi-VN'), CHUA = 0.97, TRANG = [1, 50, 0, 0, 0, 0];   // chừa 3% cho lệch giờ và phần tự kiếm giữa hai lần gửi

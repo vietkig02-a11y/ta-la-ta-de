@@ -2,8 +2,8 @@
 //  · Cửu Vĩ Hồ: chín đuôi là chín lớp tranh riêng. Tờ tk_ho.webp có hai dáng đuôi, mỗi dáng một vòng 32 khung sóng lông chạy từ gốc tới chóp;
 //    mỗi đuôi một nhịp lệch nhau, đứng yên thì xòe quạt, chạy thì xuôi ra sau, ra đòn thì bung rộng.
 //  · Dấu chân và lửa / lông vũ lơ lửng: assets/olu_tkb_<thú>.webp, 4×4 ô: 8 khung dấu chân, 8 khung vật lơ lửng.
-import { gfx } from './core.js?v=698482';
-import { art } from './olart.js?v=698482';
+import { gfx } from './core.js?v=703103';
+import { art } from './olart.js?v=703103';
 
 const RAD = Math.PI / 180, W2 = Math.PI * 2;
 // góc từng đuôi trên màn hình (độ: 0 sang phải, 90 lên trên) theo năm hướng vẽ (nhìn thẳng, chéo trước, ngang, chéo sau, sau lưng)
@@ -43,7 +43,7 @@ export function veDuoi(g, T, d5, fl, X, Y, s, e, N) {
 export const duoiTruoc = (d5, T) => !!((BANG[T.m.duoi.k] || XOE)[d5] || 0).truoc;
 
 // ---------- DẤU CHÂN và VẬT LƠ LỬNG ----------
-const BUOC = { ho: { nhip: 0.27, to: 92, song: 0.75, bay: 3 }, lan: { nhip: 0.25, to: 96, song: 0.7, bay: 3 }, bang: { nhip: 0.42, to: 170, song: 0.85, bay: 4 } };
+const BUOC = { ho: { nhip: 0.27, to: 92, song: 0.75, bay: 3 }, lan: { nhip: 0.25, to: 96, song: 0.7, bay: 3 }, bang: { nhip: 0.42, to: 170, song: 0.85, bay: 4 }, loc: { nhip: 0.26, to: 90, song: 0.8, bay: 3 }, cungky: { nhip: 0.27, to: 112, song: 0.7, bay: 3 }, quy: { nhip: 0.46, to: 176, song: 0.9, bay: 4 } }, TO = { bang: 1, quy: 1 };
 const o8 = (g, im, i, x, y, w, a) => { const c = im.width / 4; g.globalAlpha = a; g.drawImage(im, (i % 4) * c, Math.floor(i / 4) * c, c, c, x - w / 2, y - w / 2, w, w); };
 export function dauChan(g, id, w, x, y, sc, t, chay, alpha = 1) {   // gọi trước khi vẽ thú
   const B = BUOC[id], im = B && art('olu_tkb_' + id); if (!im || !w) return; const L = w._bc || (w._bc = []), z = L[L.length - 1];
@@ -52,6 +52,6 @@ export function dauChan(g, id, w, x, y, sc, t, chay, alpha = 1) {   // gọi tr�
 }
 export function loLung(g, id, x, y, sc, t, lop, alpha = 1) {   // lop 0: nửa vòng phía sau, 1: phía trước
   const B = BUOC[id], im = B && art('olu_tkb_' + id); if (!im || gfx.low) return; g.save(); const a0 = g.globalAlpha, n = B.bay;
-  for (let i = 0; i < n; i++) { const p = t * 0.16 + i / n, s = Math.sin(p * W2), c = Math.cos(p * W2); if ((s > 0 ? 1 : 0) !== lop) continue; const h = 74 + 30 * Math.sin(t * 0.9 + i * 2.1) + i * 17, r = (id === 'bang' ? 150 : 118) * sc; o8(g, im, 8 + Math.floor(t * 9 + i * 3) % 8, x + c * r, y - h * sc + s * r * 0.3, (id === 'bang' ? 50 : 42) * sc * (1 + 0.14 * s), a0 * alpha * (0.72 + 0.22 * s)); }
+  for (let i = 0; i < n; i++) { const p = t * 0.16 + i / n, s = Math.sin(p * W2), c = Math.cos(p * W2); if ((s > 0 ? 1 : 0) !== lop) continue; const h = 74 + 30 * Math.sin(t * 0.9 + i * 2.1) + i * 17, r = (TO[id] ? 150 : 118) * sc; o8(g, im, 8 + Math.floor(t * 9 + i * 3) % 8, x + c * r, y - h * sc + s * r * 0.3, (TO[id] ? 50 : 42) * sc * (1 + 0.14 * s), a0 * alpha * (0.72 + 0.22 * s)); }
   g.restore();
 }

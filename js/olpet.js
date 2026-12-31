@@ -4,24 +4,24 @@
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; mỗi dòng tiềm năng chứa được bao nhiêu điểm tùy cấp linh thú, cả bốn dòng đều đầy được. Linh châu không khóa, đem bán ở chợ được.
 // · Thôn phệ: cho linh thú ăn trang bị thừa, mỗi món cho năng lượng theo phẩm và bậc; có độ no vơi dần theo giờ và giới hạn mỗi ngày.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import { gioSv, ngayK } from './olgio.js?v=698482';
-import { KIN } from './hk.js?v=698482';
-import './oldata.js?v=698482';
-import { orbTru } from './olkhoa.js?v=698482';
-import { W, H, bus } from './core.js?v=698482';
-import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=698482';
-import { ui, button, toast, note, FONT } from './ui.js?v=698482';
-import { save } from './quest.js?v=698482';
-import { PETS, EGGS, drawPet, addPet } from './pets.js?v=698482';
-import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=698482';
-import { olState } from './online.js?v=698482';
-import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=698482';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=698482';
-import { panel, txt, gbar } from './olui.js?v=698482';
-import { linhIcon, cell } from './olart.js?v=698482';
-import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=698482';
-import { serverNews, loanTin, askBox } from './olbao.js?v=698482';
-import { tach } from './olngu.js?v=698482';
+import { gioSv, ngayK } from './olgio.js?v=703103';
+import { KIN } from './hk.js?v=703103';
+import './oldata.js?v=703103';
+import { orbTru } from './olkhoa.js?v=703103';
+import { W, H, bus } from './core.js?v=703103';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=703103';
+import { ui, button, toast, note, FONT } from './ui.js?v=703103';
+import { save } from './quest.js?v=703103';
+import { PETS, EGGS, drawPet, addPet } from './pets.js?v=703103';
+import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=703103';
+import { olState } from './online.js?v=703103';
+import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=703103';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=703103';
+import { panel, txt, gbar } from './olui.js?v=703103';
+import { linhIcon, cell } from './olart.js?v=703103';
+import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=703103';
+import { serverNews, loanTin, askBox } from './olbao.js?v=703103';
+import { tach } from './olngu.js?v=703103';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
@@ -128,7 +128,7 @@ export function olPetTick(game, dt) {
   if (l > 8) { const k = Math.min(l, sp * dt * (l > 500 ? 3 : 1)); a.x += dx / l * k; a.y += dy / l * k; if (Math.abs(dx) > 3) a.face = dx < 0 ? -1 : 1; a.dir = dir8(dx, dy); a.hop += dt * 10; a.movT = 0.15; }
   a.movT = (a.movT || 0) - dt; if (l > 900) { a.x = p.x - 60; a.y = p.y + 20; }
   if (tg && a.cd <= 0 && Math.hypot(tg.x - a.x, (tg.y - a.y) * 1.3) < 95) {
-    a.cd = 1.2; a.lunge = 0.18; a.dir = dir8(tg.x - a.x, tg.y - a.y); if (KIN.__olDmg(tg, 0, p, { olK: petHit(pet.lv), stagger: 0.15, pet: 1 })) petProc(pet.id, pet.lv, tg, p);
+    a.cd = 1.2; a.lunge = 0.18; a.dir = dir8(tg.x - a.x, tg.y - a.y); if (KIN.__olDmg(tg, 0, p, { olK: petHit(pet.lv), stagger: 0.15, pet: 1 })) { petProc(pet.id, pet.lv, tg, p); if (E.nuot) KIN.__olPetNuot(game, p, tg); }
     if (E.el && PFX[E.el]) pfx(E.el, tg.x, tg.y - 45, { s: fitS(E.el, 95), world: true, speed: 1.3 });
   }
   if (a.lunge > 0) a.lunge -= dt;
@@ -138,7 +138,7 @@ const dir8 = (dx, dy) => { const a = Math.atan2(dy, dx); return [6, 7, 0, 1, 2, 
 // ---------- BẢNG LINH THÚ (U) ----------
 const box = (ctx, x, y, w, h, on, r = 10) => { ctx.fillStyle = on ? 'rgba(255,214,130,0.17)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); if (on) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 2; ctx.stroke(); } };
 function petPreview(ctx, id, lv, x, y, sc = 1, turn = true) { const t = performance.now(), a = { isPet: true, noName: 1, pet: { id, lv }, x: 0, y: 0, face: 1, hop: t / 120, dir: turn ? Math.floor(t / 1200) % 8 : 0, t: 0, movT: 0.1 }; ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); drawPet(ctx, a); ctx.restore(); }
-const petArt = (ctx, id, cx, by, h) => { const i = PB[id].i; if (!(i < 12 ? cell(ctx, 'olu_pets', 4, 4, i, cx, by, h, { py: 0.965 }) : i < 16 ? cell(ctx, 'olu_pets2', 4, 1, i - 12, cx, by, h, { py: 0.965 }) : cell(ctx, 'olu_pets3', 4, 1, i - 16, cx, by, h, { py: 0.965 }))) petPreview(ctx, id, 1, cx, by, h / 100, false); };
+const petArt = (ctx, id, cx, by, h) => { const i = PB[id].i; if (!(i < 12 ? cell(ctx, 'olu_pets', 4, 4, i, cx, by, h, { py: 0.965 }) : i < 16 ? cell(ctx, 'olu_pets2', 4, 1, i - 12, cx, by, h, { py: 0.965 }) : i < 20 ? cell(ctx, 'olu_pets3', 4, 1, i - 16, cx, by, h, { py: 0.965 }) : cell(ctx, 'olu_pets4', 4, 1, i - 20, cx, by, h, { py: 0.965 }))) petPreview(ctx, id, 1, cx, by, h / 100, false); };
 const eggArt = (ctx, t, cx, cy, h) => cell(ctx, 'olu_pets', 4, 4, 12 + t, cx, cy, h);
 export function drawPetPanel(ctx, game) {
   const st = game.state, o = pstate(st), w = 1200, h = 676, x = W / 2 - w / 2, y = H / 2 - h / 2, now = performance.now(); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.98 });
@@ -195,9 +195,9 @@ function drawTuLinh(ctx, game, o, x, y, w, h) {
 }
 // ĐỒ GIÁM: mọi linh thú, hiệu ứng và tỉ lệ nở
 function drawDex(ctx, o, x, y, w, h) {
-  const t = ui.petEgg ?? 2, O1 = eggOdds(t), own = new Set(o.pets.list.map(p => p.id)); txt(ctx, 'Tỉ lệ nở theo trứng', x + 470, y + 41, 14.5, INK); EGGS.forEach((E, i) => button(ctx, E.name.replace(' Thú Noãn', ''), x + 620 + i * 92, y + 18, 86, 32, () => { ui.petEgg = i; }, { size: 13.5, primary: i === t }));
-  [...PIDS].sort((a, b) => OPET[a].w - OPET[b].w).forEach((id, i) => { const cw = 285, ch = 142, cx = x + 22 + (i % 4) * (cw + 6), cy = y + 70 + Math.floor(i / 4) * (ch + 6), C = colOf(id), has = own.has(id); ctx.fillStyle = has ? rgb(C, 0.14) : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 10); ctx.fill(); ctx.strokeStyle = rgb(C, has ? 0.8 : 0.3); ctx.lineWidth = has ? 2 : 1; ctx.stroke(); petArt(ctx, id, cx + 48, cy + 104, 88); txt(ctx, `${(O1[id] * 100).toFixed(O1[id] < 0.01 ? 2 : 1).replace('.', ',')}%`, cx + 48, cy + 126, 13.5, '#ffd76a', { align: 'center', bold: true });
-    txt(ctx, PB[id].name, cx + 100, cy + 26, 15.5, rgb(C), { bold: true, max: cw - 108 }); txt(ctx, OPET[id].tag + (OPET[id].ty === 'a' ? ' · khi ra đòn' : ' · bị động'), cx + 100, cy + 46, 12.5, '#ffe9b0', { max: cw - 108 }); wrapL(ctx, petSay(id, PET_MAXLV), cx + 100, cy + 68, cw - 112, 13, 17, INK, 4); if (has) txt(ctx, '✓ đã có', cx + cw - 10, cy + ch - 10, 12, '#9fe68a', { align: 'right', bold: true }); });
+  const t = ui.petEgg ?? 2, O1 = eggOdds(t), own = new Set(o.pets.list.map(p => p.id)); txt(ctx, 'Tỉ lệ nở:', x + 680, y + 41, 14.5, INK); EGGS.forEach((E, i) => button(ctx, E.name.replace(' Thú Noãn', ''), x + 750 + i * 94, y + 18, 88, 32, () => { ui.petEgg = i; }, { size: 13.5, primary: i === t }));
+  [...PIDS].sort((a, b) => OPET[a].w - OPET[b].w).forEach((id, i) => { const cw = 285, ch = 114, cx = x + 22 + (i % 4) * (cw + 6), cy = y + 70 + Math.floor(i / 4) * (ch + 5), C = colOf(id), has = own.has(id); ctx.fillStyle = has ? rgb(C, 0.14) : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 10); ctx.fill(); ctx.strokeStyle = rgb(C, has ? 0.8 : 0.3); ctx.lineWidth = has ? 2 : 1; ctx.stroke(); petArt(ctx, id, cx + 48, cy + 88, 78); txt(ctx, `${(O1[id] * 100).toFixed(O1[id] < 0.01 ? 2 : 1).replace('.', ',')}%`, cx + 48, cy + 105, 13.5, '#ffd76a', { align: 'center', bold: true });
+    txt(ctx, PB[id].name, cx + 100, cy + 23, 15.5, rgb(C), { bold: true, max: cw - 108 }); txt(ctx, OPET[id].tag + (OPET[id].ty === 'a' ? ' · khi ra đòn' : ' · bị động'), cx + 100, cy + 41, 12.5, '#ffe9b0', { max: cw - 108 - (has ? 52 : 0) }); wrapL(ctx, petSay(id, PET_MAXLV), cx + 100, cy + 60, cw - 108, 12.5, 15.5, INK, 4); if (has) txt(ctx, '✓ đã có', cx + cw - 10, cy + 41, 12, '#9fe68a', { align: 'right', bold: true }); });
 }
 function wrapL(ctx, s, x, y, w, sz, lh, col, n) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = t => { if (i < n) txt(ctx, t, x, y + i * lh, sz, col); i++; }; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { put(l); l = k; } else l = q; } if (l) put(l); }
 function wrap(ctx, s, cx, y, w, sz, lh, col, n) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = t => { if (i < n) txt(ctx, t, cx, y + i * lh, sz, col, { align: 'center' }); i++; }; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { put(l); l = k; } else l = q; } if (l) put(l); }

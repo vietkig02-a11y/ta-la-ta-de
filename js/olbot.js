@@ -5,39 +5,39 @@
 //  · Hero: thực thể biết đánh (đủ 8 chiêu của hệ), dùng cho thách đấu, phó bản tổ đội, bang chiến, Đăng Tiên Lộ
 //  Luôn ghi rõ là "máy": đây không phải người chơi thật. Bật tắt ở olcfg.js (OL_BOT, coBot); lúc tắt thì phần Hero ở đây vẫn dùng cho người gác ải, tâm ma, kẻ bị truy nã…
 // ============================================================
-import { gioSv } from './olgio.js?v=698482';
-import { KIN } from './hk.js?v=698482';
-import { mucAura, mucKieu, mucSau } from './olmuc.js?v=698482';
-import { phuCalc } from './olphu.js?v=698482';
-import { ccOf, ccSet, fleeDir } from './olcc.js?v=698482';
-import { OPET } from './olpetd.js?v=698482';
-import { gfx, dir8, W, H, bus } from './core.js?v=698482';
-import { Actor, atlases } from './entities.js?v=698482';
-import { idlePose } from './sprites.js?v=698482';
-import { addText, addFx, PFX, tickStatus, isStunned, MAU_ST } from './combat.js?v=698482';
-import { skBuff, skShot, skDon, skPreload2 } from './olskfx.js?v=698482';
-import { BK0, BKN, olBiKy, moiChieu, skLvI, oDoi } from './olsk2.js?v=698482';
-import { shot, bite } from './olfx.js?v=698482';
-import { ui, button, toast, FONT } from './ui.js?v=698482';
-import { o6, mayAo, VK, AO, vaiCua } from './olnghe.js?v=698482';
-import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=698482';
-import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=698482';
-import { powerOf } from './olluat.js?v=698482';
-import { dtHeal } from './oldt.js?v=698482';
-import { olStats, castHit, buffVals, nhanTuDoi, dongDoi, PT_R } from './online.js?v=698482';
-import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura, laCos } from './olvk.js?v=698482';
-import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=698482';
-import { TITLES, drawPlaque } from './oldanh.js?v=698482';
-import { addSpots } from './olnav.js?v=698482';
-import { label } from './nhe.js?v=698482';
-import { ofSetInfo } from './olforge.js?v=698482';
-import { OL_ITEMS } from './oldata.js?v=698482';
-import { extCast } from './olng.js?v=698482';
-import { pillOf } from './olvital.js?v=698482';
-import { healK } from './olpvp.js?v=698482';
-import { goiPT, vePT, ptMa, ptTen, ptTranh } from './olphap.js?v=698482';
-import { coBot, coBot6 } from './olcfg.js?v=698482';
-import { sockets, gk } from './olextra.js?v=698482';
+import { gioSv } from './olgio.js?v=703103';
+import { KIN } from './hk.js?v=703103';
+import { mucAura, mucKieu, mucSau } from './olmuc.js?v=703103';
+import { phuCalc } from './olphu.js?v=703103';
+import { ccOf, ccSet, fleeDir } from './olcc.js?v=703103';
+import { OPET } from './olpetd.js?v=703103';
+import { gfx, dir8, W, H, bus } from './core.js?v=703103';
+import { Actor, atlases } from './entities.js?v=703103';
+import { idlePose } from './sprites.js?v=703103';
+import { addText, addFx, PFX, tickStatus, isStunned, MAU_ST } from './combat.js?v=703103';
+import { skBuff, skShot, skDon, skPreload2 } from './olskfx.js?v=703103';
+import { BK0, BKN, olBiKy, moiChieu, skLvI, oDoi } from './olsk2.js?v=703103';
+import { shot, bite } from './olfx.js?v=703103';
+import { ui, button, toast, FONT } from './ui.js?v=703103';
+import { o6, mayAo, VK, AO, vaiCua } from './olnghe.js?v=703103';
+import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=703103';
+import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=703103';
+import { powerOf } from './olluat.js?v=703103';
+import { dtHeal } from './oldt.js?v=703103';
+import { olStats, castHit, buffVals, nhanTuDoi, dongDoi, PT_R } from './online.js?v=703103';
+import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura, laCos } from './olvk.js?v=703103';
+import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=703103';
+import { TITLES, drawPlaque } from './oldanh.js?v=703103';
+import { addSpots } from './olnav.js?v=703103';
+import { label } from './nhe.js?v=703103';
+import { ofSetInfo } from './olforge.js?v=703103';
+import { OL_ITEMS } from './oldata.js?v=703103';
+import { extCast } from './olng.js?v=703103';
+import { pillOf } from './olvital.js?v=703103';
+import { healK } from './olpvp.js?v=703103';
+import { goiPT, vePT, ptMa, ptTen, ptTranh } from './olphap.js?v=703103';
+import { coBot, coBot6 } from './olcfg.js?v=703103';
+import { sockets, gk } from './olextra.js?v=703103';
 
 const WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const FIGHT = { tadiem: 'hf_tadiem', duchongnhan: 'm_dhn1', tantamtu: 'tantamtu2', tadaouan: 'cb_tadaouan', nguykhisuong: 'cb_nguykhisuong', covandao: 'm_cvd' };
@@ -231,7 +231,7 @@ function spawnBots(game, sid) {
   const v6 = BT.b6 ? vaiCua(game.state.ol) : '', VK6 = OL_SAFE[sid] || !v6 ? VK : v6 === 'cuop' ? ['cuop'] : ['thuong', 'hiep'];   // ngoài thành: người phe bên kia do olbuon.js lo (đánh được), ở đây chỉ còn người cùng phe
   for (const [x, y] of BT.b6 && !OL_SAFE[sid] ? S.slice(0, 3) : S) { const j = VK.indexOf(VK6[BT.L.length % VK6.length]); let id = 1 + Math.floor(r() * 90), k = 0; while (used.has(id) || BT.b6 && gfx.touch && k++ < 60 && /^(tadiem|covandao)$/.test(nameOf(id).cls) !== (j !== 1)) id = id % 90 + 1; used.add(id);   // điện thoại ở Khu 6: mỗi nghề chỉ một dáng nam hoặc nữ cho nhẹ bộ nhớ
     const h0 = botAt(id, me), w = new Wander(BT.b6 ? mayAo(h0, VK[j]) : h0, x, y);   // Khu 6: người qua lại đều mặc áo nghề, ba nghề chia đều
-    if (BT.b6) { BT.L.push(w); continue; } if (w.h.lv >= 30 && id % 4 === 1) w.mt = w.h.lv >= 45 ? w.h.lv >= 60 && id % 5 < 3 ? ['rong', 'ho', 'lan', 'bang'][(id >> 2) % 4] : ['hac', 'sutu', 'phuong', 'ngukiem'][id % 7 % 4] : 'ngukiem'; BT.L.push(w); }
+    if (BT.b6) { BT.L.push(w); continue; } if (w.h.lv >= 30 && id % 4 === 1) w.mt = w.h.lv >= 45 ? w.h.lv >= 60 && id % 5 < 3 ? ['rong', 'ho', 'lan', 'bang', 'cungky', 'quy'][(id >> 2) % 6] : ['hac', 'sutu', 'phuong', 'ngukiem', 'loc'][id % 7 % 5] : 'ngukiem'; BT.L.push(w); }
 }
 KIN.__olBotActors = () => BT.L;
 export function drawBotLabels(ctx, game) {

@@ -6,29 +6,29 @@
 //  Mã tặng (qua-…): ai có mã cũng nhập được, mỗi nhân vật nhận mỗi mã một lần, quà khóa theo người, không cần tài khoản chủ game, không ảnh hưởng xếp hạng. Thêm mã mới = thêm một dòng vào bảng TANG. Tặng nhiều bạc thì cộng bằng nhanBac (js/olnhan.js), đừng cộng thẳng: tăng vọt quá mức máy chủ sẽ không nhận bản lưu
 //  Không mã nào cộng điểm tiềm năng. Mã cũ admin9 tới admin14 đã gộp vào tám mã này
 // ============================================================
-import { KIN } from './hk.js?v=698482';
-import { bus } from './core.js?v=698482';
-import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=698482';
-import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=698482';
-import { so } from './olwdiem.js?v=698482';
-import { givePhu, PHU } from './olphu.js?v=698482';
-import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=698482';
-import { ORBS, orbsOf } from './olpet.js?v=698482';
-import { khoaNhip, khoaDoi } from './olkhoa.js?v=698482';
-import { hanhQua } from './olhanh.js?v=698482';
-import { giftAdmin5 } from './olng.js?v=698482';
-import { giveCos, COS, cosHop, moHetCos } from './olcos.js?v=698482';
-import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=698482';
-import { olGainExp } from './online.js?v=698482';
-import { matsOf, giveMat, allMats } from './olbreak.js?v=698482';
-import { matNeed } from './olpham.js?v=698482';
-import { K2_MS } from './olcity.js?v=698482';
-import { resetAct } from './olreset.js?v=698482';
-import { vdThu, VD_LV } from './olvdai.js?v=698482';
-import { save } from './quest.js?v=698482';
-import { thuDuoc, chuGame } from './olgg.js?v=698482';
-import { BKN, olBiKy, sk2Of } from './olsk2.js?v=698482';
-import { skPreload2 } from './olskfx.js?v=698482';
+import { KIN } from './hk.js?v=703103';
+import { bus } from './core.js?v=703103';
+import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=703103';
+import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=703103';
+import { so } from './olwdiem.js?v=703103';
+import { givePhu, PHU } from './olphu.js?v=703103';
+import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=703103';
+import { ORBS, orbsOf } from './olpet.js?v=703103';
+import { khoaNhip, khoaDoi } from './olkhoa.js?v=703103';
+import { hanhQua } from './olhanh.js?v=703103';
+import { giftAdmin5 } from './olng.js?v=703103';
+import { giveCos, COS, cosHop, moHetCos } from './olcos.js?v=703103';
+import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=703103';
+import { olGainExp } from './online.js?v=703103';
+import { matsOf, giveMat, allMats } from './olbreak.js?v=703103';
+import { matNeed } from './olpham.js?v=703103';
+import { K2_MS } from './olcity.js?v=703103';
+import { resetAct } from './olreset.js?v=703103';
+import { vdThu, VD_LV } from './olvdai.js?v=703103';
+import { save } from './quest.js?v=703103';
+import { thuDuoc, chuGame } from './olgg.js?v=703103';
+import { BKN, olBiKy, sk2Of } from './olsk2.js?v=703103';
+import { skPreload2 } from './olskfx.js?v=703103';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), them = (o, L, n) => { for (const k of L) o.items[k] = (o.items[k] || 0) + n; }, capDo = (o, T, sl) => ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1);
 // toàn bộ phù (đủ 5 cấp, cả lá đã tinh luyện), ngọc, linh châu, mỗi thứ 999, không khóa
@@ -54,7 +54,7 @@ const QUA = {
   },
   admin4: game => { const [N, a, b] = KIN.__olPhuNgoc(game); return `Nhận ${N} lá mỗi loại phù (${a} loại, đủ 5 cấp, cả lá đã tinh luyện), ${N} viên mỗi loại ngọc (${b} loại, cấp 1 tới ${GEM_MAX}) và ${N} mỗi loại linh châu. Tất cả không khóa.`; },
   admin5: game => {
-    const st = game.state, o = st.ol, g = ogState(st), T = ogTierOfLv(o.lv), B = KIN.__olBangThu(game); B.mo = { ...(B.mo || {}), hac: 1, sutu: 1, ho: 1, phuong: 1, lan: 1, rong: 1, bang: 1 }; KIN.__olPetTest(o); o.pets.eggs[3] = (o.pets.eggs[3] || 0) + 3; const p = KIN.__olPetMax(o), t = KIN.__olThuMax(o); KIN.__olPbTest(o);
+    const st = game.state, o = st.ol, g = ogState(st), T = ogTierOfLv(o.lv), B = KIN.__olBangThu(game); B.mo = { ...(B.mo || {}), hac: 1, sutu: 1, ho: 1, phuong: 1, lan: 1, rong: 1, bang: 1, loc: 1, cungky: 1, quy: 1 }; KIN.__olPetTest(o); o.pets.eggs[3] = (o.pets.eggs[3] || 0) + 3; const p = KIN.__olPetMax(o), t = KIN.__olThuMax(o); KIN.__olPbTest(o);
     for (let i = 0; i < 20; i++) g.bag.push(ogMake(st, OG_SLOTS[i % OG_SLOTS.length][0], Math.max(1, T - 1 - i % 2), i % 4, { cls: OL_CLASS_IDS[Math.floor(Math.random() * OL_CLASS_IDS.length)], bd: i % 2 }));
     return `${p} ${t}, mở đủ thú cưỡi của bang. Thêm 5 trứng hiếm nhất, 20 món đồ thừa cho linh thú ăn và nguyên liệu chế tạo, nâng cấp, thức tỉnh pháp bảo vài lần. Ấp thêm trứng thì nhập lại để linh thú mới đạt tối đa.`;
   },
