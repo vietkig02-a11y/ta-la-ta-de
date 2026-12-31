@@ -4,15 +4,15 @@
 //  · Trong lúc gục: kéo màn hình (hoặc nút di chuyển, W A S D) để đưa mắt đi khắp bản đồ. Bấm "Hồi sinh" mới hiện bảng hồi sinh (olsinh.js)
 //  Tranh: olu_bia (4 khung lửa × 2 hàng: bia đá, bia ma)
 // ============================================================
-import { KIN } from './hk.js?v=687506';
-import { W, H, bus, input, gfx } from './core.js?v=687506';
-import { ui, button } from './ui.js?v=687506';
-import { addFx } from './combat.js?v=687506';
-import { panel, txt, DIM } from './olui.js?v=687506';
-import { art, cell } from './olart.js?v=687506';
-import { HX } from './olx.js?v=687506';
-import { olBranch } from './oldata.js?v=687506';
-import { netActors } from './olnet.js?v=687506';
+import { KIN } from './hk.js?v=688513';
+import { W, H, bus, input, gfx } from './core.js?v=688513';
+import { ui, button } from './ui.js?v=688513';
+import { addFx } from './combat.js?v=688513';
+import { panel, txt, DIM } from './olui.js?v=688513';
+import { art, cell } from './olart.js?v=688513';
+import { HX } from './olx.js?v=688513';
+import { olBranch } from './oldata.js?v=688513';
+import { netActors } from './olnet.js?v=688513';
 
 const G = () => KIN.__tldGame, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const MOC = 0.7, GIU = 16000, DAU = { duel: 1, vodai: 1, tamma: 1, thi: 1 }, RONG = 128;   // gục bao lâu thì bia mọc · bia của đạo hữu máy đứng bao lâu · bề ngang bia

@@ -1,8 +1,9 @@
 // KIỂM BẢN LƯU (bản Online): máy chủ tự xét từng nhân vật máy chơi gửi lên, vì dữ liệu nằm trên máy người chơi thì người rành lập trình vẫn sửa được
 //  · luat(l)            số có đúng luật game không: cấp theo số lần đột phá, điểm tiềm năng, điểm kỹ năng, dòng trang bị, linh thú, pháp bảo, tâm pháp… → câu lý do, '' là ổn
 //  · tomTat(l)          những con số cần nhớ để so với lần sau
-//  · tang(T, cu, moi, phut, lau)  lớn lên có nhanh quá mức không: mỗi thứ có một "hũ" phần được phép tăng, dùng tới đâu vơi tới đó, đầy lại dần theo thời gian → câu lý do, '' là ổn (và hũ T được trừ)
-//  Ngưỡng để rộng hơn hẳn người chơi thật giỏi nhất (đo 31/12/2026: nhân vật rất mạnh, đủ mọi hệ số, cấp 30 lên 2–4 cấp mỗi phút, cấp 62 lên 0,1–0,25 cấp mỗi phút, bạc 2–5 triệu mỗi giờ).
+//  · tang(T, cu, moi, phut)  lớn lên có nhanh quá mức không: mỗi thứ có một "hũ" phần được phép tăng, dùng tới đâu vơi tới đó, đầy lại dần theo thời gian → câu lý do, '' là ổn (và hũ T được trừ)
+//  Ngưỡng để rộng hơn hẳn người chơi thật giỏi nhất tự kiếm được (đo 31/12/2026, nhân vật mạnh nhất từng cấp: 0,6 cấp mỗi phút ở cấp 20, 0,03 ở cấp 62; bạc 2–13 nghìn, đá 10–25, ngọc và phù 1–5 mỗi phút, chưa kể nhóm và hệ số).
+//  Phần nhận từ người khác (chợ, giao dịch, vòng quay) có thể lớn hơn hũ: máy chơi biết trước còn nhận được bao nhiêu (js/olnhan.js dùng chung tệp này) nên giữ phần dư lại rồi cộng dần, người chơi thật không bao giờ vượt. Chủ game tặng đồ thì có phiếu (taikhoan.js)
 //  Đổi luật trong game (điểm mỗi cấp, quà thăng cấp, dòng phụ trang bị, trần cấp…) thì sửa cả ở đây; tools/dang.py so hai bên mỗi lần đăng
 export const SO = {
   maxlv: 100, cap1: 50, cap2: 90, ptsLv: 5, skLv: 2, dpPts: [40, 66], tayTuy: 25,                                       // oldata.js: OL_MAXLV, OL_CAP1, OL_CAP2, OL_RULE · điểm thưởng lớn nhất của hai lần đột phá · số Tẩy Tủy Đan
@@ -38,23 +39,29 @@ export function luat(l) {
   for (const b of day(vat(l.phb) && l.phb.list)) if (vat(b)) { if (!trong(b.lv ?? 1, 0, S.pb) || !trong(b.b ?? 5, 0, 10.5) || day(b.r).some(v => !trong(v, 0, 0.13))) return 'pháp bảo có trị số không thể có'; }
   if (vat(l.nc) && vat(l.nc.a) && Object.values(l.nc.a).some(v => !trong(v ?? 0, 0, S.nc))) return 'tâm pháp vượt cấp tối đa';
   if (vat(l.nh)) { if (vat(l.nh.cp) && Object.values(l.nh.cp).some(v => !trong(v ?? 0, 0, S.sk)) || !trong(l.nh.ult ?? 0, 0, S.sk)) return 'công pháp ngũ hành vượt cấp tối đa'; }
+  if (!trong(l.giu ?? 0, 0, 1e13) || !(ngoai(l).bac < 1e13)) return 'bạc đang giữ hộ không hợp lệ';
   for (const k of ['items', 'gems', 'phu', 'orbs', 'mats', 'mounts']) if (vat(l[k]) && Object.values(l[k]).some(v => so(v) && !(v >= 0 && v <= 1e6))) return 'số lượng vật phẩm không hợp lệ';
   return '';
 }
 
-export const tomTat = l => ({ v: 2, lv: l.lv, gold: n0(l.gold), id: typeof l.nid === 'string' ? l.nid.slice(0, 24) : '',
-  x: [Math.round((l.lv + Math.min(1, n0(l.exp) / can(l.lv))) * 1000) / 1000, n0(l.gold), n0(l.tt), n0(vat(l.gear) && l.gear.stone), day(vat(l.phb) && l.phb.list).reduce((s, b) => s + n0(b && b.lv), 0), Math.round(cong(l.gems) + cong(l.phu) + cong(l.orbs) + 5 * day(vat(l.pets) && l.pets.eggs).reduce((s, v) => s + n0(v), 0))] });
+// hàng và bạc của chính mình đang nằm ngoài túi (sạp ở chợ, bàn giao dịch, tiền cược, tiền chờ mua) vẫn tính là của mình: gỡ về túi thì không phải là "tăng"
+const demDo = (L, k) => day(L).reduce((s, h) => s + (vat(h) && k.includes(h.k) ? Math.max(0, n0(h.n)) : 0), 0);
+const ngoai = l => { const G = vat(l.gdp) && vat(l.gdp.A) ? l.gdp.A : {}, S = vat(l.cho) ? l.cho.sap : [], q = vat(l.quay) ? l.quay : {}, b = (o, k) => vat(o) ? Math.max(0, n0(o[k])) : 0; return { bac: b(l.chp, 'p') + b(G, 'bac') + b(q.n, 'amt') + b(q.v, 'amt') + b(l.cuocGiu, 'b'), da: demDo(G.L, 's') + demDo(S, 's'), vat: demDo(G.L, 'pml') + demDo(S, 'pml') }; };
+export const tomTat = l => { const N = ngoai(l); return { v: 2, lv: l.lv, gold: n0(l.gold), id: typeof l.nid === 'string' ? l.nid.slice(0, 24) : '',
+  x: [Math.round((l.lv + Math.min(1, n0(l.exp) / can(l.lv))) * 1000) / 1000, n0(l.gold) + N.bac, n0(l.tt), n0(vat(l.gear) && l.gear.stone) + N.da, day(vat(l.phb) && l.phb.list).reduce((s, b) => s + n0(b && b.lv), 0), Math.round(cong(l.gems) + cong(l.phu) + cong(l.orbs) + N.vat + 5 * day(vat(l.pets) && l.pets.eggs).reduce((s, v) => s + n0(v), 0))] }; };
 //  thứ tự trong x: cấp (kèm phần lẻ kinh nghiệm) · bạc · tiên thạch · đá cường hóa · tổng cấp pháp bảo · ngọc + phù + linh châu + trứng
-const TEN = ['cấp', 'bạc', 'tiên thạch', 'đá cường hóa', 'cấp pháp bảo', 'ngọc và phù'], HU = [12, 6e7, 600, 2e4, 16, 6000], VAO = [null, 2e5, 1 / 6, 100, 1 / 240, 25];   // hũ đầy · mỗi phút thêm bao nhiêu
+const TEN = ['cấp', 'bạc', 'tiên thạch', 'đá cường hóa', 'cấp pháp bảo', 'ngọc và phù'], BAC = [[40, 6e7, 2e5], [70, 2e8, 5e5], [101, 6e8, 15e5]];   // bạc theo cấp: dưới cấp · hũ đầy · mỗi phút thêm (cấp cao mua bán món đắt hơn)
 const nhanh = lv => lv < 36 ? 10 : lv < 50 ? 4 : 1.2;   // số cấp mỗi phút (kể cả lúc được người cấp cao dắt đi luyện)
-export const huDay = () => HU.slice();
+export const muc = lv => { const [, h, v] = BAC.find(b => lv < b[0]) || BAC[2]; return { hu: [12, h, 600, 2e4, 24, 6000], vao: [0, v, 1 / 6, 100, 1 / 60, 25] }; };   // hũ đầy · mỗi phút thêm bao nhiêu (cấp thì tính riêng theo nhanh())
+export const huDay = (lv = 1) => muc(lv).hu.slice();
 // T: hũ còn lại (đổi tại chỗ) · cu: tóm tắt lần trước, không có thì tính từ nhân vật mới tạo · phut: đã qua bao nhiêu phút
 export function tang(T, cu, moi, phut) {
-  const a = cu ? cu.x : [1, 50, 0, 0, 0, 0], b = moi.x, p = Math.max(0, Math.min(phut, 60 * 24 * 60)), moc = Math.max(1, Math.floor(a[0])), can0 = [];
+  const a = cu ? cu.x : [1, 50, 0, 0, 0, 0], b = moi.x, p = Math.max(0, Math.min(phut, 60 * 24 * 60)), moc = Math.max(1, Math.floor(a[0])), { hu: HU, vao: VAO } = muc(Math.max(a[0], b[0])), con = [];
   // cấp: đi qua đoạn cấp thấp thì tính theo tốc độ của đoạn đó
   let phutCap = 0; for (let L = a[0]; L < b[0] - 1e-9;) { const z = Math.min(b[0], Math.floor(L) + 1); phutCap += (z - L) / nhanh(Math.floor(L)); L = z; }
   T[0] = Math.min(HU[0], n0(T[0]) + 0); const dem = Math.max(0, phutCap - p); let dungCap = 0; { let L = b[0], d = dem; while (d > 1e-9 && L > a[0]) { const w = Math.max(a[0], Math.ceil(L) - 1), t = (L - w) / nhanh(Math.floor(w)); if (t >= d) { dungCap += d * nhanh(Math.floor(w)); d = 0; } else { dungCap += L - w; d -= t; } L = w; } }   // phần cấp vượt quá thời gian đã qua
-  if (dungCap > T[0]) return `${TEN[0]} tăng quá nhanh`; can0[0] = dungCap;
-  for (let i = 1; i < b.length; i++) { const co = Math.min(HU[i], n0(T[i]) + VAO[i] * p), d = Math.max(0, b[i] - a[i]); if (d > co) return `${TEN[i]} tăng quá nhanh`; can0[i] = d - (co - n0(T[i])); }
-  const thua = Math.max(0, p - phutCap); T[0] = Math.min(HU[0], T[0] - can0[0] + thua * nhanh(moc) * 0.5); for (let i = 1; i < b.length; i++) T[i] = Math.min(HU[i], n0(T[i]) - can0[i]); return '';
+  if (dungCap > T[0]) return `${TEN[0]} tăng quá nhanh`;
+  // năm thứ còn lại: phần đang có trong hũ + phần thêm theo số phút đã qua. Giữa hai lần gửi dù cách nhau bao lâu cũng tính đủ, gửi xong mới gạt về mức đầy (phần hơn mức đầy nhờ phiếu của chủ game thì để nguyên cho tới khi dùng)
+  for (let i = 1; i < b.length; i++) { const co = n0(T[i]) + VAO[i] * p, d = Math.max(0, b[i] - a[i]); if (d > co) return `${TEN[i]} tăng quá nhanh`; con[i] = Math.min(co - d, Math.max(HU[i], n0(T[i]) - d)); }
+  const thua = Math.max(0, p - phutCap); T[0] = Math.min(HU[0], T[0] - dungCap + thua * nhanh(moc) * 0.5); for (let i = 1; i < b.length; i++) T[i] = con[i]; return '';
 }

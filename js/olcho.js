@@ -2,22 +2,23 @@
 //  · Phải có mặt ở Vạn Bảo Phường mới mua bán được; ở nơi khác chỉ xem và gọi dịch chuyển.
 //  · Thẻ Người chơi: sạp của người thật đang trên mạng, mua là trừ thẳng món trên sạp họ. Thẻ Hàng của phường: chính Vạn Bảo Phường bán, đổi mỗi 30 phút (bật bot ở olcfg.js thì ghi tên đạo hữu máy).
 //  · Sạp của mình: Vạn Bảo Phường cũng thu mua, giá càng gần giá thị trường càng bán nhanh, đắt quá thì chỉ người chơi mua. Sạp vẫn bán khi thoát game.
-import { gioSv } from './olgio.js?v=687506';
-import { KIN } from './hk.js?v=687506';
-import { W, H, bus } from './core.js?v=687506';
-import { ui, button, toast, note, FONT } from './ui.js?v=687506';
-import { save, saveGap } from './quest.js?v=687506';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=687506';
-import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=687506';
-import { OG_Q, ogState, ogLines, ogKind, ogReq, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogTierOfLv } from './olgear.js?v=687506';
-import { randGem } from './olextra.js?v=687506';
-import { randPhu } from './olphu.js?v=687506';
-import { botAt } from './olbot.js?v=687506';
-import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=687506';
-import { askLine } from './olnhap.js?v=687506';
-import { onNet, toOne, toFast, toAll, peer, netOn } from './olnet.js?v=687506';
-import { tach } from './olngu.js?v=687506';
-import { OL_BOT } from './olcfg.js?v=687506';
+import { gioSv } from './olgio.js?v=688513';
+import { KIN } from './hk.js?v=688513';
+import { W, H, bus } from './core.js?v=688513';
+import { ui, button, toast, note, FONT } from './ui.js?v=688513';
+import { save, saveGap } from './quest.js?v=688513';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=688513';
+import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=688513';
+import { OG_Q, ogState, ogLines, ogKind, ogReq, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogTierOfLv } from './olgear.js?v=688513';
+import { randGem } from './olextra.js?v=688513';
+import { randPhu } from './olphu.js?v=688513';
+import { botAt } from './olbot.js?v=688513';
+import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=688513';
+import { askLine } from './olnhap.js?v=688513';
+import { onNet, toOne, toFast, toAll, peer, netOn } from './olnet.js?v=688513';
+import { tach } from './olngu.js?v=688513';
+import { nhanBac, quaMuc } from './olnhan.js?v=688513';
+import { OL_BOT } from './olcfg.js?v=688513';
 
 const PHUONG = 'Vạn Bảo Phường';
 
@@ -38,7 +39,7 @@ function refill(game) {
   c.hang = { k, L, v: 2 }; return L;
 }
 function buy(game, e) {
-  const o = game.state.ol; if (!inCho(game)) return toast('Phải tới Vạn Bảo Phường mới mua được.', false); if (e.sold) return; if (o.gold < e.price) return toast(`Cần ${vn(e.price)} bạc.`, false); if (e.k === 'g' && choTrong(game.state) < 1) return toast('Túi đồ đã đầy.', false);
+  const o = game.state.ol; if (!inCho(game)) return toast('Phải tới Vạn Bảo Phường mới mua được.', false); if (e.sold) return; if (o.gold < e.price) return toast(`Cần ${vn(e.price)} bạc.`, false); if (e.k === 'g' && choTrong(game.state) < 1) return toast('Túi đồ đã đầy.', false); const qm = quaMuc(o, [e]); if (qm) return toast(qm, false);
   o.gold -= e.price; e.sold = 1; hNhan(game, e); bus.emit('sfx', 'ding'); toast(`Đã mua ${hTen(e)}`, true); save(game.state);
 }
 
@@ -49,12 +50,12 @@ const goi = s => ({ i: s.i, k: s.k, id: s.id, n: s.n, price: s.price, ...(s.k ==
 onNet('cq', ({ from, game }) => { const c = cho(game.state.ol); if (c.sap.length) toFast(from, 'cl', c.sap.slice(0, MAXS).map(goi)); });
 onNet('cl', ({ from, d, p }) => { if (!Array.isArray(d)) return; const L = []; for (const e of d.slice(0, MAXS)) { const h = hSach(e), g = Math.floor(+e.price); if (h && g > 0 && g < 1e13) L.push({ ...h, i: String(e.i).slice(0, 12), price: g, who: p.i.n, of: from }); } SR.set(from, { n: p.i.n, L, t: gioSv() }); });
 function muaThat(game, e) {
-  const o = game.state.ol; if (!inCho(game)) return toast('Phải tới Vạn Bảo Phường mới mua được.', false); if (e.sold) return; if (o.chp) return toast('Đang chờ người bán xác nhận món trước.', false); if (o.gold < e.price) return toast(`Cần ${vn(e.price)} bạc.`, false); if (e.k === 'g' && choTrong(game.state) < 1) return toast('Túi đồ đã đầy.', false); if (!peer(e.of)) return toast('Người bán đã rời mạng.', false);
+  const o = game.state.ol; if (!inCho(game)) return toast('Phải tới Vạn Bảo Phường mới mua được.', false); if (e.sold) return; if (o.chp) return toast('Đang chờ người bán xác nhận món trước.', false); if (o.gold < e.price) return toast(`Cần ${vn(e.price)} bạc.`, false); if (e.k === 'g' && choTrong(game.state) < 1) return toast('Túi đồ đã đầy.', false); if (!peer(e.of)) return toast('Người bán đã rời mạng.', false); const qm = quaMuc(o, [e]); if (qm) return toast(qm, false);
   o.gold -= e.price; o.chp = { i: e.i, of: e.of, p: e.price, at: gioSv() }; e.sold = 1; saveGap(game.state); toOne(e.of, 'cm', { i: e.i, p: e.price }, () => toast('Người bán rớt mạng, bạc đang giữ hộ. Gặp lại họ sẽ tự xong, quá một ngày thì trả lại.', false));
 }
 onNet('cm', ({ from, d, game, p }) => {   // có người mua món trên sạp của mình
   const o = game.state.ol, c = cho(o), i = String(d.i); c.ban = c.ban || {}; if (c.ban[i]) return toOne(from, 'cn', { i, ok: 1, e: c.ban[i] }); const s = c.sap.find(q => q.i === i); if (!s || s.price !== d.p) return toOne(from, 'cn', { i, ok: 0 });
-  c.sap = c.sap.filter(q => q !== s); const v = Math.round(s.price * (1 - FEE)); o.gold += v; c.ban[i] = goi(s); const K = Object.keys(c.ban); if (K.length > 30) delete c.ban[K[0]]; toOne(from, 'cn', { i, ok: 1, e: goi(s) }); note(`${p.i.n} đã mua ${hTen(s)} · +${vn(v)} bạc`, [255, 215, 118]); bus.emit('sfx', 'bac'); saveGap(game.state);
+  c.sap = c.sap.filter(q => q !== s); const v = Math.round(s.price * (1 - FEE)); nhanBac(game, v); c.ban[i] = goi(s); const K = Object.keys(c.ban); if (K.length > 30) delete c.ban[K[0]]; toOne(from, 'cn', { i, ok: 1, e: goi(s) }); note(`${p.i.n} đã mua ${hTen(s)} · +${vn(v)} bạc`, [255, 215, 118]); bus.emit('sfx', 'bac'); saveGap(game.state);
 });
 onNet('cn', ({ from, d, game }) => { const o = game.state.ol, P = o.chp; if (!P || P.of !== from || P.i !== d.i) return; delete o.chp; const h = d.ok ? hSach(d.e) : null; if (h) { hNhan(game, h); toast(`Đã mua ${hTen(h)}`, true); bus.emit('sfx', 'bac'); } else { o.gold += P.p; toast('Món đó vừa được bán hoặc đổi giá, bạc đã trả lại.', false); } const q = SR.get(from); if (q) q.L = q.L.filter(e => e.i !== d.i); saveGap(game.state); });
 bus.on('ol_peer', p => { const g = G(), P = g && g.state && g.state.ol && g.state.ol.chp; if (P && P.of === p.id) toOne(p.id, 'cm', { i: P.i, p: P.p }); });
@@ -70,7 +71,7 @@ function unhang(game, s) { const c = cho(game.state.ol); if (s.k === 'g' && choT
 let TT = 0;
 export function choTick(game, dt) {
   TT -= dt; if (TT > 0) return; TT = 3; const o = game.state.ol; if (o && o.chp && gioSv() - o.chp.at > 864e5) { o.gold += o.chp.p; delete o.chp; toast('Bạc giữ hộ khi mua ở chợ đã trả lại.', false); save(game.state); } const c = o && o.cho; if (!c || !c.sap || !c.sap.length) return; cho(o); const now = gioSv(), keep = []; let ch = 0;
-  for (const s of c.sap) { if (s.due && s.due <= now) { const v = Math.round(s.price * (1 - FEE)); o.gold += v; ch = 1; let who = OL_BOT ? 'Một đạo hữu' : PHUONG; if (OL_BOT) try { who = botAt(100 + Math.floor(Math.random() * 600), o.lv).n; } catch (e) {} note(`${who} đã mua ${hTen(s)} · +${vn(v)} bạc`, [255, 215, 118]); } else if (now - s.t > KEEP && !(s.k === 'g' && choTrong(game.state) < 1)) { hNhan(game, s); ch = 1; note(`${hTen(s)} treo 3 ngày không ai mua, đã trả về túi`, [220, 200, 160]); } else keep.push(s); }
+  for (const s of c.sap) { if (s.due && s.due <= now) { const v = Math.round(s.price * (1 - FEE)); nhanBac(game, v); ch = 1; let who = OL_BOT ? 'Một đạo hữu' : PHUONG; if (OL_BOT) try { who = botAt(100 + Math.floor(Math.random() * 600), o.lv).n; } catch (e) {} note(`${who} đã mua ${hTen(s)} · +${vn(v)} bạc`, [255, 215, 118]); } else if (now - s.t > KEEP && !(s.k === 'g' && choTrong(game.state) < 1)) { hNhan(game, s); ch = 1; note(`${hTen(s)} treo 3 ngày không ai mua, đã trả về túi`, [220, 200, 160]); } else keep.push(s); }
   if (ch) { c.sap = keep; save(game.state); }
 }
 
@@ -84,7 +85,7 @@ function info(ctx, game, e, x, y, w) {   // chi tiết món hàng, trả về y 
 export function drawChoPanel(ctx, game) {
   const st = game.state, o = st.ol, c = cho(o), w = 1200, h = 676, x = W / 2 - w / 2, y = H / 2 - h / 2, tab = ui.choTab || 'buy', here = inCho(game); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.98 });
   const RL = []; for (const [id, q] of SR) { if (!peer(id)) { SR.delete(id); continue; } RL.push(...q.L); }
-  txt(ctx, 'Chợ Vạn Bảo', x + 28, y + 42, 26, GOLD, { bold: true }); [['buy', OL_BOT ? 'Hàng trong chợ' : 'Hàng của phường'], ['real', `Người chơi${RL.length ? ' · ' + RL.length : ''}`], ['sell', `Sạp của tôi ${c.sap.length}/${MAXS}`]].forEach(([id, nm], i) => button(ctx, nm, x + 206 + i * 166, y + 15, 160, 38, () => { ui.choTab = id; ui.choPg = 0; ui.choSel = 0; if (id === 'real') { hoiT = 0; hoi(); } }, { size: 14.5, primary: tab === id })); txt(ctx, `Bạc ${vn(o.gold)}`, x + w - 76, y + 41, 17, '#ffd76a', { align: 'right', bold: true, max: 330 }); button(ctx, '✕', x + w - 58, y + 14, 40, 38, () => { ui.panel = null; }, { size: 16 });
+  txt(ctx, 'Chợ Vạn Bảo', x + 28, y + 42, 26, GOLD, { bold: true }); [['buy', OL_BOT ? 'Hàng trong chợ' : 'Hàng của phường'], ['real', `Người chơi${RL.length ? ' · ' + RL.length : ''}`], ['sell', `Sạp của tôi ${c.sap.length}/${MAXS}`]].forEach(([id, nm], i) => button(ctx, nm, x + 206 + i * 166, y + 15, 160, 38, () => { ui.choTab = id; ui.choPg = 0; ui.choSel = 0; if (id === 'real') { hoiT = 0; hoi(); } }, { size: 14.5, primary: tab === id })); txt(ctx, `Bạc ${vn(o.gold)}${o.giu > 0 ? ` · giữ hộ ${vn(o.giu)}` : ''}`, x + w - 76, y + 41, 17, '#ffd76a', { align: 'right', bold: true, max: 330 }); button(ctx, '✕', x + w - 58, y + 14, 40, 38, () => { ui.panel = null; }, { size: 16 });
   if (!here) { const d = (KIN.__olTELE || []).find(q => q.id === 'ol_cho'); box(ctx, x + 22, y + h - 60, w - 44, 46); txt(ctx, 'Mua bán phải có mặt ở Vạn Bảo Phường.', x + 40, y + h - 31, 16, '#ffcf9a', { bold: true }); if (d) button(ctx, `Dịch chuyển tới chợ · ${vn(d.cost)} bạc`, x + w - 340, y + h - 56, 306, 38, () => { if (KIN.__olTeleTo) KIN.__olTeleTo(game, d); }, { size: 15, primary: true }); }
   const bot = here ? h - 14 : h - 68, rx = x + 800, rw = w - 822;
   if (tab === 'buy' || tab === 'real') {

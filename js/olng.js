@@ -6,18 +6,18 @@
 //  o.slot = { chỉ số ô: mã chiêu }  mã: n0 n1 (nghề) · t0 t1 t2 t3 (thế lực)
 //  o.ngm: nguyên liệu · o.ngi: đan, trận bàn, linh phù (mã id:phẩm:giai) · o.danl: đan lực đang có · o.qk: 2 ô dùng nhanh
 // ============================================================
-import { gioSv } from './olgio.js?v=687506';
-import { KIN } from './hk.js?v=687506';
-import { bus, gfx } from './core.js?v=687506';
-import { addText, addFx, pfx, fx, particle } from './combat.js?v=687506';
-import { ui, toast, note } from './ui.js?v=687506';
-import { save } from './quest.js?v=687506';
-import { cell } from './olart.js?v=687506';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=687506';
-import { olRefresh } from './online.js?v=687506';
-import { skStrike, skAround, skImg } from './olskfx.js?v=687506';
-import * as D from './olngd.js?v=687506';
-import { hiemThuong } from './olpham.js?v=687506';
+import { gioSv } from './olgio.js?v=688513';
+import { KIN } from './hk.js?v=688513';
+import { bus, gfx } from './core.js?v=688513';
+import { addText, addFx, pfx, fx, particle } from './combat.js?v=688513';
+import { ui, toast, note } from './ui.js?v=688513';
+import { save } from './quest.js?v=688513';
+import { cell } from './olart.js?v=688513';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=688513';
+import { olRefresh } from './online.js?v=688513';
+import { skStrike, skAround, skImg } from './olskfx.js?v=688513';
+import * as D from './olngd.js?v=688513';
+import { hiemThuong } from './olpham.js?v=688513';
 const { NG_MATS, NGHE, THELUC, MON, PHAM, GIAI, NG_Q, TL_Q, NG_LV, TL_LV } = D;
 
 const G = () => KIN.__tldGame, now = () => gioSv(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');

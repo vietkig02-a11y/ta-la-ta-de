@@ -5,20 +5,21 @@
 //  · Rút thăm: mỗi ngày 3 lượt miễn phí + 7 lượt trả phí giá tăng dần, ra số 1–999. Hết ngày, người giữ số cao nhất nhận toàn bộ bạc rút thăm trả phí của mọi người
 //  Chỉ có người chơi thật của server, danh sách nằm ở sổ chung máy chủ giữ (olvq.js); chưa nối được server thì chỉ xem. Lượt cược, lượt rút của mình ghi thêm ở o.quay, o.tham, o.thamCho (ngày cũ chờ kết quả)
 // ============================================================
-import { KIN } from './hk.js?v=687506';
-import { askLine } from './olnhap.js?v=687506';
-import { W, H, bus } from './core.js?v=687506';
-import { ui, button, toast, note } from './ui.js?v=687506';
-import { save } from './quest.js?v=687506';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=687506';
-import { art } from './olart.js?v=687506';
-import { rng, BANGS } from './olbot.js?v=687506';
-import { OL_BOT } from './olcfg.js?v=687506';
-import { NET, phong, myId } from './olnet.js?v=687506';
-import { gioSv, ngayVN, thuVN, phutVN } from './olgio.js?v=687506';
-import { rongVq, gopVq, sachVq, dsVong, ketQua, timVong, ngan, rongTh, gopTh, sachTh, caoNhat, quy, timNgay, giong, hash } from './olvq.js?v=687506';
-import { emblem } from './olinst.js?v=687506';
-import { loanTin } from './olbao.js?v=687506';
+import { KIN } from './hk.js?v=688513';
+import { askLine } from './olnhap.js?v=688513';
+import { W, H, bus } from './core.js?v=688513';
+import { ui, button, toast, note } from './ui.js?v=688513';
+import { save } from './quest.js?v=688513';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=688513';
+import { art } from './olart.js?v=688513';
+import { rng, BANGS } from './olbot.js?v=688513';
+import { OL_BOT } from './olcfg.js?v=688513';
+import { NET, phong, myId } from './olnet.js?v=688513';
+import { gioSv, ngayVN, thuVN, phutVN } from './olgio.js?v=688513';
+import { rongVq, gopVq, sachVq, dsVong, ketQua, timVong, ngan, rongTh, gopTh, sachTh, caoNhat, quy, timNgay, giong, hash } from './olvq.js?v=688513';
+import { emblem } from './olinst.js?v=688513';
+import { loanTin } from './olbao.js?v=688513';
+import { nhanBac } from './olnhan.js?v=688513';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), P2 = Math.PI * 2;
 const short = n => n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' triệu' : n >= 1e3 ? fmt(n / 1e3) + 'k' : fmt(n);
@@ -64,7 +65,7 @@ function settle(game, k) {   // vòng mình cược đã xong: đọc kết qu�
   delete q[k]; if (!R || R.none) { o.gold += b.amt; note(`${nm}: ${R ? 'chỉ có mình ngươi đặt cược' : 'lượt cược không kịp vào sổ'}, hoàn lại ${fmt(b.amt)} bạc`, [200, 210, 230]); }
   else {
     const top = bangTop(o), win = !!R.w.me, dau = top && top.g && R.L ? R.L.find(g => g.g === top.g) : null; if (dau && dau.me && o.bang) o.bang.fund = (o.bang.fund || 0) + R.fee;   // phí vào quỹ bang đứng đầu: người của bang ấy cược sớm nhất vòng này ghi một lần
-    if (win) { o.gold += R.get; bus.emit('sfx', 'thang'); if (R.get >= 2e6) loanTin(`【Vòng quay Vạn Giới】 ${o.nm || 'Một đạo hữu'} thắng ${fmt(R.get)} bạc ở ${nm}!`); } else bus.emit('sfx', 'hurt');
+    if (win) { nhanBac(game, R.get); bus.emit('sfx', 'thang'); if (R.get >= 2e6) loanTin(`【Vòng quay Vạn Giới】 ${o.nm || 'Một đạo hữu'} thắng ${fmt(R.get)} bạc ở ${nm}!`); } else bus.emit('sfx', 'hurt');
     note(win ? `${nm}: ngươi thắng ${fmt(R.get)} bạc!` : `${nm}: ${R.w.n} thắng ${fmt(R.get)} bạc, ngươi mất ${fmt(b.amt)}`, win ? [255, 222, 120] : [255, 160, 130]); q.h.unshift({ k, rid: b.rid, amt: b.amt, win: win ? R.get : 0, n: R.w.n, T: R.T }); q.h.length = Math.min(q.h.length, 14); }
   save(game.state);
 }
@@ -79,7 +80,7 @@ function closeDay(game) {
   const o = game.state.ol, T = o.tham, d = dkey(); if (T && T.d !== d) { if (T.my && T.my.length) o.thamCho = { d: T.d, my: T.my }; o.tham = { d, my: [] }; save(game.state); }
   const C = o.thamCho; if (!C) return; can = T9(); if (!soOk()) return; const K = timNgay(TH, C.d), ng = `${C.d.slice(8)}/${C.d.slice(5, 7)}`, mine = !!K && K[1] === myId(); delete o.thamCho;
   if (!K) { const v = C.my.reduce((a, q) => a + (q.c || 0), 0); o.gold += v; if (v) note(`Sổ rút thăm ngày ${ng} không còn, trả lại ${fmt(v)} bạc`, [200, 210, 230]); return save(game.state); }
-  o.thamOld = { d: C.d, n: mine ? o.nm || 'Ngươi' : K[2], v: K[3], pot: K[4], mine }; if (mine) { o.gold += K[4]; note(`Rút thăm ngày ${ng}: số ${K[3]} của ngươi cao nhất, nhận ${fmt(K[4])} bạc!`, [255, 222, 120]); if (K[4] >= 1e5) loanTin(`【Rút thăm may mắn】 ${o.nm || 'Một đạo hữu'} giữ số cao nhất ${K[3]}, ôm trọn ${fmt(K[4])} bạc!`); bus.emit('sfx', 'thang'); } else note(`Rút thăm ngày ${ng}: ${K[2]} thắng với số ${K[3]}`, [200, 210, 230]); save(game.state);
+  o.thamOld = { d: C.d, n: mine ? o.nm || 'Ngươi' : K[2], v: K[3], pot: K[4], mine }; if (mine) { nhanBac(game, K[4]); note(`Rút thăm ngày ${ng}: số ${K[3]} của ngươi cao nhất, nhận ${fmt(K[4])} bạc!`, [255, 222, 120]); if (K[4] >= 1e5) loanTin(`【Rút thăm may mắn】 ${o.nm || 'Một đạo hữu'} giữ số cao nhất ${K[3]}, ôm trọn ${fmt(K[4])} bạc!`); bus.emit('sfx', 'thang'); } else note(`Rút thăm ngày ${ng}: ${K[2]} thắng với số ${K[3]}`, [200, 210, 230]); save(game.state);
 }
 function draw1(game) {
   const o = game.state.ol; can = T9(); closeDay(game); if (!soOk()) return toast(chuaNoi(o), false); const T = ts(o), i = T.my.length, me = myId(); if (ui.quayRut && performance.now() - ui.quayRut.t0 < 1300) return; if (i >= RT_FREE + RT_PAY.length) return toast('Hôm nay đã rút đủ 10 lượt.', false);

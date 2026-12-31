@@ -46,6 +46,8 @@ Mã thử (admin1 tới admin8) và nút đặt lại chỉ mở cho tài khoả
 ## Bảo mật (31/12/2026)
 
 - `src/kiem.js`: luật kiểm từng bản lưu máy chơi gửi lên. Bản trái luật, tăng nhanh quá mức hoặc cũ hơn bản đang giữ thì không nhận, máy chơi tự lấy lại bản tốt gần nhất. Tài khoản chủ game (đã nhập mã chủ) khỏi kiểm. Đổi luật trong game (điểm mỗi cấp, quà thăng cấp, dòng phụ trang bị, trần cấp) thì sửa cả tệp này.
+- Nhận từ người khác (chợ, giao dịch, vòng quay) có thể rất lớn: máy chủ cho máy chơi biết mỗi ô còn được tăng bao nhiêu (`kiem` trong câu trả lời của `/save`), `js/olnhan.js` tính trước bằng chính công thức ấy (`js/olkiem.js` là bản sao của `src/kiem.js`, `tools/dang.py` chép lại mỗi lần đăng). Bạc vượt mức thì giữ hộ ở `o.giu` rồi trả dần; đá, ngọc, phù vượt mức thì không khóa được bàn giao dịch. Thêm nguồn bạc lớn mới (mã tặng, sự kiện…) thì cộng bằng `nhanBac`, đừng cộng thẳng vào `o.gold`.
+- Chủ game tặng quà qua bàn giao dịch: máy chủ cấp phiếu (`/auth/phieu`), máy người nhận đổi phiếu (`/auth/nhan`) nên nhận đủ một lần.
 - Máy chủ thật chỉ nhận trang trong `TRANG` (`src/web.js`). Muốn thử từ localhost thì chạy máy chủ thử với `THU=1` (Cloudflare tại chỗ: `wrangler dev --var THU:1`).
 - Mở mùa mới: tăng `MUA` thì sửa luôn mốc `DOT` trong `src/web.js`.
 - Phía máy chơi: `js/olkho.js` (kho niêm phong, bản dự phòng), `js/hk.js` (đường gọi tắt nội bộ, không treo vào window), `js/cong.js` (nội quy trang: thêm máy chủ thì thêm vào `MAY`), `js/olgio.js` (giờ máy chủ; mọi "ngày mới" và hẹn giờ dùng `ngayK()`, `gioSv()`, đừng dùng `Date.now()`). Mã gộp phải mang tên `js/game.js` thì kho mới mở.

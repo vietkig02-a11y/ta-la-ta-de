@@ -5,20 +5,22 @@
 //  · Người xác nhận sau gửi hàng vào giữ hộ (o.gdp) rồi mới báo; bên kia nhận xong báo lại. Rớt mạng giữa chừng: gặp lại nhau là tự hỏi và xong nốt, không mất món nào
 //  · Đạo hữu máy: đưa món cần bán, họ trả bạc theo giá chợ; đưa bạc mà không đòi gì thì họ cũng nhận
 // ============================================================
-import { gioSv } from './olgio.js?v=687506';
-import { KIN } from './hk.js?v=687506';
-import { W, H, bus, input, gfx } from './core.js?v=687506';
-import { ui, button, toast, note, portrait } from './ui.js?v=687506';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=687506';
-import { save, saveGap } from './quest.js?v=687506';
-import { askLine } from './olnhap.js?v=687506';
-import { HX } from './olx.js?v=687506';
-import { toOne, onNet, moi, peer, netOn } from './olnet.js?v=687506';
-import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=687506';
-import { ogLines } from './olgear.js?v=687506';
-import { olBranch } from './oldata.js?v=687506';
-import { moThe } from './olthe.js?v=687506';
-import { tach } from './olngu.js?v=687506';
+import { gioSv } from './olgio.js?v=688513';
+import { KIN } from './hk.js?v=688513';
+import { W, H, bus, input, gfx } from './core.js?v=688513';
+import { ui, button, toast, note, portrait } from './ui.js?v=688513';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=688513';
+import { save, saveGap } from './quest.js?v=688513';
+import { askLine } from './olnhap.js?v=688513';
+import { HX } from './olx.js?v=688513';
+import { toOne, onNet, moi, peer, netOn } from './olnet.js?v=688513';
+import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=688513';
+import { ogLines } from './olgear.js?v=688513';
+import { olBranch } from './oldata.js?v=688513';
+import { moThe } from './olthe.js?v=688513';
+import { tach } from './olngu.js?v=688513';
+import { nhanBac, quaMuc, conNhan, soHang, NB, ND, NV } from './olnhan.js?v=688513';
+import { ggChu, ggPhieu, ggNhan } from './olgg.js?v=688513';
 
 const G = () => KIN.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN'), O = 8, rid = () => Math.random().toString(36).slice(2, 9) + gioSv().toString(36).slice(-3);
 let D = null;   // bàn đang mở: { id, n, cls, bot, tid, A: phần của mình, B: phần của người kia }
@@ -38,19 +40,32 @@ onNet('gdk', ({ from, d, p }) => { if (D && D.id === from) { if (D.cho) return; 
 function dong() { if (!D) return; if (D.cho) return toast('Đang chờ bên kia xác nhận, không hủy được.', false); if (D.id) toOne(D.id, 'gdk', 'đã đóng bàn'); D = null; ui.panel = null; }
 
 // ---------- đổi hàng, khóa ----------
-const gui = () => { if (D.id) toOne(D.id, 'gdh', { t: D.tid, ...goi(D.A), khoa: D.A.khoa, v: D.A.v }); else may(); };
-function doi() { D.A.khoa = 0; D.A.ok = 0; D.B.khoa = 0; D.B.ok = 0; D.A.v++; gui(); }
-onNet('gdh', ({ from, d }) => { if (!D || D.id !== from || d.t !== D.tid || D.cho) return; const a = dau(D.B), B = { L: (d.L || []).slice(0, O).map(hSach).filter(Boolean), bac: Math.max(0, Math.min(1e12, Math.floor(+d.bac || 0))), khoa: d.khoa ? 1 : 0, ok: 0, v: d.v | 0 }; if (dau(B) !== a) { D.A.khoa = 0; D.A.ok = 0; bus.emit('sfx', 'ding'); } D.B = B; });
+const gui = () => { if (D.id) toOne(D.id, 'gdh', { t: D.tid, ...goi(D.A), khoa: D.A.khoa, v: D.A.v, ...(D.A.ph ? { ph: D.A.ph } : {}) }); else may(); };
+function doi() { D.A.khoa = 0; D.A.ok = 0; D.B.khoa = 0; D.B.ok = 0; D.A.v++; gui(); xinPhieu(); }
+// chủ game tặng quà lớn: xin máy chủ phiếu đúng số đang bày, bên nhận đổi phiếu là được nhận đủ một lần (không thì bạc về dần, đá ngọc phù bị chặn bớt)
+let hp = 0; function xinPhieu() {
+  if (!D || !D.id || !ggChu()) return; const X = D, x = soHang(X.A); X.A.ph = ''; clearTimeout(hp); if (x[NB] < 5e6 && x[ND] < 1000 && x[NV] < 200) return;
+  hp = setTimeout(async () => { const s = dau(X.A); let ph = ''; try { ph = await ggPhieu(x); } catch (e) { return; } if (D !== X || X.cho || dau(X.A) !== s || !ph) return; X.A.ph = ph; gui(); }, 600);
+}
+// bên nhận: hàng vượt mức máy chủ cho phép mà có phiếu thì đổi phiếu trước đã
+const vuot = (o, X, A) => X.bac - A.bac > conNhan(o, NB) || !!quaMuc(o, X.L, A.L);
+async function doiPhieu(game) { const X = D, o = game.state.ol; if (!X || !X.B.ph || X.doi || !vuot(o, X.B, X.A)) return; X.doi = 1; const ph = X.B.ph; X.B.ph = ''; try { if (await ggNhan(ph)) toast('Quà của chủ game: nhận đủ một lần.', true); } catch (e) { /* phiếu hỏng: theo mức thường */ } X.doi = 0; }
+async function khoaBan(game) {
+  const X = D; if (!X || X.cho || X.doi) return; if (X.A.khoa) { X.A.khoa = 0; X.A.ok = 0; X.B.ok = 0; return gui(); }
+  await doiPhieu(game); if (D !== X || X.cho || X.A.khoa) return; const e = kiem(game, X.A, X.B); if (e) return toast(e, false); X.A.khoa = 1; gui();
+}
+async function bamXacNhan(game) { const X = D; if (!X || X.doi) return; await doiPhieu(game); if (D === X && !X.A.ok) xacNhan(game); }
+onNet('gdh', ({ from, d }) => { if (!D || D.id !== from || d.t !== D.tid || D.cho) return; const a = dau(D.B), B = { L: (d.L || []).slice(0, O).map(hSach).filter(Boolean), bac: Math.max(0, Math.min(1e12, Math.floor(+d.bac || 0))), khoa: d.khoa ? 1 : 0, ok: 0, v: d.v | 0, ph: typeof d.ph === 'string' && d.ph.length < 120 ? d.ph : '' }; if (dau(B) !== a) { D.A.khoa = 0; D.A.ok = 0; bus.emit('sfx', 'ding'); } D.B = B; });
 onNet('gdx', ({ from, d, game }) => nhan(game, from, d)); onNet('gdy', ({ from, d, game }) => xong(game, from, d)); onNet('gdq', ({ from, d, game }) => { const o = game.state.ol, v = (o.gdd || []).includes(d); toOne(from, 'gdy', { t: d, ok: v ? 1 : 0, hoi: 1 }); });
 onNet('gdc', ({ from, d }) => { if (D && D.id === from && d.t === D.tid) { D.B.ok = d.ok ? 1 : 0; bus.emit('sfx', 'ding'); } });
 
 // ---------- xác nhận ----------
 function kiem(game, A, B) {   // đủ hàng, đủ bạc, đủ chỗ
   const st = game.state, o = st.ol, L = hangCua(st), S = new Map(); for (const h of A.L) { const k = hKey(h); S.set(k, (S.get(k) || 0) + h.n); } for (const [k, n] of S) { const q = L.find(h => hKey(h) === k); if (!q || q.n < n) return 'Trong túi không còn đủ món đã bày.'; } if (o.gold < A.bac) return 'Không đủ bạc.';
-  if (B.L.filter(h => h.k === 'g').length - A.L.filter(h => h.k === 'g').length > choTrong(st)) return 'Hành trang không đủ chỗ.'; return '';
+  if (B.L.filter(h => h.k === 'g').length - A.L.filter(h => h.k === 'g').length > choTrong(st)) return 'Hành trang không đủ chỗ.'; return quaMuc(o, B.L, A.L);
 }
 function rut(game, A) { const o = game.state.ol; for (const h of A.L) if (!hLay(game.state, h)) return false; o.gold -= A.bac; return true; }
-const nop = (game, X) => { for (const h of X.L) hNhan(game, h); game.state.ol.gold += X.bac; };
+const nop = (game, X, cua) => { for (const h of X.L) hNhan(game, h); if (cua) game.state.ol.gold += X.bac; else nhanBac(game, X.bac); };   // cua: hàng của chính mình trả về
 function xacNhan(game) {
   if (!D || !D.A.khoa || !D.B.khoa) return; const e = kiem(game, D.A, D.B); if (e) return toast(e, false); if (D.bot) { if (!rut(game, D.A)) return toast('Trong túi không còn đủ món đã bày.', false); nop(game, D.B); return tk(game); }
   D.A.ok = 1; if (!D.B.ok) { toOne(D.id, 'gdc', { t: D.tid, ok: 1 }); return; }
@@ -62,12 +77,12 @@ function nhan(game, from, d) {   // bên kia đã giữ hộ hàng của họ: t
   nop(game, D.B); o.gdd = [...(o.gdd || []).slice(-30), d.t]; toOne(from, 'gdy', { t: d.t, ok: 1 }); tk(game);
 }
 function xong(game, from, d) {
-  const o = game.state.ol, P = o.gdp; if (!P || P.t !== d.t || P.id !== from) return; delete o.gdp; if (d.ok) { nop(game, P.B); if (D && D.tid === d.t) return tk(game); toast(`Giao dịch dở với ${P.n} đã xong.`, true); } else { nop(game, P.A); if (D && D.tid === d.t) { D.cho = 0; D.A.ok = D.B.ok = D.A.khoa = D.B.khoa = 0; } toast('Bên kia không đủ điều kiện, hàng đã trả về túi.', false); } saveGap(game.state);
+  const o = game.state.ol, P = o.gdp; if (!P || P.t !== d.t || P.id !== from) return; delete o.gdp; if (d.ok) { nop(game, P.B); if (D && D.tid === d.t) return tk(game); toast(`Giao dịch dở với ${P.n} đã xong.`, true); } else { nop(game, P.A, 1); if (D && D.tid === d.t) { D.cho = 0; D.A.ok = D.B.ok = D.A.khoa = D.B.khoa = 0; } toast('Bên kia không đủ điều kiện, hàng đã trả về túi.', false); } saveGap(game.state);
 }
 function tk(game) { const o = game.state.ol; o.ach.gd = (o.ach.gd || 0) + 1; note(`Giao dịch với ${D.n} thành công`, [255, 226, 138]); bus.emit('sfx', 'bac'); bus.emit('ol_trade'); D = null; if (ui.panel === 'olgd') ui.panel = null; saveGap(game.state); }
 bus.on('ol_peer', p => { const g = G(), P = g && g.state && g.state.ol && g.state.ol.gdp; if (P && p.id === P.id) toOne(p.id, 'gdq', P.t); });
 // quá 3 ngày bên kia không quay lại: hàng về túi
-let kt = 5; HX.tick.push((g, dt) => { if ((kt -= dt) > 0) return; kt = 60; const P = g.state.ol && g.state.ol.gdp; if (P && !D && gioSv() - P.at > 3 * 864e5) { delete g.state.ol.gdp; nop(g, P.A); toast(`Hàng giữ hộ trong giao dịch với ${P.n} đã trả về túi.`, false); save(g.state); } });
+let kt = 5; HX.tick.push((g, dt) => { if ((kt -= dt) > 0) return; kt = 60; const P = g.state.ol && g.state.ol.gdp; if (P && !D && gioSv() - P.at > 3 * 864e5) { delete g.state.ol.gdp; nop(g, P.A, 1); toast(`Hàng giữ hộ trong giao dịch với ${P.n} đã trả về túi.`, false); save(g.state); } });
 
 // ---------- đạo hữu máy ----------
 function may() {
@@ -81,7 +96,8 @@ export function drawGd(ctx, game) {
   ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.98 }); txt(ctx, 'Giao dịch trực tiếp', x + 28, y + 40, 24, GOLD, { bold: true }); txt(ctx, D.bot ? 'với đạo hữu máy · họ trả bạc theo giá chợ' : 'người chơi thật · hai bên cùng khóa rồi cùng xác nhận', x + 280, y + 39, 14, DIM); button(ctx, '✕', x + w - 52, y + 14, 36, 34, dong, { size: 14 });
   const cw = (w - 72) / 2; ben(ctx, game, D.A, x + 24, y + 58, cw, o.nm || 'Ngươi', o.cls, 1); ben(ctx, game, D.B, x + 48 + cw, y + 58, cw, D.n, D.cls, 0);
   // nút giữa
-  const by = y + 296, A = D.A, B = D.B; button(ctx, A.khoa ? 'Mở khóa' : 'Khóa phần của ta', x + 24, by, 210, 46, () => { if (D.cho) return; if (A.khoa) { A.khoa = 0; A.ok = 0; B.ok = 0; } else { const e = kiem(game, A, B); if (e) return toast(e, false); A.khoa = 1; } gui(); }, { size: 17, primary: !A.khoa }); button(ctx, D.cho ? 'Đang chờ bên kia…' : A.ok ? 'Đã xác nhận' : 'Xác nhận đổi', x + 246, by, 210, 46, () => { if (!A.ok) xacNhan(game); }, { size: 17, primary: A.khoa && B.khoa && !A.ok });
+  const by = y + 296, A = D.A, B = D.B; button(ctx, A.khoa ? 'Mở khóa' : 'Khóa phần của ta', x + 24, by, 210, 46, () => khoaBan(game), { size: 17, primary: !A.khoa }); button(ctx, D.cho ? 'Đang chờ bên kia…' : A.ok ? 'Đã xác nhận' : 'Xác nhận đổi', x + 246, by, 210, 46, () => { if (!A.ok) bamXacNhan(game); }, { size: 17, primary: A.khoa && B.khoa && !A.ok });
+  const du = B.ph || D.bot ? 0 : Math.max(0, B.bac - A.bac - conNhan(o, NB)); if (du > 0) txt(ctx, `Nhận ngay ${fmt(B.bac - du)} bạc, ${fmt(du)} bạc còn lại Thương Hội giữ hộ rồi trả dần.`, x + 474, by + 48, 13, '#ffb27a', { max: 660 });
   txt(ctx, !A.khoa ? 'Bày hàng, đặt bạc rồi bấm Khóa.' : !B.khoa ? `Chờ ${D.n} khóa phần của họ…` : A.ok ? `Chờ ${D.n} xác nhận…` : 'Xem kỹ hàng bên kia rồi bấm Xác nhận đổi.', x + 474, by + 29, 15.5, A.khoa && B.khoa ? '#ffe28a' : INK, { max: 460 });
   // túi: món không khóa
   const nh = ui.gdNhom || 'all', L = hangCua(st, nh).map(q => { const u = A.L.filter(a => hKey(a) === hKey(q)).reduce((s, a) => s + a.n, 0); return { ...q, n: q.n - u }; }).filter(q => q.n > 0), cols = 16, rows = 3, per = cols * rows, np = Math.max(1, Math.ceil(L.length / per)), pg = Math.min(ui.gdPg || 0, np - 1), gy = y + 398; NHOM.forEach(([k, s], i) => button(ctx, s, x + 24 + i * 106, y + 352, 101, 34, () => { ui.gdNhom = k; ui.gdPg = 0; }, { size: 13.5, primary: nh === k }));

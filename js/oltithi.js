@@ -8,17 +8,17 @@
 //  · Mỗi máy tự lo khí huyết của mình, đòn đánh đi qua oldon.js: hai bên thấy cùng một con số sát thương và cùng số khí huyết còn lại
 //  · Tin: tm mời { ph, b: tiền cược } · tk trả lời { ph, ok } · tr mình gục / hết giờ { ph, kq: kết quả cho người nhận }
 // ============================================================
-import { ngayK } from './olgio.js?v=687506';
-import { KIN } from './hk.js?v=687506';
-import { bus } from './core.js?v=687506';
-import { ui, button, toast, portrait } from './ui.js?v=687506';
-import { panel, txt, gbar, INK, DIM } from './olui.js?v=687506';
-import { save } from './quest.js?v=687506';
-import { HX } from './olx.js?v=687506';
-import { skPreload } from './olskfx.js?v=687506';
-import { OL_CLASSES } from './oldata.js?v=687506';
-import { instKit, rankOf, betOf, BET } from './olinst.js?v=687506';
-import { NET, onNet, toOne, moi, peer, peers, noiO, lcMinh, netOn } from './olnet.js?v=687506';
+import { ngayK } from './olgio.js?v=688513';
+import { KIN } from './hk.js?v=688513';
+import { bus } from './core.js?v=688513';
+import { ui, button, toast, portrait } from './ui.js?v=688513';
+import { panel, txt, gbar, INK, DIM } from './olui.js?v=688513';
+import { save } from './quest.js?v=688513';
+import { HX } from './olx.js?v=688513';
+import { skPreload } from './olskfx.js?v=688513';
+import { OL_CLASSES } from './oldata.js?v=688513';
+import { instKit, rankOf, betOf, BET } from './olinst.js?v=688513';
+import { NET, onNet, toOne, moi, peer, peers, noiO, lcMinh, netOn } from './olnet.js?v=688513';
 
 const { MODE, begin, finish, banner, versus, mmss, ARENA } = instKit(), T0 = MODE.duel, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), GIO = 180, vn = n => Math.max(0, Math.round(n)).toLocaleString('vi-VN');
 const oD = g => { const D = g && g._inst; return D && D.kind === 'duel' && D.nid ? D : null; }, G = () => KIN.__tldGame, ban = g => !!(g._inst || g._dg || g._kiep || (g.player && g.player.dead));

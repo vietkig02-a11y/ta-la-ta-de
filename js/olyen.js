@@ -5,29 +5,30 @@
 //  · Người thật: mỗi máy giữ một bản, gặp nhau thì lấy số lớn hơn. Rương đôi: danh sách món có mã riêng, món đã lấy được ghi lại nên không thể lấy hai lần
 //  o.dl = { id, b: số đạo hữu máy, n, cls, br, lv, t: giây bên nhau, pb: lần vượt, nhan: đã có cặp nhẫn, ok: giờ thành thân, di: đang đi cùng, kho, xk }
 // ============================================================
-import { gioSv } from './olgio.js?v=687506';
-import { KIN } from './hk.js?v=687506';
-import { W, H, bus, gfx, input } from './core.js?v=687506';
-import { addText, addFx, drawAura } from './combat.js?v=687506';
-import { ui, button, toast, note, portrait } from './ui.js?v=687506';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=687506';
-import { save } from './quest.js?v=687506';
-import { HX } from './olx.js?v=687506';
-import { cell, art, cover } from './olart.js?v=687506';
-import { OL_CLASSES, OL_CLASS_IDS, OL_MAPS, OL_SAFE } from './oldata.js?v=687506';
-import { ogState, ogMake, ogIcon, ogName, ogTierOfLv, ogReq, ogBagMax } from './olgear.js?v=687506';
-import { Hero, botAt, botFit, botLv, nameOf, teamOf, teamToggle, laNam } from './olbot.js?v=687506';
-import { NET, onNet, toOne, toFast, toAll, moi, peer, peers, isMate, phong, myId, netOn, noiO } from './olnet.js?v=687506';
-import { hangCua, hKey, hTen, hCol, hIcon, hLay, hNhan, hSach, choTrong, NHOM } from './olhang.js?v=687506';
-import { askLine } from './olnhap.js?v=687506';
-import { askBox, serverNews } from './olbao.js?v=687506';
-import { walkable } from './olnav.js?v=687506';
-import { skBuff } from './olskfx.js?v=687506';
-import { olRefresh } from './online.js?v=687506';
-import { themNpc } from './olnpcm.js?v=687506';
-import { moThe } from './olthe.js?v=687506';
-import { setKhu } from './olcity.js?v=687506';
-import { OL_BOT } from './olcfg.js?v=687506';
+import { gioSv } from './olgio.js?v=688513';
+import { KIN } from './hk.js?v=688513';
+import { W, H, bus, gfx, input } from './core.js?v=688513';
+import { addText, addFx, drawAura } from './combat.js?v=688513';
+import { ui, button, toast, note, portrait } from './ui.js?v=688513';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=688513';
+import { save } from './quest.js?v=688513';
+import { HX } from './olx.js?v=688513';
+import { cell, art, cover } from './olart.js?v=688513';
+import { OL_CLASSES, OL_CLASS_IDS, OL_MAPS, OL_SAFE } from './oldata.js?v=688513';
+import { ogState, ogMake, ogIcon, ogName, ogTierOfLv, ogReq, ogBagMax } from './olgear.js?v=688513';
+import { Hero, botAt, botFit, botLv, nameOf, teamOf, teamToggle, laNam } from './olbot.js?v=688513';
+import { NET, onNet, toOne, toFast, toAll, moi, peer, peers, isMate, phong, myId, netOn, noiO } from './olnet.js?v=688513';
+import { hangCua, hKey, hTen, hCol, hIcon, hLay, hNhan, hSach, choTrong, NHOM } from './olhang.js?v=688513';
+import { quaMuc } from './olnhan.js?v=688513';
+import { askLine } from './olnhap.js?v=688513';
+import { askBox, serverNews } from './olbao.js?v=688513';
+import { walkable } from './olnav.js?v=688513';
+import { skBuff } from './olskfx.js?v=688513';
+import { olRefresh } from './online.js?v=688513';
+import { themNpc } from './olnpcm.js?v=688513';
+import { moThe } from './olthe.js?v=688513';
+import { setKhu } from './olcity.js?v=688513';
+import { OL_BOT } from './olcfg.js?v=688513';
 
 const sang = c => c.map(v => Math.round(v + (255 - v) * 0.5)), G = () => KIN.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rgb = c => `rgb(${c.join(',')})`, rid = () => Math.random().toString(36).slice(2, 9);
 export const YEN = { gio: 48 * 3600, pb: 3, nhan: 299, exp: 0.1, o: 60, lv: 20 };
@@ -117,7 +118,7 @@ onNet('yh', ({ from, d: v, game }) => { const d = dlOf(game.state.ol); if (d && 
 function cat(game, h) { const d = khoOf(dlOf(game.state.ol)); if (d.kho.length >= YEN.o) return toast(`Rương đôi chỉ chứa ${YEN.o} ô.`, false); const bo = n => { if (!(n >= 1)) return; const q = { ...h, n }; if (!hLay(game.state, q)) return toast('Món này không còn trong túi.', false); d.kho.push({ i: rid(), by: that(d) ? myId() : 'me', n: game.state.ol.nm || 'Ngươi', h: q }); guiKho(d); bus.emit('sfx', 'ding'); save(game.state); }; if (h.k === 'g' || h.n === 1) return bo(1); askLine({ title: `Cất mấy ${hTen({ ...h, n: 1 })}?`, def: String(h.n), max: 9, num: 1, ok: 'Cất' }, v => bo(clamp(Math.floor(+v || 0), 0, h.n))); }
 const cho = new Map();
 function lay(game, q) {
-  const d = khoOf(dlOf(game.state.ol)); if (q.h.k === 'g' && choTrong(game.state) < 1) return toast('Hành trang đã đầy.', false); if (d.xk.includes(q.i)) return; if (that(d) && peer(d.id)) { if (cho.has(q.i)) return; cho.set(q.i, 1); toOne(d.id, 'yl', q.i, () => cho.delete(q.i)); return; } nhanKho(game, q.i);
+  const d = khoOf(dlOf(game.state.ol)); if (q.h.k === 'g' && choTrong(game.state) < 1) return toast('Hành trang đã đầy.', false); const qm = quaMuc(game.state.ol, [q.h]); if (qm) return toast(qm, false); if (d.xk.includes(q.i)) return; if (that(d) && peer(d.id)) { if (cho.has(q.i)) return; cho.set(q.i, 1); toOne(d.id, 'yl', q.i, () => cho.delete(q.i)); return; } nhanKho(game, q.i);
 }
 function nhanKho(game, i) { const d = khoOf(dlOf(game.state.ol)), q = d.kho.find(k => k.i === i); if (!q || d.xk.includes(i)) return; d.xk.push(i); d.kho = d.kho.filter(k => k.i !== i); hNhan(game, q.h); toast(`Lấy ${hTen(q.h)}`, true); guiKho(d); save(game.state); }
 onNet('yl', ({ from, d: i, game }) => { const d = dlOf(game.state.ol); if (!d || d.id !== from) return; khoOf(d); i = String(i); const co = !d.xk.includes(i); if (co) { d.xk.push(i); d.kho = d.kho.filter(q => q.i !== i); save(game.state); } toOne(from, 'ym', [i, co ? 1 : 0]); });
