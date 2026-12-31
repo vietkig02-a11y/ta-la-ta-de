@@ -3,8 +3,8 @@
 //  · mô hình: lấy đúng hình bóng (alpha) của ảnh: các cột chạm đất ở đáy hình → chân vật; độ sâu chân theo hình elip của đoạn chân
 //    (thân cây chỉ chặn đúng gốc, tán cây phía trên không chặn; nhà chặn theo đường mép đáy thật của tường)
 //  · di chuyển: chân nhân vật (elip nhỏ) chạm ô chặn thì trượt dọc theo mép, không xuyên qua
-import { KIN } from './hk.js?v=703548';
-import { assets } from './core.js?v=703548';
+import { KIN } from './hk.js?v=724349';
+import { assets } from './core.js?v=724349';
 
 export const CS = 4;
 const cache = new Map();

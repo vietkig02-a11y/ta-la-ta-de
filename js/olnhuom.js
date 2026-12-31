@@ -2,8 +2,8 @@
 //  Mặc trang phục nào thì tranh đánh thường (16 khung Gemini vẽ, nét chém của kiếm sư, đòn của thú cưỡi) đổi sang màu của trang phục đó:
 //  giữ nguyên nét vẽ, độ sáng tối của từng điểm ảnh được đưa qua dải màu của bộ đồ. Dựng một lần rồi giữ lại, chia nhỏ theo nhịp để không khựng máy.
 //  Thủy Mặc: thân mực đen, viền và lõi sáng tím nhạt · Huyết Mặc: đỏ huyết viền mực · Vạn Hóa Tiên Y: mỗi nhân vật một màu theo bộ của mình
-import { KIN } from './hk.js?v=703548';
-import { gfx, assets } from './core.js?v=703548';
+import { KIN } from './hk.js?v=724349';
+import { gfx, assets } from './core.js?v=724349';
 
 const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía sau, đậm bao nhiêu
   m: { h: [168, 152, 255, 0.62], d: [[0, 9, 7, 18], [0.34, 16, 13, 30], [0.56, 46, 36, 92], [0.74, 142, 122, 250], [0.88, 224, 216, 255], [1, 255, 255, 255]] },
@@ -71,6 +71,19 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   otadaouan: { h: [90, 160, 240, 0.42], d: [[0, 16, 40, 90], [0.28, 60, 130, 210], [0.52, 140, 204, 255], [0.76, 255, 226, 220], [1, 255, 255, 255]] },
   ptadaouan: { h: [250, 120, 90, 0.42], d: [[0, 90, 16, 20], [0.28, 214, 64, 52], [0.52, 255, 140, 110], [0.76, 190, 232, 255], [1, 255, 255, 255]] },
   ptantamtu: { h: [240, 110, 110, 0.44], d: [[0, 84, 14, 30], [0.28, 200, 62, 80], [0.52, 255, 142, 130], [0.76, 255, 226, 150], [1, 255, 255, 244]] },
+  // đợt 47: Yên Chi Linh Hồ · Tử Sa Triều Ca · Giang Sơn Mặc Vận · Tuyết Phiến Linh Lung · Huyền Lân Dạ Kiếm · Đào Đăng Miên Mộng · Thiên Xứng Lưu Quang · Lưu Ly Phi Dực
+  '7tadaouan': { h: [240, 70, 80, 0.44], d: [[0, 52, 4, 14], [0.28, 176, 24, 44], [0.52, 250, 92, 96], [0.76, 255, 214, 200], [1, 255, 252, 246]] },
+  '7duchongnhan': { h: [240, 70, 80, 0.44], d: [[0, 52, 4, 14], [0.28, 176, 24, 44], [0.52, 250, 92, 96], [0.76, 255, 214, 200], [1, 255, 252, 246]] },
+  '3duchongnhan': { h: [160, 120, 250, 0.44], d: [[0, 24, 10, 58], [0.28, 92, 56, 176], [0.52, 168, 130, 246], [0.76, 255, 226, 170], [1, 255, 252, 246]] },
+  '8tadaouan': { h: [214, 196, 150, 0.38], d: [[0, 30, 28, 38], [0.28, 120, 112, 134], [0.52, 232, 208, 150], [0.76, 248, 242, 232], [1, 255, 255, 255]] },
+  '8duchongnhan': { h: [214, 196, 150, 0.38], d: [[0, 30, 28, 38], [0.28, 120, 112, 134], [0.52, 232, 208, 150], [0.76, 248, 242, 232], [1, 255, 255, 255]] },
+  '9tadaouan': { h: [180, 206, 232, 0.4], d: [[0, 24, 32, 46], [0.28, 108, 130, 156], [0.52, 190, 212, 234], [0.76, 238, 246, 252], [1, 255, 255, 255]] },
+  Atadaouan: { h: [50, 120, 250, 0.5], d: [[0, 4, 10, 48], [0.28, 20, 60, 190], [0.52, 70, 160, 255], [0.76, 255, 220, 130], [1, 255, 252, 240]] },
+  Btadaouan: { h: [255, 160, 150, 0.42], d: [[0, 58, 16, 24], [0.28, 200, 84, 100], [0.52, 255, 166, 160], [0.76, 255, 232, 170], [1, 255, 253, 244]] },
+  Ctadaouan: { h: [250, 190, 160, 0.42], d: [[0, 52, 26, 24], [0.28, 190, 120, 104], [0.52, 250, 200, 176], [0.76, 255, 234, 200], [1, 255, 254, 248]] },
+  Ctantamtu: { h: [250, 190, 160, 0.42], d: [[0, 52, 26, 24], [0.28, 190, 120, 104], [0.52, 250, 200, 176], [0.76, 255, 234, 200], [1, 255, 254, 248]] },
+  Dtadaouan: { h: [90, 190, 250, 0.46], d: [[0, 4, 30, 60], [0.28, 20, 110, 180], [0.52, 100, 204, 252], [0.76, 210, 244, 255], [1, 255, 255, 255]] },
+  Dtantamtu: { h: [90, 190, 250, 0.46], d: [[0, 4, 30, 60], [0.28, 20, 110, 180], [0.52, 100, 204, 252], [0.76, 210, 244, 255], [1, 255, 255, 255]] },
   // đợt 43: Lam Điệp Bách Hợp · Huyết Điệp Hồ Cơ · Thanh Ngọc Vân Thủy · Hồng Lăng Bạch Yến · Bạch Hoa Vân Mộng · Lam Ảnh Cuồng Đao
   '3tadaouan': { h: [70, 200, 240, 0.44], d: [[0, 6, 34, 56], [0.28, 24, 120, 170], [0.52, 96, 214, 244], [0.76, 196, 250, 246], [1, 255, 255, 255]] },
   '4tadaouan': { h: [236, 40, 60, 0.46], d: [[0, 50, 0, 12], [0.28, 160, 10, 36], [0.52, 246, 60, 80], [0.76, 255, 206, 206], [1, 255, 252, 250]] },
@@ -111,7 +124,7 @@ const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía s
   xtadaouan: { h: [30, 70, 190, 0.5], d: [[0, 6, 14, 60], [0.3, 24, 64, 170], [0.55, 70, 146, 250], [0.78, 176, 222, 255], [1, 255, 255, 255]] },
 };
 // mã màu của một người: of là mô tả trang phục (chữ đầu: t Tiên Y, m Thủy Mặc, h Huyết Mặc, x hình ma tu), còn lại thì trống
-export const nhMa = (of, cls) => { const c = of && of[0]; return c && 'mhsdz'.includes(c) ? c : c && 'txqvabcefgilrnopuwy123456'.includes(c) && M[c + cls] ? c + cls : ''; };
+export const nhMa = (of, cls) => { const c = of && of[0]; return c && 'mhsdz'.includes(c) ? c : c && 'txqvabcefgilrnopuwy123456789ABCD'.includes(c) && M[c + cls] ? c + cls : ''; };
 const LUT = {}, KHO = new Map(), HANG = []; let chay = false;
 const lut = ma => LUT[ma] || (LUT[ma] = (() => { const D = M[ma].d, L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const v = i / 255; let j = 1; while (j < D.length - 1 && D[j][0] < v) j++; const a = D[j - 1], b = D[j], k = Math.max(0, Math.min(1, (v - a[0]) / (b[0] - a[0]))); for (let c = 0; c < 3; c++) L[i * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * k; } return L; })());
 const nhip = f => { if (globalThis.requestIdleCallback) globalThis.requestIdleCallback(f, { timeout: 40 }); else setTimeout(f, 16); };

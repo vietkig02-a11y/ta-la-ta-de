@@ -9,21 +9,21 @@
 //  Mỗi chế độ ghi luật riêng vào KIEU: { ten, lv, sids, gui(D) kèm lời mời, mo(game, d) dựng D cho khách, lap(game, D, ds) chủ lập danh sách, nhap(game, D, q) mọi máy vào trận, chup(D), nhan(game, D, q) }
 //  Tin: qm mời · qj trả lời · qb danh sách vào trận · qt nhịp chung (mọi máy, 0,22 giây) · qs ảnh chụp toàn trận (chủ, 1,1 giây) · qe kết thúc · qr rời trận
 // ============================================================
-import { KIN } from './hk.js?v=703548';
-import { bus, W } from './core.js?v=703548';
-import { addText, MAU_ST } from './combat.js?v=703548';
-import { ui, button, toast } from './ui.js?v=703548';
-import { txt, panel } from './olui.js?v=703548';
-import { HX } from './olx.js?v=703548';
-import { Hero, botFit } from './olbot.js?v=703548';
-import { olSkI } from './olsk2.js?v=703548';
-import { skPreloadFar } from './olskfx.js?v=703548';
-import { Tran, Binh, now, rand, clamp } from './olquan.js?v=703548';
-import { ridOf } from './oldon.js?v=703548';
-import { NET, onNet, toOne, toHere, mates, moi, myId, peer, isMate } from './olnet.js?v=703548';
-import { instKit, instLeave, actState } from './olinst.js?v=703548';
-import { save } from './quest.js?v=703548';
-import { coBot } from './olcfg.js?v=703548';
+import { KIN } from './hk.js?v=724349';
+import { bus, W } from './core.js?v=724349';
+import { addText, MAU_ST } from './combat.js?v=724349';
+import { ui, button, toast } from './ui.js?v=724349';
+import { txt, panel } from './olui.js?v=724349';
+import { HX } from './olx.js?v=724349';
+import { Hero, botFit } from './olbot.js?v=724349';
+import { olSkI } from './olsk2.js?v=724349';
+import { skPreloadFar } from './olskfx.js?v=724349';
+import { Tran, Binh, now, rand, clamp } from './olquan.js?v=724349';
+import { ridOf } from './oldon.js?v=724349';
+import { NET, onNet, toOne, toHere, mates, moi, myId, peer, isMate } from './olnet.js?v=724349';
+import { instKit, instLeave, actState } from './olinst.js?v=724349';
+import { save } from './quest.js?v=724349';
+import { coBot } from './olcfg.js?v=724349';
 
 const { begin } = instKit(), G = () => KIN.__tldGame, R0 = Math.round, num = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; }, CHO = 24, IM = 6500, GUI = 0.22;
 export const KIEU = {};

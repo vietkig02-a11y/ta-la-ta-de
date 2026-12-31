@@ -5,14 +5,14 @@
 //  · Mỗi pháp tướng đúng một ảnh đứng yên assets/olph_<mã>: gọi ra thì dâng lên trong cột sáng, hết giờ thì tan. Không gây sát thương riêng, chỉ số cộng thêm nằm ở olsk2.js
 //  · Bộ mới: vẽ tranh, chạy dat32.py rồi thêm một dòng vào PT và KH
 // ============================================================
-import { KIN } from './hk.js?v=703548';
-import { gfx, assets } from './core.js?v=703548';
-import { art } from './olart.js?v=703548';
-import { tranh } from './olmuc2.js?v=703548';
-import { mucVong, mucKieu } from './olmuc.js?v=703548';
-import { COS } from './olcos.js?v=703548';
-import { maCos } from './olvk.js?v=703548';
-import { HX } from './olx.js?v=703548';
+import { KIN } from './hk.js?v=724349';
+import { gfx, assets } from './core.js?v=724349';
+import { art } from './olart.js?v=724349';
+import { tranh } from './olmuc2.js?v=724349';
+import { mucVong, mucKieu } from './olmuc.js?v=724349';
+import { COS } from './olcos.js?v=724349';
+import { maCos } from './olvk.js?v=724349';
+import { HX } from './olx.js?v=724349';
 
 // tên và màu hào quang
 export const PT = {
@@ -28,6 +28,7 @@ export const PT = {
   nganguyet: ['Ngân Nguyệt Tiên Phi', [216, 206, 246]], nganlang: ['Tuyết Lang Nữ Vương', [186, 210, 240]], thienky: ['Thiên Kỳ Thần Nữ', [206, 224, 250]], tudang: ['Tử Đằng Hoa Thần', [206, 160, 255]], hongphong: ['Hồng Phong Chiến Thần', [255, 130, 70]], lehoa: ['Lê Hoa Vân Thần', [206, 228, 238]], thientam: ['Bồ Đề Thiền Tiên', [190, 216, 246]], danthanh: ['Đan Thanh Họa Thần', [110, 220, 200]], dothi: ['Vạn Gia Đăng Nguyệt', [176, 206, 250]], kimlien: ['Kim Liên Bảo Tướng', [255, 216, 130]], thuonglan: ['Thương Lan Hải Thần', [110, 206, 255]], xichvan: ['Phong Kiếm Tà Tôn', [255, 88, 72]],
   hongtran: ['Hồng Trần Hoa Cơ', [255, 96, 110]], mackim: ['Vạn Quyển Thư Thần', [255, 216, 176]], tinhlo: ['Tinh Lộ Thần Nữ', [196, 230, 250]], kimlinh: ['Hồng Tuyến Nguyệt Thần', [255, 126, 110]], kimhanh: ['Kim Hạnh Thần Nữ', [255, 206, 110]], ulan: ['U Lan Dạ Thần', [150, 140, 255]], daanh: ['Ám Dạ Nguyệt Thần', [186, 140, 255]],
   lamdiep: ['Lam Điệp Thần Nữ', [130, 216, 250]], huyetdiep: ['Cửu Vĩ Hồ Thần', [255, 112, 116]], vanthuy: ['Vân Thủy Thần Nữ', [110, 226, 214]], honglang: ['Hồng Lăng Thần Nữ', [255, 130, 96]], vanmong: ['Bách Hoa Vân Thần', [186, 216, 255]], lamdao: ['Cuồng Đao Chiến Thần', [80, 190, 255]],
+  yenchi: ['Yên Chi Hồ Thần', [255, 120, 112]], trieuca: ['Triều Hải Thần Nữ', [196, 160, 255]], giangson: ['Sơn Hà Họa Thần', [240, 226, 188]], tuyetphien: ['Thiên Phiến Thần Nữ', [212, 230, 246]], huyenlan: ['Huyền Long Kiếm Thần', [84, 150, 255]], daomong: ['Thiên Đăng Thần Nữ', [255, 194, 164]], thienxung: ['Thiên Xứng Phán Thần', [255, 214, 150]], luuly: ['Băng Dực Thần Nữ', [130, 214, 255]],
   longthan: ['Cửu Thiên Long Thần', [255, 196, 74]], tinhha: ['Tinh Hà Dạ Thần', [130, 136, 255]], tuvi: ['Tử Vi Đại Đế', [186, 126, 255]],
 };
 // một tranh dùng chung cho hai đạo
@@ -53,6 +54,7 @@ const CHUNG = { tadiemp: 'tadiem', tadiemm: 'tadiem', nguykhisuongp: 'nguykhisuo
   tratien: [615, 784, 316, 760, [0.517, 0.294, 0.379]], truckim: [714, 735, 364, 698, [0.51, 0.264, 0.344]], tudang: [727, 787, 322, 760, [0.468, 0.307, 0.32]], tuvi: [671, 787, 331, 760, [0.498, 0.283, 0.332]],
   tuyetho: [766, 762, 382, 739, [0.499, 0.322, 0.39]], ulan: [709, 791, 334, 760, [0.464, 0.315, 0.423]], xichvan: [744, 810, 340, 760, [0.462, 0.307, 0.314]], yenvu: [557, 754, 283, 727, [0.498, 0.333, 0.344]],
   lamdiep: [740, 802, 353, 760, [0.47, 0.305, 0.36]], huyetdiep: [750, 790, 365, 760, [0.485, 0.29, 0.36]], vanthuy: [743, 790, 357, 760, [0.481, 0.285, 0.36]], honglang: [745, 792, 364, 760, [0.477, 0.27, 0.36]], vanmong: [790, 766, 399, 760, [0.5, 0.285, 0.36]], lamdao: [768, 780, 391, 760, [0.5, 0.312, 0.35]],
+  yenchi: [707, 796, 326, 760, [0.46, 0.302, 0.36]], trieuca: [748, 790, 365, 760, [0.484, 0.31, 0.36]], giangson: [736, 792, 351, 760, [0.47, 0.287, 0.34]], tuyetphien: [727, 777, 373, 760, [0.491, 0.306, 0.36]], huyenlan: [712, 795, 325, 760, [0.461, 0.384, 0.34]], daomong: [766, 792, 374, 760, [0.486, 0.297, 0.36]], thienxung: [737, 794, 350, 760, [0.472, 0.312, 0.36]], luuly: [775, 794, 394, 760, [0.5, 0.285, 0.36]],
 };/*KH*/
 const K0 = [720, 750, 360, 730];
 

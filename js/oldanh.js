@@ -1,11 +1,11 @@
 // Bản Online · DANH HIỆU CÓ HIỆU ỨNG: danh sách danh hiệu, tấm biển tên (assets/ol_dhk.webp, 8 kiểu) và hiệu ứng chuyển động riêng từng kiểu
 // (ánh quét, sao, long quang, lửa, sét, tuyết, ma khí, lông vũ). Dùng chung cho mình, người chơi khác và đạo hữu do máy điều khiển.
-import { gioSv } from './olgio.js?v=703548';
-import { assets, gfx } from './core.js?v=703548';
-import { FONT } from './ui.js?v=703548';
-import { art } from './olart.js?v=703548';
-import { deNhat } from './oldv.js?v=703548';
-import { drawChu } from './olchu.js?v=703548';
+import { gioSv } from './olgio.js?v=724349';
+import { assets, gfx } from './core.js?v=724349';
+import { FONT } from './ui.js?v=724349';
+import { art } from './olart.js?v=724349';
+import { deNhat } from './oldv.js?v=724349';
+import { drawChu } from './olchu.js?v=724349';
 
 const A = (o, k) => (o.ach && o.ach[k]) || 0, coCos = (o, id) => !!(o.cos && o.cos.own && o.cos.own[id]), vdHang = o => { const q = o.vdai && o.vdai.hg; return q && gioSv() < q.het ? q.h : 0; };
 // pl: kiểu biển (0 đồng · 1 ngân nguyệt · 2 kim long · 3 hỏa phượng · 4 tử lôi · 5 băng liên · 6 ma giác · 7 tiên dực) · b: chỉ số khi đeo · bot: đạo hữu máy đạt được khi nào
@@ -73,6 +73,14 @@ export const TITLES = [
   { id: 'cos_honglang', name: 'Hồng Lăng Vũ Cơ', pl: 7, chu: 'bl', cos: 'honglang', req: 'Có trang phục Hồng Lăng Bạch Yến', ok: o => coCos(o, 'honglang'), b: { atk: 0.06, hp: 0.04, crit: 1 } },
   { id: 'cos_vanmong', name: 'Vân Mộng Hoa Tiên', pl: 7, chu: 'vh', cos: 'vanmong', req: 'Có trang phục Bạch Hoa Vân Mộng', ok: o => coCos(o, 'vanmong'), b: { hp: 0.06, dodge: 0.02, atk: 0.03 } },
   { id: 'cos_lamdao', name: 'Bạch Phát Đao Cuồng', pl: 7, chu: 'ld', cos: 'lamdao', req: 'Có trang phục Lam Ảnh Cuồng Đao', ok: o => coCos(o, 'lamdao'), b: { atk: 0.06, hp: 0.04, crit: 1 } },
+  { id: 'cos_yenchi', name: 'Yên Chi Hồ Tiên', pl: 7, chu: 'yc', cos: 'yenchi', req: 'Có trang phục Yên Chi Linh Hồ', ok: o => coCos(o, 'yenchi'), b: { atk: 0.06, hp: 0.04, crit: 1 } },
+  { id: 'cos_trieuca', name: 'Triều Ca Hải Cơ', pl: 7, chu: 'hc', cos: 'trieuca', req: 'Có trang phục Tử Sa Triều Ca', ok: o => coCos(o, 'trieuca'), b: { hp: 0.06, dodge: 0.02, atk: 0.03 } },
+  { id: 'cos_giangson', name: 'Mặc Vận Giai Nhân', pl: 7, chu: 'gm', cos: 'giangson', req: 'Có trang phục Giang Sơn Mặc Vận', ok: o => coCos(o, 'giangson'), b: { red: 0.03, hp: 0.05, atk: 0.04 } },
+  { id: 'cos_tuyetphien', name: 'Tuyết Phiến Linh Cơ', pl: 7, chu: 'tp', cos: 'tuyetphien', req: 'Có trang phục Tuyết Phiến Linh Lung', ok: o => coCos(o, 'tuyetphien'), b: { hp: 0.06, dodge: 0.02, atk: 0.03 } },
+  { id: 'cos_huyenlan', name: 'Huyền Lân Kiếm Cơ', pl: 7, chu: 'hu', cos: 'huyenlan', req: 'Có trang phục Huyền Lân Dạ Kiếm', ok: o => coCos(o, 'huyenlan'), b: { atk: 0.06, hp: 0.04, crit: 1 } },
+  { id: 'cos_daomong', name: 'Đăng Mộng Tiên Tử', pl: 7, chu: 'dm', cos: 'daomong', req: 'Có trang phục Đào Đăng Miên Mộng', ok: o => coCos(o, 'daomong'), b: { hp: 0.06, dodge: 0.02, atk: 0.03 } },
+  { id: 'cos_thienxung', name: 'Thiên Xứng Thần Nữ', pl: 7, chu: 'xu', cos: 'thienxung', req: 'Có trang phục Thiên Xứng Lưu Quang', ok: o => coCos(o, 'thienxung'), b: { red: 0.03, hp: 0.05, atk: 0.04 } },
+  { id: 'cos_luuly', name: 'Lưu Ly Dực Thần', pl: 7, chu: 'ly', cos: 'luuly', req: 'Có trang phục Lưu Ly Phi Dực', ok: o => coCos(o, 'luuly'), b: { atk: 0.06, hp: 0.04, crit: 1 } },
   { id: 'cos_tinhha', name: 'Tinh Hà Thần Nữ', pl: 6, chu: 'dh', cos: 'tinhha', req: 'Có trang phục Tinh Hà Dạ Vũ', ok: o => coCos(o, 'tinhha'), b: { atk: 0.06, hp: 0.04, crit: 1 } },
   { id: 'cos_tuvi', name: 'Tử Vi Tinh Quân', pl: 6, chu: 'cv', cos: 'tuvi', req: 'Có trang phục Tử Vi Tinh Bàn', ok: o => coCos(o, 'tuvi'), b: { atk: 0.05, dodge: 0.02, hp: 0.04 } },
   { id: 'cos_matuong', name: 'Vạn Ma Chi Tướng', pl: 6, chu: 'v', cos: 'matuong', req: 'Có trang phục Vạn Ma Tướng Khải', ok: o => coCos(o, 'matuong'), b: { atk: 0.06, red: 0.03, hp: 0.03 } },

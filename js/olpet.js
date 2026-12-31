@@ -4,24 +4,24 @@
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; mỗi dòng tiềm năng chứa được bao nhiêu điểm tùy cấp linh thú, cả bốn dòng đều đầy được. Linh châu không khóa, đem bán ở chợ được.
 // · Thôn phệ: cho linh thú ăn trang bị thừa, mỗi món cho năng lượng theo phẩm và bậc; có độ no vơi dần theo giờ và giới hạn mỗi ngày.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import { gioSv, ngayK } from './olgio.js?v=703548';
-import { KIN } from './hk.js?v=703548';
-import './oldata.js?v=703548';
-import { orbTru } from './olkhoa.js?v=703548';
-import { W, H, bus } from './core.js?v=703548';
-import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=703548';
-import { ui, button, toast, note, FONT } from './ui.js?v=703548';
-import { save } from './quest.js?v=703548';
-import { PETS, EGGS, drawPet, addPet } from './pets.js?v=703548';
-import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=703548';
-import { olState } from './online.js?v=703548';
-import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=703548';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=703548';
-import { panel, txt, gbar } from './olui.js?v=703548';
-import { linhIcon, cell } from './olart.js?v=703548';
-import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=703548';
-import { serverNews, loanTin, askBox } from './olbao.js?v=703548';
-import { tach } from './olngu.js?v=703548';
+import { gioSv, ngayK } from './olgio.js?v=724349';
+import { KIN } from './hk.js?v=724349';
+import './oldata.js?v=724349';
+import { orbTru } from './olkhoa.js?v=724349';
+import { W, H, bus } from './core.js?v=724349';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=724349';
+import { ui, button, toast, note, FONT } from './ui.js?v=724349';
+import { save } from './quest.js?v=724349';
+import { PETS, EGGS, drawPet, addPet } from './pets.js?v=724349';
+import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=724349';
+import { olState } from './online.js?v=724349';
+import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=724349';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=724349';
+import { panel, txt, gbar } from './olui.js?v=724349';
+import { linhIcon, cell } from './olart.js?v=724349';
+import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=724349';
+import { serverNews, loanTin, askBox } from './olbao.js?v=724349';
+import { tach } from './olngu.js?v=724349';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
@@ -223,6 +223,6 @@ KIN.__olDrawPet = (ctx, a) => drawPet(ctx, a);
 // danh hiệu trên đầu chính mình
 export function drawOwnTitle(ctx, game) {
   const p = game.player, sc = game.scene; if (!p || !sc || p.hidden || p.dead) return; const o = pstate(game.state), t = TB[o.title]; if (!t || !tOk(o, t) || o.noTi) return;
-  const lift = p._thuUp || p._lift || 0, cao = { h: 30, v: 30, q: 14, s: 10, td: 20, nk: 6, nl: 16, tt: 14, tu: 32, dh: 14, cv: 14, tl: 14, ta: 20, ks: 14, lm: 8, pt: 8, tn: 6, kt: 16, sh: 10, tq: 18, so: 14, hv: 8, hg: 16, ls: 8, kv: 16, tg: 8, hp: 20, lh: 8, tm: 6, dx: 8, kl: 12, lb: 16, xv: 22, mk: 8, nh: 12, lg: 12, ka: 10, ul: 10, da: 10, bd: 14, hy: 24, lv: 12, bl: 26, vh: 24, ld: 14 }[KIN.__olMucOn ? KIN.__olMucOn(o) : ''] || 0, [sx, sy] = sc.toScreen(p.x, p.y - (150 + cao) * sc.scaleAt(p.y) - lift); drawPlaque(ctx, t, sx, sy - 16, 0.52, 3);   // cao: huyết long, đầu lâu, vòng lụa vươn trên đầu thì nhấc danh hiệu lên cho khỏi đè
+  const lift = p._thuUp || p._lift || 0, cao = { h: 30, v: 30, q: 14, s: 10, td: 20, nk: 6, nl: 16, tt: 14, tu: 32, dh: 14, cv: 14, tl: 14, ta: 20, ks: 14, lm: 8, pt: 8, tn: 6, kt: 16, sh: 10, tq: 18, so: 14, hv: 8, hg: 16, ls: 8, kv: 16, tg: 8, hp: 20, lh: 8, tm: 6, dx: 8, kl: 12, lb: 16, xv: 22, mk: 8, nh: 12, lg: 12, ka: 10, ul: 10, da: 10, bd: 14, hy: 24, lv: 12, bl: 26, vh: 24, ld: 14, yc: 18, hc: 20, gm: 20, tp: 16, hu: 26, dm: 22, xu: 24, ly: 12 }[KIN.__olMucOn ? KIN.__olMucOn(o) : ''] || 0, [sx, sy] = sc.toScreen(p.x, p.y - (150 + cao) * sc.scaleAt(p.y) - lift); drawPlaque(ctx, t, sx, sy - 16, 0.52, 3);   // cao: huyết long, đầu lâu, vòng lụa vươn trên đầu thì nhấc danh hiệu lên cho khỏi đè
 }
 KIN.__olToggleMount = toggleMount;

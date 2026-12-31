@@ -8,23 +8,23 @@
 //   loại: 0 đòn, chiêu · 1 phản đòn dội lại · 2 sát thương thuần (phản ứng ngũ hành) · 3 linh thú, pháp bảo, thiên lôi (không chí mạng, không bị phản)
 //  Gói hq: [số gói, máu mất, cờ (1 né · 2 chí mạng · 4 xuyên giáp · 8 bị chặn hết · 16 gục · 32 đã trừ sát thương chuẩn), khí huyết còn, khí huyết tối đa]
 // ============================================================
-import { KIN } from './hk.js?v=703548';
-import { bus } from './core.js?v=703548';
-import { addText, MAU_ST } from './combat.js?v=703548';
-import { HX } from './olx.js?v=703548';
-import { OL_SAFE, OL_VITAL } from './oldata.js?v=703548';
-import { CAP, CRIT_K, REFLECT, pvpK, olTaken } from './olluat.js?v=703548';
-import { PVP, pvpGuard, gapK } from './olpvp.js?v=703548';
-import { phuAtk, phuTrue, phuVal, phuTake, phuDef } from './olphu.js?v=703548';
-import { pbHurt } from './olphapbao.js?v=703548';
-import { ngDeal, ngTake, ngShield } from './olng.js?v=703548';
-import { ncDeal, ncTake, ncCrit, ncSoft, ncShield } from './olnc.js?v=703548';
-import { dvDeal, dvTake, dvShield } from './oldv.js?v=703548';
-import { dtProc, dtTake, dtDeal } from './oldt.js?v=703548';
-import { ccTake, ccHit } from './olcc.js?v=703548';
-import { vitalHit } from './olvital.js?v=703548';
-import { NET, onNet, toOne, toFast, toHere, pvpOk, lcMinh } from './olnet.js?v=703548';
-import { statsNow, sideOf, hxDeal, petGuard } from './online.js?v=703548';
+import { KIN } from './hk.js?v=724349';
+import { bus } from './core.js?v=724349';
+import { addText, MAU_ST } from './combat.js?v=724349';
+import { HX } from './olx.js?v=724349';
+import { OL_SAFE, OL_VITAL } from './oldata.js?v=724349';
+import { CAP, CRIT_K, REFLECT, pvpK, olTaken } from './olluat.js?v=724349';
+import { PVP, pvpGuard, gapK } from './olpvp.js?v=724349';
+import { phuAtk, phuTrue, phuVal, phuTake, phuDef } from './olphu.js?v=724349';
+import { pbHurt } from './olphapbao.js?v=724349';
+import { ngDeal, ngTake, ngShield } from './olng.js?v=724349';
+import { ncDeal, ncTake, ncCrit, ncSoft, ncShield } from './olnc.js?v=724349';
+import { dvDeal, dvTake, dvShield } from './oldv.js?v=724349';
+import { dtProc, dtTake, dtDeal } from './oldt.js?v=724349';
+import { ccTake, ccHit } from './olcc.js?v=724349';
+import { vitalHit } from './olvital.js?v=724349';
+import { NET, onNet, toOne, toFast, toHere, pvpOk, lcMinh } from './olnet.js?v=724349';
+import { statsNow, sideOf, hxDeal, petGuard } from './online.js?v=724349';
 
 const G = () => KIN.__tldGame, T9 = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; }, trung = p => Math.random() * 100 < p;
 const vdDoi = () => KIN.__olVdDoi ? KIN.__olVdDoi() : undefined, tran = g => KIN.__olTran ? KIN.__olTran(g) : null;   // tran: đang ở chiến trường đánh chung (olquanx.js)

@@ -7,7 +7,7 @@
 //          p đạo hữu máy { số: [còn trong bang, giờ] }, o thú cưỡi đã mở { mã: giờ }, l nhật ký [[giờ, câu]], d ngày đạo hữu máy góp quỹ gần nhất, z giờ giải tán }
 //  Giờ tính bằng giây. Chức: 3 bang chủ · 2 phó bang · 0 thành viên
 // ============================================================
-import { gioSv } from './olgio.js?v=703548';
+import { gioSv } from './olgio.js?v=724349';
 export const B_MAX = 10, needExp = lv => Math.round(350 * Math.pow(lv, 1.75)), cap = lv => 14 + lv * 4;
 export const tong = (lv, exp) => { let t = exp || 0; for (let i = 1; i < lv; i++) t += needExp(i); return t; };   // tổng kinh nghiệm bang từ cấp 1
 export const tach = X => { let lv = 1; while (lv < B_MAX && X >= needExp(lv)) { X -= needExp(lv); lv++; } return [lv, X]; };

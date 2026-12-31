@@ -9,13 +9,13 @@
 //  · Hình áo nghề (assets/tiny/jb_<c|t|b><f|m><1–3>.webp, Gemini vẽ: đứng, đi, ra đòn, ngồi đủ hướng) chỉ hiện ở Khu 6
 //  · Phó bản, chiến trường, ải: áo nghề không có tác dụng · Yêu Đế thế giới miễn nhiễm với người mặc áo nghề
 // ============================================================
-import { KIN } from './hk.js?v=703548';
-import { bus } from './core.js?v=703548';
-import { toast, note } from './ui.js?v=703548';
-import { HX } from './olx.js?v=703548';
-import { art, cell } from './olart.js?v=703548';
-import { save } from './quest.js?v=703548';
-import { OL_SAFE } from './oldata.js?v=703548';
+import { KIN } from './hk.js?v=724349';
+import { bus } from './core.js?v=724349';
+import { toast, note } from './ui.js?v=724349';
+import { HX } from './olx.js?v=724349';
+import { art, cell } from './olart.js?v=724349';
+import { save } from './quest.js?v=724349';
+import { OL_SAFE } from './oldata.js?v=724349';
 
 export const KHU_B = 6, GIA = 2, MOC = [0, 1e7, 1e8];   // khu của đường buôn · giá đổi một bộ (Chiến công) · tổng bạc để giáp lên cấp 2, cấp 3
 // chín bản đồ của tuyến buôn, nhánh rẽ tới Hắc Thị, và mọi khu an toàn

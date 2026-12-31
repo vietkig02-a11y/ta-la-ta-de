@@ -4,20 +4,20 @@
 //     trễ nhịp theo bước chạy, bay lên trước khi thi triển, hào quang theo cấp cường hóa của vũ khí
 //  2) TRANG PHỤC THEO ĐỒ: mũ, áo, hộ uyển, quần, giày, đai là mảnh rời mặc lên người (js/olkhung.js, assets/olr_*.webp)
 // ============================================================
-import { KIN } from './hk.js?v=703548';
-import { mucAura, mucOn, mucSau } from './olmuc.js?v=703548';
-import { phuDraw } from './olphu.js?v=703548';
-import { pbPlayer } from './olphapbao.js?v=703548';
-import { gfx } from './core.js?v=703548';
-import { atlases } from './entities.js?v=703548';
-import './sprites.js?v=703548';
-import { olBranch } from './oldata.js?v=703548';
-import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=703548';
-import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=703548';
-import { art } from './olart.js?v=703548';
-import { drawAura } from './combat.js?v=703548';
-import { tinyAtlas, dropTiny } from './pets.js?v=703548';
-import { nhSan } from './olskfx.js?v=703548';
+import { KIN } from './hk.js?v=724349';
+import { mucAura, mucOn, mucSau } from './olmuc.js?v=724349';
+import { phuDraw } from './olphu.js?v=724349';
+import { pbPlayer } from './olphapbao.js?v=724349';
+import { gfx } from './core.js?v=724349';
+import { atlases } from './entities.js?v=724349';
+import './sprites.js?v=724349';
+import { olBranch } from './oldata.js?v=724349';
+import { ogState, ofTier, OF_TCOL, ogLook } from './olgear.js?v=724349';
+import { RigAtlas, bakeOf, wlCol } from './olkhung.js?v=724349';
+import { art } from './olart.js?v=724349';
+import { drawAura } from './combat.js?v=724349';
+import { tinyAtlas, dropTiny } from './pets.js?v=724349';
+import { nhSan } from './olskfx.js?v=724349';
 
 const CLS = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 const CW = 224, CH = 288, now = () => performance.now() / 1000;
@@ -88,9 +88,9 @@ export function drawVk(ctx, a, x, y, dir, sc, o) {
 }
 const wornOf = st => { const g = ogState(st), r = {}; for (const [s, u] of Object.entries(g.on)) { const it = g.bag.find(b => b.uid === u); if (it) r[s] = it; } return r; };
 export function vkInfo(st) { const w = wornOf(st).vukhi; return { cls: st.ol.cls, br: olBranch(st.ol), tier: w ? ofTier(w.lv || 0) : 0, wl: w ? ogLook(w) : 0, ph: w && (w.ph || []).some(Boolean) ? 1 : 0, gm: w && (w.gems || []).some(Boolean) ? 1 : 0 }; }
-const MA = { tienyi: 't', thuymac: 'm', huyetmac: 'h', kybao: 'q', matuong: 'v', kiemtien: 's', hocduong: 'd', thuphong: 'a', kimo: 'a', kimdiep: 'a', bachloc: 'a', tinhha: 'a', tuvi: 'a', nguyetlien: 'b', bichdao: 'b', bangtieu: 'b', tinhhoan: 'b', langkhach: 'b', ngocmai: 'e', yenvu: 'f', dayen: 'f', linhho: 'f', truckim: 'f', tuyetho: 'g', bichhai: 'i', longthan: 'l', thanhloan: 'r', satlap: 'r', lamtinh: 'r', tratien: 'n', phithien: 'r', thiennga: 'n', khongtuoc: 'o', suonghoa: 'n', thienquang: 'n', sanho: 'o', daoyen: 'o', hacvu: 'o', camly: 'p', haiduong: 'p', nganguyet: 'g', nganlang: 'i', thienky: 'p', tudang: 'g', hongphong: 'i', lehoa: 'u', thientam: 'w', danthanh: 'y', dothi: 'l', kimlien: 'g', thuonglan: 'i', xichvan: 'g', hongtran: '1', mackim: '2', tinhlo: 'p', kimlinh: 'u', kimhanh: 'w', ulan: 'l', daanh: 'w', lamdiep: '3', huyetdiep: '4', vanthuy: '5', honglang: '6', vanmong: 'u', lamdao: 'e' };   // trang phục → chữ đầu của mã ngoại hình
+const MA = { tienyi: 't', thuymac: 'm', huyetmac: 'h', kybao: 'q', matuong: 'v', kiemtien: 's', hocduong: 'd', thuphong: 'a', kimo: 'a', kimdiep: 'a', bachloc: 'a', tinhha: 'a', tuvi: 'a', nguyetlien: 'b', bichdao: 'b', bangtieu: 'b', tinhhoan: 'b', langkhach: 'b', ngocmai: 'e', yenvu: 'f', dayen: 'f', linhho: 'f', truckim: 'f', tuyetho: 'g', bichhai: 'i', longthan: 'l', thanhloan: 'r', satlap: 'r', lamtinh: 'r', tratien: 'n', phithien: 'r', thiennga: 'n', khongtuoc: 'o', suonghoa: 'n', thienquang: 'n', sanho: 'o', daoyen: 'o', hacvu: 'o', camly: 'p', haiduong: 'p', nganguyet: 'g', nganlang: 'i', thienky: 'p', tudang: 'g', hongphong: 'i', lehoa: 'u', thientam: 'w', danthanh: 'y', dothi: 'l', kimlien: 'g', thuonglan: 'i', xichvan: 'g', hongtran: '1', mackim: '2', tinhlo: 'p', kimlinh: 'u', kimhanh: 'w', ulan: 'l', daanh: 'w', lamdiep: '3', huyetdiep: '4', vanthuy: '5', honglang: '6', vanmong: 'u', lamdao: 'e', yenchi: '7', trieuca: '3', giangson: '8', tuyetphien: '9', huyenlan: 'A', daomong: 'B', thienxung: 'C', luuly: 'D' };   // trang phục → chữ đầu của mã ngoại hình
 export const maCos = (id, cls) => id === 'bichdao' && cls !== 'tadaouan' || id === 'nguyetlien' && cls === 'tadaouan' ? 'c' : MA[id];   // Bích Đào của ba nữ, Tố Nguyệt của Tạ Đạo Uẩn nằm ở tờ riêng (chữ c)
-export const laCos = code => !!code && 'tmhqvsdabcefgilrnopuwy123456xj'.includes(code[0]);   // hình có bộ hoạt ảnh vẽ riêng: trang phục (t, m, h, q, v, s, d, a, b, c, e, f, g, i, l, r, n, o, p, u, w, y, 1, 2, 3, 4, 5, 6; chữ k là đồ nghề ghép rời), hình ma tu (x), áo nghề đường buôn (j)
+export const laCos = code => !!code && 'tmhqvsdabcefgilrnopuwy123456789ABCDxj'.includes(code[0]);   // hình có bộ hoạt ảnh vẽ riêng: trang phục (t, m, h, q, v, s, d, a, b, c, e, f, g, i, l, r, n, o, p, u, w, y, 1, 2, 3, 4, 5, 6, 7, 8, 9, A, B, C, D; chữ k là đồ nghề ghép rời), hình ma tu (x), áo nghề đường buôn (j)
 export const wlOf = code => { const c = (code || '').slice(2); return +(laCos(code) ? c[0] : c[6]) || 0; };   // kiểu vũ khí ghi trong mô tả trang phục
 export const vkHeld = (cls, br) => !!vkOf(cls, br).w;   // vật lơ lửng chính là vũ khí: ra đòn thì cầm vào tay
 // model gốc: Ngụy Khi Sương rút kiếm khi đánh và thi triển, Dục Hồng Nhan cầm trượng khi đánh thường → vật lơ lửng sau lưng tạm ẩn
@@ -164,7 +164,7 @@ class AoAtlas extends TyAtlas {
   pick(a) { const M = this.A.m.anims; return [this.A, M[a] ? a : a === 'cast' || a === 'ult' ? 'attack' : 'walk']; }
   weapon() { return 1; }
 }
-const TYF = { t: ['ty_', 'tf_'], m: ['tm_', 'tn_'], h: ['th_', 'tg_'], x: ['tx_', 'tz_'], q: ['tk_', 'tl_'], v: ['tk_', 'tl_'], s: ['ks_', 'kt_'], d: ['hs_', 'ht_'], a: ['ra_', 'rb_'], b: ['rc_', 'rd_'], c: ['re_', 'rf_'], l: ['rg_', 'rh_'], e: ['ri_', 'rj_'], f: ['rk_', 'rl_'], g: ['rm_', 'rn_'], i: ['ro_', 'rp_'], r: ['rq_', 'rr_'], n: ['rs_', 'rt_'], o: ['ru_', 'rv_'], p: ['rw_', 'rx_'], u: ['sa_', 'sb_'], w: ['sc_', 'sd_'], y: ['se_', 'sf_'], 1: ['sg_', 'sh_'], 2: ['si_', 'sj_'], 3: ['sk_', 'sl_'], 4: ['sm_', 'sn_'], 5: ['so_', 'sp_'], 6: ['sq_', 'sr_'] }, tyFile = k => k[0] === 'j' ? ['jb_' + k.slice(1)] : (TYF[k[0]] || TYF.t).map(q => q + k.slice(1));
+const TYF = { t: ['ty_', 'tf_'], m: ['tm_', 'tn_'], h: ['th_', 'tg_'], x: ['tx_', 'tz_'], q: ['tk_', 'tl_'], v: ['tk_', 'tl_'], s: ['ks_', 'kt_'], d: ['hs_', 'ht_'], a: ['ra_', 'rb_'], b: ['rc_', 'rd_'], c: ['re_', 'rf_'], l: ['rg_', 'rh_'], e: ['ri_', 'rj_'], f: ['rk_', 'rl_'], g: ['rm_', 'rn_'], i: ['ro_', 'rp_'], r: ['rq_', 'rr_'], n: ['rs_', 'rt_'], o: ['ru_', 'rv_'], p: ['rw_', 'rx_'], u: ['sa_', 'sb_'], w: ['sc_', 'sd_'], y: ['se_', 'sf_'], 1: ['sg_', 'sh_'], 2: ['si_', 'sj_'], 3: ['sk_', 'sl_'], 4: ['sm_', 'sn_'], 5: ['so_', 'sp_'], 6: ['sq_', 'sr_'], 7: ['ss_', 'st_'], 8: ['su_', 'sv_'], 9: ['sw_', 'sx_'], A: ['sy_', 'sz_'], B: ['ta_', 'tb_'], C: ['tc_', 'td_'], D: ['to_', 'tp_'] }, tyFile = k => k[0] === 'j' ? ['jb_' + k.slice(1)] : (TYF[k[0]] || TYF.t).map(q => q + k.slice(1));
 const maMinh = () => { const g = KIN.__tldGame, st = g && g.state, c = st && st.ol ? outfitCode(st) : ''; return c[0] === 'j' ? 'j' + c.slice(2) : (c[0] || '') + (st && st.ol ? st.ol.cls : ''); };
 function tyOf(cls, ma) {
   const k = ma + cls, n = performance.now(); if (TY[k]) { TY[k].t = n; return TY[k]; } const mk = maMinh(); if (ma === 'x' && k !== mk && Object.keys(TY).length >= (gfx.touch ? 4 : 8)) return null;   // hình ma tu của người khác: đủ hạn mức rồi thì để hình gốc, khỏi tốn bộ nhớ

@@ -2,24 +2,24 @@
 //  · Phòng chung: olp2p.js · máy chủ: server/src/tram.js (chạy trên Cloudflare hoặc VPS, địa chỉ ở OL_SERVER trong js/olcfg.js) · chọn server: olsv.js
 //  · Thử địa chỉ khác (chỉ ở trang chạy thử trên localhost): thêm ?olserver=ws://… vào thanh địa chỉ (nhiều địa chỉ cách nhau bằng dấu phẩy, ?olserver=0 để về mặc định)
 //  Nhân vật lưu trên máy của từng người, có tài khoản thì lưu cả trên máy chủ. Quái chung, trùm chung: oldoi.js · danh sách người chơi, chat: olban.js · giao dịch: olgd.js · đạo lữ: olyen.js · đi buôn: olbuon.js
-import { KIN } from './hk.js?v=703548';
-import { Phong } from './olp2p.js?v=703548';
-import { W, H, bus, input, gfx } from './core.js?v=703548';
-import { addText } from './combat.js?v=703548';
-import { ui, note, FONT } from './ui.js?v=703548';
-import { save } from './quest.js?v=703548';
-import { urls, svNow, svTen } from './olsv.js?v=703548';
-import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS, olXp } from './oldata.js?v=703548';
-import { ogState } from './olgear.js?v=703548';
-import { powerOf } from './olluat.js?v=703548';
-import { vkInfo, outfitCode } from './olvk.js?v=703548';
-import { ofSetInfo } from './olforge.js?v=703548';
-import { titleByName, drawPlaque } from './oldanh.js?v=703548';
-import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=703548';
-import { extOf } from './olng.js?v=703548';
-import { HX } from './olx.js?v=703548';
-import { BK0, olSkI } from './olsk2.js?v=703548';
-import { skImg } from './olskfx.js?v=703548';
+import { KIN } from './hk.js?v=724349';
+import { Phong } from './olp2p.js?v=724349';
+import { W, H, bus, input, gfx } from './core.js?v=724349';
+import { addText } from './combat.js?v=724349';
+import { ui, note, FONT } from './ui.js?v=724349';
+import { save } from './quest.js?v=724349';
+import { urls, svNow, svTen } from './olsv.js?v=724349';
+import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS, olXp } from './oldata.js?v=724349';
+import { ogState } from './olgear.js?v=724349';
+import { powerOf } from './olluat.js?v=724349';
+import { vkInfo, outfitCode } from './olvk.js?v=724349';
+import { ofSetInfo } from './olforge.js?v=724349';
+import { titleByName, drawPlaque } from './oldanh.js?v=724349';
+import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=724349';
+import { extOf } from './olng.js?v=724349';
+import { HX } from './olx.js?v=724349';
+import { BK0, olSkI } from './olsk2.js?v=724349';
+import { skImg } from './olskfx.js?v=724349';
 
 const G = () => KIN.__tldGame, T9 = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const NET = { ph: null, on: false, remotes: new Map(), chat: [], unread: 0, invites: [], party: { lead: '', mem: [] }, posT: 0, danhT: -1e9, st: null, h: new Map() };
@@ -166,7 +166,7 @@ export function drawNetLabels(ctx, game) {
   for (const r of netActors(game)) {
     const [sx, sy] = sc.toScreen(r.x, topOf(r)); if (sx < -80 || sx > W + 80 || sy < -30 || sy > H + 80) continue; const mate = isMate(r.id), yeu = dl && dl.id === r.id;
     if (!r._mo) {   // đã có bia mộ thì chữ trên bia thay cho bảng tên
-    if (r.h.ti && !hide) drawPlaque(ctx, r.h.ti, sx, sy - 44 - (r.h.of && 'hvabrnopgiuwy123456'.includes(r.h.of[0]) ? 18 : 0), 0.5, r.h.id, gfx.many || gfx.low); label(ctx, `${yeu ? '❤ ' : ''}${r.cl ? `[${r.cl}] ` : ''}${r.n} · ${r.lv}`, sx, sy - 8, r.pk ? '#ff8a7a' : yeu ? '#ffb0c8' : mate ? '#9fe68a' : '#fff2b8');
+    if (r.h.ti && !hide) drawPlaque(ctx, r.h.ti, sx, sy - 44 - (r.h.of && 'hvabrnopgiuwy123456789ABCD'.includes(r.h.of[0]) ? 18 : 0), 0.5, r.h.id, gfx.many || gfx.low); label(ctx, `${yeu ? '❤ ' : ''}${r.cl ? `[${r.cl}] ` : ''}${r.n} · ${r.lv}`, sx, sy - 8, r.pk ? '#ff8a7a' : yeu ? '#ffb0c8' : mate ? '#9fe68a' : '#fff2b8');
     ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(sx - 31, sy - 3, 62, 6); ctx.fillStyle = mate ? '#46c26a' : '#ff6a5a'; ctx.fillRect(sx - 30, sy - 2, 60 * clamp(r.hp / r.maxHp, 0, 1), 4);
     }
     const [bx, by] = sc.toScreen(r.x, r.y); if (!ui.panel && !(KIN.__olKhu6N && KIN.__olKhu6N(game))) ui.buttons.push({ x: bx - 34, y: sy - 26, w: 68, h: by - sy + 28, onClick: () => { ui.olCtx = { id: r.id, x: bx, y: by - 70 }; } });

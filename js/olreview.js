@@ -1,12 +1,12 @@
 // DUYỆT CHIÊU (bản Online): xem và thử toàn bộ chiêu của 6 hệ ngay trong game, đánh dấu Duyệt / Cần sửa + ghi chú, xuất kết quả gửi lại để sửa.
 // Mở: Chức năng → "Duyệt chiêu". Thử chiêu không tốn chân khí, hồi chiêu 0.6 giây; "Gọi bù nhìn" đặt 5 hình nhân đứng yên để đánh thử.
-import { KIN } from './hk.js?v=703548';
-import './core.js?v=703548';
-import { ui, button, toast, FONT } from './ui.js?v=703548';
-import { OL_CLASSES, OL_SKILLS, OL_SKILLS_MA, OL_MAPS } from './oldata.js?v=703548';
-import { olCast, spawnMob } from './online.js?v=703548';
-import { skPreload, skPreload2 } from './olskfx.js?v=703548';
-import { BK0, OL_SKILLS2 } from './olsk2.js?v=703548';
+import { KIN } from './hk.js?v=724349';
+import './core.js?v=724349';
+import { ui, button, toast, FONT } from './ui.js?v=724349';
+import { OL_CLASSES, OL_SKILLS, OL_SKILLS_MA, OL_MAPS } from './oldata.js?v=724349';
+import { olCast, spawnMob } from './online.js?v=724349';
+import { skPreload, skPreload2 } from './olskfx.js?v=724349';
+import { BK0, OL_SKILLS2 } from './olsk2.js?v=724349';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
