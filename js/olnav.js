@@ -1,6 +1,6 @@
 // TÌM ĐƯỜNG cho bản Online: lưới ô đi được (vùng walk, khối chặn, chân mô hình) → A* 8 hướng có chi phí né mép
 // → kéo thẳng đường (bỏ điểm thừa khi nhìn thấy nhau) → bám đường mượt (nhìn trước, hướng đi được làm mịn, kẹt thì tính lại).
-import { KIN } from './hk.js?v=691235';
+import { KIN } from './hk.js?v=698482';
 const CELL = 20, PAD = 22, NEAR = 4;
 const cache = new Map();
 export function navReset(id) { if (id) cache.delete(id); else cache.clear(); }

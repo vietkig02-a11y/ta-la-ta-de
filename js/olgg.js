@@ -10,10 +10,10 @@
 //  · Máy chủ cho biết mỗi ô còn được tăng bao nhiêu (kiem): js/olnhan.js dùng để nhận bạc, đồ của người khác không quá mức. Chủ game tặng quà thì xin phiếu (ggPhieu), người nhận đổi phiếu (ggNhan)
 //  Trạng thái tt: 'cho' chưa so được với máy chủ · 'ok' · 'lech' máy khác vừa lưu · 'het' phiên hết hạn · 'tuchoi' máy chủ không nhận bản lưu
 // ============================================================
-import { KIN } from './hk.js?v=691235';
-import { OL_GOOGLE_ID, OL_CLOUD, OL_MUA } from './olcfg.js?v=691235';
-import { khoDoc, khoGhi, khoXoa, khoSo, khoSan, khoDong, khoDaXoa } from './olkho.js?v=691235';
-import { datGio } from './olgio.js?v=691235';
+import { KIN } from './hk.js?v=698482';
+import { OL_GOOGLE_ID, OL_CLOUD, OL_MUA } from './olcfg.js?v=698482';
+import { khoDoc, khoGhi, khoXoa, khoSo, khoSan, khoDong, khoDaXoa } from './olkho.js?v=698482';
+import { datGio } from './olgio.js?v=698482';
 
 const CLOUD = String(OL_CLOUD || '').replace(/\/+$/, ''), O = 3; let NHIP = 60000;
 export const ggOn = () => !!(OL_GOOGLE_ID && CLOUD), mkOn = () => !!CLOUD;

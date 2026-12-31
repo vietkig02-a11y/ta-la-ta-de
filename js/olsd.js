@@ -7,21 +7,21 @@
 //  · Đời xếp hạng A trở lên giữ được một thiên phú cho đời sau. Cứ bốn kết cục đã thấy thì được thêm một điểm khởi đầu
 //  Sự kiện và kết cục: olsdd.js (đời thường), olsdk.js (sáu kịch bản): mở gương mới tải về cho game nhẹ
 // ============================================================
-import { KIN } from './hk.js?v=691235';
-import { W, H, bus } from './core.js?v=691235';
-import { ui, button, toast } from './ui.js?v=691235';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=691235';
-import { art } from './olart.js?v=691235';
-import { save } from './quest.js?v=691235';
-import { olMobGold } from './oldata.js?v=691235';
-import { instKit, actState, reward, DAILY } from './olinst.js?v=691235';
-import { askBox } from './olbao.js?v=691235';
-import { tach } from './olngu.js?v=691235';
+import { KIN } from './hk.js?v=698482';
+import { W, H, bus } from './core.js?v=698482';
+import { ui, button, toast } from './ui.js?v=698482';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=698482';
+import { art } from './olart.js?v=698482';
+import { save } from './quest.js?v=698482';
+import { olMobGold } from './oldata.js?v=698482';
+import { instKit, actState, reward, DAILY } from './olinst.js?v=698482';
+import { askBox } from './olbao.js?v=698482';
+import { tach } from './olngu.js?v=698482';
 
 const K = instKit(), { TABS, VIEW, LEFT, head } = K, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), pickR = L => L[Math.floor(Math.random() * L.length)];
 // dữ liệu tải khi cần
 let TT, TT_ID = [], TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID = [], HANG, SINH, HO, TEN_N, TEN_G, TONG, KB = null, KB_ID = [], KCK_ID = [], TB = {}, dangTai = null;
-const tai = () => dangTai || (dangTai = Promise.all([import('./olsdd.js?v=691235'), import('./olsdk.js?v=691235')]).then(([a, b]) => { ({ TT, TT_ID, TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID, HANG, SINH, HO, TEN_N, TEN_G, TONG } = a); ({ KB, KB_ID, KCK_ID } = b); TB = Object.fromEntries(TL.map(t => [t.id, t])); }).catch(e => { dangTai = null; console.warn('suy diễn', e); }));
+const tai = () => dangTai || (dangTai = Promise.all([import('./olsdd.js?v=698482'), import('./olsdk.js?v=698482')]).then(([a, b]) => { ({ TT, TT_ID, TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID, HANG, SINH, HO, TEN_N, TEN_G, TONG } = a); ({ KB, KB_ID, KCK_ID } = b); TB = Object.fromEntries(TL.map(t => [t.id, t])); }).catch(e => { dangTai = null; console.warn('suy diễn', e); }));
 const kb = R => R && R.kb && KB ? KB[R.kb] : null, cgT = (R, i) => { const B = kb(R); return (B && B.cgT ? B.cgT : CG)[i]; };
 DAILY.sd = 3; export const SD_LV = 10, sdOf = o => o.sd || (o.sd = { n: 0, kc: {}, best: null, kt: null });
 const luot = o => { const A = actState(o); A.sd = A.sd || 0; return Math.max(0, DAILY.sd - A.sd); }, run = o => o && o.sd && o.sd.run;

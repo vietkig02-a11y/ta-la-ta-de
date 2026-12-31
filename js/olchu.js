@@ -5,10 +5,10 @@
 //  · Danh hiệu của trang phục riêng từng nhân vật (mã hai chữ ve lt nk nl tt tu tl dh cv yv bt th nm lk tv hd hl bh tr ta ks lm tc pt tn kt sh tq so dy hv cl hg ng ls kv tg hp lh tm dx do kl lb xv hr mk nh lg ka ul da bd hy lv bl vh ld): dải lụa hai màu đổi sắc từ olu_tc_d ngay trong máy (khỏi tải thêm), quanh chữ là mảnh tranh của chính bộ đồ (olu_k<mã>_h, xem olmuc2.js): ve ngọc, tiểu kim long, lông kim ô, cánh sen, bướm vàng, hươu trắng chạy ngang, sao chổi, hành tinh, cánh đào
 //  Tranh: olu_tc_<t|h|q|v|s|d|z> (4 × 4 khung 336 × 189, bông hoa ở 100 px bên trái, cánh rơi ở 80 px bên phải, giữa là dải lụa kéo giãn theo bề ngang chữ) · olu_tc_m (làn mực 672 × 378, tiên hạc bên phải) · olu_hhoa (cánh bỉ ngạn)
 // ============================================================
-import { gfx } from './core.js?v=691235';
-import { FONT } from './ui.js?v=691235';
-import { art } from './olart.js?v=691235';
-import { dich, NGU } from './olngu.js?v=691235';
+import { gfx } from './core.js?v=698482';
+import { FONT } from './ui.js?v=698482';
+import { art } from './olart.js?v=698482';
+import { dich, NGU } from './olngu.js?v=698482';
 
 const TAU = Math.PI * 2, SZ = 46, CH = 92, N = 16, DEM = 22, CF = new Map(), now = () => performance.now() / 1000;
 const PH = `"Charm",${NGU === 'zh' ? '"STKaiti","KaiTi","Kaiti SC","DFKai-SB",' : ''}${FONT}`, thoS = s => NGU === 'vi' ? s : '\u2060' + s;   // \u2060: chữ đã dịch rồi, khỏi tra lại từng chữ cái

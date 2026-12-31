@@ -1,8 +1,8 @@
 // LINH THÚ (bản Online): không có phẩm cấp, mỗi con một hiệu ứng riêng
 //  a: khi linh thú ra đòn có tỉ lệ gây hiệu ứng (tỉ lệ nhích dần theo cấp) · p: bị động, luôn có tác dụng khi theo chủ
 //  w: độ thường gặp khi ấp trứng (Tỳ Hưu hiếm nhất) · tt: Tứ Linh, không nở từ trứng, chỉ mua bằng tiên thạch
-import { KIN } from './hk.js?v=691235';
-import { ccSet } from './olcc.js?v=691235';
+import { KIN } from './hk.js?v=698482';
+import { ccSet } from './olcc.js?v=698482';
 const pc = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%';
 const A = (cc, t, extra) => ({ ty: 'a', cc, t, say: ch => `Khi ra đòn, ${pc(ch)} khiến mục tiêu ${extra}` });
 export const OPET = {

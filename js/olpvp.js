@@ -7,9 +7,9 @@
 //  · Hộ Tâm: mất quá 45% khí huyết trong 3 giây thì tự bật chân khí hộ tâm, giảm 45% sát thương trong 3 giây, 14 giây sau mới bật lại được
 //  · Chênh lực: lực chiến hơn đối thủ càng nhiều thì sát thương càng bị kéo xuống (căn bậc bốn của tỉ lệ lực chiến), để đồ mạnh vẫn lợi nhưng không nghiền nát
 // ============================================================
-import { KIN } from './hk.js?v=691235';
-import { addText, addFx } from './combat.js?v=691235';
-import { powerOf } from './olluat.js?v=691235';
+import { KIN } from './hk.js?v=698482';
+import { addText, addFx } from './combat.js?v=698482';
+import { powerOf } from './olluat.js?v=698482';
 
 export const PVP = { sk: 0.17, skX: 0.22, atk: 0.07, atkX: 0.095, win: 3, burst: 0.45, cut: 0.45, hold: 3, cd: 14, heal: 0.5, rf: 0.1 };
 const G = () => KIN.__tldGame, now = () => performance.now() / 1000;
