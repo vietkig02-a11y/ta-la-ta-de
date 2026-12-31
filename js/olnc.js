@@ -8,18 +8,20 @@
 //  · Lên cấp bằng Chân Nguyên: tự ngưng tụ theo thời gian và khi đánh quái vừa cấp, đan điền có hạn nên phải dùng đều. Mỗi 10 cấp có bình cảnh, cần Tâm Ngộ (thắng tâm ma).
 //  o.nc = { a: { mã: cấp }, r: [5 mã], cn: chân nguyên, t: mốc giờ }
 // ============================================================
-import { W, H, bus, input } from './core.js?v=655139';
-import { ui, button, toast, note } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=655139';
-import { art, cell } from './olart.js?v=655139';
-import { olRefresh } from './online.js?v=655139';
-import { ngmOf, useNg, pvpRoom } from './olng.js?v=655139';
+import { gioSv } from './olgio.js?v=685508';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus, input } from './core.js?v=685508';
+import { ui, button, toast, note } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=685508';
+import { art, cell } from './olart.js?v=685508';
+import { olRefresh } from './online.js?v=685508';
+import { ngmOf, useNg, pvpRoom } from './olng.js?v=685508';
 
 export const NC_LV = 30, NC_STEP = 4, NC_MAX = 50;
 export const EL = { kim: { n: 'Kim', c: [235, 225, 190] }, moc: { n: 'Mộc', c: [120, 225, 120] }, thuy: { n: 'Thủy', c: [100, 180, 255] }, hoa: { n: 'Hỏa', c: [255, 120, 80] }, tho: { n: 'Thổ', c: [230, 180, 100] } };
 const SINH = { moc: 'hoa', hoa: 'tho', tho: 'kim', kim: 'thuy', thuy: 'moc' }, KHAC = { moc: 'tho', tho: 'thuy', thuy: 'hoa', hoa: 'kim', kim: 'moc' };
-const pc = v => `${(Math.round(v * 1000) / 10).toLocaleString('vi-VN')}%`, fmt = n => Math.round(n).toLocaleString('vi-VN'), G = () => globalThis.__tldGame;
+const pc = v => `${(Math.round(v * 1000) / 10).toLocaleString('vi-VN')}%`, fmt = n => Math.round(n).toLocaleString('vi-VN'), G = () => KIN.__tldGame;
 // nen: phần nền ở cấp 50 (cộng luôn) · act: trị số chủ động ở cấp 50 · tx: lời mô tả
 export const ART = {
   kd: { n: 'Canh Kim Kiếm Khí', el: 'kim', d: 1, ic: 0, nen: { atk: 0.03 }, act: 0.12, tn: 'Công lực', tx: v => `gây thêm ${pc(v)} sát thương` },
@@ -34,7 +36,7 @@ export const ART = {
   da: { n: 'Kỷ Thổ Hậu Đức', el: 'tho', d: 0, ic: 9, nen: { red: 0.015 }, act: 0.5, tn: 'Giảm sát thương', tx: v => `đòn nặng (trên 10% máu) giảm ${pc(v)}` },
 };
 const IDS = Object.keys(ART);
-export const ncOf = o => { const N = o.nc || (o.nc = { a: { kd: 1, ka: 1 }, r: ['kd', 'ka', null, null, null], cn: 0, t: Date.now() }); return N; };
+export const ncOf = o => { const N = o.nc || (o.nc = { a: { kd: 1, ka: 1 }, r: ['kd', 'ka', null, null, null], cn: 0, t: gioSv() }); return N; };
 export const ncCap = o => Math.min(NC_MAX, Math.floor(o.lv / 2));        // cấp tâm pháp tối đa theo cấp nhân vật
 export const ncTank = o => 1500 + o.lv * 60;                              // đan điền chứa được
 export const ncNeed = n => Math.round(28 * (n + 1) ** 1.45);              // Chân Nguyên để lên từ cấp n
@@ -59,7 +61,7 @@ export const ncTake = () => { let k = 1; const a = live('ka'); if (a) k *= 1 - a
 export const ncCrit = () => live('hd'), ncMana = () => live('ta'), ncPot = () => live('ma');
 export function ncSoft(p, n) { const v = live('da'), lim = p.maxHp * 0.1; return v && n > lim ? lim + (n - lim) * (1 - v) : n; }
 export function ncTick(game, dt) {
-  const o = game.state.ol, p = game.player; if (!o || !p || o.lv < NC_LV) return; const N = ncOf(o), T = Date.now();
+  const o = game.state.ol, p = game.player; if (!o || !p || o.lv < NC_LV) return; const N = ncOf(o), T = gioSv();
   if (S.st !== game.state) { Object.assign(S, { st: game.state, i: 0, t: 0, id: null, v: 0, R: ring(o), n: 0 }); if (!N.seen) { N.seen = 1; note('Chu Thiên Tâm Pháp đã mở: vào bảng Nhân vật → Nội công để đặt tâm pháp vào năm huyệt.', [170, 210, 255]); } }
   // Chân Nguyên tự ngưng tụ: 40 điểm mỗi phút lúc chơi, 12 điểm mỗi phút lúc vắng (tối đa 8 giờ)
   { const gap = (T - (N.t || T)) / 60000; if (gap > 0) { N.t = T; const g = gap > 2 ? Math.min(480, gap) * 12 : gap * 40; N.cn = Math.min(ncTank(o), (N.cn || 0) + g); } }

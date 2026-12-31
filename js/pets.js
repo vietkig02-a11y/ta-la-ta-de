@@ -1,11 +1,12 @@
 // LINH THÚ (nở ngẫu nhiên từ trứng, thăng cấp, theo chủ đánh địch) và bộ tải các tờ khung hình lớn. Tọa kỵ ở olthu.js.
 // Linh thú lấy từ các linh vật trong truyện: năm Diễm quỷ, Thanh Nhi hóa cú, Thanh Nga, Ma Xà, Thiên Kình, Thanh Giao, Hỏa Long Lân, Phượng Hoàng, Nguyên Linh.
-import { assets, bitmap, lay } from './core.js?v=655139';
-import './data.js?v=655139';
-import './combat.js?v=655139';
-import { FONT } from './ui.js?v=655139';
-import './quest.js?v=655139';
-import { Atlas } from './sprites.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { assets, bitmap, lay } from './core.js?v=685508';
+import './data.js?v=685508';
+import './combat.js?v=685508';
+import { FONT } from './ui.js?v=685508';
+import './quest.js?v=685508';
+import { Atlas } from './sprites.js?v=685508';
 
 const INK = '#f3e9d2';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
@@ -25,7 +26,7 @@ function lazyAtlas(dir, n) {
 }
 const mountAtlas = n => lazyAtlas('mounts', n), petAtlas = n => lazyAtlas('pets', n), tinyAtlas = n => lazyAtlas('tiny', n);
 function dropMount(n) { const A = LZ.mounts.at[n]; if (A === 1) return false; if (A && A.img && A.img.close) { const im = A.img; setTimeout(() => { try { im.close(); } catch (e) {} }, 1500); } delete LZ.mounts.at[n]; return true; }   // trả bộ nhớ tờ lâu không dùng
-globalThis.__mountAtlas = mountAtlas;
+KIN.__mountAtlas = mountAtlas;
 
 // ================== LINH THÚ ==================
 export const PET_Q = [

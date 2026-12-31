@@ -1,15 +1,16 @@
 // Bản Online · TRANG PHỤC: mặc lên thì thay hẳn hình hiển thị của nhân vật (không ảnh hưởng chỉ số trang bị), kèm một chút chỉ số.
 // Các bộ chung: Vạn Hóa Tiên Y, Thủy Mặc Huyền Y, Huyết Mặc Tà Y, Lăng Ba Kiếm Tiên, Thanh Xuân Học Phủ (ai cũng mặc được), Quốc Sắc Kỳ Bào, Bích Đào Điệp Mộng, Hồng Mai Ánh Tuyết (bốn nữ), Vạn Ma Tướng Khải, Long Thần Giáng Thế, Hồng Trần Lãng Khách (hai nam); bộ riêng: Ngọc Thiền Hắc Y (Tạ Diệm, mã thuphong), Kim Ô, Dạ Yến Tường Vi (Ngụy Khi Sương), Tố Nguyệt (Ngụy Khi Sương, Tạ Đạo Uẩn), Kim Điệp, Băng Phách Ngọc Tiêu, Dạ Hồ Linh Diệm (Tần Tâm Từ), Bạch Lộc, Yên Vũ Mặc Tán, Tuyết Hồ Vân Thường, Bích Hải Triều Sinh (Tạ Đạo Uẩn), Tinh Hà, Tinh Hoàn Huyễn Mộng, Trúc Ảnh Kim Mặc (Dục Hồng Nhan), Tử Vi (Cơ Vân Đào); đợt 28: Thanh Loan Vũ Y (Tần Tâm Từ), Kim Sa Vũ Lạp (Ngụy Khi Sương), Lam Tinh Ngân Sa (Dục Hồng Nhan), Tố Y Trà Vận (Dục Hồng Nhan), Hải Nguyệt Phi Thiên (Tạ Đạo Uẩn), Nguyệt Nha Thiên Nga (Tần Tâm Từ), Phỉ Thúy Khổng Tước (Dục Hồng Nhan), Ngân Tuyến Sương Hoa (Ngụy Khi Sương), Thiên Quang Vô Tướng (Tạ Đạo Uẩn), Xích Châu San Hô (Ngụy Khi Sương), Xuân Yến Đào Sa (Tần Tâm Từ), Thiên Thanh Hạc Vũ (Tạ Đạo Uẩn), Cẩm Lý Lưu Vân (Tạ Đạo Uẩn), Hải Đường Xuân Túy (Tần Tâm Từ); đợt 43: Lam Điệp Bách Hợp (Tạ Đạo Uẩn), Huyết Điệp Hồ Cơ (Tạ Đạo Uẩn), Thanh Ngọc Vân Thủy (Tạ Đạo Uẩn), Hồng Lăng Bạch Yến (Tạ Đạo Uẩn), Bạch Hoa Vân Mộng (Dục Hồng Nhan), Lam Ảnh Cuồng Đao (Tạ Diệm); đợt 35: Hồng Trần Dạ Yến (Dục Hồng Nhan, Tạ Đạo Uẩn), Mặc Kim Thư Sam (Dục Hồng Nhan, Tạ Đạo Uẩn), Tinh Lộ Lưu Sa (Ngụy Khi Sương), Kim Linh Hồng Tuyến (Tần Tâm Từ), Kim Hạnh Thu Ca (Ngụy Khi Sương), U Lan Dạ Điệp (Dục Hồng Nhan), Huyền Sa Dạ Ảnh (Tần Tâm Từ); đợt 34: Ngân Nguyệt Đoạn Y (Dục Hồng Nhan), Ngân Lang Tuyết Cừu (Dục Hồng Nhan), Thiên Kỳ Ngân Vũ (Dục Hồng Nhan), Tử Đằng Thánh Y (Tần Tâm Từ), Hồng Phong Kim Giáp (Tần Tâm Từ), Lê Hoa Vân Cẩm (Tạ Đạo Uẩn, Ngụy Khi Sương), Thiền Tâm Ngọc Địch (Tạ Đạo Uẩn), Đan Thanh Họa Ảnh (Tạ Đạo Uẩn), Đô Thị Tu Tiên (Tạ Đạo Uẩn), Kim Liên Bảo Kính (Ngụy Khi Sương), Thương Lan Kiếm Vũ (Ngụy Khi Sương), Xích Văn Huyền Bào (Tạ Diệm). Trừ Tiên Y, bộ nào cũng giảm 8% sát thương phải nhận và hiệu ứng riêng (olmuc.js). Mỗi nhân vật một kiểu riêng. Bộ nào cũng đổi màu đánh thường (olnhuom.js) và có danh hiệu chữ đi kèm (olchu.js). Hình trong trận là bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny, js/olvk.js).
-import { bus } from './core.js?v=655139';
-import { ui, button, toast, note } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { txt, GOLD, INK, DIM } from './olui.js?v=655139';
-import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=655139';
-import { cell } from './olart.js?v=655139';
-import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=655139';
-import { tach } from './olngu.js?v=655139';
-import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=655139';
-import { ptCos, ptTen, ptSan, ptBang, ptNut } from './olphap.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { bus } from './core.js?v=685508';
+import { ui, button, toast, note } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { txt, GOLD, INK, DIM } from './olui.js?v=685508';
+import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=685508';
+import { cell } from './olart.js?v=685508';
+import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=685508';
+import { tach } from './olngu.js?v=685508';
+import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=685508';
+import { ptCos, ptTen, ptSan, ptBang, ptNut } from './olphap.js?v=685508';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 // ma: chữ đầu trong mã ngoại hình gửi cho người khác (olvk.js) · art: tờ hình lớn 6 nhân vật · nm: tên riêng của từng nhân vật
@@ -157,17 +158,17 @@ export const COS = {
 };
 const SAU = ['tadiem', 'nguykhisuong', 'tantamtu', 'covandao', 'duchongnhan', 'tadaouan'];
 export const cosHop = (id, cls) => !!COS[id] && (!COS[id].cls || COS[id].cls.includes(cls));   // nhân vật này mặc được bộ này không
-globalThis.__olCosHop = cosHop;
+KIN.__olCosHop = cosHop;
 export const cosOf = o => o.cos || (o.cos = { own: {}, on: '' });
 export const cosOn = o => { const c = o && o.cos; return c && c.on && c.own && c.own[c.on] && COS[c.on] ? c.on : ''; };
 // DÒNG ẨN: 3 dòng ngẫu nhiên, phải khai mở mới hiện và có tác dụng; tẩy luyện để bốc lại. Trị số lớn dần theo cấp nhân vật
 const RE_TT = 15, cosT = o => ogTierOfLv(o.lv || 1), cosLn = (o, id) => ((o.cos || {}).ln || {})[id] || null;
-globalThis.__olCosBonus = o => { const id = cosOn(o); if (!id) return {}; const b = { ...COS[id].b }, L = cosLn(o, id); if (L) for (const k in L) b[k] = (b[k] || 0) + ogSubVal(k, cosT(o), L[k]); return b; };
-export function rollCos(game, id) { const o = game.state.ol, c = cosOf(o); c.ln = c.ln || {}; if (c.ln[id]) { if ((o.tt || 0) < RE_TT) return toast('Không đủ tiên thạch.', false); o.tt -= RE_TT; } c.ln[id] = ogRollSub(3); bus.emit('sfx', 'ngoc_ok'); if (globalThis.__olRefresh) globalThis.__olRefresh(); save(game.state); }
+KIN.__olCosBonus = o => { const id = cosOn(o); if (!id) return {}; const b = { ...COS[id].b }, L = cosLn(o, id); if (L) for (const k in L) b[k] = (b[k] || 0) + ogSubVal(k, cosT(o), L[k]); return b; };
+export function rollCos(game, id) { const o = game.state.ol, c = cosOf(o); c.ln = c.ln || {}; if (c.ln[id]) { if ((o.tt || 0) < RE_TT) return toast('Không đủ tiên thạch.', false); o.tt -= RE_TT; } c.ln[id] = ogRollSub(3); bus.emit('sfx', 'ngoc_ok'); if (KIN.__olRefresh) KIN.__olRefresh(); save(game.state); }
 // danh hiệu của trang phục: mở luôn; đang đeo danh hiệu của bộ khác (hoặc vừa nhận mà chưa đeo gì) thì đổi theo bộ này
 const doiDH = (o, id, moi) => { const T = titleCos(id); if (!T) return; (o.titlesU = o.titlesU || {})[T.id] = 1; if (!o.title && moi || String(o.title || '').startsWith('cos_')) o.title = T.id; };
 export function giveCos(game, id) { const o = game.state.ol, c = cosOf(o); if (c.own[id] || !cosHop(id, o.cls)) return false; c.own[id] = 1; c.on = id; c.hide = 0; doiDH(o, id, true);
-  note(`Nhận được trang phục ${COS[id].name}`, [255, 226, 160]); if (globalThis.__olRefresh) globalThis.__olRefresh(); return true; }
+  note(`Nhận được trang phục ${COS[id].name}`, [255, 226, 160]); if (KIN.__olRefresh) KIN.__olRefresh(); return true; }
 // mở toàn bộ trang phục nhân vật này mặc được, kèm danh hiệu của từng bộ; bộ đang mặc giữ nguyên. Trả về [số bộ vừa mở, tổng số bộ]
 export function moHetCos(game) { const o = game.state.ol, c = cosOf(o); let n = 0, t = 0; for (const id in COS) { if (!cosHop(id, o.cls)) continue; t++; if (c.own[id]) continue; c.own[id] = 1; n++; const T = titleCos(id); if (T) (o.titlesU = o.titlesU || {})[T.id] = 1; } return [n, t]; }
 export const cosArt = (ctx, cls, cx, by, h, a = 1, id = 'tienyi') => { const L = COS[id].cls || SAU, i = L.indexOf(cls); return i >= 0 && cell(ctx, COS[id].art, L.length, 1, i, cx, by, h * 320 / 460, { py: 0.985, a }); };
@@ -181,15 +182,15 @@ export function drawCosTab(ctx, game, x, y, w, h) {
   ptNut(ctx, pk, x + 36, y + 36, 25, pt); txt(ctx, 'Pháp tướng', x + 36, y + 76, 11.5, pt ? '#ffe28a' : INK, { align: 'center', bold: true, max: 68 }); if (pt) txt(ctx, ptTen(pk), x + 162, y + 30, 16, '#ffe9b0', { align: 'center', bold: true, max: 184 }); ui.buttons.push({ x: x + 4, y: y + 4, w: 66, h: 80, onClick: () => { ui.cosPt = !ui.cosPt; bus.emit('sfx', 'click'); } });
   const tx = x + 262; txt(ctx, F.l[0], tx, y + 40, 24, F.col, { bold: true, max: 132 }); txt(ctx, F.l[1], tx, y + 68, 24, F.col, { bold: true, max: 132 }); if (F.nm) txt(ctx, F.nm[o.cls], tx, y + 90, 13.5, '#fff1c8', { bold: true, max: 132 }); { const [fs, fl] = coVua(ctx, F.d[o.cls], 128); wrap(ctx, F.d[o.cls], tx, y + 114, 128, fs, fl, INK); } ['Công lực +3%', 'Khí huyết +3%', 'Phòng thủ +3%', ...(F.b.red ? [`Giảm sát thương ${Math.round(F.b.red * 100)}%`] : [])].forEach((a, i) => txt(ctx, a, tx, y + (F.b.red ? 212 : 222) + i * (F.b.red ? 17.5 : 19), i === 3 ? 13.5 : 14, i === 3 ? '#ffe28a' : '#9fe68a', { bold: true, max: 134 }));
   const L = cosLn(o, id); txt(ctx, 'Dòng ẩn', tx, y + 284, 15, '#d9b3ff', { bold: true }); if (L) Object.keys(L).forEach((k, i) => txt(ctx, `${OG_STAT[k]} ${ogPctTxt(k, ogSubVal(k, cosT(o), L[k]))}`, tx, y + 303 + i * 18, 13, OG_STAR_COL[L[k]] || INK, { max: 134 })); else wrap(ctx, own ? 'Ba dòng chưa khai mở.' : 'Ba dòng ngẫu nhiên, khai mở sau khi có.', tx, y + 303, 128, 13, 18, DIM);
-  { const T = titleCos(id); if (T) { drawPlaque(ctx, T, x + 130, y + 412, 0.5, 4); if (own) button(ctx, o.title === T.id ? 'Tháo danh hiệu' : 'Đeo danh hiệu', x + 56, y + 438, 148, 28, () => { o.title = o.title === T.id ? '' : T.id; (o.titlesU = o.titlesU || {})[T.id] = 1; bus.emit('sfx', 'mac_do'); if (globalThis.__olRefresh) globalThis.__olRefresh(); save(st); }, { size: 12.5, primary: o.title !== T.id }); else txt(ctx, `Kèm danh hiệu: ${titleStat(T.b)}`, x + 130, y + 460, 11.5, DIM, { align: 'center', max: 250 }); } }
+  { const T = titleCos(id); if (T) { drawPlaque(ctx, T, x + 130, y + 412, 0.5, 4); if (own) button(ctx, o.title === T.id ? 'Tháo danh hiệu' : 'Đeo danh hiệu', x + 56, y + 438, 148, 28, () => { o.title = o.title === T.id ? '' : T.id; (o.titlesU = o.titlesU || {})[T.id] = 1; bus.emit('sfx', 'mac_do'); if (KIN.__olRefresh) KIN.__olRefresh(); save(st); }, { size: 12.5, primary: o.title !== T.id }); else txt(ctx, `Kèm danh hiệu: ${titleStat(T.b)}`, x + 130, y + 460, 11.5, DIM, { align: 'center', max: 250 }); } }
   const buy = (k, u) => { if (u === 'tt') { if ((o.tt || 0) < k) return toast('Không đủ tiên thạch.', false); o.tt -= k; } else { if (o.gold < k) return toast('Không đủ bạc.', false); o.gold -= k; } giveCos(game, id); bus.emit('sfx', 'nhat_hiem'); save(st); };
-  const chg = f => { f(); bus.emit('sfx', 'ding'); if (globalThis.__olRefresh) globalThis.__olRefresh(); save(st); };
+  const chg = f => { f(); bus.emit('sfx', 'ding'); if (KIN.__olRefresh) KIN.__olRefresh(); save(st); };
   if (own) { button(ctx, L ? `Tẩy luyện · ${RE_TT} ✦` : 'Khai mở', tx - 6, y + 348, 134, 34, () => rollCos(game, id), { size: 13.5, primary: !L || (o.tt || 0) >= RE_TT });
     button(ctx, c.hide ? '○  Hình: ẩn' : '✓  Hình: hiện', tx - 6, y + 388, 134, 34, () => chg(() => { c.hide = c.hide ? 0 : 1; }), { size: 13.5, primary: !c.hide }); button(ctx, on ? 'Cởi ra' : 'Mặc lên', tx - 6, y + 428, 134, 36, () => chg(() => { c.on = on ? '' : id; if (!on) { c.hide = 0; doiDH(o, id); } }), { size: 16, primary: !on }); }
   else { button(ctx, `${F.tt} tiên thạch`, tx - 6, y + 340, 134, 42, () => buy(F.tt, 'tt'), { size: 14, primary: (o.tt || 0) >= F.tt }); txt(ctx, 'hoặc', tx + 61, y + 401, 13, DIM, { align: 'center' }); button(ctx, `${vn(F.gold)} bạc`, tx - 6, y + 410, 134, 42, () => buy(F.gold, 'bac'), { size: 14, primary: o.gold >= F.gold }); }
   // hiển thị theo trang bị
   const rx = x + cw + 12, rw = w - cw - 12; card(rx, rw, !dang); txt(ctx, 'Theo trang bị', rx + 18, y + 40, 20, '#ffe28a', { bold: true }); wrap(ctx, 'Mặc định hiện model gốc của nhân vật, theo ma đạo thì hiện hình ma tu. Bật "Đổi hình theo trang bị" thì mặc món nào, hình món đó hiện lên người; đồ khóa phái phẩm Thiên có kiểu dáng riêng.', rx + 18, y + 68, rw - 36, 14.5, 20, INK);
-  [['lookG', 'Đổi hình theo trang bị', 1, 1], ['noVk', 'Thần binh sau lưng và trong tay'], ['noAura', 'Hào quang bộ đồ'], ['noQuanh', 'Linh vật bay quanh'], ['noMuc', 'Hiệu ứng riêng của trang phục'], ['noTi', 'Danh hiệu của mình'], ['noTiA', 'Danh hiệu người khác'], ['noPb', 'Pháp bảo sau lưng'], ['noMa', 'Hình ma tu (khi theo ma đạo)', 1]].forEach(([k, n, r, inv], i) => button(ctx, (!!o[k] !== !!inv ? '○  ' : '✓  ') + n, rx + 18, y + 154 + i * 32.5, rw - 36, 29, () => { o[k] = o[k] ? 0 : 1; if (r && globalThis.__olRefresh) globalThis.__olRefresh(); save(st); }, { size: 14, primary: !!o[k] === !!inv }));
+  [['lookG', 'Đổi hình theo trang bị', 1, 1], ['noVk', 'Thần binh sau lưng và trong tay'], ['noAura', 'Hào quang bộ đồ'], ['noQuanh', 'Linh vật bay quanh'], ['noMuc', 'Hiệu ứng riêng của trang phục'], ['noTi', 'Danh hiệu của mình'], ['noTiA', 'Danh hiệu người khác'], ['noPb', 'Pháp bảo sau lưng'], ['noMa', 'Hình ma tu (khi theo ma đạo)', 1]].forEach(([k, n, r, inv], i) => button(ctx, (!!o[k] !== !!inv ? '○  ' : '✓  ') + n, rx + 18, y + 154 + i * 32.5, rw - 36, 29, () => { o[k] = o[k] ? 0 : 1; if (r && KIN.__olRefresh) KIN.__olRefresh(); save(st); }, { size: 14, primary: !!o[k] === !!inv }));
   if (dang && !c.hide) txt(ctx, 'Trang phục che hình trang bị, chỉ số vẫn tính đủ.', rx + rw / 2, y + 466, 14, DIM, { align: 'center', max: rw - 28 });
   // dưới: chọn bộ muốn xem · bộ ấy trên người các nhân vật khác
   const by = y + 508, bh = h - 512, o1 = (cx, W1, cls, k, sel, nhan, fn) => { ctx.fillStyle = sel ? 'rgba(255,214,130,0.16)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(cx, by, W1, bh, 8); ctx.fill(); if (sel) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 1.6; ctx.stroke(); } ctx.save(); ctx.beginPath(); ctx.rect(cx, by, W1, bh); ctx.clip(); cosArt(ctx, cls, cx + W1 / 2, by + 208, 206, 1, k); if (nhan) { ctx.fillStyle = 'rgba(12,8,6,0.72)'; ctx.fillRect(cx, by + bh - 24, W1, 24); txt(ctx, nhan, cx + W1 / 2, by + bh - 8, 12.5, COS[k].col, { align: 'center', bold: true, max: W1 - 6 }); } ctx.restore(); if (fn) ui.buttons.push({ x: cx, y: by, w: W1, h: bh, onClick: fn }); };

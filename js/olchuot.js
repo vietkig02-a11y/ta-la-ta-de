@@ -4,19 +4,20 @@
 //  · Phải xuống đất: chạy tới chỗ ấy, tự vòng qua vật cản · giữ phải: chạy theo con trỏ
 //  · Phải vào người dân: chạy tới rồi tự bắt chuyện · vào quái: chạy tới, ghim và đánh thường tới khi nó gục · vào cổng: đi qua cổng
 //  · Bấm phím đi, kéo cần điều hướng, mở bảng: chuột nhường ngay
-//  Hướng đi đưa qua globalThis.__joy, cùng lối với cần điều hướng trên điện thoại, nên thiền, tự đi, tự đánh, độ kiếp đều hiểu là người chơi đang tự điều khiển.
+//  Hướng đi đưa qua KIN.__joy, cùng lối với cần điều hướng trên điện thoại, nên thiền, tự đi, tự đánh, độ kiếp đều hiểu là người chơi đang tự điều khiển.
 // ============================================================
-import { bus, input, gfx } from './core.js?v=655139';
-import { ui } from './ui.js?v=655139';
-import { navSteer, navClear, los, walkable, toiGan } from './olnav.js?v=655139';
-import { ngamVao, laNguoi } from './olghim.js?v=655139';
-import { OL_CLASSES, OL_RANGE } from './oldata.js?v=655139';
-import { HX } from './olx.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { bus, input, gfx } from './core.js?v=685508';
+import { ui } from './ui.js?v=685508';
+import { navSteer, navClear, los, walkable, toiGan } from './olnav.js?v=685508';
+import { ngamVao, laNguoi } from './olghim.js?v=685508';
+import { OL_CLASSES, OL_RANGE } from './oldata.js?v=685508';
+import { HX } from './olx.js?v=685508';
 
 const now = () => performance.now(), PHIM = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
 // lệnh đang chạy: { k: 'dat' | 'nguoi' | 'quai' | 'cong' | 'cho', x, y, o, sid, giu: còn đè chuột phải, theo: đang chạy theo con trỏ, t0 } · D: lúc bắt đầu đè chuột trái để đánh
 let C = null, tay = null, dau = null, D = 0;
-const joy = v => { if (v) globalThis.__joy = tay = v; else { if (tay && globalThis.__joy === tay) globalThis.__joy = null; tay = null; } };
+const joy = v => { if (v) KIN.__joy = tay = v; else { if (tay && KIN.__joy === tay) KIN.__joy = null; tay = null; } };
 function thoi(game) { C = null; joy(null); game._chuot = 0; navClear(game, 'chuot'); }
 const song = e => e && !e.dead && !e.friendly && !e.yielded && !e.hidden;
 // mặt bảng cố định (thanh máu, bản đồ nhỏ, ô nhiệm vụ): bấm vào khoảng trống trên bảng thì không đi
@@ -54,7 +55,7 @@ function toi(game, x, y, dt, near) {
 }
 export function chuotTick(game, dt) {
   const m = input.mouse; if (!duocDi(game)) { D = 0; if (C) thoi(game); return; }
-  if (C && (C.sid !== game.scene.id || PHIM.some(k => input.down(k)) || (tay && globalThis.__joy !== tay))) thoi(game);
+  if (C && (C.sid !== game.scene.id || PHIM.some(k => input.down(k)) || (tay && KIN.__joy !== tay))) thoi(game);
   // trái: đánh thường (cú bấm để nguyên cho phần đánh của nhân vật xử lý), đè lâu thì đánh liên tục
   if (game._chuotJ) D = now(); else if (m.clicked) { const x = m.rx ?? m.x, y = m.ry ?? m.y, n = !game._kiep && nguoiDuoi(game, x, y); if (trenBang(x, y)) m.clicked = false; else if (n) { m.clicked = false; toiNguoi(game, n); } else D = now(); }
   if (!m.down) D = 0; else if (D && now() - D > 280) { game._chuotJ = 1; input.pressed.add('j'); }
@@ -71,7 +72,7 @@ export function chuotTick(game, dt) {
     if (r === null) { if (C.lai || game._kiep) return thoi(game); C.lai = 1; const q = toiGan(game.scene, p.x, p.y, C.x, C.y); if (!q || Math.hypot(q[0] - p.x, q[1] - p.y) < 20) return thoi(game); [C.x, C.y] = q; navClear(game, 'chuot'); if (dau) { dau.x = q[0]; dau.y = q[1]; } }
     return;
   }
-  if (C.k === 'nguoi') { const n = C.o; if (!(game.npcs || []).includes(n)) return thoi(game); const gan = Math.hypot(n.x - p.x, n.y - p.y) < 88, r = gan || toi(game, n.x, n.y + 46, dt, 40); if (r) { thoi(game); if (globalThis.__noiVoi) globalThis.__noiVoi(n); } else if (r === null) thoi(game); return; }
+  if (C.k === 'nguoi') { const n = C.o; if (!(game.npcs || []).includes(n)) return thoi(game); const gan = Math.hypot(n.x - p.x, n.y - p.y) < 88, r = gan || toi(game, n.x, n.y + 46, dt, 40); if (r) { thoi(game); if (KIN.__noiVoi) KIN.__noiVoi(n); } else if (r === null) thoi(game); return; }
   if (C.k === 'cho') { const r = toi(game, C.x, C.y, dt, 46); if (r) { thoi(game); input.pressed.add('e'); } else if (r === null) thoi(game); return; }
   if (C.k === 'cong') { const g = C.o, D = game.scene.def; if (C.ra) { if ((C.ra -= dt) <= 0) return thoi(game); } else { const r = toi(game, g.x, g.y, dt, 8); if (r === null) return thoi(game); if (!r) return; C.ra = 1; }   // tới giữa cổng rồi thì bước hẳn ra ngoài mép
     const doc = g.y < 150 || g.y > D.h - 150; joy(doc ? [0, g.y < 150 ? -1 : 1] : [g.x < 150 ? -1 : 1, 0]); return; }

@@ -5,10 +5,11 @@
 //  · Người chơi KHÔNG ghim được: chạm vào người thì bỏ ghim, ưu tiên nhắm người đó 3 giây
 //  p._ghim: mục tiêu · p._ghimC: ghim chắc · p._ghimT: lần đánh trúng cuối · p._ngam: [người, hạn]
 // ============================================================
-import { W, H, bus, input, gfx } from './core.js?v=655139';
-import { ui, toast } from './ui.js?v=655139';
-import { cell } from './olart.js?v=655139';
-import { HX } from './olx.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus, input, gfx } from './core.js?v=685508';
+import { ui, toast } from './ui.js?v=685508';
+import { cell } from './olart.js?v=685508';
+import { HX } from './olx.js?v=685508';
 
 const now = () => performance.now(), XA = 1500, NHE = 4000;
 export const laNguoi = e => !!(e && (e.isHero || e.isPlayer || e._net));
@@ -31,7 +32,7 @@ export function theoGhim(game, p, R, tim) {
   const b = tim(); if (b && !g && !laNguoi(b)) ghim(p, b); return b;
 }
 // bản đánh thường cận chiến (entities.js) hỏi qua đây: tg là con nó tự chọn
-globalThis.__olGhimCan = (p, tg, R) => { const game = globalThis.__tldGame; return game ? theoGhim(game, p, R, () => tg) : tg; };
+KIN.__olGhimCan = (p, tg, R) => { const game = KIN.__tldGame; return game ? theoGhim(game, p, R, () => tg) : tg; };
 
 // ---------- chạm vào mục tiêu trên màn hình ----------
 export function ngamVao(p, e) { if (laNguoi(e)) { boGhim(p); p._ngam = [e, now() + 3000]; } else ghim(p, e, true); }

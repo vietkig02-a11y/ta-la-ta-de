@@ -4,8 +4,9 @@
 //  · Nhạc: bgm_main là bài mặc định, bgm_battle lúc độ kiếp, bản Online đổi bài theo bản đồ (olam.js gọi gocNhac kèm tên bài); tệp chưa về thì nhạc tự tạo chơi tạm
 //  · Các nơi trong game đã đổi sang tên tiếng mới: bảng TEN dịch tên mới về đúng tiếng từng phát ở chỗ đó ngày trước, trống là chỗ ngày trước không có tiếng
 // ============================================================
-import { gfx } from './core.js?v=655139';
-import { amTat, loaiTieng } from './olamloai.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { gfx } from './core.js?v=685508';
+import { amTat, loaiTieng } from './olamloai.js?v=685508';
 
 let ac = null, sfxBus, musBus, verb, noiseBuf, chay = false;
 export const MOC = { kiep: null, trung: null, co: null, dangKiep: null };   // olamkiep.js gắn vào: tiếng riêng lúc độ kiếp · tiếng nhân vật nữ trúng đòn · có đang độ kiếp không
@@ -124,10 +125,10 @@ const LASTS = {}; let WIN = [];
 export function gocTieng(o) {
   if (!ac || !chay || ac.state !== 'running') return; const loai = MOC.dangKiep && MOC.dangKiep() ? 'kiep' : loaiTieng(o), im = !o.thu && amTat(loai);   // loại tiếng người chơi đã tắt (thu: kêu thử trong bảng Âm thanh)
   if (MOC.trung && (o.n === 'bidanh' || o.n === 'trung') && (o.thu || (!amTat('dau') && !(im && loai === 'khac')))) MOC.trung(o); if (im) return; if (MOC.kiep && MOC.kiep(o)) return; let name = o.n === 'va' ? o.k : o.n === 'chieu' ? (o.s && o.s.t === 'proj' ? 'hgkc' : 'soul') : TEN[o.n] ?? o.n; if (!name) return;
-  if (globalThis.__sfxQuiet && Math.random() < 0.72) return; const by = o.by; if ((name === 'hit' || name === 'swing') && by && !by.isPlayer && !(o.tg && o.tg.isPlayer) && Math.random() < 0.75) return;   // người khác đánh nhau: thưa tiếng
+  if (KIN.__sfxQuiet && Math.random() < 0.72) return; const by = o.by; if ((name === 'hit' || name === 'swing') && by && !by.isPlayer && !(o.tg && o.tg.isPlayer) && Math.random() < 0.75) return;   // người khác đánh nhau: thưa tiếng
   const now = performance.now(); if (now - (LASTS[name] || -1e9) < (gfx.war ? 95 : 40)) return;
-  if (gfx.war) { const q = !!globalThis.__sfxQuiet, cap = q ? (gfx.touch ? 3 : 5) : gfx.touch ? 6 : 11; WIN = WIN.filter(w => now - w[0] < 400); let n = 0; for (const w of WIN) if (w[1] === q) n++; if (n >= cap) return; WIN.push([now, q]); } LASTS[name] = now;
-  if (MOC.co && MOC.co(o)) return; if (globalThis.__amLog) globalThis.__amLog.push(name); if (playBuf(name)) return; const f = SFX[name]; if (f) f(ac.currentTime + 0.005);
+  if (gfx.war) { const q = !!KIN.__sfxQuiet, cap = q ? (gfx.touch ? 3 : 5) : gfx.touch ? 6 : 11; WIN = WIN.filter(w => now - w[0] < 400); let n = 0; for (const w of WIN) if (w[1] === q) n++; if (n >= cap) return; WIN.push([now, q]); } LASTS[name] = now;
+  if (MOC.co && MOC.co(o)) return; if (KIN.__amLog) KIN.__amLog.push(name); if (playBuf(name)) return; const f = SFX[name]; if (f) f(ac.currentTime + 0.005);
 }
 
 // ---------- nhạc ----------

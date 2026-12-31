@@ -1,25 +1,26 @@
 // Thế giới: dựng cảnh từ dữ liệu, mặt đất vẽ sẵn, va chạm, camera, vẽ theo chiều sâu.
-import { W, H, assets, clamp, gfx, veAn } from './core.js?v=655139';
-import { SCENES } from './data.js?v=655139';
-import { groundFx } from './olgfx.js?v=655139';
-import { anhTroi, veTroi, mayChan, thaTroi } from './olsky.js?v=655139';
-import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, assets, clamp, gfx, veAn } from './core.js?v=685508';
+import { SCENES } from './data.js?v=685508';
+import { groundFx } from './olgfx.js?v=685508';
+import { anhTroi, veTroi, mayChan, thaTroi } from './olsky.js?v=685508';
+import { edgeBake, edgeMist, drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=685508';
 
 const RONG = (() => { const c = document.createElement('canvas'); c.width = c.height = 1; return c; })();
 export class Scene {
   constructor(id) {
     this.id = id;
     this.def = SCENES[id];
-    if ((this.def.codeMap || this.def.tileMap) && globalThis.__cgBuild) globalThis.__cgBuild(this.def, id);   // bản đồ vẽ bằng code pixel (olpxmap.js)
+    if ((this.def.codeMap || this.def.tileMap) && KIN.__cgBuild) KIN.__cgBuild(this.def, id);   // bản đồ vẽ bằng code pixel (olpxmap.js)
     this.w = this.def.w; this.h = this.def.h;
     // bản đồ Online: mô hình thêm/ẩn bằng trình sửa bản đồ (mapedits.js)
-    if (this.def.online && globalThis.__mapEditPre) globalThis.__mapEditPre(id);
-    let ME = this.def.online && globalThis.__mapEditProps ? globalThis.__mapEditProps(id) : null;
+    if (this.def.online && KIN.__mapEditPre) KIN.__mapEditPre(id);
+    let ME = this.def.online && KIN.__mapEditProps ? KIN.__mapEditProps(id) : null;
     if (ME && this.def.tileMap && ME.tm !== this.def.tileMap) ME = null;   // chỉnh sửa cũ của bản vẽ tay
     if (ME && ME.np != null && ME.np !== this.def.props.length) ME = { ...ME, hide: [] };
     const src = ME ? [...this.def.props.filter((p, i) => !(ME.hide || []).includes(i)), ...(ME.props || []).filter(p => assets.khung(p.img))] : this.def.props;
     // viền: mặc định không tô — bật trong trình sửa bản đồ (đường, đá, mép đất, nét vẽ tay, từng mô hình)
-    const OL = this.olEdit = this.def.online && globalThis.__mapEditOl ? globalThis.__mapEditOl(id) : null;
+    const OL = this.olEdit = this.def.online && KIN.__mapEditOl ? KIN.__mapEditOl(id) : null;
     const gan = p => {
       let im = assets.khung(p.img); if (!im) return { im: RONG, fr: null, pw: 0, ph: 0 };   // ảnh không còn trong kho: bỏ qua, không làm hỏng bản đồ
       if (this.def.online && im && !im._ph && OL && (p.ol || (OL.rock && isRock(p.img)) || (OL.objs && OL.objs.includes(this.def.props.indexOf(p))))) { const t = Math.max(1, Math.round(3 / p.s)), k = p.img + '#v' + t; im = assets.real(k) || (assets.img[k] = outlined(im, t)); }   // mô hình được chọn viền
@@ -150,7 +151,7 @@ export class Scene {
 
   // đẩy thực thể ra khỏi vật cản (hình elip ở chân vật thể)
   collide(e) {
-    if (this.def.online && globalThis.__olCollide) return globalThis.__olCollide(this, e);   // bản Online: vật cản theo từng điểm ảnh (olcol.js)
+    if (this.def.online && KIN.__olCollide) return KIN.__olCollide(this, e);   // bản Online: vật cản theo từng điểm ảnh (olcol.js)
     for (const p of this.props) {
       if (!p.col) continue;
       const cx = p.x, cy = p.y - p.col.oy, rx = p.col.rx + e.r, ry = p.col.ry + e.r * 0.6;

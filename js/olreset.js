@@ -1,18 +1,19 @@
 // ĐẶT LẠI HOẠT ĐỘNG để thử nghiệm: lượt trong ngày, giờ hồi sinh của boss, nhiệm vụ bang, thôn phệ…
-import { toast } from './ui.js?v=655139';
-import { bus } from './core.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { actState } from './olinst.js?v=655139';
-import { bossForget } from './olboss.js?v=655139';
-import { askBox } from './olbao.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { toast } from './ui.js?v=685508';
+import { bus } from './core.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { actState } from './olinst.js?v=685508';
+import { bossForget } from './olboss.js?v=685508';
+import { askBox } from './olbao.js?v=685508';
 
 // what: 'war' chỉ bang chiến · 'all' mọi hoạt động kể cả boss
 export function resetAct(game, what = 'all') {
   const o = game.state.ol, A = actState(o);
   if (what === 'war') { A.war = 0; if (o.bang) { o.bang.day = null; o.bang.ask = {}; } }
   else {
-    A.team = A.war = A.sweep = A.than = A.tamma = A.bc = A.sd = A.son = A.lien = 0; if (o.xs) o.xs = { ruou: o.xs.ruou, moc: o.xs.moc }; if (o.gh) { o.gh.day = null; o.gh.tnx = {}; } if (o.ngh) o.ngh.hai = {}; if (o.vdai) o.vdai.n = 0; o.bd3 = null; o.bt = {}; o.wbSay = {}; bossForget(game); if (globalThis.__olWbXoa) globalThis.__olWbXoa(); if (o.dg) o.dg.day = null; if (o.bang) { o.bang.day = null; o.bang.ask = {}; }
-    if (globalThis.__olBuonMoi) globalThis.__olBuonMoi(o); if (o.pets) { o.pets.day = null; o.pets.eat = null; for (const p of o.pets.list || []) p.fu = null; } o.q = null; o.tham = null; o.bxhD = null; if (globalThis.__olLm) globalThis.__olLm.datLai();
+    A.team = A.war = A.sweep = A.than = A.tamma = A.bc = A.sd = A.son = A.lien = 0; if (o.xs) o.xs = { ruou: o.xs.ruou, moc: o.xs.moc }; if (o.gh) { o.gh.day = null; o.gh.tnx = {}; } if (o.ngh) o.ngh.hai = {}; if (o.vdai) o.vdai.n = 0; o.bd3 = null; o.bt = {}; o.wbSay = {}; bossForget(game); if (KIN.__olWbXoa) KIN.__olWbXoa(); if (o.dg) o.dg.day = null; if (o.bang) { o.bang.day = null; o.bang.ask = {}; }
+    if (KIN.__olBuonMoi) KIN.__olBuonMoi(o); if (o.pets) { o.pets.day = null; o.pets.eat = null; for (const p of o.pets.list || []) p.fu = null; } o.q = null; o.tham = null; o.bxhD = null; if (KIN.__olLm) KIN.__olLm.datLai();
   }
   bus.emit('sfx', 'uong_thuoc'); save(game.state);
   toast(what === 'war' ? 'Đã đặt lại lượt bang chiến và nhiệm vụ bang.' : 'Đã đặt lại mọi hoạt động: võ đài, luận võ, phó bản, công sơn thủ sơn, đại chiến liên server, bí cảnh, thiên cơ, truy nã, thần minh, tâm ma, bang chiến, ải thử luyện, boss phòng, Yêu Đế thế giới, linh mạch, thưởng hạng, đi buôn, nhiệm vụ ngày.', true);

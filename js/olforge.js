@@ -8,12 +8,13 @@
 //  · Chuyển cường hóa: chuyển cấp từ món cũ sang món mới cùng ô (mất 1 cấp).
 //  · Chỉ rèn được trong làng (thành, tông môn). Cảnh lò rèn và hiệu ứng đập đồ do AI vẽ (olu_lohen, olu_ren1..3).
 //  · Hào quang theo cấp vũ khí đổi màu và làm chiêu thức sáng hơn (olfx.js): +4 lục · +7 lam · +10 tử · +13 kim · +15 xích diệm.
-import { W, H, bus } from './core.js?v=655139';
-import { ui, button, toast, note, FONT } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { art, cover, play } from './olart.js?v=655139';
-import { OL_SAFE } from './oldata.js?v=655139';
-import { olSure, OG_ALL, OG_SLOTS, OG_Q, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus } from './core.js?v=685508';
+import { ui, button, toast, note, FONT } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { art, cover, play } from './olart.js?v=685508';
+import { OL_SAFE } from './oldata.js?v=685508';
+import { olSure, OG_ALL, OG_SLOTS, OG_Q, OG_MAXLV, OF_RATE, OF_TCOL, OF_TNAME, ofTier, ogState, ogIcon, ogName, ogLines, ogRecalc, ogCost, ogGoldCost } from './olgear.js?v=685508';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -49,17 +50,17 @@ export const OF_SET = [
 const wornOf = st => { const g = ogState(st); return OG_SLOTS.map(([sl]) => g.bag.find(b => b.uid === g.on[sl])).filter(Boolean); };
 export function ofBodyLv(st) { const w = wornOf(st); return w.length < OG_SLOTS.length ? 0 : Math.min(...w.map(it => it.lv || 0)); }
 export function ofWeaponTier(st) { const g = ogState(st), it = g.bag.find(b => b.uid === g.on.vukhi); return it ? ofTier(it.lv || 0) : 0; }
-globalThis.__ofSet = (worn, b) => { if (worn.length < OG_SLOTS.length) return; const m = Math.min(...worn.map(it => it.lv || 0)); let cur = null; for (const s of OF_SET) if (m >= s[0]) cur = s; if (cur) for (const k in cur[1]) b[k] = (b[k] || 0) + cur[1][k]; };
+KIN.__ofSet = (worn, b) => { if (worn.length < OG_SLOTS.length) return; const m = Math.min(...worn.map(it => it.lv || 0)); let cur = null; for (const s of OF_SET) if (m >= s[0]) cur = s; if (cur) for (const k in cur[1]) b[k] = (b[k] || 0) + cur[1][k]; };
 // olfx.js đọc: cấp sáng vũ khí + cấp hào quang toàn thân của người chơi (đệm 0.3 giây)
 let tc = { t: 0, w: 0, b: 0 };
 // bộ đồng nhất: đủ 10 món cùng bậc → hào quang bộ (màu theo phẩm thấp nhất trong bộ, độ lớn theo bậc)
 export function ofSetInfo(st) { const w = wornOf(st); if (w.length < OG_SLOTS.length || !w.every(it => it.t === w[0].t)) return null; const q = Math.min(...w.map(it => it.q)); return { t: w[0].t, q, col: OG_Q[q].rgb, name: OG_Q[q].name }; }
-globalThis.__ofTierNow = () => { const now = performance.now(); if (now - tc.t > 300) { const g = globalThis.__tldGame, ok = g && g.state && g.state.online && g.state.ol; tc = { t: now, w: ok ? ofWeaponTier(g.state) : 0, b: ok ? ofTier(ofBodyLv(g.state)) : 0, s: ok ? ofSetInfo(g.state) : null }; } return tc; };
+KIN.__ofTierNow = () => { const now = performance.now(); if (now - tc.t > 300) { const g = KIN.__tldGame, ok = g && g.state && g.state.online && g.state.ol; tc = { t: now, w: ok ? ofWeaponTier(g.state) : 0, b: ok ? ofTier(ofBodyLv(g.state)) : 0, s: ok ? ofSetInfo(g.state) : null }; } return tc; };
 
 // rơi vật liệu: boss 60% đá may mắn (1–2), 15% bùa · tinh anh 10% đá · quái thường 0.6% đá
 bus.on('enemy_dead', ({ e }) => {
-  const game = globalThis.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._ofDrop) return; e._ofDrop = true; if (globalThis.__olThapCap(e)) return;
-  const o = game.state.ol, k = e.olKind || 'mob', take = (id, n) => { o.items[id] = (o.items[id] || 0) + n; note(`Nhặt được ${OF_MATS[id].name} ×${n}`, OF_MATS[id].col); }, give = (id, n) => { if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: OF_MATS[id].col, x: e.x, y: e.y, give: () => take(id, n), icon: (c, x, y, s) => ofMatIcon(c, id, x, y, s) }); else take(id, n); };
+  const game = KIN.__tldGame; if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._ofDrop) return; e._ofDrop = true; if (KIN.__olThapCap(e)) return;
+  const o = game.state.ol, k = e.olKind || 'mob', take = (id, n) => { o.items[id] = (o.items[id] || 0) + n; note(`Nhặt được ${OF_MATS[id].name} ×${n}`, OF_MATS[id].col); }, give = (id, n) => { if (KIN.__olLoot) KIN.__olLoot({ cat: 'other', col: OF_MATS[id].col, x: e.x, y: e.y, give: () => take(id, n), icon: (c, x, y, s) => ofMatIcon(c, id, x, y, s) }); else take(id, n); };
   if (k === 'boss') { if (Math.random() < 0.6) give('da_mm', 1 + (Math.random() < 0.4 ? 1 : 0)); }
   else if (k === 'elite') { if (Math.random() < 0.1 * (e._vl ? 3 : 1)) give('da_mm', 1); }
   else if (Math.random() < 0.006 * (e._vl ? 3 : 1)) give('da_mm', 1);

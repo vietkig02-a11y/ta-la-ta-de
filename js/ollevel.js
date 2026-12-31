@@ -1,25 +1,26 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { W, H, bus } from './core.js?v=655139';
-import { addText, pfx } from './combat.js?v=655139';
-import { ui, button, toast, note, FONT } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { PK_RED } from './olpk.js?v=655139';
-import { olBiKy } from './olsk2.js?v=655139';
-import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, OL_SKTOP } from './oldata.js?v=655139';
-import { ogMake, ogState, OG_Q, ogName } from './olgear.js?v=655139';
-import { giveGem, GEMS } from './olextra.js?v=655139';
-import { play, cell } from './olart.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus } from './core.js?v=685508';
+import { addText, pfx } from './combat.js?v=685508';
+import { ui, button, toast, note, FONT } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { PK_RED } from './olpk.js?v=685508';
+import { olBiKy } from './olsk2.js?v=685508';
+import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, OL_SKTOP } from './oldata.js?v=685508';
+import { ogMake, ogState, OG_Q, ogName } from './olgear.js?v=685508';
+import { giveGem, GEMS } from './olextra.js?v=685508';
+import { play, cell } from './olart.js?v=685508';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
 function text(ctx, s, x, y, sz = 14, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
 function box(ctx, x, y, w, h, r = 10, fill = 'rgba(255,255,255,0.05)') { ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); }
-const G = () => globalThis.__tldGame;
+const G = () => KIN.__tldGame;
 export const realmOf = lv => { let r = OL_REALMS[0]; for (const R of OL_REALMS) if (lv >= R.lv) r = R; return r; };
 
 // ---------- chỉ số cộng: tâm pháp + cảnh giới (online.js olStats gộp vào) ----------
-globalThis.__olLvBonus = st => {
+KIN.__olLvBonus = st => {
   const o = st.ol, b = {}; if (!o) return b;
   (OL_PASSIVES[o.cls] ? olPas(o) : []).forEach((ps, i) => { const n0 = (o.pas || [])[i] || 0, n = n0 ? Math.min(OL_SKTOP, n0 + ((o.gb && o.gb.skDf) || 0)) : 0; if (n) for (const [k, v] of Object.entries(ps.b)) b[k] = (b[k] || 0) + v * n; });   // dây Hộ Đạo cộng cấp cho tâm pháp
   for (const [k, v] of Object.entries(realmOf(o.lv).b)) b[k] = (b[k] || 0) + v;
@@ -32,7 +33,7 @@ export function useDbl(game) {
   o.items.dbl--; o.dblMs = (o.dblMs || 0) + 30 * 60 * 1000; if (p) { addText(p.x, p.y - 160, 'Song bội kinh nghiệm!', '#ffd76a', 20); pfx('g_tim', p.x, p.y - 30, { s: 0.8, world: true }); }
   bus.emit('sfx', 'upgrade'); save(game.state); return true;
 }
-globalThis.__olUseDbl = useDbl;
+KIN.__olUseDbl = useDbl;
 // tốc độ kinh nghiệm: cộng dồn trong 5 phút gần nhất
 const RATE = []; bus.on('ol_exp', v => RATE.push([performance.now(), v]));
 export function expRate() { const now = performance.now(); while (RATE.length && now - RATE[0][0] > 300000) RATE.shift(); if (!RATE.length) return 0;
@@ -55,10 +56,10 @@ const FX = []; bus.on('ol_level', lv => {
   else FX.push({ lv, t: 0, dur: R ? 4.4 : 3.4, lines, realm: R ? olTitle(lv) : null, rnote: R ? R.note : '' });
   if (R) { const p = game.player; if (p) pfx('g_tim', p.x, p.y - 30, { s: 1.4, world: true }); bus.emit('sfx', 'len_cap'); }
 });
-globalThis.__olLvFxBusy = () => FX.length > 0;
+KIN.__olLvFxBusy = () => FX.length > 0;
 // liên hoa nở dưới chân → cột kim quang, kim long cuộn → hoa sen lớn tỏa sáng → cánh hoa rơi (olu_fxlv, tranh AI vẽ). Lớp sau vẽ dưới chân người, lớp trước phủ nhẹ lên người.
 const LK = t => Math.min(1, t / 2.7), petals = (ctx, x, y, t, col) => { for (let i = 0; i < 26; i++) { const u = (t * 0.55 + i * 0.137) % 1, a = i * 2.39 + t * 1.6, r = 26 + 74 * Math.sin(u * 3.14), px = x + Math.cos(a) * r, py = y - 8 - u * 250 + Math.sin(a) * r * 0.32; ctx.save(); ctx.translate(px, py); ctx.rotate(a * 1.7); ctx.globalAlpha = Math.sin(u * Math.PI) * Math.min(1, t * 2, Math.max(0, 3 - t)); ctx.fillStyle = `rgb(${col.join(',')})`; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(0, -4.5, 7, 0); ctx.quadraticCurveTo(0, 3.5, -6, 0); ctx.fill(); ctx.restore(); } };
-globalThis.__olLvBack = (ctx, p) => {   // olvk.js gọi ngay trước khi vẽ người chơi
+KIN.__olLvBack = (ctx, p) => {   // olvk.js gọi ngay trước khi vẽ người chơi
   const F = FX[0]; if (!F || p.hidden || F.t <= 0) return; const t = F.t, k = LK(t); ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 3; i++) { const u = (t - 0.15 - i * 0.28) / 0.9; if (u > 0 && u < 1) { ctx.strokeStyle = F.realm ? `rgba(230,170,255,${(1 - u) * 0.8})` : `rgba(255,220,120,${(1 - u) * 0.8})`; ctx.lineWidth = 9 * (1 - u) + 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, 40 + u * 230, (40 + u * 230) * 0.42, 0, 0, 7); ctx.stroke(); } }
   if (k < 1) { ctx.globalCompositeOperation = 'source-over'; play(ctx, 'olu_fxlv', 4, 2, k, p.x, p.y + 10, 250 * (F.realm ? 1.25 : 1), { py: 0.925 }); ctx.globalCompositeOperation = 'lighter'; } petals(ctx, p.x, p.y, t, F.realm ? [240, 190, 255] : [255, 226, 140]); ctx.restore();
@@ -119,7 +120,7 @@ export function drawLevelPanel(ctx, game) {
   // song bội
   const dbl = o.dblMs > 0, mm = Math.floor(o.dblMs / 60000), ss = Math.floor(o.dblMs / 1000) % 60;
   box(ctx, lx, y + 214, lw, 58, 10, dbl ? 'rgba(255,210,90,0.12)' : 'rgba(255,255,255,0.05)');
-  if (globalThis.__olPotIcon) globalThis.__olPotIcon(ctx, OL_ITEMS.dbl, lx + 8, y + 218, 50);
+  if (KIN.__olPotIcon) KIN.__olPotIcon(ctx, OL_ITEMS.dbl, lx + 8, y + 218, 50);
   text(ctx, dbl ? `Song bội kinh nghiệm: còn ${mm}:${String(ss).padStart(2, '0')}` : 'Song Bội Kinh Nghiệm Đan: kinh nghiệm đánh quái ×2 trong 30 phút', lx + 64, y + 238, 13, dbl ? '#ffd76a' : INK, { bold: dbl, max: 290 });
   text(ctx, `Có ${o.items.dbl || 0} viên · mua ${OL_ITEMS.dbl.price} bạc ở Dược sư`, lx + 64, y + 260, 11, DIM);
   button(ctx, 'Dùng', lx + lw - 84, y + 228, 72, 30, () => useDbl(game), { size: 12, primary: (o.items.dbl || 0) > 0 });
@@ -151,4 +152,4 @@ export function drawLevelPanel(ctx, game) {
     else button(ctx, can ? 'Nhận' : `Cấp ${G0.lv}`, rx + rw - 112, yy + 16, 96, 32, () => claim(game, G0), { size: 13, primary: can }); });
   for (let k = 0; k < pages; k++) { const a0 = OL_LVGIFT[k * NP].lv, b0 = OL_LVGIFT[Math.min(OL_LVGIFT.length, k * NP + NP) - 1].lv; button(ctx, `Cấp ${a0}–${b0}`, rx + rw / 2 - pages * 66 + k * 132 + 4, y + h - 48, 124, 34, () => { ui.lvPg = k; }, { size: 13, primary: k === pg }); }
 }
-globalThis.__olGiftReady = o => OL_LVGIFT.some(g => o.lv >= g.lv && !(o.lvGift || {})[g.lv]);
+KIN.__olGiftReady = o => OL_LVGIFT.some(g => o.lv >= g.lv && !(o.lvGift || {})[g.lv]);

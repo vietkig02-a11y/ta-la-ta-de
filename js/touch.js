@@ -1,7 +1,8 @@
 // Điều khiển cảm ứng cho điện thoại / máy tính bảng: cần điều hướng ảo bên trái, nút kỹ năng bên phải.
 // Phát ra đúng các phím game đang đọc (w a s d, j k l, space, e, f, g, z x c v, q, tab, i, m, y, escape),
 // nên PC vẫn chơi bằng bàn phím/chuột như cũ. Tự bật khi máy có cảm ứng; nút "🎮" góc trên để bật/tắt.
-import { input, W, H } from './core.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { input, W, H } from './core.js?v=685508';
 
 // phím một ký tự còn phát thêm sự kiện keydown để các đoạn QTE (bấm nhanh, bấm liên tục) nhận được trên điện thoại
 const press = k => { if (!input.keys.has(k)) { input.pressed.add(k); if (k.length === 1) window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k === ' ' ? 'Space' : 'Key' + k.toUpperCase() })); } input.keys.add(k); };
@@ -87,22 +88,22 @@ export function initTouch(canvas) {
   const joyMove = t => {
     const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2;
     let dx = (t.clientX - cx) / R, dy = (t.clientY - cy) / R; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
-    knob.style.transform = `translate(${dx * R * 0.6}px,${dy * R * 0.6}px)`; setDir(dx, dy); globalThis.__joy = Math.hypot(dx, dy) > 0.22 ? [dx, dy] : null;
+    knob.style.transform = `translate(${dx * R * 0.6}px,${dy * R * 0.6}px)`; setDir(dx, dy); KIN.__joy = Math.hypot(dx, dy) > 0.22 ? [dx, dy] : null;
   };
   joy.addEventListener('touchstart', e => { if (root.classList.contains('edit')) return; e.preventDefault(); const t = e.changedTouches[0]; jid = t.identifier; joyMove(t); }, { passive: false });
   joy.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === jid) joyMove(t); }, { passive: false });
-  const joyEnd = e => { for (const t of e.changedTouches) if (t.identifier === jid) { jid = null; knob.style.transform = ''; setDir(0, 0); globalThis.__joy = null; } };
+  const joyEnd = e => { for (const t of e.changedTouches) if (t.identifier === jid) { jid = null; knob.style.transform = ''; setDir(0, 0); KIN.__joy = null; } };
   joy.addEventListener('touchend', joyEnd); joy.addEventListener('touchcancel', joyEnd);
   // chuột cũng kéo được cần (thử trên PC)
   let mdrag = false;
   joy.addEventListener('mousedown', e => { if (root.classList.contains('edit')) return; mdrag = true; joyMove(e); e.preventDefault(); });
   addEventListener('mousemove', e => { if (mdrag) joyMove(e); });
-  addEventListener('mouseup', () => { if (mdrag) { mdrag = false; knob.style.transform = ''; setDir(0, 0); globalThis.__joy = null; } });
+  addEventListener('mouseup', () => { if (mdrag) { mdrag = false; knob.style.transform = ''; setDir(0, 0); KIN.__joy = null; } });
 
   // ---- bản Online: vùng điều hướng nổi (nửa trái dưới màn hình) ----
   // chạm vào đâu trong vùng thì cần điều hướng hiện ngay dưới ngón tay; chạm nhanh không kéo thì tính là bấm vào màn (nút, NPC…)
   const jz = root.querySelector('#tc-jz'); let zt = null;
-  const zReset = () => { zt = null; jid = null; knob.style.transform = ''; setDir(0, 0); globalThis.__joy = null; root.classList.remove('joyon'); joy.style.left = ''; joy.style.top = ''; joy.style.bottom = ''; if (!root.classList.contains('ol') && saved.joy) { joy.style.left = saved.joy[0] + 'px'; joy.style.top = saved.joy[1] + 'px'; joy.style.bottom = 'auto'; } };
+  const zReset = () => { zt = null; jid = null; knob.style.transform = ''; setDir(0, 0); KIN.__joy = null; root.classList.remove('joyon'); joy.style.left = ''; joy.style.top = ''; joy.style.bottom = ''; if (!root.classList.contains('ol') && saved.joy) { joy.style.left = saved.joy[0] + 'px'; joy.style.top = saved.joy[1] + 'px'; joy.style.bottom = 'auto'; } };
   const zStart = e => { if (editing()) return; e.preventDefault(); const t = e.changedTouches ? e.changedTouches[0] : e;
     if (zt && e.touches && ![...e.touches].some(q => q.identifier === zt.id && ![...e.changedTouches].some(c => c.identifier === q.identifier))) zReset();   // ngón cũ đã nhấc mà máy không báo (chuyển bản đồ) → làm mới
     if (zt) return;
@@ -112,7 +113,7 @@ export function initTouch(canvas) {
     if (Math.hypot(t.clientX - zt.x, t.clientY - zt.y) > 10) zt.moved = true; if (zt.moved) joyMove(t); };
   const zEnd = e => { if (!zt) return; const t = e.changedTouches ? [...e.changedTouches].find(q => q.identifier === zt.id) : e; if (!t) return;
     if (!zt.moved && performance.now() - zt.t0 < 320) { const r = canvas.getBoundingClientRect(); input.mouse.x = input.mouse.rx = (t.clientX - r.left) * W / r.width; input.mouse.y = input.mouse.ry = (t.clientY - r.top) * H / r.height; input.mouse.clicked = true; input.mouse.down = false; }
-    zt = null; knob.style.transform = ''; setDir(0, 0); globalThis.__joy = null; root.classList.remove('joyon'); joy.style.left = ''; joy.style.top = ''; joy.style.bottom = ''; };
+    zt = null; knob.style.transform = ''; setDir(0, 0); KIN.__joy = null; root.classList.remove('joyon'); joy.style.left = ''; joy.style.top = ''; joy.style.bottom = ''; };
   jz.addEventListener('touchstart', zStart, { passive: false }); jz.addEventListener('touchmove', zMove, { passive: false }); jz.addEventListener('touchend', zEnd); jz.addEventListener('touchcancel', zEnd);
   const tho = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;   // máy tính có màn cảm ứng: chuột bấm vào vùng này là bấm xuống đất, không phải kéo cần
   jz.addEventListener('contextmenu', e => e.preventDefault()); jz.addEventListener('mousedown', e => { if (tho) return zStart(e); e.preventDefault(); canvas.dispatchEvent(new MouseEvent('mousedown', { clientX: e.clientX, clientY: e.clientY, button: e.button })); }); addEventListener('mousemove', e => { if (zt && zt.id === undefined) zMove(e); }); addEventListener('mouseup', e => { if (zt && zt.id === undefined) zEnd(e); });
@@ -163,7 +164,7 @@ export function initTouch(canvas) {
   }
   // ---- hàng nút trên: bảng, balo, bản đồ, chỉ đường, thoát ----
   const top = root.querySelector('#tc-top');
-  const openTab = n => { const u = window.__ui; if (u) { u.panel = true; u.tab = n; } };
+  const openTab = n => { const u = KIN.__ui; if (u) { u.panel = true; u.tab = n; } };
   const items = [['tab', 'Bảng'], ['i', 'Balo'], [() => openTab(4), 'Trang bị'], [() => openTab(6), 'Tu luyện'], [() => openTab(5), 'Thiên Kiêu'], ['m', 'Bản đồ'], ['y', 'Chỉ đường'], ['enter', 'Tiếp'], ['escape', 'Đóng'], [() => toggleEdit(), '✥ Chỉnh nút']];
   for (const [k, t] of items) {
     const el = document.createElement('button'); el.className = 'tct'; el.textContent = t;
@@ -183,7 +184,7 @@ export function initTouch(canvas) {
   if (saved.joy) { joy.style.left = saved.joy[0] + 'px'; joy.style.top = saved.joy[1] + 'px'; joy.style.bottom = 'auto'; }
 
   // bản Online: giao diện riêng vẽ trên màn (nút chiêu, thuốc, menu) → chỉ giữ cần điều hướng, đặt cao hơn để không đè nút Chức năng
-  setInterval(() => { const g = window.__game, ol = !!(g && g.state && g.state.online && g.mode === 'play'), U = window.__ui || {}; root.classList.toggle('tit', !g || !g.mode || g.mode === 'title' || !!(window.__OL_ONLY && !ol));
+  setInterval(() => { const g = KIN.__game, ol = !!(g && g.state && g.state.online && g.mode === 'play'), U = KIN.__ui || {}; root.classList.toggle('tit', !g || !g.mode || g.mode === 'title' || !!(KIN.__OL_ONLY && !ol));
     // chỉ xét bảng đang mở (olNpc / olShop / olInsp vẫn còn giá trị sau khi đóng bảng — xét chúng thì mất nút ảo sau khi nói chuyện NPC rồi dịch chuyển)
     const hide = !!(U.panel || U.map || U.dialog || U.olCreate || (g && g._kiep && !g._kiep.walk)); if (hide && !root.classList.contains('pnl') && (zt || jid !== null)) zReset(); root.classList.toggle('pnl', hide); if (ol !== root.classList.contains('ol')) { root.classList.toggle('ol', ol); if (ol && saved.joy) { joy.style.left = ''; joy.style.top = ''; joy.style.bottom = ''; } } }, 400);
   // chạm vào màn chơi: chọn nút giao diện/hội thoại như cú nhấp chuột, không phóng to trang

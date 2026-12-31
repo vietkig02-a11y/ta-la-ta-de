@@ -11,24 +11,26 @@
 //  o.nh = { cp: { hành: cấp }, g: { ô: hành }, td: [5 hành], ult: cấp chiêu, au: tự chiêu theo vòng sinh }
 //  Ảnh: olu_nh (biểu tượng) · pfx_x16_nh_<hành>, nh_khac, nh_quy (hiệu ứng) · olu_nhtran (trận đồ) · olu_nhbg (nền) — Gemini vẽ
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=655139';
-import { addText, addFx, pfx } from './combat.js?v=655139';
-import { ui, button, toast, FONT } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=655139';
-import { art, cell, cover } from './olart.js?v=655139';
-import { OL_CLASSES, olSkills } from './oldata.js?v=655139';
-import { olSkillOf, thuanDmg, NODMG } from './online.js?v=655139';
-import { giveNg, ngmOf, useNg, setSlot, slotIx, ngmIcon } from './olng.js?v=655139';
-import { NG_MATS } from './olngd.js?v=655139';
-import { extIcon } from './olngui.js?v=655139';
-import { skIcon } from './olcity.js?v=655139';
-import { skStrike, skImg } from './olskfx.js?v=655139';
-import { phuVal } from './olphu.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { tach } from './olngu.js?v=655139';
+import { ngayK } from './olgio.js?v=685508';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus, gfx } from './core.js?v=685508';
+import { addText, addFx, pfx } from './combat.js?v=685508';
+import { ui, button, toast, FONT } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=685508';
+import { art, cell, cover } from './olart.js?v=685508';
+import { OL_CLASSES, olSkills } from './oldata.js?v=685508';
+import { olSkillOf, thuanDmg, NODMG } from './online.js?v=685508';
+import { giveNg, ngmOf, useNg, setSlot, slotIx, ngmIcon } from './olng.js?v=685508';
+import { NG_MATS } from './olngd.js?v=685508';
+import { extIcon } from './olngui.js?v=685508';
+import { skIcon } from './olcity.js?v=685508';
+import { skStrike, skImg } from './olskfx.js?v=685508';
+import { phuVal } from './olphu.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { tach } from './olngu.js?v=685508';
 
-const now = () => performance.now(), G = () => globalThis.__tldGame, rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, fmt = n => Math.round(n).toLocaleString('vi-VN'), pc = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%';
+const now = () => performance.now(), G = () => KIN.__tldGame, rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, fmt = n => Math.round(n).toLocaleString('vi-VN'), pc = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%';
 export const NH_LV = 60, NH_ULT = 100, CP_MAX = 10, KHI_T = 9000;
 export const HANH = {
   moc: { n: 'Mộc', cp: 'Ất Mộc Thanh Đế Công', ic: 1, orb: 6, col: [126, 230, 130] }, hoa: { n: 'Hỏa', cp: 'Ly Hỏa Phần Thiên Kinh', ic: 3, orb: 8, col: [255, 122, 78] }, tho: { n: 'Thổ', cp: 'Mậu Thổ Hậu Thiên Quyết', ic: 4, orb: 9, col: [230, 188, 104] },
@@ -76,7 +78,7 @@ function phanUng(game, p, t, n, h, D, r) {
   if (q === 'khac') { t._khi = null; if (cu) addText(t.x, t.y - 165 * s, khacTen(K.h, h), '#c9b3ff', 15); no('nh_khac', 138, n * khacK(lv) * nb); return; }
   const c = Math.min(4, (K.c || 0) + 1); let v = n * sinhK(lv) * (1 + 0.12 * (c - 1)) * nb; if (D.mob === 'boss' || D.mob === 'elite' || D.mob === 'world') v *= h === 'kim' ? 1.6 : 1.3;   // một mục tiêu máu dày: phản ứng mạnh hơn, bù cho chiêu lan không có ai để lan
   t._khi = { h, end: T + KHI_T, c: c >= 4 ? 0 : c, t0: T }; if (cu) addText(t.x, t.y - 165 * s, `${PU[h].n}${c > 1 ? ` ×${c}` : ''}`, rgb(HANH[h].col), 16 + c);
-  const near = (R, m) => [...game.enemies, ...(globalThis.__olPvpList ? globalThis.__olPvpList() : [])].filter(e => e !== t && !e.dead && !e.friendly && !e.yielded && !e.hidden && Math.hypot(e.x - t.x, (e.y - t.y) * 1.25) < R).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y)).slice(0, m);
+  const near = (R, m) => [...game.enemies, ...(KIN.__olPvpList ? KIN.__olPvpList() : [])].filter(e => e !== t && !e.dead && !e.friendly && !e.yielded && !e.hidden && Math.hypot(e.x - t.x, (e.y - t.y) * 1.25) < R).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y)).slice(0, m);
   no('nh_' + h, 156, v, () => {
     if (h === 'hoa') for (const e of near(240, 2)) { addFx('ring', e.x, e.y - 30, { color: '#ff9a5a', life: 0.4 }); thuanDmg(game, p, e, v * 0.4); }
     if (h === 'tho') setTimeout(() => { if (!t.dead) { addFx('shock', t.x, t.y, { life: 0.35, R: 70, col: HANH.tho.col, world: true }); thuanDmg(game, p, t, v * 0.35); } }, 700);
@@ -95,11 +97,11 @@ export function thuTu(o, p, foe, OD) {
 
 // ---------- CHIÊU CẤP 100: NGŨ HÀNH QUY NGUYÊN ----------
 const ULT = { name: 'Ngũ Hành Quy Nguyên', t: 'hit', ext: 1, hanh: 1, lv: 1, oart: true, fxs: 170, art: 'x16_nh_quy', xi: 'nh_quy', ic: ['olu_nh', 4, 4, 13], m: 7, k: 8, up: 0.55, mp: 90, cd: 36, hitT: 0.5, shake: 10, tr: {}, desc: 'Năm hành lần lượt giáng xuống theo trận đồ, thuận vòng tương sinh thì càng về sau càng mạnh và kết bằng nhát quy nguyên. 7 mục tiêu.' };
-globalThis.__olHanhExt = o => { const q = o.nh; return q && q.ult > 0 && o.lv >= NH_ULT ? { s: ULT, lv: q.ult, code: 'h0' } : null; };
+KIN.__olHanhExt = o => { const q = o.nh; return q && q.ult > 0 && o.lv >= NH_ULT ? { s: ULT, lv: q.ult, code: 'h0' } : null; };
 // trọng số năm nhát theo trận đồ: thuận sinh thì mạnh dần, sai thứ tự thì tụt về 0,8
 export function trongSo(td) { const w = [1]; let c = 0; for (let i = 1; i < 5; i++) { if (quanHe(td[i - 1], td[i]) === 'sinh') { c++; w.push(1 + 0.3 * c); } else { c = 0; w.push(0.8); } } const full = td.every((h, i) => !i || SINH[td[i - 1]] === h) && new Set(td).size === 5; return { w, full, sum: w.reduce((a, b) => a + b, 0) + (full ? 2 : 0) }; }
 const TRAN = [];
-globalThis.__olHanhCast = (p, s, list, k, hitOne) => {
+KIN.__olHanhCast = (p, s, list, k, hitOne) => {
   const g = G(), o = g.state.ol, td = nhOf(o).td, Z = trongSo(td), k1 = k / 5, few = gfx.touch || gfx.low || gfx.many, man = e => e.isHero || e.isPlayer || e._net ? 0.6 : 1; for (const h of HID) skImg('nh_' + h); art('olu_nhtran');
   TRAN.push({ x: p.x, y: p.y, t0: now(), T: 2700 }); if (TRAN.length > 3) TRAN.shift(); bus.emit('sfx', 'ngu_hanh'); addText(p.x, p.y - 190, td.map(h => HANH[h].n).join(' · '), '#fff1b8', 15);
   list.forEach((e, j) => {
@@ -110,18 +112,18 @@ globalThis.__olHanhCast = (p, s, list, k, hitOne) => {
 // trận đồ xoay dưới chân khi tung chiêu cấp 100
 HX.ground.push(g => { if (!TRAN.length) return; const T = now(), im = art('olu_nhtran'); for (let i = TRAN.length - 1; i >= 0; i--) { const q = TRAN[i], k = (T - q.t0) / q.T; if (k >= 1) { TRAN.splice(i, 1); continue; } if (!im) continue; const a = Math.min(1, k * 6, (1 - k) * 4), r = 300 * (0.7 + 0.3 * Math.min(1, k * 5)); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * 0.9; g.translate(q.x, q.y + 6); g.scale(1, 0.5); g.rotate(k * 1.6); g.drawImage(im, -r, -r, r * 2, r * 2); g.restore(); } });
 // khí đang bám trên mục tiêu: viên châu của hành đó cạnh đầu, chấm vàng là số mắt xích đã nối
-HX.top.push((g, game) => { const o = game.state.ol; if (!o || o.lv < NH_LV || !o.nh) return; const T = now(); let n = 0; for (const e of [...game.enemies, ...(globalThis.__olPvpList ? globalThis.__olPvpList() : [])]) { const K = e._khi; if (!K || e.dead || K.end < T || ++n > 16) continue; const s = (e.scale || 0.85) / 0.85, x = e.x + 40 * Math.min(1.6, s), y = e.y - 104 * s + Math.sin(T / 300 + e.x) * 3, z = 24 * Math.min(1.25, s), a = Math.min(1, (K.end - T) / 900); cell(g, 'olu_nh', 4, 4, HANH[K.h].orb, x, y, z, { a }); for (let i = 0; i < K.c; i++) { g.fillStyle = `rgba(255,226,130,${a})`; g.beginPath(); g.arc(x - 8 + i * 7, y + z * 0.62, 2.4, 0, 7); g.fill(); } } });
+HX.top.push((g, game) => { const o = game.state.ol; if (!o || o.lv < NH_LV || !o.nh) return; const T = now(); let n = 0; for (const e of [...game.enemies, ...(KIN.__olPvpList ? KIN.__olPvpList() : [])]) { const K = e._khi; if (!K || e.dead || K.end < T || ++n > 16) continue; const s = (e.scale || 0.85) / 0.85, x = e.x + 40 * Math.min(1.6, s), y = e.y - 104 * s + Math.sin(T / 300 + e.x) * 3, z = 24 * Math.min(1.25, s), a = Math.min(1, (K.end - T) / 900); cell(g, 'olu_nh', 4, 4, HANH[K.h].orb, x, y, z, { a }); for (let i = 0; i < K.c; i++) { g.fillStyle = `rgba(255,226,130,${a})`; g.beginPath(); g.arc(x - 8 + i * 7, y + z * 0.62, 2.4, 0, 7); g.fill(); } } });
 
 // ---------- NGUYÊN LIỆU TỪ CÁC HOẠT ĐỘNG LỚN NHẤT ----------
 const LUOT = { lien: 3, son: 3, mach: 10, world: 5, than: 4, war: 3 }, TENH = { lien: 'Đại Chiến Liên Server', son: 'Công Sơn · Thủ Sơn', mach: 'Chiếm Linh Mạch', world: 'Yêu Đế thế giới', than: 'Khiêu chiến thần minh', war: 'Bang chiến' };
-globalThis.__olKhiThuong = (game, k, d = 0, x, y) => {
-  const o = game.state.ol, q = nhOf(o), L = [], R = Math.random, D = new Date().toLocaleDateString('en-CA'); if (o.lv < NH_LV) return L; if (!q.day || q.day.d !== D) q.day = { d: D }; const n = q.day[k] = (q.day[k] || 0) + 1, f = n > (LUOT[k] || 3) ? 0.3 : 1, a = (id, v) => { const m = Math.floor(v * f) + (R() < (v * f) % 1 ? 1 : 0), r = giveNg(game, id, m, x, y, true); if (r) L.push(r); };
+KIN.__olKhiThuong = (game, k, d = 0, x, y) => {
+  const o = game.state.ol, q = nhOf(o), L = [], R = Math.random, D = ngayK(); if (o.lv < NH_LV) return L; if (!q.day || q.day.d !== D) q.day = { d: D }; const n = q.day[k] = (q.day[k] || 0) + 1, f = n > (LUOT[k] || 3) ? 0.3 : 1, a = (id, v) => { const m = Math.floor(v * f) + (R() < (v * f) % 1 ? 1 : 0), r = giveNg(game, id, m, x, y, true); if (r) L.push(r); };
   if (k === 'lien') { a('nguyenkhi', d === 1 ? 30 : d <= 3 ? 24 : d <= 10 ? 18 : d <= 25 ? 12 : 8); a('tinhphach', d === 1 ? 8 : d <= 3 ? 6 : d <= 10 ? 4 : d <= 25 ? 2 : 1); if (d === 1 || (d <= 3 && R() < 0.4)) a('hondon', 1); }
   if (k === 'son') { a('nguyenkhi', d ? 18 : 9); a('tinhphach', d ? 4 : 2); if (d && R() < 0.12) a('hondon', 1); } if (k === 'mach') { a('nguyenkhi', 4); a('tinhphach', 1); }
   if (k === 'world') { a('nguyenkhi', 10); a('tinhphach', 2); if (R() < 0.12) a('hondon', 1); } if (k === 'than') { a('nguyenkhi', 6 + 3 * d); a('tinhphach', 1 + d); if (d >= 3 && R() < 0.1 * (d - 2)) a('hondon', 1); } if (k === 'war') { a('nguyenkhi', d ? 8 : 4); a('tinhphach', d ? 2 : 1); }
   return L;
 };
-globalThis.__olHanhHot = o => { if (o.lv < NH_LV) return false; const q = nhOf(o); return (Object.keys(q.cp).length > 1 && !Object.keys(q.g).length) || HID.some(h => (q.cp[h] || 0) < CP_MAX && !lack(o, cpCost((q.cp[h] || 0) + 1)).length); };
+KIN.__olHanhHot = o => { if (o.lv < NH_LV) return false; const q = nhOf(o); return (Object.keys(q.cp).length > 1 && !Object.keys(q.g).length) || HID.some(h => (q.cp[h] || 0) < CP_MAX && !lack(o, cpCost((q.cp[h] || 0) + 1)).length); };
 // mã thử: đủ học hết năm công pháp và chiêu cấp 100
 export function hanhQua(game) { for (const [k, n] of Object.entries({ nguyenkhi: 5000, tinhphach: 800, hondon: 40, tantrang: 700 })) giveNg(game, k, n, null, null, true); }
 

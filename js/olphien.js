@@ -6,25 +6,26 @@
 //  · Tổ đội ở cùng phe, hai phe cân số người · phiên có từ hai người thật thì điểm thêm một nửa
 //  · Thẻ "Lịch hôm nay" đứng đầu bảng Hoạt động · báo trước 5 phút và lúc mở
 // ============================================================
-import { bus } from './core.js?v=655139';
-import { ui, button, toast, note } from './ui.js?v=655139';
-import { txt, GOLD, INK, DIM } from './olui.js?v=655139';
-import { cover } from './olart.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { LICH, dot, dai, gioCua, homNay } from './ollich.js?v=655139';
-import { gioSv } from './olgio.js?v=655139';
-import { NET, netOn, myId, peer } from './olnet.js?v=655139';
-import { instKit } from './olinst.js?v=655139';
-import { serverNews, wbList } from './olbao.js?v=655139';
-import { sonPhien } from './olson.js?v=655139';
-import { lienPhien } from './ollien.js?v=655139';
-import { coBot } from './olcfg.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { bus } from './core.js?v=685508';
+import { ui, button, toast, note } from './ui.js?v=685508';
+import { txt, GOLD, INK, DIM } from './olui.js?v=685508';
+import { cover } from './olart.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { LICH, dot, dai, gioCua, homNay } from './ollich.js?v=685508';
+import { gioSv } from './olgio.js?v=685508';
+import { NET, netOn, myId, peer } from './olnet.js?v=685508';
+import { instKit } from './olinst.js?v=685508';
+import { serverNews, wbList } from './olbao.js?v=685508';
+import { sonPhien } from './olson.js?v=685508';
+import { lienPhien } from './ollien.js?v=685508';
+import { coBot } from './olcfg.js?v=685508';
 
-const { TABS, VIEW, LEFT } = instKit(), G = () => globalThis.__tldGame, MO = { son: sonPhien, lien: lienPhien }, NHOM = 16, now = () => performance.now();
+const { TABS, VIEW, LEFT } = instKit(), G = () => KIN.__tldGame, MO = { son: sonPhien, lien: lienPhien }, NHOM = 16, now = () => performance.now();
 const ma = (k, t) => `${k}.${Math.round(t / 60000)}`, hop = g => Array.isArray(g) && LICH[g[0]] && LICH[g[0]].ghi && g[1] > gioSv() - 120000;
 // phần ghi danh trong thẻ gửi cho mọi người
-globalThis.__olGdTT = o => hop(o.gd) ? { gd: ma(...o.gd) } : {};
+KIN.__olGdTT = o => hop(o.gd) ? { gd: ma(...o.gd) } : {};
 
 // ---------- GHI DANH ----------
 export const phienKe = k => { const q = dot(k), g = LICH[k].ghi * 60e3, T = gioSv(); return { t: q.ke, mo: q.ke - T <= g, con: (q.ke - T) / 1000, tu: q.ke - g }; };
@@ -49,11 +50,11 @@ export function chiaPhe(ds, so = 2) {
   const C = new Map(); for (const id of ds) { const p = peer(id), k = id === myId() ? (NET.ph && NET.ph.pt && NET.ph.pt.id) || id : (p && p.i.pt) || id; if (!C.has(k)) C.set(k, []); C.get(k).push(id); }
   if (C.size < 2) return ds.map((id, i) => [id, i % so]); const n = Array(so).fill(0), P = {}; for (const c of [...C.values()].sort((a, b) => b.length - a.length)) { const t = n.indexOf(Math.min(...n)); for (const id of c) P[id] = t; n[t] += c.length; } return ds.map(id => [id, P[id]]);
 }
-globalThis.__olChiaPhe = chiaPhe;
+KIN.__olChiaPhe = chiaPhe;
 // lời gọi vào trận của phiên mình đã ghi danh: vào thẳng, không hỏi lại
-globalThis.__olPhienHop = (k, from, d) => { const g = G(), o = g && g.state && g.state.ol, p = peer(from); return !!(d && d.ps && o && hop(o.gd) && o.gd[0] === k && o.gd[1] === d.ps && p && p.i.gd === ma(k, d.ps)); };
+KIN.__olPhienHop = (k, from, d) => { const g = G(), o = g && g.state && g.state.ol, p = peer(from); return !!(d && d.ps && o && hop(o.gd) && o.gd[0] === k && o.gd[1] === d.ps && p && p.i.gd === ma(k, d.ps)); };
 // điểm thêm khi trận là phiên chung có từ hai người thật
-globalThis.__olPhienThuong = D => D && D.phien && D.T && D.T.NG && D.T.NG.length ? Math.round(D.me.pt * 0.5) : 0;
+KIN.__olPhienThuong = D => D && D.phien && D.T && D.T.NG && D.T.NG.length ? Math.round(D.me.pt * 0.5) : 0;
 
 let mT = 0, nhac = 0;
 function giuPhien(game) {
@@ -87,7 +88,7 @@ export function vePhien(ctx, game, k, x, y, w) {
   txt(ctx, `Phiên chung ${gioCua(t)} · còn ${dai((t - gioSv()) / 1000)}`, x + 16, y + 23, 16, q.mo ? '#ffe28a' : GOLD, { bold: true, max: w - 210 }); txt(ctx, q.mo ? `${n} người đã ghi danh · vào chung một trận · điểm +50%` : `${L.gio.map(g => `${String(Math.floor(g / 60)).padStart(2, '0')}:${String(g % 60).padStart(2, '0')}`).join(' · ')} · ghi danh trước ${L.ghi} phút`, x + 16, y + 43, 13, INK, { max: w - 210 });
   button(ctx, gd ? '✓ Đã ghi danh' : q.mo ? 'Ghi danh' : `Mở lúc ${gioCua(q.tu)}`, x + w - 182, y + 8, 170, 40, () => ghiDanh(game, k), { size: 15.5, primary: q.mo && !gd && o.lv >= L.lv });
 }
-globalThis.__olVePhien = vePhien;
+KIN.__olVePhien = vePhien;
 
 // ---------- THẺ LỊCH HÔM NAY ----------
 TABS.unshift(['lich', 'Lịch hôm nay', 'olu_nui']); LEFT.lich = () => { const T = gioSv(), q = homNay(T).find(q => q.t > T); return q ? `${gioCua(q.t)} ${LICH[q.k].n}` : 'xem giờ các hoạt động'; };

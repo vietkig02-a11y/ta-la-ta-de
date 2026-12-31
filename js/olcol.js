@@ -3,7 +3,8 @@
 //  · mô hình: lấy đúng hình bóng (alpha) của ảnh: các cột chạm đất ở đáy hình → chân vật; độ sâu chân theo hình elip của đoạn chân
 //    (thân cây chỉ chặn đúng gốc, tán cây phía trên không chặn; nhà chặn theo đường mép đáy thật của tường)
 //  · di chuyển: chân nhân vật (elip nhỏ) chạm ô chặn thì trượt dọc theo mép, không xuyên qua
-import { assets } from './core.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { assets } from './core.js?v=685508';
 
 export const CS = 4;
 const cache = new Map();
@@ -42,7 +43,7 @@ export function colGrid(scene) {
     const near = (x, y) => P.some((q, k) => { if (!k) return false; const [ax, ay] = P[k - 1], dx = q[0] - ax, dy = q[1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * t, y - ay - dy * t) <= h; });
     for (let j = Math.max(minJ, Math.floor((Math.min(...ys) - h) / CS)); j <= Math.min(ch - 1, Math.ceil((Math.max(...ys) + h) / CS)); j++) for (let i = Math.max(0, Math.floor((Math.min(...xs) - h) / CS)); i <= Math.min(cw - 1, Math.ceil((Math.max(...xs) + h) / CS)); i++) { const x = i * CS + CS / 2, y = j * CS + CS / 2; if (O.p ? near(x, y) : inPoly(P, x, y)) S[j * cw + i] = 0; } }
   // 5) chỉnh tay (trình sửa bản đồ): 1 = chặn, 2 = đi được
-  const E = globalThis.__mapEditGrid ? globalThis.__mapEditGrid(scene, cw, ch) : null;
+  const E = KIN.__mapEditGrid ? KIN.__mapEditGrid(scene, cw, ch) : null;
   if (E) for (let k = 0; k < cw * ch; k++) { if (E[k] === 1) S[k] = 1; else if (E[k] === 2) S[k] = 0; }
   // viền bản đồ
   for (let j = 0; j < ch; j++) { for (let i = 0; i < 10; i++) { S[j * cw + i] = 1; S[j * cw + cw - 1 - i] = 1; } }
@@ -92,7 +93,7 @@ export function gateHit(scene, g, x, y, pad = 0) {
   const r = (g.r || 70) * 0.75; if (Math.hypot(x - g.x, y - g.y) < r + pad) return true; const b = gateBand(scene, g); if (b.c) return false;
   const along = b.v ? x - g.x : y - g.y, dep = (b.v ? y - g.y : x - g.x) * b.s; return dep < r + pad && along > -b.lo - 14 - pad * 0.5 && along < b.hi + 14 + pad * 0.5;
 }
-globalThis.__olGateHit = gateHit;
+KIN.__olGateHit = gateHit;
 // đi thẳng vào một góc nhỏ (chân cột, bụi cây, mép lan can) mà ngay bên cạnh có lối đi tiếp: lách sang bên ấy, không đứng khựng tại chỗ.
 // Húc thẳng vào mảng tường liền thì vẫn đứng lại (trong 30 px hai bên không có lối).
 function lach(scene, e, px, py, mx, my, r) {
@@ -119,9 +120,9 @@ export function olCollide(scene, e) {
   if (Math.abs(e.x - px) + Math.abs(e.y - py) < 0.2 * (Math.abs(mx) + Math.abs(my))) lach(scene, e, px, py, mx, my, r);
   e._cx = e.x; e._cy = e.y;
 }
-globalThis.__olCollide = olCollide; globalThis.__olFootBlocked = footBlocked; globalThis.__olColGrid = colGrid; globalThis.__olColDraw = (g, sc) => drawColDbg(g, sc);
+KIN.__olCollide = olCollide; KIN.__olFootBlocked = footBlocked; KIN.__olColGrid = colGrid; KIN.__olColDraw = (g, sc) => drawColDbg(g, sc);
 export function colReset(id) { if (id) cache.delete(id); else cache.clear(); }
-// gỡ lỗi: globalThis.__olColDbg = true → tô đỏ ô chặn trong khung nhìn
+// gỡ lỗi: KIN.__olColDbg = true → tô đỏ ô chặn trong khung nhìn
 export function drawColDbg(g, scene) {
   const G = colGrid(scene), c = scene.cam, z = scene.zoom || 1, i0 = Math.max(0, Math.floor(c.x / CS)), j0 = Math.max(0, Math.floor(c.y / CS)), i1 = Math.min(G.cw - 1, Math.ceil((c.x + 1280 / z) / CS)), j1 = Math.min(G.ch - 1, Math.ceil((c.y + 720 / z) / CS));
   g.save(); g.fillStyle = 'rgba(255,0,0,0.38)'; for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (G.S[j * G.cw + i]) g.fillRect(i * CS, j * CS, CS, CS); g.restore();

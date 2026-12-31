@@ -5,8 +5,8 @@
 //  Các lệnh gửi gom lại thành từng khung nhỏ để nhẹ mạng. Tin quan trọng (mời đội, giao dịch, đòn đánh) có xác nhận, chưa tới thì gửi lại.
 //  Tổ đội do đội trưởng giữ sổ; đội trưởng rớt mạng thì người kế tiếp giữ.
 // ============================================================
-import { Link } from './olmq.js?v=655139';
-import { datLech } from './olgio.js?v=655139';
+import { Link } from './olmq.js?v=685508';
+import { datGio } from './olgio.js?v=685508';
 
 export const PB = 2, PT_MAX = 5;
 const RONG = ['n', 'c', 'lv', 'cl', 'gid', 'gv', 's', 'hid', 'ph', 'bk', 'vd', 'pt', 'vr', 'dl', 'gd', 'lc', 'mh'];   // phần thẻ có trong bản rút gọn (tram.js: XA, CH)
@@ -59,7 +59,7 @@ export class Phong {
     this.stat.rx++; this.stat.rb += s.length; const L = JSON.parse(s); if (!Array.isArray(L)) return;
     for (const m of L) { if (!Array.isArray(m)) continue; const [so, q, k, d] = m; if (!so) { const f = this['sv_' + k]; if (f) f.call(this, d); continue; } const p = this.N.get(so); if (!p || typeof k !== 'string') continue; const f = this['on_' + k]; try { if (f) f.call(this, p, d, q); else if (p.i.n) this.on({ t: k, from: p.id, p, d }); } catch (e) { this.stat.loi = (this.stat.loi || 0) + 1; if (this.stat.loi < 4) console.warn('tin lỗi', k, e); } }
   }
-  sv_C(d) { this.so = d.so; this.max = d.max; datLech(d.gio - now()); this.N = new Map(); this.gen++; this.moi = true; this.L.ok(); }
+  sv_C(d) { this.so = d.so; this.max = d.max; datGio(d.gio); this.N = new Map(); this.gen++; this.moi = true; this.L.ok(); }
   sv_R(L) { for (const [so, id, i] of L) { if (so === this.so || id === this.id || !i) continue; let p = this.P.get(id); if (!p) this.P.set(id, p = { id, i: {}, r: {} }); if (p.so !== so && this.N.get(p.so) === p) this.N.delete(p.so); p.so = so; p.gen = this.gen; this.N.set(so, p); if (!('br' in i) && p.r.n) { const c = { ...p.r }; for (const k of RONG) delete c[k]; p.r = Object.assign(c, i); } else p.r = i; this.xem(p); } }   // thẻ rút gọn của người ở xa: giữ phần dáng vẻ đã biết
   sv_D(L) { for (const [so, d] of L) { const p = this.N.get(so); if (!p) continue; for (const k in d) if (d[k] === null) delete p.r[k]; else p.r[k] = d[k]; this.xem(p); } }
   sv_X(L) { for (const so of L) { const p = this.N.get(so); if (p) this.gone(p); } }

@@ -5,31 +5,32 @@
 //  · Rút thăm: mỗi ngày 3 lượt miễn phí + 7 lượt trả phí giá tăng dần, ra số 1–999. Hết ngày, người giữ số cao nhất nhận toàn bộ bạc rút thăm trả phí của mọi người
 //  Chỉ có người chơi thật của server, danh sách nằm ở sổ chung máy chủ giữ (olvq.js); chưa nối được server thì chỉ xem. Lượt cược, lượt rút của mình ghi thêm ở o.quay, o.tham, o.thamCho (ngày cũ chờ kết quả)
 // ============================================================
-import { askLine } from './olnhap.js?v=655139';
-import { W, H, bus } from './core.js?v=655139';
-import { ui, button, toast, note } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=655139';
-import { art } from './olart.js?v=655139';
-import { rng, BANGS } from './olbot.js?v=655139';
-import { OL_BOT } from './olcfg.js?v=655139';
-import { NET, phong, myId } from './olnet.js?v=655139';
-import { gioSv } from './olgio.js?v=655139';
-import { rongVq, gopVq, sachVq, dsVong, ketQua, timVong, ngan, rongTh, gopTh, sachTh, caoNhat, quy, timNgay, giong, hash } from './olvq.js?v=655139';
-import { emblem } from './olinst.js?v=655139';
-import { loanTin } from './olbao.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { askLine } from './olnhap.js?v=685508';
+import { W, H, bus } from './core.js?v=685508';
+import { ui, button, toast, note } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=685508';
+import { art } from './olart.js?v=685508';
+import { rng, BANGS } from './olbot.js?v=685508';
+import { OL_BOT } from './olcfg.js?v=685508';
+import { NET, phong, myId } from './olnet.js?v=685508';
+import { gioSv, ngayVN, thuVN, phutVN } from './olgio.js?v=685508';
+import { rongVq, gopVq, sachVq, dsVong, ketQua, timVong, ngan, rongTh, gopTh, sachTh, caoNhat, quy, timNgay, giong, hash } from './olvq.js?v=685508';
+import { emblem } from './olinst.js?v=685508';
+import { loanTin } from './olbao.js?v=685508';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), P2 = Math.PI * 2;
 const short = n => n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' triệu' : n >= 1e3 ? fmt(n / 1e3) + 'k' : fmt(n);
 const sec = () => gioSv() / 1000, T9 = () => performance.now();
 
 // ---------- BẢNG XẾP HẠNG BANG CHIẾN TOÀN SERVER (theo tuần) ----------
-const weekOf = (d = new Date()) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return Math.floor((x.getTime() / 864e5 + 3 - x.getTimezoneOffset() / 1440) / 7); };
+const weekOf = () => Math.floor((ngayVN() + 3) / 7);   // tuần bắt đầu từ thứ hai, giờ Việt Nam
 export function warPoint(o, win) { const B = o.bang; if (!B) return; B.war = B.war || { w: 0, l: 0 }; const wk = weekOf(); if (B.war.wk !== wk) { B.war.wk = wk; B.war.pt = 0; } B.war.pt = (B.war.pt || 0) + (win ? 40 : 12); }
 export function bangRank(o) {
-  const wk = weekOf(), n = new Date(), k = clamp(((n.getDay() + 6) % 7 + n.getHours() / 24 + n.getMinutes() / 1440) / 7, 0.02, 1), B = o && o.bang, mine = B && B.war && B.war.wk === wk ? B.war.pt || 0 : 0;
+  const wk = weekOf(), k = clamp(((thuVN() + 6) % 7 + phutVN() / 1440) / 7, 0.02, 1), B = o && o.bang, mine = B && B.war && B.war.wk === wk ? B.war.pt || 0 : 0;
   const L = (OL_BOT ? BANGS : []).map(b => { const r = rng(hash('bc', wk, b.id)), t = 150 + r() * 430; return { n: b.n, e: b.e, pt: Math.round(t * k + (B && B.n === b.n ? mine : 0)), mine: !!(B && B.n === b.n) }; });
-  if (B && !L.some(b => b.mine)) L.push({ n: B.n, e: B.em, g: B.gid, pt: mine, mine: true }); for (const g of globalThis.__olDsBang ? globalThis.__olDsBang(o) : []) if (!(B && B.gid === g.g) && !L.some(b => b.n === g.n)) L.push({ n: g.n, e: g.e, g: g.g, pt: g.wk === wk ? g.pt : 0, that: 1 }); return L.sort((a, b) => b.pt - a.pt || (a.mine ? -1 : 1));
+  if (B && !L.some(b => b.mine)) L.push({ n: B.n, e: B.em, g: B.gid, pt: mine, mine: true }); for (const g of KIN.__olDsBang ? KIN.__olDsBang(o) : []) if (!(B && B.gid === g.g) && !L.some(b => b.n === g.n)) L.push({ n: g.n, e: g.e, g: g.g, pt: g.wk === wk ? g.pt : 0, that: 1 }); return L.sort((a, b) => b.pt - a.pt || (a.mine ? -1 : 1));
 }
 export const bangTop = o => { const b = bangRank(o)[0]; return b && b.pt > 0 ? b : null; };   // tuần này chưa bang nào có điểm thì chưa có ai đứng đầu
 
@@ -85,7 +86,7 @@ function draw1(game) {
   const c = i < RT_FREE ? 0 : RT_PAY[i - RT_FREE]; if (o.gold < c) return toast(`Cần ${fmt(c)} bạc cho lượt này.`, false); o.gold -= c; const v = 1 + Math.floor((crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296) * 999), cu = TH.d === T.d ? caoNhat(TH.L) : null, t = Math.floor(sec() - dayAt(T.d)), nm = o.nm || 'Vô danh'; T.my.push({ v, c, t }); const b = best(T.my);
   TH = gopTh(TH, { d: T.d, L: { [me]: [nm, b.v, Math.floor(b.t), T.my.reduce((a, q) => a + q.c, 0), T.my.length] }, R: [[me, nm, v, t, c]], o: [] }); gT = hen(gT, 20); ui.quayRut = { v, t0: performance.now(), top: v > (cu ? cu.v : 0) }; bus.emit('sfx', 'ruong'); save(game.state);
 }
-globalThis.__olThamHot = o => { const T = o.tham; return !T || T.d !== dkey() || T.my.length < RT_FREE; };
+KIN.__olThamHot = o => { const T = o.tham; return !T || T.d !== dkey() || T.my.length < RT_FREE; };
 
 let wait = 0;
 export function quayTick(game, dt) { xaSo(); if ((wait -= dt) > 0) return; wait = 0.4; const o = game.state && game.state.ol; if (!o || !o.cls || game.mode !== 'play') return; if (ui.panel === 'olquay') can = T9(); noiSo(o); if (o.quay) for (const k of ['n', 'v']) { const b = o.quay[k]; if (b && sec() >= b.rid * RT + SHOW) settle(game, k); } if (o.thamCho || (o.tham && o.tham.d !== dkey())) closeDay(game); }

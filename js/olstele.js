@@ -1,9 +1,10 @@
 // ============================================================
 // BIA ĐÁ PHÂN KHU (bản Online): tấm bia chấm pixel đặt gần lối vào mỗi bản đồ — chạm vào để đổi khu
 // ============================================================
-import { buf, px, rect, hex, hsh, PAL, outline, rngOf } from './pxkit.js?v=655139';
-import { nearestFree } from './olcol.js?v=655139';
-import { assets } from './core.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { buf, px, rect, hex, hsh, PAL, outline, rngOf } from './pxkit.js?v=685508';
+import { nearestFree } from './olcol.js?v=685508';
+import { assets } from './core.js?v=685508';
 
 let ART = null;
 function art() {
@@ -39,7 +40,7 @@ export function steleTick(game) {
   def.spots2 = (def.spots2 || []).filter(q => q.kind !== 'khu').concat([{ id: 'bia_khu', kind: 'khu', x: at[0], y: at[1], r: 105, label: 'Bia Đá Phân Khu · đổi khu' }]);
   return sc._stele;
 }
-globalThis.__olSteleActors = game => {
+KIN.__olSteleActors = game => {
   const p = steleTick(game); if (!p) return [];
   return [{ x: p.x, y: p.y, draw: g => { const hd = game.scene.def.smooth && assets.img['pxh/bia_khu'], im = hd || art(), w = im.width * (hd ? 1 : 2), h = im.height * (hd ? 1 : 2), t = performance.now() / 1000, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = !!hd;
     g.fillStyle = 'rgba(10,8,20,0.35)'; g.beginPath(); g.ellipse(p.x + 8, p.y - 6, 48, 13, 0, 0, 7); g.fill();

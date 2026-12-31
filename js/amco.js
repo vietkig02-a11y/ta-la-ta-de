@@ -5,7 +5,8 @@
 //  · Mẫu chưa tải xong thì trả về false để tiếng cũ kêu thay. Tắt hẳn: localStorage tld_am_co = 0
 //  · Mọi câu nhạc nằm trên thang ngũ cung Rê thứ (D F G A C) cho hợp tiếng đàn, tiếng sáo của nhạc nền
 // ============================================================
-import { amNguon, MOC } from './amgoc.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { amNguon, MOC } from './amgoc.js?v=685508';
 
 const NOT = { C3: 48, G3: 55, C4: 60, G4: 67, C5: 72, G5: 79, C6: 84, G6: 91, C7: 96 };
 const BO = { tranh: ['C3', 'G3', 'C4', 'G4', 'C5', 'G5', 'C6'], duong: ['C4', 'G4', 'C5', 'G5', 'C6'], chuong: ['G5', 'C6', 'G6', 'C7'], tieu: ['G4', 'C5', 'G5'], trong: ['C3', 'G3'], mo: ['C4', 'G4', 'C5', 'G5'] };
@@ -57,6 +58,6 @@ export const CAU_TEN = Object.keys(CAU);
 const LAN = {};
 MOC.co = o => {
   const A = amNguon(), f = CAU[o.n]; if (!bat || !A || !f) return false; if (!du(A)) { nap(A); return false; }
-  const now = performance.now(); if (now - (LAN[o.n] || -1e9) < 70) return true; LAN[o.n] = now; if (globalThis.__amLog) globalThis.__amLog.push('co:' + o.n); f(A); return true;
+  const now = performance.now(); if (now - (LAN[o.n] || -1e9) < 70) return true; LAN[o.n] = now; if (KIN.__amLog) KIN.__amLog.push('co:' + o.n); f(A); return true;
 };
-globalThis.__amCo = v => { bat = !!v; try { localStorage.setItem('tld_am_co', v ? '1' : '0'); } catch (e) { /* bỏ qua */ } };
+KIN.__amCo = v => { bat = !!v; try { localStorage.setItem('tld_am_co', v ? '1' : '0'); } catch (e) { /* bỏ qua */ } };

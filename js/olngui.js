@@ -1,24 +1,26 @@
 // ============================================================
 // BẢNG NGHỀ ẨN · THẾ LỰC · CHẾ TÁC · KHO LINH VẬT (bản Online) — luật ở olng.js, dữ liệu ở olngd.js
 // ============================================================
-import { W, H, bus, input } from './core.js?v=655139';
-import { ui, button, toast } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { panel, txt, gbar, INK, DIM } from './olui.js?v=655139';
-import { cell } from './olart.js?v=655139';
-import { askBox } from './olbao.js?v=655139';
+import { gioSv } from './olgio.js?v=685508';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus, input } from './core.js?v=685508';
+import { ui, button, toast } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { panel, txt, gbar, INK, DIM } from './olui.js?v=685508';
+import { cell } from './olart.js?v=685508';
+import { askBox } from './olbao.js?v=685508';
 
-import { skArt } from './olcity.js?v=655139';
-import * as D from './olngd.js?v=655139';
-import { ngOf, tlOf, ngmOf, ngiOf, ngP, ngIn, tlIn, ngStep, tlStep, stepDone, stepText, ngJoin, tlJoin, upExt, ngNext, tlNext, useNg, extText, extDur, slotIx, slotFits, setSlot, craft, craftP, giaiW, craftCost, craftWhy, useMon, useCd, monIcon, ngmIcon, danOn, qkOf, tlB, qEvent } from './olng.js?v=655139';
-import { tach } from './olngu.js?v=655139';
+import { skArt } from './olcity.js?v=685508';
+import * as D from './olngd.js?v=685508';
+import { ngOf, tlOf, ngmOf, ngiOf, ngP, ngIn, tlIn, ngStep, tlStep, stepDone, stepText, ngJoin, tlJoin, upExt, ngNext, tlNext, useNg, extText, extDur, slotIx, slotFits, setSlot, craft, craftP, giaiW, craftCost, craftWhy, useMon, useCd, monIcon, ngmIcon, danOn, qkOf, tlB, qEvent } from './olng.js?v=685508';
+import { tach } from './olngu.js?v=685508';
 const { NGHE, NG_ID, THELUC, TL_ID, NG_MATS, MON, PHAM, GIAI, NG_Q, TL_Q, NG_LV, TL_LV, pc } = D;
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, box = (ctx, x, y, w, h, f = 'rgba(255,255,255,0.05)', s, r = 10) => { ctx.fillStyle = f; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); if (s) { ctx.strokeStyle = s; ctx.lineWidth = 1.6; ctx.stroke(); } };
 function wrap(ctx, s, x, y, w, sz, lh, col, n = 3) { ctx.font = `${sz}px sans-serif`; let l = '', i = 0; for (const k of tach(s || '')) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w && l) { if (i < n) txt(ctx, l, x, y + i * lh, sz, col); i++; l = k; } else l = q; } if (l && i < n) { txt(ctx, l, x, y + i * lh, sz, col); i++; } return i; }
 export const emb = (ctx, i, x, y, s, a = 1) => cell(ctx, 'olu_nghieu', 4, 2, i, x, y, s, { a });
 export const extIcon = (ctx, s, x, y, r, dim) => { const [n, c, rw, i] = s.ic; ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = '#0c0810'; ctx.fill(); ctx.clip(); const ok = cell(ctx, n, c, rw, i, x, y, r * 2.12, { a: dim ? 0.45 : 1 }); ctx.restore(); return ok; };
 const slotName = i => `ô ${i + 1}`;
-const go = (game, id) => { const o = game.state.ol; if (game._inst) return toast('Đang trong hoạt động.', false); globalThis.__olTeleTo(game, { id, lv: 1, cost: 0, at: 'start' }); void o; };
+const go = (game, id) => { const o = game.state.ol; if (game._inst) return toast('Đang trong hoạt động.', false); KIN.__olTeleTo(game, { id, lv: 1, cost: 0, at: 'start' }); void o; };
 const toHere = (game, id) => game.scene && game.scene.id === id;
 
 // ---------- KHUNG ----------
@@ -35,14 +37,14 @@ function chain(ctx, o, X, x, y, w) {
 function quest(ctx, game, o, X, x, y, w) {   // khung bước đang làm, trả về chiều cao
   const S = X === 'n' ? ngStep(o) : tlStep(o); chain(ctx, o, X, x, y, w); box(ctx, x, y + 68, w, 74, 'rgba(255,214,130,0.09)', 'rgba(255,214,130,0.45)'); txt(ctx, S.t, x + 18, y + 96, 18, '#ffe28a', { bold: true }); txt(ctx, S.d, x + 18, y + 122, 14.5, INK, { max: w - 330 }); txt(ctx, stepText(o, X), x + w - 292, y + 112, 22, stepDone(o, X) ? '#9fe68a' : '#ffd76a', { align: 'right', bold: true }); const B = (s, fn, pr = true) => button(ctx, s, x + w - 278, y + 84, 262, 42, fn, { size: 16, primary: pr });
   const st = X === 'n' ? ngOf(o) : tlOf(o), act = t => () => { ui.actTab = t; ui.panel = 'olact'; };
-  const buoc = st.q, tu = (goal, xong) => () => { const g = () => st.q === buoc ? goal() : null; g.xong = xong; globalThis.__olTuDi(game, g); }, sg = THELUC[ui.tlSel] || THELUC[st.want] || THELUC.cp;   // tự đi tới chỗ của bước đang làm
+  const buoc = st.q, tu = (goal, xong) => () => { const g = () => st.q === buoc ? goal() : null; g.xong = xong; KIN.__olTuDi(game, g); }, sg = THELUC[ui.tlSel] || THELUC[st.want] || THELUC.cp;   // tự đi tới chỗ của bước đang làm
   const toi = (sid, npc, xong) => () => { if (!toHere(game, sid)) go(game, sid); tu(() => ({ sid, npc }), xong)(); };   // ở xa thì dịch chuyển tới nơi rồi đi bộ tiếp
   if (X === 't' && S.ev !== 'gap' && !st.want) B(`▶ Chọn thế lực: gặp ${sg.who}`, toi('ol_thuongthanh', sg.npc, 'Chọn “Theo thế lực” để nhận.'));   // đã qua bước đầu mà chưa chọn theo ai: chỉ đường tới sứ giả
   else if (S.ev === 'gap') B(X === 'n' ? '▶ Tự đi gặp Vô Danh Ẩn Sĩ' : `▶ Tự đi gặp ${sg.who}`, toi('ol_thuongthanh', X === 'n' ? 'ng_an' : sg.npc, 'Đã gặp, xem bước kế tiếp.'));
-  else if (S.ev === 'elite') B('▶ Tự đi săn tinh anh', tu(() => ({ sid: globalThis.__olBaiHop(game.state), fight: true, tinh: 1 }), 'Đã đủ số tinh anh.')); else if (S.ev === 'big') B('Mở bảng Hoạt động', act('tienlo'), false); else if (S.ev === 'boss') B('Tới Boss phòng', act('boss'), false); else if (S.ev === 'tran') B('Khiêu chiến thần minh', act('than'), false);
+  else if (S.ev === 'elite') B('▶ Tự đi săn tinh anh', tu(() => ({ sid: KIN.__olBaiHop(game.state), fight: true, tinh: 1 }), 'Đã đủ số tinh anh.')); else if (S.ev === 'big') B('Mở bảng Hoạt động', act('tienlo'), false); else if (S.ev === 'boss') B('Tới Boss phòng', act('boss'), false); else if (S.ev === 'tran') B('Khiêu chiến thần minh', act('than'), false);
   else if (S.ev === 'lenh' && X === 'n') txt(ctx, 'Chọn ẩn môn bên dưới', x + w - 147, y + 112, 15, '#9fe68a', { align: 'center', bold: true });
   else if (S.ev === 'lenh') B(`Nộp ${S.n} lệnh, ${fmt(S.gold)} bạc`, () => { if (!st.want) return toast('Gặp sứ giả để chọn thế lực trước.', false); if (!stepDone(o, 't')) return toast('Chưa đủ Thế Lực Lệnh hoặc bạc.', false); useNg(o, 'thelenh', S.n); o.gold -= S.gold; tlNext(game); bus.emit('sfx', 'upgrade'); }, stepDone(o, 't'));
-  else if (S.ev === 'thuve') B('Vào đấu thủ vệ', () => globalThis.__olThi && globalThis.__olThi(game, 'n', st.want)); else if (S.ev === 'thi') B('Vào thí luyện', () => globalThis.__olThi && globalThis.__olThi(game, 't', st.want)); else if (S.ev === 'baisu') B(`▶ Tự đi gặp ${NGHE[st.want].who}`, toi(NGHE[st.want].map, NGHE[st.want].npc, 'Đã bái sư.'));
+  else if (S.ev === 'thuve') B('Vào đấu thủ vệ', () => KIN.__olThi && KIN.__olThi(game, 'n', st.want)); else if (S.ev === 'thi') B('Vào thí luyện', () => KIN.__olThi && KIN.__olThi(game, 't', st.want)); else if (S.ev === 'baisu') B(`▶ Tự đi gặp ${NGHE[st.want].who}`, toi(NGHE[st.want].map, NGHE[st.want].npc, 'Đã bái sư.'));
 }
 // hàng chiêu: biểu tượng, tên, tác dụng, cấp, nút nâng, nút đặt ô
 function skRow(ctx, game, o, X, j, q, x, y, w, col, preview) {
@@ -74,7 +76,7 @@ function tabTl(ctx, game, o, x, y, w, h) {
   TL_ID.forEach((id, i) => { const M = THELUC[id], cw = 236, cy = yy + i * rh, on = sel === id, own = T.id === id, hh = rh - 7; box(ctx, x, cy, cw, hh, on ? 'rgba(255,214,130,0.17)' : 'rgba(255,255,255,0.05)', on ? '#ffe28a' : null); emb(ctx, M.em, x + 40, cy + hh / 2, hh - 6); txt(ctx, M.name, x + 82, cy + 30, 17.5, rgb(M.col), { bold: true }); txt(ctx, own ? '✓ đang theo' : T.want === id && !tlIn(o) ? 'đã chọn' : T.p[id] ? 'từng theo' : '', x + 82, cy + 54, 13, '#9fe68a', { bold: true }); ui.buttons.push({ x, y: cy, w: cw, h: hh, onClick: () => { ui.tlSel = id; } }); });
   const M = THELUC[sel], own = T.id === sel, P = T.p[sel] || { sk: [1, 1, 1, 1] }, rx = x + 252, rw = w - 252; txt(ctx, M.name, rx, yy + 24, 22, rgb(M.col), { bold: true }); txt(ctx, `“${M.motto}”`, rx + ctx.measureText(M.name).width + 16, yy + 24, 14.5, '#d8ccb0'); txt(ctx, M.desc, rx, yy + 47, 14, INK, { max: rw });
   const tight = !tlIn(o); let ry = yy + 58; [...M.sk, M.buff].forEach((s, j) => skRow(ctx, game, o, 't', j, { s, lv: P.sk[j] || 1 }, rx, ry + j * 96, rw, M.col, !own)); ry += 4 * 96 + 2; const J = ui.ngSk && ui.ngSk[0] === 't' ? +ui.ngSk[1] : 0;
-  if (own) { txt(ctx, costLine(o, 't', P, J), rx, ry + 18, 14, '#ffe9b0', { max: rw }); const b = tlB(o), left = T.cd > Date.now() ? Math.ceil((T.cd - Date.now()) / 60000) : 0; txt(ctx, b ? `${M.buff.name} đang có hiệu lực: còn ${Math.ceil((b.end - Date.now()) / 60000)} phút` : left ? `${M.buff.name} hồi sau ${left} phút` : `${M.buff.name} sẵn sàng. Gỡ khỏi ô chiêu thì hiệu lực mất ngay.`, rx, ry + 42, 14, b ? '#9fe68a' : DIM, { max: rw }); wrap(ctx, 'Chiêu 1 · 2 · 3 của thế lực đặt đúng ô 4 · 5 · 7, chiêu phò trợ đặt ô 3 hoặc 6. Sức đánh ngang chiêu môn phái cùng ô, khác ở nét riêng: chọn theo việc đang làm (săn quái, đánh boss, tỉ thí). Lên người chơi, phần thêm của nét riêng chỉ còn một nửa.', rx, ry + 66, rw, 13.5, 19, DIM, 3); }
+  if (own) { txt(ctx, costLine(o, 't', P, J), rx, ry + 18, 14, '#ffe9b0', { max: rw }); const b = tlB(o), left = T.cd > gioSv() ? Math.ceil((T.cd - gioSv()) / 60000) : 0; txt(ctx, b ? `${M.buff.name} đang có hiệu lực: còn ${Math.ceil((b.end - gioSv()) / 60000)} phút` : left ? `${M.buff.name} hồi sau ${left} phút` : `${M.buff.name} sẵn sàng. Gỡ khỏi ô chiêu thì hiệu lực mất ngay.`, rx, ry + 42, 14, b ? '#9fe68a' : DIM, { max: rw }); wrap(ctx, 'Chiêu 1 · 2 · 3 của thế lực đặt đúng ô 4 · 5 · 7, chiêu phò trợ đặt ô 3 hoặc 6. Sức đánh ngang chiêu môn phái cùng ô, khác ở nét riêng: chọn theo việc đang làm (săn quái, đánh boss, tỉ thí). Lên người chơi, phần thêm của nét riêng chỉ còn một nửa.', rx, ry + 66, rw, 13.5, 19, DIM, 3); }
   else if (tlIn(o)) button(ctx, T.free || !T.id ? `Gia nhập ${M.name}` : `Đổi sang ${M.name} · ${fmt(D.DOI_PHI)} bạc`, rx, ry + 10, 340, 46, () => { if (!T.id || T.free) { T.free = 0; return tlJoin(game, sel, true); } askBox({ title: `Theo ${M.name}?`, art: 2, lines: [[`Rời ${THELUC[T.id].name}. Cấp chiêu cũ được giữ nguyên, quay lại là dùng tiếp.`], [`Phí ${fmt(D.DOI_PHI)} bạc.`, '#ffd76a', true]], btn: 'Đổi thế lực', fn: () => tlJoin(game, sel) }); }, { size: 17, primary: true });
   void tight;
 }
@@ -99,7 +101,7 @@ function tabKho(ctx, game, o, x, y, w, h) {
   const rx = x + 762, rw = w - 762, k = ngiOf(o)[ui.khoS] > 0 ? ui.khoS : L[0] && L[0][0], q = k && D.monOf(k), p = game.player; box(ctx, rx, y + 38, rw, 330);
   if (q) { const v = D.monV(q.id, q.p, q.g), cd = p ? useCd(p, q) : 0; monIcon(ctx, k, rx + 16, y + 54, 96); txt(ctx, q.M.name, rx + 126, y + 80, 19, rgb(q.P.col), { bold: true, max: rw - 138 }); txt(ctx, `${q.P.name} · ${q.G.name}`, rx + 126, y + 104, 15, q.G.col, { bold: true }); txt(ctx, `Đang có ${ngiOf(o)[k]}`, rx + 126, y + 128, 14, INK); wrap(ctx, q.M.tx(v), rx + 16, y + 182, rw - 32, 15.5, 21, '#9fe68a', 3); txt(ctx, q.M.ng === 'dan' ? 'Kéo dài 30 phút, tối đa 3 loại cùng lúc.' : q.M.ng === 'tran' ? 'Đặt ngay dưới chân, tồn tại 60 giây.' : `Dùng ngay, hồi ${q.M.cd} giây.`, rx + 16, y + 250, 13.5, DIM, { max: rw - 32 });
     button(ctx, cd > 0 ? `Hồi ${Math.ceil(cd)} giây` : 'Dùng', rx + 16, y + 268, rw - 32, 42, () => useMon(game, k), { size: 17, primary: cd <= 0 }); [0, 1].forEach(i => button(ctx, qkOf(o)[i] === k ? `✓ Ô nhanh ${i + 1}` : `Ô nhanh ${i + 1}`, rx + 16 + i * ((rw - 24) / 2), y + 318, (rw - 40) / 2, 36, () => { qkOf(o)[i] = qkOf(o)[i] === k ? null : k; save(game.state); }, { size: 14, primary: qkOf(o)[i] === k })); }
-  box(ctx, rx, y + 380, rw, 206); txt(ctx, 'Đan lực đang có', rx + 16, y + 406, 16, '#ffe28a', { bold: true }); const A = Object.keys(o.danl || {}).map(i => [i, danOn(o, i)]).filter(e => e[1]); if (!A.length) txt(ctx, 'Chưa dùng đan nào', rx + 16, y + 436, 14, DIM); A.forEach(([i, d], j) => { const yy = y + 418 + j * 54; monIcon(ctx, D.monKey(i, d.p, d.g), rx + 16, yy, 44); txt(ctx, MON[i].tx(d.v), rx + 70, yy + 19, 13.5, INK, { max: rw - 82 }); txt(ctx, `còn ${Math.ceil((d.end - Date.now()) / 60000)} phút`, rx + 70, yy + 38, 13, '#9fe68a'); });
+  box(ctx, rx, y + 380, rw, 206); txt(ctx, 'Đan lực đang có', rx + 16, y + 406, 16, '#ffe28a', { bold: true }); const A = Object.keys(o.danl || {}).map(i => [i, danOn(o, i)]).filter(e => e[1]); if (!A.length) txt(ctx, 'Chưa dùng đan nào', rx + 16, y + 436, 14, DIM); A.forEach(([i, d], j) => { const yy = y + 418 + j * 54; monIcon(ctx, D.monKey(i, d.p, d.g), rx + 16, yy, 44); txt(ctx, MON[i].tx(d.v), rx + 70, yy + 19, 13.5, INK, { max: rw - 82 }); txt(ctx, `còn ${Math.ceil((d.end - gioSv()) / 60000)} phút`, rx + 70, yy + 38, 13, '#9fe68a'); });
   txt(ctx, 'Trong Luận Võ, Tâm ma, Bang chiến, Thí luyện: linh vật và buff dài không có tác dụng, để so tài công bằng.', x, y + h - 14, 13.5, DIM, { max: 740 });
 }
 

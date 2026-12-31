@@ -4,9 +4,10 @@
 // chứ không chạy khung hình sẵn. Tờ mảnh: assets/olr_<bộ>.webp + assets/olr.json (tools: /rig)
 //   đơn vị: 90 = cao từ chân tới cổ, 3 px / đơn vị; 5 hướng vẽ S SW W NW N (nhìn trái), 3 hướng còn lại lật gương
 // ============================================================
-import { assets, gfx } from './core.js?v=655139';
-import { Atlas } from './sprites.js?v=655139';
-import { art } from './olart.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { assets, gfx } from './core.js?v=685508';
+import { Atlas } from './sprites.js?v=685508';
+import { art } from './olart.js?v=685508';
 
 // tỉ lệ người trong game (đầu to hơn, thân gọn hơn bản vẽ mẫu) cho cùng nét với các nhân vật khác
 export const PROP = { x: 1.15, y: 0.82, h: 1.4 };
@@ -288,4 +289,4 @@ export class BakeAtlas extends Atlas {
   topH() { return this.R.topH(); }
 }
 export const bakeOf = R => R.baked || (R.baked = new BakeAtlas(R));
-globalThis.__rig = { RigAtlas, paint, cycle, key, KF, META: () => META };
+KIN.__rig = { RigAtlas, paint, cycle, key, KF, META: () => META };

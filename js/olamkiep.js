@@ -6,11 +6,12 @@
 //  · Nhạc độ kiếp (k_nhac_*.mp3, tự dựng từ mẫu nhạc cụ FluidR3 GM): mở màn khớp mốc giờ từng lần độ kiếp → thiên lôi lặp vòng → vượt kiếp hoặc thất bại. Đi đường nhạc nền nên thanh "nhạc" chỉnh được; tệp chưa về thì bgm_battle chơi như trước
 //  · Nữ trúng đòn: cả bốn người dùng chung một giọng trầm ấm (tệp n_<mã>1-3 giống nhau, tạo bằng ElevenLabs), ba tiếng thay nhau, cách nhau ít nhất 0,55 giây; người khác thì nhỏ hơn và thưa hơn
 // ============================================================
-import { amNguon, MOC, nhacLui } from './amgoc.js?v=655139';
-import { amTat } from './olamloai.js?v=655139';
-import { TL } from './olkcanh.js?v=655139';
-import { tienOpenAt } from './oltien.js?v=655139';
-import { HX } from './olx.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { amNguon, MOC, nhacLui } from './amgoc.js?v=685508';
+import { amTat } from './olamloai.js?v=685508';
+import { TL } from './olkcanh.js?v=685508';
+import { tienOpenAt } from './oltien.js?v=685508';
+import { HX } from './olx.js?v=685508';
 
 const rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = L => L[Math.random() * L.length | 0];
 const NHAC = ['mo1', 'mo2', 'loi', 'thang', 'bai'];
@@ -19,7 +20,7 @@ const TEP = ['nen', 'mo', 'tu', 'an', 'tran', 'nap', 'set1', 'set2', 'set3', 'ph
 // phát một tệp: v độ to · p tốc độ (cao thấp) · off bắt đầu từ giây thứ mấy · pan trái phải · a hiện dần · lap lặp mãi
 function phat(n, { v = 1, p = 1, d = 0, off = 0, pan = 0, a = 0, lap = false } = {}) {
   const A = amNguon(); if (!A || (n[0] === 'k' && amTat('kiep'))) return null; const b = A.bufs[n]; if (!b) { A.tai(n); return null; }
-  if (globalThis.__amLog) globalThis.__amLog.push(n); const ac = A.ac, s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + d; s.buffer = b; s.playbackRate.value = p; if (lap) { s.loop = true; s.loopStart = 0.04; s.loopEnd = b.duration - 0.04; }
+  if (KIN.__amLog) KIN.__amLog.push(n); const ac = A.ac, s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + d; s.buffer = b; s.playbackRate.value = p; if (lap) { s.loop = true; s.loopStart = 0.04; s.loopEnd = b.duration - 0.04; }
   if (a) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); } else g.gain.setValueAtTime(v, t);
   s.connect(g); if (pan && ac.createStereoPanner) { const q = ac.createStereoPanner(); q.pan.value = clamp(pan, -1, 1); g.connect(q); q.connect(A.bus); } else g.connect(A.bus);
   s.start(t, clamp(off, 0, Math.max(0, b.duration - 0.05))); return { s, g, v };
@@ -31,7 +32,7 @@ function tat(q, giay = 0.5) {   // nhỏ dần rồi dừng
 // N_TO: độ to từng phần. Để nhạc không chìm dưới tiếng giông và sấm sét, mở màn và thiên lôi to hơn nhạc nền thường (bgm phát ở 0,55); muốn nhạc lùi xuống thì hạ các số này
 const N_TO = { mo1: 1.5, mo2: 1.5, loi: 1.25, thang: 1, bai: 1 }, GOI = 0.15, VONG = 51.2;
 function nhac(n, { off = 0, lap = false, a = 0.02 } = {}) {
-  const A = amNguon(), b = A && !amTat('n_kiep') && A.bufs['k_nhac_' + n]; if (!b) return null; if (globalThis.__amLog) globalThis.__amLog.push('k_nhac_' + n);
+  const A = amNguon(), b = A && !amTat('n_kiep') && A.bufs['k_nhac_' + n]; if (!b) return null; if (KIN.__amLog) KIN.__amLog.push('k_nhac_' + n);
   const ac = A.ac, s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime; s.buffer = b; if (lap) { s.loop = true; s.loopStart = GOI; s.loopEnd = GOI + VONG; }
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(N_TO[n], t + a); s.connect(g); g.connect(A.mus); s.start(t, clamp(off, 0, Math.max(0, b.duration - 0.05))); return { s, g, v: N_TO[n], t0: t - off };
 }
@@ -39,7 +40,7 @@ function toi(q, v, t = 0.4) { const A = amNguon(); if (!q || !A || Math.abs(q.v 
 
 // ---------- ĐỘ KIẾP ----------
 let S = null;   // phiên độ kiếp đang phát
-const loi = g => g && g._kiep, G = () => globalThis.__tldGame;
+const loi = g => g && g._kiep, G = () => KIN.__tldGame;
 function dong() { if (!S) return; for (const k of ['nen', 'oan', 'tu', 'nap', 'dai', 'nMo', 'nLoi']) tat(S[k], 1.4); tat(S.nKet, 2.6); nhacLui(1); S = null; setTimeout(() => { const A = amNguon(); if (!S && A) for (const n of [...TEP, 'oan', ...NHAC.map(k => 'nhac_' + k)]) A.bo('k_' + n); }, 9000); }   // xong thì trả lại bộ nhớ
 const khoa = (k, ms) => { const t = performance.now(); if (t - (S.l[k] || -1e9) < ms) return true; S.l[k] = t; return false; };   // cùng loại trong tích tắc thì chỉ kêu một lần
 const keu = (n, o = {}) => phat('k_' + n, { ...o, p: (o.p || 1) * S.p });

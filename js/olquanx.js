@@ -9,29 +9,30 @@
 //  Mỗi chế độ ghi luật riêng vào KIEU: { ten, lv, sids, gui(D) kèm lời mời, mo(game, d) dựng D cho khách, lap(game, D, ds) chủ lập danh sách, nhap(game, D, q) mọi máy vào trận, chup(D), nhan(game, D, q) }
 //  Tin: qm mời · qj trả lời · qb danh sách vào trận · qt nhịp chung (mọi máy, 0,22 giây) · qs ảnh chụp toàn trận (chủ, 1,1 giây) · qe kết thúc · qr rời trận
 // ============================================================
-import { bus, W } from './core.js?v=655139';
-import { addText, MAU_ST } from './combat.js?v=655139';
-import { ui, button, toast } from './ui.js?v=655139';
-import { txt, panel } from './olui.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { Hero, botFit } from './olbot.js?v=655139';
-import { olSkI } from './olsk2.js?v=655139';
-import { skPreloadFar } from './olskfx.js?v=655139';
-import { Tran, Binh, now, rand, clamp } from './olquan.js?v=655139';
-import { ridOf } from './oldon.js?v=655139';
-import { NET, onNet, toOne, toHere, mates, moi, myId, peer, isMate } from './olnet.js?v=655139';
-import { instKit, instLeave, actState } from './olinst.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { coBot } from './olcfg.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { bus, W } from './core.js?v=685508';
+import { addText, MAU_ST } from './combat.js?v=685508';
+import { ui, button, toast } from './ui.js?v=685508';
+import { txt, panel } from './olui.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { Hero, botFit } from './olbot.js?v=685508';
+import { olSkI } from './olsk2.js?v=685508';
+import { skPreloadFar } from './olskfx.js?v=685508';
+import { Tran, Binh, now, rand, clamp } from './olquan.js?v=685508';
+import { ridOf } from './oldon.js?v=685508';
+import { NET, onNet, toOne, toHere, mates, moi, myId, peer, isMate } from './olnet.js?v=685508';
+import { instKit, instLeave, actState } from './olinst.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { coBot } from './olcfg.js?v=685508';
 
-const { begin } = instKit(), G = () => globalThis.__tldGame, R0 = Math.round, num = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; }, CHO = 24, IM = 6500, GUI = 0.22;
+const { begin } = instKit(), G = () => KIN.__tldGame, R0 = Math.round, num = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; }, CHO = 24, IM = 6500, GUI = 0.22;
 export const KIEU = {};
 // người thật trong tổ đội đang trên mạng
 export const banThat = () => mates().filter(p => p.id !== myId());
 export const laChu = D => !D.phong || D.chu === myId();
-export const tranDang = g => { const D = g && g._inst; if (!D) return globalThis.__olLmT ? globalThis.__olLmT(g) : null; return D.phong && D.T && D.T.X && !D.done ? D.T : null; };
-globalThis.__olTran = g => { const T = tranDang(g); return T && !T.D.cho ? T : null; };
-globalThis.__olTranPhe = r => { const T = tranDang(G()); if (!T) return undefined; if (T.lm && isMate(r.id)) return false; const g = !T.D.cho && T.ng.get(r.id); return !!(g && !g.st && !g.roi && T.R.thu(T.me, g)); };
+export const tranDang = g => { const D = g && g._inst; if (!D) return KIN.__olLmT ? KIN.__olLmT(g) : null; return D.phong && D.T && D.T.X && !D.done ? D.T : null; };
+KIN.__olTran = g => { const T = tranDang(g); return T && !T.D.cho ? T : null; };
+KIN.__olTranPhe = r => { const T = tranDang(G()); if (!T) return undefined; if (T.lm && isMate(r.id)) return false; const g = !T.D.cho && T.ng.get(r.id); return !!(g && !g.st && !g.roi && T.R.thu(T.me, g)); };
 
 // ---------- gói số thành chữ (91 ký tự an toàn) ----------
 const CH = []; for (let c = 35; c < 127; c++) if (c !== 92) CH.push(String.fromCharCode(c)); const IX = {}; CH.forEach((c, i) => { IX[c] = i; });
@@ -174,7 +175,7 @@ export class TranX extends Tran {
   // đạo hữu máy ở máy khác đánh mình: máy mình tự tính theo sức của mình
   biDanh(game, from, [i, , k, r, sk, ex]) {
     const l = this.tim(i), p = game.player; if (!l || !p || p.dead) return; let b = l.e; if (!b) { b = l.tam || (l.tam = new Bong(l, l.h || (l.h = botFit(l.id, l.lv, this.R.suc ? this.R.suc(l) : 0.95)), l.x, l.y, 'foe', this)); b.x = l.x; b.y = l.y; } const R = this.R, key = from + '|' + r, t = now(); let q = this.rl.get(key); if (!q) { this.rl.set(key, q = { m: new Map(), t }); if (this.rl.size > 80) for (const [z, v] of this.rl) if (t - v.t > 5000) this.rl.delete(z); }
-    b.dmgK = R.he(l) * (R.gay ? R.gay(l, b.x, b.y) : 1); globalThis.__olDmg(p, 0, b, { olK: num(k, 0, 40, 1), roll: q.m, stagger: 0.12, projectile: true, ...(sk ? { sk: 1 } : {}), ...(ex ? { olExec: num(ex, 0, 3) } : {}) });
+    b.dmgK = R.he(l) * (R.gay ? R.gay(l, b.x, b.y) : 1); KIN.__olDmg(p, 0, b, { olK: num(k, 0, 40, 1), roll: q.m, stagger: 0.12, projectile: true, ...(sk ? { sk: 1 } : {}), ...(ex ? { olExec: num(ex, 0, 3) } : {}) });
   }
   nhanGuc(game, v, b, nm, from) {
     const by = b === '' || b == null ? null : typeof b === 'number' ? this.tim(b) || null : b === this.mine ? this.me : this.ng.get(b) || null, src = nm ? { n: String(nm).slice(0, 30) } : null;
@@ -200,7 +201,7 @@ export function moTran(game, D, M = banThat()) {
 const trongPhong = id => { const r = NET.remotes.get(id); return !!(r && !r.first && r.s === (NET.ph && NET.ph.s)); };
 onNet('qm', ({ from, d, game, p }) => {
   const K = d && KIEU[d.k], ph = String((d && d.ph) || '').slice(0, 12); if (!K || !K.mo || !ph || !(banThat().some(q => q.id === from) || (K.choMoi && K.choMoi(game, from, d)))) return; const khong = s => { toOne(from, 'qj', { ph, ok: 0 }); if (s) toast(s, false); }; if (game._inst || game._dg || game._kiep) return khong();
-  const v = { k: 'tran', from, col: '#ffcf6a', s: `${p.i.n} rủ vào ${K.ten}${K.loi ? K.loi(d) : ''}`, no: () => khong(), ok: () => { const o = game.state.ol; if (game._inst || game._dg || game._kiep) return khong('Đang bận, chưa vào được.'); if (o.lv < K.lv) return khong(`${K.ten} mở từ cấp ${K.lv}.`); if (globalThis.__olCamAo && globalThis.__olCamAo(game)) return khong(); const D = K.mo(game, d, p); if (!D) return khong(); Object.assign(D, { phong: ph, chu: from, nid: from, khach: 1, ds: [from], cho: 1, lvG: num(d.lv, 1, 100, o.lv), ky: 0 }); if (begin(game, D) === false || game._inst !== D) return khong(); toOne(from, 'qj', { ph, ok: 1 }); } };
+  const v = { k: 'tran', from, col: '#ffcf6a', s: `${p.i.n} rủ vào ${K.ten}${K.loi ? K.loi(d) : ''}`, no: () => khong(), ok: () => { const o = game.state.ol; if (game._inst || game._dg || game._kiep) return khong('Đang bận, chưa vào được.'); if (o.lv < K.lv) return khong(`${K.ten} mở từ cấp ${K.lv}.`); if (KIN.__olCamAo && KIN.__olCamAo(game)) return khong(); const D = K.mo(game, d, p); if (!D) return khong(); Object.assign(D, { phong: ph, chu: from, nid: from, khach: 1, ds: [from], cho: 1, lvG: num(d.lv, 1, 100, o.lv), ky: 0 }); if (begin(game, D) === false || game._inst !== D) return khong(); toOne(from, 'qj', { ph, ok: 1 }); } };
   if (K.tuNhan && K.tuNhan(game, from, d)) v.ok(); else moi(v);
 });
 onNet('qj', ({ from, d, game, p }) => { const D = game && game._inst; if (!D || !D.moi || !d || d.ph !== D.phong) { if (d && d.ok) toOne(from, 'qr', { ph: d.ph }); return; } if (!d.ok) { D.moi.delete(from); toast(`${p.i.n} không vào được.`, false); return; } if (!D.cho) return toOne(from, 'qr', { ph: D.phong }); if (!D.ds.includes(from)) D.ds.push(from); });
@@ -231,5 +232,5 @@ HX.hudTop.push((ctx, game) => {
   panel(ctx, x - 220, 236, 440, 100, { alpha: 0.92, col: '#ffd76a' }); txt(ctx, `Chờ bạn vào trận · ${D.co || 0}/${D.moi.size}`, x, 270, 18, '#ffe9b0', { align: 'center', bold: true }); button(ctx, `Bắt đầu luôn (${Math.ceil(D.cho)})`, x - 105, 284, 210, 38, () => { D.moi.clear(); D.cho = 0.01; }, { size: 15, primary: (D.co || 0) > 0 });
 });
 // dòng báo trong bảng hoạt động: có bạn trên mạng thì bấm là mời cả nhóm
-globalThis.__olDongBan = (ctx, x, y, max) => dongBan(ctx, x, y, max);
+KIN.__olDongBan = (ctx, x, y, max) => dongBan(ctx, x, y, max);
 export function dongBan(ctx, x, y, max = 520) { const M = banThat(); txt(ctx, M.length ? `Có ${M.length} người trong tổ đội đang trên mạng (${M.map(p => p.i.n).join(', ')}): bấm vào trận là mời cả nhóm, đánh được ngay.` : coBot() ? 'Lập tổ đội với bạn đang trên mạng rồi bấm vào trận là đánh chung được ngay. Một mình thì đánh cùng đạo hữu máy.' : 'Cần từ hai người chơi trở lên: lập tổ đội với bạn rồi bấm vào trận, hoặc ghi danh phiên chung.', x, y, 13.5, M.length ? '#9fe68a' : '#d8cbb0', { bold: !!M.length, max }); return M.length; }

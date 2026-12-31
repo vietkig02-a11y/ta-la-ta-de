@@ -8,25 +8,26 @@
 //   loại: 0 đòn, chiêu · 1 phản đòn dội lại · 2 sát thương thuần (phản ứng ngũ hành) · 3 linh thú, pháp bảo, thiên lôi (không chí mạng, không bị phản)
 //  Gói hq: [số gói, máu mất, cờ (1 né · 2 chí mạng · 4 xuyên giáp · 8 bị chặn hết · 16 gục · 32 đã trừ sát thương chuẩn), khí huyết còn, khí huyết tối đa]
 // ============================================================
-import { bus } from './core.js?v=655139';
-import { addText, MAU_ST } from './combat.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { OL_SAFE, OL_VITAL } from './oldata.js?v=655139';
-import { CAP, CRIT_K, REFLECT, pvpK, olTaken } from './olluat.js?v=655139';
-import { PVP, pvpGuard, gapK } from './olpvp.js?v=655139';
-import { phuAtk, phuTrue, phuVal, phuTake, phuDef } from './olphu.js?v=655139';
-import { pbHurt } from './olphapbao.js?v=655139';
-import { ngDeal, ngTake, ngShield } from './olng.js?v=655139';
-import { ncDeal, ncTake, ncCrit, ncSoft, ncShield } from './olnc.js?v=655139';
-import { dvDeal, dvTake, dvShield } from './oldv.js?v=655139';
-import { dtProc, dtTake, dtDeal } from './oldt.js?v=655139';
-import { ccTake, ccHit } from './olcc.js?v=655139';
-import { vitalHit } from './olvital.js?v=655139';
-import { NET, onNet, toOne, toFast, toHere, pvpOk, lcMinh } from './olnet.js?v=655139';
-import { statsNow, sideOf, hxDeal, petGuard } from './online.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { bus } from './core.js?v=685508';
+import { addText, MAU_ST } from './combat.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { OL_SAFE, OL_VITAL } from './oldata.js?v=685508';
+import { CAP, CRIT_K, REFLECT, pvpK, olTaken } from './olluat.js?v=685508';
+import { PVP, pvpGuard, gapK } from './olpvp.js?v=685508';
+import { phuAtk, phuTrue, phuVal, phuTake, phuDef } from './olphu.js?v=685508';
+import { pbHurt } from './olphapbao.js?v=685508';
+import { ngDeal, ngTake, ngShield } from './olng.js?v=685508';
+import { ncDeal, ncTake, ncCrit, ncSoft, ncShield } from './olnc.js?v=685508';
+import { dvDeal, dvTake, dvShield } from './oldv.js?v=685508';
+import { dtProc, dtTake, dtDeal } from './oldt.js?v=685508';
+import { ccTake, ccHit } from './olcc.js?v=685508';
+import { vitalHit } from './olvital.js?v=685508';
+import { NET, onNet, toOne, toFast, toHere, pvpOk, lcMinh } from './olnet.js?v=685508';
+import { statsNow, sideOf, hxDeal, petGuard } from './online.js?v=685508';
 
-const G = () => globalThis.__tldGame, T9 = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; }, trung = p => Math.random() * 100 < p;
-const vdDoi = () => globalThis.__olVdDoi ? globalThis.__olVdDoi() : undefined, tran = g => globalThis.__olTran ? globalThis.__olTran(g) : null;   // tran: đang ở chiến trường đánh chung (olquanx.js)
+const G = () => KIN.__tldGame, T9 = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; }, trung = p => Math.random() * 100 < p;
+const vdDoi = () => KIN.__olVdDoi ? KIN.__olVdDoi() : undefined, tran = g => KIN.__olTran ? KIN.__olTran(g) : null;   // tran: đang ở chiến trường đánh chung (olquanx.js)
 // hệ số người đánh người: võ đài, chiến trường 0,24 · đồ sát ngoài bãi 0,32
 const HE = game => vdDoi() !== undefined || tran(game) ? 0.24 : 0.32;
 
@@ -93,5 +94,5 @@ function trung1(game, t, n, src, o, from) {
   const nm = src.n || (NET.ph.P.get(from) || { i: {} }).i.n || 'đối thủ'; game._olPvpDeath = nm; toOne(from, 'chet', 0); toHere('n', { s: `${nm} đã hạ gục ${game.state.ol.nm || 'một đạo hữu'}!`, col: '#ff9a7a' });
 }
 onNet('chet', ({ game, p, from }) => { if (!vuaDanh(from)) return; DANH.delete(from); bus.emit('ol_pk_win', { of: p.i.n, lv: p.i.lv, br: p.i.br, net: p.id }); if (game && game.player) addText(game.player.x, game.player.y - 160, `Hạ gục ${p.i.n}`, '#ffcf6a', 18); });
-globalThis.__olPkDanh = pkDanh; globalThis.__olPkThuan = pkThuan;
-globalThis.__olPvpHit = (r, k, o) => { if (!r.dead) pkDanh(r, G().player, k === 1 && !o ? {} : { olK: k, ...o }); };
+KIN.__olPkDanh = pkDanh; KIN.__olPkThuan = pkThuan;
+KIN.__olPvpHit = (r, k, o) => { if (!r.dead) pkDanh(r, G().player, k === 1 && !o ? {} : { olK: k, ...o }); };

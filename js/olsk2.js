@@ -5,7 +5,8 @@
 //  Mỗi chiêu một tờ hoạt ảnh 16 khung riêng do Gemini vẽ: pfx/m16_b_<nhánh><số tờ>, kịch bản diễn theo vai ở olskfx.js
 //  Vai: B bay thẳng · S nện tại chỗ · H hộ thể · V mưa xuống · Q chạy sát đất · F giáng từ trời · R trồi từ đất · P gọi pháp tướng (olphap.js)
 // ============================================================
-import { OL_FXS, OL_FXLAST, OL_BAL, OL_SKM, olBranch, olSkills, olSkGold } from './oldata.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { OL_FXS, OL_FXLAST, OL_BAL, OL_SKM, olBranch, olSkills, olSkGold } from './oldata.js?v=685508';
 
 export const BK0 = 10, BKN = 9;   // số của bí kỹ đầu tiên, số bí kỹ mỗi nhánh
 // CHUNG HỒI CHIÊU: chiêu gốc ô n và bí kỹ ô n (cùng phím 1–8) dùng chung một đồng hồ hồi, dùng chiêu nào thì chiêu kia hồi theo. Ô 9 (trói chân · pháp tướng) mỗi bên hồi riêng. Trả về số của chiêu cùng ô, -1 nếu không có
@@ -42,7 +43,7 @@ const dung = (cls, br) => { const g = (br === 'm' ? 'm' : '') + MA2[cls]; let h 
   if (vai === 'H') { const q = HO[LOI[cls]][br === 'm' ? 1 - h : h]; h++; Object.assign(s, q); s.bf = Object.keys(q); s.desc = `${desc}: ${s.bf.map(k => `${TEN[k]} +${q[k]}%`).join(', ')} trong ${s.dur} giây. Đồng đội đứng gần cũng nhận.`; }
   return s; }); };
 function phap(cls, br, name, desc, so) {   // art: đổi theo trang phục đang mặc (olphap.js), dùng cho biểu tượng và tranh trong bảng
-  const q = PHAP[LOI[cls]], s = { name, t: 'buff', oart: true, bk: 1, vai: 'P', pt: [cls, br], up: 0, r: 140, fxs: OL_FXS, ...so, ...q, bf: Object.keys(q) }; Object.defineProperty(s, 'art', { get: () => 'pt:' + (globalThis.__olPTMinh ? globalThis.__olPTMinh(cls, br) : cls + br), enumerable: true });
+  const q = PHAP[LOI[cls]], s = { name, t: 'buff', oart: true, bk: 1, vai: 'P', pt: [cls, br], up: 0, r: 140, fxs: OL_FXS, ...so, ...q, bf: Object.keys(q) }; Object.defineProperty(s, 'art', { get: () => 'pt:' + (KIN.__olPTMinh ? KIN.__olPTMinh(cls, br) : cls + br), enumerable: true });
   s.desc = `${desc}. Mỗi trang phục một pháp tướng riêng. Đồng đội đứng gần cũng được tăng.`; return s; }
 export const OL_SKILLS2 = Object.fromEntries(Object.keys(MA2).map(c => [c, { p: dung(c, 'p'), m: dung(c, 'm') }]));
 export const olBiKy = o => OL_SKILLS2[(o && o.cls) || 'tadiem'][olBranch(o)];

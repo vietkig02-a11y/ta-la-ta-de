@@ -4,6 +4,7 @@
 //  · amgoc.js, olamkiep.js hỏi amTat trước khi phát: loại nhạc nào tắt thì tệp của nó cũng không tải nữa. Bảng chỉnh nằm ở olam.js
 //  · Lưu theo máy (localStorage), không theo nhân vật. Thêm tiếng mới: ghi tên vào XEP, không ghi thì tính là "Bấm nút, thông báo"
 // ============================================================
+import { KIN } from './hk.js?v=685508';
 const doc = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, ghi = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* bỏ qua */ } };
 
 // mã · tên · giải thích · bài để nghe thử
@@ -33,7 +34,7 @@ const XEP = {}; for (const [k, s] of Object.entries({
   thuong: 'bac tien_thach nhat nhat_hiem roi_do roi_hang ruong nv_nhan nv_xong hoc_chieu len_cap thang thua upgrade victory cuong_ok cuong_hong ngoc_ok phu_ok bua dot_pha_ok mac_do uong_thuoc hoi_mau hoi_sinh chet bia_mo cuop' })) for (const n of s.split(' ')) XEP[n] = k;
 // sự kiện tiếng → loại. __sfxQuiet: đang chạy hiệu ứng của kẻ khác (1 người chơi, đạo hữu máy · 2 quái, boss)
 export function loaiTieng(o) {
-  const q = globalThis.__sfxQuiet, by = o.by, tg = o.tg; if (q) return q === 2 ? 'quai' : 'khac';
+  const q = KIN.__sfxQuiet, by = o.by, tg = o.tg; if (q) return q === 2 ? 'quai' : 'khac';
   if (by && !by.isPlayer && (by.isHero || by.isRemote) && !(tg && tg.isPlayer)) return 'khac';
   return XEP[o.n] || 'nut';
 }

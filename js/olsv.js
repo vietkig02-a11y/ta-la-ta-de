@@ -5,15 +5,18 @@
 //  · Số người đang chơi và độ trễ hỏi thẳng máy chủ (đường /dem), không cần vào phòng
 //  Tờ olu_svic.webp: 2×2 huy hiệu Thanh Long · Chu Tước · Bạch Hổ · Huyền Vũ
 // ============================================================
-import { W, H } from './core.js?v=655139';
-import { ui, button, toast } from './ui.js?v=655139';
-import { panel, txt, INK } from './olui.js?v=655139';
-import { art, cell, cover } from './olart.js?v=655139';
-import { OL_SERVER, OL_MUA, OL_DOT } from './olcfg.js?v=655139';
-import { webOf } from './olmq.js?v=655139';
-import { HX } from './olx.js?v=655139';
+import { KIN, LOCAL } from './hk.js?v=685508';
+import { W, H } from './core.js?v=685508';
+import { ui, button, toast } from './ui.js?v=685508';
+import { panel, txt, INK } from './olui.js?v=685508';
+import { art, cell, cover } from './olart.js?v=685508';
+import { OL_SERVER, OL_MUA, OL_DOT } from './olcfg.js?v=685508';
+import { webOf } from './olmq.js?v=685508';
+import { datGio } from './olgio.js?v=685508';
+import { HX } from './olx.js?v=685508';
 
 export function urls() {
+  if (!LOCAL) return OL_SERVER.split(',').map(u => u.trim()).filter(Boolean);   // trang thật luôn vào đúng máy chủ của game, không ai dụ sang máy chủ khác bằng đường dẫn được
   try { const q = new URLSearchParams(location.search).get('olserver'); if (q === '0') localStorage.removeItem('tld_olserver'); else if (q) localStorage.setItem('tld_olserver', q); } catch (e) {}
   let s = ''; try { s = localStorage.getItem('tld_olserver') || ''; } catch (e) {} return (s || OL_SERVER).split(',').map(u => u.trim()).filter(Boolean);
 }
@@ -28,13 +31,13 @@ const KEY = 'tld_olsv'; let CUR = null;
 export function svNow() { if (CUR) return CUR; let s = ''; try { s = localStorage.getItem(KEY) || ''; } catch (e) {} return CUR = SV.find(v => v.id === s && v.mo) || SV.find(v => v.mo); }
 export function svDat(v) { CUR = v; try { localStorage.setItem(KEY, v.id); } catch (e) {} }
 export const svTen = v => `Server ${v.so} · ${v.n}`;
-globalThis.__olSvTen = () => svTen(svNow());
+KIN.__olSvTen = () => svTen(svNow());
 
 // ---------- ĐẾM NGƯỜI, ĐO ĐỘ TRỄ ----------
 const D = { chay: 0, d: null, ms: 0, t: -1e9, t0: 0, hong: 0 }, now = () => performance.now();
 async function hoi() {
   if (D.chay) return; D.chay = 1; D.t = now(); let ok = 0;
-  for (const u of urls()) { try { const a = now(), r = await fetch(webOf(u) + '/dem', { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined }), j = await r.json(); if (!j || !j.ok) continue; D.d = j; const ms = now() - a; D.ms = D.ms ? Math.min(D.ms, ms) : ms; ok = 1; break; } catch (e) { /* trạm này không trả lời: hỏi trạm kế */ } }
+  for (const u of urls()) { try { const a = now(), r = await fetch(webOf(u) + '/dem', { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined }), j = await r.json(); if (!j || !j.ok) continue; D.d = j; const ms = now() - a; if (j.gio) datGio(j.gio + ms / 2); D.ms = D.ms ? Math.min(D.ms, ms) : ms; ok = 1; break; } catch (e) { /* trạm này không trả lời: hỏi trạm kế */ } }
   D.hong = ok ? 0 : D.hong + 1; if (!ok) D.d = null; D.chay = 0;
 }
 const dem = v => D.d && D.d.sv ? D.d.sv[v.base] || 0 : 0;
@@ -65,12 +68,12 @@ export function drawSv(ctx, { onVao, onBack, trong, dang, le, onLe }) {
 }
 // ---------- ĐỔI SERVER TRONG GAME ----------
 let VE = 0, CU = null;
-export const moSv = () => { CU = svNow(); ui.panel = 'olsv'; }; globalThis.__olMoSv = moSv;
+export const moSv = () => { CU = svNow(); ui.panel = 'olsv'; }; KIN.__olMoSv = moSv;
 export function drawSvPanel(ctx, game) {
   const o = game.state.ol; if (!CU) CU = svNow();
   drawSv(ctx, { trong: 1, dang: CU.id, le: o.noNet, onBack: () => { svDat(CU); CU = null; ui.panel = null; },
-    onLe: () => { svDat(CU); CU = null; ui.panel = null; o.noNet = o.noNet ? 0 : 1; if (o.noNet && globalThis.__olNetLeave) globalThis.__olNetLeave(); toast(o.noNet ? 'Đang chơi một mình, không thấy người chơi khác.' : `Vào ${svTen(svNow())}.`, true); },
-    onVao: () => { const v = svNow(), cu = CU; CU = null; ui.panel = null; if (v.id === cu.id && !o.noNet) return; if (globalThis.__olBuonBan && globalThis.__olBuonBan()) { svDat(cu); return toast('Đang chở hàng đi buôn, bán xong rồi hãy đổi server.', false); } if (globalThis.__olDoiSv) globalThis.__olDoiSv(); toast(`Chuyển sang ${svTen(v)}.`, true); } });
+    onLe: () => { svDat(CU); CU = null; ui.panel = null; o.noNet = o.noNet ? 0 : 1; if (o.noNet && KIN.__olNetLeave) KIN.__olNetLeave(); toast(o.noNet ? 'Đang chơi một mình, không thấy người chơi khác.' : `Vào ${svTen(svNow())}.`, true); },
+    onVao: () => { const v = svNow(), cu = CU; CU = null; ui.panel = null; if (v.id === cu.id && !o.noNet) return; if (KIN.__olBuonBan && KIN.__olBuonBan()) { svDat(cu); return toast('Đang chở hàng đi buôn, bán xong rồi hãy đổi server.', false); } if (KIN.__olDoiSv) KIN.__olDoiSv(); toast(`Chuyển sang ${svTen(v)}.`, true); } });
 }
 // bảng đóng bằng cách khác (phím Esc, chuyển cảnh): trả server cũ
 HX.tick.push(() => { if (CU && now() - VE > 1200) { svDat(CU); CU = null; } });

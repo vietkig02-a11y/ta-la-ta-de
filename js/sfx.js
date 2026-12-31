@@ -2,9 +2,10 @@
 // ÂM THANH VÀ NHẠC (bản Online): tiếng và nhạc như lúc game mới có, dựng ở amgoc.js. Ở đây lo bật tắt, âm lượng và nhận sự kiện.
 //  · Nơi khác chỉ phát sự kiện: bus.emit('sfx', tên | { n: tên, by, tg, … }) · bus.emit('music', bài | cảnh)
 // ============================================================
-import { bus } from './core.js?v=655139';
-import { gocMo, gocAm, gocDoi, gocTieng, gocNhac } from './amgoc.js?v=655139';
-import { audio, luuAm } from './olamloai.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { bus } from './core.js?v=685508';
+import { gocMo, gocAm, gocDoi, gocTieng, gocNhac } from './amgoc.js?v=685508';
+import { audio, luuAm } from './olamloai.js?v=685508';
 
 let ac = null, master;
 export { audio };
@@ -23,5 +24,5 @@ export function datAm(k, v) { audio[k] = Math.max(0, Math.min(1, Math.round(v * 
 export function datLoai(id, on) { if (on) audio.tat.delete(id); else audio.tat.add(id); xong(); }
 // máy khóa màn hình, chuyển sang ứng dụng khác thì im hẳn, quay lại thì chạy tiếp
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else if (audio.started) ac.resume().catch(() => {}); });
-bus.on('sfx', q => { if (globalThis.__silent || !ac || audio.muted) return; const o = typeof q === 'string' ? { n: q } : q; if (o && o.n) gocTieng(o); });
+bus.on('sfx', q => { if (KIN.__silent || !ac || audio.muted) return; const o = typeof q === 'string' ? { n: q } : q; if (o && o.n) gocTieng(o); });
 bus.on('music', m => { if (m === 'title') gocNhac('title'); });

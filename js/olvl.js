@@ -7,25 +7,27 @@
 //  · Vòng Trung Lập quanh chỗ dịch chuyển và chợ: không ai đánh được ai · dưới cấp 10 chưa theo đạo nào nên không dính vào
 //  · Bị hạ mất 3% điểm đang có, không mất kinh nghiệm, không tính điểm đồ sát
 // ============================================================
-import { bus, gfx, W, H } from './core.js?v=655139';
-import './data.js?v=655139';
-import { addText, addFx } from './combat.js?v=655139';
-import { ui, button, toast, note, FONT } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { txt, panel, INK, DIM } from './olui.js?v=655139';
-import { label } from './nhe.js?v=655139';
-import { OL_MAPS, olMobGold, olMobExp, olXp } from './oldata.js?v=655139';
-import { olGainExp } from './online.js?v=655139';
-import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState } from './olgear.js?v=655139';
-import { Hero, botFit, heroOf, rng, drawHero, topOf, brOf } from './olbot.js?v=655139';
-import { findPath, walkable, los } from './olnav.js?v=655139';
-import { skPreloadFar } from './olskfx.js?v=655139';
-import { teleOut } from './oltele.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { coBot } from './olcfg.js?v=655139';
-import { ghOf, daoCua, diem, bac, addDiem, DV_ATK, PT_NAME, PT_COL, daoIcon, haGuc } from './oldv.js?v=655139';
+import { gioSv } from './olgio.js?v=685508';
+import { KIN } from './hk.js?v=685508';
+import { bus, gfx, W, H } from './core.js?v=685508';
+import './data.js?v=685508';
+import { addText, addFx } from './combat.js?v=685508';
+import { ui, button, toast, note, FONT } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { txt, panel, INK, DIM } from './olui.js?v=685508';
+import { label } from './nhe.js?v=685508';
+import { OL_MAPS, olMobGold, olMobExp, olXp } from './oldata.js?v=685508';
+import { olGainExp } from './online.js?v=685508';
+import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState } from './olgear.js?v=685508';
+import { Hero, botFit, heroOf, rng, drawHero, topOf, brOf } from './olbot.js?v=685508';
+import { findPath, walkable, los } from './olnav.js?v=685508';
+import { skPreloadFar } from './olskfx.js?v=685508';
+import { teleOut } from './oltele.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { coBot } from './olcfg.js?v=685508';
+import { ghOf, daoCua, diem, bac, addDiem, DV_ATK, PT_NAME, PT_COL, daoIcon, haGuc } from './oldv.js?v=685508';
 
-const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
+const G = () => KIN.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.25);
 
 // ---------- ba vùng: khoảng cấp · vòng trung lập [x, y, bán kính] · vùng kế ----------
@@ -85,7 +87,7 @@ function brain(a, dt, game) {
   if (!anToan(sid, a.x, a.y) && a.h.lv >= 10) {
     for (const b of V.L) if (b !== a && !b.dead && b.br !== a.br && !b.vs && b.h.lv >= 10 && dist(a, b) < 430 && !anToan(sid, b.x, b.y) && Math.random() < 0.16 + 0.22 * a.ag) { ketThu(a, b); return; }
     const br = daoCua(o); if (p && !p.dead && !p.hidden && br && br !== a.br && t > V.peace && !anToan(sid, p.x, p.y) && Math.abs(a.h.lv - o.lv) <= 10 && dist(a, p) < 440) {
-      const cn = ghOf(o).cn.find(q => q.id === a.h.id), n = V.L.filter(q => q.vs === p).length, wanted = Math.min(0.2, bac(o).i * 0.035); if (cn && cn.sx > Date.now()) return;   // đã bị thợ săn trị, còn kiêng dè
+      const cn = ghOf(o).cn.find(q => q.id === a.h.id), n = V.L.filter(q => q.vs === p).length, wanted = Math.min(0.2, bac(o).i * 0.035); if (cn && cn.sx > gioSv()) return;   // đã bị thợ săn trị, còn kiêng dè
       if (n < 1 && Math.random() < 0.07 + 0.13 * a.ag + wanted + (cn ? 0.12 : 0)) { ketThu(a, p, 18); return; } } }
   if (!a.tg) dao(a, game);
 }
@@ -104,7 +106,7 @@ function roverBar(ctx, a) {
 
 // ---------- CỪU NHÂN ----------
 export function ghiThu(o, h, giet) {
-  const L = ghOf(o).cn; let q = L.find(r => r.id === h.id); if (!q) { q = { id: h.id, n: h.n, cls: h.cls, br: h.br, lv: h.lv, k: 0, a: 0, r: 0 }; L.push(q); } q.lv = h.lv; q.br = h.br; q.t = Date.now(); q.sid = V.sid; if (giet) q.k++; else q.a++;
+  const L = ghOf(o).cn; let q = L.find(r => r.id === h.id); if (!q) { q = { id: h.id, n: h.n, cls: h.cls, br: h.br, lv: h.lv, k: 0, a: 0, r: 0 }; L.push(q); } q.lv = h.lv; q.br = h.br; q.t = gioSv(); q.sid = V.sid; if (giet) q.k++; else q.a++;
   if (L.length > 24) { L.sort((a, b) => b.k - a.k || b.t - a.t); L.length = 24; }
 }
 
@@ -124,16 +126,16 @@ export function vlTha(game, h, o = {}) {
 
 // ---------- HẠ NGƯỜI, BỊ HẠ ----------
 const roi = (game, a) => {   // chiến lợi phẩm của người bị hạ
-  const st = game.state, o = st.ol, lv = a.h.lv, L = globalThis.__olLoot; const gear = (q, s) => { const it = ogMake(st, null, ogTierOfLv(lv), q, { drop: true }); if (L) L({ cat: 'gear', q: it.q, label: ogName(it), x: a.x + s, y: a.y, give: (x, y) => ogGive(game, it, x, y), icon: (c, x, y, z) => ogIcon(c, it, x, y, z) }); else ogGive(game, it, a.x, a.y); };
+  const st = game.state, o = st.ol, lv = a.h.lv, L = KIN.__olLoot; const gear = (q, s) => { const it = ogMake(st, null, ogTierOfLv(lv), q, { drop: true }); if (L) L({ cat: 'gear', q: it.q, label: ogName(it), x: a.x + s, y: a.y, give: (x, y) => ogGive(game, it, x, y), icon: (c, x, y, z) => ogIcon(c, it, x, y, z) }); else ogGive(game, it, a.x, a.y); };
   if (Math.random() < 0.55 + (a.tn ? 0.45 : 0)) { const r = Math.random(); gear(r < 0.45 ? 2 : r < 0.86 ? 3 : r < 0.985 ? 4 : 5, -30); } const n = 2 + Math.floor(Math.random() * 4), g = ogState(st); if (L) L({ cat: 'other', col: [160, 220, 255], x: a.x + 34, y: a.y, stone: true, give: (x, y) => { g.stone += n; addText(x, y - 100, `+${n} đá cường hóa`, '#bfe3ff', 13); } }); else g.stone += n;
-  if (globalThis.__olRoiDao && Math.random() < 0.02) globalThis.__olRoiDao(game, a.x, a.y, lv); void o;
+  if (KIN.__olRoiDao && Math.random() < 0.02) KIN.__olRoiDao(game, a.x, a.y, lv); void o;
 };
 function minhHa(game, a) {   // người chơi hạ được một người
   const o = game.state.ol, h = a.h, gap = h.lv - o.lv, k = V.kl[h.id] = (V.kl[h.id] || 0) + 1, base = gap < -10 ? 1 : gap < -5 ? 5 : 10 + clamp(gap, 0, 8), br = daoCua(o); haGuc(game);
   const bacV = Math.round(olMobGold(h.lv) * 30 * rand(0.8, 1.2)); o.gold += bacV; addText(a.x, a.y - 170, `+${fmt(bacV)} bạc`, '#ffd76a', 17); olGainExp(game, olXp(o, olMobExp(h.lv) * 18 * (gap < -10 ? 0.1 : 1)), true); roi(game, a);
   if (br && br !== h.br) addDiem(o, Math.max(1, base * (a.san ? 1.6 : 1) * 0.6 ** (k - 1)), `hạ ${h.n}`); const g = ghOf(o); g.ha = (g.ha || 0) + 1; bus.emit('ol_vl_ha', { h, a, dao: h.br });
   // giá đầu của mình tăng theo số người đã hạ
-  g.dau = g.dau || { v: 0, t: Date.now() }; if (a.san) say(`Đánh lui thợ săn ${h.n}!`, '#9fe68a'); else if (coBot()) { g.dau.v += Math.round(olMobGold(o.lv) * 22); g.dau.t = Date.now(); }
+  g.dau = g.dau || { v: 0, t: gioSv() }; if (a.san) say(`Đánh lui thợ săn ${h.n}!`, '#9fe68a'); else if (coBot()) { g.dau.v += Math.round(olMobGold(o.lv) * 22); g.dau.t = gioSv(); }
   const cn = g.cn.find(q => q.id === h.id); if (cn) { cn.r++; if (cn.k > 0) note(`Đã trả thù ${h.n} (${cn.r} lần)`, [159, 230, 138]); } save(game.state);
 }
 function minhNga(game, by) {   // người chơi bị hạ
@@ -142,12 +144,12 @@ function minhNga(game, by) {   // người chơi bị hạ
 }
 // hạ người chơi thật khác đạo ở đây: thêm điểm của đạo mình, cùng một người thì điểm giảm dần trong ngày
 export const oVoLuat = () => !!V.sid;
-globalThis.__olOVl = oVoLuat;
+KIN.__olOVl = oVoLuat;
 bus.on('ol_pk_win', w => {
   const g0 = G(), o = g0 && g0.state && g0.state.ol; if (!V.sid || !w || !w.net || !o) return; const br = daoCua(o), kia = w.br === 'm' ? 'm' : 'p'; if (!br || kia === br || !(w.lv >= 10)) return; const g = ghOf(o), M = g.day.kn || (g.day.kn = {}), k = M[w.net] = (M[w.net] || 0) + 1, gap = w.lv - o.lv, base = gap < -10 ? 1 : gap < -5 ? 5 : 10 + clamp(gap, 0, 8);
   haGuc(g0); addDiem(o, Math.max(1, base * 0.6 ** (k - 1)), `hạ ${w.of}`); g.ha = (g.ha || 0) + 1; if (k <= 3) bus.emit('ol_vl_ha', { h: { id: 'n' + w.net, n: w.of, lv: w.lv, br: kia }, a: null, dao: kia }); save(g0.state);
 });
-export const giaDau = o => { const d = o.gh && o.gh.dau; if (!d || !(d.v > 0)) return 0; const h = (Date.now() - d.t) / 36e5; if (h > 0.2) { d.v = Math.round(d.v * 0.88 ** h); d.t = Date.now(); if (d.v < 50) d.v = 0; } return d.v; };
+export const giaDau = o => { const d = o.gh && o.gh.dau; if (!d || !(d.v > 0)) return 0; const h = (gioSv() - d.t) / 36e5; if (h > 0.2) { d.v = Math.round(d.v * 0.88 ** h); d.t = gioSv(); if (d.v < 50) d.v = 0; } return d.v; };
 export const DAU_MIN = lv => olMobGold(lv) * 60;   // giá đầu từ mức này thì thợ săn tìm tới
 
 // ---------- MỖI KHUNG ----------
@@ -165,14 +167,14 @@ export function vlTick(game, dt) {
   if (coBot()) V.spT -= dt; if (coBot() && V.spT <= 0) { const n = V.L.filter(a => !a.dead && !a.tn && !a.san && !a.cn).length; if (n < count()) { sinh(game); V.spT = V.L.length < 3 ? 0.5 : rand(6, 14); } else V.spT = 5; }
   // thợ săn tiền thưởng tìm tới khi giá đầu đủ cao
   if (coBot()) V.huntT -= dt; if (coBot() && V.huntT <= 0) { V.huntT = rand(100, 190); if (br && giaDau(o) >= DAU_MIN(o.lv) && !V.L.some(a => a.san) && !p.dead && now() > V.peace) { const op = br === 'm' ? 'p' : 'm'; for (let i = 0; i < 40; i++) { const id = 401 + Math.floor(Math.random() * 90); if (brOf(id) !== op) continue; const h = botFit(id, clamp(o.lv + Math.round(rand(-1, 3)), 10, 100), 0.78); if (h.br !== op) continue; const a = vlTha(game, h, { san: 1, near: 620, far: 1500 }); if (a) { toast(`Thợ săn tiền thưởng ${h.n} đã lần ra dấu vết của ngươi!`, false); bus.emit('sfx', 'boss'); } break; } } }
-  if (globalThis.__olTruyNaTick) globalThis.__olTruyNaTick(game, dt);
+  if (KIN.__olTruyNaTick) KIN.__olTruyNaTick(game, dt);
 }
-globalThis.__olVlNguoi = () => V.L;
+KIN.__olVlNguoi = () => V.L;
 // đang giao đấu với người trong Vô Luật Thành: thuốc và hồi máu giảm một nửa như mọi trận đấu người (olpvp.js)
-globalThis.__olVlPvp = () => { const g = G(), p = g && g.player; if (!V.sid || !p) return false; return V.L.some(a => a.vs === p && !a.dead) || now() - (p._heroHit || -1e9) < 5000; };
+KIN.__olVlPvp = () => { const g = G(), p = g && g.player; if (!V.sid || !p) return false; return V.L.some(a => a.vs === p && !a.dead) || now() - (p._heroHit || -1e9) < 5000; };
 
 // ---------- VẼ TRÊN MẶT ĐẤT: vòng trung lập ----------
-globalThis.__olVlGround = g => {
+KIN.__olVlGround = g => {
   if (!V.sid) return; const t = now() / 1000; for (const [x, y, r] of VL[V.sid].safe) { g.save(); g.translate(x, y); g.scale(1, 0.667); const gr = g.createRadialGradient(0, 0, r * 0.72, 0, 0, r); gr.addColorStop(0, 'rgba(130,220,255,0)'); gr.addColorStop(0.9, 'rgba(130,220,255,0.12)'); gr.addColorStop(1, 'rgba(130,220,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.strokeStyle = `rgba(150,230,255,${0.4 + 0.16 * Math.sin(t * 2)})`; g.lineWidth = 3; g.setLineDash([34, 20]); g.lineDashOffset = -t * 22; g.beginPath(); g.arc(0, 0, r - 8, 0, 7); g.stroke(); g.restore(); }
   // mũi tên chỉ mục tiêu truy nã, thợ săn
   const G0 = G(), p = G0 && G0.player; if (!p || p.dead) return; for (const a of V.L) { if (a.dead || !(a.tn || a.san)) continue; const d = dist(a, p); if (d < 260) continue; const an = Math.atan2(a.y - p.y, a.x - p.x), R = 92, ax = p.x + Math.cos(an) * R, ay = p.y - 6 + Math.sin(an) * R * 0.62; g.save(); g.translate(ax, ay); g.rotate(Math.atan2(Math.sin(an) * 0.62, Math.cos(an))); g.globalAlpha = 0.65 + 0.35 * Math.sin(t * 5); g.fillStyle = a.san ? '#ff5a4a' : '#ffd76a'; g.strokeStyle = 'rgba(20,8,4,0.9)'; g.lineWidth = 3; g.beginPath(); g.moveTo(17, 0); g.lineTo(-11, -11); g.lineTo(-4, 0); g.lineTo(-11, 11); g.closePath(); g.stroke(); g.fill(); g.restore(); }
@@ -192,8 +194,8 @@ export function drawVlTap(ctx, game) { if (!V.sid || ui.panel) return; const sc 
 
 // ---------- DỊCH CHUYỂN ----------
 export function vlToi(game, sid, then) {
-  const d = (globalThis.__olTELE || []).find(q => q.id === sid), o = game.state.ol; if (!d) return; if (game.scene.id === sid) { ui.panel = null; if (then) then(); return; } if (o.lv < d.lv) return toast(`${d.name.split(' · ')[0]} cần cấp ${d.lv}.`, false); if (o.gold < d.cost) return toast(`Cần ${fmt(d.cost)} bạc lộ phí.`, false);
-  if (globalThis.__olBuonChan && globalThis.__olBuonChan(sid)) return; o.gold -= d.cost; ui.panel = null; teleOut(game, () => { globalThis.__tldLoadScene(sid, 'start'); if (then) setTimeout(then, 1600); });
+  const d = (KIN.__olTELE || []).find(q => q.id === sid), o = game.state.ol; if (!d) return; if (game.scene.id === sid) { ui.panel = null; if (then) then(); return; } if (o.lv < d.lv) return toast(`${d.name.split(' · ')[0]} cần cấp ${d.lv}.`, false); if (o.gold < d.cost) return toast(`Cần ${fmt(d.cost)} bạc lộ phí.`, false);
+  if (KIN.__olBuonChan && KIN.__olBuonChan(sid)) return; o.gold -= d.cost; ui.panel = null; teleOut(game, () => { KIN.__tldLoadScene(sid, 'start'); if (then) setTimeout(then, 1600); });
 }
 HX.tick.push(vlTick); HX.hudC.push(drawVlHud); HX.hudTop.push(drawVlTap);
-globalThis.__olBrOf = brOf;
+KIN.__olBrOf = brOf;

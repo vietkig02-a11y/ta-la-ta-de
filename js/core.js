@@ -1,4 +1,5 @@
 // Lõi: EventBus, Input, Assets, tiện ích.
+import { KIN } from './hk.js?v=685508';
 export const W = 1280, H = 720;
 
 export const bus = {
@@ -165,7 +166,7 @@ export function veAn(c, f, ten) {
 }
 export const gfx = { mode: (() => { try { return localStorage.getItem('tld_gfx') || 'auto'; } catch (e) { return 'auto'; } })(), low: false, ft: 16, n: 0 };
 gfx.touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
-gfx.apply = () => { gfx.low = gfx.mode === 'low' || (gfx.mode === 'auto' && (gfx.touch || gfx.ft > 24)); globalThis.__lowGfx = gfx.low; };
+gfx.apply = () => { gfx.low = gfx.mode === 'low' || (gfx.mode === 'auto' && (gfx.touch || gfx.ft > 24)); KIN.__lowGfx = gfx.low; };
 gfx.set = m => { gfx.mode = m; try { localStorage.setItem('tld_gfx', m); } catch (e) {} gfx.apply(); };
 gfx.sample = ms => { gfx.ft = gfx.ft * 0.97 + ms * 0.03; if (++gfx.n % 60 === 0) gfx.apply(); };
 gfx.apply();

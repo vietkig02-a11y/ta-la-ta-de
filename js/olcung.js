@@ -4,33 +4,34 @@
 //  Không có đạo hữu máy đi kèm; máu quái tăng theo số người. Ai ngã được đồng đội cứu, mỗi người 2 lần. Mỗi người nhận thưởng riêng, trừ lượt của chính mình; hết lượt vẫn vào giúp được, chỉ nhận cống hiến và chút bạc
 //  Tin: fm mời { ph, id, df, lv } · fa trả lời (1 vào, 0 không) · fs chủ báo { r phòng, w đợt, e: 1 thắng 2 thua }
 // ============================================================
-import { W, H, bus } from './core.js?v=655139';
-import { ui, button, toast } from './ui.js?v=655139';
-import { txt, panel } from './olui.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { walkable } from './olnav.js?v=655139';
-import { olBossOf } from './olquai.js?v=655139';
-import { OL_MAPS } from './oldata.js?v=655139';
-import { pfx, addFx } from './combat.js?v=655139';
-import { instKit, actState, reward, PB, DIFF, DAILY } from './olinst.js?v=655139';
-import { NET, netActors, onNet, toOne, toHere, mates, moi, myId, peer } from './olnet.js?v=655139';
-import { skImg } from './olskfx.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus } from './core.js?v=685508';
+import { ui, button, toast } from './ui.js?v=685508';
+import { txt, panel } from './olui.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { walkable } from './olnav.js?v=685508';
+import { olBossOf } from './olquai.js?v=685508';
+import { OL_MAPS } from './oldata.js?v=685508';
+import { pfx, addFx } from './combat.js?v=685508';
+import { instKit, actState, reward, PB, DIFF, DAILY } from './olinst.js?v=685508';
+import { NET, netActors, onNet, toOne, toHere, mates, moi, myId, peer } from './olnet.js?v=685508';
+import { skImg } from './olskfx.js?v=685508';
 
 const { MODE, begin, go, finish, raise, banner, foes, spot, mob, bossTick } = instKit(), T0 = MODE.team, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CHO = 20, MAT = 14000;
 export const banThat = () => mates().filter(p => p.id !== myId());
-globalThis.__olDoiThat = () => banThat().map(p => ({ that: 1, id: p.id, n: p.i.n, cls: p.i.c, lv: p.i.lv }));
+KIN.__olDoiThat = () => banThat().map(p => ({ that: 1, id: p.id, n: p.i.n, cls: p.i.c, lv: p.i.lv }));
 const ban = game => game._inst && game._inst.phong && game.scene && !game.scene.loading ? netActors(game) : [], bao = (D, o = {}) => toHere('fs', { p: D.phong, r: D.r, w: D.w, ...o });
 
 // ---------- mời cả đội ----------
-globalThis.__olCung = (game, P, df) => {   // gọi từ teamStart sau khi đã qua kiểm tra cấp, độ khó, lượt
+KIN.__olCung = (game, P, df) => {   // gọi từ teamStart sau khi đã qua kiểm tra cấp, độ khó, lượt
   const M = banThat(); if (!M.length) return false; if (game._inst || game._dg || game._kiep) { toast('Đang bận, chưa vào được.', false); return true; } const o = game.state.ol, A = actState(o), ph = 'p' + Math.random().toString(36).slice(2, 8), lv = Math.round([o.lv, ...M.map(p => p.i.lv)].reduce((a, b) => a + b, 0) / (M.length + 1)); A.team++;
   if (begin(game, { kind: 'team', scene: P.rooms[0], P, df, r: 0, T: [], hp: [], al: [], lives: 2, kills: 0, t0: now(), phong: ph, lvA: Math.max(P.lv, lv), moi: new Set(M.map(p => p.id)), cho: CHO, co: 1 }) === false) { A.team--; return true; }
   for (const p of M) toOne(p.id, 'fm', { ph, id: P.id, df, lv }, () => bo(p.id)); return true;
 };
-const bo = id => { const g = globalThis.__tldGame, D = g && g._inst; if (D && D.moi) D.moi.delete(id); };
+const bo = id => { const g = KIN.__tldGame, D = g && g._inst; if (D && D.moi) D.moi.delete(id); };
 onNet('fm', ({ from, d, game, p }) => {
   const P = PB.find(q => q.id === (d && d.id)), o = game.state.ol, df = clamp((d && d.df) | 0, 0, 2); if (!P || !banThat().some(q => q.id === from)) return; if (game._inst || game._dg || game._kiep) return toOne(from, 'fa', 0);
-  moi({ k: 'pb', from, col: '#ffcf6a', s: `${p.i.n} rủ vào ${P.name} · ${DIFF[df][0]}`, ok: () => { if (globalThis.__olCamAo && globalThis.__olCamAo(game)) return toOne(from, 'fa', 0); if (o.lv < P.lv) { toOne(from, 'fa', 0); return toast(`${P.name} cần cấp ${P.lv}.`, false); } const A = actState(o), co = A.team < DAILY.team ? 1 : 0; if (begin(game, { kind: 'team', scene: P.rooms[0], P, df, r: 0, T: [], hp: [], al: [], lives: 2, kills: 0, t0: now(), phong: String(d.ph).slice(0, 12), khach: 1, nid: from, co, nghe: now() }) === false) return toOne(from, 'fa', 0); if (co) A.team++; toOne(from, 'fa', 1); }, no: () => toOne(from, 'fa', 0) });
+  moi({ k: 'pb', from, col: '#ffcf6a', s: `${p.i.n} rủ vào ${P.name} · ${DIFF[df][0]}`, ok: () => { if (KIN.__olCamAo && KIN.__olCamAo(game)) return toOne(from, 'fa', 0); if (o.lv < P.lv) { toOne(from, 'fa', 0); return toast(`${P.name} cần cấp ${P.lv}.`, false); } const A = actState(o), co = A.team < DAILY.team ? 1 : 0; if (begin(game, { kind: 'team', scene: P.rooms[0], P, df, r: 0, T: [], hp: [], al: [], lives: 2, kills: 0, t0: now(), phong: String(d.ph).slice(0, 12), khach: 1, nid: from, co, nghe: now() }) === false) return toOne(from, 'fa', 0); if (co) A.team++; toOne(from, 'fa', 1); }, no: () => toOne(from, 'fa', 0) });
 });
 onNet('fa', ({ from, d, game, p }) => { const D = game && game._inst; if (!D || !D.moi) return; if (!d) { D.moi.delete(from); toast(`${p.i.n} không vào được.`, false); } });
 onNet('fs', ({ from, d, game }) => {

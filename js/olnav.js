@@ -1,5 +1,6 @@
 // TÌM ĐƯỜNG cho bản Online: lưới ô đi được (vùng walk, khối chặn, chân mô hình) → A* 8 hướng có chi phí né mép
 // → kéo thẳng đường (bỏ điểm thừa khi nhìn thấy nhau) → bám đường mượt (nhìn trước, hướng đi được làm mịn, kẹt thì tính lại).
+import { KIN } from './hk.js?v=685508';
 const CELL = 20, PAD = 22, NEAR = 4;
 const cache = new Map();
 export function navReset(id) { if (id) cache.delete(id); else cache.clear(); }
@@ -14,11 +15,11 @@ function free(def, props, x, y, r) {
 // lưới của một bản đồ (tính một lần): ok[] đi được với bán kính PAD, ok0[] với bán kính nhỏ (dự phòng), near[] khoảng cách tới mép (ô)
 export function navGrid(scene) {
   // lưới vật cản mỗi lần vào lại bản đồ được dựng lại (mép có thể lệch một hai điểm): lưới tìm đường phải theo đúng lưới đang chặn chân, không thì chỉ đường húc vào góc cột
-  const def = scene.def, key = scene.id, cg = def.online && globalThis.__olColGrid ? globalThis.__olColGrid(scene) : null; let G = cache.get(key); if (G && G.cg === cg) return G;
+  const def = scene.def, key = scene.id, cg = def.online && KIN.__olColGrid ? KIN.__olColGrid(scene) : null; let G = cache.get(key); if (G && G.cg === cg) return G;
   const cw = Math.ceil(def.w / CELL), ch = Math.ceil(def.h / CELL), props = (scene.props || def.props || []).filter(p => p.col);
   const ok = new Uint8Array(cw * ch), ok0 = new Uint8Array(cw * ch);
   for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const x = i * CELL + CELL / 2, y = j * CELL + CELL / 2, k = j * cw + i;
-    if (def.online && globalThis.__olFootBlocked) { ok0[k] = globalThis.__olFootBlocked(scene, x, y, 10) ? 0 : 1; ok[k] = ok0[k] && !globalThis.__olFootBlocked(scene, x, y, PAD) ? 1 : 0; continue; }
+    if (def.online && KIN.__olFootBlocked) { ok0[k] = KIN.__olFootBlocked(scene, x, y, 10) ? 0 : 1; ok[k] = ok0[k] && !KIN.__olFootBlocked(scene, x, y, PAD) ? 1 : 0; continue; }
     ok0[k] = free(def, props, x, y, 10) ? 1 : 0; ok[k] = ok0[k] && free(def, props, x, y, PAD) ? 1 : 0; }
   // khoảng cách tới ô chặn (BFS, tối đa NEAR ô) để đường đi giữ ở giữa lối
   const near = new Uint8Array(cw * ch).fill(NEAR), Q = [];

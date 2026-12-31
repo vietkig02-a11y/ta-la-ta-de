@@ -4,15 +4,16 @@
 // Đạo quyết định bộ chiêu và 2 tâm pháp cấp 12 · 22. Lần đầu chọn miễn phí; muốn đổi phải uống Tẩy Kỹ Năng Đan (hoàn điểm rồi chọn lại).
 // Đang theo ma đạo mà tẩy kỹ năng: mất hẳn phần kinh nghiệm +10%, tỉ lệ đột phá vẫn là của ma đạo (o.maTay).
 // ============================================================
-import { tnDaDung, hoanHet } from './olng.js?v=655139';
-import { W, H, bus } from './core.js?v=655139';
-import { ui, button, toast, FONT, portrait } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, olBranch, olBrMain } from './oldata.js?v=655139';
-import { skIcon } from './olcity.js?v=655139';
-import { askBox } from './olbao.js?v=655139';
-import { tach } from './olngu.js?v=655139';
-import { OL_SKILLS2, sk2Of } from './olsk2.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { tnDaDung, hoanHet } from './olng.js?v=685508';
+import { W, H, bus } from './core.js?v=685508';
+import { ui, button, toast, FONT, portrait } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { OL_CLASSES, OL_ATTR, OL_BRANCH, OL_BRNAME, OL_BRPAS, OL_PASSIVES, OL_BRLV, OL_SKILLS, OL_SKILLS_MA, OL_ITEMS, olBranch, olBrMain } from './oldata.js?v=685508';
+import { skIcon } from './olcity.js?v=685508';
+import { askBox } from './olbao.js?v=685508';
+import { tach } from './olngu.js?v=685508';
+import { OL_SKILLS2, sk2Of } from './olsk2.js?v=685508';
 
 const INK = '#f3e9d2', DIM = '#b9ab8e', GOLD = '#e6c27a';
 const rgb = c => `rgb(${c.join(',')})`;
@@ -34,7 +35,7 @@ export function chooseBranch(game, br) {
   o.br = br; o.brAsk = 0; o.brFree = 0;
   // đổi đạo → 2 tâm pháp của đạo cũ mất, hoàn điểm kỹ năng
   if (old !== br && o.pas) { const back = (o.pas[1] || 0) + (o.pas[2] || 0); if (back) { o.skPts += back; o.pas[1] = 0; o.pas[2] = 0; msg.push(`hoàn ${back} điểm kỹ năng tâm pháp`); } }
-  if (globalThis.__olRefresh) globalThis.__olRefresh(); bus.emit('sfx', 'hoc_chieu'); save(st);
+  if (KIN.__olRefresh) KIN.__olRefresh(); bus.emit('sfx', 'hoc_chieu'); save(st);
   toast(`Theo ${OL_BRANCH[br].name}: ${OL_BRNAME[o.cls][br]}${msg.length ? ' · ' + msg.join(', ') : ''}`, true);
   ui.panel = null;
 }
@@ -54,8 +55,8 @@ export function askTay(game, k, to) {
   askBox({ title: I.name, art: I.ic, lines: L, btn: has() ? 'Dùng 1 viên' : `Mua và dùng · ${vn(I.price)} bạc`, fn: () => {
     if (has()) o.items[k]--; else { if (o.gold < I.price) { toast(`Cần ${vn(I.price)} bạc.`, false); return false; } o.gold -= I.price; }
     if (!ky) { for (const a in o.attr) o.attr[a] = 0; o.pts += back; const x = hoanHet(o); toast(`Đã hoàn ${back + x} điểm tiềm năng`, true); }
-    else { if (olBranch(o) === 'm') o.maTay = 1; o.skPts += Math.max(0, back); o.sk = o.sk.map((_, i) => i === 0 ? 1 : 0); o.sk2 = []; sk2Of(o); o.skTr = 0; o.pas = [0, 0, 0, 1]; toast(`Đã hoàn ${Math.max(0, back)} điểm kỹ năng`, true); if (o.lv >= OL_BRLV && o.br) { o.brFree = 1; if (to) { ui.ask = null; if (globalThis.__olRefresh) globalThis.__olRefresh(); chooseBranch(game, to); return; } ui.panel = 'olbranch'; } }
-    if (globalThis.__olRefresh) globalThis.__olRefresh(); bus.emit('sfx', 'hoc_chieu'); save(st); } });
+    else { if (olBranch(o) === 'm') o.maTay = 1; o.skPts += Math.max(0, back); o.sk = o.sk.map((_, i) => i === 0 ? 1 : 0); o.sk2 = []; sk2Of(o); o.skTr = 0; o.pas = [0, 0, 0, 1]; toast(`Đã hoàn ${Math.max(0, back)} điểm kỹ năng`, true); if (o.lv >= OL_BRLV && o.br) { o.brFree = 1; if (to) { ui.ask = null; if (KIN.__olRefresh) KIN.__olRefresh(); chooseBranch(game, to); return; } ui.panel = 'olbranch'; } }
+    if (KIN.__olRefresh) KIN.__olRefresh(); bus.emit('sfx', 'hoc_chieu'); save(st); } });
 }
 
 export function drawBranchPanel(ctx, game) {
@@ -96,6 +97,6 @@ export function drawBranchPanel(ctx, game) {
 export function branchTick(game) {
   const o = game.state && game.state.ol; if (!o || !o.cls) return;
   if (o.lv >= OL_BRLV && !o.br && !o._brSeen) { o._brSeen = 1; o.brAsk = 1; }
-  if (o.brAsk && !ui.panel && !ui.dialog && !game.cutscene && !game._kiep && !(globalThis.__olLvFxBusy && globalThis.__olLvFxBusy())) { o.brAsk = 0; ui.panel = 'olbranch'; }
+  if (o.brAsk && !ui.panel && !ui.dialog && !game.cutscene && !game._kiep && !(KIN.__olLvFxBusy && KIN.__olLvFxBusy())) { o.brAsk = 0; ui.panel = 'olbranch'; }
 }
-globalThis.__olBrTick = branchTick;
+KIN.__olBrTick = branchTick;

@@ -3,23 +3,24 @@
 //    vật nhọn ghim lại trên thân quái một lúc
 //  · drop(): vật rơi từ trời cắm xuống đất tại vị trí quái (chiêu 5 đánh tối đa 5 mục tiêu), hình nhỏ gọn
 //  · crater(): vết lõm trên mặt đất sau mỗi đòn nặng (nứt, đá vụn, mép sáng), mờ dần
-import { assets, bus, gfx } from './core.js?v=655139';
-import { pfx, fitS, PFX, addFx, particle } from './combat.js?v=655139';
-import { dot } from './nhe.js?v=655139';
-import { dtGround, dtTop } from './oldt.js?v=655139';
-import { olSkills } from './oldata.js?v=655139';
-import { olBiKy, sk2Of } from './olsk2.js?v=655139';
-import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skPreload2, skImg, tail, tailRowOf } from './olskfx.js?v=655139';
-import { teleGround, teleTop } from './oltele.js?v=655139';
-import { ngGround } from './olng.js?v=655139';
-import { rezDraw } from './olsinh.js?v=655139';
-import { ccDraw } from './olcc.js?v=655139';
-import { showDraw } from './olshow.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { assets, bus, gfx } from './core.js?v=685508';
+import { pfx, fitS, PFX, addFx, particle } from './combat.js?v=685508';
+import { dot } from './nhe.js?v=685508';
+import { dtGround, dtTop } from './oldt.js?v=685508';
+import { olSkills } from './oldata.js?v=685508';
+import { olBiKy, sk2Of } from './olsk2.js?v=685508';
+import { skUpdate, skDraw, skDrawGround, skClear, skPreload, skPreload2, skImg, tail, tailRowOf } from './olskfx.js?v=685508';
+import { teleGround, teleTop } from './oltele.js?v=685508';
+import { ngGround } from './olng.js?v=685508';
+import { rezDraw } from './olsinh.js?v=685508';
+import { ccDraw } from './olcc.js?v=685508';
+import { showDraw } from './olshow.js?v=685508';
 
 const L = { craters: [], shots: [], pins: [], bites: [], rings: [], sp: [], motes: [], sid: null };
 // cấp sáng do đập đồ (olforge.js): w = vũ khí, b = toàn thân · 0…5
 const TC = [[255, 255, 255], [120, 255, 140], [90, 170, 255], [200, 110, 255], [255, 205, 70], [255, 90, 60]];
-const tierNow = () => (globalThis.__ofTierNow ? globalThis.__ofTierNow() : { w: 0, b: 0 });
+const tierNow = () => (KIN.__ofTierNow ? KIN.__ofTierNow() : { w: 0, b: 0 });
 function spark(x, y, col, n, v = 200, up = 0) { for (let i = 0; i < n && L.sp.length < 400; i++) { const a = Math.random() * 6.28, sp = v * (0.3 + Math.random() * 0.7); L.sp.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6 - up, t: 0, life: 0.35 + Math.random() * 0.35, col, s: 1.5 + Math.random() * 2 }); } }
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const rnd = s => () => ((s = Math.imul(s ^ (s >>> 15), 2246822507) ^ Math.imul(s ^ (s >>> 13), 3266489909), (s ^= s >>> 16) >>> 0) / 4294967296);
@@ -118,8 +119,8 @@ export function olFxUpdate(dt, game) {
 
 // ---------- vẽ: dưới chân (vết lõm) ----------
 export function olFxGround(g) {
-  dtGround(g); teleGround(g); if (globalThis.__tldGame) ngGround(g, globalThis.__tldGame);
-  const now = performance.now() / 1000, gm = globalThis.__tldGame, p = gm && gm.player, T = tierNow();
+  dtGround(g); teleGround(g); if (KIN.__tldGame) ngGround(g, KIN.__tldGame);
+  const now = performance.now() / 1000, gm = KIN.__tldGame, p = gm && gm.player, T = tierNow();
   // hào quang dưới chân theo cấp cường hóa (toàn thân, hoặc vũ khí nếu chưa đủ bộ)
   const at = Math.max(T.b, T.w >= 1 ? T.w - 1 : 0);
   if (p && !p.dead && (T.b || T.w)) { const c = TC[Math.max(T.b, T.w)], k = 0.6 + 0.4 * Math.sin(now * 3), R = 38 + Math.max(T.b, T.w) * 5, w = R * 1.3;
@@ -148,7 +149,7 @@ export function olFxGround(g) {
 // ---------- vẽ: trên cùng (vật bay, vật ghim, vật rơi) ----------
 export function olFxTop(g) {
   dtTop(g); ccDraw(g); showDraw(g, false); teleTop(g);
-  if (globalThis.__olColDbg && globalThis.__olColDraw && globalThis.__tldGame) globalThis.__olColDraw(g, globalThis.__tldGame.scene);
+  if (KIN.__olColDbg && KIN.__olColDraw && KIN.__tldGame) KIN.__olColDraw(g, KIN.__tldGame.scene);
   const now = performance.now() / 1000;
   for (const b of L.bites) drawBite(g, b);
   for (const s of L.shots) { if (s.t < 0) continue;
@@ -234,4 +235,4 @@ function obj(g, kind, x, y, ang, col, sz, now, alpha = 1, stuck) {
   }
   g.restore();
 }
-globalThis.__olGround = olFxGround; globalThis.__olTop = olFxTop;
+KIN.__olGround = olFxGround; KIN.__olTop = olFxTop;

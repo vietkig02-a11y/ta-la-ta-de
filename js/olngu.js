@@ -3,7 +3,8 @@
 //   · câu khớp nguyên văn → câu có số (đổi số thành ô trống) → câu có chỗ chèn tên ("Hạ {0}") → tách theo dấu ngăn " · ", ": "… rồi dịch từng phần
 //  Đo chữ và ngắt dòng cũng dùng câu đã dịch (tach: tiếng Trung ngắt từng chữ, tiếng Thái ngắt theo từ). Tiếng Việt: không cài gì, không tốn thêm nhịp nào.
 export const TIENG = [['vi', 'Tiếng Việt', 'VI'], ['en', 'English', 'EN'], ['zh', '简体中文', '中'], ['th', 'ภาษาไทย', 'ไทย']];
-const KEY = 'tld_lang', G = globalThis;
+import { KIN } from './hk.js?v=685508';
+const KEY = 'tld_lang', G = KIN;
 export const NGU = (() => { try { const v = localStorage.getItem(KEY); return TIENG.some(t => t[0] === v) ? v : 'vi'; } catch (e) { return 'vi'; } })();
 G.__NGU = NGU;
 export function doiTieng(m) { if (m === NGU || !TIENG.some(t => t[0] === m)) return false; try { localStorage.setItem(KEY, m); } catch (e) { return false; } setTimeout(() => location.reload(), 60); return true; }
@@ -111,7 +112,7 @@ function moc() {
     const rong = (g, s, q) => { if (q.length <= s.length * 0.9 && !NGOAI.test(q)) return 0; const k = g.font + '\u0001' + s.replace(SO, '0'); let v = WR.get(k); if (v === undefined) { const a = M.call(g, s).width, b = M.call(g, q).width; v = b > a * 1.32 + 12 ? a * 1.32 + 12 : 0; if (WR.size > 5000) WR.clear(); WR.set(k, v); } return v; };
     const ve = f => function (s, x, y, m) { const q = dich(s); if (m !== undefined) return f.call(this, q, x, y, m); if (q !== s && typeof s === 'string') { const w = rong(this, s, q); if (w) return f.call(this, q, x, y, w); } return f.call(this, q, x, y); };
     P.fillText = ve(F); P.strokeText = ve(S); P.measureText = function (s) { return M.call(this, dich(s)); }; };
-  cai(G.CanvasRenderingContext2D && G.CanvasRenderingContext2D.prototype); cai(G.OffscreenCanvasRenderingContext2D && G.OffscreenCanvasRenderingContext2D.prototype);
+  cai(globalThis.CanvasRenderingContext2D && globalThis.CanvasRenderingContext2D.prototype); cai(globalThis.OffscreenCanvasRenderingContext2D && globalThis.OffscreenCanvasRenderingContext2D.prototype);
   const doi = n => { if (n.nodeType === 3) { const v = n.nodeValue; if (v && CHU.test(v)) { const q = dich(v); if (q !== v) n.nodeValue = q; } return; } if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName)) return; for (const a of ['placeholder', 'title', 'aria-label']) { const v = n.getAttribute && n.getAttribute(a); if (v) { const q = dich(v); if (q !== v) n.setAttribute(a, q); } } if (n.tagName === 'INPUT' && /button|submit/.test(n.type) && n.value) n.value = dich(n.value); for (const c of [...n.childNodes]) doi(c); };
   try { doi(document.body); new MutationObserver(L => { for (const m of L) { if (m.type === 'characterData') doi(m.target); else if (m.type === 'attributes') doi(m.target); else for (const n of m.addedNodes) doi(n); } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title'] }); document.documentElement.lang = NGU; } catch (e) {}
   for (const f of ['alert', 'confirm', 'prompt']) { const old = G[f]; if (typeof old === 'function') G[f] = (s, ...a) => old.call(G, dich(s), ...a); }

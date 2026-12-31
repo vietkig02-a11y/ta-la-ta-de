@@ -3,8 +3,9 @@
 //  · Bản đã đăng cho mọi người: assets/me/<mã>.json (ô nén thành dãy đoạn: r) · danh mục assets/me/ds.json { v: { <mã>: [phiên bản, có mô hình hay viền] } }
 //    Trình sửa tự đăng thẳng lên kho game khi chủ game đã bật "Tự lưu vào game" (medang.js)
 //  · Hai bản cùng có thì bản sửa sau được dùng
-import { colReset } from './olcol.js?v=655139';
-import { navReset } from './olnav.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { colReset } from './olcol.js?v=685508';
+import { navReset } from './olnav.js?v=685508';
 
 export const ME_KEY = id => 'tld_me_' + id, ME_DIR = 'assets/me/';
 export const bam = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
@@ -39,9 +40,9 @@ export function encodeEdit(a, cw, ch) {
 function load(id) { const E = mapEdit(id); if (!E || !(E.e || E.r)) { if (grids[id]) { delete grids[id]; colReset(id); navReset(id); } return Promise.resolve(); } return decodeEdit(E).then(G => { if (G) { G.tm = E.tm; grids[id] = G; colReset(id); navReset(id); } }); }
 // ---------- BẢN ĐÃ ĐĂNG ----------
 export function taiDang(id) { const q = DS && DS[id]; if (!q) return Promise.resolve(null); if (PUB.has(id)) return Promise.resolve(PUB.get(id)); if (CHO.has(id)) return CHO.get(id); const p = fetch(ME_DIR + id + '.json?v=' + q[0]).then(r => r.ok ? r.json() : null).catch(() => null).then(async j => { CHO.delete(id); if (j) { PUB.set(id, j); await load(id); } return j; }); CHO.set(id, p); return p; }
-export const meSan = fetch(ME_DIR + 'ds.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { DS = (j && j.v) || {}; const g = globalThis.__tldGame, id = g && g.scene && g.scene.id; for (const k in DS) if (DS[k][1] || k === id) taiDang(k); return DS; });
-globalThis.__mapEditPre = id => { if (DS) taiDang(id); };   // vừa sang bản đồ: tải bản sửa của nó (màn tải còn che)
+export const meSan = fetch(ME_DIR + 'ds.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { DS = (j && j.v) || {}; const g = KIN.__tldGame, id = g && g.scene && g.scene.id; for (const k in DS) if (DS[k][1] || k === id) taiDang(k); return DS; });
+KIN.__mapEditPre = id => { if (DS) taiDang(id); };   // vừa sang bản đồ: tải bản sửa của nó (màn tải còn che)
 try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('tld_me_')) load(k.slice(7)); } } catch (e) {}
-globalThis.__mapEditGrid = (scene, cw, ch) => { const G = grids[scene.id]; return G && G.cw === cw && G.ch === ch && !(scene.def && scene.def.tileMap && G.tm !== scene.def.tileMap) ? G.a : null; };
-globalThis.__mapEditOl = id => { const E = mapEdit(id); return (E && E.ol) || null; };   // viền tự chọn trong trình sửa
-globalThis.__mapEditProps = id => { const E = mapEdit(id); return E && ((E.props && E.props.length) || (E.hide && E.hide.length)) ? E : null; };
+KIN.__mapEditGrid = (scene, cw, ch) => { const G = grids[scene.id]; return G && G.cw === cw && G.ch === ch && !(scene.def && scene.def.tileMap && G.tm !== scene.def.tileMap) ? G.a : null; };
+KIN.__mapEditOl = id => { const E = mapEdit(id); return (E && E.ol) || null; };   // viền tự chọn trong trình sửa
+KIN.__mapEditProps = id => { const E = mapEdit(id); return E && ((E.props && E.props.length) || (E.hide && E.hide.length)) ? E : null; };

@@ -7,20 +7,21 @@
 //  · Đời xếp hạng A trở lên giữ được một thiên phú cho đời sau. Cứ bốn kết cục đã thấy thì được thêm một điểm khởi đầu
 //  Sự kiện và kết cục: olsdd.js (đời thường), olsdk.js (sáu kịch bản): mở gương mới tải về cho game nhẹ
 // ============================================================
-import { W, H, bus } from './core.js?v=655139';
-import { ui, button, toast } from './ui.js?v=655139';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=655139';
-import { art } from './olart.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { olMobGold } from './oldata.js?v=655139';
-import { instKit, actState, reward, DAILY } from './olinst.js?v=655139';
-import { askBox } from './olbao.js?v=655139';
-import { tach } from './olngu.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus } from './core.js?v=685508';
+import { ui, button, toast } from './ui.js?v=685508';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=685508';
+import { art } from './olart.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { olMobGold } from './oldata.js?v=685508';
+import { instKit, actState, reward, DAILY } from './olinst.js?v=685508';
+import { askBox } from './olbao.js?v=685508';
+import { tach } from './olngu.js?v=685508';
 
 const K = instKit(), { TABS, VIEW, LEFT, head } = K, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), pickR = L => L[Math.floor(Math.random() * L.length)];
 // dữ liệu tải khi cần
 let TT, TT_ID = [], TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID = [], HANG, SINH, HO, TEN_N, TEN_G, TONG, KB = null, KB_ID = [], KCK_ID = [], TB = {}, dangTai = null;
-const tai = () => dangTai || (dangTai = Promise.all([import('./olsdd.js?v=655139'), import('./olsdk.js?v=655139')]).then(([a, b]) => { ({ TT, TT_ID, TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID, HANG, SINH, HO, TEN_N, TEN_G, TONG } = a); ({ KB, KB_ID, KCK_ID } = b); TB = Object.fromEntries(TL.map(t => [t.id, t])); }).catch(e => { dangTai = null; console.warn('suy diễn', e); }));
+const tai = () => dangTai || (dangTai = Promise.all([import('./olsdd.js?v=685508'), import('./olsdk.js?v=685508')]).then(([a, b]) => { ({ TT, TT_ID, TT_D, CG, DAO, TL, TL_COL, TL_R, EV, EV_ID, KC, KC_ID, HANG, SINH, HO, TEN_N, TEN_G, TONG } = a); ({ KB, KB_ID, KCK_ID } = b); TB = Object.fromEntries(TL.map(t => [t.id, t])); }).catch(e => { dangTai = null; console.warn('suy diễn', e); }));
 const kb = R => R && R.kb && KB ? KB[R.kb] : null, cgT = (R, i) => { const B = kb(R); return (B && B.cgT ? B.cgT : CG)[i]; };
 DAILY.sd = 3; export const SD_LV = 10, sdOf = o => o.sd || (o.sd = { n: 0, kc: {}, best: null, kt: null });
 const luot = o => { const A = actState(o); A.sd = A.sd || 0; return Math.max(0, DAILY.sd - A.sd); }, run = o => o && o.sd && o.sd.run;
@@ -28,7 +29,7 @@ const P0 = o => 20 + Math.min(6, Math.floor(Object.keys(sdOf(o).kc).length / 4))
 
 // ---------- BẮT ĐẦU MỘT ĐỜI ----------
 function rut(o) { const L = [], S = sdOf(o); if (S.kt && TB[S.kt]) L.push(S.kt); while (L.length < (S.kt ? 11 : 10)) { const r = Math.random(), h = r < 0.035 ? 3 : r < 0.16 ? 2 : r < 0.48 ? 1 : 0, A = TL.filter(t => t.r === h && !L.includes(t.id)); if (A.length) L.push(pickR(A).id); } return L; }
-export function sdStart(game) { if (globalThis.__olCamAo && globalThis.__olCamAo(game)) return; const o = game.state.ol, S = sdOf(o); if (o.lv < SD_LV) return toast(`Suy diễn thiên cơ mở từ cấp ${SD_LV}.`, false); if (!KB) { toast('Gương đang mở…', true); return tai().then(() => { if (KB) sdStart(game); else toast('Chưa tải được, thử lại sau nhé.', false); }); } if (!run(o)) { S.run = { st: 'kb', kb: KB[S.kbc] ? S.kbc : '', deck: rut(o), tl: [], rl: 1, a: { can: 4, ngo: 4, gia: 4, van: 4, tam: 4 } }; save(game.state); } SP.auto = 1; SP.t = 0; ui.panel = 'olsd'; bus.emit('sfx', 'soul'); }
+export function sdStart(game) { if (KIN.__olCamAo && KIN.__olCamAo(game)) return; const o = game.state.ol, S = sdOf(o); if (o.lv < SD_LV) return toast(`Suy diễn thiên cơ mở từ cấp ${SD_LV}.`, false); if (!KB) { toast('Gương đang mở…', true); return tai().then(() => { if (KB) sdStart(game); else toast('Chưa tải được, thử lại sau nhé.', false); }); } if (!run(o)) { S.run = { st: 'kb', kb: KB[S.kbc] ? S.kbc : '', deck: rut(o), tl: [], rl: 1, a: { can: 4, ngo: 4, gia: 4, van: 4, tam: 4 } }; save(game.state); } SP.auto = 1; SP.t = 0; ui.panel = 'olsd'; bus.emit('sfx', 'soul'); }
 function vaoDoi(game) {
   const o = game.state.ol, R = run(o), B = kb(R); for (const id of R.tl) { const T = TB[id]; for (const k in T.a || {}) R.a[k] = R.a[k] + T.a[k]; } Object.assign(R, { st: 'song', t: B ? B.t0 : 0, cg: B ? B.cg : 0, tv: 0, dp: 0, dao: B ? B.dao : '', f: { ...(B && B.f) }, m: {}, nb: 0, bk: 9, ci: 0, tai: Math.max(0, R.a.gia) * 14, ng: 0, them: 0, ton: 0, sp: 0, log: [], nh: {}, once: {}, hen: [], cho: null, tt: [], img: null, end: null }); for (const id of R.tl) { const T = TB[id]; Object.assign(R.f, T.f || {}); R.sp += T.sp || 0; }
   if (R.f.cotinh && R.f.hong) delete R.f.hong; if (B) { for (const k in B.m) R.m[k] = (B.m0 && B.m0[k]) || 0; if (!R.f.tong && TONG[R.dao]) R.f.tong = pickR(TONG[R.dao]); R.img = B.i; ghi(R, B.mo, 1); } else { const q = [...SINH].reverse().find(b => R.a.gia >= b[0]); R.img = q[1]; ghi(R, q[2], 1); } sdOf(o).n++; save(game.state); bus.emit('sfx', 'ding');

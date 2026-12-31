@@ -9,7 +9,7 @@ import { Tram } from '../src/tram.js';
 import { WEB, MUA } from '../src/web.js';
 
 const M = process.env, CONG = +M.PORT || 8080, TEP = M.KHO || `./du-lieu/mua${MUA}.json`, TOI_DA = +M.TOI_DA || 1200, IP_MAX = +M.IP_MAX || 250;
-const THEM = String(M.NGUON || '').split(',').map(s => s.trim()).filter(Boolean), duoc = o => WEB(o) || THEM.includes(o);
+const THEM = String(M.NGUON || '').split(',').map(s => s.trim()).filter(Boolean), duoc = o => WEB(o, M.THU) || THEM.includes(o);   // THU=1: máy chủ chạy thử, nhận thêm trang localhost
 
 // ---------- kho dữ liệu giữ lại: một tệp JSON, ghi gộp mỗi 5 giây, ghi ra tệp tạm rồi đổi tên nên mất điện giữa chừng cũng không hỏng ----------
 let K = {}; try { K = JSON.parse(readFileSync(TEP, 'utf8')); } catch (e) { mkdirSync(dirname(TEP), { recursive: true }); }

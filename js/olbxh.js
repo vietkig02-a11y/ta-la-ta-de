@@ -8,33 +8,35 @@
 //  Đang nối server: mọi bảng là người chơi thật, máy chủ giữ (server/src/tram.js: lệnh t, T). Mỗi máy gửi điểm của mình lúc vào, vài phút một lần và lúc mở bảng
 //  Chơi một mình (không nối server): người khác trên bảng do máy dựng, chỉ số tăng dần theo ngày (nền ngày SAN)
 // ============================================================
-import { W, H, bus } from './core.js?v=655139';
-import { ui, button, toast, note, portrait } from './ui.js?v=655139';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { art, cell } from './olart.js?v=655139';
-import { atlases } from './entities.js?v=655139';
-import { idlePose } from './sprites.js?v=655139';
-import { lonVe } from './ollon.js?v=655139';
-import { OL_CLASSES, olExpNeed } from './oldata.js?v=655139';
-import { olStats } from './online.js?v=655139';
-import { powerOf } from './olluat.js?v=655139';
-import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=655139';
-import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=655139';
-import { emblem, ladder, rankOf, actState } from './olinst.js?v=655139';
-import { bangRank } from './olquay.js?v=655139';
-import { bangXH } from './olwdiem.js?v=655139';
-import { bangVd, veHH } from './olvdai.js?v=655139';
-import { ogState } from './olgear.js?v=655139';
-import { OPET } from './olpetd.js?v=655139';
-import { AO, MOC, aoIc, gonBac, maAo, tongNghe } from './olnghe.js?v=655139';
-import { dressOf } from './olvk.js?v=655139';
-import { netOn, phong, peer, myId } from './olnet.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { OL_BOT } from './olcfg.js?v=655139';
+import { gioSv, ngayK } from './olgio.js?v=685508';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus } from './core.js?v=685508';
+import { ui, button, toast, note, portrait } from './ui.js?v=685508';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { art, cell } from './olart.js?v=685508';
+import { atlases } from './entities.js?v=685508';
+import { idlePose } from './sprites.js?v=685508';
+import { lonVe } from './ollon.js?v=685508';
+import { OL_CLASSES, olExpNeed } from './oldata.js?v=685508';
+import { olStats } from './online.js?v=685508';
+import { powerOf } from './olluat.js?v=685508';
+import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=685508';
+import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=685508';
+import { emblem, ladder, rankOf, actState } from './olinst.js?v=685508';
+import { bangRank } from './olquay.js?v=685508';
+import { bangXH } from './olwdiem.js?v=685508';
+import { bangVd, veHH } from './olvdai.js?v=685508';
+import { ogState } from './olgear.js?v=685508';
+import { OPET } from './olpetd.js?v=685508';
+import { AO, MOC, aoIc, gonBac, maAo, tongNghe } from './olnghe.js?v=685508';
+import { dressOf } from './olvk.js?v=685508';
+import { netOn, phong, peer, myId } from './olnet.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { OL_BOT } from './olcfg.js?v=685508';
 
-const G = () => globalThis.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const today = () => new Date().toLocaleDateString('en-CA'), SAN = 20812, ngay = () => Math.floor(Date.now() / 864e5), tuoi = () => Math.max(0, ngay() - SAN);
+const G = () => KIN.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const today = () => ngayK(), SAN = 20812, ngay = () => Math.floor(gioSv() / 864e5), tuoi = () => Math.max(0, ngay() - SAN);
 const gon = n => n >= 1e9 ? (n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' tỉ' : n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' triệu' : fmt(n);
 
 // ---------- NGƯỜI TRÊN SERVER (máy giả lập) ----------
@@ -69,10 +71,10 @@ function lucChien(o) {
 }
 // bang hội: uy thế = cấp bang, số người, điểm bang chiến trong tuần và số linh mạch đang giữ
 function bangHoi(o) {
-  const R = Object.fromEntries(bangRank(o).map(b => [b.n, b.pt])), B = o.bang, lm = globalThis.__olLmDem ? globalThis.__olLmDem(o) : {}, d = tuoi();
+  const R = Object.fromEntries(bangRank(o).map(b => [b.n, b.pt])), B = o.bang, lm = KIN.__olLmDem ? KIN.__olLmDem(o) : {}, d = tuoi();
   const L = (OL_BOT ? BANGS : []).map(b => { const mine = !!(B && B.n === b.n), r = rng(b.id * 911 + 5), lv = mine ? B.lv : clamp(2 + b.id % 5 + Math.floor(d * (0.03 + 0.05 * r())), 1, 10), ng = mine ? (B.mem || []).length + 1 : 12 + lv * 4 - b.id % 4, m = lm[mine ? 'me' : b.id] || 0; return { bang: 1, me: mine, n: b.n, e: mine ? B.em : b.e, lv, ng, m, v: Math.round(lv * 900 + ng * 42 + (R[b.n] || 0) * 2 + m * 600) }; });
-  if (B && !L.some(b => b.me)) { const m = lm.me || 0, ng = globalThis.__olSoBang ? globalThis.__olSoBang(B) : 1; L.push({ bang: 1, me: 1, n: B.n, e: B.em || 0, lv: B.lv, ng, m, v: Math.round(B.lv * 900 + ng * 42 + (R[B.n] || 0) * 2 + m * 600) }); }
-  for (const g of globalThis.__olDsBang ? globalThis.__olDsBang(o) : []) if (!(B && B.gid === g.g) && !L.some(b => b.n === g.n)) L.push({ bang: 1, me: false, n: g.n, e: g.e, lv: g.lv, ng: g.ng, m: lm[g.g] || 0, v: Math.round(g.lv * 900 + g.ng * 42 + (R[g.n] || 0) * 2 + (lm[g.g] || 0) * 600) }); return xep(L);
+  if (B && !L.some(b => b.me)) { const m = lm.me || 0, ng = KIN.__olSoBang ? KIN.__olSoBang(B) : 1; L.push({ bang: 1, me: 1, n: B.n, e: B.em || 0, lv: B.lv, ng, m, v: Math.round(B.lv * 900 + ng * 42 + (R[B.n] || 0) * 2 + m * 600) }); }
+  for (const g of KIN.__olDsBang ? KIN.__olDsBang(o) : []) if (!(B && B.gid === g.g) && !L.some(b => b.n === g.n)) L.push({ bang: 1, me: false, n: g.n, e: g.e, lv: g.lv, ng: g.ng, m: lm[g.g] || 0, v: Math.round(g.lv * 900 + g.ng * 42 + (R[g.n] || 0) * 2 + (lm[g.g] || 0) * 600) }); return xep(L);
 }
 // ba nghề trên đường buôn: xếp theo tổng bạc làm được bằng nghề
 const capDiem = v => v >= MOC[2] ? 3 : v >= MOC[1] ? 2 : 1;
@@ -108,19 +110,19 @@ const CUA = {   // điểm của mình ở từng bảng · 0 là không ghi tê
   lvd: o => (o.lvd || 1000) === 1000 ? 0 : o.lvd, tl: o => (o.tl && o.tl.best) || 0, phu: o => Math.round(o.gold || 0), pet: o => { const p = petTop(o); return p ? p.lv || 1 : 0; }, son: o => (o.scd && o.scd.t) || 0, lien: o => (o.lsd && o.lsd.t) || 0, sd: o => (o.sd && o.sd.best && o.sd.best.p) || 0, bc: o => (o.ach && o.ach.bc) || 0, wb: o => (o.ach && o.ach.wboss) || 0,
 }, KEM = { dv: o => daoCua(o) || '', pet: o => { const p = petTop(o); return p && OPET[p.id] ? OPET[p.id].name : ''; } };
 const TB = { P: null, L: {}, t: {}, h: {}, gui: 0, cu: '' };
-export const xhThat = () => netOn() && !!phong(); globalThis.__olXhThat = xhThat;
+export const xhThat = () => netOn() && !!phong(); KIN.__olXhThat = xhThat;
 function guiDiem(o) { const P = phong(); if (!P || o.thuMa) return; const V = {}, E = {}; for (const k in CUA) { try { V[k] = Math.round(CUA[k](o)) || 0; } catch (e) { V[k] = 0; } if (KEM[k]) E[k] = KEM[k](o); } const s = JSON.stringify([V, E, o.nm]); if (s === TB.cu) return; TB.cu = s; P.gom(['t', V, [o.nm || 'Vô danh', o.cls, o.lv, o.bang ? o.bang.n : ''], E], 0); }
 function xin(o, k) { const P = phong(), t = now(); if (TB.P !== P) Object.assign(TB, { P, L: {}, t: {}, h: {}, cu: '' }); if (t - (TB.t[k] || -1e9) < 6000) return; TB.t[k] = t; guiDiem(o); P.gom(['T', k], 0); }
-globalThis.__olXhNhan = d => { if (!d || !Array.isArray(d.L) || !DV[d.k]) return; TB.L[d.k] = d.L.filter(q => Array.isArray(q) && OL_CLASSES[q[3]] && Number.isFinite(q[1])).map(q => ({ nid: String(q[0]), that: 1, v: q[1], n: String(q[2]).slice(0, 24) || 'Vô danh', cls: q[3], lv: clamp(q[4] | 0, 1, 100), bang0: String(q[5] || '').slice(0, 20), pn: String(q[6] || '').slice(0, 40), xp: q[1] % 100 })); TB.h = d.h && typeof d.h === 'object' ? d.h : {}; KQ = {}; };
+KIN.__olXhNhan = d => { if (!d || !Array.isArray(d.L) || !DV[d.k]) return; TB.L[d.k] = d.L.filter(q => Array.isArray(q) && OL_CLASSES[q[3]] && Number.isFinite(q[1])).map(q => ({ nid: String(q[0]), that: 1, v: q[1], n: String(q[2]).slice(0, 24) || 'Vô danh', cls: q[3], lv: clamp(q[4] | 0, 1, 100), bang0: String(q[5] || '').slice(0, 20), pn: String(q[6] || '').slice(0, 40), xp: q[1] % 100 })); TB.h = d.h && typeof d.h === 'object' ? d.h : {}; KQ = {}; };
 // một bảng thật: người trên máy chủ, riêng mình thì lấy số ngay lúc này
 export function bangThat(o, k) {
   xin(o, k); const L = (TB.L[k] || []).filter(q => q.nid !== myId()), v = o.thuMa ? 0 : Math.round(CUA[k](o)) || 0; if (v > 0) L.push(me(o, v, { xp: v % 100, pn: KEM[k] ? KEM[k](o) : '', ...(['cuop', 'thuong', 'hiep'].includes(k) ? { ao: k } : {}) })); if (['cuop', 'thuong', 'hiep'].includes(k)) for (const q of L) q.ao = k; return xep(L);
 }
-globalThis.__olBangThat = (o, k) => xhThat() && CUA[k] ? bangThat(o, k) : null;
+KIN.__olBangThat = (o, k) => xhThat() && CUA[k] ? bangThat(o, k) : null;
 // Bảng vàng hai đạo (oldv.js): danh vọng của chính phái, sát nghiệp của ma tu · danh hiệu Đệ Nhất xét lại mỗi hai phút
 const NH = {}, khongMa = q => q.pn !== 'm';
-globalThis.__olVangThat = (o, br) => !xhThat() ? null : br === 'm' ? bangThat(o, 'sn') : bangThat(o, 'dv').filter(khongMa);
-globalThis.__olNhatThat = (o, br) => { if (!xhThat() || o.thuMa) return false; const k = br === 'm' ? 'sn' : 'dv', t = now(); if (t - (NH[k] ?? -1e9) > 120000) { NH[k] = t; xin(o, k); } const q = (TB.L[k] || []).find(z => br === 'm' || khongMa(z)); return !!q && q.nid === myId(); };
+KIN.__olVangThat = (o, br) => !xhThat() ? null : br === 'm' ? bangThat(o, 'sn') : bangThat(o, 'dv').filter(khongMa);
+KIN.__olNhatThat = (o, br) => { if (!xhThat() || o.thuMa) return false; const k = br === 'm' ? 'sn' : 'dv', t = now(); if (t - (NH[k] ?? -1e9) > 120000) { NH[k] = t; xin(o, k); } const q = (TB.L[k] || []).find(z => br === 'm' || khongMa(z)); return !!q && q.nid === myId(); };
 let gT = 25; HX.tick.push((game, dt) => { const o = game.state && game.state.ol; if (!o || !xhThat() || (gT -= dt) > 0) return; gT = 150 + Math.random() * 60; const P = phong(); if (TB.P !== P) Object.assign(TB, { P, L: {}, t: {}, h: {}, cu: '' }); guiDiem(o); });
 
 let KQ = {};   // đệm mỗi bảng 1,5 giây
@@ -139,7 +141,7 @@ export const bic = (ctx, i, x, y, s, a = 1) => {   // olu_bxic: 5 cột × 4 dò
 const THUONG = [[1, 8, 25], [3, 5, 18], [10, 3, 12], [30, 1, 8], [999, 0, 5]];   // tới hạng · tiên thạch · đá cường hóa
 const thuong = h => THUONG.find(q => h <= q[0]) || THUONG[4];
 function nhan(game) { const o = game.state.ol, b = hangTot(o), q = thuong(b.h); if (o.bxhD === today()) return toast('Hôm nay đã nhận thưởng hạng.', false); o.bxhD = today(); o.tt = (o.tt || 0) + q[1]; ogState(game.state).stone += q[2]; toast(`Thưởng hạng ${b.h} bảng ${DV[b.k][0]}: ${q[1] ? `+${q[1]} tiên thạch · ` : ''}+${q[2]} đá cường hóa`, true); bus.emit('sfx', 'bac'); save(game.state); }
-globalThis.__olBxhHot = o => o.lv >= 10 && o.bxhD !== today();
+KIN.__olBxhHot = o => o.lv >= 10 && o.bxhD !== today();
 
 // ---------- GIAO DIỆN ----------
 const NHAC = 0.18, BUC = [[0.658, 0.7, 1.56], [0.483, 0.735, 1.44], [0.8355, 0.766, 1.36]];   // NHAC: nhấc tranh lên cho ba bệ nằm trên danh sách · bệ hạng nhất, nhì, ba: tâm x, mặt bệ y (theo tranh), cỡ người
@@ -147,9 +149,9 @@ const MAU = ['#ffd76a', '#e6edf8', '#eab07a'], DUNG = {};
 function nguoiBuc(ctx, o, q, x, y, sc, i) {
   const t = now() / 1000, S = DUNG[i] || (DUNG[i] = {}); if (S.k !== q.n) { S.k = q.n; S.idl = null; } ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 36 * sc * 0.75, 10 * sc * 0.75, 0, 0, 7); ctx.fill();
   if (q.bang) { emblem(ctx, q.e, x, y - 74 * sc * 0.75 + Math.sin(t * 1.6 + i) * 3, 128 * sc * 0.72); ctx.restore(); return y - 150 * sc * 0.75; }
-  const ao = q.ao && dressOf(q.cls, maAo(q.ao, q.cls, capDiem(q.v))), A = (ao && ao.walk) || (q.me && globalThis.__olLook && globalThis.__olLook(o)) || heroArt(q.cls, 0) || atlases.tadiem; if (A.need) A.need(); ctx.imageSmoothingQuality = 'high'; if (!lonVe(ctx, A, 0, x, y, sc * 0.85, t)) { const p = A.m.anims.idle ? idlePose(A, S, 0) : ['walk', 0]; A.draw(ctx, p[0], 0, p[1], x, y, sc * 0.85, {}); } ctx.restore(); return y - ((A.topH ? A.topH() : 128) * sc * 0.85) - 6;
+  const ao = q.ao && dressOf(q.cls, maAo(q.ao, q.cls, capDiem(q.v))), A = (ao && ao.walk) || (q.me && KIN.__olLook && KIN.__olLook(o)) || heroArt(q.cls, 0) || atlases.tadiem; if (A.need) A.need(); ctx.imageSmoothingQuality = 'high'; if (!lonVe(ctx, A, 0, x, y, sc * 0.85, t)) { const p = A.m.anims.idle ? idlePose(A, S, 0) : ['walk', 0]; A.draw(ctx, p[0], 0, p[1], x, y, sc * 0.85, {}); } ctx.restore(); return y - ((A.topH ? A.topH() : 128) * sc * 0.85) - 6;
 }
-const xemAi = q => { if (!q.nid) return inspectBot(heroOf(q.id, q.lv)); if (!peer(q.nid)) return toast(`${q.n} đang không trên mạng.`, false); if (globalThis.__olXemNguoi) globalThis.__olXemNguoi(q.nid); };
+const xemAi = q => { if (!q.nid) return inspectBot(heroOf(q.id, q.lv)); if (!peer(q.nid)) return toast(`${q.n} đang không trên mạng.`, false); if (KIN.__olXemNguoi) KIN.__olXemNguoi(q.nid); };
 export function drawBxh(ctx, game) {
   const o = game.state.ol, w = 1216, h = 684, x = W / 2 - w / 2, y = H / 2 - h / 2, k = DV[ui.bxh] ? ui.bxh : 'dv', D = DV[k]; actState(o); ctx.fillStyle = 'rgba(0,0,0,0.66)'; ctx.fillRect(0, 0, W, H); panel(ctx, x, y, w, h, { alpha: 0.98 });
   ctx.save(); ctx.beginPath(); ctx.roundRect(x + 6, y + 6, w - 12, h - 12, 10); ctx.clip(); { const im = art('olu_bxbg'), dw = w - 12, dh = dw * 0.5625, g = ctx.createLinearGradient(0, y + h * 0.6, 0, y + h * 0.8); if (im) ctx.drawImage(im, x + 6, y + 6 - dh * NHAC, dw, dh); g.addColorStop(0, 'rgba(12,10,16,0.12)'); g.addColorStop(1, 'rgba(12,10,16,0.97)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); } ctx.restore();

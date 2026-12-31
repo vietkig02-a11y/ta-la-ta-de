@@ -1,12 +1,13 @@
 // Bản Online · CHIÊU THỨC HOẠT ẢNH 16 KHUNG (Gemini vẽ, 4×4 ô, 384px/khung, có kênh trong suốt)
 //  Mỗi chiêu là một kịch bản theo thời gian: gồng → lao (nhanh dần) → khựng một nhịp ngay trước khi chạm → nổ (rung, lõm đất).
 //  Ảnh assets/pfx/pfx_x16_<mã>.webp chỉ tải khi cần (theo nhân vật đang chơi) để điện thoại không nặng.
-import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=655139';
-import { fx, particle, addFx, PFX } from './combat.js?v=655139';
-import { OL_SKILLS_MA } from './oldata.js?v=655139';
-import { OL_SKILLS2 } from './olsk2.js?v=655139';
-import { crater } from './olfx.js?v=655139';
-import { nhuom, nhMa } from './olnhuom.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { assets, bus, gfx, bitmap, coAvif } from './core.js?v=685508';
+import { fx, particle, addFx, PFX } from './combat.js?v=685508';
+import { OL_SKILLS_MA } from './oldata.js?v=685508';
+import { OL_SKILLS2 } from './olsk2.js?v=685508';
+import { crater } from './olfx.js?v=685508';
+import { nhuom, nhMa } from './olnhuom.js?v=685508';
 
 // điểm neo trong khung (tỉ lệ): chiêu bay neo giữa khung, chiêu chạm đất neo tại mặt đất
 const A = {
@@ -91,7 +92,7 @@ export function skPreload(cls, br) {
 }
 
 // bí kỹ: chỉ nạp những chiêu đã học
-export function skPreload2(L) { for (const s of L) if (s && s.pt) { if (globalThis.__olPTTai) globalThis.__olPTTai(s.art.slice(3)); } else if (s && s.art) skImg(s.art.replace(/^x16_/, '')); }
+export function skPreload2(L) { for (const s of L) if (s && s.pt) { if (KIN.__olPTTai) KIN.__olPTTai(s.art.slice(3)); } else if (s && s.art) skImg(s.art.replace(/^x16_/, '')); }
 const laBk = (key, cls, br) => { const b = BK[key.slice(12)]; return !!b && b.cls === cls && b.br === (br === 'm' ? 'm' : 'p'); };
 
 // 'high' bắt máy dựng cả chuỗi ảnh thu nhỏ cho từng tờ: điện thoại dùng 'low' (tờ đã được thu sẵn đúng cỡ)
@@ -684,17 +685,17 @@ export function skCast(id, c) { const f = CAST_ART[c.art] || CAST[id]; if (!f) r
     NEW = null; } return true; }
 
 let QUIET = false;   // đang chạy chiêu của người khác giữa đám đông: bớt mảnh vụn
-export function skUpdate(dt) { if (!E.length) return; for (const e of E) { e.t += e.t < 0 ? dt : dt * (e.sp || 1); if (e.t < 0) continue; const s0 = fx.shake; QUIET = !!e.far && gfx.many; if (e.far) globalThis.__sfxQuiet = e.far;
-    if (e.upd(e) === false) e.gone = true; QUIET = false; if (e.far) { globalThis.__sfxQuiet = false; if (fx.shake > s0) fx.shake = Math.max(s0, Math.min(fx.shake * 0.3, 3)); } } E = E.filter(e => !e.gone); }
+export function skUpdate(dt) { if (!E.length) return; for (const e of E) { e.t += e.t < 0 ? dt : dt * (e.sp || 1); if (e.t < 0) continue; const s0 = fx.shake; QUIET = !!e.far && gfx.many; if (e.far) KIN.__sfxQuiet = e.far;
+    if (e.upd(e) === false) e.gone = true; QUIET = false; if (e.far) { KIN.__sfxQuiet = false; if (fx.shake > s0) fx.shake = Math.max(s0, Math.min(fx.shake * 0.3, 3)); } } E = E.filter(e => !e.gone); }
 // rời phòng có nhiều hệ khác: bỏ các tờ chiêu không thuộc hệ đang chơi cho nhẹ bộ nhớ
 // xong cảnh đột phá: thả bộ tranh của cảnh đó khỏi bộ nhớ
 export function skDropFilm() { for (const key of Object.keys(REQ)) if (key.startsWith('pfx/pfx_x16_') && /^(bt|kp|dt|dm|tm|kf|kq|kr)_/.test(key.slice(12))) { REQ[key] = 0; try { delete assets.img[key]; } catch (e) {} } }
-export function skTrim(cls, br) { const keep = new Set([...(globalThis.__olExtArt ? globalThis.__olExtArt() : []), ...(SETS[cls] || []).filter(k => br !== 'm' || /j$|^tdk/.test(k)), ...(br === 'm' ? SETS_MA[cls] || [] : [])].map(k => 'pfx/pfx_x16_' + k));
+export function skTrim(cls, br) { const keep = new Set([...(KIN.__olExtArt ? KIN.__olExtArt() : []), ...(SETS[cls] || []).filter(k => br !== 'm' || /j$|^tdk/.test(k)), ...(br === 'm' ? SETS_MA[cls] || [] : [])].map(k => 'pfx/pfx_x16_' + k));
   for (const key of Object.keys(REQ)) if (key.startsWith('pfx/pfx_x16_') && !keep.has(key) && !laBk(key, cls, br)) { REQ[key] = 0; try { delete assets.img[key]; } catch (e) {} }
   SM.clear(); for (const k in SMR) SMR[k] = 0; }
 // chiêu của người khác khi đông: tờ nhỏ, không chồng lớp phát sáng
 // (đấu 1 chọi 1 thì đối thủ vẫn dùng tờ nét)
-const paintAll = (g, f) => { if (!E.length) return; const D = globalThis.__tldGame && globalThis.__tldGame._inst, lite = gfx.many || (gfx.low && !(D && (D.kind === 'duel' || D.kind === 'vodai'))); try { for (const e of E) if (e.t >= 0 && e[f]) { LITE = lite && !!e.far; e[f](g, e); } } finally { LITE = false; } };
+const paintAll = (g, f) => { if (!E.length) return; const D = KIN.__tldGame && KIN.__tldGame._inst, lite = gfx.many || (gfx.low && !(D && (D.kind === 'duel' || D.kind === 'vodai'))); try { for (const e of E) if (e.t >= 0 && e[f]) { LITE = lite && !!e.far; e[f](g, e); } } finally { LITE = false; } };
 export function skDrawGround(g) { paintAll(g, 'ground'); }
 export function skDraw(g) { paintAll(g, 'draw'); }
-globalThis.__olSk = { list: () => E, img: skImg, cast: skCast, basic: skBasic, hasBasic, fly: skFly, burst: skBurst, colTail };
+KIN.__olSk = { list: () => E, img: skImg, cast: skCast, basic: skBasic, hasBasic, fly: skFly, burst: skBurst, colTail };

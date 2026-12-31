@@ -1,9 +1,10 @@
 // MÁY CHỦ VÀ ĐỢT CHƠI của bản Online
 // Mùa (đợt chơi): tăng số này (cả MUA trong server/src/taikhoan.js) là mọi nhân vật và dữ liệu chung bắt đầu lại; bản lưu mùa trước được cất riêng chứ không xóa
+import { KIN } from './hk.js?v=685508';
 export const OL_MUA = 1, OL_DOT = 'Đợt thử nghiệm đầu tiên';
 // ĐẠO HỮU MÁY (bot): 0 là tắt, mọi nơi chỉ còn người chơi thật · 1 là bật lại như trước.
 // coBot() dùng cho các trận đánh: chủ game muốn tự thử một mình thì bật riêng trên máy mình (nút Bot trong bảng Hoạt động, olreset.js); bang hội, chợ, đạo lữ, bảng xếp hạng thì chỉ theo OL_BOT
-export const OL_BOT = 0, coBot = () => !!(OL_BOT || (globalThis.__olBotThu && globalThis.__olLaChu && globalThis.__olLaChu()));
+export const OL_BOT = 0, coBot = () => !!(OL_BOT || (KIN.__olBotThu && KIN.__olLaChu && KIN.__olLaChu()));
 // Đời của bang hội: tăng số này là mọi bang trên server giải tán, chín linh mạch vô chủ, ai cũng lập hoặc vào bang lại từ đầu (nhân vật giữ nguyên). Sổ của đời trước vẫn nằm trên máy chủ dưới tên khóa cũ
 export const OL_BANG = 2;
 // Trạm chuyển tin: trạm chính trước, dự phòng sau, cách nhau bằng dấu phẩy. Thuê VPS xong thì ghi 'wss://<tên máy chủ>' vào trước (server/vps/HUONG-DAN.md)

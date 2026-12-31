@@ -13,18 +13,20 @@
 //    Tách thức tỉnh nhận lại 20% nguyên liệu, thức tỉnh lại sẽ gieo tỉ lệ mới.
 //  Ảnh: ol_pb.webp (6 phái × chính / ma) · pfx_x16_pb_on* (hộ thể) · pfx_x16_pb_<phái><đạo> (chiêu) · olu_moi (nguyên liệu) — Gemini vẽ
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { addText, addFx, fx } from './combat.js?v=655139';
-import { ui, button, toast, note, FONT } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=655139';
-import { art, cell, cover } from './olart.js?v=655139';
-import { OL_CLASSES, OL_CLASS_IDS, OL_ATTR, OL_RANGE, olBranch } from './oldata.js?v=655139';
-import { askBox } from './olbao.js?v=655139';
-import { skImg, skStrike } from './olskfx.js?v=655139';
-import { bite } from './olfx.js?v=655139';
-import { tach } from './olngu.js?v=655139';
+import { gioSv } from './olgio.js?v=685508';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus, gfx } from './core.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { addText, addFx, fx } from './combat.js?v=685508';
+import { ui, button, toast, note, FONT } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=685508';
+import { art, cell, cover } from './olart.js?v=685508';
+import { OL_CLASSES, OL_CLASS_IDS, OL_ATTR, OL_RANGE, olBranch } from './oldata.js?v=685508';
+import { askBox } from './olbao.js?v=685508';
+import { skImg, skStrike } from './olskfx.js?v=685508';
+import { bite } from './olfx.js?v=685508';
+import { tach } from './olngu.js?v=685508';
 
 export const PB_MAX = 30, PB_AWLV = 60, PB_BUFF = 0.3, PB_SWAP = 20;
 const pbR = p => { const o = p.state && p.state.ol, C = o && OL_CLASSES[o.cls]; return C && C.ranged ? OL_RANGE.far + 300 : OL_RANGE.near + 360; };   // tầm chiêu của pháp bảo: phủ gần kín màn hình quanh người (đánh xa 860, cận chiến 680)
@@ -53,7 +55,7 @@ const MAKE = { phoipb: 1, huyenthiet: 10, thanmoc: 10, gold: 1000000 }, AWAKE = 
 const upCost = lv => ({ huyenthiet: 2 + lv, thanmoc: 2 + lv, ...(lv >= 10 ? { thienhoa: Math.ceil((lv - 8) / 2) } : {}), ...(lv >= 20 ? { khilinh: Math.ceil((lv - 18) / 2) } : {}), gold: 100000 * lv });
 export const upHours = lv => 6 * Math.pow(60, (lv - 1) / 28);   // cấp lv → lv + 1: 6 giờ … 360 giờ (15 ngày)
 
-const fmt = n => Math.round(n).toLocaleString('vi-VN'), p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', G = () => globalThis.__tldGame, now = () => performance.now(), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
+const fmt = n => Math.round(n).toLocaleString('vi-VN'), p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', G = () => KIN.__tldGame, now = () => performance.now(), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const pbState = o => o.phb || (o.phb = { list: [], on: null, seq: 1 });
 export const pbCur = o => { const S = o && o.phb; return S && S.on != null ? S.list.find(q => q.uid === S.on && !q.up) || null : null; };
 const lk = lv => (lv - 1) / (PB_MAX - 1);
@@ -70,16 +72,16 @@ export const pbCh = it => it.aw ? Math.min(15, it.aw.ch + (15 - it.aw.ch) * lk(i
 // kiểu chính / ma của một pháp bảo; món luyện từ bản cũ chưa ghi kiểu thì theo đạo của chủ
 export const pbDao = (it, br) => (it.br || br) === 'm' ? 'm' : 'p', pbName = (it, br) => PB_NAME[it.cls][pbDao(it, br) === 'm' ? 1 : 0], pbChieu = (it, br) => PB_SK[it.cls][pbDao(it, br) === 'm' ? 1 : 0];
 // cộng vào chỉ số trang bị (olgear.ogRecalc gọi)
-globalThis.__olPbStat = (st, b) => { const o = st.ol, it = pbCur(o); if (!it) return; const m = OL_CLASSES[o.cls].main, add = (k, v) => { if (v) b[k] = (b[k] || 0) + v; }; add(m, pbPts(it)); if (it.d) add('dmg' + it.d, pbDmg(it)); add('defp', pbDef(it)); add('hp', pbHp(it)); if (pbSkill(it)) add(pbSkill(it), 1); };
-globalThis.__olPbPts = (st, id) => { const it = pbCur(st.ol); return it && OL_CLASSES[st.ol.cls].main === id ? pbPts(it) : 0; };
-const refresh = () => { if (globalThis.__olRefresh) globalThis.__olRefresh(); };
+KIN.__olPbStat = (st, b) => { const o = st.ol, it = pbCur(o); if (!it) return; const m = OL_CLASSES[o.cls].main, add = (k, v) => { if (v) b[k] = (b[k] || 0) + v; }; add(m, pbPts(it)); if (it.d) add('dmg' + it.d, pbDmg(it)); add('defp', pbDef(it)); add('hp', pbHp(it)); if (pbSkill(it)) add(pbSkill(it), 1); };
+KIN.__olPbPts = (st, id) => { const it = pbCur(st.ol); return it && OL_CLASSES[st.ol.cls].main === id ? pbPts(it) : 0; };
+const refresh = () => { if (KIN.__olRefresh) KIN.__olRefresh(); };
 
 // ---------- nguyên liệu ----------
 export const pbmN = (o, id) => (o.items && o.items[id]) || 0;
 export function givePbm(o, id, n) { o.items[id] = pbmN(o, id) + n; if (o.items[id] <= 0) delete o.items[id]; }
 export function pbmIcon(ctx, id, x, y, s) { const M = PB_MATS[id]; ctx.save(); ctx.fillStyle = 'rgba(16,11,8,0.92)'; ctx.beginPath(); ctx.roundRect(x, y, s, s, 7); ctx.fill(); const g = ctx.createRadialGradient(x + s / 2, y + s / 2, 1, x + s / 2, y + s / 2, s * 0.58); g.addColorStop(0, rgb(M.col, 0.32)); g.addColorStop(1, rgb(M.col, 0)); ctx.fillStyle = g; ctx.fillRect(x, y, s, s); cell(ctx, 'olu_moi', 4, 3, M.ic, x + s / 2, y + s / 2, s * 1.02); ctx.strokeStyle = rgb(M.col, 0.8); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, s - 2, s - 2, 7); ctx.stroke(); ctx.restore(); }
 // rơi ra đất từ boss
-export function pbDrop(game, e, id, n, dx = 0) { const M = PB_MATS[id], o = game.state.ol, give = (x, y) => { givePbm(o, id, n); note(`Nhặt được ${M.name} ×${n}`, M.col); if (x != null) addText(x, y - 130, `+${n} ${M.name}`, rgb(M.col), 15); }; if (globalThis.__olLoot) globalThis.__olLoot({ cat: 'other', col: M.col, x: e.x + dx, y: e.y + 44, give, icon: (c, x, y, s) => pbmIcon(c, id, x, y, s) }); else give(e.x, e.y); }
+export function pbDrop(game, e, id, n, dx = 0) { const M = PB_MATS[id], o = game.state.ol, give = (x, y) => { givePbm(o, id, n); note(`Nhặt được ${M.name} ×${n}`, M.col); if (x != null) addText(x, y - 130, `+${n} ${M.name}`, rgb(M.col), 15); }; if (KIN.__olLoot) KIN.__olLoot({ cat: 'other', col: M.col, x: e.x + dx, y: e.y + 44, give, icon: (c, x, y, s) => pbmIcon(c, id, x, y, s) }); else give(e.x, e.y); }
 bus.on('ol_boss', ({ e, wd }) => { const g = G(); if (!g || !g.state || !g.state.online || !e) return; const big = e.olLv % 10 === 0; if (wd) { pbDrop(g, e, 'khilinh', 12, -60); pbDrop(g, e, 'phoipb', 1, 60); } else { pbDrop(g, e, 'huyenthiet', big ? 3 : 2, -50); if (big && Math.random() < 0.25) pbDrop(g, e, 'phoipb', 1, 50); } });
 bus.on('enemy_dead', ({ e }) => { const g = G(); if (!g || !g.state || !g.state.online || !e || !e._pnG || e._pbD) return; e._pbD = 1; pbDrop(g, e, 'huyenthiet', 1, 70); });   // Thủ Ngọc Yêu Linh ở Vạn Phù Ngọc Uyên
 const lack = (o, C) => { const L = []; for (const [k, n] of Object.entries(C)) if (k === 'gold' ? o.gold < n : pbmN(o, k) < n) L.push(k); return L; };
@@ -89,11 +91,11 @@ function pay(o, C) { for (const [k, n] of Object.entries(C)) if (k === 'gold') o
 const pbKieu = o => ui.pbKieu && PB_NAME[ui.pbKieu[0]] ? ui.pbKieu : [o.cls, olBranch(o) === 'm' ? 'm' : 'p'];   // kiểu đang chọn để chế tạo
 export function pbMake(game) { const o = game.state.ol, S = pbState(o); if (S.list.length >= 6) return toast('Chỉ giữ được 6 pháp bảo. Phân giải bớt đã.', false); const L = lack(o, MAKE); if (L.length) return toast(`Còn thiếu ${L.map(k => k === 'gold' ? 'bạc' : PB_MATS[k].name).join(', ')}.`, false); pay(o, MAKE); const [hc, hb] = pbKieu(o), it = { uid: S.seq++, cls: hc, br: hb, lv: 1, b: 5 + Math.floor(Math.random() * 6), r: roll(), k: Math.random() < 0.5 ? 'A' : 'D', up: null, aw: null }; S.list.push(it); if (S.on == null) S.on = it.uid; ui.pbSel = it.uid; ui.pbFx = now(); toast(`Luyện thành ${pbName(it, olBranch(o))}: tư chất ${pbTu(it)}%, tiềm năng chủ đạo +${it.b}`, true); bus.emit('sfx', 'nhat_hiem'); refresh(); save(game.state); }
 export function pbWear(game, it) { const o = game.state.ol, S = pbState(o); if (it.up) return toast('Pháp bảo đang trong lò nâng cấp.', false); S.on = S.on === it.uid ? null : it.uid; bus.emit('sfx', 'mac_do'); refresh(); save(game.state); }
-export function pbUp(game, it) { const o = game.state.ol, S = pbState(o); if (it.lv >= PB_MAX || it.up) return; const C = upCost(it.lv), L = lack(o, C); if (L.length) return toast(`Còn thiếu ${L.map(k => k === 'gold' ? 'bạc' : PB_MATS[k].name).join(', ')}.`, false); pay(o, C); const h = upHours(it.lv), n = Date.now(); it.up = { a: n, z: n + h * 3600000 }; if (S.on === it.uid) { S.on = null; toast('Pháp bảo vào lò nâng cấp, tạm về hành trang. Xong thì lắp lại.', true); } else toast('Pháp bảo vào lò nâng cấp.', true); it.back = 1; bus.emit('sfx', 'bua'); refresh(); save(game.state); }
+export function pbUp(game, it) { const o = game.state.ol, S = pbState(o); if (it.lv >= PB_MAX || it.up) return; const C = upCost(it.lv), L = lack(o, C); if (L.length) return toast(`Còn thiếu ${L.map(k => k === 'gold' ? 'bạc' : PB_MATS[k].name).join(', ')}.`, false); pay(o, C); const h = upHours(it.lv), n = gioSv(); it.up = { a: n, z: n + h * 3600000 }; if (S.on === it.uid) { S.on = null; toast('Pháp bảo vào lò nâng cấp, tạm về hành trang. Xong thì lắp lại.', true); } else toast('Pháp bảo vào lò nâng cấp.', true); it.back = 1; bus.emit('sfx', 'bua'); refresh(); save(game.state); }
 function pbDone(game, it) { const o = game.state.ol, S = pbState(o); it.up = null; it.lv++; if (it.lv >= 10 && !it.d) it.d = Math.random() < 0.5 ? 'P' : 'M'; note(`${pbName(it, olBranch(o))} lên cấp ${it.lv}${it.lv === 10 ? `: mở dòng sát thương ${it.d === 'P' ? 'Chính đạo' : 'Ma đạo'}` : it.lv === 15 ? ': mở dòng phòng thủ' : it.lv === 20 ? ': mở dòng khí huyết' : it.lv === PB_MAX ? `: mở dòng ${pbSkName(it)} +1` : ''}. Mở hành trang, trang Trang bị 2 để lắp.`, [255, 222, 130]); void S; ui.pbFx = now(); bus.emit('sfx', 'cuong_ok'); refresh(); save(game.state); }
 let wait = 0;
-export function pbTick(game, dt) { if ((wait -= dt) > 0) return; wait = 1; const o = game.state && game.state.ol, S = o && o.phb; if (!S) return; const n = Date.now(); for (const it of S.list) if (it.up && n >= it.up.z) pbDone(game, it); }
-export function pbSand(game, it, id) { const o = game.state.ol, M = PB_MATS[id]; if (!it.up) return; if (!(pbmN(o, id) > 0)) { if ((o.tt || 0) < M.tt) return toast(`Không có ${M.name} và không đủ ${M.tt} tiên thạch để mua.`, false); o.tt -= M.tt; } else givePbm(o, id, -1); it.up.z -= M.h * 3600000; bus.emit('sfx', 'ding'); if (Date.now() >= it.up.z) pbDone(game, it); else save(game.state); }
+export function pbTick(game, dt) { if ((wait -= dt) > 0) return; wait = 1; const o = game.state && game.state.ol, S = o && o.phb; if (!S) return; const n = gioSv(); for (const it of S.list) if (it.up && n >= it.up.z) pbDone(game, it); }
+export function pbSand(game, it, id) { const o = game.state.ol, M = PB_MATS[id]; if (!it.up) return; if (!(pbmN(o, id) > 0)) { if ((o.tt || 0) < M.tt) return toast(`Không có ${M.name} và không đủ ${M.tt} tiên thạch để mua.`, false); o.tt -= M.tt; } else givePbm(o, id, -1); it.up.z -= M.h * 3600000; bus.emit('sfx', 'ding'); if (gioSv() >= it.up.z) pbDone(game, it); else save(game.state); }
 export function pbAwake(game, it) { const o = game.state.ol; if (it.aw) return; if (o.lv < PB_AWLV) return toast(`Nhân vật cấp ${PB_AWLV} mới thức tỉnh được pháp bảo.`, false); const L = lack(o, AWAKE); if (L.length) return toast(`Còn thiếu ${L.map(k => k === 'gold' ? 'bạc' : PB_MATS[k].name).join(', ')}.`, false);
   askBox({ title: `Thức tỉnh ${pbName(it, olBranch(o))}?`, icon: (c, x, y, s) => pbIcon(c, it, olBranch(o), x, y, s), lines: [['Gieo ngẫu nhiên: tỉ lệ kích hoạt 1–4%, thời gian hộ thể 5–7 giây. Số ban đầu càng cao, cấp 30 càng cao.'], ['Tốn ' + Object.entries(AWAKE).map(([k, n]) => k === 'gold' ? `${fmt(n)} bạc` : `${n} ${PB_MATS[k].name}`).join(', ') + '.', '#ffb890'], ['Không vừa ý thì tách thức tỉnh, nhận lại 20%.', '#d8ccb0']], btn: 'Thức tỉnh', fn: () => { if (it.aw || lack(o, AWAKE).length) return; pay(o, AWAKE); it.aw = { ch: Math.round((1 + Math.random() * 3) * 10) / 10, du: Math.round((5 + Math.random() * 2) * 10) / 10 }; ui.pbFx = now(); toast(`Pháp bảo thức tỉnh! Tỉ lệ ${String(it.aw.ch).replace('.', ',')}%, hộ thể ${String(it.aw.du).replace('.', ',')} giây`, true); bus.emit('sfx', 'dot_pha_ok'); refresh(); save(game.state); } }); }
 export function pbUnawake(game, it) { const o = game.state.ol; if (!it.aw) return; const B = Object.fromEntries(Object.entries(AWAKE).map(([k, n]) => [k, Math.floor(n * 0.2)]));
@@ -102,7 +104,7 @@ function pbSwap(game, it) { const o = game.state.ol; if (!it.d) return; if ((o.t
 function pbSwapK(game, it) { const o = game.state.ol; if ((o.tt || 0) < PB_SWAP) return toast(`Cần ${PB_SWAP} tiên thạch.`, false); o.tt -= PB_SWAP; fixPb(it).k = it.k === 'A' ? 'D' : 'A'; bus.emit('sfx', 'hoc_chieu'); toast(`Đã đổi sang ${pbSkName(it)}.`, true); refresh(); save(game.state); }
 function pbScrap(game, it) { const o = game.state.ol, S = pbState(o); if (S.on === it.uid || it.up) return toast('Tháo pháp bảo ra trước đã.', false); askBox({ title: 'Phân giải pháp bảo?', icon: (c, x, y, s) => pbIcon(c, it, olBranch(o), x, y, s), lines: [[`${pbName(it, olBranch(o))} cấp ${it.lv}, tư chất ${pbTu(it)}%, tiềm năng +${pbPts(it)}.`], ['Mất hẳn pháp bảo, nhận lại 5 Huyền Thiết Tinh và 5 Thần Mộc Tâm.', '#ffb890']], btn: 'Phân giải', fn: () => { S.list = S.list.filter(q => q !== it); givePbm(o, 'huyenthiet', 5); givePbm(o, 'thanmoc', 5); if (ui.pbSel === it.uid) ui.pbSel = null; save(game.state); } }); }
 // mã admin3: đủ nguyên liệu để chế tạo, nâng hết cấp và thức tỉnh vài lần
-globalThis.__olPbTest = o => { for (const [k, n] of Object.entries({ phoipb: 3, huyenthiet: 900, thanmoc: 900, thienhoa: 500, khilinh: 500, tqs1: 20, tqs2: 60 })) givePbm(o, k, n); return '3 Phôi Pháp Bảo, 900 Huyền Thiết Tinh, 900 Thần Mộc Tâm, 500 Thiên Hỏa Chủng, 500 Khí Linh, 20 Thời Quang Sa, 60 Đại Thời Quang Sa'; };
+KIN.__olPbTest = o => { for (const [k, n] of Object.entries({ phoipb: 3, huyenthiet: 900, thanmoc: 900, thienhoa: 500, khilinh: 500, tqs1: 20, tqs2: 60 })) givePbm(o, k, n); return '3 Phôi Pháp Bảo, 900 Huyền Thiết Tinh, 900 Thần Mộc Tâm, 500 Thiên Hỏa Chủng, 500 Khí Linh, 20 Thời Quang Sa, 60 Đại Thời Quang Sa'; };
 
 // ---------- KÍCH HOẠT KHI ĐÁNH TRÚNG VÀ KHI BỊ ĐÁNH ----------
 export const pbBuffed = p => !!(p && p._pbOn > now());
@@ -128,9 +130,9 @@ HX.ground.push(veSong);
 // thi triển chiêu của pháp bảo: pháp bảo bay lên đỉnh đầu tỏa sáng, hiện tên chiêu, một vòng gợn mờ lan ra báo hiệu, rồi chiêu giáng xuống MỌI mục tiêu trong tầm (đông quá thì vài con ở xa chỉ hiện nét chém, sát thương như nhau)
 export function pbCast(game, p, it, m) {
   const [nm, key, col] = pbChieu(it, m), x = p.x, y = p.y, L = [], RR = pbR(p); skImg(key);
-  for (const e of [...game.enemies, ...(globalThis.__olPvpList ? globalThis.__olPvpList() : [])]) { if (!e || e.dead || e.friendly || e.yielded || e.hidden) continue; const d = Math.hypot(e.x - x, (e.y - y) * 1.25); if (d <= RR) L.push([d, e]); }
+  for (const e of [...game.enemies, ...(KIN.__olPvpList ? KIN.__olPvpList() : [])]) { if (!e || e.dead || e.friendly || e.yielded || e.hidden) continue; const d = Math.hypot(e.x - x, (e.y - y) * 1.25); if (d <= RR) L.push([d, e]); }
   if (!L.length) return false; p._pbP = now(); p._pbC = col; addText(x, y - 214, nm, rgb(col), 21); bus.emit('sfx', 'phap_bao');
-  const hit = e => { if (!e.dead && !p.dead) globalThis.__olDmg(e, 0, p, { olK: 1, pb: 1, stagger: 0.12, projectile: true }); }, max = gfx.many ? 4 : gfx.touch || gfx.low ? 7 : 12;
+  const hit = e => { if (!e.dead && !p.dead) KIN.__olDmg(e, 0, p, { olK: 1, pb: 1, stagger: 0.12, projectile: true }); }, max = gfx.many ? 4 : gfx.touch || gfx.low ? 7 : 12;
   SONG.push({ x, y, t: now(), R: RR, col, k: key + col.join('') }); if (SONG.length > 3) SONG.shift(); art('olu_vong');
   L.sort((a, b) => a[0] - b[0]).forEach(([d, e], i) => { const dl = Math.max(0, songToi(d, RR) - 0.5); if (i < max) skStrike(key, { p, tg: e, size: 172, HT: 0.5, tail: 0.5, delay: dl, col, shake: i ? 1 : 6, snd: i ? 'qihit' : 'crash', onHit: hit }); else setTimeout(() => { hit(e); bite(e.x, e.y - 48, 'slash', Math.atan2(e.y - y, e.x - x), 1.3); }, (dl + 0.5) * 1000); });
   return true;
@@ -183,7 +185,7 @@ export function drawPbPanel(ctx, game) {
   const uy = ty + 278; bx(mx, uy, mw, 318); txt(ctx, 'Nâng cấp', mx + 16, uy + 28, 18, GOLD, { bold: true });
   if (!it) wrap(ctx, 'Chế tạo pháp bảo trước. Mỗi cấp nâng mất thời gian thật, từ 6 giờ ở cấp đầu tới 15 ngày để lên cấp 30; tắt máy lò vẫn chạy.', mx + 16, uy + 60, mw - 32, 14.5, 21, INK);
   else if (it.lv >= PB_MAX) txt(ctx, 'Đã đạt cấp tối đa', mx + mw / 2, uy + 150, 20, '#ffe28a', { align: 'center', bold: true });
-  else if (it.up) { const a = it.up.z - Date.now(), T = Math.max(1, it.up.z - it.up.a), k = Math.max(0, Math.min(1, 1 - a / T)); txt(ctx, `Cấp ${it.lv} → ${it.lv + 1}`, mx + 16, uy + 56, 17, INK, { bold: true }); gbar(ctx, mx + 16, uy + 66, mw - 32, 22, k, '#ffd76a', '#8a5a1a', `còn ${dur(a)}`); txt(ctx, `xong lúc ${new Date(it.up.z).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}`, mx + 16, uy + 108, 13.5, DIM);
+  else if (it.up) { const a = it.up.z - gioSv(), T = Math.max(1, it.up.z - it.up.a), k = Math.max(0, Math.min(1, 1 - a / T)); txt(ctx, `Cấp ${it.lv} → ${it.lv + 1}`, mx + 16, uy + 56, 17, INK, { bold: true }); gbar(ctx, mx + 16, uy + 66, mw - 32, 22, k, '#ffd76a', '#8a5a1a', `còn ${dur(a)}`); txt(ctx, `xong lúc ${new Date(it.up.z).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}`, mx + 16, uy + 108, 13.5, DIM);
     ['tqs1', 'tqs2'].forEach((id, i) => { const M = PB_MATS[id], Y = uy + 118 + i * 63, n = pbmN(o, id); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(mx + 12, Y, mw - 24, 60, 9); ctx.fill(); pbmIcon(ctx, id, mx + 18, Y + 5, 50); txt(ctx, M.name, mx + 78, Y + 25, 15, rgb(M.col), { bold: true }); txt(ctx, `rút ngắn ${M.h} giờ · đang có ${n}`, mx + 78, Y + 46, 13, INK); button(ctx, n ? 'Dùng 1' : `${M.tt} ✦`, mx + mw - 116, Y + 10, 96, 40, () => pbSand(game, it, id), { size: 15, primary: n > 0 || (o.tt || 0) >= M.tt }); }); wrap(ctx, 'Hết Thời Quang Sa thì bấm sẽ mua bằng tiên thạch và dùng luôn. Đang nâng cấp thì pháp bảo nằm trong hành trang, chưa lắp được.', mx + 16, uy + 264, mw - 32, 13, 17, DIM); }
   else { const C1 = upCost(it.lv), hrs = upHours(it.lv); txt(ctx, `Cấp ${it.lv} → ${it.lv + 1}`, mx + 16, uy + 56, 17, INK, { bold: true }); txt(ctx, `mất ${dur(hrs * 3600000)}`, mx + mw - 16, uy + 56, 15, '#ffcf6a', { align: 'right', bold: true }); const yy = costRow(ctx, o, C1, mx + 16, uy + 70, mw - 28); button(ctx, 'Đưa vào lò nâng cấp', mx + 16, yy + 8, mw - 32, 46, () => pbUp(game, it), { size: 17, primary: !lack(o, C1).length }); wrap(ctx, `${it.lv + 1 === 10 ? 'Lên cấp 10 mở dòng sát thương ngẫu nhiên Chính hoặc Ma đạo. ' : it.lv + 1 === 15 ? 'Lên cấp 15 mở dòng phòng thủ. ' : it.lv + 1 === 20 ? 'Lên cấp 20 mở dòng khí huyết. ' : it.lv + 1 === PB_MAX ? `Lên cấp 30 mở dòng ${pbSkName(it)} +1. ` : ''}Trong lúc nâng, pháp bảo tạm về hành trang. Thời gian chạy cả khi tắt game; Thời Quang Sa rút ngắn được.`, mx + 16, yy + 78, mw - 32, 14, 20, DIM); }
   // ===== phải: thức tỉnh =====

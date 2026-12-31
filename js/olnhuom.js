@@ -2,7 +2,8 @@
 //  Mặc trang phục nào thì tranh đánh thường (16 khung Gemini vẽ, nét chém của kiếm sư, đòn của thú cưỡi) đổi sang màu của trang phục đó:
 //  giữ nguyên nét vẽ, độ sáng tối của từng điểm ảnh được đưa qua dải màu của bộ đồ. Dựng một lần rồi giữ lại, chia nhỏ theo nhịp để không khựng máy.
 //  Thủy Mặc: thân mực đen, viền và lõi sáng tím nhạt · Huyết Mặc: đỏ huyết viền mực · Vạn Hóa Tiên Y: mỗi nhân vật một màu theo bộ của mình
-import { gfx, assets } from './core.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { gfx, assets } from './core.js?v=685508';
 
 const M = {   // [độ sáng 0–1, đỏ, lục, lam]; h: màu quầng phía sau, đậm bao nhiêu
   m: { h: [168, 152, 255, 0.62], d: [[0, 9, 7, 18], [0.34, 16, 13, 30], [0.56, 46, 36, 92], [0.74, 142, 122, 250], [0.88, 224, 216, 255], [1, 255, 255, 255]] },
@@ -137,4 +138,4 @@ export function nhPfx(PFX, name, ma) {
   if (!M[ma] || !PFX[name]) return name; const n2 = name + '~' + ma, im = assets.img['pfx/pfx_' + name], c = im && nhuom('pfx_' + name, ma, im); if (!c) return name;
   if (assets.real('pfx/pfx_' + n2) !== c) { const m = PFX[name], s = c.width / im.width; PFX[n2] = { ...m, fw: m.fw * s, fh: m.fh * s, pivot: m.pivot && m.pivot.map(v => v * s), add: false, smooth: true }; assets.img['pfx/pfx_' + n2] = c; } return n2;
 }
-globalThis.__olNh = { nhuom, nhMa, nhPfx, KHO };
+KIN.__olNh = { nhuom, nhMa, nhPfx, KHO };

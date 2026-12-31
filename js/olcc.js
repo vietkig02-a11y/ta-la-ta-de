@@ -4,10 +4,11 @@
 //  Boss chịu nửa thời gian, Yêu Đế hai phần năm, người chơi ba phần năm; hết trạng thái thì miễn nhiễm vài giây. Hộ Thần Phù chặn tất cả.
 //  Ảnh: olu_cc_ngu, olu_cc_choang (4×2 khung) · olu_cc (3×2 dấu ấn) — Gemini vẽ
 // ============================================================
-import { bus, gfx } from './core.js?v=655139';
-import { addText, addFx } from './combat.js?v=655139';
-import { art, cell } from './olart.js?v=655139';
-import { skImg } from './olskfx.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { bus, gfx } from './core.js?v=685508';
+import { addText, addFx } from './combat.js?v=685508';
+import { art, cell } from './olart.js?v=685508';
+import { skImg } from './olskfx.js?v=685508';
 
 export const CC = {
   ngu: { name: 'Ngủ mê', col: [190, 140, 255], stop: 1, sh: 'olu_cc_ngu', wake: 3, w: 118, up: 26 },
@@ -22,7 +23,7 @@ const LIST = new Set(), now = () => performance.now(), big = e => e.olKind === '
 export const ccOf = e => { const s = e && e._cc; if (!s) return null; if (s.end <= now() || e.dead) { e._cc = null; LIST.delete(e); return null; } return CC[s.k]; };
 export function ccSet(t, k, sec, src, full) { if (t && t.tru) return;   // full: người chơi chịu đủ thời gian (chiêu trói chân cấp 90)
   if (!t || t.dead || !CC[k] || t.invuln > 0) return false; const n = now(); if (t._cc && t._cc.end > n) return false; if ((t._ccIm || 0) > n) return false;
-  if (t.isPlayer && globalThis.__olPhuImm && globalThis.__olPhuImm(t)) { addText(t.x, t.y - 170, 'Miễn khống chế', '#ffe28a', 16); return false; }
+  if (t.isPlayer && KIN.__olPhuImm && KIN.__olPhuImm(t)) { addText(t.x, t.y - 170, 'Miễn khống chế', '#ffe28a', 16); return false; }
   const man = t.isPlayer || t.isHero, T = sec * (t.olKind === 'world' ? 0.4 : big(t) ? 0.5 : man && !full ? 0.6 : 1); if (big(t) && CC[k].flee) k = 'choang';
   t._cc = { k, t0: n, end: n + T * 1000, src, hit: 0 }; t._ccIm = n + T * 1000 + (big(t) ? 7000 : man ? 5000 : 2500); LIST.add(t); const C = CC[k]; if (C.sh) art(C.sh); else art('olu_cc');
   if (C.stop || C.flee) { t._olAk = null; if (t.isPlayer) t.combo = null; if (t.pose) t.pose = null; } addText(t.x, t.y - 178 * (t.scale || 1), C.name, `rgb(${C.col.join(',')})`, 17); addFx('ring', t.x, t.y - 20, { color: `rgb(${C.col.join(',')})`, life: 0.5 }); return true;

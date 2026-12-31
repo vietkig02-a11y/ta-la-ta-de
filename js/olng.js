@@ -6,19 +6,21 @@
 //  o.slot = { chỉ số ô: mã chiêu }  mã: n0 n1 (nghề) · t0 t1 t2 t3 (thế lực)
 //  o.ngm: nguyên liệu · o.ngi: đan, trận bàn, linh phù (mã id:phẩm:giai) · o.danl: đan lực đang có · o.qk: 2 ô dùng nhanh
 // ============================================================
-import { bus, gfx } from './core.js?v=655139';
-import { addText, addFx, pfx, fx, particle } from './combat.js?v=655139';
-import { ui, toast, note } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { cell } from './olart.js?v=655139';
-import { OL_CLASSES, OL_SAFE } from './oldata.js?v=655139';
-import { olRefresh } from './online.js?v=655139';
-import { skStrike, skAround, skImg } from './olskfx.js?v=655139';
-import * as D from './olngd.js?v=655139';
-import { hiemThuong } from './olpham.js?v=655139';
+import { gioSv } from './olgio.js?v=685508';
+import { KIN } from './hk.js?v=685508';
+import { bus, gfx } from './core.js?v=685508';
+import { addText, addFx, pfx, fx, particle } from './combat.js?v=685508';
+import { ui, toast, note } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { cell } from './olart.js?v=685508';
+import { OL_CLASSES, OL_SAFE } from './oldata.js?v=685508';
+import { olRefresh } from './online.js?v=685508';
+import { skStrike, skAround, skImg } from './olskfx.js?v=685508';
+import * as D from './olngd.js?v=685508';
+import { hiemThuong } from './olpham.js?v=685508';
 const { NG_MATS, NGHE, THELUC, MON, PHAM, GIAI, NG_Q, TL_Q, NG_LV, TL_LV } = D;
 
-const G = () => globalThis.__tldGame, now = () => Date.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
+const G = () => KIN.__tldGame, now = () => gioSv(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const ngOf = o => o.ngh || (o.ngh = { q: 0, c: 0, id: null, p: {}, hai: {} });
 export const tlOf = o => o.thl || (o.thl = { q: 0, c: 0, id: null, p: {} });
 export const ngmOf = o => o.ngm || (o.ngm = {});
@@ -45,7 +47,7 @@ export function monIcon(ctx, key, x, y, s) {
 // ---------- Ô CHIÊU NGOÀI ----------
 export function extOf(o, code) {
   if (!code) return null; const j = +code[1]; if (code[0] === 'n') { const P = ngP(o), N = P && NGHE[ngOf(o).id]; return N && N.sk[j] ? { s: N.sk[j], lv: P.sk[j] || 1, code } : null; }
-  if (code[0] === 'h') return globalThis.__olHanhExt ? globalThis.__olHanhExt(o) : null;   // Ngũ Hành Quy Nguyên, chiêu cấp 100 (olhanh.js)
+  if (code[0] === 'h') return KIN.__olHanhExt ? KIN.__olHanhExt(o) : null;   // Ngũ Hành Quy Nguyên, chiêu cấp 100 (olhanh.js)
   const P = tlP(o), T = P && THELUC[tlOf(o).id]; return T ? { s: j === 3 ? T.buff : T.sk[j], lv: P.sk[j] || 1, code } : null;
 }
 export const extAll = o => ['n0', 'n1', 't0', 't1', 't2', 't3', 'h0'].map(c => extOf(o, c)).filter(Boolean);
@@ -60,7 +62,7 @@ export function setSlot(game, i, code) {
   if (p) { p.cd['sk' + i] = Math.max(p.cd['sk' + i] || 0, 2); syncCd(o, p); } bus.emit('sfx', 'ding'); olRefresh(game); save(game.state);
 }
 function syncCd(o, p) { const T = o.thl, i = T && T.cd ? slotIx(o, 't3') : -1; if (i >= 0 && T.cd > now()) p.cd['sk' + i] = Math.max(p.cd['sk' + i] || 0, (T.cd - now()) / 1000); }
-globalThis.__olExtArt = () => { const g = G(), o = g && g.state && g.state.ol; return o ? extAll(o).map(q => q.s.xi) : []; };
+KIN.__olExtArt = () => { const g = G(), o = g && g.state && g.state.ol; return o ? extAll(o).map(q => q.s.xi) : []; };
 export function extPreload(o) { for (const c of Object.values(o.slot || {})) { const q = extOf(o, c); if (q) skImg(q.s.xi); } }
 
 // ---------- TRỊ SỐ CHIÊU CƯỜNG HÓA ----------
@@ -96,19 +98,19 @@ export function extAfter(game, s, p, t, id, dead) {
 }
 export function extPre(s, p, list) { const r = s.tr || {}; if (r.bac) for (const e of list) e._xBac = r.bac; if (r.guard) { p._xG = { v: r.guard[0], end: performance.now() + r.guard[1] * 1000 }; addFx('ring', p.x, p.y - 30, { color: '#9fd0ff', life: 0.7 }); } }
 // diễn chiêu đánh: mỗi mục tiêu một lượt hoạt ảnh, sát thương rơi đúng khung chạm
-export function extCast(p, s, list, k, hitOne) { if (s.hanh && globalThis.__olHanhCast) return globalThis.__olHanhCast(p, s, list, k, hitOne); const C = COLX[s.xi.slice(0, 5)] || [255, 220, 160]; list.forEach((e, j) => skStrike(s.xi, { p, tg: e, size: s.fxs * (list.length > 6 ? 0.92 : 1), HT: s.hitT || 0.6, delay: j * 0.05, col: C, shake: j ? 2 : 6, snd: j ? 'qihit' : 'crash', onHit: t => hitOne(t, k) })); return true; }
+export function extCast(p, s, list, k, hitOne) { if (s.hanh && KIN.__olHanhCast) return KIN.__olHanhCast(p, s, list, k, hitOne); const C = COLX[s.xi.slice(0, 5)] || [255, 220, 160]; list.forEach((e, j) => skStrike(s.xi, { p, tg: e, size: s.fxs * (list.length > 6 ? 0.92 : 1), HT: s.hitT || 0.6, delay: j * 0.05, col: C, shake: j ? 2 : 6, snd: j ? 'qihit' : 'crash', onHit: t => hitOne(t, k) })); return true; }
 const COLX = { tl_cp: [130, 180, 255], tl_td: [255, 220, 130], tl_dp: [110, 235, 160], tl_tt: [255, 200, 80], tl_gh: [240, 110, 80], ng_da: [230, 140, 255], ng_tr: [110, 230, 240], ng_ph: [255, 120, 80] };
 
-// ---------- HỆ SỐ TỔNG (các mô-đun khác gọi qua globalThis.__olX) ----------
+// ---------- HỆ SỐ TỔNG (các mô-đun khác gọi qua KIN.__olX) ----------
 // k: exp · gold · luck · pot · mp
 const room = o => { const g = G(); return !(g && g.state && g.state.ol === o && pvpRoom(g)); };
 function xk(k, o) {
-  if (!o) return 1; let v = 1; const b = tlBq(o), on = room(o), td = (k === 'exp' || k === 'gold' || k === 'luck') && globalThis.__olThuDong ? globalThis.__olThuDong(o) : null; if (td && td.k === k) v += td.v;   // dòng phụ của tọa kỵ
+  if (!o) return 1; let v = 1; const b = tlBq(o), on = room(o), td = (k === 'exp' || k === 'gold' || k === 'luck') && KIN.__olThuDong ? KIN.__olThuDong(o) : null; if (td && td.k === k) v += td.v;   // dòng phụ của tọa kỵ
   if (b && on) { if (k === 'gold' && b.id === 'tt') v += b.v[0]; if (k === 'exp' && b.id === 'td') v += b.v[0]; if (k === 'luck' && b.id === 'gh') v += b.v[0]; if (k === 'pot' && b.id === 'cp') v += b.v[1]; if (k === 'mp' && b.id === 'cp') v -= b.v[0]; }
   if (k === 'exp') { const d = danOn(o, 'exp'); if (d) v += d.v; const q = tranIn(o); if (q && q.id === 't_linh') v += q.v; } if (k === 'pot') { const P = ngP(o); if (P && ngOf(o).id === 'dan') v += NGHE.dan.pas.b.pot * P.sk[2]; }
   return v;
 }
-globalThis.__olX = xk;
+KIN.__olX = xk;
 // câu hồn lệnh: ngưỡng kết liễu quái
 export const execAt = o => { const b = tlBq(o); return b && b.id === 'dp' && room(o) ? b.v[0] : 0; };
 
@@ -139,7 +141,7 @@ export function useMon(game, key) {
 }
 function usePhuX(game, p, o, q, v) {
   addText(p.x, p.y - 160, q.M.name, '#ffd98a', 18); bus.emit('sfx', 'dash'); skAround('ng_phu2', p, 160);
-  if (q.id === 'p_hoa') { const L = game.enemies.filter(e => !e.dead && !e.friendly && !e.yielded && Math.hypot(e.x - p.x, (e.y - p.y) * 1.2) < 480).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).slice(0, 9), roll = new Map(); L.forEach((e, j) => skStrike('ng_phu1', { p, tg: e, size: 170, HT: 0.55, delay: j * 0.05, col: [255, 120, 60], onHit: t => globalThis.__olDmg(t, 0, p, { olK: v, stagger: 0.4, roll, sk: 1, item: 1 }) })); if (!L.length) toast('Không có kẻ địch ở gần.', false); }
+  if (q.id === 'p_hoa') { const L = game.enemies.filter(e => !e.dead && !e.friendly && !e.yielded && Math.hypot(e.x - p.x, (e.y - p.y) * 1.2) < 480).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).slice(0, 9), roll = new Map(); L.forEach((e, j) => skStrike('ng_phu1', { p, tg: e, size: 170, HT: 0.55, delay: j * 0.05, col: [255, 120, 60], onHit: t => KIN.__olDmg(t, 0, p, { olK: v, stagger: 0.4, roll, sk: 1, item: 1 }) })); if (!L.length) toast('Không có kẻ địch ở gần.', false); }
   if (q.id === 'p_ho') { p._xS = { v: Math.round(p.maxHp * Math.min(0.3, v)), end: performance.now() + 12000 }; addFx('ring', p.x, p.y - 30, { color: '#ffe08a', life: 0.8 }); }
   if (q.id === 'p_than') { p._xR = { v: Math.min(0.45, v), end: performance.now() + 30000 }; olRefresh(game); }
   if (q.id === 'p_hoi') { const h = Math.min(p.maxHp - p.hp, Math.round(p.maxHp * Math.min(0.5, v))); p.hp += h; addText(p.x, p.y - 130, '+' + fmt(h), '#9ff0b0', 22); }
@@ -170,7 +172,7 @@ export function ngTick(game, dt) {
     else if ((q.tk += dt) >= 2) { q.tk = 0; const on = inTran(q, p.x, p.y) && !p.dead;
       if (on && q.id === 't_hoi' && p.hp < p.maxHp) { const h = Math.min(p.maxHp - p.hp, Math.round(p.maxHp * q.v)); p.hp += h; addText(p.x, p.y - 130, '+' + fmt(h), '#9ff0b0', 15); for (const a of game.allies || []) if (!a.dead && inTran(q, a.x, a.y)) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * q.v); }
       if (on && q.id === 't_linh' && p.qi < p.maxQi) p.qi = Math.min(p.maxQi, p.qi + p.maxQi * 0.03);
-      if (q.id === 't_sat') { const L = game.enemies.filter(e => !e.dead && !e.friendly && !e.yielded && inTran(q, e.x, e.y)).slice(0, 6), roll = new Map(); for (const e of L) { globalThis.__olDmg(e, 0, p, { olK: q.v, roll, sk: 1, item: 1, stagger: 0.1 }); addFx('ring', e.x, e.y - 20, { color: '#d060ff', life: 0.35 }); } } } }
+      if (q.id === 't_sat') { const L = game.enemies.filter(e => !e.dead && !e.friendly && !e.yielded && inTran(q, e.x, e.y)).slice(0, 6), roll = new Map(); for (const e of L) { KIN.__olDmg(e, 0, p, { olK: q.v, roll, sk: 1, item: 1, stagger: 0.1 }); addFx('ring', e.x, e.y - 20, { color: '#d060ff', life: 0.35 }); } } } }
 }
 // trận pháp trên mặt đất
 export function ngGround(g, game) {
@@ -230,17 +232,17 @@ export function craft(game, id, p) {
 export function bigDone(game, k, d = 0, x, y) {
   const o = game.state.ol, L = [], R = Math.random, a = (id, n) => { const q = giveNg(game, id, n, x, y, true); if (q) L.push(q); }, mats = n => { const own = NGHE[ngOf(o).id], ks = own ? [own.mat] : ['linhthao', 'tranthach', 'phumac']; if (own) a(own.mat, n); else for (const id of ks) a(id, Math.ceil(n / 3)); };
   L.push(...hiemThuong(game, k, d));   // nguyên liệu hiếm của phẩm đột phá cao (olpham.js)
-  if (o.lv < NG_LV) return L; const tl = o.lv >= TL_LV; if (globalThis.__olKhiThuong && k !== 'team' && k !== 'tienlo' && k !== 'tamma') L.push(...globalThis.__olKhiThuong(game, k, d));   // nguyên liệu ngũ hành
+  if (o.lv < NG_LV) return L; const tl = o.lv >= TL_LV; if (KIN.__olKhiThuong && k !== 'team' && k !== 'tienlo' && k !== 'tamma') L.push(...KIN.__olKhiThuong(game, k, d));   // nguyên liệu ngũ hành
   if (k === 'world') { a('anlenh', 2); if (tl) a('thelenh', 2); a('tantrang', 3); mats(8); a('nguyenchau', 2); }
   if (k === 'team') { a('anlenh', R() < 0.4 + 0.3 * d ? 1 : 0); if (tl) a('thelenh', 1 + (R() < 0.35 * d ? 1 : 0)); a('tantrang', 1 + d); mats(3 + 2 * d); }
-  if ((k === 'war' && d && R() < 0.5) || (k === 'than' && d >= 2)) { if (globalThis.__olThemRuong) L.push(globalThis.__olThemRuong(o, k === 'than' && d >= 4 ? 2 : 1)); }
+  if ((k === 'war' && d && R() < 0.5) || (k === 'than' && d >= 2)) { if (KIN.__olThemRuong) L.push(KIN.__olThemRuong(o, k === 'than' && d >= 4 ? 2 : 1)); }
   if (k === 'war') { if (d) a('anlenh', 1); if (tl) a('thelenh', d ? 2 : 1); a('tantrang', d ? 2 : 1); mats(d ? 6 : 3); }
   if (k === 'tienlo') { a('anlenh', 1); if (tl) a('thelenh', 1); a('tantrang', 1); mats(3); }
   if (k === 'than') { a('anlenh', 1 + (d >= 2 ? 1 : 0)); if (tl) a('thelenh', 1 + d); a('tantrang', 2 + d); mats(4 + 2 * d); a('tinhhach', 1 + Math.floor(d * 0.75)); if (R() < [0, 0.08, 0.2, 0.4, 0.75][d]) a('huyetlien', 1); a('nguyenchau', 1 + d); }
   if (k === 'tamma') { a('tamngo', 1 + d); if (R() < 0.5 + 0.2 * d) a('anlenh', 1); if (tl && R() < 0.6) a('thelenh', 1); a('nguyenchau', 1 + d); }
   if (k !== 'war' || d) { qEvent(game, 'big'); } if (k === 'than' || k === 'tamma' || (k === 'war' && d)) qEvent(game, 'tran'); save(game.state); return L;
 }
-globalThis.__olBig = bigDone;
+KIN.__olBig = bigDone;
 bus.on('enemy_dead', ({ e }) => {
   const game = G(); if (!game || !game.state || !game.state.online || !e || e.olLv == null || e._ngd) return; e._ngd = 1; const o = game.state.ol; if (o.lv < NG_LV) return;
   if (e.olKind === 'elite' && Math.abs(e.olLv - o.lv) <= 8) { qEvent(game, 'elite'); if (Math.random() < 0.14) { const own = NGHE[ngOf(o).id], ks = ['linhthao', 'tranthach', 'phumac']; giveNg(game, own ? own.mat : ks[Math.floor(Math.random() * 3)], 1, e.x, e.y); } }

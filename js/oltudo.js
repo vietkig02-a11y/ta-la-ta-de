@@ -2,26 +2,27 @@
 // PHÂN LOẠI TRANG BỊ (bản Online): mỗi loại một ngăn (vũ khí, mũ, áo…), xếp món mạnh lên trước, bấm Mặc là đổi ngay
 //  · Mở từ hành trang (bấm món đang mặc hoặc nút Phân loại) · số ▲▼ = lực chiến tăng giảm nếu mặc món đó thay món hiện tại
 // ============================================================
-import { W, H, gfx } from './core.js?v=655139';
-import { ui, button } from './ui.js?v=655139';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=655139';
-import { OG_ALL, laThem, OG_Q, ogState, ogIcon, ogName, ogKind, ogLines, ogReq, ogFits, ogWorn, ogEquip, ogUnequip, ogRecalc, phaiOf, PHAI, ogStars, OG_STAR_COL, ogClsName } from './olgear.js?v=655139';
-import { olBranch } from './oldata.js?v=655139';
-import { powerOf } from './olluat.js?v=655139';
-import { moThe } from './olthe.js?v=655139';
-import { cell } from './olart.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, gfx } from './core.js?v=685508';
+import { ui, button } from './ui.js?v=685508';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=685508';
+import { OG_ALL, laThem, OG_Q, ogState, ogIcon, ogName, ogKind, ogLines, ogReq, ogFits, ogWorn, ogEquip, ogUnequip, ogRecalc, phaiOf, PHAI, ogStars, OG_STAR_COL, ogClsName } from './olgear.js?v=685508';
+import { olBranch } from './oldata.js?v=685508';
+import { powerOf } from './olluat.js?v=685508';
+import { moThe } from './olthe.js?v=685508';
+import { cell } from './olart.js?v=685508';
 
 // lực chiến chênh lệch khi thay món đang mặc bằng món này (nhớ lại, chỉ tính khi đồ đang mặc đổi)
 let KEY = '', M = new Map();
 export function lech(st, it) {
   const g = ogState(st), k = JSON.stringify(g.on) + g.bag.filter(b => Object.values(g.on).includes(b.uid)).map(b => b.lv + (b.gems || []).join() + (b.ph || []).join()).join() + st.ol.lv + JSON.stringify(st.ol.attr); if (k !== KEY) { KEY = k; M = new Map(); } const id = it.uid + ':' + (it.lv || 0); let v = M.get(id); if (v !== undefined) return v; if (!ogFits(st, it)) { M.set(id, null); return null; }
-  const pw = () => { ogRecalc(st); return powerOf(globalThis.__olStats(st, null)); }, cu = g.on[it.slot], a = M.get('goc') ?? pw(); M.set('goc', a); g.on[it.slot] = it.uid; v = Math.round(pw() - a); if (cu) g.on[it.slot] = cu; else delete g.on[it.slot]; ogRecalc(st); M.set(id, v); return v;
+  const pw = () => { ogRecalc(st); return powerOf(KIN.__olStats(st, null)); }, cu = g.on[it.slot], a = M.get('goc') ?? pw(); M.set('goc', a); g.on[it.slot] = it.uid; v = Math.round(pw() - a); if (cu) g.on[it.slot] = cu; else delete g.on[it.slot]; ogRecalc(st); M.set(id, v); return v;
 }
 export const chenh = v => v == null ? ['', DIM] : v > 0 ? [`▲ ${v.toLocaleString('vi-VN')}`, '#8ff09a'] : v < 0 ? [`▼ ${Math.abs(v).toLocaleString('vi-VN')}`, '#ff9a7a'] : ['=', DIM];
 // các món cùng ô, hợp phái trước, mạnh trước; tính dần mỗi khung vài món để không khựng
 export function cungO(st, sl, lim = 1e9) { const g = ogState(st), L = g.bag.filter(it => it.slot === sl && g.on[sl] !== it.uid), sc = it => (ogFits(st, it) ? 1000 : 0) + (st.ol.lv >= ogReq(it.t, it.slot) ? 500 : 0) + it.t * 6 + it.q * 7 + (it.lv || 0) * 1.6; return L.sort((a, b) => sc(b) - sc(a)).slice(0, lim); }
 export const moTu = sl => { ui.tuO = sl || ui.tuO || 'vukhi'; ui.tuPg = 0; ui.panel = 'oltu'; };
-globalThis.__olMoTu = moTu;
+KIN.__olMoTu = moTu;
 
 const LOC = [['all', 'Tất cả'], ['ta', 'Mặc được'], ...Object.entries(PHAI).map(([k, p]) => [k, p.name]), ['kx', 'Không khóa']];
 const box = (ctx, x, y, w, h, on, col) => { ctx.fillStyle = on ? 'rgba(255,215,120,0.16)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill(); if (on || col) { ctx.strokeStyle = col || '#ffd76a'; ctx.lineWidth = 1.6; ctx.stroke(); } };

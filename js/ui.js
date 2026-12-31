@@ -1,13 +1,14 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { W, H, assets, input, bus, gfx, keymap, KEY_ACTIONS } from './core.js?v=655139';
-import { audio } from './sfx.js?v=655139';
-import { CHARACTERS, SPEAKERS, ITEMS } from './data.js?v=655139';
-import './quest.js?v=655139';
-import { atlases } from './entities.js?v=655139';
-import './combat.js?v=655139';
-import './pets.js?v=655139';
-import { label as stamp } from './nhe.js?v=655139';
-import { tach, PHONG, NGU, dich } from './olngu.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, assets, input, bus, gfx, keymap, KEY_ACTIONS } from './core.js?v=685508';
+import { audio } from './sfx.js?v=685508';
+import { CHARACTERS, SPEAKERS, ITEMS } from './data.js?v=685508';
+import './quest.js?v=685508';
+import { atlases } from './entities.js?v=685508';
+import './combat.js?v=685508';
+import './pets.js?v=685508';
+import { label as stamp } from './nhe.js?v=685508';
+import { tach, PHONG, NGU, dich } from './olngu.js?v=685508';
 
 export const FONT = PHONG + '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
@@ -123,7 +124,7 @@ export function portrait(ctx, charId, x, y, size, frame = 'ui_b_1', tint = null)
 }
 
 // biểu tượng đan dược (ảnh Gemini ui_dan: 8 ô 128px), không có ảnh thì vẽ bình đan
-globalThis.__drawDan = (...a) => drawDan(...a);
+KIN.__drawDan = (...a) => drawDan(...a);
 export function drawDan(ctx, id, x, y, sz) {
   const it = ITEMS[id], im = assets.img['ui_dan'];
   if (im && it && it.ic != null) { ctx.drawImage(im, it.ic * 128, 0, 128, 128, x - sz / 2, y - sz / 2, sz, sz); return; }
@@ -203,7 +204,7 @@ function speakerName(L) {
   return n;
 }
 const SKIP_RECT = { x: W - 300, y: H - 236, w: 156, h: 36 };
-const isOnline = () => !!(globalThis.__tldGame && globalThis.__tldGame.state && globalThis.__tldGame.state.online);
+const isOnline = () => !!(KIN.__tldGame && KIN.__tldGame.state && KIN.__tldGame.state.online);
 function drawSkip(ctx) {
   const r = SKIP_RECT;
   img(ctx, 'ui_a_5', r.x, r.y, r.w, r.h);

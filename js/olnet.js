@@ -1,26 +1,27 @@
 // Bản Online · CHƠI CHUNG NHIỀU NGƯỜI: thấy nhau trên bản đồ, thấy nhau ra chiêu, chat, tổ đội chia kinh nghiệm, PK, xem đồ nhau.
 //  · Phòng chung: olp2p.js · máy chủ: server/src/tram.js (chạy trên Cloudflare hoặc VPS, địa chỉ ở OL_SERVER trong js/olcfg.js) · chọn server: olsv.js
-//  · Thử nhanh địa chỉ khác: thêm ?olserver=ws://… vào thanh địa chỉ (nhiều địa chỉ cách nhau bằng dấu phẩy, ?olserver=0 để về mặc định)
+//  · Thử địa chỉ khác (chỉ ở trang chạy thử trên localhost): thêm ?olserver=ws://… vào thanh địa chỉ (nhiều địa chỉ cách nhau bằng dấu phẩy, ?olserver=0 để về mặc định)
 //  Nhân vật lưu trên máy của từng người, có tài khoản thì lưu cả trên máy chủ. Quái chung, trùm chung: oldoi.js · danh sách người chơi, chat: olban.js · giao dịch: olgd.js · đạo lữ: olyen.js · đi buôn: olbuon.js
-import { Phong } from './olp2p.js?v=655139';
-import { W, H, bus, input, gfx } from './core.js?v=655139';
-import { addText } from './combat.js?v=655139';
-import { ui, note, FONT } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { urls, svNow, svTen } from './olsv.js?v=655139';
-import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS, olXp } from './oldata.js?v=655139';
-import { ogState } from './olgear.js?v=655139';
-import { powerOf } from './olluat.js?v=655139';
-import { vkInfo, outfitCode } from './olvk.js?v=655139';
-import { ofSetInfo } from './olforge.js?v=655139';
-import { titleByName, drawPlaque } from './oldanh.js?v=655139';
-import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=655139';
-import { extOf } from './olng.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { BK0, olSkI } from './olsk2.js?v=655139';
-import { skImg } from './olskfx.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { Phong } from './olp2p.js?v=685508';
+import { W, H, bus, input, gfx } from './core.js?v=685508';
+import { addText } from './combat.js?v=685508';
+import { ui, note, FONT } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { urls, svNow, svTen } from './olsv.js?v=685508';
+import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS, olXp } from './oldata.js?v=685508';
+import { ogState } from './olgear.js?v=685508';
+import { powerOf } from './olluat.js?v=685508';
+import { vkInfo, outfitCode } from './olvk.js?v=685508';
+import { ofSetInfo } from './olforge.js?v=685508';
+import { titleByName, drawPlaque } from './oldanh.js?v=685508';
+import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=685508';
+import { extOf } from './olng.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { BK0, olSkI } from './olsk2.js?v=685508';
+import { skImg } from './olskfx.js?v=685508';
 
-const G = () => globalThis.__tldGame, T9 = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
+const G = () => KIN.__tldGame, T9 = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const NET = { ph: null, on: false, remotes: new Map(), chat: [], unread: 0, invites: [], party: { lead: '', mem: [] }, posT: 0, danhT: -1e9, st: null, h: new Map() };
 export const netOn = () => NET.on;
 // ---------- gửi / nhận cho các mô-đun khác ----------
@@ -51,8 +52,8 @@ class Nguoi {
   shadow(ctx) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(this.x, this.y, 24, 8, 0, 0, 7); ctx.fill(); }
   hurt() {} hitOne() { return false; } gopBuf() {} foes() { return this._F; }
   draw(ctx) {
-    if (this.pt && globalThis.__olDrawPet && !gfx.many) { const P = this.pa = this.pa && this.pa.pet.id === this.pt ? this.pa : { isPet: true, noName: 1, sz: 52, pet: { id: this.pt, lv: 10 }, x: this.x - 60, y: this.y + 16, face: 1, hop: 0, t: 0, dir: 0 }, dx = this.x - 60 - P.x, dy = this.y + 16 - P.y, l = Math.hypot(dx, dy); P.t += 0.016; if (l > 600) { P.x = this.x - 60; P.y = this.y + 16; } else if (l > 6) { P.x += dx * 0.08; P.y += dy * 0.08; P.hop += 0.16; P.movT = 0.1; P.dir = [6, 7, 0, 1, 2, 3, 4, 5][((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8]; } else P.movT = 0; globalThis.__olDrawPet(ctx, P); }
-    drawHero(ctx, this); if (this.vh >= 0 && !this.dead && !gfx.many && globalThis.__olVeHieu) globalThis.__olVeHieu(ctx, this.vh, this.x, this.y - (this._up || 0), 0.95, 0.4 + (this.h.id || 0) * 0.37);
+    if (this.pt && KIN.__olDrawPet && !gfx.many) { const P = this.pa = this.pa && this.pa.pet.id === this.pt ? this.pa : { isPet: true, noName: 1, sz: 52, pet: { id: this.pt, lv: 10 }, x: this.x - 60, y: this.y + 16, face: 1, hop: 0, t: 0, dir: 0 }, dx = this.x - 60 - P.x, dy = this.y + 16 - P.y, l = Math.hypot(dx, dy); P.t += 0.016; if (l > 600) { P.x = this.x - 60; P.y = this.y + 16; } else if (l > 6) { P.x += dx * 0.08; P.y += dy * 0.08; P.hop += 0.16; P.movT = 0.1; P.dir = [6, 7, 0, 1, 2, 3, 4, 5][((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8]; } else P.movT = 0; KIN.__olDrawPet(ctx, P); }
+    drawHero(ctx, this); if (this.vh >= 0 && !this.dead && !gfx.many && KIN.__olVeHieu) KIN.__olVeHieu(ctx, this.vh, this.x, this.y - (this._up || 0), 0.95, 0.4 + (this.h.id || 0) * 0.37);
   }
   // diễn lại chiêu của người đó (chỉ hình, không tính sát thương ở máy mình): k = -1 đánh thường · số = ô chiêu môn phái · chữ = chiêu nghề ẩn, thế lực, ngũ hành
   act(k, lv, P) {
@@ -63,22 +64,22 @@ class Nguoi {
   }
 }
 const near1 = p => { let r = NET.remotes.get(p.id); if (!r) { r = new Nguoi(p.id); NET.remotes.set(p.id, r); } r.card(p); return r; };
-export const netActors = game => { if (!NET.on || !game.scene) return []; const t = T9(), D = game._inst, an = D && D.kind === 'vodai' ? globalThis.__olVdAn : D && D.T && D.T.anNg ? r => D.T.anNg(r) : null; return [...NET.remotes.values()].filter(r => r.s === NET.ph.s && !r.first && t - r.seen < 24000 && !(an && an(r))); };   // an: Võ Đài giấu người đang đấu ở trận khác · chiến trường nhiều bản đồ giấu người ở bản đồ khác
+export const netActors = game => { if (!NET.on || !game.scene) return []; const t = T9(), D = game._inst, an = D && D.kind === 'vodai' ? KIN.__olVdAn : D && D.T && D.T.anNg ? r => D.T.anNg(r) : null; return [...NET.remotes.values()].filter(r => r.s === NET.ph.s && !r.first && t - r.seen < 24000 && !(an && an(r))); };   // an: Võ Đài giấu người đang đấu ở trận khác · chiến trường nhiều bản đồ giấu người ở bản đồ khác
 export const nguoiAo = id => new Nguoi(id);   // bóng của đạo hữu máy đang đấu với người khác (olvdai.js)
 
 // ---------- mã chỗ đứng: bản đồ ~ khu · phòng riêng: phòng chung của nhóm hoặc riêng mình ----------
 export const sceneKey = game => { const D = game._inst; if (D) return D.phong ? 'r:' + D.phong : 'x:' + myId(); if (game._dg || game._kiep) return 'x:' + myId(); const k = (game.state.ol && game.state.ol.khu) || 1; return game.scene.id + (k > 1 ? '~' + k : ''); };
 const KD = { sid: '', t: -1e9, n: {} };   // đếm người từng khu của một bản đồ: nhớ 0,4 giây vì server có thể tới nghìn người
 export const khuDem = sid => { const t = T9(); if (KD.sid === sid && t - KD.t < 400) return KD.n; const n = {}; if (NET.ph) for (const p of NET.ph.P.values()) { const s = p.i.s || ''; if (s === sid) n[1] = (n[1] || 0) + 1; else if (s.length > sid.length && s.startsWith(sid) && s[sid.length] === '~') { const k = +s.slice(sid.length + 1) || 1; n[k] = (n[k] || 0) + 1; } } KD.sid = sid; KD.t = t; return KD.n = n; };
-globalThis.__olKhuDoi = sid => { for (const p of mates()) { const [s, k] = String(p.i.s || '').split('~'); if (s === sid) return +k || 1; } return 0; };   // đồng đội thật đang ở khu nào của bản đồ này
-export const noiO = s => { const [b, k] = String(s || '').split('~'); return s && s[1] === ':' ? 'phòng riêng' : ((OL_MAPS[b] || {}).name || OL_SAFE[b] || (globalThis.__olTenMap && globalThis.__olTenMap(b)) || '…') + (k ? ` · khu ${k}` : ''); };
+KIN.__olKhuDoi = sid => { for (const p of mates()) { const [s, k] = String(p.i.s || '').split('~'); if (s === sid) return +k || 1; } return 0; };   // đồng đội thật đang ở khu nào của bản đồ này
+export const noiO = s => { const [b, k] = String(s || '').split('~'); return s && s[1] === ':' ? 'phòng riêng' : ((OL_MAPS[b] || {}).name || OL_SAFE[b] || (KIN.__olTenMap && KIN.__olTenMap(b)) || '…') + (k ? ` · khu ${k}` : ''); };
 
 // ---------- dáng vẻ gửi cho người khác ----------
 let LK = null, LKT = -1e9;
-function look(st) { const n = T9(); if (!LK || LK.o !== st.ol || n - LKT > 1200) { LKT = n; const v = vkInfo(st), Z = st.ol.noAura ? null : ofSetInfo(st), g = G(), S = g && g.player ? globalThis.__olStats(st, g.player) : null; LK = { o: st.ol, br: v.br, vt: st.ol.noVk ? null : v.tier, of: outfitCode(st), sa: Z ? Z.q + 1 : 0, lc: S ? Math.round(powerOf(S)) : 0, mh: S ? Math.round(S.hp) : 100 }; } return LK; }
+function look(st) { const n = T9(); if (!LK || LK.o !== st.ol || n - LKT > 1200) { LKT = n; const v = vkInfo(st), Z = st.ol.noAura ? null : ofSetInfo(st), g = G(), S = g && g.player ? KIN.__olStats(st, g.player) : null; LK = { o: st.ol, br: v.br, vt: st.ol.noVk ? null : v.tier, of: outfitCode(st), sa: Z ? Z.q + 1 : 0, lc: S ? Math.round(powerOf(S)) : 0, mh: S ? Math.round(S.hp) : 100 }; } return LK; }
 export const lcMinh = () => Math.max(1, (NET.st && look(NET.st).lc) || 1);   // lực chiến của mình
 function info() {
-  const g = G(), st = NET.st, o = st.ol, L = look(st); return { n: o.nm || (OL_CLASSES[o.cls] || {}).who || 'Vô danh', c: o.cls, br: L.br, lv: o.lv, vt: L.vt, of: L.of, sa: L.sa, lc: L.lc, mh: L.mh, pk: o.pk ? 1 : 0, cl: o.bang ? o.bang.n : '', ...(o.bang && o.bang.gid ? { gid: o.bang.gid, gv: o.bang.cv || 0 } : {}), ti: globalThis.__olTitleName ? globalThis.__olTitleName(st) : '', pet: globalThis.__olPetId ? globalThis.__olPetId(st) : '', mt: o.mountOn ? o.mount || '' : '', dl: o.dl && o.dl.id || '', hid: document.hidden ? 1 : 0, vr: 3, ...(g && g._inst && g._inst.phong ? { ph: g._inst.kind } : {}), ...(globalThis.__olTieuTT ? globalThis.__olTieuTT(o) : {}), ...(globalThis.__olVdTT ? globalThis.__olVdTT(o) : {}), ...(globalThis.__olGdTT ? globalThis.__olGdTT(o) : {}) };
+  const g = G(), st = NET.st, o = st.ol, L = look(st); return { n: o.nm || (OL_CLASSES[o.cls] || {}).who || 'Vô danh', c: o.cls, br: L.br, lv: o.lv, vt: L.vt, of: L.of, sa: L.sa, lc: L.lc, mh: L.mh, pk: o.pk ? 1 : 0, cl: o.bang ? o.bang.n : '', ...(o.bang && o.bang.gid ? { gid: o.bang.gid, gv: o.bang.cv || 0 } : {}), ti: KIN.__olTitleName ? KIN.__olTitleName(st) : '', pet: KIN.__olPetId ? KIN.__olPetId(st) : '', mt: o.mountOn ? o.mount || '' : '', dl: o.dl && o.dl.id || '', hid: document.hidden ? 1 : 0, vr: 3, ...(g && g._inst && g._inst.phong ? { ph: g._inst.kind } : {}), ...(KIN.__olTieuTT ? KIN.__olTieuTT(o) : {}), ...(KIN.__olVdTT ? KIN.__olVdTT(o) : {}), ...(KIN.__olGdTT ? KIN.__olGdTT(o) : {}) };
 }
 const SK = ['cls', 'br', 'brV', 'lv', 'dp', 'dpG', 'dpPts', 'attr', 'pas', 'sk', 'sk2', 'skset', 'skv', 'title', 'titlesU', 'mount', 'ach', 'kills', 'gb', 'cos', 'bk', 'nc'];
 function sheet() { const o = NET.st.ol, g = ogState(NET.st), worn = g.bag.filter(it => Object.values(g.on).includes(it.uid)), d = { online: true, items: {}, gems: {}, auto: {}, gear: { on: g.on, on2: {}, bag: worn.map(it => ({ ...it, _m: undefined })), seq: g.seq, stone: 0, _v4: 1 }, pets: o.pets ? { active: o.pets.active, list: (o.pets.list || []).filter(p => p.uid === o.pets.active || p.id === o.pets.active).slice(0, 1), eggs: [0, 0, 0, 0], seq: 1 } : undefined }; for (const k of SK) if (o[k] !== undefined) d[k] = o[k]; return d; }
@@ -92,7 +93,7 @@ let loi = 0; const nhanTin = m => { try { msg(m); } catch (e) { if (loi++ < 6) c
 function start(st) {
   const o = st.ol; if (!o.nid) { o.nid = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join('') + Date.now().toString(36).slice(-4); save(st); }
   if (!o.nkh) { o.nkh = Array.from(crypto.getRandomValues(new Uint8Array(20)), b => (b % 36).toString(36)).join(''); save(st); }   // khóa riêng: máy chủ gắn mã nhân vật với khóa này nên người khác không mạo danh được
-  NET.st = st; NET.remotes.clear(); NET.party = { lead: '', mem: [] }; NET.invites = []; NET.t0 = T9(); NET.ph = new Phong({ id: o.nid, key: o.nkh, urls: urls(), base: svNow().base, info, sheet, on: nhanTin, clean: sach }); globalThis.__olPhong = NET.ph;
+  NET.st = st; NET.remotes.clear(); NET.party = { lead: '', mem: [] }; NET.invites = []; NET.t0 = T9(); NET.ph = new Phong({ id: o.nid, key: o.nkh, urls: urls(), base: svNow().base, info, sheet, on: nhanTin, clean: sach }); KIN.__olPhong = NET.ph;
 }
 export function netStop() { if (!NET.ph) return; NET.ph.stop(); NET.ph = null; NET.on = false; NET.remotes.clear(); NET.st = null; }
 document.addEventListener('visibilitychange', () => { if (NET.ph) NET.ph.inf = ''; });
@@ -110,9 +111,9 @@ function msg(m) {
     case 'chat': { const s = String(m.m || '').slice(0, 160); if (!s || (m.ch === 'c' && !cungBang({ gid: m.g, cl: m.cl }))) return; chatPush(m.ch || 'w', m.n, s, { from: m.from }); if (m.ch === 'm') bus.emit('sfx', 'ui_chat'); return; }
     case 'day': { const [b, k] = String(m.s).split('~'); if (NET.ph && NET.ph.s === m.s) { NET.dayK = { sid: b, k: +k || 1, t: T9() }; bus.emit('ol_khuday', NET.dayK); } return; }   // khu vừa đủ người trước mình một nhịp: olcity.js chuyển sang khu còn chỗ
     case 'tuchoi': { if (NET.tc === m.d) return; NET.tc = m.d; const S = { day: 'Server đang đủ người, đang chờ chỗ trống. Trong lúc chờ vẫn chơi một mình được.', trung: 'Nhân vật này đang được dùng ở nơi khác, đang thử vào lại.', thay: 'Nhân vật này vừa vào game từ máy khác nên máy này ra khỏi server. Tải lại trang để vào lại ở đây.', cu: 'Game vừa có bản mới: hãy tải lại trang để chơi chung.' }[m.d]; if (S) { note(S, [255, 190, 130]); chatPush('s', '', S); } return; }
-    case 'xh': if (globalThis.__olXhNhan) globalThis.__olXhNhan(m.d); return;
+    case 'xh': if (KIN.__olXhNhan) KIN.__olXhNhan(m.d); return;
     case 'sys': note(m.m, [159, 230, 255]); chatPush('s', '', m.m); return;
-    case 'news': if (globalThis.__olServerNews) globalThis.__olServerNews(String(m.s || '').slice(0, 140), { col: m.col || '#ffd76a' }); return;
+    case 'news': if (KIN.__olServerNews) KIN.__olServerNews(String(m.s || '').slice(0, 140), { col: m.col || '#ffd76a' }); return;
     case 'party': party(); return;
     case 'pinv': NET.invites = NET.invites.filter(v => v.from !== m.from || v.k !== 'party'); moi({ k: 'party', from: m.from, s: `${m.n} mời ngươi vào tổ đội (${m.sz || 1}/5)`, ok: () => { if (NET.ph.pt) NET.ph.leave(); NET.ph.accept(m.from); } }); return;
     case 'insp': ui.olInsp = m.d ? { name: m.p.i.n, online: true, d: m.d, clan: m.p.i.cl || '', ti: m.p.i.ti || '', net: m.id } : { name: m.p.i.n, err: 'Không xem được người này.' }; return;
@@ -129,35 +130,35 @@ let PK = '';
 const posOf = (game, p) => [Math.round(p.x), Math.round(p.y), p.dir | 0, p._mRun || p.moving || p.anim === 'run' ? 1 : 0, Math.round(clamp(p.hp / Math.max(1, p.maxHp), 0, 1) * 100), p.dead ? 1 : 0, game.state.ol.sit || (p._v && p._v.sit) ? 1 : 0, ...((game._inst && game._inst.phong) || game.state.ol.pk || T9() - NET.danhT < 12000 ? [Math.round(p.hp), Math.round(p.maxHp)] : [])];   // đang đánh nhau thì gửi kèm khí huyết chính xác
 function posNow() { NET.posT = Math.min(NET.posT, 0.05); PK = ''; }
 export function netAct(k, lv, L) { if (!NET.on || !NET.ph.here().length) return; const t = T9(); if (k !== -1 || !(NET.aT > t)) { NET.aT = t + 260; NET.ph.scene('a', [k, lv || 1, (L || []).filter(Boolean).slice(0, 5).map(e => [Math.round(e.x), Math.round(e.y)])]); } }
-globalThis.__olNetAct = netAct;
+KIN.__olNetAct = netAct;
 let CB = null;
 export function netTick(game, dt) {
   const st = game.state; if (NET.ph && (NET.st !== st || !st || !st.online)) netStop(); if (!st || !st.online || !st.ol || !st.ol.cls || !game.scene || game.scene.loading || game.mode !== 'play') return; if (!NET.ph) { if (st.ol.noNet) return; start(st); }
   const p = game.player, o = st.ol, key = sceneKey(game); if (!p) return; if (key !== NET.ph.s) { NET.ph.setScene(key); posNow(); }
   for (const r of NET.remotes.values()) { r.update(dt); if (r.first === false && T9() - r.seen > 26000) r.first = true; }
   if (!NET.on) return; NET.posT -= dt; if (NET.posT <= 0 && NET.ph.here().length) { const d = posOf(game, p), k = d.join(), di = d[0] !== NET.px0 || d[1] !== NET.py0 || d[5] !== NET.pd0 || d.length > 7; if ((k !== PK && (di || NET.posT < -0.6)) || NET.posT < -7) { PK = k; NET.px0 = d[0]; NET.py0 = d[1]; NET.pd0 = d[5]; NET.posT = nhipMang(0.2); NET.ph.scene('p', d); } }
-  if (p.combo !== CB) { if (p.combo && !p.dead) { const t = p.combo.tg || (globalThis.__olGhimCan && globalThis.__olGhimCan(game)) || gan(game, p); netAct(-1, 1, [t || { x: p.x + 70, y: p.y }]); } CB = p.combo; }
+  if (p.combo !== CB) { if (p.combo && !p.dead) { const t = p.combo.tg || (KIN.__olGhimCan && KIN.__olGhimCan(game)) || gan(game, p); netAct(-1, 1, [t || { x: p.x + 70, y: p.y }]); } CB = p.combo; }
   NET.qT = (NET.qT || 0) - dt; if (NET.qT <= 0) { NET.qT = 2.5; if (NET.ph.pt) { const hp = Math.round(clamp(p.hp / Math.max(1, p.maxHp), 0, 1) * 100); if (hp !== NET.q0 || (NET.qn = (NET.qn || 0) + 1) > 5) { NET.q0 = hp; NET.qn = 0; toTeam('q', hp); } party(); } }
   // PK: đạn đánh thường của mình trúng người khác
-  if ((vdDoi() ?? (o.pk || tieuPk())) && !OL_SAFE[game.scene.id]) for (const pj of game.projectiles) { if (pj.owner !== p) continue; pj._pvp = pj._pvp || new Set(); for (const r of netActors(game)) { if (r.dead || pj._pvp.has(r.id) || !pvpOk(r)) continue; if (Math.hypot(r.x - pj.x, r.y - 40 - pj.y) < 40) { pj._pvp.add(r.id); globalThis.__olPvpHit(r, (pj.dmg || 14) / 14); if (!pj.pierce) pj.life = 0; } } }
+  if ((vdDoi() ?? (o.pk || tieuPk())) && !OL_SAFE[game.scene.id]) for (const pj of game.projectiles) { if (pj.owner !== p) continue; pj._pvp = pj._pvp || new Set(); for (const r of netActors(game)) { if (r.dead || pj._pvp.has(r.id) || !pvpOk(r)) continue; if (Math.hypot(r.x - pj.x, r.y - 40 - pj.y) < 40) { pj._pvp.add(r.id); KIN.__olPvpHit(r, (pj.dmg || 14) / 14); if (!pj.pierce) pj.life = 0; } } }
   if (PX.v && (PX.t -= dt) <= 0) { for (const q of mates()) if (q.i.s === NET.ph.s) toOne(q.id, 'px', Math.round(PX.v)); PX.v = 0; } const n = Date.now(); NET.invites = NET.invites.filter(v => n - v.t < 30000);
 }
 const gan = (game, p) => { let b = null, bd = 420; for (const e of game.enemies) if (!e.dead && !e.friendly) { const q = Math.hypot(e.x - p.x, e.y - p.y); if (q < bd) { bd = q; b = e; } } return b; };
 // hạ quái: đồng đội thật cùng chỗ nhận thêm 40% kinh nghiệm con đó (gom lại gửi mỗi giây)
 const PX = { v: 0, t: 0 }; bus.on('enemy_dead', ({ e }) => { if (!NET.on || !e || e.olLv == null || e._doiChet || !NET.ph.pt) return; PX.v += e.olExp || 0; if (PX.t <= 0) PX.t = 1; });
-onNet('px', ({ game, d, from }) => { if (!isMate(from) || (game && globalThis.__olNgheExp && globalThis.__olNgheExp(game.state.ol) === 0)) return; const v = game ? Math.min(1e7, olXp(game.state.ol, (+d || 0) * 0.4)) : 0; if (v && globalThis.__olGainExp) { globalThis.__olGainExp(game, v, true); addText(game.player.x, game.player.y - 175, `+${fmt(v)} kinh nghiệm tổ đội`, '#9fe68a', 13); } });
+onNet('px', ({ game, d, from }) => { if (!isMate(from) || (game && KIN.__olNgheExp && KIN.__olNgheExp(game.state.ol) === 0)) return; const v = game ? Math.min(1e7, olXp(game.state.ol, (+d || 0) * 0.4)) : 0; if (v && KIN.__olGainExp) { KIN.__olGainExp(game, v, true); addText(game.player.x, game.player.y - 175, `+${fmt(v)} kinh nghiệm tổ đội`, '#9fe68a', 13); } });
 // hộ thể tổ đội
 export function netBuff(B) { toTeam('bf', { b: B, x: B.x, y: B.y }); }
-onNet('bf', ({ game, d, r, p, from }) => { if (vdDoi() !== undefined || (r && tranPhe(r) === true)) return; if (d && isMate(from) && r && !r.first && globalThis.__olNhanDoi && d.b) globalThis.__olNhanDoi(game, { x: r.x, y: r.y, n: p.i.n }, String(d.b.nm || 'Hộ thể').slice(0, 30), safeB(d.b), typeof d.b.anim === 'string' ? d.b.anim : null); });
+onNet('bf', ({ game, d, r, p, from }) => { if (vdDoi() !== undefined || (r && tranPhe(r) === true)) return; if (d && isMate(from) && r && !r.first && KIN.__olNhanDoi && d.b) KIN.__olNhanDoi(game, { x: r.x, y: r.y, n: p.i.n }, String(d.b.nm || 'Hộ thể').slice(0, 30), safeB(d.b), typeof d.b.anim === 'string' ? d.b.anim : null); });
 const safeB = b => { const M = { t: 40, crit: 40, pen: 40, dodge: 40, counter: 50, def: 1, atk: 1, hpP: 1, red: 0.6 }, o = {}; for (const k in M) if (b[k] != null) o[k] = clamp(+b[k] || 0, 0, M[k]); return o; };
 
 // ---------- PK ----------
-const tieuPk = r => !!(globalThis.__olTieuPk && globalThis.__olTieuPk(r && r.id));   // đi buôn: thương nhân, cướp, hiệp sĩ đánh nhau ngoài thành không cần bật PK
-const tranPhe = r => globalThis.__olTranPhe ? globalThis.__olTranPhe(r) : undefined;   // chiến trường đánh chung (olquanx.js): true là địch, false là phe mình, undefined là không ở chiến trường
-const vdDoi = () => globalThis.__olVdDoi ? globalThis.__olVdDoi() : undefined;   // Võ Đài: mã người đang đấu với mình, '' là chưa vào hiệp, undefined là không ở Võ Đài
+const tieuPk = r => !!(KIN.__olTieuPk && KIN.__olTieuPk(r && r.id));   // đi buôn: thương nhân, cướp, hiệp sĩ đánh nhau ngoài thành không cần bật PK
+const tranPhe = r => KIN.__olTranPhe ? KIN.__olTranPhe(r) : undefined;   // chiến trường đánh chung (olquanx.js): true là địch, false là phe mình, undefined là không ở chiến trường
+const vdDoi = () => KIN.__olVdDoi ? KIN.__olVdDoi() : undefined;   // Võ Đài: mã người đang đấu với mình, '' là chưa vào hiệp, undefined là không ở Võ Đài
 export const pvpOk = r => tranPhe(r) !== undefined ? tranPhe(r) : vdDoi() !== undefined ? r.id === vdDoi() : (NET.st.ol.pk || tieuPk(r)) && !isMate(r.id) && !cungBang(r.i) && !(NET.st.ol.dl && NET.st.ol.dl.id === r.id);
-const canPk = () => { const g = G(), v = vdDoi(); if (globalThis.__olTran && globalThis.__olTran(g)) return NET.on ? g : null; if (v !== undefined) return v && NET.on ? g : null; return NET.on && g && g.state && g.state.ol && (g.state.ol.pk || tieuPk()) && g.scene && !OL_SAFE[g.scene.id] && !(g._inst && !g._inst.pkNet) ? g : null; };
-globalThis.__olPvpList = () => { const g = canPk(); return g ? netActors(g).filter(r => !r.dead && pvpOk(r)) : []; };
+const canPk = () => { const g = G(), v = vdDoi(); if (KIN.__olTran && KIN.__olTran(g)) return NET.on ? g : null; if (v !== undefined) return v && NET.on ? g : null; return NET.on && g && g.state && g.state.ol && (g.state.ol.pk || tieuPk()) && g.scene && !OL_SAFE[g.scene.id] && !(g._inst && !g._inst.pkNet) ? g : null; };
+KIN.__olPvpList = () => { const g = canPk(); return g ? netActors(g).filter(r => !r.dead && pvpOk(r)) : []; };
 
 // ---------- nhãn trên đầu + bấm chọn ----------
 export function drawNetLabels(ctx, game) {
@@ -168,7 +169,7 @@ export function drawNetLabels(ctx, game) {
     if (r.h.ti && !hide) drawPlaque(ctx, r.h.ti, sx, sy - 44 - (r.h.of && 'hvabrnopgiuwy123456'.includes(r.h.of[0]) ? 18 : 0), 0.5, r.h.id, gfx.many || gfx.low); label(ctx, `${yeu ? '❤ ' : ''}${r.cl ? `[${r.cl}] ` : ''}${r.n} · ${r.lv}`, sx, sy - 8, r.pk ? '#ff8a7a' : yeu ? '#ffb0c8' : mate ? '#9fe68a' : '#fff2b8');
     ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(sx - 31, sy - 3, 62, 6); ctx.fillStyle = mate ? '#46c26a' : '#ff6a5a'; ctx.fillRect(sx - 30, sy - 2, 60 * clamp(r.hp / r.maxHp, 0, 1), 4);
     }
-    const [bx, by] = sc.toScreen(r.x, r.y); if (!ui.panel && !(globalThis.__olKhu6N && globalThis.__olKhu6N(game))) ui.buttons.push({ x: bx - 34, y: sy - 26, w: 68, h: by - sy + 28, onClick: () => { ui.olCtx = { id: r.id, x: bx, y: by - 70 }; } });
+    const [bx, by] = sc.toScreen(r.x, r.y); if (!ui.panel && !(KIN.__olKhu6N && KIN.__olKhu6N(game))) ui.buttons.push({ x: bx - 34, y: sy - 26, w: 68, h: by - sy + 28, onClick: () => { ui.olCtx = { id: r.id, x: bx, y: by - 70 }; } });
   }
 }
 function label(ctx, s, x, y, col) { ctx.font = `bold 13px ${FONT}`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(10,6,4,0.9)'; ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y); }
@@ -176,7 +177,7 @@ export function say(ch, s, to) {
   s = String(s || '').trim().slice(0, 160); if (!s) return; if (!NET.on) return note('Chưa vào được server, lát nữa thử lại.', [255, 170, 130]); const t = T9(); if (NET.sayT > t) return note('Nói chậm thôi.', [255, 200, 140]); NET.sayT = t + 700; const o = NET.st.ol, d = { ch, m: s, cl: o.bang ? o.bang.n : '', ...(o.bang && o.bang.gid ? { g: o.bang.gid } : {}) };
   if (ch === 'm') toOne(to, 'c', d, () => note('Người đó không còn trên mạng.', [255, 170, 130])); else if (ch === 'p') { if (!NET.ph.pt) return note('Chưa vào tổ đội có người thật.', [255, 170, 130]); toTeam('c', d); } else toAll('c', d); chatPush(ch, o.nm || 'Ngươi', s, { me: 1, to: to && peer(to) ? peer(to).i.n : '' });
 }
-HX.tick.push(() => { if (input.hit('enter') && !ui.panel && !ui.dialog && NET.ph && globalThis.__olOpenChat) globalThis.__olOpenChat(); });
-globalThis.__olLoan = (s, col) => { if (NET.on) toAll('n', { s, col }); };
-globalThis.__olNetNguoi = netActors; globalThis.__olKhuThat = khuDem; globalThis.__olNetLeave = netStop; globalThis.__olNetOn = netOn; globalThis.__olNET = NET; globalThis.__olDoiSv = () => { netStop(); if (G() && G().state && G().state.ol) G().state.ol.noNet = 0; };   // đổi server: nhịp sau tự nối vào server mới
- globalThis.__olSend = m => { if (m.t === 'pbuff' && m.b) netBuff({ ...m.b, x: m.x, y: m.y }); };
+HX.tick.push(() => { if (input.hit('enter') && !ui.panel && !ui.dialog && NET.ph && KIN.__olOpenChat) KIN.__olOpenChat(); });
+KIN.__olLoan = (s, col) => { if (NET.on) toAll('n', { s, col }); };
+KIN.__olNetNguoi = netActors; KIN.__olKhuThat = khuDem; KIN.__olNetLeave = netStop; KIN.__olNetOn = netOn; KIN.__olNET = NET; KIN.__olDoiSv = () => { netStop(); if (G() && G().state && G().state.ol) G().state.ol.noNet = 0; };   // đổi server: nhịp sau tự nối vào server mới
+ KIN.__olSend = m => { if (m.t === 'pbuff' && m.b) netBuff({ ...m.b, x: m.x, y: m.y }); };

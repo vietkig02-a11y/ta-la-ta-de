@@ -7,31 +7,33 @@
 //  o.vd = { id, n, cls, br, lv, sv, me, t, khen, nhan } · o.vdK = { d, n } · o.vdN = { t, k } số lượt tán thưởng đã nhận lễ
 //  Ảnh: olu_be.webp (bệ đá) · pfx nh_hoan (pháo hoa) · olu_phai ô 5 (bàn tay vỗ) — Gemini vẽ
 // ============================================================
-import { bus, gfx } from './core.js?v=655139';
-import { addText } from './combat.js?v=655139';
-import { ui, toast, note } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { txt } from './olui.js?v=655139';
-import { art, cell } from './olart.js?v=655139';
-import { OL_CLASSES, olBranch, olMobGold } from './oldata.js?v=655139';
-import { idlePose } from './sprites.js?v=655139';
-import { atlases } from './entities.js?v=655139';
-import { heroArt, heroOf, brOf, nameOf, inspectBot } from './olbot.js?v=655139';
-import { drawPlaque, TB } from './oldanh.js?v=655139';
-import { SV } from './ollien.js?v=655139';
-import { bangXHMay } from './olwdiem.js?v=655139';
-import { giveGem, randGem, gemName } from './olextra.js?v=655139';
-import { givePhu, randPhu, phuName } from './olphu.js?v=655139';
-import { ogState } from './olgear.js?v=655139';
-import { skAround } from './olskfx.js?v=655139';
-import { serverNews, loanTin } from './olbao.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { OL_BOT } from './olcfg.js?v=655139';
-import { NET, myId, peer } from './olnet.js?v=655139';
+import { gioSv, ngayK } from './olgio.js?v=685508';
+import { KIN } from './hk.js?v=685508';
+import { bus, gfx } from './core.js?v=685508';
+import { addText } from './combat.js?v=685508';
+import { ui, toast, note } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { txt } from './olui.js?v=685508';
+import { art, cell } from './olart.js?v=685508';
+import { OL_CLASSES, olBranch, olMobGold } from './oldata.js?v=685508';
+import { idlePose } from './sprites.js?v=685508';
+import { atlases } from './entities.js?v=685508';
+import { heroArt, heroOf, brOf, nameOf, inspectBot } from './olbot.js?v=685508';
+import { drawPlaque, TB } from './oldanh.js?v=685508';
+import { SV } from './ollien.js?v=685508';
+import { bangXHMay } from './olwdiem.js?v=685508';
+import { giveGem, randGem, gemName } from './olextra.js?v=685508';
+import { givePhu, randPhu, phuName } from './olphu.js?v=685508';
+import { ogState } from './olgear.js?v=685508';
+import { skAround } from './olskfx.js?v=685508';
+import { serverNews, loanTin } from './olbao.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { OL_BOT } from './olcfg.js?v=685508';
+import { NET, myId, peer } from './olnet.js?v=685508';
 
-const now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a);
+const now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), G = () => KIN.__tldGame, rand = (a, b) => a + Math.random() * (b - a);
 export const CHO = { ol_vanson: [1722, 762], ol_thuongthanh: [1536, 1118] }, KHEN_NGAY = 5;
-const W0 = 198, H0 = W0 * 602 / 720, day = () => new Date().toLocaleDateString('en-CA');
+const W0 = 198, H0 = W0 * 602 / 720, day = () => ngayK();
 // ---------- người đang được dựng tượng ----------
 const TRONG = 'Người đứng lại cuối cùng ở trận Đại Chiến Liên Server từ 5 người trở lên sẽ được dựng tượng ở đây.';
 let CHU = null, PH = null; const chu = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, n), sn = (v, a, b) => { v = Math.floor(+v); return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : a; };
@@ -40,13 +42,13 @@ const ghiChu = q => { nhanChu(q); if (NET.ph) NET.ph.keep('tuong', q); }, goiChu
 if (!OL_BOT) HX.tick.push(() => { if (NET.ph !== PH) { PH = NET.ph; CHU = null; if (PH) PH.watch('tuong', nhanChu); } });
 export function voDich(o) {   // null: chưa có ai đăng đỉnh
   if (!OL_BOT) return CHU && { ...CHU, me: CHU.id === myId() ? 1 : 0 };
-  const q = o.vd, t = Date.now(); if (q && q.n && t - q.t < (q.me ? 72 : 24) * 36e5) return q;
+  const q = o.vd, t = gioSv(); if (q && q.n && t - q.t < (q.me ? 72 : 24) * 36e5) return q;
   const k = Math.floor(t / 864e5), L = bangXHMay(o, 'lien').filter(x => !x.me), c = L[k % Math.min(6, L.length)] || { id: 2100, ...nameOf(2100), sv: 1 };   // chưa đánh trận nào, hoặc đã qua ngày: người đứng đầu trận đêm qua
   return o.vd = { id: c.id, n: c.n, cls: c.cls, br: brOf(c.id), lv: Math.max(60, Math.min(100, o.lv + 2)), sv: c.sv || 0, t, khen: 180 + (c.id * 37) % 900 };
 }
-globalThis.__olVoDich = (o, l) => {
-  if (!OL_BOT) { if (!l.me) return; const q = { i: myId(), n: o.nm || 'Ngươi', c: o.cls, b: olBranch(o), l: o.lv, s: l.sv || 0, t: Date.now(), k: 0 }; o.vdN = { t: q.t, k: 0 }; ghiChu(q); return loanTin(`【Liên server】 Tượng ${q.n} đã dựng ở Thành Vân Sơn và Thượng Thành, mời đạo hữu tới tán thưởng!`); }
-  if (l.me) o.vd = { me: 1, n: o.nm || 'Ngươi', cls: o.cls, br: olBranch(o), lv: o.lv, sv: 0, t: Date.now(), khen: 12, nhan: Date.now() }; else o.vd = { id: l.id, n: l.n, cls: l.cls, br: brOf(l.id), lv: l.lv, sv: l.team || 0, t: Date.now(), khen: 40 + Math.floor(Math.random() * 60) };
+KIN.__olVoDich = (o, l) => {
+  if (!OL_BOT) { if (!l.me) return; const q = { i: myId(), n: o.nm || 'Ngươi', c: o.cls, b: olBranch(o), l: o.lv, s: l.sv || 0, t: gioSv(), k: 0 }; o.vdN = { t: q.t, k: 0 }; ghiChu(q); return loanTin(`【Liên server】 Tượng ${q.n} đã dựng ở Thành Vân Sơn và Thượng Thành, mời đạo hữu tới tán thưởng!`); }
+  if (l.me) o.vd = { me: 1, n: o.nm || 'Ngươi', cls: o.cls, br: olBranch(o), lv: o.lv, sv: 0, t: gioSv(), khen: 12, nhan: gioSv() }; else o.vd = { id: l.id, n: l.n, cls: l.cls, br: brOf(l.id), lv: l.lv, sv: l.team || 0, t: gioSv(), khen: 40 + Math.floor(Math.random() * 60) };
   serverNews(`【Liên server】 Tượng ${o.vd.n} đã dựng ở Thành Vân Sơn và Thượng Thành, mời đạo hữu tới tán thưởng!`, { col: '#ffd76a' });
 };
 export const khenCon = o => { const q = o.vdK && o.vdK.d === day() ? o.vdK : (o.vdK = { d: day(), n: 0 }); return Math.max(0, KHEN_NGAY - q.n); };
@@ -58,7 +60,7 @@ const vo = (x, y) => { FX.push({ x: x + rand(-50, 50), y, t: now() }); if (FX.le
 export function tanThuong(game) {
   const st = game.state, o = st.ol, q = voDich(o), C = CHO[game.scene.id], p = game.player, t = now(); if (!C || t < cd) return; cd = t + 1100; if (!q) return toast(TRONG, false);
   if (q.me) {   // chính mình: nhận lễ của người qua đường
-    const N = OL_BOT ? null : o.vdN && o.vdN.t === q.t ? o.vdN : (o.vdN = { t: q.t, k: 0 }), n = Math.min(60, N ? q.khen - N.k : Math.floor((Date.now() - (q.nhan || q.t)) / 4 / 60e3)); if (n < 1) return toast(N ? 'Chưa có thêm ai tán thưởng, lát nữa quay lại nhận lễ.' : 'Người qua đường đang ngắm tượng của ngươi, lát nữa quay lại nhận lễ.', false); if (N) N.k += n; else { q.nhan = Date.now(); q.khen += n; } const v = Math.round(olMobGold(o.lv) * 7) * n; o.gold += v; if (n >= 20) o.items.da_mm = (o.items.da_mm || 0) + 1; phao(C[0], C[1]); toast(`${n} người đã tán thưởng ngươi: +${fmt(v)} bạc${n >= 20 ? ', +1 Đá may mắn' : ''}`, true); bus.emit('sfx', 'upgrade'); return save(st);
+    const N = OL_BOT ? null : o.vdN && o.vdN.t === q.t ? o.vdN : (o.vdN = { t: q.t, k: 0 }), n = Math.min(60, N ? q.khen - N.k : Math.floor((gioSv() - (q.nhan || q.t)) / 4 / 60e3)); if (n < 1) return toast(N ? 'Chưa có thêm ai tán thưởng, lát nữa quay lại nhận lễ.' : 'Người qua đường đang ngắm tượng của ngươi, lát nữa quay lại nhận lễ.', false); if (N) N.k += n; else { q.nhan = gioSv(); q.khen += n; } const v = Math.round(olMobGold(o.lv) * 7) * n; o.gold += v; if (n >= 20) o.items.da_mm = (o.items.da_mm || 0) + 1; phao(C[0], C[1]); toast(`${n} người đã tán thưởng ngươi: +${fmt(v)} bạc${n >= 20 ? ', +1 Đá may mắn' : ''}`, true); bus.emit('sfx', 'upgrade'); return save(st);
   }
   if (!khenCon(o)) return toast(`Hôm nay đã tán thưởng đủ ${KHEN_NGAY} lần, mai lại tới.`, false); o.vdK.n++; if (OL_BOT) q.khen++; else if (CHU) ghiChu(goiChu(CHU, CHU.khen + 1)); phao(C[0], C[1]); vo(p.x, p.y - 150); bus.emit('sfx', 'ding');
   const r = Math.random(), it = (k, n) => { o.items[k] = (o.items[k] || 0) + n; }; let s = '';
@@ -76,7 +78,7 @@ function veTuong(g) {
   // cột hào quang sau lưng
   { const h = 235, k = g.createLinearGradient(0, top - h, 0, top + 8); k.addColorStop(0, 'rgba(255,220,130,0)'); k.addColorStop(0.7, `rgba(255,214,120,${0.2 + 0.05 * Math.sin(t * 2)})`); k.addColorStop(1, 'rgba(255,236,170,0.4)'); g.fillStyle = k; g.beginPath(); g.moveTo(x - 44, top); g.lineTo(x - 74, top - h); g.lineTo(x + 74, top - h); g.lineTo(x + 44, top); g.closePath(); g.fill(); const r = g.createRadialGradient(x, top - 70, 8, x, top - 70, 118); r.addColorStop(0, `rgba(${col},0.34)`); r.addColorStop(1, `rgba(${col},0)`); g.fillStyle = r; g.fillRect(x - 120, top - 190, 240, 240); }
   if (!lite) for (let i = 0; i < 12; i++) { const k = (t * 0.32 + i / 12) % 1, a = i * 2.4 + t * 0.7, r = 58 - 18 * k; g.fillStyle = `rgba(255,232,150,${(1 - k) * 0.9})`; g.beginPath(); g.arc(x + Math.cos(a) * r, top + 4 + Math.sin(a) * r * 0.4 - k * 150, 2.6 * (1 - k) + 0.7, 0, 7); g.fill(); }
-  g.globalCompositeOperation = 'source-over'; if (!q) return g.restore(); const A = (q.me && globalThis.__olLook && globalThis.__olLook(o)) || heroArt(q.cls, 0) || atlases.tadiem; if (A.need) A.need(); const P = A.m && A.m.anims.idle ? idlePose(A, S, 0) : ['walk', 0]; A.draw(g, P[0], 0, P[1], x, top + 4, 0.98, {}); g.restore();
+  g.globalCompositeOperation = 'source-over'; if (!q) return g.restore(); const A = (q.me && KIN.__olLook && KIN.__olLook(o)) || heroArt(q.cls, 0) || atlases.tadiem; if (A.need) A.need(); const P = A.m && A.m.anims.idle ? idlePose(A, S, 0) : ['walk', 0]; A.draw(g, P[0], 0, P[1], x, top + 4, 0.98, {}); g.restore();
   for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i], k = (now() - f.t) / 1500; if (k >= 1) { FX.splice(i, 1); continue; } cell(g, 'olu_phai', 4, 4, 5, f.x, f.y - k * 46, 46 * (0.7 + 0.3 * Math.min(1, k * 6)), { a: Math.min(1, (1 - k) * 3) }); }
 }
 HX.act.push(game => { const C = game.scene && CHO[game.scene.id]; if (!C || game._inst) return []; A0.x = C[0]; A0.y = A0.sortY = C[1] - 26; return [A0]; });
@@ -85,7 +87,7 @@ HX.lab.push((ctx, game) => {
   const C = game.scene && CHO[game.scene.id]; if (!C || game._inst || ui.panel || ui.map) return; const o = game.state.ol, q = voDich(o), sc = game.scene, [x, y] = sc.toScreen(C[0], C[1] - H0 * 0.74 - 130), [, y1] = sc.toScreen(C[0], C[1]); if (x < -160 || x > 1440 || y1 < -40 || y > 800) return;
   if (!q) { txt(ctx, 'Đài Vạn Người', x, y + 72, 17, '#ffe9a0', { align: 'center', bold: true, stroke: 4 }); txt(ctx, 'chưa có ai đăng đỉnh', x, y + 92, 12.5, '#fff6e2', { align: 'center', stroke: 3 }); return; }
   drawPlaque(ctx, TB.vnvn, x, y - 36, 0.56, 7); txt(ctx, `${SV[q.sv] ? SV[q.sv][0] + ' · ' : ''}${q.n}`, x, y + 4, 15, '#ffe9a0', { align: 'center', bold: true, stroke: 4 }); txt(ctx, `${OL_CLASSES[q.cls].name} · cấp ${q.lv} · ${fmt(q.khen)} lượt tán thưởng`, x, y + 22, 12, '#fff6e2', { align: 'center', stroke: 3 });
-  ui.buttons.push({ x: x - 60, y: y + 24, w: 120, h: Math.max(60, y1 - y - 70), onClick: () => { if (q.me) { ui.panel = 'olbag'; ui.bagTab = 'bag'; } else if (OL_BOT) inspectBot(heroOf(q.id, q.lv)); else if (peer(q.id) && globalThis.__olXemThat) globalThis.__olXemThat(q.id); else toast(`${q.n} đang không trên mạng.`, false); } });
+  ui.buttons.push({ x: x - 60, y: y + 24, w: 120, h: Math.max(60, y1 - y - 70), onClick: () => { if (q.me) { ui.panel = 'olbag'; ui.bagTab = 'bag'; } else if (OL_BOT) inspectBot(heroOf(q.id, q.lv)); else if (peer(q.id) && KIN.__olXemThat) KIN.__olXemThat(q.id); else toast(`${q.n} đang không trên mạng.`, false); } });
 });
 // đứng gần thì hiện nút · không đi xuyên bệ · thỉnh thoảng người qua đường cũng vỗ tay
 HX.tick.push((game, dt) => {

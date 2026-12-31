@@ -1,8 +1,9 @@
 // Chiến đấu: sát thương, phản đòn, đạn kiếm mang, hiệu ứng và số sát thương.
-import { assets, bus, dist, rand, gfx } from './core.js?v=655139';
-import { floatDraw, floatFree, dot, MAU_ST } from './nhe.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { assets, bus, dist, rand, gfx } from './core.js?v=685508';
+import { floatDraw, floatFree, dot, MAU_ST } from './nhe.js?v=685508';
 export { MAU_ST };
-import './data.js?v=655139';
+import './data.js?v=685508';
 
 export const fx = { list: [], texts: [], shake: 0 };
 
@@ -20,7 +21,7 @@ export function addFx(kind, x, y, opts = {}) {
 // áp sát thương; trả về true nếu trúng
 // mọi cách tính sát thương nằm ở online.js (__olDmg); dưới đây chỉ là trường hợp quái đánh quái
 export function damage(target, amount, source, opts = {}) {
-  const r = globalThis.__olDmg(target, amount, source, opts); if (r !== undefined) return r;
+  const r = KIN.__olDmg(target, amount, source, opts); if (r !== undefined) return r;
   if (!target || target.dead || target.invuln > 0 || !(amount > 0)) return false;
   target.hurt(amount, source, opts); if (!opts.projectile) bus.emit('sfx', { n: 'trung', by: source, tg: target });
   return true;
@@ -52,16 +53,16 @@ export class Projectile {
         this.hitSet.add(t);
         damage(t, this.dmg, this.owner, { projectile: true, stagger: 0.25, olExec: this.olExec, olK: this.olK });
         if (this.olKnock && !t.dead) { t.kx = Math.cos(this.ang) * 360; t.ky = Math.sin(this.ang) * 260; }
-        if (!(this.skk && globalThis.__olSk && globalThis.__olSk.burst(this.skk, this.x, this.y, this.ang, this.sksize, this.nh))) pfx(this.heroHit, this.x, this.y - 10, { s: fitS(this.heroHit, 150), speed: 1.4, world: true }); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: `rgb(${this.heroCol.join(',')})` }); bus.emit('sfx', 'qihit');
+        if (!(this.skk && KIN.__olSk && KIN.__olSk.burst(this.skk, this.x, this.y, this.ang, this.sksize, this.nh))) pfx(this.heroHit, this.x, this.y - 10, { s: fitS(this.heroHit, 150), speed: 1.4, world: true }); fx.list.push({ kind: 'ring', x: this.x, y: this.y, t: 0, life: 0.35, color: `rgb(${this.heroCol.join(',')})` }); bus.emit('sfx', 'qihit');
         if (!this.pierce) { this.life = 0; break; }
       }
     }
     return this.life > 0;
   }
   draw(ctx) {
-    if (this.skk && globalThis.__olSk && globalThis.__olSk.fly(ctx, this)) return;   // đạn đánh thường 16 khung (Online)
+    if (this.skk && KIN.__olSk && KIN.__olSk.fly(ctx, this)) return;   // đạn đánh thường 16 khung (Online)
     const m = PFX[this.heroArt], im = assets.img['pfx/pfx_' + this.heroArt + '_b'] || assets.img['pfx/pfx_' + this.heroArt];
-      if (globalThis.__olSk) globalThis.__olSk.colTail(ctx, this.heroCol, this.x, this.y, this.ang, Math.min(130, (this.age || 0) * this.speed), 34, Math.min(1, this.life * 6));
+      if (KIN.__olSk) KIN.__olSk.colTail(ctx, this.heroCol, this.x, this.y, this.ang, Math.min(130, (this.age || 0) * this.speed), 34, Math.min(1, this.life * 6));
       if (m && im) { const f0 = Math.floor((this.age || 0) * m.fps), i = m.fly ? (f0 < m.fly[0] ? f0 : m.fly[0] + (f0 - m.fly[0]) % (m.fly[1] - m.fly[0])) : f0 % m.n, sx = (i % m.cols) * m.fw, sy = Math.floor(i / m.cols) * m.fh, s = 150 / m.fw * (this.vscale || 0.8) * 1.3 * (m.k || 1), a = Math.min(1, this.life * 6, (this.age || 0) * 14);
         ctx.save(); ctx.globalAlpha = a; ctx.translate(this.x, this.y); ctx.rotate(this.ang); if (m.add !== false) ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, sx, sy, m.fw, m.fh, -m.pivot[0] * s, -m.pivot[1] * s, m.fw * s, m.fh * s); ctx.restore(); }
   }
@@ -72,7 +73,7 @@ export function updateFx(dt) {
   for (const f of fx.list) if (f.vx != null) { const dm = Math.pow(f.damp ?? 0.15, dt); f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= dm; f.vy = f.vy * dm + (f.g ?? 40) * dt; f.rot = (f.rot || 0) + (f.vr || 0) * dt; }
   fx.list = fx.list.filter(f => (f.t += dt) < f.life);
   // giới hạn số hạt/hiệu ứng cùng lúc (bỏ bớt hạt cũ nhất) để không tụt khung hình khi đánh nhau đông
-  { const cap = globalThis.__lowGfx ? 220 : 480; if (fx.list.length > cap) { let drop = fx.list.length - cap; fx.list = fx.list.filter(f => !(drop > 0 && (f.kind === 'p' || f.kind === 'shard' || f.vx != null) && drop--)); } }
+  { const cap = KIN.__lowGfx ? 220 : 480; if (fx.list.length > cap) { let drop = fx.list.length - cap; fx.list = fx.list.filter(f => !(drop > 0 && (f.kind === 'p' || f.kind === 'shard' || f.vx != null) && drop--)); } }
   fx.texts = fx.texts.filter(t => (t.t += dt) < (t.k ? 1.15 : 0.9) || (floatFree(t), false));
   fx.shake = Math.max(0, fx.shake - dt * 30);
 }
@@ -299,7 +300,7 @@ export function nksHaiLop() {
   const alias = (to, from) => { const v = assets.real(from); if (v) assets.img[to] = v; else if (Object.getOwnPropertyDescriptor(assets.img, from)) { delete assets.img[to]; assets.stub(to, () => assets.img[from]); } };
   alias('pfx/pfx_nks_slash_b', 'pfx/pfx_nks_slash');
 }
-globalThis.__PFX = PFX;
+KIN.__PFX = PFX;
 export const fitS = (name, w) => { const m = PFX[name]; return m ? w / (m.fw * 0.8) : 1; };
 export const hasArt = name => !!(PFX[name] && assets.img['pfx/pfx_' + name]);
 // hướng một hiệu ứng vẽ quay phải theo góc đánh (trục dọc nén kiểu 2.5D)
@@ -506,7 +507,7 @@ export function drawAura(ctx, a, col, alpha = 0.5, kind = null, fr = null) {   /
   const t = performance.now() / 1000 + (a.x * 0.003), s = (a.scale || 0.85) * (a.dk || 1), kim = kind && assets.img['pfx/aura_' + kind], sh = kim || tintedAura(col);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   // vầng sáng dưới chân (bỏ khi đồ họa thấp)
-  if (!globalThis.__lowGfx) { const g = ctx.createRadialGradient(a.x, a.y - 6, 4, a.x, a.y - 6, 90 * s);
+  if (!KIN.__lowGfx) { const g = ctx.createRadialGradient(a.x, a.y - 6, 4, a.x, a.y - 6, 90 * s);
     g.addColorStop(0, `rgba(${col.join(',')},${0.28 * alpha})`); g.addColorStop(1, `rgba(${col.join(',')},0)`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(a.x, a.y - 4, 90 * s, 34 * s, 0, 0, 7); ctx.fill(); }
   if (sh) {
@@ -563,7 +564,7 @@ export function drawWeather(ctx, W, H) {
   if (want !== weather.cur) { weather.k -= dt * 1.5; if (weather.k <= 0) { weather.cur = want; weather.k = 0; weather.parts = []; } }
   else weather.k = Math.min(wantK, weather.k + dt * 0.8);
   const type = weather.cur; if (!type || weather.k <= 0.01) return;
-  const cfg = WCFG[type] || { n: 0 }, n = Math.round(cfg.n * weather.k * (globalThis.__lowGfx ? 0.4 : 1)), P = weather.parts;
+  const cfg = WCFG[type] || { n: 0 }, n = Math.round(cfg.n * weather.k * (KIN.__lowGfx ? 0.4 : 1)), P = weather.parts;
   while (P.length < n) P.push(spawnW(type, W, H, false));
   if (P.length > n) P.length = n;
   ctx.save();
@@ -623,7 +624,7 @@ export const STATUS = {
   tram: { name: 'Phong Ấn', col: [200, 100, 255], silence: true, g: 'Ấ' },
 };
 export function applyStatus(a, id, dur, o = {}) {
-  if (globalThis.__daoNoStun && globalThis.__daoNoStun(a, id)) return;
+  if (KIN.__daoNoStun && KIN.__daoNoStun(a, id)) return;
   const S = STATUS[id]; if (!a || a.dead || !S) return;
   if (!S.buff) return;   // bỏ hết hiệu ứng xấu kiểu cũ (độc, chảy máu, chậm…), chỉ còn hiệu ứng riêng từng phái (oldt.js) và khống chế (olcc.js)
   if (!S.buff && a.ptT > 0 && a.ptFx && a.ptFx.immune && (S.stun || S.speed || S.silence)) return;   // thần thông: miễn khống chế
@@ -688,5 +689,5 @@ export function drawStatusIcons(ctx, a, x, y, sz = 14) {
   }
   ctx.restore();
 }
-globalThis.__Proj = Projectile;
-globalThis.__STATUS = STATUS;
+KIN.__Proj = Projectile;
+KIN.__STATUS = STATUS;

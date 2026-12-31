@@ -7,10 +7,11 @@
 //          p đạo hữu máy { số: [còn trong bang, giờ] }, o thú cưỡi đã mở { mã: giờ }, l nhật ký [[giờ, câu]], d ngày đạo hữu máy góp quỹ gần nhất, z giờ giải tán }
 //  Giờ tính bằng giây. Chức: 3 bang chủ · 2 phó bang · 0 thành viên
 // ============================================================
+import { gioSv } from './olgio.js?v=685508';
 export const B_MAX = 10, needExp = lv => Math.round(350 * Math.pow(lv, 1.75)), cap = lv => 14 + lv * 4;
 export const tong = (lv, exp) => { let t = exp || 0; for (let i = 1; i < lv; i++) t += needExp(i); return t; };   // tổng kinh nghiệm bang từ cấp 1
 export const tach = X => { let lv = 1; while (lv < B_MAX && X >= needExp(lv)) { X -= needExp(lv); lv++; } return [lv, X]; };
-export const gio = () => Math.floor(Date.now() / 1000);
+export const gio = () => Math.floor(gioSv() / 1000);
 const HE = new Set(['tadiem', 'duchongnhan', 'tantamtu', 'tadaouan', 'nguykhisuong', 'covandao']);
 const chu = (v, n) => (v && typeof v === 'object' ? '' : String(v ?? '')).replace(/[\u0000-\u001f<>]/g, '').slice(0, n), ma = v => typeof v === 'string' && /^[\w-]{1,32}$/.test(v) ? v : '';
 const so = (v, b = 1e13) => { v = Math.floor(+v); return v > 0 ? Math.min(v, b) : 0; }, giay = v => Math.min(so(v), gio() + 86400), kep = (v, a, b) => Math.max(a, Math.min(b, v));

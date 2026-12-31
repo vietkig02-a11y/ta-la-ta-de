@@ -40,5 +40,12 @@ Mã thử (admin1 tới admin8) và nút đặt lại chỉ mở cho tài khoả
 
 ## Chạy thử tại chỗ
 
-- Trạm chơi chung: `PORT=9200 KHO=/tmp/kho.json node vps/may.js`, rồi mở game với `?olserver=ws://127.0.0.1:9200`.
+- Trạm chơi chung: `THU=1 PORT=9200 KHO=/tmp/kho.json node vps/may.js`, rồi mở game với `?olserver=ws://127.0.0.1:9200`.
 - Cả phần tài khoản: `npm install` rồi `npx wrangler dev`.
+
+## Bảo mật (31/12/2026)
+
+- `src/kiem.js`: luật kiểm từng bản lưu máy chơi gửi lên. Bản trái luật, tăng nhanh quá mức hoặc cũ hơn bản đang giữ thì không nhận, máy chơi tự lấy lại bản tốt gần nhất. Tài khoản chủ game (đã nhập mã chủ) khỏi kiểm. Đổi luật trong game (điểm mỗi cấp, quà thăng cấp, dòng phụ trang bị, trần cấp) thì sửa cả tệp này.
+- Máy chủ thật chỉ nhận trang trong `TRANG` (`src/web.js`). Muốn thử từ localhost thì chạy máy chủ thử với `THU=1` (Cloudflare tại chỗ: `wrangler dev --var THU:1`).
+- Mở mùa mới: tăng `MUA` thì sửa luôn mốc `DOT` trong `src/web.js`.
+- Phía máy chơi: `js/olkho.js` (kho niêm phong, bản dự phòng), `js/hk.js` (đường gọi tắt nội bộ, không treo vào window), `js/cong.js` (nội quy trang: thêm máy chủ thì thêm vào `MAY`), `js/olgio.js` (giờ máy chủ; mọi "ngày mới" và hẹn giờ dùng `ngayK()`, `gioSv()`, đừng dùng `Date.now()`). Mã gộp phải mang tên `js/game.js` thì kho mới mở.

@@ -11,10 +11,11 @@
 //  Tranh Gemini, đều nền trong: olu_mtc, olu_mxoay (4×4), olu_mtruc (4×4 lá), olu_mgon · olu_hvong, olu_hlinh, olu_hnet (3 dải), olu_hgon, olu_hhoa · olu_qvong, olu_lua_<phái>_f|s (4×4 khung: chính diện, nghiêng trái), olu_qbuom (8 nhịp × 4 người), olu_qgon · olu_vvong, olu_vso, olu_vgon · olu_svong, olu_skiem (4×4), olu_lua_s_f|s, olu_sgon · olu_dvong, olu_dhac (8 nhịp × hạc, hạc, trang vở, cánh đào), olu_dgon
 //  Đông người thì người khác chỉ còn vòng dưới chân, của mình luôn vẽ đủ
 // ============================================================
-import { gfx } from './core.js?v=655139';
-import { art } from './olart.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { RI, KIEU2, VONG2, CO2, QUAY2, SG2, DAU2, tao, tranh, kieuCos } from './olmuc2.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { gfx } from './core.js?v=685508';
+import { art } from './olart.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { RI, KIEU2, VONG2, CO2, QUAY2, SG2, DAU2, tao, tranh, kieuCos } from './olmuc2.js?v=685508';
 
 const now = () => performance.now(), SQ = 0.27;
 const GL = {}, SG = { m: ['238,232,250,0.85', '214,204,240,0.4', '200,190,235,0'], h: ['255,120,104,0.7', '214,26,40,0.34', '120,0,14,0'], q: ['255,226,190,0.75', '255,150,160,0.34', '255,120,150,0'], v: ['255,90,70,0.62', '130,30,170,0.36', '60,0,90,0'], s: ['210,246,255,0.75', '120,206,255,0.34', '80,160,255,0'], d: ['255,240,214,0.7', '255,186,206,0.32', '255,160,190,0'], kh: ['26,6,38,0.9', '34,8,48,0.45', '20,0,34,0'], ...SG2 };
@@ -107,20 +108,20 @@ Object.assign(HQ, tao({ linhAnh, daiLua, hat, sang, quan, H, SQ, art }));
 export function mucAura(ctx, x, y, sc, front, ld = 0, ph = 0, kieu = 'm', dir = 0, cls = '', mov = false) {
   const t = now() / 1000 + ph, S = sc / 0.85; ctx.save(); ctx.translate(x, y + Math.sin(t * 1.9) * 2 * S); ctx.imageSmoothingQuality = ld ? 'low' : 'high'; (HQ[kieu] || HQ.m)(ctx, S, t, front, ld, dir, cls, mov); ctx.restore();
 }
-globalThis.__olMucAura = mucAura; globalThis.__olMucVong = mucVong;
+KIN.__olMucAura = mucAura; KIN.__olMucVong = mucVong;
 
 // ---------- DẤU THEO BƯỚC CHÂN ----------
 // tờ 4 × 4 khung · cach: đi bao xa mới in một dấu · leo: lệch sang hai bên · w: bề ngang · cx, cy: tâm dấu trong ô · s: sống mấy giây · xo: xoay theo hướng đi
 const DAU = { m: { im: 'olu_mgon', cach: 40, leo: 9, w: 124, cx: 0.5, cy: 0.62, s: 1.25 }, h: { im: 'olu_hgon', cach: 58, leo: 13, w: 104, cx: 0.49, cy: 0.605, s: 1.69, xo: 1 }, q: { im: 'olu_qgon', cach: 62, leo: 12, w: 92, cx: 0.5, cy: 0.62, s: 1.6 }, v: { im: 'olu_vgon', cach: 64, leo: 12, w: 100, cx: 0.5, cy: 0.66, s: 1.6 }, s: { im: 'olu_sgon', cach: 58, leo: 12, w: 104, cx: 0.505, cy: 0.655, s: 1.5 }, d: { im: 'olu_dgon', cach: 60, leo: 12, w: 98, cx: 0.5, cy: 0.685, s: 1.5 }, ...DAU2 };
 const GIOT = [], VET = new WeakMap();
 function buoc(a, kieu) { const D = DAU[kieu], n = now(), v = VET.get(a); if (!v || n - v.t > 1500 || Math.hypot(a.x - v.x, a.y - v.y) > 320) { VET.set(a, { x: a.x, y: a.y, t: n, k: 0 }); return; } const dx = a.x - v.x, dy = a.y - v.y, l = Math.hypot(dx, dy); if (l < D.cach) { if (l < 1) v.t = n; return; } v.k ^= 1; const s = (v.k ? 1 : -1) * D.leo; GIOT.push({ x: a.x - dy / l * s - dx / l * 12, y: a.y + dx / l * s * 0.6 - dy / l * 12, t: n, D, z: 0.9 + Math.random() * 0.25, lat: dx > 0 ? -1 : 1, ng: (dy / l) * 0.2 }); if (GIOT.length > 46) GIOT.shift(); v.x = a.x; v.y = a.y; v.t = n; }
-const KIEU = { thuymac: 'm', huyetmac: 'h', kybao: 'q', matuong: 'v', kiemtien: 's', hocduong: 'd', ...KIEU2 }, macMuc = o => (o && o.cos && !o.cos.hide && !o.noMuc && o.cos.own && o.cos.own[o.cos.on] && !(globalThis.__olNgheOf && globalThis.__olNgheOf({ ol: o })) && (kieuCos(o.cos.on, o.cls) || KIEU[o.cos.on])) || '';   // chữ kiểu hiệu ứng, trống khi không có
+const KIEU = { thuymac: 'm', huyetmac: 'h', kybao: 'q', matuong: 'v', kiemtien: 's', hocduong: 'd', ...KIEU2 }, macMuc = o => (o && o.cos && !o.cos.hide && !o.noMuc && o.cos.own && o.cos.own[o.cos.on] && !(KIN.__olNgheOf && KIN.__olNgheOf({ ol: o })) && (kieuCos(o.cos.on, o.cls) || KIEU[o.cos.on])) || '';   // chữ kiểu hiệu ứng, trống khi không có
 export const mucKieu = (of, cls) => of ? RI[of[0] + cls] || (DAU[of[0]] ? of[0] : '') : '';
 export const mucSau = k => k === 'v' || k === 'cv' || k === 'lt' || k === 'lu' || k === 'lk';   // tranh sau lưng nằm trước pháp luân, kỳ bàn cho khỏi bị che
-export const mucOn = macMuc; globalThis.__olMucOn = macMuc;
+export const mucOn = macMuc; KIN.__olMucOn = macMuc;
 HX.ground.push((g, game) => {
   if (game._kiep) return; const p = game.player, L = []; if (p && !p.dead && !p.hidden && macMuc(game.state.ol)) L.push(p);
-  if (!gfx.many) { const Q = [...(globalThis.__olNetNguoi ? globalThis.__olNetNguoi(game) : []), ...(globalThis.__olBotActors ? globalThis.__olBotActors() : []), ...game.allies, ...game.enemies]; for (const a of Q) if (L.length < 5 && a.h && mucKieu(a.h.of, a.h.cls) && !a.dead && p && Math.abs(a.x - p.x) < 760 && Math.abs(a.y - p.y) < 460) L.push(a); }
+  if (!gfx.many) { const Q = [...(KIN.__olNetNguoi ? KIN.__olNetNguoi(game) : []), ...(KIN.__olBotActors ? KIN.__olBotActors() : []), ...game.allies, ...game.enemies]; for (const a of Q) if (L.length < 5 && a.h && mucKieu(a.h.of, a.h.cls) && !a.dead && p && Math.abs(a.x - p.x) < 760 && Math.abs(a.y - p.y) < 460) L.push(a); }
   if (!L.length && !GIOT.length) return; for (const a of L) { const k = a === p ? macMuc(game.state.ol) : mucKieu(a.h.of, a.h.cls); mucVong(g, a.x, a.y, a.scale || 0.85, a === p ? 1 : 0.85, k); buoc(a, k); }
   const n = now(); g.save(); g.imageSmoothingQuality = 'medium';
   for (let i = GIOT.length - 1; i >= 0; i--) { const q = GIOT[i], D = q.D, u = (n - q.t) / 1000 / D.s; if (u >= 1) { GIOT.splice(i, 1); continue; } const im = tranh(D.im); if (!im) continue; if (D.gon) { const w = D.w * q.z * (0.3 + 0.7 * (1 - (1 - u) ** 2)), h = w * 0.43; g.globalAlpha = 0.85 * Math.min(1, u * 8) * (1 - u) ** 0.8; g.drawImage(im, q.x - w / 2, q.y - h / 2, w, h); continue; } const cw = im.width / 4, ch = im.height / 4, f = Math.min(15, Math.floor(u * 16)), w = D.w * q.z, h = w * ch / cw; g.globalAlpha = 1; if (D.xo) { g.save(); g.translate(q.x, q.y); g.scale(q.lat, 1); g.rotate(-q.ng); g.drawImage(im, (f % 4) * cw, (f >> 2) * ch, cw, ch, -w * D.cx, -h * D.cy, w, h); g.restore(); } else g.drawImage(im, (f % 4) * cw, (f >> 2) * ch, cw, ch, q.x - w * D.cx, q.y - h * D.cy, w, h); } g.restore();

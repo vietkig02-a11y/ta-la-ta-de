@@ -5,20 +5,22 @@
 //  · Người xác nhận sau gửi hàng vào giữ hộ (o.gdp) rồi mới báo; bên kia nhận xong báo lại. Rớt mạng giữa chừng: gặp lại nhau là tự hỏi và xong nốt, không mất món nào
 //  · Đạo hữu máy: đưa món cần bán, họ trả bạc theo giá chợ; đưa bạc mà không đòi gì thì họ cũng nhận
 // ============================================================
-import { W, H, bus, input, gfx } from './core.js?v=655139';
-import { ui, button, toast, note, portrait } from './ui.js?v=655139';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { askLine } from './olnhap.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { toOne, onNet, moi, peer, netOn } from './olnet.js?v=655139';
-import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=655139';
-import { ogLines } from './olgear.js?v=655139';
-import { olBranch } from './oldata.js?v=655139';
-import { moThe } from './olthe.js?v=655139';
-import { tach } from './olngu.js?v=655139';
+import { gioSv } from './olgio.js?v=685508';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus, input, gfx } from './core.js?v=685508';
+import { ui, button, toast, note, portrait } from './ui.js?v=685508';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=685508';
+import { save, saveGap } from './quest.js?v=685508';
+import { askLine } from './olnhap.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { toOne, onNet, moi, peer, netOn } from './olnet.js?v=685508';
+import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=685508';
+import { ogLines } from './olgear.js?v=685508';
+import { olBranch } from './oldata.js?v=685508';
+import { moThe } from './olthe.js?v=685508';
+import { tach } from './olngu.js?v=685508';
 
-const G = () => globalThis.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN'), O = 8, rid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+const G = () => KIN.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN'), O = 8, rid = () => Math.random().toString(36).slice(2, 9) + gioSv().toString(36).slice(-3);
 let D = null;   // bàn đang mở: { id, n, cls, bot, tid, A: phần của mình, B: phần của người kia }
 const ban = () => ({ L: [], bac: 0, khoa: 0, ok: 0, v: 0 }), goi = X => ({ L: X.L.map(h => h.k === 'g' ? { k: 'g', it: { ...h.it, _m: undefined }, n: 1 } : { k: h.k, id: h.id, n: h.n }), bac: X.bac }), dau = X => X.L.map(h => (h.k === 'g' ? 'g' + JSON.stringify([h.it.slot, h.it.t, h.it.q, h.it.lv, h.it.rl]) : h.k + h.id) + '×' + h.n).join('|') + '$' + X.bac;
 const hop = (a, b) => { let h = 7; for (const c of a + '#' + b) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return h; };
@@ -53,19 +55,19 @@ function xacNhan(game) {
   if (!D || !D.A.khoa || !D.B.khoa) return; const e = kiem(game, D.A, D.B); if (e) return toast(e, false); if (D.bot) { if (!rut(game, D.A)) return toast('Trong túi không còn đủ món đã bày.', false); nop(game, D.B); return tk(game); }
   D.A.ok = 1; if (!D.B.ok) { toOne(D.id, 'gdc', { t: D.tid, ok: 1 }); return; }
   // mình là người xác nhận sau: gửi hàng vào giữ hộ rồi báo
-  const o = game.state.ol, A = goi(D.A), B = goi(D.B); if (!rut(game, D.A)) return toast('Trong túi không còn đủ món đã bày.', false); o.gdp = { t: D.tid, id: D.id, n: D.n, A, B, at: Date.now() }; save(game.state); D.cho = 1; toOne(D.id, 'gdx', { t: D.tid, h: hop(dau(D.A), dau(D.B)) }, () => toast('Bên kia rớt mạng. Hàng đang được giữ hộ, gặp lại sẽ tự xong.', false));
+  const o = game.state.ol, A = goi(D.A), B = goi(D.B); if (!rut(game, D.A)) return toast('Trong túi không còn đủ món đã bày.', false); o.gdp = { t: D.tid, id: D.id, n: D.n, A, B, at: gioSv() }; saveGap(game.state); D.cho = 1; toOne(D.id, 'gdx', { t: D.tid, h: hop(dau(D.A), dau(D.B)) }, () => toast('Bên kia rớt mạng. Hàng đang được giữ hộ, gặp lại sẽ tự xong.', false));
 }
 function nhan(game, from, d) {   // bên kia đã giữ hộ hàng của họ: tới lượt mình giao
   const o = game.state.ol; if ((o.gdd || []).includes(d.t)) return toOne(from, 'gdy', { t: d.t, ok: 1 }); if (!D || D.id !== from || D.tid !== d.t || !D.A.ok || hop(dau(D.B), dau(D.A)) !== d.h || kiem(game, D.A, D.B) || !rut(game, D.A)) { toOne(from, 'gdy', { t: d.t, ok: 0 }); if (D && D.id === from) { D.A.ok = D.B.ok = D.A.khoa = D.B.khoa = 0; toast('Giao dịch không khớp, hãy khóa lại.', false); } return; }
   nop(game, D.B); o.gdd = [...(o.gdd || []).slice(-30), d.t]; toOne(from, 'gdy', { t: d.t, ok: 1 }); tk(game);
 }
 function xong(game, from, d) {
-  const o = game.state.ol, P = o.gdp; if (!P || P.t !== d.t || P.id !== from) return; delete o.gdp; if (d.ok) { nop(game, P.B); if (D && D.tid === d.t) return tk(game); toast(`Giao dịch dở với ${P.n} đã xong.`, true); } else { nop(game, P.A); if (D && D.tid === d.t) { D.cho = 0; D.A.ok = D.B.ok = D.A.khoa = D.B.khoa = 0; } toast('Bên kia không đủ điều kiện, hàng đã trả về túi.', false); } save(game.state);
+  const o = game.state.ol, P = o.gdp; if (!P || P.t !== d.t || P.id !== from) return; delete o.gdp; if (d.ok) { nop(game, P.B); if (D && D.tid === d.t) return tk(game); toast(`Giao dịch dở với ${P.n} đã xong.`, true); } else { nop(game, P.A); if (D && D.tid === d.t) { D.cho = 0; D.A.ok = D.B.ok = D.A.khoa = D.B.khoa = 0; } toast('Bên kia không đủ điều kiện, hàng đã trả về túi.', false); } saveGap(game.state);
 }
-function tk(game) { const o = game.state.ol; o.ach.gd = (o.ach.gd || 0) + 1; note(`Giao dịch với ${D.n} thành công`, [255, 226, 138]); bus.emit('sfx', 'bac'); bus.emit('ol_trade'); D = null; if (ui.panel === 'olgd') ui.panel = null; save(game.state); }
+function tk(game) { const o = game.state.ol; o.ach.gd = (o.ach.gd || 0) + 1; note(`Giao dịch với ${D.n} thành công`, [255, 226, 138]); bus.emit('sfx', 'bac'); bus.emit('ol_trade'); D = null; if (ui.panel === 'olgd') ui.panel = null; saveGap(game.state); }
 bus.on('ol_peer', p => { const g = G(), P = g && g.state && g.state.ol && g.state.ol.gdp; if (P && p.id === P.id) toOne(p.id, 'gdq', P.t); });
 // quá 3 ngày bên kia không quay lại: hàng về túi
-let kt = 5; HX.tick.push((g, dt) => { if ((kt -= dt) > 0) return; kt = 60; const P = g.state.ol && g.state.ol.gdp; if (P && !D && Date.now() - P.at > 3 * 864e5) { delete g.state.ol.gdp; nop(g, P.A); toast(`Hàng giữ hộ trong giao dịch với ${P.n} đã trả về túi.`, false); save(g.state); } });
+let kt = 5; HX.tick.push((g, dt) => { if ((kt -= dt) > 0) return; kt = 60; const P = g.state.ol && g.state.ol.gdp; if (P && !D && gioSv() - P.at > 3 * 864e5) { delete g.state.ol.gdp; nop(g, P.A); toast(`Hàng giữ hộ trong giao dịch với ${P.n} đã trả về túi.`, false); save(g.state); } });
 
 // ---------- đạo hữu máy ----------
 function may() {
@@ -98,5 +100,5 @@ function ben(ctx, game, X, x, y, w, nm, cls, me) {
   const s = 58, g = (w - 32 - O / 2 * 122) / 3; for (let i = 0; i < O; i++) { const cx = x + 16 + (i % 4) * (122 + g), cy = y + 54 + (i >> 2) * 66, q = X.L[i]; if (!q) { ctx.strokeStyle = 'rgba(217,181,106,0.3)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.strokeRect(cx + 0.5, cy + 0.5, s, s); ctx.setLineDash([]); continue; } hIcon(ctx, q, cx, cy, s); haiDong(ctx, hTen({ ...q, n: 1 }), cx + s + 6, cy + 14, 122 + g - s - 10, hCol(q)); txt(ctx, q.k === 'g' ? 'chạm để xem' : `×${fmt(q.n)}`, cx + s + 6, cy + 52, 12, INK, { max: 122 + g - s - 10 }); ui.buttons.push({ x: cx, y: cy, w: 118 + g, h: s, onClick: () => { if (me && !D.cho) { X.L.splice(i, 1); doi(); } else if (q.k === 'g') moThe(q.it, { br: olBranch(game.state.ol), worn: [] }); else toast(`${hTen(q)}: ${hMo(q)}`, true); } }); }
   txt(ctx, 'Bạc', x + 16, y + 210, 16, GOLD, { bold: true }); txt(ctx, fmt(X.bac), x + 60, y + 211, 20, '#ffd76a', { bold: true }); if (me) button(ctx, 'Đặt bạc', x + w - 128, y + 188, 112, 32, () => { if (D.cho) return; askLine({ title: 'Đưa bao nhiêu bạc?', note: `Đang có ${fmt(game.state.ol.gold)} bạc.`, def: String(X.bac || ''), max: 12, num: 1, ok: 'Đặt' }, v => { X.bac = Math.max(0, Math.min(game.state.ol.gold, Math.floor(+v || 0))); doi(); }); }, { size: 14 }); else if (D.lead) txt(ctx, `“${D.lead}”`, x + w - 16, y + 210, 13, '#bfe8c0', { align: 'right', max: w - 200 });
 }
-globalThis.__olGd = () => D;
+KIN.__olGd = () => D;
 void ogLines;

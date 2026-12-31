@@ -6,28 +6,30 @@
 //  · Mỗi ngày 2 chuyến (Mảnh Bản Đồ Bí Cảnh cho thêm chuyến). Rút lui mang về đủ, ngã xuống mang về một nửa. Đang đi dở thì thoát ra vào lại vẫn còn
 //  Dữ liệu: olbcd.js · phòng đánh dựng trên bộ công cụ của olinst.js
 // ============================================================
-import { W, H, bus } from './core.js?v=655139';
-import { addText, addFx, fx, MAU_ST } from './combat.js?v=655139';
-import { ui, button, toast } from './ui.js?v=655139';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=655139';
-import { art, cell, cover } from './olart.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { atlases } from './entities.js?v=655139';
-import { olMobGold, olBranch, OL_BRLV } from './oldata.js?v=655139';
-import { olRefresh } from './online.js?v=655139';
-import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=655139';
-import { klMark } from './olketlieu.js?v=655139';
-import { skImg, skStrike } from './olskfx.js?v=655139';
-import { ccSet } from './olcc.js?v=655139';
-import { askBox } from './olbao.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { addDiem, daoIcon, PT_NAME } from './oldv.js?v=655139';
-import { hiemThuong } from './olpham.js?v=655139';
-import { CB, CB_COL, CB_R, NG, BC, AFX, EV, EV_ID, NH, NH_ID, SINH, KHAC, QUAI, QUAI_N } from './olbcd.js?v=655139';
-import { tach } from './olngu.js?v=655139';
+import { gioSv } from './olgio.js?v=685508';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus } from './core.js?v=685508';
+import { addText, addFx, fx, MAU_ST } from './combat.js?v=685508';
+import { ui, button, toast } from './ui.js?v=685508';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=685508';
+import { art, cell, cover } from './olart.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { atlases } from './entities.js?v=685508';
+import { olMobGold, olBranch, OL_BRLV } from './oldata.js?v=685508';
+import { olRefresh } from './online.js?v=685508';
+import { instKit, actState, reward, instLeave, DAILY } from './olinst.js?v=685508';
+import { klMark } from './olketlieu.js?v=685508';
+import { skImg, skStrike } from './olskfx.js?v=685508';
+import { ccSet } from './olcc.js?v=685508';
+import { askBox } from './olbao.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { addDiem, daoIcon, PT_NAME } from './oldv.js?v=685508';
+import { hiemThuong } from './olpham.js?v=685508';
+import { CB, CB_COL, CB_R, NG, BC, AFX, EV, EV_ID, NH, NH_ID, SINH, KHAC, QUAI, QUAI_N } from './olbcd.js?v=685508';
+import { tach } from './olngu.js?v=685508';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, go, finish, raise, banner, foes, spot, mob, marksTick, head } = K;
-const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), TAU = Math.PI * 2, pc = v => Math.round(v * 100) + '%';
+const G = () => KIN.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), TAU = Math.PI * 2, pc = v => Math.round(v * 100) + '%';
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const pick = (r, L) => { let s = L.reduce((a, q) => a + q[1], 0) * r(); for (const q of L) if ((s -= q[1]) < 0) return q[0]; return L[0][0]; };
 DAILY.bc = 2; export const BC_LV = 20, bcOf = o => o.bc || (o.bc = { win: {}, best: {}, cb: {}, n: 0 });
@@ -49,10 +51,10 @@ function veDuong(seed) {
 // ---------- chuyến đi ----------
 const run = o => o && o.bc && o.bc.run, theme = R => BC.find(b => b.id === R.th) || BC[0], hc = (R, i) => R.cb.includes(i);
 export function bcStart(game, th) {
-  if (globalThis.__olCamAo && globalThis.__olCamAo(game)) return;
+  if (KIN.__olCamAo && KIN.__olCamAo(game)) return;
   const o = game.state.ol, S = bcOf(o), T = BC.find(b => b.id === th); if (run(o)) return bcResume(game); if (o.lv < T.lv) return toast(`${T.n} mở từ cấp ${T.lv}.`, false); if (game._inst || game._dg || game._kiep) return toast('Đang bận, chưa vào được.', false);
   if (!luot(o)) { if (!((o.items.bcve || 0) > 0)) return toast('Hôm nay đã đi đủ 2 chuyến. Mảnh Bản Đồ Bí Cảnh cho thêm một chuyến.', false); o.items.bcve--; } else actState(o).bc++;
-  const seed = Math.floor(Math.random() * 2147483647); S.n++; S.run = { th, lv: o.lv, seed, map: veDuong(seed), at: null, done: [], hp: 1, qi: 1, cb: [], chau: 40, f: {}, hen: [], ng: [], bf: {}, kills: 0, step: 'map', bag: { exp: 0, gold: 0, stone: 0, gems: 0, items: {}, gear: [] }, log: [], t0: Date.now() }; save(game.state); vao(game);
+  const seed = Math.floor(Math.random() * 2147483647); S.n++; S.run = { th, lv: o.lv, seed, map: veDuong(seed), at: null, done: [], hp: 1, qi: 1, cb: [], chau: 40, f: {}, hen: [], ng: [], bf: {}, kills: 0, step: 'map', bag: { exp: 0, gold: 0, stone: 0, gems: 0, items: {}, gear: [] }, log: [], t0: gioSv() }; save(game.state); vao(game);
 }
 export const bcResume = game => { const o = game.state.ol; if (!run(o)) return; if (game._inst || game._dg || game._kiep) return toast('Đang bận, chưa vào được.', false); vao(game, 1); };
 function vao(game, lai) { const R = run(game.state.ol), T = theme(R); for (const n of [T.bg, 'olu_cobao', 'olu_bcnut', 'olu_kyngo']) art(n); for (const m of [...T.mob, ...T.tinh, T.boss]) { const A = atlases[m[0]]; if (A && A.need) A.need(); } if (R.step === 'fight' && lai) R.hp = Math.max(0.12, R.hp - 0.1); begin(game, { kind: 'bc', scene: R.step === 'fight' ? phong(R) : T.rooms[0], noPill: 1, ph: 'map', zones: [], hen: [] }); }

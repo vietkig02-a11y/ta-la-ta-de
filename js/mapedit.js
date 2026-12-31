@@ -2,15 +2,16 @@
 //  · Vật cản: tô từng ô 4px — "Chặn" (đỏ đậm), "Mở đường" (xanh lá), "Tẩy" (bỏ chỉnh tay, trả về như gốc)
 //  · Mô hình: đặt cây cối, nhà cửa, đồ vật (20 mô hình pixel + mô hình có sẵn của bản đồ), kéo để dời, ẩn/xóa
 //  · Lưu ngay vào trình duyệt (localStorage) → mở game trên cùng trình duyệt là thấy; bật "Tự lưu vào game" thì sửa tới đâu đăng tới đó cho mọi người (medang.js)
-import { assets } from './core.js?v=655139';
-import { SCENES, NPC_SPOTS } from './data.js?v=655139';
-import { colGrid, colReset, CS } from './olcol.js?v=655139';
-import { ME_KEY, mapEdit, decodeEdit, encodeEdit, goi, meSan, taiDang, danhMuc } from './mapedits.js?v=655139';
-import { TAO, coKhoa, boKhoa, thuKhoa, xepDang, cho } from './medang.js?v=655139';
-import { PXN } from './pxnprops.js?v=655139';
-import { LIBSZ } from './pxmap.js?v=655139';
-import './olpxmap.js?v=655139';
-import { drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { assets } from './core.js?v=685508';
+import { SCENES, NPC_SPOTS } from './data.js?v=685508';
+import { colGrid, colReset, CS } from './olcol.js?v=685508';
+import { ME_KEY, mapEdit, decodeEdit, encodeEdit, goi, meSan, taiDang, danhMuc } from './mapedits.js?v=685508';
+import { TAO, coKhoa, boKhoa, thuKhoa, xepDang, cho } from './medang.js?v=685508';
+import { PXN } from './pxnprops.js?v=685508';
+import { LIBSZ } from './pxmap.js?v=685508';
+import './olpxmap.js?v=685508';
+import { drawPathEdge, isRock, outlined, drawOutlines } from './edgefx.js?v=685508';
 
 const $ = (t, a = {}, ...ch) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === 'on') for (const [ev, f] of Object.entries(v)) e.addEventListener(ev, f); else if (k === 'style') e.style.cssText = v; else if (k in e) e[k] = v; else e.setAttribute(k, v); } for (const c of ch) e.append(c); return e; };
 const NAMES = { ol_tinhcoc: 'Uyên Ương Tình Cốc (đạo lữ)', ol_vodai: 'Võ Đài (ghép đấu)', ol_sonchien: 'Song Sơn Chiến Địa (công thủ sơn)', ol_vangioi: 'Vạn Giới Chiến Trường (liên server)', ol_vg_thanh: 'Thanh Long Vực', ol_vg_bach: 'Bạch Hổ Vực', ol_vg_chu: 'Chu Tước Vực', ol_vg_huyen: 'Huyền Vũ Vực', ol_vg_ky: 'Kỳ Lân Vực', ol_voluat: 'Vô Luật Thành (5–35)', ol_huyetnhai: 'Huyết Nhai (40–70)', ol_tula: 'Tu La Vực (75–100)', ol_danha: 'Đan Hà Cốc (ẩn môn)', ol_vantran: 'Vạn Trận Tông (ẩn môn)', ol_phuhoa: 'Phù Hoa Cảnh (ẩn môn)', ol_thanminh: 'Thần Minh Đài', ol_tamkinh: 'Tâm Kính Hư Không', ol_phungoc: 'Vạn Phù Ngọc Uyên (phù, ngọc)', ol_manhoang: 'Man Hoang (61–65)', ol_hoangtuyen: 'Hoàng Tuyền (66–70)', ol_bangviem: 'Băng Hỏa (71–75)', ol_thienco: 'Thiên Cơ (76–80)', ol_tinhha: 'Tinh Hà (81–85)', ol_dangtien: 'Đăng Tiên Đài (86–90)', ol_tiencung: 'Tiên Cung (tiên thành)', ol_bonglai: 'Bồng Lai (91–95)', ol_daotri: 'Dao Trì (96–100)', ol_tienlo: 'Đăng Tiên Lộ', ol_loitrach: 'Lôi Trạch (41–44)', ol_huyethai: 'Huyết Hải (45–47)', ol_thienkiep: 'Chiến Trường (48–50)', ol_tienkhu: 'Tiên Khư (51–60)', ol_thuongthanh: 'Thượng Thành (tiên giới)', ol_duocvien: 'Dược Viên (51–53)', ol_vanhai: 'Vân Hải (54–55)', ol_longuyen: 'Long Uyên (56–57)', ol_loidai: 'Lôi Đài (58–60)', ol_cho: 'Chợ giao dịch', ol_phudao: 'Phù Đảo (31–34)', ol_kiemtrung: 'Kiếm Trủng (33–36)', ol_diacung: 'Địa Cung (35–38)', ol_mavuc: 'Ma Vực (37–40)', ol_matinh: 'Ma Tình Tông', ol_vanson: 'Vân Sơn Thành', ol_hauson: 'Hậu Sơn', ol_quanhung: 'Quần Hùng', ol_haigiac: 'Hải Giác', ol_luanvo: 'Luận Võ Đài', ol_vanthu: 'Vạn Thú Lâm', ol_umminh: 'U Minh Trạch', ol_hoadiem: 'Hỏa Diệm', ol_lacduong: 'Lạc Dương Đế Thành', ol_kimlang: 'Kim Lăng', ol_thienkiem: 'Thiên Kiếm Sơn Thành', ol_vanyeu: 'Vạn Yêu Cốc', ol_vandao: 'Vấn Đạo Tông', ol_thaihuyen: 'Thái Huyền Môn', ol_quylinh: 'Quy Linh Tự', ol_honghoa: 'Hồng Hoa Cung', ol_truclam: 'Vạn Trúc Lâm', ol_bangphong: 'Băng Phong Cốc', ol_hoangmac: 'Hoang Mạc Cổ Thành' };
@@ -64,7 +65,7 @@ function rebuild() {
     else if (G.S[k]) { d[k * 4] = 255; d[k * 4 + 1] = 40; d[k * 4 + 2] = 40; d[k * 4 + 3] = 110; } }
   og.putImageData(I, 0, 0); draw();
 }
-globalThis.__mapEditGrid = (sc, cw, ch) => (st.sc && sc.id === st.id && cw === st.cw && ch === st.ch ? st.E : null);
+KIN.__mapEditGrid = (sc, cw, ch) => (st.sc && sc.id === st.id && cw === st.cw && ch === st.ch ? st.E : null);
 
 // ---------- lưu / xuất ----------
 function snapshot() { const has = st.E.some(v => v); return { ...(hasOl(st.ol) ? { ol: st.ol } : {}), v: 1, t: Date.now(), np: st.def.props.length, ...(st.def.tileMap ? { tm: st.def.tileMap } : {}), cw: st.cw, ch: st.ch, e: has ? encodeEdit(st.E, st.cw, st.ch) : null, props: st.add.map(p => ({ img: p.img, x: Math.round(p.x), y: Math.round(p.y), s: p.s, ...(p.col ? { col: p.col } : {}), ...(p.nofade ? { nofade: true } : {}) })), hide: [...st.hide].sort((a, b) => a - b) }; }
@@ -84,7 +85,7 @@ async function importFile(f) {
 // ---------- mở bản đồ ----------
 async function openMap(id) {
   st.id = id; const def = st.def = SCENES[id]; msg('Đang tải ' + (NAMES[id] || id) + '…');
-  if ((def.tileMap || def.codeMap) && !def._cg && globalThis.__cgBuild) { await need(Object.keys(LIBSZ)); globalThis.__cgBuild(def, id); }   // bản đồ ghép ô: dựng nền + thả mô hình kho trước khi mở
+  if ((def.tileMap || def.codeMap) && !def._cg && KIN.__cgBuild) { await need(Object.keys(LIBSZ)); KIN.__cgBuild(def, id); }   // bản đồ ghép ô: dựng nền + thả mô hình kho trước khi mở
   await need([def.groundArt, ...(def.sky ? [def.sky.im] : []), def.colMask, def.roadMask, ...def.props.map(p => p.img), ...PXN.map(p => p.k)]);
   st.cw = Math.ceil(def.w / CS); st.ch = Math.ceil(def.h / CS); st.E = new Uint8Array(st.cw * st.ch); st.add = []; st.hide = new Set(); st.sel = null; st.undo = []; st.redo = []; st.ol = newOl(); st.line = null;
   await meSan; await taiDang(id); let S = mapEdit(id);

@@ -2,16 +2,17 @@
 // NHẠC THEO NƠI ĐANG ĐỨNG VÀ BẢNG ÂM THANH (bản Online): mỗi loại bản đồ một bài (bảng NHAC bên dưới), độ kiếp thì đổi sang nhạc chiến
 //  Bảng Âm thanh mở bằng nút tròn dưới bản đồ nhỏ, hoặc nút góc dưới phải ở màn đầu: tắt riêng nhạc, riêng hiệu ứng, riêng từng loại. Các loại khai báo ở olamloai.js
 // ============================================================
-import { W, H, input, bus } from './core.js?v=655139';
-import { audio, tatHet, datAm, datLoai } from './sfx.js?v=655139';
-import { NHAC_LOAI, TIENG_LOAI, nhomBat } from './olamloai.js?v=655139';
-import { gocNhac, nhacDang, amNguon } from './amgoc.js?v=655139';
-import './olamkiep.js?v=655139';
-import './amco.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { ui, button, toast } from './ui.js?v=655139';
-import { OL_MAPS, OL_SAFE, olBase, olRoom } from './oldata.js?v=655139';
-import { panel, txt, INK, GOLD, DIM } from './olui.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, input, bus } from './core.js?v=685508';
+import { audio, tatHet, datAm, datLoai } from './sfx.js?v=685508';
+import { NHAC_LOAI, TIENG_LOAI, nhomBat } from './olamloai.js?v=685508';
+import { gocNhac, nhacDang, amNguon } from './amgoc.js?v=685508';
+import './olamkiep.js?v=685508';
+import './amco.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { ui, button, toast } from './ui.js?v=685508';
+import { OL_MAPS, OL_SAFE, olBase, olRoom } from './oldata.js?v=685508';
+import { panel, txt, INK, GOLD, DIM } from './olui.js?v=685508';
 
 // ---- NHẠC NỀN THEO BẢN ĐỒ (tệp assets/sfx/<tên>.mp3) ----
 //  · thành, tông môn (OL_SAFE)                     → bgm_thanh     đàn cổ phong, thong thả
@@ -34,12 +35,12 @@ const doiNhac = g => {
   const kiep = g && g._kiep, now = performance.now(); if (THU && nhacDang()[0] === THU.bai && !THU.keu) { THU.keu = 1; THU.t = now + 15000; } if (THU && (kiep || now > THU.t || !nhomBat('M') || (ui.panel !== 'olam' && !ui.amDau))) dungThu();
   if (THU) gocNhac('title', THU.bai, THU.id, true); else gocNhac(kiep ? 'kiep' : 'title', ...(g && g.mode === 'play' ? nhacCua(g) : []));
 };
-function dungThu() { const b = THU && THU.bai; THU = null; if (b === 'k_nhac_loi') setTimeout(() => { const A = amNguon(), g = globalThis.__tldGame; if (A && !THU && !(g && g._kiep)) A.bo(b); }, 2500); }
+function dungThu() { const b = THU && THU.bai; THU = null; if (b === 'k_nhac_loi') setTimeout(() => { const A = amNguon(), g = KIN.__tldGame; if (A && !THU && !(g && g._kiep)) A.bo(b); }, 2500); }
 HX.tick.push(doiNhac);
 
 // ---------- BẢNG ÂM THANH ----------
 let KEOT = null;   // thanh đang kéo
-const dong = () => { ui.panel = null; ui.amDau = 0; KEOT = null; dungThu(); doiNhac(globalThis.__tldGame); };
+const dong = () => { ui.panel = null; ui.amDau = 0; KEOT = null; dungThu(); doiNhac(KIN.__tldGame); };
 const tieng = n => bus.emit('sfx', { n, thu: 1 });
 const VOL = { M: 'vM', S: 'vS' };
 function doiNhom(k, on = !nhomBat(k)) {
@@ -80,7 +81,7 @@ function nhom(ctx, k, ten, L, x, y, w, h, rh) {
 }
 export function drawAmPanel(ctx) {
   const w = 1080, h = 656, x = W / 2 - w / 2, y = H / 2 - h / 2 + 4, q = dangNhanh(); ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H); if (ui.amDau) { ui.buttons.push({ x: 0, y: 0, w: W, h: H, onClick: () => {} }); if (input.hit('escape')) dong(); }
-  doiNhac(globalThis.__tldGame); panel(ctx, x, y, w, h, { alpha: 0.97 }); txt(ctx, 'Âm thanh', x + 26, y + 44, 26, GOLD, { bold: true }); button(ctx, '✕', x + w - 56, y + 13, 42, 36, dong, { size: 17 });
+  doiNhac(KIN.__tldGame); panel(ctx, x, y, w, h, { alpha: 0.97 }); txt(ctx, 'Âm thanh', x + 26, y + 44, 26, GOLD, { bold: true }); button(ctx, '✕', x + w - 56, y + 13, 42, 36, dong, { size: 17 });
   NHANH.forEach((s, i) => button(ctx, s, x + 172 + i * 210, y + 12, 200, 42, () => { nhanh(i); if (i !== 3 && i !== 2) tieng('ui_bao'); }, { size: 16, primary: q === i }));
   nhom(ctx, 'M', 'Nhạc nền', NHAC_LOAI, x + 20, y + 68, 506, 570, 62); nhom(ctx, 'S', 'Hiệu ứng', TIENG_LOAI, x + 538, y + 68, 522, 570, 53);
   if (!input.mouse.down) KEOT = null; ['Tắt bài nào thì game không tải bài đó nữa, đỡ tốn mạng.', 'Các lựa chọn này lưu trong máy, nhân vật nào cũng dùng chung.'].forEach((s, i) => txt(ctx, s, x + 38, y + 68 + 90 + 6 * 62 + 28 + i * 23, 14, DIM, { max: 470 }));

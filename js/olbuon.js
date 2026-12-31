@@ -11,31 +11,32 @@
 //  · Chủ hàng tính mọi thứ; máy khác chỉ nhận vị trí thú, máu thú, bao hàng rơi, gửi đòn đánh và lời xin nhặt. Số viên mỗi người đã mua trong giờ đi kèm hồ sơ để ai cũng tính ra cùng một kho
 //  Tranh: olu_thu_lua|lacda|bo (4 khung × 5 hướng, ô 256×224) · olu_thule (3×2 thẻ thú: vàng, đỏ) · olu_buon (4×3 biểu tượng) · olu_bg_tieu (nền bảng) · olu_np_thuong|ngoc|hacthi
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=655139';
-import { addText, addFx, pfx, fx, MAU_ST } from './combat.js?v=655139';
-import { ui, button, toast, note } from './ui.js?v=655139';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { SCENES } from './data.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { art, cell, cover } from './olart.js?v=655139';
-import { OL_MAPS, OL_SAFE } from './oldata.js?v=655139';
-import { spawnMob } from './online.js?v=655139';
-import { quaiOf } from './olquai.js?v=655139';
-import { Hero, botFit, rng, topOf } from './olbot.js?v=655139';
-import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors, cungBang } from './olnet.js?v=655139';
-import { gioSv } from './olgio.js?v=655139';
-import { themNpc } from './olnpcm.js?v=655139';
-import { findPath, walkable } from './olnav.js?v=655139';
-import { skPreloadFar } from './olskfx.js?v=655139';
-import { askBox } from './olbao.js?v=655139';
-import { setKhu } from './olcity.js?v=655139';
-import { tach } from './olngu.js?v=655139';
-import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua, camAo } from './olnghe.js?v=655139';
-import { so } from './olwdiem.js?v=655139';
-import { OL_BOT, coBot } from './olcfg.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus, gfx } from './core.js?v=685508';
+import { addText, addFx, pfx, fx, MAU_ST } from './combat.js?v=685508';
+import { ui, button, toast, note } from './ui.js?v=685508';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { SCENES } from './data.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { art, cell, cover } from './olart.js?v=685508';
+import { OL_MAPS, OL_SAFE } from './oldata.js?v=685508';
+import { spawnMob } from './online.js?v=685508';
+import { quaiOf } from './olquai.js?v=685508';
+import { Hero, botFit, rng, topOf } from './olbot.js?v=685508';
+import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors, cungBang } from './olnet.js?v=685508';
+import { gioSv } from './olgio.js?v=685508';
+import { themNpc } from './olnpcm.js?v=685508';
+import { findPath, walkable } from './olnav.js?v=685508';
+import { skPreloadFar } from './olskfx.js?v=685508';
+import { askBox } from './olbao.js?v=685508';
+import { setKhu } from './olcity.js?v=685508';
+import { tach } from './olngu.js?v=685508';
+import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua, camAo } from './olnghe.js?v=685508';
+import { so } from './olwdiem.js?v=685508';
+import { OL_BOT, coBot } from './olcfg.js?v=685508';
 
-const G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), nk = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2), tenMap = s => (SCENES[s] || {}).name || s;
+const G = () => KIN.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), nk = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2), tenMap = s => (SCENES[s] || {}).name || s;
 export const LV = 20, GIU = 45, MAT = 100, MANG = 100, DON = 150;   // cấp mở · hàng rơi: mấy giây chỉ người chở nhặt được, mấy giây thì mất · số thú mang tối đa mỗi loại · thú chịu mấy đòn
 export const HANG = {   // mua ở đâu, giá mua, giá bán lên xuống mỗi giờ, kho mỗi giờ
   lam: { n: 'Lam Ngọc', ic: 6, mua: 20000, ban: [40000, 52000], kho: 120, col: '#8fc4ff', noi: 'ol_vanson', xa: 'Gần' },
@@ -81,7 +82,7 @@ class ThuTho {   // chịu đòn theo số nhát: đánh mạnh hay nhẹ, mỗi
   hurt() {}
   trung(n, src, id) { if (this.dead) return false; this.dau = now(); if (src && src.isHero) src.trungT = now(); this.hp -= n; addText(this.x + rand(-20, 20), this.y - 110, `−${n}`, MAU_ST.dich, 15); if (this.hp <= 0) { this.hp = 0; this.dead = true; this.guc(id); } return true; }
 }
-globalThis.__olXeDmg = (t, amount, src, o = {}) => { if (!t.trung || o.dot || o.pet || o.pb) return false; if (o.roll) { const S = o.roll._xe || (o.roll._xe = new Set()); if (S.has(t)) return true; S.add(t); } bus.emit('sfx', { n: 'quyen_trung', x: t.x, y: t.y, v: 0.5 }); return t.trung(1, src, null); };
+KIN.__olXeDmg = (t, amount, src, o = {}) => { if (!t.trung || o.dot || o.pet || o.pb) return false; if (o.roll) { const S = o.roll._xe || (o.roll._xe = new Set()); if (S.has(t)) return true; S.add(t); } bus.emit('sfx', { n: 'quyen_trung', x: t.x, y: t.y, v: 0.5 }); return t.trung(1, src, null); };
 
 // ---------- CHUYẾN CỦA MÌNH ----------
 const ngoai = game => game._inst || game._dg || game._kiep, khuOf = o => o.khu || 1, cho = c => THU[c.k].so - tong(c);
@@ -93,15 +94,15 @@ function bo(game) { if (C) for (const a of C.bi) game.enemies = game.enemies.fil
 let CATT = 0;
 export function dungThu(game, k) {
   const o = game.state.ol, b = ST(o), v = vaiCua(o), p = game.player; if (!p || p.dead || ngoai(game)) return; if (C) return catThu(game); if (!v) return toast('Mặc áo Thương Nhân, Cướp hoặc Bảo Tiêu rồi mới dắt thú được.', false); if (!o6(game)) return toast('Thú thồ chỉ dắt được trên đường buôn và trong thành (Khu 6).', false); if (!(thuKeo(o)(k) > 0)) return toast(`Hết ${THU[k].n}. Mua ở Thương Hội, Ngọc Thương hoặc Hắc Thị.`, false);
-  o.items['thu_' + k]--; const w = (b.thg || {})[k], hp = w ? Math.min(DON, w[0] + Math.floor((Date.now() - w[1]) / 4000)) : DON; if (w) delete b.thg[k]; let X = p.x - 80, Y = p.y + 10; for (let i = 0; i < 10 && !walkable(game.scene, X, Y, true); i++) { X = p.x + rand(-90, 90); Y = p.y + rand(-30, 50); }
+  o.items['thu_' + k]--; const w = (b.thg || {})[k], hp = w ? Math.min(DON, w[0] + Math.floor((gioSv() - w[1]) / 4000)) : DON; if (w) delete b.thg[k]; let X = p.x - 80, Y = p.y + 10; for (let i = 0; i < 10 && !walkable(game.scene, X, Y, true); i++) { X = p.x + rand(-90, 90); Y = p.y + rand(-30, 50); }
   b.c = { v, k, L: [], von: 0, sid: game.scene.id, khu: khuOf(o), x: Math.round(X), y: Math.round(Y), hp }; dung(game, b.c); addFx('mist', X, Y - 30, { life: 0.6 }); addFx('ring', X, Y - 10, { color: '#ffd76a', life: 0.5 }); bus.emit('sfx', k === 'bo' ? 'bo' : k === 'lua' ? 'lua' : 'lac_da'); if (ui.panel) ui.panel = null; save(game.state);
 }
 export function catThu(game) {
   if (!C) return; const c = C.s, o = game.state.ol, b = ST(o), n = tong(c); if (!cung(game, c)) return toast(`${THU[c.k].n} đang ở ${tenMap(c.sid)}, tới đó mới cất được.`, false);
   if (n && !(CATT > now())) { CATT = now() + 3000; return toast(`Trên lưng còn ${n} viên: bấm lần nữa là cất thú, hàng rơi hết ra đất.`, false); } CATT = 0;
-  if (n) { roi(c.L, C.a.x, C.a.y, 'ta', c.v); bus.emit('sfx', 'roi_hang'); } o.items['thu_' + c.k] = Math.min(MANG, (o.items['thu_' + c.k] || 0) + 1); if (C.a.hp < DON) (b.thg = b.thg || {})[c.k] = [Math.round(C.a.hp), Date.now()]; addFx('mist', C.a.x, C.a.y - 30, { life: 0.6 }); bus.emit('sfx', { n: 'luot', v: 0.7 }); game._olRoute = null; globalThis.__autoMove = null; bo(game); guiBao();
+  if (n) { roi(c.L, C.a.x, C.a.y, 'ta', c.v); bus.emit('sfx', 'roi_hang'); } o.items['thu_' + c.k] = Math.min(MANG, (o.items['thu_' + c.k] || 0) + 1); if (C.a.hp < DON) (b.thg = b.thg || {})[c.k] = [Math.round(C.a.hp), gioSv()]; addFx('mist', C.a.x, C.a.y - 30, { life: 0.6 }); bus.emit('sfx', { n: 'luot', v: 0.7 }); game._olRoute = null; KIN.__autoMove = null; bo(game); guiBao();
 }
-globalThis.__olDungThu = (game, k) => dungThu(game, k);
+KIN.__olDungThu = (game, k) => dungThu(game, k);
 export function muaThu(game, k, n) {
   const o = game.state.ol, T = THU[k], co = thuKeo(o)(k); if (o.lv < LV) return toast(`Cần cấp ${LV}.`, false); if (!ganBan(game)) return toast('Tới gần Thương Hội, Ngọc Thương hoặc Hắc Thị mà mua.', false); n = Math.min(n, MANG - co); if (n <= 0) return toast(`Mang tối đa ${MANG} con mỗi loại.`, false); if (o.gold < T.gia * n) return toast(`Cần ${fmt(T.gia * n)} bạc.`, false);
   o.gold -= T.gia * n; o.items['thu_' + k] = co + n; bus.emit('sfx', 'bac'); bus.emit('sfx', { n: k === 'bo' ? 'bo' : k === 'lua' ? 'lua' : 'lac_da', d: 0.15, v: 0.7 }); toast(`+${n} ${T.n}`, true); save(game.state);
@@ -118,11 +119,11 @@ function theo(game, dt) {
   C.gan = !C.dung && Math.hypot(p.x - a.x, p.y - a.y) < CANH;
 }
 function guc(game) {   // thú gục: mất con thú, hàng rơi ra đất; dùng con khác mà nhặt lại
-  if (!C) return; const c = C.s, a = C.a, n = tong(c); fx.shake = 9; bus.emit('sfx', 'boss_dap'); bus.emit('sfx', 'roi_hang'); addFx('shock', a.x, a.y, { life: 0.8, R: 240, col: [255, 120, 60], world: true }); addText(a.x, a.y - 150, `${THU[a.k].n} đã gục!`, '#ff8a6a', 24); if (n) roi(c.L, a.x, a.y, 'ta', c.v); game._olRoute = null; globalThis.__autoMove = null; const bi = C.bi; C.bi = []; bo(game); if (bi.length) SOT.push(...bi); guiBao(); if (n) toast(`Hàng rơi khắp đất. Dùng con thú khác nhặt lại trong ${GIU} giây, quá giờ ${c.v === 'cuop' ? 'Thương Nhân' : 'cướp'} nhặt được.`, false);
+  if (!C) return; const c = C.s, a = C.a, n = tong(c); fx.shake = 9; bus.emit('sfx', 'boss_dap'); bus.emit('sfx', 'roi_hang'); addFx('shock', a.x, a.y, { life: 0.8, R: 240, col: [255, 120, 60], world: true }); addText(a.x, a.y - 150, `${THU[a.k].n} đã gục!`, '#ff8a6a', 24); if (n) roi(c.L, a.x, a.y, 'ta', c.v); game._olRoute = null; KIN.__autoMove = null; const bi = C.bi; C.bi = []; bo(game); if (bi.length) SOT.push(...bi); guiBao(); if (n) toast(`Hàng rơi khắp đất. Dùng con thú khác nhặt lại trong ${GIU} giây, quá giờ ${c.v === 'cuop' ? 'Thương Nhân' : 'cướp'} nhặt được.`, false);
 }
 // ---------- HÀNG RƠI ----------
 const SOT = [];   // cướp máy còn nán lại sau khi thú gục
-function roi(L, x, y, cua, v) { const s = G().scene; for (const q of L) { let n = q.n; while (n > 0) { const m = Math.min(4, n); n -= m; let X = x, Y = y; for (let i = 0; i < 8; i++) { X = x + rand(-115, 115); Y = y + rand(-50, 75); if (!s || walkable(s, X, Y, true)) break; } BAO.push({ id: `${Date.now().toString(36)}${seq++}`, k: q.k, n: m, g: q.g, x: Math.round(X), y: Math.round(Y), t: now(), cua, v }); } } }
+function roi(L, x, y, cua, v) { const s = G().scene; for (const q of L) { let n = q.n; while (n > 0) { const m = Math.min(4, n); n -= m; let X = x, Y = y; for (let i = 0; i < 8; i++) { X = x + rand(-115, 115); Y = y + rand(-50, 75); if (!s || walkable(s, X, Y, true)) break; } BAO.push({ id: `${gioSv().toString(36)}${seq++}`, k: q.k, n: m, g: q.g, x: Math.round(X), y: Math.round(Y), t: now(), cua, v }); } } }
 const guiBao = () => toHere('bh', BAO.filter(q => q.cua === 'ta').slice(0, 14).map(q => [q.id, q.k, q.n, q.x, q.y, Math.round((now() - q.t) / 100), q.v === 'cuop' ? 1 : 0, q.g === 'ta' ? '' : q.g]));
 const phe = v => v === 'cuop' ? 1 : 0;   // hai phe: cướp một bên, Thương Nhân và Bảo Tiêu một bên
 // nhặt được bao này không: '' được, còn lại là lý do
@@ -228,7 +229,7 @@ let PS = null, PK = 1;
 HX.tick.push((game, dt) => {
   const sid = game.scene && game.scene.id, o = game.state.ol; if (!sid || game.scene.loading || !game.player || !o) return; const b = ST(o); if (b.c && (!C || C.s !== b.c)) dung(game, b.c); if (!b.c && C) C = null; const kh = khuOf(o);
   if (sid !== PS || kh !== PK) {   // vừa sang bản đồ hoặc khu khác: thú đứng gần lúc qua cổng thì đi theo
-    if (C && PS && !ngoai(game)) { const c = C.s, qua = now() - (globalThis.__olQuaCong || -1e9) < 9000; if (c.sid === PS && (c.khu || 1) === PK && C.gan && (sid === PS || qua)) { c.sid = sid; c.khu = kh; C.a.x = game.player.x - 70; C.a.y = game.player.y + 8; C.tr = []; C.dung = 0; } else if (c.sid === PS && sid !== PS) toast(`${THU[c.k].n} còn đứng ở ${tenMap(c.sid)}.`, false); }
+    if (C && PS && !ngoai(game)) { const c = C.s, qua = now() - (KIN.__olQuaCong || -1e9) < 9000; if (c.sid === PS && (c.khu || 1) === PK && C.gan && (sid === PS || qua)) { c.sid = sid; c.khu = kh; C.a.x = game.player.x - 70; C.a.y = game.player.y + 8; C.tr = []; C.dung = 0; } else if (c.sid === PS && sid !== PS) toast(`${THU[c.k].n} còn đứng ở ${tenMap(c.sid)}.`, false); }
     if (C) { C.bi = []; C.tr = []; C.cw = Math.max(C.cw, 25); } SOT.length = 0; BAO = BAO.filter(q => q.cua === 'ta' && sid === PS); RX.clear(); if (D) D = null; NGDI = []; nw = 4; dw = 6; PS = sid; PK = kh;
   }
   if (C && !ngoai(game)) { const c = C.s; if (cung(game, c)) { theo(game, dt); if (C) { c.x = Math.round(C.a.x); c.y = Math.round(C.a.y); c.hp = Math.round(C.a.hp); if (tong(c) && c.v !== 'cuop') { C.tt = (C.tt || 0) + dt; C.ho = C.ho || new Map(); for (const m of mates()) { const r = NET.ph && m.i.s === NET.ph.s ? NET.remotes.get(m.id) : null; if (r && !r.first && !r.dead && nk(r, C.a) < 640) { const q = C.ho.get(m.id) || { id: m.id, t: 0 }; q.t += dt; C.ho.set(m.id, q); } } }
@@ -244,30 +245,30 @@ HX.mini.push((dot, game, ic, ctx, X, Y) => { if (!game.scene || ngoai(game)) ret
 HX.lab.push((ctx, game) => { const sc = game.scene, me = game.player, mv = vaiCua(game.state.ol || {}); if (!o6(game)) return; if (mv && me && !me.dead && !me.hidden) { const [x, y] = sc.toScreen(me.x, topOf(me)); cell(ctx, 'olu_buon', 4, 3, VAI[mv].ic, x - 48, y - 4, 26); } if (!NET.on || gfx.many) return; for (const r of netActors(game)) { const v = r.i && vaiOf(r.i); if (!v) continue; const [x, y] = sc.toScreen(r.x, topOf(r)); if (x < -40 || x > W + 40) continue; cell(ctx, 'olu_buon', 4, 3, VAI[v].ic, x - 48, y - 4, 26); } });
 
 // ---------- LUẬT ĐÁNH NHAU Ở KHU 6 NGOÀI THÀNH: cướp một bên, Thương Nhân và Bảo Tiêu một bên, không cần bật PK ----------
-globalThis.__olTieuTT = o => { const v = vaiCua(o), m = ST(o).mua; return { ...(v ? { [{ cuop: 'tc', thuong: 'tx', hiep: 'th' }[v]]: 1 } : {}), ...(C && tong(C.s) ? { tl: 1 } : {}), ...(m && m.h === gio() && (m.lam || m.hong || m.kim) ? { bk: `${m.h % 1000}.${m.lam}.${m.hong}.${m.kim}` } : {}) }; };
-globalThis.__olTieuPk = id => { const g = G(); if (!g || !g.scene || !g.state || !g.state.ol || OL_SAFE[g.scene.id] || !o6(g)) return false; const v = vaiCua(g.state.ol); if (!v) return false; if (!id) return true; const p = peer(id), w = p && vaiOf(p.i); return !!w && phe(v) !== phe(w); };
+KIN.__olTieuTT = o => { const v = vaiCua(o), m = ST(o).mua; return { ...(v ? { [{ cuop: 'tc', thuong: 'tx', hiep: 'th' }[v]]: 1 } : {}), ...(C && tong(C.s) ? { tl: 1 } : {}), ...(m && m.h === gio() && (m.lam || m.hong || m.kim) ? { bk: `${m.h % 1000}.${m.lam}.${m.hong}.${m.kim}` } : {}) }; };
+KIN.__olTieuPk = id => { const g = G(); if (!g || !g.scene || !g.state || !g.state.ol || OL_SAFE[g.scene.id] || !o6(g)) return false; const v = vaiCua(g.state.ol); if (!v) return false; if (!id) return true; const p = peer(id), w = p && vaiOf(p.i); return !!w && phe(v) !== phe(w); };
 bus.on('ol_pk_win', ({ net }) => { const g = G(), p = net && peer(net); if (!g || !g.state || !g.state.ol || !p || !o6(g)) return; const o = g.state.ol, v = vaiCua(o), w = vaiOf(p.i); if (!v || !w || phe(v) === phe(w)) return; if (v === 'cuop') return; const s = v === 'hiep' ? 60000 : 30000; o.gold += s; congNghe(o, v, s); note(`Hạ tên cướp ${p.i.n} · +${fmt(s)} bạc`, [160, 220, 255]); save(g.state); });
-globalThis.__olBuonBan = () => !!(C && tong(C.s));
+KIN.__olBuonBan = () => !!(C && tong(C.s));
 // bước vào cổng mà thú còn ở xa: chờ nó tới, trong vòng cổng thì cứ nửa giây hỏi lại
-globalThis.__olBuonCong = () => { const g = G(); if (!C || !g || C.dung || C.gan || !cung(g, C.s)) return true; if (!(C.nhac > now())) { C.nhac = now() + 3000; toast('Thú còn ở phía sau, chờ nó tới rồi hãy qua cổng.', false); } setTimeout(() => { g.inPortal = null; }, 500); return false; };
+KIN.__olBuonCong = () => { const g = G(); if (!C || !g || C.dung || C.gan || !cung(g, C.s)) return true; if (!(C.nhac > now())) { C.nhac = now() + 3000; toast('Thú còn ở phía sau, chờ nó tới rồi hãy qua cổng.', false); } setTimeout(() => { g.inPortal = null; }, 500); return false; };
 // kẻ cần đánh trước khi đang buôn: cướp bám thú của mình · cướp bám đoàn buôn (Bảo Tiêu) · con thú của đoàn buôn (Cướp)
-globalThis.__olBuonCuop = () => { const g = G(), p = g && g.player; if (!p || ngoai(g)) return null; let b = null, bd = 900; for (const a of C && cung(g, C.s) ? C.bi : SOT) { if (a.dead) continue; const d = nk(a, p); if (d < bd) { bd = d; b = a; } } if (!b && D && D.vai === 'hiep') { bd = 1500; for (const a of D.bi) { if (a.dead) continue; const d = nk(a, p); if (d < bd) { bd = d; b = a; } } } if (!b && D && D.vai === 'cuop' && D.e && !D.e.dead && nk(D, p) < 1200) b = D.e; return b; };
-globalThis.__olBuonCho = () => { const g = G(); if (!C || !g || !cung(g, C.s)) return false; if (C.dung) return false; C.choT = C.xa > (C.choT ? 150 : 250); return C.choT; };
+KIN.__olBuonCuop = () => { const g = G(), p = g && g.player; if (!p || ngoai(g)) return null; let b = null, bd = 900; for (const a of C && cung(g, C.s) ? C.bi : SOT) { if (a.dead) continue; const d = nk(a, p); if (d < bd) { bd = d; b = a; } } if (!b && D && D.vai === 'hiep') { bd = 1500; for (const a of D.bi) { if (a.dead) continue; const d = nk(a, p); if (d < bd) { bd = d; b = a; } } } if (!b && D && D.vai === 'cuop' && D.e && !D.e.dead && nk(D, p) < 1200) b = D.e; return b; };
+KIN.__olBuonCho = () => { const g = G(); if (!C || !g || !cung(g, C.s)) return false; if (C.dung) return false; C.choT = C.xa > (C.choT ? 150 : 250); return C.choT; };
 // hỏi trước khi rời chỗ: đang gục thì không đi đâu cả · to = bản đồ muốn dịch chuyển tới: mặc áo nghề phải đi bộ qua cổng, trừ lối vào Vô Luật Thành từ Thành Vân Sơn liền kề (chỗ đánh người) và đi lại giữa ba bãi vô luật · to trống = vào hoạt động: phải cởi áo nghề, trừ thách đấu (loai 'duel')
 const voLuat = s => !!(OL_MAPS[s] && OL_MAPS[s].vl);
-globalThis.__olBuonChan = (to, loai) => { const g = G(), p = g && g.player, v = g && g.state ? vaiCua(g.state.ol) : '', s = g && g.scene ? g.scene.id : ''; if (p && p.dead) { toast('Đang gục ngã: hồi sinh hoặc về làng trước đã.', false); return true; } if (!to) return loai !== 'duel' && camAo(g); if (!v || (voLuat(to) && (voLuat(s) || s === 'ol_vanson'))) return false; toast(`Đang mặc áo ${VAI[v].n}: không dùng dịch chuyển được, phải đi bộ qua cổng.`, false); return true; };
-globalThis.__olBuonMoi = (o, ao) => { const b = ST(o); b.mua = null; if (ao) { for (const v in VAI) b.ao[v] = 1; for (const k of KT) o.items['thu_' + k] = MANG; } };
+KIN.__olBuonChan = (to, loai) => { const g = G(), p = g && g.player, v = g && g.state ? vaiCua(g.state.ol) : '', s = g && g.scene ? g.scene.id : ''; if (p && p.dead) { toast('Đang gục ngã: hồi sinh hoặc về làng trước đã.', false); return true; } if (!to) return loai !== 'duel' && camAo(g); if (!v || (voLuat(to) && (voLuat(s) || s === 'ol_vanson'))) return false; toast(`Đang mặc áo ${VAI[v].n}: không dùng dịch chuyển được, phải đi bộ qua cổng.`, false); return true; };
+KIN.__olBuonMoi = (o, ao) => { const b = ST(o); b.mua = null; if (ao) { for (const v in VAI) b.ao[v] = 1; for (const k of KT) o.items['thu_' + k] = MANG; } };
 
 // ---------- ĐỔI VAI, TỰ ĐI ----------
 function doiVai(game, v) {
-  const o = game.state.ol, b = ST(o), cu = vaiCua(o); if (cu === v) v = ''; if (C && tong(C.s)) return toast('Bán xong hoặc cất hàng đang chở rồi hãy thay áo.', false); if (v && (game._inst || game._dg || game._kiep || String(game.scene && game.scene.id).endsWith('_boss'))) return toast('Đang trong hoạt động, chưa mặc áo nghề được.', false); const mac = () => { if (C) { CATT = now() + 1000; if (cung(game, C.s)) catThu(game); else { o.items['thu_' + C.s.k] = Math.min(MANG, (o.items['thu_' + C.s.k] || 0) + 1); bo(game); } } doanBo(game); if (cu) b.ao[cu] = 0; b.vai = v; toast(v ? `Đã mặc áo ${VAI[v].n}: ${noiCS(v, capAo(o, v))}. Đánh quái không có kinh nghiệm.` : 'Đã cởi áo nghề, trở lại người thường.', true); bus.emit('sfx', 'mac_do'); if (globalThis.__olRefresh) globalThis.__olRefresh(); save(game.state); };
+  const o = game.state.ol, b = ST(o), cu = vaiCua(o); if (cu === v) v = ''; if (C && tong(C.s)) return toast('Bán xong hoặc cất hàng đang chở rồi hãy thay áo.', false); if (v && (game._inst || game._dg || game._kiep || String(game.scene && game.scene.id).endsWith('_boss'))) return toast('Đang trong hoạt động, chưa mặc áo nghề được.', false); const mac = () => { if (C) { CATT = now() + 1000; if (cung(game, C.s)) catThu(game); else { o.items['thu_' + C.s.k] = Math.min(MANG, (o.items['thu_' + C.s.k] || 0) + 1); bo(game); } } doanBo(game); if (cu) b.ao[cu] = 0; b.vai = v; toast(v ? `Đã mặc áo ${VAI[v].n}: ${noiCS(v, capAo(o, v))}. Đánh quái không có kinh nghiệm.` : 'Đã cởi áo nghề, trở lại người thường.', true); bus.emit('sfx', 'mac_do'); if (KIN.__olRefresh) KIN.__olRefresh(); save(game.state); };
   if (!v) return askBox({ title: `Cởi áo ${VAI[cu].n}?`, icon: (c, x, y, s) => aoIc(c, cu, capAo(o, cu), x, y, s), lines: [['Áo nghề cởi ra là mất.', '#ffb08a', true], `Muốn mặc lại phải đổi áo mới bằng ${GIA} Chiến công. Tổng bạc và cấp giáp vẫn giữ.`], btn: 'Cởi, bỏ áo', no: 'Mặc tiếp', fn: mac });
   const q = so(o, 'son'), co = b.ao[v]; if (!co && q.n < GIA) { toast(`Cần ${GIA} Chiến công, đang có ${q.n}. Vào Công Sơn · Thủ Sơn hạ một người là đủ.`, false); ui.actTab = 'son'; ui.sonTab = 'tran'; ui.panel = 'olact'; return; }
   askBox({ title: `${co ? 'Mặc' : 'Đổi'} áo ${VAI[v].n}?`, icon: (c, x, y, s) => aoIc(c, v, capAo(o, v), x, y, s), lines: [co ? 'Áo đã có sẵn, mặc vào là khóa theo người.' : `Giá ${GIA} Chiến công (đang có ${fmt(q.n)}).`, [`${noiCS(v, capAo(o, v))}. Giáp có 3 cấp, mỗi cấp thêm 10% và đổi hẳn hình dáng.`, '#9fe68a'], cu ? [`Áo ${VAI[cu].n} đang mặc cởi ra là mất.`, '#ffb08a'] : ['Áo nghề cởi ra là mất.', '#ffb08a'], 'Đang mặc thì đánh quái không có kinh nghiệm, không dùng dịch chuyển được, trên đường buôn và trong thành luôn ở Khu 6. Mọi hoạt động đều phải cởi áo mới tham gia được, chỉ thách đấu là vẫn mặc.', v === 'cuop' ? 'Ngoài thành, đánh được Thương Nhân và Bảo Tiêu tùy ý, họ cũng đánh trả được.' : 'Ngoài thành, Cướp đánh được ngươi bất cứ lúc nào, ngươi cũng đánh trả được.'], btn: co ? 'Mặc áo' : `Đổi · ${GIA} Chiến công`, fn: () => { if (!co) { if (q.n < GIA) return toast('Không đủ Chiến công.', false); q.n -= GIA; } b.ao[v] = 1; mac(); } });
 }
-globalThis.__olDoiVai = (game, v) => doiVai(game, v);
+KIN.__olDoiVai = (game, v) => doiVai(game, v);
 const giua = sid => { const s = SCENES[sid]; if (!s) return null; const P = DUONG.get(sid); return P ? P[P.length >> 1] : [(s.w || 3072) / 2, (s.h || 2048) / 2]; };   // giữa đường buôn của bản đồ
-function diToi(game, sid, npc, at) { const F = () => ({ sid, npc, at: at || (npc ? null : giua(sid)), near: at ? 90 : 160 }); F.xong = ''; F.bo = () => !!C && cung(game, C.s) && !C.dung; if (globalThis.__olTuDi) { game._olRoute = null; globalThis.__olTuDi(game, F); } }
+function diToi(game, sid, npc, at) { const F = () => ({ sid, npc, at: at || (npc ? null : giua(sid)), near: at ? 90 : 160 }); F.xong = ''; F.bo = () => !!C && cung(game, C.s) && !C.dung; if (KIN.__olTuDi) { game._olRoute = null; KIN.__olTuDi(game, F); } }
 // việc kế tiếp
 function viec(game) {
   const o = game.state.ol, v = vaiCua(o), c = C && C.s; if (!c) return null; if (!cung(game, c)) { const k = c.khu || 1, day1 = game.scene.id === c.sid; return { s: `Thú đang đợi ở ${tenMap(c.sid)}`, sid: c.sid, at: [c.x, c.y], khu: day1 ? k : 0 }; } if (C.dung) return { s: 'Thú đứng lại rồi, quay lại dắt nó', sid: c.sid, at: [c.x, c.y] };
@@ -278,7 +279,7 @@ function viec(game) {
 HX.hudTop.push((ctx, game) => {
   if (!C || ui.panel || ngoai(game) || ui.olMenu) return; const c = C.s, a = C.a, cx = W / 2 + 95, y = H - 160, w = 500, h = 74, x = cx - w / 2, col = c.v === 'cuop' ? '#d9a8ff' : '#ffd76a', o1 = cung(game, c), V = viec(game), n = tong(c); panel(ctx, x, y, w, h, { alpha: 0.88, col }); cell(ctx, 'olu_thule', 3, 2, THU[c.k].ic + (c.v === 'cuop' ? 3 : 0), x + 38, y + 37, 62);
   let gx = x + 76; txt(ctx, `${n}/${THU[c.k].so}`, gx, y + 28, 17, n ? '#fff' : DIM, { bold: true }); gx += 62; for (const k of KH) { const m = dem(c, k); if (!m) continue; cell(ctx, 'olu_buon', 4, 3, HANG[k].ic, gx + 10, y + 22, 28); txt(ctx, `${m}`, gx + 26, y + 28, 15.5, HANG[k].col, { bold: true }); gx += 52; } if (a.hp < a.maxHp) txt(ctx, `còn ${Math.ceil(a.hp)} đòn`, x + 366, y + 28, 13, a.hp < 50 ? '#ff9a7a' : '#ffe28a', { align: 'right', bold: true });
-  txt(ctx, V.s, x + 76, y + 57, 13.5, C.dung || !o1 ? '#ffb08a' : INK, { max: 290 }); const di = !!game._olRoute; if (V.sid) button(ctx, di ? '■ Dừng' : V.khu ? `Sang khu ${V.khu}` : V.at ? 'Tới chỗ thú' : '▶ Tự đi', x + 374, y + 8, 114, 30, () => di ? (game._olRoute = null, globalThis.__autoMove = null) : V.khu ? setKhu(game, V.khu) : diToi(game, V.sid, V.npc, V.at), { size: V.at && !V.khu ? 12.5 : 14, primary: true }); button(ctx, 'Cất thú', x + 374, y + 41, 62, 25, () => catThu(game), { size: 12 }); button(ctx, 'Bảng', x + 440, y + 41, 48, 25, () => { ui.buonTab = c.v; ui.panel = 'olbuon'; }, { size: 12 });
+  txt(ctx, V.s, x + 76, y + 57, 13.5, C.dung || !o1 ? '#ffb08a' : INK, { max: 290 }); const di = !!game._olRoute; if (V.sid) button(ctx, di ? '■ Dừng' : V.khu ? `Sang khu ${V.khu}` : V.at ? 'Tới chỗ thú' : '▶ Tự đi', x + 374, y + 8, 114, 30, () => di ? (game._olRoute = null, KIN.__autoMove = null) : V.khu ? setKhu(game, V.khu) : diToi(game, V.sid, V.npc, V.at), { size: V.at && !V.khu ? 12.5 : 14, primary: true }); button(ctx, 'Cất thú', x + 374, y + 41, 62, 25, () => catThu(game), { size: 12 }); button(ctx, 'Bảng', x + 440, y + 41, 48, 25, () => { ui.buonTab = c.v; ui.panel = 'olbuon'; }, { size: 12 });
 });
 
 // ---------- BẢNG ĐI BUÔN ----------
@@ -327,4 +328,4 @@ export function drawMuaNgoc(ctx, game) {
 themNpc('ol_thuong', 'Thương Hội Chủ · thu mua ngọc', 'thuong', [[HOI, ...P_HOI]], 'Ngọc nơi xa đem về đây mới có giá. Dắt thú tới rồi thì bán đi, còn chưa có thú thì mua vài con.', [['Bán tất cả hàng đang chở', g => banHang(g)], ['Mua thú thồ, xem giá', () => { ui.buonTab = 'thuong'; ui.panel = 'olbuon'; }], ['Áo Bảo Tiêu', () => { ui.buonTab = 'hiep'; ui.panel = 'olbuon'; }]]);
 themNpc('ol_ngoc', 'Ngọc Thương · bán ngọc thô', 'ngoc', Object.entries(NOI).map(([s, p]) => [s, ...p]), 'Mỗi giờ chỉ đào được chừng này, bán từng viên, ai nhanh thì được.', [['Mua ngọc thô', () => { ui.panel = 'olbuonm'; }], ['Mua thú thồ, xem giá', () => { ui.buonTab = 'thuong'; ui.panel = 'olbuon'; }]]);
 themNpc('ol_hacthi', 'Hắc Thị Chủ · mua hàng cướp', 'hacthi', [[DEN, ...P_DEN]], 'Hàng từ đâu tới, ta không hỏi. Giá thấp hơn ngoài sáng, đổi lại ta không nhớ mặt ai.', [['Bán hàng cướp được', g => banHang(g)], ['Mua thú thồ, áo Cướp', () => { ui.buonTab = 'cuop'; ui.panel = 'olbuon'; }]]);
-globalThis.__olBuon = { C: () => C, D: () => D, BAO: () => BAO, NGDI: () => NGDI, RX, dung, dungThu, catThu, muaThu, banHang, ST, dotCuop, roi, NOI, P_HOI, P_DEN, khoCon, giaTri, duongCua, tuoi: () => { dw = 0; nw = 0; if (C) C.cw = 0; } };
+KIN.__olBuon = { C: () => C, D: () => D, BAO: () => BAO, NGDI: () => NGDI, RX, dung, dungThu, catThu, muaThu, banHang, ST, dotCuop, roi, NOI, P_HOI, P_DEN, khoCon, giaTri, duongCua, tuoi: () => { dw = 0; nw = 0; if (C) C.cw = 0; } };

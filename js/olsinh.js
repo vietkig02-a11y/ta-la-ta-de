@@ -4,20 +4,21 @@
 // Khu 6 ngoài thành (đường buôn): hồi sinh tại chỗ chỉ bằng Phượng Vũ, không trả bạc được
 // Gục ngã không mất kinh nghiệm, trừ khi điểm đồ sát từ 5 trở lên (olpk.js)
 // Treo máy tự đánh: có Phượng Vũ thì tự dùng (tắt được), không có thì nằm chờ, quá 90 giây mới tự về làng.
-import { W, H, bus } from './core.js?v=655139';
-import { ui, button, toast, note } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { addFx } from './combat.js?v=655139';
-import { OL_SAFE, olMobGold } from './oldata.js?v=655139';
-import { karma, karmaLoss } from './olpk.js?v=655139';
-import { olCity } from './online.js?v=655139';
-import { vitalRevive } from './olvital.js?v=655139';
-import { dgItemIcon, dgQuit } from './olextra.js?v=655139';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=655139';
-import { art, cell } from './olart.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus } from './core.js?v=685508';
+import { ui, button, toast, note } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { addFx } from './combat.js?v=685508';
+import { OL_SAFE, olMobGold } from './oldata.js?v=685508';
+import { karma, karmaLoss } from './olpk.js?v=685508';
+import { olCity } from './online.js?v=685508';
+import { vitalRevive } from './olvital.js?v=685508';
+import { dgItemIcon, dgQuit } from './olextra.js?v=685508';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=685508';
+import { art, cell } from './olart.js?v=685508';
 
 export const RZ_WAIT = 10;
-export const AUTO_TOWN = 90; const G = () => globalThis.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN');
+export const AUTO_TOWN = 90; const G = () => KIN.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN');
 // bạc hồi sinh: chừng 60 con quái cùng cấp
 export const reviveCost = L => Math.max(200, Math.round(olMobGold(L) * 0.6) * 100);
 
@@ -26,8 +27,8 @@ export function reviveTick(game, dt) {
   if (!p || !p.dead) { if (S && !S.go) { game._sinh = null; if (ui.panel === 'olsinh') ui.panel = null; } return; }
   if (game._inst || game._kiep) return;   // luận võ, phó bản tổ đội, bang chiến, độ kiếp: có luật riêng
   if (!S) { if (p.deadT < (p._klN ? 1.5 : 0.9)) return; const kl = p._klN; p._klN = null; const pvp = !!game._olPvpDeath; game._olPvpDeath = null; const by = p._by;
-    S = game._sinh = { t: 0, RZ: RZ_WAIT, TOWN: AUTO_TOWN, pick: null, pvp, kl, by: by ? (by.h && by.h.n) || String(by.olName || by.name || '').replace(/^【[^】]*】/, '').replace(/ · Cấp.*$/, '') : '', loss: Math.round(o.exp * karmaLoss(o)), kar: karma(o), ve: !!game._veLang, cost: reviveCost(o.lv), auto: !!st.autoFight, dg: !!game._dg, k6: !!(globalThis.__olKhu6N && globalThis.__olKhu6N(game)) }; game._veLang = 0; if (S.loss) { o.exp = Math.max(0, o.exp - S.loss); save(st); }
-    ui.map = false; ui.olMenu = false; ui.panel = null; globalThis.__autoMove = null; }
+    S = game._sinh = { t: 0, RZ: RZ_WAIT, TOWN: AUTO_TOWN, pick: null, pvp, kl, by: by ? (by.h && by.h.n) || String(by.olName || by.name || '').replace(/^【[^】]*】/, '').replace(/ · Cấp.*$/, '') : '', loss: Math.round(o.exp * karmaLoss(o)), kar: karma(o), ve: !!game._veLang, cost: reviveCost(o.lv), auto: !!st.autoFight, dg: !!game._dg, k6: !!(KIN.__olKhu6N && KIN.__olKhu6N(game)) }; game._veLang = 0; if (S.loss) { o.exp = Math.max(0, o.exp - S.loss); save(st); }
+    ui.map = false; ui.olMenu = false; ui.panel = null; KIN.__autoMove = null; }
   if (S.go) return; S.t += dt;
   if (S.ve) { if (S.auto && S.t > 5) toTown(game); return; }   // gục vì linh mạch bùng nổ: chỉ còn cách về làng
   if (S.auto && !S.pick) { if (S.t > 3 && o.sinhTu !== false && (o.items.phuongvu || 0) > 0) S.pick = 'vu'; else if (S.t > AUTO_TOWN) return toTown(game); }
@@ -46,7 +47,7 @@ export function toTown(game) {
   const S = game._sinh, st = game.state, o = st.ol; if (!S || S.go) return; S.go = true; if (ui.panel === 'olsinh') ui.panel = null;
   const c = olCity(o); toast(`Về ${OL_SAFE[c]} dưỡng thương`, false);
   if (game._dg && game._dg.state !== 'end') dgQuit(game);
-  setTimeout(() => { const g = G(); if (!g || !g.player) return; g._dg = null; globalThis.__tldLoadScene(c, 'start'); setTimeout(() => { const h = G(); h._sinh = null; if (h.player) { raise(h.player, 0.5); save(h.state); } }, 300); }, 250);
+  setTimeout(() => { const g = G(); if (!g || !g.player) return; g._dg = null; KIN.__tldLoadScene(c, 'start'); setTimeout(() => { const h = G(); h._sinh = null; if (h.player) { raise(h.player, 0.5); save(h.state); } }, 300); }, 250);
 }
 // ---------- phượng hoàng niết bàn tại chỗ đứng dậy ----------
 const RZ = [];

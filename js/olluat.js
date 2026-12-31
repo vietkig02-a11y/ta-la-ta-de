@@ -4,7 +4,8 @@
 //  · Mỗi lần ra đòn / thi triển chỉ phán định MỘT lần cho mỗi mục tiêu: chiêu nhiều nhát cũng né trọn, chí mạng trọn
 //  · Ba lối đánh, mỗi lối một hệ cận chiến + một hệ tầm xa; cận chiến mạnh hơn 15% (sát thương và khí huyết)
 // ============================================================
-import { OL_CLASSES, dpThuong, olPham, olDp, olMobExp, olMobGold } from './oldata.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { OL_CLASSES, dpThuong, olPham, olDp, olMobExp, olMobGold } from './oldata.js?v=685508';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ROLE = {
@@ -28,7 +29,7 @@ export const CRIT_K = 2, REFLECT = 0.5;
 // g: tổng cộng từ đồ / tâm pháp / danh hiệu… · B: hộ thể đang bật
 export const ATTR_V = { main: 3.2, off: 0.6, vitHp: 164, strHp: 40, etcHp: 23, vitDef: 13, strDef: 5.2, agiDef: 6.5, intDef: 5.2, intQi: 26, vitQi: 4 };
 export function calc(o, g, B = {}, br = 'p', mount = 1) {
-  const C = OL_CLASSES[o.cls], R = roleOf(o.cls), L = o.lv, a = o.attr || {}, b = C.base, lt = globalThis.__olPetAttr ? globalThis.__olPetAttr(o) : null, A = k => ((a[k] || 0) + (b[k] || 0) + (lt ? lt[k] || 0 : 0) + (g[k] || 0)) * (k === C.main ? 1 + (g.attrP || 0) : 1), V = ATTR_V, mel = isMelee(o.cls) ? MELEE_K : 1, Z = BAL[o.cls] || BAL0;
+  const C = OL_CLASSES[o.cls], R = roleOf(o.cls), L = o.lv, a = o.attr || {}, b = C.base, lt = KIN.__olPetAttr ? KIN.__olPetAttr(o) : null, A = k => ((a[k] || 0) + (b[k] || 0) + (lt ? lt[k] || 0 : 0) + (g[k] || 0)) * (k === C.main ? 1 + (g.attrP || 0) : 1), V = ATTR_V, mel = isMelee(o.cls) ? MELEE_K : 1, Z = BAL[o.cls] || BAL0;
   const pts = A('str') + A('agi') + A('vit') + A('int');
   let atk = (14 + L * 8 + A(C.main) * V.main + (pts - A(C.main) - A('vit')) * V.off + (g.atkf || 0)) * R.atk * mel * Z[0];   // atkf: tấn công cộng thẳng (vũ khí, hồng ngọc)
   let hp = (640 + L * 240 + A('vit') * V.vitHp + A('str') * V.strHp + (A('agi') + A('int')) * V.etcHp + (g.hpf || 0)) * R.hp * mel * Z[1];

@@ -4,20 +4,21 @@
 // · Trong thành: hồi mỗi giây 4% · Thiền định (X, đứng yên ngoài giao chiến): hồi mỗi giây 3% và tích lũy một chút kinh nghiệm
 // · Đan dược hồi dần một lượng cố định trong 3 giây (cao nhất 30.000 khí huyết, 10.000 chân khí), mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
-import { W, H, bus, input } from './core.js?v=655139';
-import { addText, addFx } from './combat.js?v=655139';
-import { ui, button, FONT } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { dtHeal } from './oldt.js?v=655139';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olXp, olCap } from './oldata.js?v=655139';
-import { olGainExp } from './online.js?v=655139';
-import { cell } from './olart.js?v=655139';
-import { dressOf, laCos } from './olvk.js?v=655139';
-import { veNgoi, ngoiSan } from './olthu.js?v=655139';
-import { phuNoHeal, phuHeal, phuHoi } from './olphu.js?v=655139';
-import { petPot } from './olpetd.js?v=655139';
-import { ncPot } from './olnc.js?v=655139';
-import { healK } from './olpvp.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus, input } from './core.js?v=685508';
+import { addText, addFx } from './combat.js?v=685508';
+import { ui, button, FONT } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { dtHeal } from './oldt.js?v=685508';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olXp, olCap } from './oldata.js?v=685508';
+import { olGainExp } from './online.js?v=685508';
+import { cell } from './olart.js?v=685508';
+import { dressOf, laCos } from './olvk.js?v=685508';
+import { veNgoi, ngoiSan } from './olthu.js?v=685508';
+import { phuNoHeal, phuHeal, phuHoi } from './olphu.js?v=685508';
+import { petPot } from './olpetd.js?v=685508';
+import { ncPot } from './olnc.js?v=685508';
+import { healK } from './olpvp.js?v=685508';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -39,7 +40,7 @@ export const thienExp = o => o.lv >= olCap(o) ? 0 : olXp(o, olMobExp(o.lv) * 0.6
 export function thienToggle(game) {
   const p = game.player; if (!p || p.dead) return; const v = vs(p); if (v.sit) { v.sit = false; return; }
   if (game._inst || game._dg || game._kiep) return addText(p.x, p.y - 140, 'Trong trận không thể thiền định', '#ff9a7a', 15); if (v.ct < V.outT) return addText(p.x, p.y - 140, 'Đang giao chiến, không thể thiền định', '#ff9a7a', 15);
-  if (game.state.autoFight) game.state.autoFight = false; globalThis.__autoMove = null; game._olRoute = null; v.sit = true; v.tick = 0; v.med = 0; v.st = performance.now(); addText(p.x, p.y - 150, 'Thiền định', '#bfe3ff', 18); bus.emit('sfx', { n: 'buff_chinh', v: 0.6 });
+  if (game.state.autoFight) game.state.autoFight = false; KIN.__autoMove = null; game._olRoute = null; v.sit = true; v.tick = 0; v.med = 0; v.st = performance.now(); addText(p.x, p.y - 150, 'Thiền định', '#bfe3ff', 18); bus.emit('sfx', { n: 'buff_chinh', v: 0.6 });
 }
 
 // ---------- mỗi khung hình (olPlayerUpdate gọi, S = olStats) ----------
@@ -83,7 +84,7 @@ export function usePot(game, kd, auto) {
   const st = game.state, o = st.ol, p = game.player; if (!p || p.dead) return false; if (game._inst && game._inst.noPill) { if (!auto) addText(p.x, p.y - 130, 'Trong bí cảnh đan dược mất hết dược lực', '#ff9a8a', 15); return false; }
   if ((p.cd['pot_' + kd] || 0) > 0) { if (!auto) addText(p.x, p.y - 130, `Chờ ${Math.ceil(p.cd['pot_' + kd])} giây`, '#c9b8d8', 14); return false; }
   if (kd === 'hp' && phuNoHeal(st)) { if (!auto || !(p._nhT > performance.now())) { p._nhT = performance.now() + 8000; addText(p.x, p.y - 130, 'Hóa Huyết Phù chưa tinh luyện: không dùng được bình máu', '#ff9a8a', 14); } return false; }
-  if (kd === 'dbl') return globalThis.__olUseDbl ? globalThis.__olUseDbl(game) : false; if (!TIERS[kd]) return false;
+  if (kd === 'dbl') return KIN.__olUseDbl ? KIN.__olUseDbl(game) : false; if (!TIERS[kd]) return false;
   const cur = kd === 'hp' ? p.hp : p.qi, mx = kd === 'hp' ? p.maxHp : p.maxQi, need = mx - cur; if (need < 1) return false;
   const ids = TIERS[kd].filter(id => has(o, id)); if (!ids.length) { if (!auto) addText(p.x, p.y - 130, kd === 'hp' ? 'Hết Huyết Đan' : 'Hết Hồi Khí Đan', '#c9b8d8', 15); p.cd['pot_' + kd] = 2; return false; }
   // bậc nhỏ nhất đủ bù ~80% lượng thiếu, không thì bậc lớn nhất đang có
@@ -105,7 +106,7 @@ export function vitalRevive(p) { p.hp = Math.max(1, p.maxHp * V.revive); p.qi = 
 function potIcon(ctx, id, x, y, s) {
   const I = OL_ITEMS[id]; if (!I) return;
   if (I.glow) { const g = ctx.createRadialGradient(x, y, 2, x, y, s * 0.7); g.addColorStop(0, rgb(I.glow, 0.55)); g.addColorStop(1, rgb(I.glow, 0)); ctx.fillStyle = g; ctx.fillRect(x - s, y - s, s * 2, s * 2); }
-  if (globalThis.__olPotIcon) globalThis.__olPotIcon(ctx, { ...I, glow: null }, x - s / 2 - 2, y - s / 2 - 2, s + 4);
+  if (KIN.__olPotIcon) KIN.__olPotIcon(ctx, { ...I, glow: null }, x - s / 2 - 2, y - s / 2 - 2, s + 4);
 }
 // ô thuốc: số lượng, hồi chiêu dạng quạt, viền sáng khi đang hồi dần
 export function potSlot(ctx, game, x, y, kd, key) {
@@ -144,7 +145,7 @@ export function drawThien(ctx, p) {
 
 // ---------- BẢNG HỒI PHỤC (nút trên HUD) ----------
 export function drawVitalPanel(ctx, game) {
-  const st = game.state, o = st.ol, A = o.auto, p = game.player, S = globalThis.__olStats(st, p);
+  const st = game.state, o = st.ol, A = o.auto, p = game.player, S = KIN.__olStats(st, p);
   const w = 760, h = 536, x = W / 2 - w / 2, y = H / 2 - h / 2 - 10;
   ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(24,16,10,0.97)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.stroke();

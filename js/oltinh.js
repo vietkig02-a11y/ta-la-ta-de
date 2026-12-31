@@ -5,32 +5,33 @@
 //  Ải ba · Song Ảnh: Si Mị và Võng Lượng; hạ một con thì phải hạ con kia trong 12 giây, không thì nó sống lại
 //  Hai người chơi thật: người mời là chủ phòng (dựng quái, tính ải), máy kia theo; quái, máu, vị trí dùng chung qua oldoi.js. Đi với đạo hữu máy thì tự chạy một mình
 // ============================================================
-import { W, H, bus, gfx } from './core.js?v=655139';
-import { SCENES } from './data.js?v=655139';
-import { addText, addFx, pfx } from './combat.js?v=655139';
-import { toast, portrait } from './ui.js?v=655139';
-import { panel, txt, gbar, INK, DIM } from './olui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { HX } from './olx.js?v=655139';
-import { instKit, actState, reward, instLeave } from './olinst.js?v=655139';
-import { NET, onNet, toOne, toFast, moi, peer, myId } from './olnet.js?v=655139';
-import { dlOf, botDl, day, YEN } from './olyen.js?v=655139';
-import { quaiOf, olBossOf } from './olquai.js?v=655139';
-import { skStrike, skImg } from './olskfx.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus, gfx } from './core.js?v=685508';
+import { SCENES } from './data.js?v=685508';
+import { addText, addFx, pfx } from './combat.js?v=685508';
+import { toast, portrait } from './ui.js?v=685508';
+import { panel, txt, gbar, INK, DIM } from './olui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { HX } from './olx.js?v=685508';
+import { instKit, actState, reward, instLeave } from './olinst.js?v=685508';
+import { NET, onNet, toOne, toFast, moi, peer, myId } from './olnet.js?v=685508';
+import { dlOf, botDl, day, YEN } from './olyen.js?v=685508';
+import { quaiOf, olBossOf } from './olquai.js?v=685508';
+import { skStrike, skImg } from './olskfx.js?v=685508';
 
 const heal = (p, v) => { const h = Math.round(Math.min(p.maxHp - p.hp, v)); if (h > 0 && !p.dead) { p.hp += h; addText(p.x, p.y - 128, '+' + h.toLocaleString('vi-VN'), '#ffb0c8', 14); } };
-const K = instKit(), { MODE, begin, finish, raise, banner, mob, marksTick, putHero, mmss } = K, G = () => globalThis.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
+const K = instKit(), { MODE, begin, finish, raise, banner, mob, marksTick, putHero, mmss } = K, G = () => KIN.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 SCENES.ol_tinhcoc.zoom = 0.86;
 const VAO = [1024, 1290], SEN = [1024, 892], DAI = [[[452, 684], [1596, 684]], [[1024, 1300], [1024, 440]]], TREN = [1024, 440], MAXD = 340, NGAY = 2, LUOT = 480;
 
 // ---------- VÀO ----------
 export function tinhVao(game) {
-  if (globalThis.__olCamAo && globalThis.__olCamAo(game)) return;
+  if (KIN.__olCamAo && KIN.__olCamAo(game)) return;
   const o = game.state.ol, d = dlOf(o); if (!d) return toast('Kết duyên với một người trước đã.', false); if (o.lv < YEN.lv) return toast(`Cần cấp ${YEN.lv}.`, false); if (game._inst || game._dg || game._kiep) return toast('Đang bận, chưa vào được.', false);
   if (d.b) return begin(game, { kind: 'tinh', scene: 'ol_tinhcoc', lv: o.lv, bot: botDl(o) }); if (!peer(d.id)) return toast(`${d.n} đang không trên mạng.`, false); const ph = 't' + Math.random().toString(36).slice(2, 8); CHO = { id: d.id, ph, t: now() }; toOne(d.id, 'tn', ph, () => toast(`${d.n} không trả lời.`, false)); toast(`Đã rủ ${d.n} vào Tình Cốc, chờ trả lời.`, true);
 }
-let CHO = null; globalThis.__olTinh = tinhVao;
-onNet('tn', ({ from, d: ph, game, p }) => { const o = game.state.ol, d = dlOf(o); if (!d || d.id !== from) return; if (game._inst || game._dg || game._kiep) return toOne(from, 'ta', 0); moi({ k: 'tinh', from, col: '#ff9ab8', s: `${p.i.n} rủ vào Uyên Ương Tình Cốc`, ok: () => { if (globalThis.__olCamAo && globalThis.__olCamAo(game)) return toOne(from, 'ta', 0); toOne(from, 'ta', ph); begin(game, { kind: 'tinh', scene: 'ol_tinhcoc', phong: String(ph).slice(0, 12), khach: 1, lv: Math.min(o.lv, p.i.lv), ban: null, nid: from }); }, no: () => toOne(from, 'ta', 0) }); });
+let CHO = null; KIN.__olTinh = tinhVao;
+onNet('tn', ({ from, d: ph, game, p }) => { const o = game.state.ol, d = dlOf(o); if (!d || d.id !== from) return; if (game._inst || game._dg || game._kiep) return toOne(from, 'ta', 0); moi({ k: 'tinh', from, col: '#ff9ab8', s: `${p.i.n} rủ vào Uyên Ương Tình Cốc`, ok: () => { if (KIN.__olCamAo && KIN.__olCamAo(game)) return toOne(from, 'ta', 0); toOne(from, 'ta', ph); begin(game, { kind: 'tinh', scene: 'ol_tinhcoc', phong: String(ph).slice(0, 12), khach: 1, lv: Math.min(o.lv, p.i.lv), ban: null, nid: from }); }, no: () => toOne(from, 'ta', 0) }); });
 onNet('ta', ({ from, d: ph, game, p }) => { if (!CHO || CHO.id !== from) return; const c = CHO; CHO = null; if (ph !== c.ph) return toast(`${p.i.n} đang bận hoặc từ chối.`, false); begin(game, { kind: 'tinh', scene: 'ol_tinhcoc', phong: c.ph, lv: Math.min(game.state.ol.lv, p.i.lv), nid: from }); });
 
 // người đi cùng: thực thể trên bản đồ
@@ -92,5 +93,5 @@ function ket(game, D, win) {
 }
 // tơ hồng nối: sát thương +25%
 HX.deal.push(game => { const D = game._inst; return D && D.kind === 'tinh' && D.noi ? 1.25 : 1; });
-globalThis.__olTinhMoi = o => { const A = actState(o); A.tinh = 0; };
+KIN.__olTinhMoi = o => { const A = actState(o); A.tinh = 0; };
 void myId; void fmt;

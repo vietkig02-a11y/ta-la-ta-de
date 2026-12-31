@@ -4,8 +4,9 @@
 //  · Đuôi phượng và các dòng linh khí: dải lụa 3D xoắn, có sáng tối theo mặt nghiêng
 //  Máy không có WebGL (hoặc bật đồ họa thấp): trả false để olink.js vẽ kiểu cũ
 // ============================================================
-import { W, H, gfx } from './core.js?v=655139';
-import { skImg } from './olskfx.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, gfx } from './core.js?v=685508';
+import { skImg } from './olskfx.js?v=685508';
 
 const VS = `attribute vec3 p;attribute vec3 n;attribute vec3 g;attribute vec2 u;attribute vec3 w;uniform vec2 sz;varying vec2 v;varying vec3 vn,vg,vw;void main(){v=u;vn=n;vg=g;vw=w;gl_Position=vec4(p.x/sz.x*2.-1.,1.-p.y/sz.y*2.,-p.z,1.);}`;
 const FS = `precision highp float;varying vec2 v;varying vec3 vn,vg,vw;uniform sampler2D tx;uniform vec2 px;uniform vec3 pl,tint;uniform float side,tk,al,dk,flat_,amb;
@@ -78,4 +79,4 @@ export function streams3(ctx, list, ink = false, dye = null) {   // dye: nhuộm
   gl.uniform2f(gl.getUniformLocation(G.R, 'sz'), W, H); gl.uniform1f(gl.getUniformLocation(G.R, 'ink'), ink ? 1 : 0); gl.uniform1f(gl.getUniformLocation(G.R, 'tk'), dye ? 1 : 0); gl.uniform3fv(gl.getUniformLocation(G.R, 'tn'), dye ? dye.map(v => v / 255) : [1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, T.t); gl.uniform1i(gl.getUniformLocation(G.R, 'tx'), 0); gl.drawElements(gl.TRIANGLES, I.length, gl.UNSIGNED_SHORT, 0);
   ctx.save(); ctx.globalCompositeOperation = ink ? 'source-over' : 'lighter'; ctx.drawImage(G.c, 0, 0, W, H); ctx.restore(); return true;
 }
-globalThis.__gl3 = { phoenix3, streams3, get G() { return G; } };
+KIN.__gl3 = { phoenix3, streams3, get G() { return G; } };

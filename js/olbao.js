@@ -4,21 +4,22 @@
 //  · askBox({ title, art, lines, btn, fn }): hộp hỏi lại trước khi làm việc không quay lại được
 //  · Yêu Đế thế giới: mỗi con mỗi lần chỉ giáng thế ở MỘT khu, giáng thế theo giờ trong ollich.js; bị hạ thì đợt sau hiện lại ở khu khác; lúc hiện báo toàn server kèm địa điểm và khu
 // ============================================================
-import { W, H, bus } from './core.js?v=655139';
-import { ui, button, FONT } from './ui.js?v=655139';
-import { cell } from './olart.js?v=655139';
-import { OL_BOSSMAP } from './oldata.js?v=655139';
-import { SCENES } from './data.js?v=655139';
-import { tach } from './olngu.js?v=655139';
-import { dot } from './ollich.js?v=655139';
-import { gioSv } from './olgio.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, bus } from './core.js?v=685508';
+import { ui, button, FONT } from './ui.js?v=685508';
+import { cell } from './olart.js?v=685508';
+import { OL_BOSSMAP } from './oldata.js?v=685508';
+import { SCENES } from './data.js?v=685508';
+import { tach } from './olngu.js?v=685508';
+import { dot } from './ollich.js?v=685508';
+import { gioSv } from './olgio.js?v=685508';
 
 // ---------- DẢI THÔNG BÁO ----------
 const Q = []; let cur = null;
 export function serverNews(msg, o = {}) { if (Q.length > 7 || Q.some(q => q.msg === msg) || (cur && cur.msg === msg)) return; Q.push({ msg, col: '#ffe28a', ...o }); }
 // tin của một người cho cả server cùng thấy: máy mình hiện ngay, máy khác nhận qua máy chủ (olnet.js)
-export function loanTin(msg, col = '#ffd76a') { serverNews(msg, { col }); if (globalThis.__olLoan) globalThis.__olLoan(msg, col); }
-globalThis.__olServerNews = serverNews;
+export function loanTin(msg, col = '#ffd76a') { serverNews(msg, { col }); if (KIN.__olLoan) KIN.__olLoan(msg, col); }
+KIN.__olServerNews = serverNews;
 export const newsOn = () => !!cur;
 export function drawNews(ctx, game) { if (ui.olMenu) return;   // đang mở bảng chức năng: không che hàng nút đầu
   const n = performance.now(); if (game._inst) { if (cur) { Q.unshift(cur); cur = null; } return; }   // đang trong trận riêng (luận võ, phó bản, bang chiến): để dành, ra ngoài mới báo
@@ -53,7 +54,7 @@ const KHU = [1, 3, 4, 5, 6];   // khu 2 phải mua vé nên không dùng
 export const wbKey = (sid, i) => `${sid}~w#${i}`;
 export const wbTiep = () => dot('wb').ke;   // bị hạ lúc này thì giáng thế lại vào đợt kế trong lịch
 export const wbLeft = (o, sid, i) => Math.max(0, Math.ceil((((o.bt || {})[wbKey(sid, i)] || 0) - gioSv()) / 1000));
-export function wbKhu(o, sid, i) { const t = Math.floor(((o.bt || {})[wbKey(sid, i)] || 0) / 1000); let h = (t ^ ([...sid].reduce((a, c) => Math.imul(a, 31) + c.charCodeAt(0) | 0, i * 7919 + 101))) >>> 0; h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; const K = globalThis.__olNghe && globalThis.__olNghe.laTuyen(sid) ? KHU.slice(0, 4) : KHU; return K[((h ^ (h >>> 16)) >>> 0) % K.length]; }   // Khu 6 của đường buôn không có boss
+export function wbKhu(o, sid, i) { const t = Math.floor(((o.bt || {})[wbKey(sid, i)] || 0) / 1000); let h = (t ^ ([...sid].reduce((a, c) => Math.imul(a, 31) + c.charCodeAt(0) | 0, i * 7919 + 101))) >>> 0; h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; const K = KIN.__olNghe && KIN.__olNghe.laTuyen(sid) ? KHU.slice(0, 4) : KHU; return K[((h ^ (h >>> 16)) >>> 0) % K.length]; }   // Khu 6 của đường buôn không có boss
 // Yêu Đế đứng phía nào của bản đồ
 export function wbSide(x, y, w = 3072, h = 2048) { const a = y < h * 0.36 ? 'Bắc' : y > h * 0.64 ? 'Nam' : '', b = x < w * 0.36 ? 'Tây' : x > w * 0.64 ? 'Đông' : ''; return a || b ? 'phía ' + [b, a].filter(Boolean).join(' ') : 'chính giữa'; }
 export function wbList(o) { const L = []; for (const [sid, M] of Object.entries(OL_BOSSMAP)) M.list.forEach(([t, nm, lv, x, y], i) => L.push({ sid, i, t, nm, lv, x, y, map: M.name, khu: wbKhu(o, sid, i), left: wbLeft(o, sid, i), side: wbSide(x, y, (SCENES[sid] || {}).w, (SCENES[sid] || {}).h) })); return L; }

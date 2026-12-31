@@ -7,36 +7,37 @@
 //    Càng ít người đánh thì mỗi người gây sát thương lên nó càng lớn (heSoIt): một mình chừng 9 phút, năm người chừng 6 phút, từ 9 người thì như thường
 //    Bật bot (olcfg.js) thì thay bằng đạo hữu do máy điều khiển chạy tới trợ chiến (tối đa 9 người), luôn nhường đòn cuối cho người chơi
 // ============================================================
-import { ccOf } from './olcc.js?v=655139';
-import { bus, gfx } from './core.js?v=655139';
-import { SCENES } from './data.js?v=655139';
-import { addText, addFx, pfx, fx } from './combat.js?v=655139';
-import { ui, button, toast, note } from './ui.js?v=655139';
-import { panel, txt, INK, DIM } from './olui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { OL_MAPS, OL_BOSSMAP, OL_BOSS_DAY, olBase, olRoom } from './oldata.js?v=655139';
-import { OL_LOAI } from './olquai.js?v=655139';
-import { refOf, BIG, MOB_ARM, judge } from './olluat.js?v=655139';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogRollQ, ogName, ogIcon } from './olgear.js?v=655139';
-import { spawnMob, statsNow } from './online.js?v=655139';
-import { giveGem, randGem, gemName } from './olextra.js?v=655139';
-import { giveMat, matSet } from './olbreak.js?v=655139';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=655139';
-import { walkable } from './olnav.js?v=655139';
-import { skCast, skImg, skPreloadFar } from './olskfx.js?v=655139';
-import { Hero, heroOf } from './olbot.js?v=655139';
-import { loanTin, wbKey, wbKhu, wbSide, wbList, wbTiep } from './olbao.js?v=655139';
-import { dot, cacGio, gioCua } from './ollich.js?v=655139';
-import { gioSv } from './olgio.js?v=655139';
-import { setKhu } from './olcity.js?v=655139';
-import { coBot } from './olcfg.js?v=655139';
-import { NET, netOn } from './olnet.js?v=655139';
-import { maxGoc } from './oldt.js?v=655139';
-import { ENEMIES } from './data.js?v=655139';
-import { atlases } from './entities.js?v=655139';
-import { drawMark, boomMark, klMark, klTick, klBlast, klPreload, KL_T } from './olketlieu.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { ccOf } from './olcc.js?v=685508';
+import { bus, gfx } from './core.js?v=685508';
+import { SCENES } from './data.js?v=685508';
+import { addText, addFx, pfx, fx } from './combat.js?v=685508';
+import { ui, button, toast, note } from './ui.js?v=685508';
+import { panel, txt, INK, DIM } from './olui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { OL_MAPS, OL_BOSSMAP, OL_BOSS_DAY, olBase, olRoom } from './oldata.js?v=685508';
+import { OL_LOAI } from './olquai.js?v=685508';
+import { refOf, BIG, MOB_ARM, judge } from './olluat.js?v=685508';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogRollQ, ogName, ogIcon } from './olgear.js?v=685508';
+import { spawnMob, statsNow } from './online.js?v=685508';
+import { giveGem, randGem, gemName } from './olextra.js?v=685508';
+import { giveMat, matSet } from './olbreak.js?v=685508';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=685508';
+import { walkable } from './olnav.js?v=685508';
+import { skCast, skImg, skPreloadFar } from './olskfx.js?v=685508';
+import { Hero, heroOf } from './olbot.js?v=685508';
+import { loanTin, wbKey, wbKhu, wbSide, wbList, wbTiep } from './olbao.js?v=685508';
+import { dot, cacGio, gioCua } from './ollich.js?v=685508';
+import { gioSv, ngayK } from './olgio.js?v=685508';
+import { setKhu } from './olcity.js?v=685508';
+import { coBot } from './olcfg.js?v=685508';
+import { NET, netOn } from './olnet.js?v=685508';
+import { maxGoc } from './oldt.js?v=685508';
+import { ENEMIES } from './data.js?v=685508';
+import { atlases } from './entities.js?v=685508';
+import { drawMark, boomMark, klMark, klTick, klBlast, klPreload, KL_T } from './olketlieu.js?v=685508';
 
-const G = () => globalThis.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const G = () => KIN.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const MOC = [0.8, 0.6, 0.4, 0.2, 0.05], WIN_T = 18, WIN_MAX = 8, HIT_N = 3;
 // chiêu riêng của từng boss: [kịch bản, ảnh] dùng lại bộ hiệu ứng 16 khung sẵn có
 const SP = { 5: ['ma_rise', 'ma_td4'], 10: ['ma_rise', 'ma_ttt4'], 15: ['ma_rise', 'ma_ttt5'], 20: ['ma_fall', 'ma_td5'], 25: ['ma_rise', 'ma_ttt5'], 30: ['ma_fall', 'ma_dhn5'], 35: ['ma_fall', 'ma_nks5'], 40: ['ma_stamp', 'ma_ttt7'], 45: ['cvd_bolt', 'cvd7b'], 50: ['ma_fall', 'ma_td5'],
@@ -48,7 +49,7 @@ const SPN = { b: ['Loạn Kích', 'Chấn Địa', 'Phá Không Trảm'], q: ['V
 const bt = o => o.bt || (o.bt = {});
 const keyOf = (o, sid, i) => OL_BOSSMAP[sid] && i != null ? wbKey(sid, i) : sid;   // Yêu Đế thế giới: cả server một con · boss trong phòng: của riêng mỗi người
 // lượt hạ boss trong phòng: đếm theo ngày cho từng con
-const today = () => new Date().toLocaleDateString('en-CA'), dayOf = o => { if (!o.bd3 || o.bd3.d !== today()) o.bd3 = { d: today(), n: {} }; return o.bd3; };
+const today = () => ngayK(), dayOf = o => { if (!o.bd3 || o.bd3.d !== today()) o.bd3 = { d: today(), n: {} }; return o.bd3; };
 export const bossTries = (o, sid) => Math.max(0, OL_BOSS_DAY - (dayOf(o).n[sid] || 0));
 export const bossLeft = (o, sid, i = 0) => Math.max(0, Math.ceil(((bt(o)[keyOf(o, sid, i)] || 0) - gioSv()) / 1000));
 export const hms = s => s >= 3600 ? `${Math.floor(s / 3600)} giờ ${Math.floor(s % 3600 / 60)} phút` : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -67,7 +68,7 @@ function slots(game) {
 export const bossForget = game => { game.state.ol.bhp = {}; BH.v = null; const R = game._olb; if (R && R.S) for (const q of R.S) if (!q.e || q.e.dead) q.w = 0.5; };   // đặt lại boss (olreset.js)
 // ---------- máu Yêu Đế thế giới: cả server chung một sổ (khóa bh/<bản đồ> trên máy chủ), bỏ đi bao lâu quay lại vẫn còn đúng chừng ấy máu, không bao giờ tự hồi ----------
 //  Sổ: { L: đời của nó (mốc giáng thế), h: phần máu còn lại }. Máy đang giữ con trùm ghi mỗi 3 giây, lúc rời chỗ và lúc đóng trang. Chơi một mình thì ghi trong bản lưu (o.bhp)
-const BH = { P: null, sid: '', v: null, t: 0, h: 2, t0: -1e9 }, netP = () => globalThis.__olNetOn && globalThis.__olNetOn() ? globalThis.__olPhong : null;
+const BH = { P: null, sid: '', v: null, t: 0, h: 2, t0: -1e9 }, netP = () => KIN.__olNetOn && KIN.__olNetOn() ? KIN.__olPhong : null;
 function theoBh(sid) {   // theo dõi sổ của bản đồ đang đứng
   const P = netP(); if (P === BH.P && sid === BH.sid) return; if (BH.P && BH.sid) BH.P.unwatch('bh/' + BH.sid); if (sid !== BH.sid) BH.t0 = performance.now(); BH.P = P; BH.sid = sid; BH.v = null; BH.h = 2;
   if (P && sid) P.watch('bh/' + sid, v => { if (BH.sid !== sid) return; BH.v = v && Number.isFinite(v.h) ? v : null; const g = G(), q = g && g._olb && g._olb.sid === sid && g._olb.S[0], e = q && q.e, o = g && g.state && g.state.ol; if (e && !e.dead && !e._pup && BH.v && BH.v.L === (bt(o)[e._key] || 0) && !(performance.now() - (e._hitT || -1e9) < 9000)) e.hp = Math.min(e.hp, Math.max(1, e.maxHp * BH.v.h)); });
@@ -95,7 +96,7 @@ export function bossTick(game, dt) {
   });
   tickMarks(game, R, dt); tickHelp(game, R, dt);
 }
-globalThis.__olBossAt = (game, i) => { const R = game._olb, q = R && R.S && R.S[i]; if (!q || (q.e && !q.e.dead)) return null; const e = spawnMob(game, q.t, q.nm, q.lv, q.x, q.y, q.kind); if (!e) return null; q.e = e; q.w = 1.2; e._olbI = i; e._key = keyOf(game.state.ol, game.scene.id, i); e._moc = 0; e.spT = rand(4, 6); if (q.kind === 'world') { const h = mauCon(game.state.ol, e._key); if (h < 1) { e.hp = Math.max(1, e.maxHp * h); e._moc = MOC.filter(v => h <= v).length; } } return e; };   // người khác đang đánh con trùm máy mình chưa có
+KIN.__olBossAt = (game, i) => { const R = game._olb, q = R && R.S && R.S[i]; if (!q || (q.e && !q.e.dead)) return null; const e = spawnMob(game, q.t, q.nm, q.lv, q.x, q.y, q.kind); if (!e) return null; q.e = e; q.w = 1.2; e._olbI = i; e._key = keyOf(game.state.ol, game.scene.id, i); e._moc = 0; e.spT = rand(4, 6); if (q.kind === 'world') { const h = mauCon(game.state.ol, e._key); if (h < 1) { e.hp = Math.max(1, e.maxHp * h); e._moc = MOC.filter(v => h <= v).length; } } return e; };   // người khác đang đánh con trùm máy mình chưa có
 function fight(game, R, e, dt) {
   const p = game.player, now = performance.now(), on = now - (e._hitT || -1e9) < 9000, C = R; e._boss = R;
   if (e._win) { e._win.t -= dt; if (e._win.t <= 0) e._win = null; }
@@ -122,13 +123,13 @@ function tickMarks(game, R, dt) {
     fx.shake = Math.max(fx.shake, 7); if (m.line) { boomMark(m); bus.emit('sfx', 'thunder'); } else if (m.boom) { boomMark(m); bus.emit('sfx', 'crash'); } }
   R.marks = R.marks.filter(m => m.t < m.T + 0.12);
 }
-globalThis.__olBossGround = g => {
+KIN.__olBossGround = g => {
   const game = G(), R = game && game._olb; if (!R || !R.marks || !R.marks.length) return;
   for (const m of R.marks) drawMark(g, m, '255,90,70');
 };
 
 // ---------- mốc máu → đợt rơi bảo vật ----------
-globalThis.__olBossHit = (game, e, src, o) => {   // gọi trước khi trừ máu
+KIN.__olBossHit = (game, e, src, o) => {   // gọi trước khi trừ máu
   if (e._lord || !e._key) return; const now = performance.now(); e._hitT = now; if (!src.isPlayer) return; e._me = now; if (e.olKind !== 'world') return;
   const w = e._win; if (!w || w.got >= WIN_MAX) return; if (o && o.roll) { if (o.roll._bn === w) return; o.roll._bn = w; }   // cả chiêu tính một lần
   w.n++; if (w.n < HIT_N) return; w.n = 0; w.got++; treasure(game, e);
@@ -140,7 +141,7 @@ function checkMoc(game, e) {
 }
 // quái máu lớn không được chết bởi đòn của đạo hữu máy: luôn chừa phần cuối cho người chơi
 { const h0 = Hero.prototype.hitOne; Hero.prototype.hitOne = function (e, ...a) { if (e && e._key && !e._lord && e.hp < e.maxHp * 0.012) return; return h0.call(this, e, ...a); }; }
-const put = (e, d, give, i, n) => { const a = n > 1 ? i / n * Math.PI * 2 : Math.random() * 6.28, r = n > 1 ? 60 + (i % 3) * 34 : rand(50, 110), x = e.x + Math.cos(a) * r, y = e.y + 20 + Math.sin(a) * r * 0.6; if (globalThis.__olLoot) globalThis.__olLoot({ x, y, ...d, give }); else give(x, y); };
+const put = (e, d, give, i, n) => { const a = n > 1 ? i / n * Math.PI * 2 : Math.random() * 6.28, r = n > 1 ? 60 + (i % 3) * 34 : rand(50, 110), x = e.x + Math.cos(a) * r, y = e.y + 20 + Math.sin(a) * r * 0.6; if (KIN.__olLoot) KIN.__olLoot({ x, y, ...d, give }); else give(x, y); };
 function gearDrop(game, e, q, i = 0, n = 1, bd) { const it = ogMake(game.state, null, ogTierOfLv(e.olLv), q, { drop: true, ...(bd == null ? {} : { bd }) }); put(e, { cat: 'gear', q: it.q, label: ogName(it), icon: (c, x, y, s) => ogIcon(c, it, x, y, s) }, (x, y) => ogGive(game, it, x, y), i, n); return it; }
 function treasure(game, e) {
   const st = game.state, o = st.ol, r = Math.random(), L = e.olLv, wd = e.olKind === 'world' ? 1.6 : 1, item = (id, n) => put(e, { cat: 'other', col: OF_MATS[id].col, icon: (c, x, y, s) => ofMatIcon(c, id, x, y, s) }, (x, y) => { o.items[id] = (o.items[id] || 0) + n; note(`Nhặt được ${OF_MATS[id].name} ×${n}`, OF_MATS[id].col); });
@@ -148,7 +149,7 @@ function treasure(game, e) {
   if (r < 0.32) { const n = Math.round((2 + L / 18) * wd); put(e, { cat: 'other', col: [160, 220, 255], stone: true }, (x, y) => { ogState(st).stone += n; addText(x, y - 100, `+${n} đá cường hóa`, '#bfe3ff', 14); }); }
   else if (r < 0.47) item('da_mm', 1);
   else if (r < 0.6) { const k = randGem(L >= 60 ? 3 : L >= 25 ? 2 : 1); put(e, { cat: 'other', col: [220, 170, 255] }, (x, y) => { giveGem(st, k, 1, x, y); note(`Nhặt được ${gemName(k)}`, [220, 170, 255]); }); }
-  else if (r < 0.73 && globalThis.__olOrbDrop) globalThis.__olOrbDrop(game, e, 1 + (L >= 40 ? 1 : 0));
+  else if (r < 0.73 && KIN.__olOrbDrop) KIN.__olOrbDrop(game, e, 1 + (L >= 40 ? 1 : 0));
   else if (r < 0.8 && L >= 30) { const M = matSet(o).filter(m => m.id !== 'ngodao' && m.id !== 'tienphu'); giveMat(game, M[Math.floor(Math.random() * M.length)].id, 1, e.x, e.y); }
   else gearDrop(game, e, ogRollQ('boss'));
 }
@@ -160,7 +161,7 @@ function roomLoot(game, e, big, nm) {
   const ns = Math.round((big ? 12 : 7) * (1 + L / 60)), item = (id, n) => put(e, { cat: 'other', col: OF_MATS[id].col, icon: (c, x, y, s) => ofMatIcon(c, id, x, y, s) }, (x, y) => { o.items[id] = (o.items[id] || 0) + n; note(`Nhặt được ${OF_MATS[id].name} ×${n}`, OF_MATS[id].col); });
   put(e, { cat: 'other', col: [160, 220, 255], stone: true }, (x, y) => { ogState(st).stone += ns; addText(x, y - 100, `+${ns} đá cường hóa`, '#bfe3ff', 15); });
   if (Math.random() < (big ? 0.5 : 0.25)) item('da_mm', 1); if (Math.random() < (big ? 0.4 : 0.2)) { const k = randGem(L >= 60 ? 3 : L >= 25 ? 2 : 1); put(e, { cat: 'other', col: [220, 170, 255] }, (x, y) => { giveGem(st, k, 1, x, y); note(`Nhặt được ${gemName(k)}`, [220, 170, 255]); }); }
-  if (globalThis.__olOrbDrop) globalThis.__olOrbDrop(game, e, big ? 2 : 1); if (L >= 66) giveMat(game, 'longchau', big ? 2 : 1, e.x, e.y); else if (L >= 30) giveMat(game, 'yeudan', big ? 2 : 1, e.x, e.y); if (L >= 35 && Math.random() < 0.6) giveMat(game, 'diamach', big ? 2 : 1, e.x, e.y);
+  if (KIN.__olOrbDrop) KIN.__olOrbDrop(game, e, big ? 2 : 1); if (L >= 66) giveMat(game, 'longchau', big ? 2 : 1, e.x, e.y); else if (L >= 30) giveMat(game, 'yeudan', big ? 2 : 1, e.x, e.y); if (L >= 35 && Math.random() < 0.6) giveMat(game, 'diamach', big ? 2 : 1, e.x, e.y);
   const left = bossTries(o, sid); note(`${red ? 'Đồ đỏ xuất thế! ' : ''}Đã hạ ${nm} (cấp ${L}) · hôm nay còn ${left} lượt${left ? ', 15 giây nữa nó hiện lại' : ''}`, [255, 215, 120]);
   pfx('g_rong', e.x, e.y - 40, { s: 1.3, world: true }); fx.shake = 12; bus.emit('ol_boss', { e, wd: false }); bus.emit('ol_moc', { e, m: 0, room: 1 }); save(st);
 }
@@ -173,7 +174,7 @@ bus.on('enemy_dead', ({ e }) => {
   const N = wd ? 12 : big ? 8 : 5, red = Math.random() < 0.2; for (let i = 0; i < N; i++) gearDrop(game, e, i === 0 ? (Math.random() < 0.2 ? 4 : 3) : i === 1 && red ? 5 : ogRollQ('boss'), i, N, i === 0 ? 0 : undefined);
   const ns = Math.round((wd ? 26 : big ? 16 : 9) * (1 + e.olLv / 60)); put(e, { cat: 'other', col: [160, 220, 255], stone: true }, (x, y) => { ogState(game.state).stone += ns; addText(x, y - 100, `+${ns} đá cường hóa`, '#bfe3ff', 15); });
   if (wd) put(e, { cat: 'other', col: OF_MATS.bua_bh.col, icon: (c, x, y, s) => ofMatIcon(c, 'bua_bh', x, y, s) }, () => { o.items.bua_bh = (o.items.bua_bh || 0) + 1; note('Nhặt được Bùa bảo hộ ×1', OF_MATS.bua_bh.col); });   // ngoài Kỳ Trân Các, đây là nguồn duy nhất của Bùa bảo hộ
-  if (globalThis.__olOrbDrop) globalThis.__olOrbDrop(game, e, wd ? 6 : big ? 4 : 2); if (e.olLv >= 66) giveMat(game, 'longchau', wd ? 3 : 2, e.x, e.y); else if (e.olLv >= 30) giveMat(game, 'yeudan', wd ? 3 : 2, e.x, e.y);
+  if (KIN.__olOrbDrop) KIN.__olOrbDrop(game, e, wd ? 6 : big ? 4 : 2); if (e.olLv >= 66) giveMat(game, 'longchau', wd ? 3 : 2, e.x, e.y); else if (e.olLv >= 30) giveMat(game, 'yeudan', wd ? 3 : 2, e.x, e.y);
   note(`${red ? 'Đồ đỏ xuất thế! ' : ''}Đã hạ ${nm} (cấp ${e.olLv}) · đợt sau giáng thế lúc ${gioCua(sau)}, ở một khu khác`, [255, 215, 120]); if (wd) loanTin(`【Toàn server】 ${o.nm || 'Một đạo hữu'} vừa hạ Yêu Đế ${nm} (cấp ${e.olLv})! Đợt sau nó giáng thế lúc ${gioCua(sau)} ở một khu khác.`, '#ffb8a0'); pfx('g_rong', e.x, e.y - 40, { s: 1.6, world: true }); fx.shake = 14; bus.emit('ol_boss', { e, wd }); save(game.state);
 });
 
@@ -182,7 +183,7 @@ const heSoIt = n => Math.max(1, 5.5 / n ** 0.78);
 export function wbIt(e) {   // hệ số sát thương của mình lên Yêu Đế, tính theo số người chơi đang đứng quanh nó
   if (coBot()) return 1; const t = performance.now(); if (e._itT > t) return e._itK; let n = 1; if (netOn() && NET.ph) for (const r of NET.remotes.values()) if (!r.first && !r.dead && r.s === NET.ph.s && Math.hypot(r.x - e.x, r.y - e.y) < 950) n++; e._itT = t + 500; e._itN = n; return e._itK = heSoIt(n);
 }
-globalThis.__olWbIt = wbIt;
+KIN.__olWbIt = wbIt;
 // ---------- đạo hữu trợ chiến ----------
 let seq = 0;
 function tickHelp(game, R, dt) {

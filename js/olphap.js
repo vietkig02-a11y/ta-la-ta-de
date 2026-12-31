@@ -5,13 +5,14 @@
 //  · Mỗi pháp tướng đúng một ảnh đứng yên assets/olph_<mã>: gọi ra thì dâng lên trong cột sáng, hết giờ thì tan. Không gây sát thương riêng, chỉ số cộng thêm nằm ở olsk2.js
 //  · Bộ mới: vẽ tranh, chạy dat32.py rồi thêm một dòng vào PT và KH
 // ============================================================
-import { gfx, assets } from './core.js?v=655139';
-import { art } from './olart.js?v=655139';
-import { tranh } from './olmuc2.js?v=655139';
-import { mucVong, mucKieu } from './olmuc.js?v=655139';
-import { COS } from './olcos.js?v=655139';
-import { maCos } from './olvk.js?v=655139';
-import { HX } from './olx.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { gfx, assets } from './core.js?v=685508';
+import { art } from './olart.js?v=685508';
+import { tranh } from './olmuc2.js?v=685508';
+import { mucVong, mucKieu } from './olmuc.js?v=685508';
+import { COS } from './olcos.js?v=685508';
+import { maCos } from './olvk.js?v=685508';
+import { HX } from './olx.js?v=685508';
 
 // tên và màu hào quang
 export const PT = {
@@ -116,6 +117,6 @@ export function ptIcon(g, k, mid, r) { const im = ptTranh(k), K = KH[goc(k)] || 
 export function ptNut(ctx, k, x, y, r, on) { const c = ptSan(k) && cua(`n${k}|${r}`, () => giay(r * 4, r * 4, g => { g.scale(2, 2); g.imageSmoothingQuality = 'high'; g.beginPath(); g.arc(r, r, r - 1, 0, 7); g.clip(); ptIcon(g, k, r, r); })), m = mau(k); ctx.fillStyle = 'rgba(10,8,16,0.85)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); if (c) ctx.drawImage(c, x - r, y - r, r * 2, r * 2); ctx.strokeStyle = on ? '#ffe28a' : rgb(m, 0.9); ctx.lineWidth = on ? 3 : 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); }
 // tranh trong bảng: chân ở (x, y), cao h
 export function ptBang(ctx, k, x, y, h, al = 1) { const im = ptTranh(k), K = KH[goc(k)] || K0; if (!im || !im.width) return false; ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * al; const d = h * 1.2; ctx.drawImage(quang(mau(k)), x - d / 2, y - h * 0.58 - d / 2, d, d); ctx.globalCompositeOperation = 'source-over'; dan(ctx, im, K, x, y, h / K[3], al); ctx.restore(); return true; }
-globalThis.__olPT = vePT; globalThis.__olPTTai = k => { if (SAU.includes(k.slice(0, -1))) art('olph_tran'); return ptTranh(k); };
+KIN.__olPT = vePT; KIN.__olPTTai = k => { if (SAU.includes(k.slice(0, -1))) art('olph_tran'); return ptTranh(k); };
 // pháp tướng của người chơi với bộ đang mặc (bảng Kỹ năng, nút chiêu); hệ khác thì lấy tranh gốc của hệ ấy
-globalThis.__olPTMinh = (cls, br) => { const g = globalThis.__tldGame, o = g && g.state && g.state.ol, p = g && g.player; return ptMa(o && o.cls === cls && p ? p._of || '' : '', cls, br); };
+KIN.__olPTMinh = (cls, br) => { const g = KIN.__tldGame, o = g && g.state && g.state.ol, p = g && g.player; return ptMa(o && o.cls === cls && p ? p._of || '' : '', cls, br); };

@@ -6,9 +6,10 @@
 //  · mặt nạ va chạm (trắng đi được) sinh cùng lúc: nước, vách, đài gạch chặn; mặt cầu, đá bước qua sông đi được
 // Mỗi điểm ảnh bản đồ = PS điểm thế giới.
 // ============================================================
-import { assets } from './core.js?v=655139';
-import { compose, LAYOUTS as PXL } from './pxmap.js?v=655139';
-import { pathEdge } from './edgefx.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { assets } from './core.js?v=685508';
+import { compose, LAYOUTS as PXL } from './pxmap.js?v=685508';
+import { pathEdge } from './edgefx.js?v=685508';
 
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
 function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -28,7 +29,7 @@ export function tintImg(im, [hue, sk, vk]) { const c = document.createElement('c
   g.putImageData(I, 0, 0); return c; }
 // vòng thái cực xoay của trận truyền tống: dựng sẵn các khung hình pixel (elip dẹt theo góc nhìn), vẽ dưới chân nhân vật
 let TELEFR = null;
-globalThis.__olTeleDraw = (g, pt, t) => { const r = (pt.r0 || 40) * 0.8, N = 48;
+KIN.__olTeleDraw = (g, pt, t) => { const r = (pt.r0 || 40) * 0.8, N = 48;
   if (pt.smooth) return smoothTele(g, pt, t, r * 2);
   if (!TELEFR || TELEFR.r !== r) { TELEFR = []; TELEFR.r = r; const w = Math.ceil(r) * 2 + 2, h = Math.ceil(r * 0.65) * 2 + 2, COL = { li: [244, 244, 244], l2: [214, 214, 220], dk: [42, 42, 48], d2: [22, 22, 26], rm: [190, 234, 255] };
     for (let f = 0; f < N; f++) { const c = mk(w, h), cg = c.getContext('2d'), I = cg.createImageData(w, h), an = f / N * Math.PI * 2, cs = Math.cos(an), sn = Math.sin(an);
@@ -123,4 +124,4 @@ let frames = null; if (p.frames) { frames = [key]; p.frames.forEach((b, i) => { 
   console.log(`[tilemap] ${id}: ${L.w}×${L.h}, ${props.length} mô hình, ${Math.round(performance.now() - t0)}ms`);
 }
 export function buildCodeMap(def, id) { if (def && def.tileMap) buildTileMap(def, id); }
-globalThis.__cgBuild = buildCodeMap;
+KIN.__cgBuild = buildCodeMap;

@@ -1,9 +1,10 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { idlePose, drawSeated } from './sprites.js?v=655139';
-import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=655139';
-import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=655139';
-import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, MAU_ST } from './combat.js?v=655139';
-import { heroHitFx } from './hero.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { idlePose, drawSeated } from './sprites.js?v=685508';
+import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=685508';
+import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=685508';
+import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, MAU_ST } from './combat.js?v=685508';
+import { heroHitFx } from './hero.js?v=685508';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }
@@ -128,7 +129,7 @@ export class Player extends Actor {
   startCombo(game) {
     const list = SKILLS['td.basic'].combo;
     const i = this.comboGap > 0 && this.comboSet === list ? (this.comboI + 1) % list.length : 0; this.comboSet = list;
-    let tg = this.autoTarget(game, list[i]); const gh = !!globalThis.__olGhimCan; if (gh) tg = globalThis.__olGhimCan(this, tg, 190 * (this.olXa || 1));   // Online: bám mục tiêu đang ghim
+    let tg = this.autoTarget(game, list[i]); const gh = !!KIN.__olGhimCan; if (gh) tg = KIN.__olGhimCan(this, tg, 190 * (this.olXa || 1));   // Online: bám mục tiêu đang ghim
     // Online: cả chuỗi đánh thường bám MỘT mục tiêu (không nhảy sang con khác giữa chuỗi)
     const lk = this.comboLock; if (i > 0 && !(gh && this._ghim === tg) && lk && !lk.dead && game.enemies.includes(lk) && Math.hypot(lk.x - this.x, lk.y - this.y) < 185 * (this.olXa || 1)) tg = lk;
     this.comboLock = tg;
@@ -149,8 +150,8 @@ export class Player extends Actor {
     if (!c.hit && k >= (s.hitAt ?? 0.42)) {
       c.hit = true;
       const xa = this.olXa || 1, hx = this.x + Math.cos(c.ang) * 66 * xa, hy = this.y + Math.sin(c.ang) * 44 * xa;   // cưỡi thú: đòn của thú, tầm xa hơn
-      if (xa > 1 && globalThis.__olThuDanh && globalThis.__olThuDanh(this, c)) { /* thú ra đòn: olthu.js */ }
-      else if (globalThis.__olSk && globalThis.__olSk.hasBasic(this)) globalThis.__olSk.basic(this, c.ang, c.i, s);   // Online: đòn J 16 khung vẽ riêng cho nhân vật
+      if (xa > 1 && KIN.__olThuDanh && KIN.__olThuDanh(this, c)) { /* thú ra đòn: olthu.js */ }
+      else if (KIN.__olSk && KIN.__olSk.hasBasic(this)) KIN.__olSk.basic(this, c.ang, c.i, s);   // Online: đòn J 16 khung vẽ riêng cho nhân vật
       else if (this.hero) heroHitFx(this, hx, hy, c, s);
       else pfxDir('g_slash', hx, hy - 50, c.ang, { s: fitS('g_slash', s.reach * 2), speed: 1.5, world: true });
       let any = false; const qr = s.reach * 1.22 * xa;   // tầm đánh thường cận chiến
@@ -161,10 +162,10 @@ export class Player extends Actor {
         return Math.hypot(e.x - hx, e.y - hy) < qr; };
       let tgs = game.enemies.filter(e => !e.dead && inHit(e));
       {   // đánh thường luôn chỉ trúng MỘT mục tiêu (ưu tiên kẻ đang nhắm, rồi kẻ gần nhất)
-        tgs = tgs.filter(e => !e.friendly && !e.yielded).concat((globalThis.__olPvpList ? globalThis.__olPvpList() : []).filter(inHit));
+        tgs = tgs.filter(e => !e.friendly && !e.yielded).concat((KIN.__olPvpList ? KIN.__olPvpList() : []).filter(inHit));
         const d = e => e === c.tg ? -1 : Math.hypot(e.x - this.x, e.y - this.y);
         if (tgs.length > 1) tgs = [tgs.reduce((a, b) => d(a) <= d(b) ? a : b)];
-        if (tgs[0] && tgs[0]._net) { globalThis.__olPvpHit(tgs[0], 1); tgs = []; any = true; }
+        if (tgs[0] && tgs[0]._net) { KIN.__olPvpHit(tgs[0], 1); tgs = []; any = true; }
       }
       for (const e of tgs) {
         any = true; damage(e, 14, this, { stagger: s.knock ? 0.6 : 0.3 });
@@ -208,8 +209,8 @@ export class Player extends Actor {
   }
 }
 
-Player.prototype.draw = function (ctx) { const lift = globalThis.__mountDraw ? globalThis.__mountDraw(ctx, this) : 0; this._onMount = lift > 0; if (lift) { ctx.save(); ctx.translate(0, -lift); } this.drawMain(ctx); if (lift) ctx.restore(); };
-Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && !(this.state && this.state.auraOff) ? Math.max(this.auraA || 0, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) drawAura(ctx, this, [255, 190, 220], aa, 'hoa'); const sa = hasSwordAura(this) && this.form !== 'soul' && !(this.state && this.state.online && this.state.ol && this.state.ol.noQuanh); if (sa) drawSwordAura(ctx, this, 'back', aa > 0 ? 1 : 0.55); const vk = globalThis.__olVk; if (vk && !(this._rider && this._rider.ol)) vk(ctx, this, false); this.drawBody(ctx); if (vk) vk(ctx, this, true); if (sa) drawSwordAura(ctx, this, 'front', aa > 0 ? 1 : 0.55); };
+Player.prototype.draw = function (ctx) { const lift = KIN.__mountDraw ? KIN.__mountDraw(ctx, this) : 0; this._onMount = lift > 0; if (lift) { ctx.save(); ctx.translate(0, -lift); } this.drawMain(ctx); if (lift) ctx.restore(); };
+Player.prototype.drawMain = function (ctx) { const aa = !this.hidden && !(this.state && this.state.auraOff) ? Math.max(this.auraA || 0, this.inCombat ? 0.8 : 0) : 0; if (aa > 0) drawAura(ctx, this, [255, 190, 220], aa, 'hoa'); const sa = hasSwordAura(this) && this.form !== 'soul' && !(this.state && this.state.online && this.state.ol && this.state.ol.noQuanh); if (sa) drawSwordAura(ctx, this, 'back', aa > 0 ? 1 : 0.55); const vk = KIN.__olVk; if (vk && !(this._rider && this._rider.ol)) vk(ctx, this, false); this.drawBody(ctx); if (vk) vk(ctx, this, true); if (sa) drawSwordAura(ctx, this, 'front', aa > 0 ? 1 : 0.55); };
 // bộ khung đánh tải sau: chưa về kịp thì dùng tạm model đi lại, không để nhân vật biến mất
 function fightAtl(a) { const F = a.fightAtlas; if (F && F.nap) F.nap(); if (F && F.lazyName) { F.need(); return a.atlas; } return F || a.atlas; }   // nap: trang phục tải tờ ra đòn riêng, phải xin ngay cả với phái đánh xa (không đi qua nhát chém)
 Player.prototype.drawBody = function (ctx) {
@@ -523,7 +524,7 @@ export class Enemy extends Actor {
     }
   }
   draw(ctx) {
-    if (!this.dead && !this.d.still && !this.d.yield && (this.d.boss || this.tier >= 1 || (this.st !== 'idle' && !globalThis.__lowGfx))) { const col = this.auraCol || (this.auraCol = toneOf(this.atlas, this.ch)); drawAura(ctx, this, col, (this.d.boss ? (this.enraged ? 1 : 0.75) : this.tier >= 1 ? 0.38 : 0.22) * (this.auraBoost || 1), this.d.boss ? (this.d.auraKind || this.ch.auraKind || auraKindOf(col)) : null); }
+    if (!this.dead && !this.d.still && !this.d.yield && (this.d.boss || this.tier >= 1 || (this.st !== 'idle' && !KIN.__lowGfx))) { const col = this.auraCol || (this.auraCol = toneOf(this.atlas, this.ch)); drawAura(ctx, this, col, (this.d.boss ? (this.enraged ? 1 : 0.75) : this.tier >= 1 ? 0.38 : 0.22) * (this.auraBoost || 1), this.d.boss ? (this.d.auraKind || this.ch.auraKind || auraKindOf(col)) : null); }
     if (this.st === 'aim' && !this.dead && this.tgt) {
       const k = 1 - Math.max(0, this.t) / this.d.ranged.aim;
       ctx.strokeStyle = `rgba(255,60,60,${0.25 + k * 0.5})`; ctx.lineWidth = 1.5 + k * 1.5; ctx.setLineDash([10, 8]);
@@ -629,7 +630,7 @@ export class NPC extends Actor {
   draw(ctx) {
     if (this.alpha === 0) return;
     // aura chỉ tỏa ra khi đang có trận chiến quanh đó (hoặc đoạn phim bật riêng bằng auraA)
-    const aa = this.auraA ?? (this.ch.aura && globalThis.__tldCombat ? (this.ch.aura === true ? 0.65 : this.ch.aura) : 0);
+    const aa = this.auraA ?? (this.ch.aura && KIN.__tldCombat ? (this.ch.aura === true ? 0.65 : this.ch.aura) : 0);
     if (aa > 0 && !this.down && !this.hidden) drawAura(ctx, this, this.auraCol || (this.auraCol = this.ch.auraCol || toneOf(this.atlas, this.ch)), aa, this.ch.auraKind || null);
     if (this.down) { // ngã gục (Tạ thành chủ thổ huyết)
       ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(-1.25); ctx.translate(-this.x, -this.y); super.draw(ctx); ctx.restore(); return;

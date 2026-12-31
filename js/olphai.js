@@ -4,13 +4,14 @@
 //  · Ba mốc đầu cộng chỉ số, mốc đủ 10 món cộng 1 cấp kĩ năng: Sát Phạt, Thái Hòa kĩ năng tấn công · Trường Sinh, Kim Cương kĩ năng phòng thủ
 //  Chỉ số từng món: olgear.js · phù hiệu: olu_phai.webp (Gemini vẽ)
 // ============================================================
-import { W, H, gfx } from './core.js?v=655139';
-import { ui, button, toast, FONT } from './ui.js?v=655139';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=655139';
-import { cover } from './olart.js?v=655139';
-import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=655139';
-import { OG_SLOTS, PHAI, phaiOf, phaiHang, ogMacPhai, ogState, ogIcon, ogName, phaiBadge } from './olgear.js?v=655139';
-import { tach } from './olngu.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H, gfx } from './core.js?v=685508';
+import { ui, button, toast, FONT } from './ui.js?v=685508';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=685508';
+import { cover } from './olart.js?v=685508';
+import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=685508';
+import { OG_SLOTS, PHAI, phaiOf, phaiHang, ogMacPhai, ogState, ogIcon, ogName, phaiBadge } from './olgear.js?v=685508';
+import { tach } from './olngu.js?v=685508';
 
 const now = () => performance.now(), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const MOC = [3, 5, 7, 10];
@@ -26,7 +27,7 @@ const HOP = { ts: 'Hợp Quyền Sư, Băng Tâm: sống dai, đứng lâu trong
 // đếm số món theo phái trong danh sách đang mặc
 export function demPhai(worn) { const N = { ts: 0, sf: 0, kc: 0, th: 0 }; for (const it of worn) { const p = it && phaiOf(it); if (p) N[p]++; } return N; }
 export const wornNow = st => { const g = ogState(st); return OG_SLOTS.map(([sl]) => g.bag.find(b => b.uid === g.on[sl])).filter(Boolean); };
-globalThis.__olPhaiSet = (st, worn, b) => { const N = demPhai(worn); for (const p in N) CONG[p].forEach((m, i) => { if (N[p] >= MOC[i]) for (const k in m.b) b[k] = (b[k] || 0) + m.b[k]; }); };
+KIN.__olPhaiSet = (st, worn, b) => { const N = demPhai(worn); for (const p in N) CONG[p].forEach((m, i) => { if (N[p] >= MOC[i]) for (const k in m.b) b[k] = (b[k] || 0) + m.b[k]; }); };
 
 // ---------- BẢNG TRƯỜNG PHÁI ----------
 function wrap(ctx, s, x, y, w, sz, lh, col, n = 3) { ctx.font = `${sz}px ${FONT}`; let l = '', i = 0; const put = q => { if (i < n) txt(ctx, q, x, y + i * lh, sz, col, { max: w }); i++; }; for (const k of tach(s)) { const q = l ? l + ' ' + k : k; if (ctx.measureText(q).width > w * 0.98 && l) { put(l); l = k; } else l = q; } if (l) put(l); return Math.min(n, i) * lh; }
@@ -45,5 +46,5 @@ export function drawPhaiPanel(ctx, game) {
     const by = cy + ch - 92; wrap(ctx, HOP[p] + '.', cx + 14, by - 6, cw - 28, 12.5, 15, '#d8ccb0', 2); txt(ctx, GOI[p], cx + 14, by + 29, 12, '#9fe68a', { max: cw - 28 }); button(ctx, n >= 10 ? 'Đã đủ bộ' : 'Mặc theo phái này', cx + 12, by + 38, cw - 24, 44, () => ogMacPhai(game, p), { size: 16, primary: L.some((it, k) => it && g.on[OG_SLOTS[k][0]] !== it.uid) });
   });
 }
-globalThis.__olPhaiDem = st => demPhai(wornNow(st));
+KIN.__olPhaiDem = st => demPhai(wornNow(st));
 void OL_CLASSES; void OL_ATTR; void olBranch; void cover; void ogName; void toast;

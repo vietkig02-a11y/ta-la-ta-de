@@ -4,17 +4,18 @@
 //  · Bang thật đấu bang thật: bang chủ hai bên đồng ý (olbangt.js) thì mọi thành viên đang trên mạng được mời, ai thuộc bang nào đứng phe bang đó
 //  · Luật như cũ: ba linh kỳ ghi điểm mỗi giây, hạ một người 5 điểm, 500 điểm hoặc hết 5 phút. Chủ trận giữ điểm (olquanx.js)
 // ============================================================
-import { bus, gfx } from './core.js?v=655139';
-import { toast } from './ui.js?v=655139';
-import { save } from './quest.js?v=655139';
-import { instKit, actState, DAILY, Flag, WF, WB, WMAX } from './olinst.js?v=655139';
-import { nameOf, botAt } from './olbot.js?v=655139';
-import { peer } from './olnet.js?v=655139';
-import { now, rand, clamp } from './olquan.js?v=655139';
-import { TranX, KIEU, moTran, choTran, laChu, baoHet, banThat, vangDoi, huyTran } from './olquanx.js?v=655139';
-import { coBot } from './olcfg.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { bus, gfx } from './core.js?v=685508';
+import { toast } from './ui.js?v=685508';
+import { save } from './quest.js?v=685508';
+import { instKit, actState, DAILY, Flag, WF, WB, WMAX } from './olinst.js?v=685508';
+import { nameOf, botAt } from './olbot.js?v=685508';
+import { peer } from './olnet.js?v=685508';
+import { now, rand, clamp } from './olquan.js?v=685508';
+import { TranX, KIEU, moTran, choTran, laChu, baoHet, banThat, vangDoi, huyTran } from './olquanx.js?v=685508';
+import { coBot } from './olcfg.js?v=685508';
 
-const MINH = () => { const g = globalThis.__tldGame; return g && g.state && g.state.ol && g.state.ol.bang; };
+const MINH = () => { const g = KIN.__tldGame; return g && g.state && g.state.ol && g.state.ol.bang; };
 const { MODE, banner, raise } = instKit(), W0 = MODE.war, SID = 'ol_bangchien', NB = 10, KY = ['Bắc', 'Trung', 'Nam'];
 const chu = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, n), bg = (v, n) => ({ n: chu(v && v.n, 20) || n, e: clamp((v && v.e) | 0, 0, 47), g: chu(v && v.g, 24) });
 const taoD = (ta, en, team, doi) => ({ kind: 'war', scene: SID, ta, en, team, doi, t: 300, cd: 5, sc: [0, 0], xs: [0, 0], me: { k: 0, c: 0, d: 0 } });
@@ -23,7 +24,7 @@ export function warChung(game, en, M, that) {
   const o = game.state.ol, B = o.bang, A = actState(o); if (!M && !banThat().length) return false; const D = taoD({ n: B.n, e: B.em || 0, g: B.gid || '' }, en, 0, 0); D.that = that ? 1 : 0;
   const r = moTran(game, D, M); if (r) { if (A.war < DAILY.war) A.war++; else D.het = 1; save(game.state); } return true;
 }
-globalThis.__olWarX = warChung;
+KIN.__olWarX = warChung;
 function luat(game, D) {
   const feed = (s, col) => W0.feed(D, s, col), ten = q => q === D.T.me ? 'Ngươi' : q.n, mau = team => team === D.team ? '#ff9a8a' : '#9fd8ff';
   return {
@@ -43,7 +44,7 @@ function lapQuan(game, D, ng) {
 }
 KIEU.war = {
   ten: 'Bang chiến', lv: 20, sids: [SID], loi: d => d.that ? ` với ${chu((((MINH() || {}).gid === (d.en || {}).g ? d.ta : d.en) || {}).n, 20)}` : ` · phe ${chu(d.ta && d.ta.n, 20)}`, gui: D => ({ ta: D.ta, en: { n: D.en.n, e: D.en.e, g: D.en.g || '' }, that: D.that ? 1 : 0 }),
-  tuNhan: (game, from, d) => { const q = globalThis.__olWarHen; return !!(d.that && q && q.from === from && now() - q.t < 45000); },   // chính mình vừa nhận chiến thư: vào luôn, khỏi hỏi lần nữa
+  tuNhan: (game, from, d) => { const q = KIN.__olWarHen; return !!(d.that && q && q.from === from && now() - q.t < 45000); },   // chính mình vừa nhận chiến thư: vào luôn, khỏi hỏi lần nữa
   choMoi: (game, from, d) => { const B = game.state.ol.bang, p = peer(from); return !!(B && B.gid && p && d.that && ((d.ta && d.ta.g === B.gid) || (d.en && d.en.g === B.gid))); },
   mo(game, d) { const o = game.state.ol, A = actState(o), ta = bg(d.ta, 'Phe ta'), en = bg(d.en, 'Phe địch'), kia = d.that && o.bang && o.bang.gid && o.bang.gid === en.g, D = taoD(kia ? en : ta, kia ? ta : en, kia ? 1 : 0, 0); D.that = d.that ? 1 : 0; if (A.war < DAILY.war) A.war++; else D.het = 1; return D; },
   lap(game, D, ds) { const ng = ds.map((id, i) => { const p = i ? peer(id) : null; return [id, D.that && p && p.i.gid && p.i.gid === D.en.g ? 1 : 0]; }); return { ng, l: lapQuan(game, D, ng) }; },

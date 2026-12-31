@@ -12,10 +12,10 @@ const NGUOI = 200, PHONG_TEN = 'mua' + MUA;   // người tối đa cùng lúc �
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), room = env.PHONG.get(env.PHONG.idFromName(PHONG_TEN));
-    if (req.headers.get('Upgrade') === 'websocket') { if (!WEB(req.headers.get('Origin'))) return new Response('Chỉ nhận kết nối từ trang game.', { status: 403 }); return room.fetch(req); }
+    if (req.headers.get('Upgrade') === 'websocket') { if (!WEB(req.headers.get('Origin'), env.THU)) return new Response('Chỉ nhận kết nối từ trang game.', { status: 403 }); return room.fetch(req); }
     if (u.pathname === '/status' || u.pathname === '/dem') return room.fetch(req);
     if (u.pathname === '/save' || u.pathname.startsWith('/auth/')) return taiKhoan(req, env, u);   // tài khoản Google và bản lưu nhân vật: taikhoan.js
-    const wss = 'wss://' + u.host; return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Máy chủ Ta Là Tà Đế</title><body style="font:18px system-ui;max-width:34em;margin:3em auto;padding:0 1em;line-height:1.6"><h1>Máy chủ đang chạy</h1><p>Địa chỉ để gắn vào game:</p><p><code style="font-size:1.1em;word-break:break-all">${wss}</code></p><p>Gửi địa chỉ này cho Claude, hoặc mở game với đuôi <code>?olserver=${wss}</code> để thử ngay.</p><p>Đăng nhập Google: ${env.GOOGLE_CLIENT_ID ? 'đã gắn mã ứng dụng' : 'chưa gắn mã ứng dụng (GOOGLE_CLIENT_ID trong wrangler.toml)'}.</p>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    const wss = 'wss://' + u.host; return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Máy chủ Ta Là Tà Đế</title><body style="font:18px system-ui;max-width:34em;margin:3em auto;padding:0 1em;line-height:1.6"><h1>Máy chủ đang chạy</h1><p>Địa chỉ để gắn vào game:</p><p><code style="font-size:1.1em;word-break:break-all">${wss}</code></p><p>Gửi địa chỉ này cho Claude để gắn vào game.</p><p>Đăng nhập Google: ${env.GOOGLE_CLIENT_ID ? 'đã gắn mã ứng dụng' : 'chưa gắn mã ứng dụng (GOOGLE_CLIENT_ID trong wrangler.toml)'}.</p>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
   }
 };
 

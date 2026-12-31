@@ -2,18 +2,19 @@
 // HÀNG HÓA (bản Online): mọi món không khóa có thể treo chợ hoặc giao dịch thẳng với người khác
 //  h = { k, id, n } hoặc { k: 'g', it, n: 1 } · k: g trang bị · p phù · m ngọc · l linh châu · d nguyên liệu độ kiếp · n nguyên liệu ẩn môn, thế lực, ngũ hành · v vật phẩm, nguyên liệu pháp bảo · s đá cường hóa
 // ============================================================
-import { gemFree, orbFree, conLai, layRa, khoaNhip } from './olkhoa.js?v=655139';
-import { ogState, ogWorn, ogName, ogIcon, ogPrice, ogBagMax, OG_Q, OG_SLOTS } from './olgear.js?v=655139';
-import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, DG_ITEMS, dgItemIcon } from './olextra.js?v=655139';
-import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=655139';
-import { PHU, PH, PH_REFINE, phuName, phuSay, phuIcon, pparse, phuInv } from './olphu.js?v=655139';
-import { allMats, matIcon, matsOf } from './olbreak.js?v=655139';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=655139';
-import { PB_MATS, pbmIcon } from './olphapbao.js?v=655139';
-import { NG_MATS } from './olngd.js?v=655139';
-import { ngmIcon } from './olng.js?v=655139';
-import { txt } from './olui.js?v=655139';
-import { HX } from './olx.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { gemFree, orbFree, conLai, layRa, khoaNhip } from './olkhoa.js?v=685508';
+import { ogState, ogWorn, ogName, ogIcon, ogPrice, ogBagMax, OG_Q, OG_SLOTS } from './olgear.js?v=685508';
+import { gemIcon, gemName, gemDesc, gparse, giveGem, gemInv, DG_ITEMS, dgItemIcon } from './olextra.js?v=685508';
+import { ORBS, orbsOf, orbIcon, orbPrice } from './olpet.js?v=685508';
+import { PHU, PH, PH_REFINE, phuName, phuSay, phuIcon, pparse, phuInv } from './olphu.js?v=685508';
+import { allMats, matIcon, matsOf } from './olbreak.js?v=685508';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=685508';
+import { PB_MATS, pbmIcon } from './olphapbao.js?v=685508';
+import { NG_MATS } from './olngd.js?v=685508';
+import { ngmIcon } from './olng.js?v=685508';
+import { txt } from './olui.js?v=685508';
+import { HX } from './olx.js?v=685508';
 
 const rgb = c => Array.isArray(c) ? `rgb(${c.join(',')})` : c; let _MD = null; const MDs = () => _MD || (_MD = Object.fromEntries(allMats().map(m => [m.id, m])));
 export const NHOM = [['all', 'Tất cả'], ['g', 'Trang bị'], ['p', 'Phù'], ['m', 'Ngọc'], ['d', 'Độ kiếp'], ['n', 'Ẩn môn'], ['v', 'Vật phẩm'], ['l', 'Linh châu']];
@@ -32,7 +33,7 @@ export const hGia1 = h => h.k === 'g' ? Math.max(60, ogPrice(h.it) * 6) : h.k ==
 export const hGia = h => { const v = hGia1(h) * (h.n || 1), p = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, v))) - 2); return Math.max(1, Math.round(v / p) * p); };
 export function hIcon(ctx, h, x, y, s) {
   if (h.k === 'g') return ogIcon(ctx, h.it, x, y, s); ctx.fillStyle = 'rgba(16,11,8,0.92)'; ctx.beginPath(); ctx.roundRect(x, y, s, s, 7); ctx.fill(); ctx.strokeStyle = hCol(h); ctx.lineWidth = 1.5; ctx.stroke(); const p = s * 0.06, z = s - p * 2, X = x + p, Y = y + p;
-  if (h.k === 'l') orbIcon(ctx, h.id, X, Y, z); else if (h.k === 'm') gemIcon(ctx, h.id, X + 2, Y + 2, z - 4); else if (h.k === 'p') phuIcon(ctx, h.id, X, Y, z); else if (h.k === 'd') matIcon(ctx, h.id, X, Y, z); else if (h.k === 'n') ngmIcon(ctx, h.id, X, Y, z); else if (h.k === 's') { if (globalThis.__olStoneIcon) globalThis.__olStoneIcon(ctx, X, Y, z); else txt(ctx, '◆', x + s / 2, y + s * 0.68, s * 0.5, '#bfe3ff', { align: 'center' }); } else if (OF_MATS[h.id]) ofMatIcon(ctx, h.id, X, Y, z); else if (DG_ITEMS[h.id]) dgItemIcon(ctx, h.id, X, Y, z); else pbmIcon(ctx, h.id, X, Y, z);
+  if (h.k === 'l') orbIcon(ctx, h.id, X, Y, z); else if (h.k === 'm') gemIcon(ctx, h.id, X + 2, Y + 2, z - 4); else if (h.k === 'p') phuIcon(ctx, h.id, X, Y, z); else if (h.k === 'd') matIcon(ctx, h.id, X, Y, z); else if (h.k === 'n') ngmIcon(ctx, h.id, X, Y, z); else if (h.k === 's') { if (KIN.__olStoneIcon) KIN.__olStoneIcon(ctx, X, Y, z); else txt(ctx, '◆', x + s / 2, y + s * 0.68, s * 0.5, '#bfe3ff', { align: 'center' }); } else if (OF_MATS[h.id]) ofMatIcon(ctx, h.id, X, Y, z); else if (DG_ITEMS[h.id]) dgItemIcon(ctx, h.id, X, Y, z); else pbmIcon(ctx, h.id, X, Y, z);
   if (h.n > 1) txt(ctx, h.n > 9999 ? Math.floor(h.n / 1000) + 'k' : String(h.n), x + s - 4, y + s - 5, Math.max(11, s * 0.24), '#fff', { align: 'right', bold: true, stroke: 3 });
 }
 // ---------- mọi món không khóa trong túi ----------

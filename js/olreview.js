@@ -1,11 +1,12 @@
 // DUYỆT CHIÊU (bản Online): xem và thử toàn bộ chiêu của 6 hệ ngay trong game, đánh dấu Duyệt / Cần sửa + ghi chú, xuất kết quả gửi lại để sửa.
 // Mở: Chức năng → "Duyệt chiêu". Thử chiêu không tốn chân khí, hồi chiêu 0.6 giây; "Gọi bù nhìn" đặt 5 hình nhân đứng yên để đánh thử.
-import './core.js?v=655139';
-import { ui, button, toast, FONT } from './ui.js?v=655139';
-import { OL_CLASSES, OL_SKILLS, OL_SKILLS_MA, OL_MAPS } from './oldata.js?v=655139';
-import { olCast, spawnMob } from './online.js?v=655139';
-import { skPreload, skPreload2 } from './olskfx.js?v=655139';
-import { BK0, OL_SKILLS2 } from './olsk2.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import './core.js?v=685508';
+import { ui, button, toast, FONT } from './ui.js?v=685508';
+import { OL_CLASSES, OL_SKILLS, OL_SKILLS_MA, OL_MAPS } from './oldata.js?v=685508';
+import { olCast, spawnMob } from './online.js?v=685508';
+import { skPreload, skPreload2 } from './olskfx.js?v=685508';
+import { BK0, OL_SKILLS2 } from './olsk2.js?v=685508';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -21,7 +22,7 @@ const rKey = (cls, br) => (br === 'm' ? cls + ':m' : cls) + (R0.bk ? ':b' : '');
 const nap = () => { if (R0.bk) skPreload2(skList(R0.cls, R0.br)); else skPreload(R0.cls, R0.br); };
 // mở bảng ở nhánh ma đạo (nút "Test chiêu ma" trong Chức năng)
 export function openReview(br) { if (br) { R0.br = br; R0.cls = null; } ui.olReview = true; }
-globalThis.__olReviewOpen = openReview;
+KIN.__olReviewOpen = openReview;
 
 function dummies(game) {
   const p = game.player, m = OL_MAPS[game.scene.id], type = (m && m.mobs[0][0]) || 'ol_n5';
@@ -41,7 +42,7 @@ function exportRes() {
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = 'duyet_chieu.txt'; document.body.append(a); a.click(); a.remove(); } catch (e) {}
   toast('Đã chép kết quả và tải file duyet_chieu.txt — gửi lại để sửa chiêu.', true);
 }
-globalThis.__olReviewDraw = (ctx, game) => {
+KIN.__olReviewDraw = (ctx, game) => {
   const o = game.state.ol, R = load(); if (!R0.br) R0.br = o.br === 'm' ? 'm' : 'o'; if (!R0.cls) { R0.cls = o.cls; nap(); }
   const cls = R0.cls, br = R0.br, rk = rKey(cls, br), C = OL_CLASSES[cls], L = skList(cls, br), x = 10, y = 4, w = 580, rh = 56, h = 150 + L.length * rh;
   ctx.fillStyle = 'rgba(20,13,8,0.97)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 12); ctx.fill(); ctx.strokeStyle = GOLD; ctx.lineWidth = 1.5; ctx.stroke();

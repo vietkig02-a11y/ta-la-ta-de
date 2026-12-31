@@ -4,27 +4,28 @@
 //  · Chạm một dòng: dòng đó nghĩa là gì, trần bao nhiêu, và từng nguồn góp bao nhiêu (tính bằng cách bỏ thử nguồn đó ra rồi so lại)
 //  Số lấy từ đúng những hàm mà trận đấu dùng (olluat.calc, olphu, olnc, olpetd), không tính lại công thức riêng
 // ============================================================
-import { W, H } from './core.js?v=655139';
-import { ui, button, FONT } from './ui.js?v=655139';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=655139';
-import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=655139';
-import { olStats } from './online.js?v=655139';
-import { powerOf, armOf, CAP, TRAN, TRAN_HOI, TRAN_SPD, CRIT_K, REFLECT, roleOf } from './olluat.js?v=655139';
-import { phuVal, phuOf, phuHeal } from './olphu.js?v=655139';
-import { ncCrit, ncPot } from './olnc.js?v=655139';
-import { petExp, petGold, petPot, petLuck } from './olpetd.js?v=655139';
-import { tach } from './olngu.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { W, H } from './core.js?v=685508';
+import { ui, button, FONT } from './ui.js?v=685508';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=685508';
+import { OL_CLASSES, OL_ATTR, olBranch } from './oldata.js?v=685508';
+import { olStats } from './online.js?v=685508';
+import { powerOf, armOf, CAP, TRAN, TRAN_HOI, TRAN_SPD, CRIT_K, REFLECT, roleOf } from './olluat.js?v=685508';
+import { phuVal, phuOf, phuHeal } from './olphu.js?v=685508';
+import { ncCrit, ncPot } from './olnc.js?v=685508';
+import { petExp, petGold, petPot, petLuck } from './olpetd.js?v=685508';
+import { tach } from './olngu.js?v=685508';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), p1 = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%', now = () => performance.now();
 const cong = v => (v >= 0 ? '+' : '') + p1(v), n1 = v => (Math.round(v * 10) / 10).toLocaleString('vi-VN');
 // bốn điểm tiềm năng cuối cùng: gốc của phái + đã cộng + linh thú + trang bị
 function tiemNang(st) {
-  const o = st.ol, C = OL_CLASSES[o.cls], g = { ...(o.gb || {}) }, b = globalThis.__olBonus ? globalThis.__olBonus(st) : {}, t = globalThis.__olPetAttr ? globalThis.__olPetAttr(o) : null, R = {};
+  const o = st.ol, C = OL_CLASSES[o.cls], g = { ...(o.gb || {}) }, b = KIN.__olBonus ? KIN.__olBonus(st) : {}, t = KIN.__olPetAttr ? KIN.__olPetAttr(o) : null, R = {};
   for (const A of OL_ATTR) { const k = A.id, a = o.attr[k] || 0, z = C.base[k] || 0, e = (g[k] || 0) + (b[k] || 0), m = t ? t[k] || 0 : 0; R[k] = { n: A.name, a, z, e, m, s: Math.round((a + z + e + m) * (k === C.main ? 1 + (g.attrP || 0) : 1)), main: k === C.main }; } return R;
 }
 // mọi dòng: [khóa, tên, cột, giá trị số, chữ hiện, trần, giải thích]
 export function dongSau(st, p) {
-  const o = st.ol, S = olStats(st, p), g = o.gb || {}, P = phuOf(st) || {}, chinh = olBranch(o) === 'm' ? 'Ma đạo' : 'Chính đạo', cm = CRIT_K * (1 + phuVal(st, 'st') + ncCrit()), xg = 1 + phuVal(st, 'xg'), dmg = 1 + (S.dmg || 0), arm = armOf(S.def, o.lv), crit = Math.min(CAP.crit, S.crit) / 100, ne = Math.min(CAP.dodge, S.dodge) / 100, nh = (g.nhd || 0) + phuVal(st, 'nh'), pd = REFLECT * (1 + phuVal(st, 'nl')), hoi = phuHeal(st), luck = globalThis.__olPhuLuck ? globalThis.__olPhuLuck(st) : 1;
+  const o = st.ol, S = olStats(st, p), g = o.gb || {}, P = phuOf(st) || {}, chinh = olBranch(o) === 'm' ? 'Ma đạo' : 'Chính đạo', cm = CRIT_K * (1 + phuVal(st, 'st') + ncCrit()), xg = 1 + phuVal(st, 'xg'), dmg = 1 + (S.dmg || 0), arm = armOf(S.def, o.lv), crit = Math.min(CAP.crit, S.crit) / 100, ne = Math.min(CAP.dodge, S.dodge) / 100, nh = (g.nhd || 0) + phuVal(st, 'nh'), pd = REFLECT * (1 + phuVal(st, 'nl')), hoi = phuHeal(st), luck = KIN.__olPhuLuck ? KIN.__olPhuLuck(st) : 1;
   return { S, L: [
     ['atk', 'Công lực', 1, S.atk, fmt(S.atk), '', 'Sức đánh gốc. Mọi đòn, mọi chiêu đều nhân từ con số này.'],
     ['dmg', `Tăng sát thương ${chinh}`, 1, S.dmg, cong(S.dmg), '', `Cộng vào mọi sát thương gây ra. Chỉ tính các dòng đúng đường ${chinh} đang tu.`],
@@ -68,7 +69,7 @@ let NC = { k: '', t: 0, L: [] };
 const RIENG = {
   cm: st => [['Gốc', CRIT_K], ['Sát Thần Phù', CRIT_K * phuVal(st, 'st')], ['Nội công', CRIT_K * ncCrit()]], xg: st => [['Gốc', 1], ['Liệt Giáp Phù', phuVal(st, 'xg')]], pd: st => [['Gốc', REFLECT], ['Nghịch Lân Phù', REFLECT * phuVal(st, 'nl')]],
   hoi: st => [['Gốc', 1], ['Hồi Xuân Phù đang bật', phuHeal(st) - 1]], nh: st => [['Trang sức Ngũ Hành', (st.ol.gb || {}).nhd || 0], ['Ngũ Hành Phù', phuVal(st, 'nh')]], chuan: st => [['Phàm Nhân Phù', ((phuOf(st) || {}).pn || {}).v || 0]],
-  duoc: st => [['Gốc', 1], ['Linh thú, thế lực, nghề ẩn', petPot(st.ol) - 1], ['Nội công', ncPot()], ['Hồi Xuân Phù đang bật', phuHeal(st) - 1]], luck: st => { const a = globalThis.__olPhuLuck ? globalThis.__olPhuLuck(st) : 1, p = phuVal(st, 'pv'), t = petLuck(st.ol); return [['Gốc', 1], ['Phúc Vận Phù', p], ['Linh thú, tọa kỵ, thế lực', t], ['Sát nghiệp, quẻ bói', a - 1 - p - t]]; },
+  duoc: st => [['Gốc', 1], ['Linh thú, thế lực, nghề ẩn', petPot(st.ol) - 1], ['Nội công', ncPot()], ['Hồi Xuân Phù đang bật', phuHeal(st) - 1]], luck: st => { const a = KIN.__olPhuLuck ? KIN.__olPhuLuck(st) : 1, p = phuVal(st, 'pv'), t = petLuck(st.ol); return [['Gốc', 1], ['Phúc Vận Phù', p], ['Linh thú, tọa kỵ, thế lực', t], ['Sát nghiệp, quẻ bói', a - 1 - p - t]]; },
   exp: st => [['Gốc', 1], ['Linh thú, tọa kỵ, đan lực', petExp(st.ol) - 1], ['Thẻ nhân đôi', st.ol.dblMs > 0 ? petExp(st.ol) : 0]], gold: st => [['Gốc', 1], ['Linh thú, tọa kỵ, thế lực', petGold(st.ol) - 1]],
 };
 function nguon(st, p, k) {

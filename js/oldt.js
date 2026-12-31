@@ -9,9 +9,10 @@
 //  Cấp bị động = điểm kỹ năng (tối đa 10) + dòng "Kĩ năng phòng thủ" trên trang bị. Lên boss và Yêu Đế chỉ còn một nửa hiệu lực.
 //  Ảnh: assets/olu_dt.webp (3×2 ô, Gemini vẽ)
 // ============================================================
-import { gfx } from './core.js?v=655139';
-import { addText } from './combat.js?v=655139';
-import { art } from './olart.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { gfx } from './core.js?v=685508';
+import { addText } from './combat.js?v=685508';
+import { art } from './olart.js?v=685508';
 
 // p: tỉ lệ kích hoạt mỗi đòn (chiêu nhiều nhát tính một lần cho mỗi mục tiêu) · t: giây · v(n): mức theo cấp n
 export const DT = {
@@ -24,7 +25,7 @@ export const DT = {
 };
 const pc = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%';
 export const dtText = (cls, n) => { const D = DT[cls], v = D.v(Math.max(1, n)); return `${Math.round(D.p * 100)}% mỗi đòn · ${D.say(v)}${D.id === 'hh' ? '' : ` · ${D.t} giây`}`; };
-const G = () => globalThis.__tldGame, BYID = Object.fromEntries(Object.values(DT).map(d => [d.id, d]));
+const G = () => KIN.__tldGame, BYID = Object.fromEntries(Object.values(DT).map(d => [d.id, d]));
 const big = e => !e.isPlayer && !e.isHero && (e.olKind === 'boss' || e.olKind === 'world');
 // phái và cấp bị động của bên đánh
 function srcOf(src) { if (src.isPlayer) { const o = G().state.ol; return [o.cls, (o.pas && o.pas[3]) || 1, (o.gb && o.gb.skDf) || 0]; } if (src.isHero && src.h && src.h.st) { const o = src.h.st.ol; return [src.cls, (o.pas && o.pas[3]) || 1, (o.gb && o.gb.skDf) || 0]; } return null; }
@@ -35,13 +36,13 @@ export function dtDeal(e) { let k = 1; if (e && e._dt) for (const id in e._dt) i
 export function dtHeal(e) { let k = 1; if (e && e._dt) for (const id in e._dt) if (e._dt[id].heal) k *= 1 - Math.min(0.95, e._dt[id].heal); return k; }
 // sau khi đòn đã trúng: có tỉ lệ gây hiệu ứng của phái
 export function dtProc(src, t, dealt) {
-  if (!src || !t || t.dead || t === src || t.tru || (t.isPlayer && globalThis.__olPhuImm && globalThis.__olPhuImm(t))) return; const S = srcOf(src); if (!S || !DT[S[0]]) return; const D = DT[S[0]]; if (Math.random() >= D.p) return;
+  if (!src || !t || t.dead || t === src || t.tru || (t.isPlayer && KIN.__olPhuImm && KIN.__olPhuImm(t))) return; const S = srcOf(src); if (!S || !DT[S[0]]) return; const D = DT[S[0]]; if (Math.random() >= D.p) return;
   const n = Math.min(15, S[1] + S[2]), v = D.v(n), h = big(t) ? 0.5 : 1, L = t._dt || (t._dt = {}), old = L[D.id], me = src.isPlayer || t.isPlayer; LIST.add(t);
   if (D.id === 'hh') { const Q = (old && old.q) || []; Q.push({ left: dealt * v.dot * h, per: dealt * v.dot * h / D.t }); if (Q.length > 4) Q.shift(); L.hh = { t: D.t, t0: D.t, q: Q, src, tk: old ? old.tk : 0.5, at: performance.now() }; }
   else { const s = L[D.id] = { t: D.t, t0: D.t, at: performance.now() }; for (const k in v) s[k] = v[k] * h; if (D.id === 'tc') { s.mx = old ? old.mx : t.maxHp; const cut = Math.round(s.mx * (1 - v.max * h)); t.maxHp = cut; const lose = Math.min(Math.max(0, t.hp - cut), dealt * 2); t.hp = Math.max(1, t.hp - lose); if (t.hp > t.maxHp) t.maxHp = Math.ceil(t.hp); } }
   if (me && !old) addText(t.x, t.y - 170 * (t.scale || 1), D.name, `rgb(${D.col.join(',')})`, 15);
 }
-function clear(e, id) { const s = e._dt[id]; if (id === 'tc' && s.mx) { if (e.isPlayer) { if (globalThis.__olRefresh) { delete e._dt[id]; e.maxHp = s.mx; globalThis.__olRefresh(); return; } } e.maxHp = s.mx; } delete e._dt[id]; }
+function clear(e, id) { const s = e._dt[id]; if (id === 'tc' && s.mx) { if (e.isPlayer) { if (KIN.__olRefresh) { delete e._dt[id]; e.maxHp = s.mx; KIN.__olRefresh(); return; } } e.maxHp = s.mx; } delete e._dt[id]; }
 export function dtClear(e) { if (!e || !e._dt) return; for (const id in e._dt) clear(e, id); e._dt = null; LIST.delete(e); }
 // quái, boss tự hồi máu trong giao chiến (phần mỗi giây): kiếm sư chặn được
 const REG = { mob: 0.01, elite: 0.005, lord: 0.0025, boss: 0.001, world: 0 };   // Yêu Đế thế giới không tự hồi máu
@@ -71,4 +72,4 @@ export function dtTop(g) {
   if (!LIST.size) return; const V = gfx.view0;
   for (const e of LIST) { if (e.dead || !e._dt || e.isPlayer || (V && (e.x < V[0] || e.x > V[2] || e.y < V[1] || e.y > V[3] + 160))) continue; const ids = Object.keys(e._dt), y = e.y - (e.isHero ? 172 : 150) * (e.scale || 1) - 26; ids.forEach((id, i) => { const x = e.x + (i - (ids.length - 1) / 2) * 25, s = e._dt[id]; g.save(); g.globalAlpha = Math.min(1, s.t * 1.6); g.fillStyle = 'rgba(8,5,10,0.8)'; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); cellOf(g, BYID[id].ic, x, y, 27, 27); g.strokeStyle = `rgba(${BYID[id].col.join(',')},0.95)`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 12.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, s.t / s.t0)); g.stroke(); g.restore(); }); }
 }
-globalThis.__olDt = { DT, LIST, dtProc, dtClear };
+KIN.__olDt = { DT, LIST, dtProc, dtClear };

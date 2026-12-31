@@ -4,7 +4,8 @@
 //  · gio: các mốc trong ngày (phút) · dai: mở bao lâu (phút, 0 = tới khi bị hạ) · ghi: ghi danh trước bao lâu (phút)
 //  Đổi giờ thì sửa ở đây, mọi chỗ trong game (bảng hoạt động, thông báo, sách hướng dẫn) tự đổi theo
 // ============================================================
-import { gioSv, ngayVN, phutVN, luc, hm } from './olgio.js?v=655139';
+import { KIN } from './hk.js?v=685508';
+import { gioSv, ngayVN, phutVN, luc, hm } from './olgio.js?v=685508';
 
 const P = (h, m = 0) => h * 60 + m;
 export const LICH = {
@@ -23,4 +24,4 @@ export const dai = s => { s = Math.max(0, Math.round(s)); return s >= 3600 ? `${
 export const gioCua = t => hm(phutVN(t));
 // các đợt trong hôm nay, xếp theo giờ: [{ k, g phút, t mốc }]
 export const homNay = (t = gioSv()) => { const d = ngayVN(t), L = []; for (const k in LICH) for (const g of LICH[k].gio) L.push({ k, g, t: luc(d, g) }); return L.sort((a, b) => a.g - b.g || (a.k < b.k ? -1 : 1)); };
-globalThis.__olLich = { LICH, dot, cacGio };
+KIN.__olLich = { LICH, dot, cacGio };

@@ -27,7 +27,7 @@ export class Tram {
   constructor(o) { this.o = { toiDa: 1000, nhip: 120, nho() {}, ...o }; this.C = new Map(); this.V = new Map(); this.tm = this.td = this.tx = null; this.kn = new Map(); this.xh = new Map(); this.st = { vao: 0, ra: 0 }; }
   sv(b) { let v = this.V.get(b); if (!v) this.V.set(b, v = { b, P: new Map(), N: new Map(), S: new Map(), G: new Map(), W: new Map(), so: 1, doi: new Map(), cham: new Map(), chT: 0, roi: [], loa: [], cho: new Set(), ds: null }); return v; }
   get dong_() { let n = 0; for (const v of this.V.values()) n += v.P.size; return n; }
-  dem() { const sv = {}; for (const v of this.V.values()) if (v.P.size) sv[v.b] = v.P.size; return { ok: true, pb: PB, nguoi: this.dong_, toiDa: this.o.toiDa, sv }; }
+  dem() { const sv = {}; for (const v of this.V.values()) if (v.P.size) sv[v.b] = v.P.size; return { ok: true, pb: PB, gio: Date.now(), nguoi: this.dong_, toiDa: this.o.toiDa, sv }; }   // gio: để máy chơi theo giờ máy chủ ngay từ màn chọn server
   gui(n, s) { if (n.c) { this.st.ra++; this.o.gui(n.c, s); } }
   bao(c, k, d) { this.o.gui(c, J([[0, 0, k, d]])); }
 
