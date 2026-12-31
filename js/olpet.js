@@ -4,24 +4,24 @@
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; mỗi dòng tiềm năng chứa được bao nhiêu điểm tùy cấp linh thú, cả bốn dòng đều đầy được. Linh châu không khóa, đem bán ở chợ được.
 // · Thôn phệ: cho linh thú ăn trang bị thừa, mỗi món cho năng lượng theo phẩm và bậc; có độ no vơi dần theo giờ và giới hạn mỗi ngày.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import { gioSv, ngayK } from './olgio.js?v=689375';
-import { KIN } from './hk.js?v=689375';
-import './oldata.js?v=689375';
-import { orbTru } from './olkhoa.js?v=689375';
-import { W, H, bus } from './core.js?v=689375';
-import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=689375';
-import { ui, button, toast, note, FONT } from './ui.js?v=689375';
-import { save } from './quest.js?v=689375';
-import { PETS, EGGS, drawPet, addPet } from './pets.js?v=689375';
-import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=689375';
-import { olState } from './online.js?v=689375';
-import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=689375';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=689375';
-import { panel, txt, gbar } from './olui.js?v=689375';
-import { linhIcon, cell } from './olart.js?v=689375';
-import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=689375';
-import { serverNews, loanTin, askBox } from './olbao.js?v=689375';
-import { tach } from './olngu.js?v=689375';
+import { gioSv, ngayK } from './olgio.js?v=690544';
+import { KIN } from './hk.js?v=690544';
+import './oldata.js?v=690544';
+import { orbTru } from './olkhoa.js?v=690544';
+import { W, H, bus } from './core.js?v=690544';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=690544';
+import { ui, button, toast, note, FONT } from './ui.js?v=690544';
+import { save } from './quest.js?v=690544';
+import { PETS, EGGS, drawPet, addPet } from './pets.js?v=690544';
+import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=690544';
+import { olState } from './online.js?v=690544';
+import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=690544';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=690544';
+import { panel, txt, gbar } from './olui.js?v=690544';
+import { linhIcon, cell } from './olart.js?v=690544';
+import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=690544';
+import { serverNews, loanTin, askBox } from './olbao.js?v=690544';
+import { tach } from './olngu.js?v=690544';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');

@@ -11,24 +11,24 @@
 //  o.nh = { cp: { hành: cấp }, g: { ô: hành }, td: [5 hành], ult: cấp chiêu, au: tự chiêu theo vòng sinh }
 //  Ảnh: olu_nh (biểu tượng) · pfx_x16_nh_<hành>, nh_khac, nh_quy (hiệu ứng) · olu_nhtran (trận đồ) · olu_nhbg (nền) — Gemini vẽ
 // ============================================================
-import { ngayK } from './olgio.js?v=689375';
-import { KIN } from './hk.js?v=689375';
-import { W, H, bus, gfx } from './core.js?v=689375';
-import { addText, addFx, pfx } from './combat.js?v=689375';
-import { ui, button, toast, FONT } from './ui.js?v=689375';
-import { save } from './quest.js?v=689375';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=689375';
-import { art, cell, cover } from './olart.js?v=689375';
-import { OL_CLASSES, olSkills } from './oldata.js?v=689375';
-import { olSkillOf, thuanDmg, NODMG } from './online.js?v=689375';
-import { giveNg, ngmOf, useNg, setSlot, slotIx, ngmIcon } from './olng.js?v=689375';
-import { NG_MATS } from './olngd.js?v=689375';
-import { extIcon } from './olngui.js?v=689375';
-import { skIcon } from './olcity.js?v=689375';
-import { skStrike, skImg } from './olskfx.js?v=689375';
-import { phuVal } from './olphu.js?v=689375';
-import { HX } from './olx.js?v=689375';
-import { tach } from './olngu.js?v=689375';
+import { ngayK } from './olgio.js?v=690544';
+import { KIN } from './hk.js?v=690544';
+import { W, H, bus, gfx } from './core.js?v=690544';
+import { addText, addFx, pfx } from './combat.js?v=690544';
+import { ui, button, toast, FONT } from './ui.js?v=690544';
+import { save } from './quest.js?v=690544';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=690544';
+import { art, cell, cover } from './olart.js?v=690544';
+import { OL_CLASSES, olSkills } from './oldata.js?v=690544';
+import { olSkillOf, thuanDmg, NODMG } from './online.js?v=690544';
+import { giveNg, ngmOf, useNg, setSlot, slotIx, ngmIcon } from './olng.js?v=690544';
+import { NG_MATS } from './olngd.js?v=690544';
+import { extIcon } from './olngui.js?v=690544';
+import { skIcon } from './olcity.js?v=690544';
+import { skStrike, skImg } from './olskfx.js?v=690544';
+import { phuVal } from './olphu.js?v=690544';
+import { HX } from './olx.js?v=690544';
+import { tach } from './olngu.js?v=690544';
 
 const now = () => performance.now(), G = () => KIN.__tldGame, rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, fmt = n => Math.round(n).toLocaleString('vi-VN'), pc = v => (Math.round(v * 1000) / 10).toLocaleString('vi-VN') + '%';
 export const NH_LV = 60, NH_ULT = 100, CP_MAX = 10, KHI_T = 9000;

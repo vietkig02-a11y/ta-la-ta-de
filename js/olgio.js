@@ -3,7 +3,7 @@
 //  · Giữa hai lần hỏi thì đếm bằng đồng hồ chạy đều của trình duyệt (performance.now), nên chỉnh giờ trong máy không ăn thua
 //  · Mất mạng hẳn, chưa hỏi được giờ: tính tiếp từ mốc giờ thật cuối cùng ghi trong bản lưu; có mạng lại thì mới sang ngày mới
 //  Giờ hiện cho người chơi và "ngày mới" luôn theo giờ Việt Nam (UTC+7)
-import { KIN } from './hk.js?v=689375';
+import { KIN } from './hk.js?v=690544';
 let G0 = Date.now(), D0 = G0, P0 = performance.now(), TIN = 0, HOI = null;   // giờ thật ở mốc · giờ trong máy ở mốc · đồng hồ chạy đều ở mốc · 0 chưa biết giờ thật, 1 theo trang game, 2 theo máy chủ game
 const dat = (t, k) => { if (!(t > 1.7e12) || !Number.isFinite(t)) return; G0 = t; D0 = Date.now(); P0 = performance.now(); TIN = k; };
 export const gioSv = () => Math.round(G0 + performance.now() - P0), gioThat = () => TIN > 0;
