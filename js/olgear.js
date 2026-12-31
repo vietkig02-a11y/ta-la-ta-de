@@ -8,14 +8,14 @@
 //  · Cộng dồn từ trang bị: hồi máu, hồi chân khí, né đòn không quá 70%, mỗi chỉ số phần trăm khác không quá 80%
 // Ảnh: ol_eqs_<phái>.webp (đồ trường phái khóa nhân vật: 4 cột trường phái × mũ, áo, quần, vũ khí) · ol_eqsp.webp (giày, găng, nhẫn Sát Phạt) · ol_eqs1/2.webp (đồ trường phái chung, bậc thấp / cao)
 //      ol_eqc_<phái>.webp (đồ khóa phái, 10 cột ô × 6 hàng kiểu) · ol_eqd1/2.webp (đồ chung đặc biệt) · ol_eq_icons.webp (đồ chung thường).
-import { KIN } from './hk.js?v=688513';
-import { bus, assets } from './core.js?v=688513';
-import { addText } from './combat.js?v=688513';
-import { ui, toast, note, FONT } from './ui.js?v=688513';
-import { save } from './quest.js?v=688513';
-import { OL_CLASSES, OL_CLASS_IDS, olBranch } from './oldata.js?v=688513';
-import { roleOf, ROLE_OF, powerOf } from './olluat.js?v=688513';
-import { art } from './olart.js?v=688513';
+import { KIN } from './hk.js?v=689375';
+import { bus, assets } from './core.js?v=689375';
+import { addText } from './combat.js?v=689375';
+import { ui, toast, note, FONT } from './ui.js?v=689375';
+import { save } from './quest.js?v=689375';
+import { OL_CLASSES, OL_CLASS_IDS, olBranch } from './oldata.js?v=689375';
+import { roleOf, ROLE_OF, powerOf } from './olluat.js?v=689375';
+import { art } from './olart.js?v=689375';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 // TRANG BỊ 2: bốn món mặc THÊM ngoài 10 món chính, lúc nào cũng có tác dụng, đổi bộ 1 ⇄ bộ 2 vẫn giữ nguyên, không tính vào các bộ 10 món, không khảm ngọc, không yếm phù (tranh: ol_eqt2.webp, 4 cột món × 4 hàng bậc)

@@ -1,10 +1,10 @@
 // Thực thể: người chơi, kẻ địch, NPC, đồng minh. AI dạng máy trạng thái.
-import { KIN } from './hk.js?v=688513';
-import { idlePose, drawSeated } from './sprites.js?v=688513';
-import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=688513';
-import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=688513';
-import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, MAU_ST } from './combat.js?v=688513';
-import { heroHitFx } from './hero.js?v=688513';
+import { KIN } from './hk.js?v=689375';
+import { idlePose, drawSeated } from './sprites.js?v=689375';
+import { input, bus, dir8, DIRV, dist, rand } from './core.js?v=689375';
+import { CHARACTERS, SKILLS, ENEMIES } from './data.js?v=689375';
+import { drawSwordAura, hasSwordAura, damage, particle, Bullet, addFx, addText, fx, windupFx, strikeFx, hitFx, styleOf, sparks, pfx, pfxDir, enemyArt, fitS, drawAura, toneOf, auraKindOf, setWeather, weatherOfArt, applyStatus, tickStatus, statusMul, isStunned, hasStatus, drawStatusIcons, MAU_ST } from './combat.js?v=689375';
+import { heroHitFx } from './hero.js?v=689375';
 
 export let atlases = {};
 export function setAtlases(a) { atlases = a; }

@@ -1,13 +1,13 @@
 // Đồ rơi trên đất (bản Online) + TỰ NHẶT theo phẩm chất.
 // Nơi rơi đồ gọi KIN.__olLoot({ cat: 'gear'|'other', q, label, x, y, col, give(x, y), icon(ctx, x, y, s) }).
-import { KIN } from './hk.js?v=688513';
-import { W, H, bus } from './core.js?v=688513';
-import { ui, button, toast, FONT } from './ui.js?v=688513';
-import { addText } from './combat.js?v=688513';
-import { save } from './quest.js?v=688513';
-import { cell } from './olart.js?v=688513';
-import { OG_Q } from './olgear.js?v=688513';
-import { panel, txt } from './olui.js?v=688513';
+import { KIN } from './hk.js?v=689375';
+import { W, H, bus } from './core.js?v=689375';
+import { ui, button, toast, FONT } from './ui.js?v=689375';
+import { addText } from './combat.js?v=689375';
+import { save } from './quest.js?v=689375';
+import { cell } from './olart.js?v=689375';
+import { OG_Q } from './olgear.js?v=689375';
+import { panel, txt } from './olui.js?v=689375';
 
 const LIFE = 45;
 let list = [], sid = null;

@@ -8,32 +8,32 @@
 //  Đang nối server: mọi bảng là người chơi thật, máy chủ giữ (server/src/tram.js: lệnh t, T). Mỗi máy gửi điểm của mình lúc vào, vài phút một lần và lúc mở bảng
 //  Chơi một mình (không nối server): người khác trên bảng do máy dựng, chỉ số tăng dần theo ngày (nền ngày SAN)
 // ============================================================
-import { gioSv, ngayK } from './olgio.js?v=688513';
-import { KIN } from './hk.js?v=688513';
-import { W, H, bus } from './core.js?v=688513';
-import { ui, button, toast, note, portrait } from './ui.js?v=688513';
-import { txt, panel, GOLD, INK, DIM } from './olui.js?v=688513';
-import { save } from './quest.js?v=688513';
-import { art, cell } from './olart.js?v=688513';
-import { atlases } from './entities.js?v=688513';
-import { idlePose } from './sprites.js?v=688513';
-import { lonVe } from './ollon.js?v=688513';
-import { OL_CLASSES, olExpNeed } from './oldata.js?v=688513';
-import { olStats } from './online.js?v=688513';
-import { powerOf } from './olluat.js?v=688513';
-import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=688513';
-import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=688513';
-import { emblem, ladder, rankOf, actState } from './olinst.js?v=688513';
-import { bangRank } from './olquay.js?v=688513';
-import { bangXH } from './olwdiem.js?v=688513';
-import { bangVd, veHH } from './olvdai.js?v=688513';
-import { ogState } from './olgear.js?v=688513';
-import { OPET } from './olpetd.js?v=688513';
-import { AO, MOC, aoIc, gonBac, maAo, tongNghe } from './olnghe.js?v=688513';
-import { dressOf } from './olvk.js?v=688513';
-import { netOn, phong, peer, myId } from './olnet.js?v=688513';
-import { HX } from './olx.js?v=688513';
-import { OL_BOT } from './olcfg.js?v=688513';
+import { gioSv, ngayK } from './olgio.js?v=689375';
+import { KIN } from './hk.js?v=689375';
+import { W, H, bus } from './core.js?v=689375';
+import { ui, button, toast, note, portrait } from './ui.js?v=689375';
+import { txt, panel, GOLD, INK, DIM } from './olui.js?v=689375';
+import { save } from './quest.js?v=689375';
+import { art, cell } from './olart.js?v=689375';
+import { atlases } from './entities.js?v=689375';
+import { idlePose } from './sprites.js?v=689375';
+import { lonVe } from './ollon.js?v=689375';
+import { OL_CLASSES, olExpNeed } from './oldata.js?v=689375';
+import { olStats } from './online.js?v=689375';
+import { powerOf } from './olluat.js?v=689375';
+import { ghOf, bangVang, tong, daoCua } from './oldv.js?v=689375';
+import { rng, nameOf, brOf, heroOf, heroArt, inspectBot, BANGS } from './olbot.js?v=689375';
+import { emblem, ladder, rankOf, actState } from './olinst.js?v=689375';
+import { bangRank } from './olquay.js?v=689375';
+import { bangXH } from './olwdiem.js?v=689375';
+import { bangVd, veHH } from './olvdai.js?v=689375';
+import { ogState } from './olgear.js?v=689375';
+import { OPET } from './olpetd.js?v=689375';
+import { AO, MOC, aoIc, gonBac, maAo, tongNghe } from './olnghe.js?v=689375';
+import { dressOf } from './olvk.js?v=689375';
+import { netOn, phong, peer, myId } from './olnet.js?v=689375';
+import { HX } from './olx.js?v=689375';
+import { OL_BOT } from './olcfg.js?v=689375';
 
 const G = () => KIN.__tldGame, now = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const today = () => ngayK(), SAN = 20812, ngay = () => Math.floor(gioSv() / 864e5), tuoi = () => Math.max(0, ngay() - SAN);

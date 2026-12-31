@@ -5,22 +5,22 @@
 //  · Người xác nhận sau gửi hàng vào giữ hộ (o.gdp) rồi mới báo; bên kia nhận xong báo lại. Rớt mạng giữa chừng: gặp lại nhau là tự hỏi và xong nốt, không mất món nào
 //  · Đạo hữu máy: đưa món cần bán, họ trả bạc theo giá chợ; đưa bạc mà không đòi gì thì họ cũng nhận
 // ============================================================
-import { gioSv } from './olgio.js?v=688513';
-import { KIN } from './hk.js?v=688513';
-import { W, H, bus, input, gfx } from './core.js?v=688513';
-import { ui, button, toast, note, portrait } from './ui.js?v=688513';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=688513';
-import { save, saveGap } from './quest.js?v=688513';
-import { askLine } from './olnhap.js?v=688513';
-import { HX } from './olx.js?v=688513';
-import { toOne, onNet, moi, peer, netOn } from './olnet.js?v=688513';
-import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=688513';
-import { ogLines } from './olgear.js?v=688513';
-import { olBranch } from './oldata.js?v=688513';
-import { moThe } from './olthe.js?v=688513';
-import { tach } from './olngu.js?v=688513';
-import { nhanBac, quaMuc, conNhan, soHang, NB, ND, NV } from './olnhan.js?v=688513';
-import { ggChu, ggPhieu, ggNhan } from './olgg.js?v=688513';
+import { gioSv } from './olgio.js?v=689375';
+import { KIN } from './hk.js?v=689375';
+import { W, H, bus, input, gfx } from './core.js?v=689375';
+import { ui, button, toast, note, portrait } from './ui.js?v=689375';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=689375';
+import { save, saveGap } from './quest.js?v=689375';
+import { askLine } from './olnhap.js?v=689375';
+import { HX } from './olx.js?v=689375';
+import { toOne, onNet, moi, peer, netOn } from './olnet.js?v=689375';
+import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=689375';
+import { ogLines } from './olgear.js?v=689375';
+import { olBranch } from './oldata.js?v=689375';
+import { moThe } from './olthe.js?v=689375';
+import { tach } from './olngu.js?v=689375';
+import { nhanBac, quaMuc, conNhan, soHang, NB, ND, NV } from './olnhan.js?v=689375';
+import { ggChu, ggPhieu, ggNhan } from './olgg.js?v=689375';
 
 const G = () => KIN.__tldGame, fmt = n => Math.round(n).toLocaleString('vi-VN'), O = 8, rid = () => Math.random().toString(36).slice(2, 9) + gioSv().toString(36).slice(-3);
 let D = null;   // bàn đang mở: { id, n, cls, bot, tid, A: phần của mình, B: phần của người kia }

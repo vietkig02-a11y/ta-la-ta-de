@@ -5,18 +5,18 @@
 //  Ngã xuống được đồng đội cứu, mỗi người 2 lần. Bạn chưa mở tới trọng đang đánh thì thắng vẫn chỉ mở thêm được một trọng của mình
 //  Tin: zm mời · za trả lời · zz vòng báo · zn lời nói, tên chiêu, đoạt xá · zk tuyệt sát nhắm một người · zs nhịp chung của người giữ trận
 // ============================================================
-import { KIN } from './hk.js?v=688513';
-import { W, H, bus } from './core.js?v=688513';
-import { addText, addFx, fx, MAU_ST } from './combat.js?v=688513';
-import { ui, button, toast } from './ui.js?v=688513';
-import { txt, panel } from './olui.js?v=688513';
-import { HX } from './olx.js?v=688513';
-import { atlases } from './entities.js?v=688513';
-import { skImg } from './olskfx.js?v=688513';
-import { klMark } from './olketlieu.js?v=688513';
-import { instKit } from './olinst.js?v=688513';
-import { NET, netActors, onNet, toOne, toHere, mates, moi, myId, peer } from './olnet.js?v=688513';
-import { BI, TRONG, THAN_LV, TM_ART, thanOf, zone, vungHan, vungTick, doatXa, drawIl } from './olthan.js?v=688513';
+import { KIN } from './hk.js?v=689375';
+import { W, H, bus } from './core.js?v=689375';
+import { addText, addFx, fx, MAU_ST } from './combat.js?v=689375';
+import { ui, button, toast } from './ui.js?v=689375';
+import { txt, panel } from './olui.js?v=689375';
+import { HX } from './olx.js?v=689375';
+import { atlases } from './entities.js?v=689375';
+import { skImg } from './olskfx.js?v=689375';
+import { klMark } from './olketlieu.js?v=689375';
+import { instKit } from './olinst.js?v=689375';
+import { NET, netActors, onNet, toOne, toHere, mates, moi, myId, peer } from './olnet.js?v=689375';
+import { BI, TRONG, THAN_LV, TM_ART, thanOf, zone, vungHan, vungTick, doatXa, drawIl } from './olthan.js?v=689375';
 
 const { MODE, begin, raise, banner, marksTick } = instKit(), M0 = MODE.than, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CHO = 20, so = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; }, chu = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, n);
 const banThat = () => mates().filter(p => p.id !== myId() && p.i.vr >= 3), ban = game => game.scene && !game.scene.loading ? netActors(game) : [], cung = game => { const D = game && game._inst; return D && D.kind === 'than' && D.phong && !D.done ? D : null; }, theo = (game, d, from) => { const D = cung(game); return D && D.khach && D.nid === from && d && d.p === D.phong ? D : null; };
