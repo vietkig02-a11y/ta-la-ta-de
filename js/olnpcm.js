@@ -1,9 +1,9 @@
 // NPC có hoạt ảnh đứng riêng (bản Online): tranh Gemini 4 × 2 khung, thở nhẹ, áo bay; khung sau hiện dần đè lên khung trước nên không giật
 //  def.to = tên tờ ảnh (assets/olu_np_<tên>), chân ở mép dưới ô; dùng cho Nguyệt Lão (olyen.js), ba thương nhân (olbuon.js)
-import { NPC } from './entities.js?v=703103';
-import { CHARACTERS, SCENES, DIALOGUE } from './data.js?v=703103';
-import { art } from './olart.js?v=703103';
-import { NPC_FN } from './olcity.js?v=703103';
+import { NPC } from './entities.js?v=703548';
+import { CHARACTERS, SCENES, DIALOGUE } from './data.js?v=703548';
+import { art } from './olart.js?v=703548';
+import { NPC_FN } from './olcity.js?v=703548';
 
 const SEQ = [0, 1, 2, 3, 3, 7, 6, 5, 5, 4, 0, 0], H = 132;
 const d0 = NPC.prototype.draw;

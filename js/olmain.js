@@ -1,28 +1,28 @@
 // NHIỆM VỤ CHÍNH bản Online: cốt truyện 9 hồi, 28 nhiệm vụ nhiều bước, cấp 1 → 100 (nội dung ở olcot.js).
 // NPC có dấu ! (giao) và ? (bước kế tiếp). "Chỉ đường": vẽ lối đi tới bước đang làm. "Tự đi": người tự chạy tới đó (omRoute).
 // Bước: gặp người · hạ quái · nhặt tang vật · xem xét hiện trường · giao đấu nhân vật cốt truyện · lựa chọn · làm một việc (rèn, đột phá)
-import { KIN } from './hk.js?v=703103';
-import { panel } from './olui.js?v=703103';
-import { W, H as SH, bus, input } from './core.js?v=703103';
-import { SCENES, CHARACTERS, ENEMIES, NPC_SPOTS } from './data.js?v=703103';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=703103';
-import { addFx, addText, pfx, fx } from './combat.js?v=703103';
-import { save } from './quest.js?v=703103';
-import { atlases } from './entities.js?v=703103';
-import { olExpNeed, olGiam, OL_MAPS, OL_LOCKED, OL_ITEMS, OL_SECT, OL_REGION, OL_CLASSES, olHome, olDp } from './oldata.js?v=703103';
-import { OL_LOAI } from './olquai.js?v=703103';
-import { olGainExp, olState, spawnMob, statsNow } from './online.js?v=703103';
-import { judge } from './olluat.js?v=703103';
-import { ccOf } from './olcc.js?v=703103';
-import { skCast, skImg } from './olskfx.js?v=703103';
-import { drawMark, boomMark } from './olketlieu.js?v=703103';
-import { ogMake, ogGive, ogState, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=703103';
-import { spreadPoints, navSteer, navClear, walkable, los } from './olnav.js?v=703103';
-import { teleBusy } from './oltele.js?v=703103';
-import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=703103';
-import { art } from './olart.js?v=703103';
-import { OM, OM_HOI, OL_QITEMS, OL_QIC, OL_DICH, H, HS } from './olcot.js?v=703103';
-import { tach } from './olngu.js?v=703103';
+import { KIN } from './hk.js?v=703548';
+import { panel } from './olui.js?v=703548';
+import { W, H as SH, bus, input } from './core.js?v=703548';
+import { SCENES, CHARACTERS, ENEMIES, NPC_SPOTS } from './data.js?v=703548';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=703548';
+import { addFx, addText, pfx, fx } from './combat.js?v=703548';
+import { save } from './quest.js?v=703548';
+import { atlases } from './entities.js?v=703548';
+import { olExpNeed, olGiam, OL_MAPS, OL_LOCKED, OL_ITEMS, OL_SECT, OL_REGION, OL_CLASSES, olHome, olDp } from './oldata.js?v=703548';
+import { OL_LOAI } from './olquai.js?v=703548';
+import { olGainExp, olState, spawnMob, statsNow } from './online.js?v=703548';
+import { judge } from './olluat.js?v=703548';
+import { ccOf } from './olcc.js?v=703548';
+import { skCast, skImg } from './olskfx.js?v=703548';
+import { drawMark, boomMark } from './olketlieu.js?v=703548';
+import { ogMake, ogGive, ogState, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=703548';
+import { spreadPoints, navSteer, navClear, walkable, los } from './olnav.js?v=703548';
+import { teleBusy } from './oltele.js?v=703548';
+import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=703548';
+import { art } from './olart.js?v=703548';
+import { OM, OM_HOI, OL_QITEMS, OL_QIC, OL_DICH, H, HS } from './olcot.js?v=703548';
+import { tach } from './olngu.js?v=703548';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', OKC = '#9fe68a';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }

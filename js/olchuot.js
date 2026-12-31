@@ -6,13 +6,13 @@
 //  · Bấm phím đi, kéo cần điều hướng, mở bảng: chuột nhường ngay
 //  Hướng đi đưa qua KIN.__joy, cùng lối với cần điều hướng trên điện thoại, nên thiền, tự đi, tự đánh, độ kiếp đều hiểu là người chơi đang tự điều khiển.
 // ============================================================
-import { KIN } from './hk.js?v=703103';
-import { bus, input, gfx } from './core.js?v=703103';
-import { ui } from './ui.js?v=703103';
-import { navSteer, navClear, los, walkable, toiGan } from './olnav.js?v=703103';
-import { ngamVao, laNguoi } from './olghim.js?v=703103';
-import { OL_CLASSES, OL_RANGE } from './oldata.js?v=703103';
-import { HX } from './olx.js?v=703103';
+import { KIN } from './hk.js?v=703548';
+import { bus, input, gfx } from './core.js?v=703548';
+import { ui } from './ui.js?v=703548';
+import { navSteer, navClear, los, walkable, toiGan } from './olnav.js?v=703548';
+import { ngamVao, laNguoi } from './olghim.js?v=703548';
+import { OL_CLASSES, OL_RANGE } from './oldata.js?v=703548';
+import { HX } from './olx.js?v=703548';
 
 const now = () => performance.now(), PHIM = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
 // lệnh đang chạy: { k: 'dat' | 'nguoi' | 'quai' | 'cong' | 'cho', x, y, o, sid, giu: còn đè chuột phải, theo: đang chạy theo con trỏ, t0 } · D: lúc bắt đầu đè chuột trái để đánh

@@ -7,25 +7,25 @@
 //  · Vòng Trung Lập quanh chỗ dịch chuyển và chợ: không ai đánh được ai · dưới cấp 10 chưa theo đạo nào nên không dính vào
 //  · Bị hạ mất 3% điểm đang có, không mất kinh nghiệm, không tính điểm đồ sát
 // ============================================================
-import { gioSv } from './olgio.js?v=703103';
-import { KIN } from './hk.js?v=703103';
-import { bus, gfx, W, H } from './core.js?v=703103';
-import './data.js?v=703103';
-import { addText, addFx } from './combat.js?v=703103';
-import { ui, button, toast, note, FONT } from './ui.js?v=703103';
-import { save } from './quest.js?v=703103';
-import { txt, panel, INK, DIM } from './olui.js?v=703103';
-import { label } from './nhe.js?v=703103';
-import { OL_MAPS, olMobGold, olMobExp, olXp } from './oldata.js?v=703103';
-import { olGainExp } from './online.js?v=703103';
-import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState } from './olgear.js?v=703103';
-import { Hero, botFit, heroOf, rng, drawHero, topOf, brOf } from './olbot.js?v=703103';
-import { findPath, walkable, los } from './olnav.js?v=703103';
-import { skPreloadFar } from './olskfx.js?v=703103';
-import { teleOut } from './oltele.js?v=703103';
-import { HX } from './olx.js?v=703103';
-import { coBot } from './olcfg.js?v=703103';
-import { ghOf, daoCua, diem, bac, addDiem, DV_ATK, PT_NAME, PT_COL, daoIcon, haGuc } from './oldv.js?v=703103';
+import { gioSv } from './olgio.js?v=703548';
+import { KIN } from './hk.js?v=703548';
+import { bus, gfx, W, H } from './core.js?v=703548';
+import './data.js?v=703548';
+import { addText, addFx } from './combat.js?v=703548';
+import { ui, button, toast, note, FONT } from './ui.js?v=703548';
+import { save } from './quest.js?v=703548';
+import { txt, panel, INK, DIM } from './olui.js?v=703548';
+import { label } from './nhe.js?v=703548';
+import { OL_MAPS, olMobGold, olMobExp, olXp } from './oldata.js?v=703548';
+import { olGainExp } from './online.js?v=703548';
+import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState } from './olgear.js?v=703548';
+import { Hero, botFit, heroOf, rng, drawHero, topOf, brOf } from './olbot.js?v=703548';
+import { findPath, walkable, los } from './olnav.js?v=703548';
+import { skPreloadFar } from './olskfx.js?v=703548';
+import { teleOut } from './oltele.js?v=703548';
+import { HX } from './olx.js?v=703548';
+import { coBot } from './olcfg.js?v=703548';
+import { ghOf, daoCua, diem, bac, addDiem, DV_ATK, PT_NAME, PT_COL, daoIcon, haGuc } from './oldv.js?v=703548';
 
 const G = () => KIN.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.25);

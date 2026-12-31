@@ -5,8 +5,8 @@
 //  Mỗi chiêu một tờ hoạt ảnh 16 khung riêng do Gemini vẽ: pfx/m16_b_<nhánh><số tờ>, kịch bản diễn theo vai ở olskfx.js
 //  Vai: B bay thẳng · S nện tại chỗ · H hộ thể · V mưa xuống · Q chạy sát đất · F giáng từ trời · R trồi từ đất · P gọi pháp tướng (olphap.js)
 // ============================================================
-import { KIN } from './hk.js?v=703103';
-import { OL_FXS, OL_FXLAST, OL_BAL, OL_SKM, olBranch, olSkills, olSkGold } from './oldata.js?v=703103';
+import { KIN } from './hk.js?v=703548';
+import { OL_FXS, OL_FXLAST, OL_BAL, OL_SKM, olBranch, olSkills, olSkGold } from './oldata.js?v=703548';
 
 export const BK0 = 10, BKN = 9;   // số của bí kỹ đầu tiên, số bí kỹ mỗi nhánh
 // CHUNG HỒI CHIÊU: chiêu gốc ô n và bí kỹ ô n (cùng phím 1–8) dùng chung một đồng hồ hồi, dùng chiêu nào thì chiêu kia hồi theo. Ô 9 (trói chân · pháp tướng) mỗi bên hồi riêng. Trả về số của chiêu cùng ô, -1 nếu không có

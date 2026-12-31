@@ -4,15 +4,15 @@
 //  · askBox({ title, art, lines, btn, fn }): hộp hỏi lại trước khi làm việc không quay lại được
 //  · Yêu Đế thế giới: mỗi con mỗi lần chỉ giáng thế ở MỘT khu, giáng thế theo giờ trong ollich.js; bị hạ thì đợt sau hiện lại ở khu khác; lúc hiện báo toàn server kèm địa điểm và khu
 // ============================================================
-import { KIN } from './hk.js?v=703103';
-import { W, H, bus } from './core.js?v=703103';
-import { ui, button, FONT } from './ui.js?v=703103';
-import { cell } from './olart.js?v=703103';
-import { OL_BOSSMAP } from './oldata.js?v=703103';
-import { SCENES } from './data.js?v=703103';
-import { tach } from './olngu.js?v=703103';
-import { dot } from './ollich.js?v=703103';
-import { gioSv } from './olgio.js?v=703103';
+import { KIN } from './hk.js?v=703548';
+import { W, H, bus } from './core.js?v=703548';
+import { ui, button, FONT } from './ui.js?v=703548';
+import { cell } from './olart.js?v=703548';
+import { OL_BOSSMAP } from './oldata.js?v=703548';
+import { SCENES } from './data.js?v=703548';
+import { tach } from './olngu.js?v=703548';
+import { dot } from './ollich.js?v=703548';
+import { gioSv } from './olgio.js?v=703548';
 
 // ---------- DẢI THÔNG BÁO ----------
 const Q = []; let cur = null;

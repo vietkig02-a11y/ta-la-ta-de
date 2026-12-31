@@ -1,14 +1,14 @@
 // Giao diện: HUD, hội thoại, thông báo Hệ thống, bảng Hệ thống, bản đồ, màn tiêu đề.
-import { KIN } from './hk.js?v=703103';
-import { W, H, assets, input, bus, gfx, keymap, KEY_ACTIONS } from './core.js?v=703103';
-import { audio } from './sfx.js?v=703103';
-import { CHARACTERS, SPEAKERS, ITEMS } from './data.js?v=703103';
-import './quest.js?v=703103';
-import { atlases } from './entities.js?v=703103';
-import './combat.js?v=703103';
-import './pets.js?v=703103';
-import { label as stamp } from './nhe.js?v=703103';
-import { tach, PHONG, NGU, dich } from './olngu.js?v=703103';
+import { KIN } from './hk.js?v=703548';
+import { W, H, assets, input, bus, gfx, keymap, KEY_ACTIONS } from './core.js?v=703548';
+import { audio } from './sfx.js?v=703548';
+import { CHARACTERS, SPEAKERS, ITEMS } from './data.js?v=703548';
+import './quest.js?v=703548';
+import { atlases } from './entities.js?v=703548';
+import './combat.js?v=703548';
+import './pets.js?v=703548';
+import { label as stamp } from './nhe.js?v=703548';
+import { tach, PHONG, NGU, dich } from './olngu.js?v=703548';
 
 export const FONT = PHONG + '"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif';
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';

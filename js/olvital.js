@@ -4,21 +4,21 @@
 // · Trong thành: hồi mỗi giây 4% · Thiền định (X, đứng yên ngoài giao chiến): hồi mỗi giây 3% và tích lũy một chút kinh nghiệm
 // · Đan dược hồi dần một lượng cố định trong 3 giây (cao nhất 30.000 khí huyết, 10.000 chân khí), mỗi loại hồi chiêu riêng, tự chọn bậc vừa đủ
 // · Đánh thường hồi 1.5% chân khí mỗi đòn trúng · Hút chân khí và hồi theo % khí huyết đã mất từ trang bị
-import { KIN } from './hk.js?v=703103';
-import { W, H, bus, input } from './core.js?v=703103';
-import { addText, addFx } from './combat.js?v=703103';
-import { ui, button, FONT } from './ui.js?v=703103';
-import { save } from './quest.js?v=703103';
-import { dtHeal } from './oldt.js?v=703103';
-import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olXp, olCap } from './oldata.js?v=703103';
-import { olGainExp } from './online.js?v=703103';
-import { cell } from './olart.js?v=703103';
-import { dressOf, laCos } from './olvk.js?v=703103';
-import { veNgoi, ngoiSan } from './olthu.js?v=703103';
-import { phuNoHeal, phuHeal, phuHoi } from './olphu.js?v=703103';
-import { petPot } from './olpetd.js?v=703103';
-import { ncPot } from './olnc.js?v=703103';
-import { healK } from './olpvp.js?v=703103';
+import { KIN } from './hk.js?v=703548';
+import { W, H, bus, input } from './core.js?v=703548';
+import { addText, addFx } from './combat.js?v=703548';
+import { ui, button, FONT } from './ui.js?v=703548';
+import { save } from './quest.js?v=703548';
+import { dtHeal } from './oldt.js?v=703548';
+import { OL_ITEMS, OL_VITAL as V, OL_SAFE, olMobExp, olXp, olCap } from './oldata.js?v=703548';
+import { olGainExp } from './online.js?v=703548';
+import { cell } from './olart.js?v=703548';
+import { dressOf, laCos } from './olvk.js?v=703548';
+import { veNgoi, ngoiSan } from './olthu.js?v=703548';
+import { phuNoHeal, phuHeal, phuHoi } from './olphu.js?v=703548';
+import { petPot } from './olpetd.js?v=703548';
+import { ncPot } from './olnc.js?v=703548';
+import { healK } from './olpvp.js?v=703548';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;

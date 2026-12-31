@@ -5,8 +5,8 @@
 //  · Bản lưu có từ trước khi có niêm phong: lần mở đầu tiên nhận nguyên rồi niêm lại ngay, không mất gì
 //  · Mã chạy trên máy người chơi thì người rành lập trình vẫn lần ra được, nên đây chỉ là lớp cửa đầu; máy chủ còn tự kiểm từng bản lưu gửi lên (server/src/kiem.js)
 // ============================================================
-import { LOCAL } from './hk.js?v=703103';
-import { gioSv, gioThat, dongHo } from './olgio.js?v=703103';
+import { LOCAL } from './hk.js?v=703548';
+import { gioSv, gioThat, dongHo } from './olgio.js?v=703548';
 
 export const GOP = LOCAL || /\/game\.js(\?|$)/.test(import.meta.url);   // chỉ mã gộp của trang thật (hoặc trang chạy thử) mới mở được kho; tệp rời nạp riêng từ ngoài vào thì không
 const THA = Date.UTC(2027, 0, 4), HAN = Date.UTC(2027, 3, 1);   // còn nhận chữ chưa niêm: tới THA là vô điều kiện (thẻ game cũ có thể còn đang mở) · tới HAN chỉ ở lần mở đầu tiên trên máy (người lâu ngày quay lại)

@@ -5,8 +5,8 @@
 //  Các lệnh gửi gom lại thành từng khung nhỏ để nhẹ mạng. Tin quan trọng (mời đội, giao dịch, đòn đánh) có xác nhận, chưa tới thì gửi lại.
 //  Tổ đội do đội trưởng giữ sổ; đội trưởng rớt mạng thì người kế tiếp giữ.
 // ============================================================
-import { Link } from './olmq.js?v=703103';
-import { datGio } from './olgio.js?v=703103';
+import { Link } from './olmq.js?v=703548';
+import { datGio } from './olgio.js?v=703548';
 
 export const PB = 2, PT_MAX = 5;
 const RONG = ['n', 'c', 'lv', 'cl', 'gid', 'gv', 's', 'hid', 'ph', 'bk', 'vd', 'pt', 'vr', 'dl', 'gd', 'lc', 'mh'];   // phần thẻ có trong bản rút gọn (tram.js: XA, CH)
