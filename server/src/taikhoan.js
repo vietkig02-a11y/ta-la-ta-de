@@ -4,8 +4,8 @@
 //  · POST /auth/mk/vao {ten, mk}     đăng nhập → {tok, ten} · 404 chưa có tên này · 401 sai mật khẩu · 429 sai nhiều lần, tạm khóa
 //  · POST /auth/mk/doi {cu, moi}     (Bearer) đổi mật khẩu, bỏ phiên trên các máy khác
 //    mk không phải mật khẩu thật: máy chơi đã băm mật khẩu (PBKDF2, 120.000 vòng, muối theo tên) rồi mới gửi; máy chủ băm thêm lần nữa với muối riêng rồi mới giữ
-//  · GET  /save                      (Authorization: Bearer tok) → {rev, chars: [3 bản lưu | null], sq: [số thứ tự từng ô], cur, mua, nhip, gio, chu}   nhip: máy chơi nên gửi bản lưu mỗi bao nhiêu giây · chu: 1 nếu là tài khoản chủ game
-//  · PUT  /save {base, mua, chars: {ô: bản lưu | null}, sq: {ô: số thứ tự}, cur, ep}  ghi các ô đã đổi → {rev, kiem: {ô: …}, bo?: {ô: lý do}}; ô nằm trong bo là bản không nhận, máy chủ vẫn giữ bản tốt trước đó. base là số rev máy chơi đang giữ: lệch nghĩa là máy khác vừa ghi → 409, trừ khi ep (ghi đè) · mua khác mùa đang chạy (trang game cũ) → 426
+//  · GET  /save                      (Authorization: Bearer tok) → {rev, chars: [3 bản lưu | null], sq: [số thứ tự từng ô], cur, mua, nhip, gio, chu, toi}   nhip: máy chơi nên gửi bản lưu mỗi bao nhiêu giây · chu: 1 nếu là tài khoản chủ game · toi: 1 nếu lần ghi gần nhất là của chính phiên đăng nhập này
+//  · PUT  /save {base, mua, chars: {ô: bản lưu | null}, sq: {ô: số thứ tự}, cur, ep}  ghi các ô đã đổi → {rev, kiem: {ô: …}, bo?: {ô: lý do}}; ô nằm trong bo là bản không nhận, máy chủ vẫn giữ bản tốt trước đó. base là số rev máy chơi đang giữ: lệch mà lần ghi gần nhất là của phiên khác nghĩa là máy khác vừa ghi → 409, trừ khi ep (ghi đè) · mua khác mùa đang chạy (trang game cũ) → 426
 //    kiem: từng ô { x: 6 con số của bản đang giữ, T: hũ còn được tăng bao nhiêu, t: lúc ghi } (kiem.js) để máy chơi biết trước còn nhận được bao nhiêu từ người khác; GET trả mảng 3 ô
 //  · POST /auth/phieu {x: [0, bạc, 0, đá, 0, ngọc và phù]}  (tài khoản chủ game) → {ph}: phiếu tặng, dùng một lần trong 10 phút · POST /auth/nhan {ph, o: ô} (người nhận) → {kiem}: hũ của ô ấy được cộng thêm đúng số trên phiếu
 //  · POST /auth/out                  bỏ phiên này
@@ -20,7 +20,7 @@ import { luat, tomTat, tang, huDay } from './kiem.js';
 
 const CERTS = 'https://www.googleapis.com/oauth2/v3/certs', ISS = ['accounts.google.com', 'https://accounts.google.com'];
 const TEN = /^[\p{L}\p{N} ]{2,16}$/u, MK = /^[0-9a-f]{64}$/, VONG = 20000, SAI = 5, DK_NGAY = 200, DN_10P = 300;   // tên tài khoản · mật khẩu đã băm ở máy chơi · số vòng băm thêm ở máy chủ · sai mấy lần thì khóa · một địa chỉ mạng: số lần đăng ký mỗi ngày, số lần đăng nhập mỗi 10 phút (mạng di động dồn rất nhiều người vào một địa chỉ nên phải để rộng)
-const O = 3, CO = 300 * 1024, PHIEN = 60 * 86400e3, MAY = 5, NHIP = 4000, NHIP_LUU = 240, MAXLV = 100, HAN_PH = 600e3;   // số ô nhân vật · cỡ một bản lưu · phiên sống 60 ngày · số máy đăng nhập cùng lúc · hai lần ghi cách nhau ít nhất · máy chơi gửi bản lưu mỗi bao nhiêu giây (đổi bằng biến NHIP_LUU khi đông người) · cấp cao nhất · phiếu tặng của chủ game dùng được trong 10 phút
+const O = 3, CO = 300 * 1024, PHIEN = 60 * 86400e3, MAY = 5, NHIP = 4000, NHIP_LUU = 60, MAXLV = 100, HAN_PH = 600e3;   // số ô nhân vật · cỡ một bản lưu · phiên sống 60 ngày · số máy đăng nhập cùng lúc · hai lần ghi cách nhau ít nhất · máy chơi gửi bản lưu mỗi bao nhiêu giây (đổi bằng biến NHIP_LUU khi đông người) · cấp cao nhất · phiếu tặng của chủ game dùng được trong 10 phút
 
 let THU = 0;   // máy chủ chạy thử (biến THU=1): nhận thêm trang localhost
 const enc = s => new TextEncoder().encode(s), dec = u => new TextDecoder().decode(u);
@@ -155,18 +155,19 @@ export class TaiKhoan extends DurableObject {
       const r = await dungMk(q.cu); if (r !== true) return saiMk(r);
       M.mk = await datMk(q.moi); P = { [h]: P[h] }; await S.put({ m: M, p: P }); return J({ ok: true });
     }
-    if (req.method === 'GET') { const B = await S.get(['b0', 'b1', 'b2']); return J({ rev: M.rev, chars: [0, 1, 2].map(i => B.get('b' + i) ?? null), sq: [0, 1, 2].map(i => (M.c && M.c[i] && M.c[i].sq) || 0), kiem: [0, 1, 2].map(i => { const c = M.c && M.c[i]; return c ? gon(c.v === 2 ? c : lai(c, B.get('b' + i))) : null; }), cur: M.cur || 0, mua: MUA, gio: now, nhip: +(this.env.NHIP_LUU || NHIP_LUU), ...(M.chu || req.headers.get('x-chu') ? { chu: 1 } : {}) }); }
+    if (req.method === 'GET') { const B = await S.get(['b0', 'b1', 'b2']); return J({ rev: M.rev, chars: [0, 1, 2].map(i => B.get('b' + i) ?? null), sq: [0, 1, 2].map(i => (M.c && M.c[i] && M.c[i].sq) || 0), kiem: [0, 1, 2].map(i => { const c = M.c && M.c[i]; return c ? gon(c.v === 2 ? c : lai(c, B.get('b' + i))) : null; }), cur: M.cur || 0, mua: MUA, gio: now, nhip: +(this.env.NHIP_LUU || NHIP_LUU), toi: M.ai === h ? 1 : 0, ...(M.chu || req.headers.get('x-chu') ? { chu: 1 } : {}) }); }
     if (now - (M.ghi || 0) < NHIP) return J({ loi: 'Ghi quá dày.' }, 429);
     let q; try { q = JSON.parse(await req.text()); } catch (e) { return J({ loi: 'Yêu cầu sai khuôn.' }, 400); }
     if (!q || typeof q.chars !== 'object' || !q.chars) return J({ loi: 'Yêu cầu sai khuôn.' }, 400);
     if (q.mua !== MUA) return J({ loi: 'Game vừa có bản mới, hãy tải lại trang.' }, 426);
-    if (q.base !== M.rev && !q.ep) return J({ loi: 'Máy khác vừa lưu.', rev: M.rev }, 409);
+    if (q.base !== M.rev && !q.ep && M.ai !== h) return J({ loi: 'Máy khác vừa lưu.', rev: M.rev }, 409);   // lần ghi gần nhất là của chính phiên này (M.ai) thì không phải máy khác: thư trả lời lần trước không tới nơi, nhận tiếp
     const ghi = {}, xoa = [], bo = {}, kiem = {}, C = M.c || (M.c = {}), chu = !!(M.chu || req.headers.get('x-chu')), Q = q.sq && typeof q.sq === 'object' ? q.sq : null;
     for (let i = 0; i < O; i++) {
       if (!(i in q.chars)) continue; const s = q.chars[i]; if (s == null) { xoa.push('b' + i); delete C[i]; continue; }
       const l = xem(s); if (!l) return J({ loi: `Bản lưu ô ${i + 1} không hợp lệ.` }, 422);
       let c = C[i]; if (c && c.v !== 2) c = lai(c, await S.get('b' + i));
       const m = tomTat(l), sq = Q && so(Q[i], 1, 1e12) ? Q[i] : 0, cu = c && (!c.id || !m.id || c.id === m.id) ? c : null, T = (c && c.T ? c.T : huDay(l.lv)).slice();   // cu: bản đang giữ của chính nhân vật này
+      if (cu && sq && sq === cu.sq && M.ai === h && (await S.get('b' + i)) === s) { kiem[i] = gon(cu); continue; }   // gửi lại đúng bản máy chủ đã nhận (thư trả lời lần trước bị mất): coi như đã lưu
       let vi = ''; if (!chu) {
         if (l.thuMa) vi = 'nhân vật đã dùng mã thử của chủ game'; else vi = luat(l);
         if (!vi && cu && ((sq && cu.sq && sq <= cu.sq) || m.x[0] < cu.x[0] - 2)) vi = 'bản này cũ hơn bản trên máy chủ';
@@ -176,6 +177,6 @@ export class TaiKhoan extends DurableObject {
       C[i] = { ...m, t: now, T, sq: sq || (cu && cu.sq) || 0 }; kiem[i] = gon(C[i]); ghi['b' + i] = s;
     }
     if (Object.keys(bo).length && !Q) { await S.put('m', M); return J({ loi: 'Bản lưu không hợp lệ: ' + Object.values(bo)[0] + '.' }, 422); }   // trang game cũ, chưa hiểu mục bo
-    if (so(q.cur, 0, O - 1)) M.cur = q.cur | 0; M.rev++; M.ghi = now; if (xoa.length) await S.delete(xoa); await S.put({ ...ghi, m: M }); return J({ rev: M.rev, kiem, ...(Object.keys(bo).length ? { bo } : {}) });
+    if (so(q.cur, 0, O - 1)) M.cur = q.cur | 0; M.rev++; M.ghi = now; M.ai = h; if (xoa.length) await S.delete(xoa); await S.put({ ...ghi, m: M }); return J({ rev: M.rev, kiem, ...(Object.keys(bo).length ? { bo } : {}) });
   }
 }

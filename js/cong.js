@@ -14,6 +14,9 @@
   } catch (e) { /* trình duyệt quá cũ */ }
   var ban = ((document.currentScript || {}).src || '').match(/[?&]v=([^&]+)/); ban = ban && ban[1];
   function hoi() { if (!ban) return; fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { var el = document.getElementById('upd'); if (el && j && j.v && String(j.v) !== ban) el.style.display = 'block'; }).catch(function () {}); }
-  addEventListener('DOMContentLoaded', function () { var el = document.getElementById('upd'); if (el) el.onclick = function () { try { dispatchEvent(new Event('tld-save')); } catch (e) { /* chưa vào game */ } setTimeout(function () { location.reload(); }, 300); }; });
+  // bấm dải báo: lưu trong máy, gửi bản lưu lên máy chủ cho xong (js/olgg.js đưa lời hứa vào cho, chờ tối đa 7 giây) rồi mới tải lại trang
+  addEventListener('DOMContentLoaded', function () { var el = document.getElementById('upd'); if (el) el.onclick = function () { if (el.dang) return; el.dang = 1; var cho = [], xong = 0, tai = function () { if (!xong) { xong = 1; location.reload(); } };
+    try { dispatchEvent(new Event('tld-save')); dispatchEvent(new CustomEvent('tld-len', { detail: { cho: cho } })); } catch (e) { /* chưa vào game */ }
+    if (!cho.length) return setTimeout(tai, 300); el.textContent = 'Đang lưu nhân vật lên máy chủ…'; Promise.all(cho).then(function () { setTimeout(tai, 150); }, tai); setTimeout(tai, 7000); }; });
   setTimeout(hoi, 20000); setInterval(hoi, 180000);
 })();

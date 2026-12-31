@@ -4,17 +4,17 @@
 //  Có từ: đứng đầu và top 10 Đại Chiến Liên Server, thắng Công Sơn · Thủ Sơn, đánh nổ linh mạch, hạ Yêu Đế, Khiêu chiến thần minh, thắng bang chiến, tán thưởng, Kỳ Trân Các, cửa hàng điểm
 //  Ảnh: olu_ruong.webp (8 khung mở nắp) — Gemini vẽ
 // ============================================================
-import { KIN } from './hk.js?v=690544';
-import { W, H, bus } from './core.js?v=690544';
-import { ui, button, toast, note } from './ui.js?v=690544';
-import { save } from './quest.js?v=690544';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=690544';
-import { cell } from './olart.js?v=690544';
-import { OL_CLASS_IDS, olBranch } from './oldata.js?v=690544';
-import { ogState, ogMake, ogTierOfLv, ogBagMax, ogIcon, ogName, ogKind, ogClsName, ogLines, ogReq, ogFits, ogEquip, OG_Q, OG_SLOTS } from './olgear.js?v=690544';
-import { loanTin } from './olbao.js?v=690544';
-import { moThe } from './olthe.js?v=690544';
-import { wornNow } from './olphai.js?v=690544';
+import { KIN } from './hk.js?v=691235';
+import { W, H, bus } from './core.js?v=691235';
+import { ui, button, toast, note } from './ui.js?v=691235';
+import { save } from './quest.js?v=691235';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=691235';
+import { cell } from './olart.js?v=691235';
+import { OL_CLASS_IDS, olBranch } from './oldata.js?v=691235';
+import { ogState, ogMake, ogTierOfLv, ogBagMax, ogIcon, ogName, ogKind, ogClsName, ogLines, ogReq, ogFits, ogEquip, OG_Q, OG_SLOTS } from './olgear.js?v=691235';
+import { loanTin } from './olbao.js?v=691235';
+import { moThe } from './olthe.js?v=691235';
+import { wornNow } from './olphai.js?v=691235';
 
 export const TI_LE = [[3, 0.5], [4, 0.33], [5, 0.17]], MO_KHOA = 0.4;
 const now = () => performance.now(), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;

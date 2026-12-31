@@ -13,30 +13,30 @@
 //  · Chủ hàng tính mọi thứ; máy khác chỉ nhận vị trí thú, máu thú, bao hàng rơi, gửi đòn đánh và lời xin nhặt. Số viên mỗi người đã mua trong giờ đi kèm hồ sơ để ai cũng tính ra cùng một kho
 //  Tranh: olu_thu_lua|lacda|bo (4 khung × 5 hướng, ô 256×224) · olu_thule (3×2 thẻ thú: vàng, đỏ) · olu_buon (4×3 biểu tượng) · olu_bg_tieu (nền bảng) · olu_np_thuong|ngoc|hacthi
 // ============================================================
-import { KIN } from './hk.js?v=690544';
-import { W, H, bus, gfx } from './core.js?v=690544';
-import { addText, addFx, pfx, fx, MAU_ST } from './combat.js?v=690544';
-import { ui, button, toast, note } from './ui.js?v=690544';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=690544';
-import { save } from './quest.js?v=690544';
-import { SCENES } from './data.js?v=690544';
-import { HX } from './olx.js?v=690544';
-import { art, cell, cover } from './olart.js?v=690544';
-import { OL_MAPS, OL_SAFE } from './oldata.js?v=690544';
-import { spawnMob } from './online.js?v=690544';
-import { quaiOf } from './olquai.js?v=690544';
-import { Hero, botFit, rng, topOf } from './olbot.js?v=690544';
-import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors } from './olnet.js?v=690544';
-import { gioSv } from './olgio.js?v=690544';
-import { themNpc } from './olnpcm.js?v=690544';
-import { findPath, walkable } from './olnav.js?v=690544';
-import { skPreloadFar } from './olskfx.js?v=690544';
-import { askBox } from './olbao.js?v=690544';
-import { setKhu } from './olcity.js?v=690544';
-import { tach } from './olngu.js?v=690544';
-import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua, camAo } from './olnghe.js?v=690544';
-import { so } from './olwdiem.js?v=690544';
-import { OL_BOT, coBot6 } from './olcfg.js?v=690544';
+import { KIN } from './hk.js?v=691235';
+import { W, H, bus, gfx } from './core.js?v=691235';
+import { addText, addFx, pfx, fx, MAU_ST } from './combat.js?v=691235';
+import { ui, button, toast, note } from './ui.js?v=691235';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=691235';
+import { save } from './quest.js?v=691235';
+import { SCENES } from './data.js?v=691235';
+import { HX } from './olx.js?v=691235';
+import { art, cell, cover } from './olart.js?v=691235';
+import { OL_MAPS, OL_SAFE } from './oldata.js?v=691235';
+import { spawnMob } from './online.js?v=691235';
+import { quaiOf } from './olquai.js?v=691235';
+import { Hero, botFit, rng, topOf } from './olbot.js?v=691235';
+import { NET, onNet, toHere, toOne, toFast, isMate, mates, peer, peers, netActors } from './olnet.js?v=691235';
+import { gioSv } from './olgio.js?v=691235';
+import { themNpc } from './olnpcm.js?v=691235';
+import { findPath, walkable } from './olnav.js?v=691235';
+import { skPreloadFar } from './olskfx.js?v=691235';
+import { askBox } from './olbao.js?v=691235';
+import { setKhu } from './olcity.js?v=691235';
+import { tach } from './olngu.js?v=691235';
+import { AO as NGHE, MOC, GIA, TONG, capAo, noiCS, aoIc, congNghe, tongNghe, gonBac, mayAo, o6, vaiCua, camAo } from './olnghe.js?v=691235';
+import { so } from './olwdiem.js?v=691235';
+import { OL_BOT, coBot6 } from './olcfg.js?v=691235';
 
 const G = () => KIN.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), nk = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.2), tenMap = s => (SCENES[s] || {}).name || s;
 export const LV = 20, GIU = 45, MAT = 100, MANG = 100, DON = 150;   // cấp mở · hàng rơi: mấy giây chỉ người chở nhặt được, mấy giây thì mất · số thú mang tối đa mỗi loại · thú chịu mấy đòn

@@ -2,19 +2,20 @@
 // TÀI KHOẢN VÀ BẢN LƯU TRÊN MÁY CHỦ (bản Online). Chạy khi js/olcfg.js có OL_CLOUD (nút Google cần thêm OL_GOOGLE_ID); máy chủ: server/src/taikhoan.js
 //  · Tài khoản tên + mật khẩu: mật khẩu được băm ngay trong máy (PBKDF2 120.000 vòng, muối theo tên) rồi mới gửi đi; máy chủ không bao giờ thấy mật khẩu thật
 //  · Nút Google do chính Google vẽ (accounts.google.com/gsi/client). Bấm xong Google trả một mã, game gửi mã đó cho máy chủ; máy chủ tự kiểm rồi cấp phiên đăng nhập
-//  · Game vẫn đọc, ghi nhân vật trong máy như cũ. Phần này đứng ngoài: vài phút một lần (máy chủ chỉ định), và lúc rời trang hay đẩy game xuống nền, ô nhân vật nào đổi thì gửi lên máy chủ
+//  · Game vẫn đọc, ghi nhân vật trong máy như cũ. Phần này đứng ngoài: mỗi phút một lần (máy chủ chỉ định), lúc rời trang hay đẩy game xuống nền, và trước khi tải lại để lấy bản cập nhật (cong.js chờ gửi xong), ô nhân vật nào đổi thì gửi lên máy chủ
+//  · Thư trả lời của một lần gửi có thể không tới nơi (rời trang, rớt mạng, máy chủ vừa được đăng lại): máy chủ nhớ phiên nào ghi gần nhất và báo lại (toi). Bản trên máy chủ do chính máy này gửi thì bản trong máy là bản nối tiếp của nó: giữ bản trong máy, gửi tiếp, không hỏi và không báo "máy khác vừa lưu"
 //  · Lúc đăng nhập và lúc mở trang: so số rev với máy chủ, xét từng ô nhân vật. Chỉ một bên đổi thì lấy bên đó; cả hai cùng đổi thì lấy bản trên máy chủ, trừ khi bản trong máy này đã luyện xa hơn (lúc đó mới hỏi). Nhờ vậy không dùng máy thứ hai để quay lại lúc trước được
 //  · Máy chủ tự kiểm bản lưu (server/src/kiem.js). Bản nào vô lý thì không nhận, game lấy lại bản tốt gần nhất trên máy chủ rồi tải lại trang
 //  · Đang chơi mà máy khác lưu đè (409) thì máy này ngừng gửi và báo tải lại trang, không tự ghi đè lên nhau
 //  · Máy chủ cho biết mỗi ô còn được tăng bao nhiêu (kiem): js/olnhan.js dùng để nhận bạc, đồ của người khác không quá mức. Chủ game tặng quà thì xin phiếu (ggPhieu), người nhận đổi phiếu (ggNhan)
 //  Trạng thái tt: 'cho' chưa so được với máy chủ · 'ok' · 'lech' máy khác vừa lưu · 'het' phiên hết hạn · 'tuchoi' máy chủ không nhận bản lưu
 // ============================================================
-import { KIN } from './hk.js?v=690544';
-import { OL_GOOGLE_ID, OL_CLOUD, OL_MUA } from './olcfg.js?v=690544';
-import { khoDoc, khoGhi, khoXoa, khoSo, khoSan, khoDong, khoDaXoa } from './olkho.js?v=690544';
-import { datGio } from './olgio.js?v=690544';
+import { KIN } from './hk.js?v=691235';
+import { OL_GOOGLE_ID, OL_CLOUD, OL_MUA } from './olcfg.js?v=691235';
+import { khoDoc, khoGhi, khoXoa, khoSo, khoSan, khoDong, khoDaXoa } from './olkho.js?v=691235';
+import { datGio } from './olgio.js?v=691235';
 
-const CLOUD = String(OL_CLOUD || '').replace(/\/+$/, ''), O = 3; let NHIP = 240000;
+const CLOUD = String(OL_CLOUD || '').replace(/\/+$/, ''), O = 3; let NHIP = 60000;
 export const ggOn = () => !!(OL_GOOGLE_ID && CLOUD), mkOn = () => !!CLOUD;
 async function goi(m, p, tok, body, keep) {
   const txt = body ? JSON.stringify(body) : undefined; let r;
@@ -65,9 +66,9 @@ function loi(d, e) {
 }   // 429 hoặc rớt mạng: để nhịp sau thử lại
 async function day(d, ep, keep) {   // gửi các ô đã đổi lên máy chủ · ep: ghi đè dù máy chủ đã có bản khác
   if (!d || d.dang || !d.M.tok || (d.tt !== 'ok' && !ep)) return; const L = may(d), X = doi(d, L); if (!ep && !X.some(Boolean) && L.cur === d.M.cur) return;
-  const chars = {}, sq = {}; L.chars.forEach((s, i) => { if (X[i] || (ep && !L.mat[i])) { chars[i] = s; sq[i] = khoSo(kO(d.base, i)); } }); d.dang = 1;
+  const chars = {}, sq = {}; L.chars.forEach((s, i) => { if (X[i] || (ep && !L.mat[i])) { chars[i] = s; sq[i] = khoSo(kO(d.base, i)); } }); d.dang = 1; d.e = 0;
   try { const r = await goi('PUT', '/save', d.M.tok, { base: d.M.rev, mua: OL_MUA, chars, sq, cur: L.cur, ep: ep ? true : undefined }, keep); if (d.bo) return; d.M.rev = r.rev; for (const i in chars) if (!(r.bo && r.bo[i])) d.M.h[i] = bam(chars[i]); if (r.kiem) for (const i of Object.keys(chars)) if (chars[i] == null) d.K[i] = null; else if (r.kiem[i]) d.K[i] = r.kiem[i]; d.M.cur = L.cur; luuM(d); d.tt = 'ok'; d.luc = d.gui = Date.now(); if (r.bo) await layLai(d, r.bo); }
-  catch (e) { loi(d, e); if (e.s === 429 && !d.h9) d.h9 = setTimeout(() => { d.h9 = 0; if (D === d) day(d); }, 5000); } finally { d.dang = 0; }
+  catch (e) { d.e = e.s || -1; loi(d, e); if (e.s === 429 && !d.h9) d.h9 = setTimeout(() => { d.h9 = 0; if (D === d) day(d); }, 5000); } finally { d.dang = 0; }
 }
 // máy chủ không nhận bản của vài ô (bo: { ô: lý do }): ô nào máy chủ còn giữ bản tốt trước đó thì lấy bản đó về. Đúng nhân vật đang chơi thì tải lại trang
 async function layLai(d, bo) {
@@ -77,20 +78,23 @@ async function layLai(d, bo) {
   khoDong(); d.tt = 'lech'; if (L.length < 2) setTimeout(() => location.reload(), 3500);   // không bao giờ tải lại trang mãi
 }
 function nhan(d, r) { r.chars.forEach((s, i) => ghi(kO(d.base, i), s, (r.sq || [])[i] || 0)); ghiC(d.base, r.cur); d.M.rev = r.rev; d.M.h = r.chars.map(bam); d.M.cur = r.cur || 0; luuM(d); d.luc = Date.now(); }
-async function keo(d) {   // so với máy chủ. d.muon: người chơi đã vào game rồi → không được thay bản lưu dưới chân họ, chỉ báo
-  await khoSan(); let r; try { r = await ggLay(d.M.tok); } catch (e) { loi(d, e); return; } if (D !== d) return; CHU = r.chu ? 1 : 0; if (r.gio) datGio(r.gio); if (r.kiem) d.K = r.kiem; if (r.nhip >= 30 && r.nhip <= 3600 && r.nhip * 1000 !== NHIP) { NHIP = r.nhip * 1000; nhip(d); }
+const keo = d => d.kd || (d.kd = keo1(d).finally(() => { d.kd = null; }));   // không so hai lần cùng lúc
+const thuLai = d => { if (!d.hk) d.hk = setTimeout(() => { d.hk = 0; if (D === d && d.tt === 'cho') keo(d); }, Math.min(60000, 2500 * 2 ** (d.lk = (d.lk || 0) + 1))); };   // chưa hỏi được máy chủ: hỏi lại sớm (5, 10, 20… giây), không chờ tới nhịp lưu
+async function keo1(d) {   // so với máy chủ. d.muon: người chơi đã vào game rồi → không được thay bản lưu dưới chân họ, chỉ báo
+  await khoSan(); let r; try { r = await ggLay(d.M.tok); } catch (e) { loi(d, e); if (!e.s || e.s >= 500 || e.s === 429) thuLai(d); return; } if (D !== d) return; d.lk = 0; CHU = r.chu ? 1 : 0; if (r.gio) datGio(r.gio); if (r.kiem) d.K = r.kiem; if (r.nhip >= 30 && r.nhip <= 3600 && r.nhip * 1000 !== NHIP) { NHIP = r.nhip * 1000; nhip(d); }
   const L = may(d), coMay = L.chars.some(Boolean), coChu = r.chars.some(Boolean);
   L.mat.forEach((m, i) => { if (m && r.chars[i] != null) { ghi(kO(d.base, i), r.chars[i], (r.sq || [])[i] || 0); L.chars[i] = r.chars[i]; d.M.h[i] = bam(r.chars[i]); } }); L.mat = [false, false, false];
   if (r.rev === d.M.rev && r.sq) L.chars.forEach((a, i) => { if (a != null && r.chars[i] != null && khoSo(kO(d.base, i)) < r.sq[i]) { ghi(kO(d.base, i), r.chars[i], r.sq[i]); d.M.h[i] = bam(r.chars[i]); } });   // máy chủ đang giữ bản do chính máy này gửi mà bản trong máy lại có số thứ tự nhỏ hơn: đã bị thay bằng bản cũ, lấy lại bản đúng
   if (r.rev === d.M.rev) { d.tt = 'ok'; luuM(d); return day(d); }                                                   // máy chủ chưa đổi từ lần trước: có gì mới thì gửi lên
   if (!coChu) { d.M.rev = r.rev; d.M.h = ['', '', '']; d.tt = 'ok'; luuM(d); return coMay ? day(d, true) : null; }   // máy chủ trống: đưa nhân vật trong máy lên
-  if (d.muon) return loi(d, { s: 409 });
-  const giu = L.chars.map((a, i) => { const b = r.chars[i], h = d.M.h[i] || '', ca = bam(a) !== h, cb = bam(b) !== h; return a === b || !ca ? 0 : !cb ? 1 : tien(a) > tien(b) ? 2 : 0; });   // từng ô: 0 lấy bản máy chủ · 1 chỉ máy này đổi, giữ · 2 cả hai cùng đổi mà bản trong máy luyện xa hơn: hỏi
+  const cuaToi = i => !!r.toi && khoSo(kO(d.base, i)) >= ((r.sq || [])[i] || 0);   // bản trên máy chủ do chính phiên này gửi (thư trả lời không tới nơi) và bản trong máy không cũ hơn nó: bản trong máy là bản nối tiếp
+  const giu = L.chars.map((a, i) => { const b = r.chars[i], h = d.M.h[i] || '', ca = bam(a) !== h, cb = bam(b) !== h; return a === b ? 0 : cuaToi(i) ? 1 : !ca ? 0 : !cb ? 1 : tien(a) > tien(b) ? 2 : 0; });   // từng ô: 0 lấy bản máy chủ · 1 chỉ máy này đổi (hoặc bản máy chủ là của chính máy này), giữ · 2 cả hai cùng đổi mà bản trong máy luyện xa hơn: hỏi
+  if (d.muon && giu.some((g, i) => g !== 1 && L.chars[i] !== r.chars[i])) return loi(d, { s: 409 });   // đang chơi mà có ô phải lấy bản của máy khác: chỉ báo
   if (giu.includes(2)) { const chon = await d.hoi(); if (D !== d) return; if (d.muon) return loi(d, { s: 409 }); if (chon) giu.forEach((g, i) => { if (g === 2) giu[i] = 0; }); }
-  const may0 = L.chars, cur = giu.some(Boolean) ? L.cur : r.cur; nhan(d, { ...r, chars: r.chars.map((s, i) => giu[i] ? may0[i] : s), cur }); d.M.h = r.chars.map(bam); d.M.cur = r.cur || 0; luuM(d); d.tt = 'ok'; if (giu.some(Boolean)) return day(d);   // ô nào giữ bản trong máy thì gửi lên
+  const may0 = L.chars, cur = d.muon || giu.some(Boolean) ? L.cur : r.cur; nhan(d, { ...r, chars: r.chars.map((s, i) => giu[i] ? may0[i] : s), cur }); d.M.h = r.chars.map(bam); d.M.cur = r.cur || 0; luuM(d); d.tt = 'ok'; if (giu.some(Boolean)) return day(d);   // ô nào giữ bản trong máy thì gửi lên
 }
 function dung(d, ra) {   // thôi theo tài khoản này: gửi nốt phần chưa gửi · ra: bỏ luôn phiên trên máy chủ (đổi tài khoản)
-  clearInterval(d.iv); if (D === d) D = null; const p = day(d, false, true);
+  clearInterval(d.iv); clearTimeout(d.hk); if (D === d) D = null; const p = day(d, false, true);
   if (ra && d.M.tok) { const tok = d.M.tok; d.M.tok = ''; luuM(d); p.finally(() => goi('POST', '/auth/out', tok, null, true).catch(() => {})); }
 }
 // ghi phiên vừa nhận sau khi đăng nhập (giữ lại rev và dấu băm cũ của máy này, nếu có)
@@ -119,4 +123,9 @@ export async function ggNhan(ph) {   // đổi phiếu của chủ game: ô đan
   const d = D; if (!d || !d.M.tok || ggChu()) return false; const i = docC(d.base); if (!d.K[i]) await day(d); if (D !== d) return false; const r = await goi('POST', '/auth/nhan', d.M.tok, { ph, o: i }); if (D === d && r.kiem) d.K[i] = r.kiem; return !!r.kiem;
 }
 export const ggNgay = () => { if (!D) return Promise.resolve(); D.muon = true; return D.tt === 'cho' ? keo(D) : day(D); };   // gọi từ bảng tài khoản trong game
-for (const e of ['visibilitychange', 'pagehide']) addEventListener(e, () => { if (D && (e === 'pagehide' || (document.hidden && !(Date.now() - D.gui < 30000)))) day(D, false, true); });
+for (const e of ['visibilitychange', 'pagehide']) addEventListener(e, () => { if (!D) return; if (e === 'pagehide') { try { dispatchEvent(new Event('tld-save')); } catch (x) { /* chưa vào game */ } }   // rời trang: lưu trong máy trước, để bản gửi đi là bản mới nhất
+  if (e === 'pagehide' || (document.hidden && !(Date.now() - D.gui < 30000))) day(D, false, true); });
+// sắp tải lại trang để lấy bản cập nhật (cong.js): gửi cho xong phần chưa gửi, trang chờ lời hứa này rồi mới tải lại
+const ngu = ms => new Promise(r => setTimeout(r, ms));
+async function guiXong(d) { for (let n = 0; n < 4 && D === d && d.M.tok && d.tt === 'ok'; n++) { for (let t = 0; d.dang && t < 60; t++) await ngu(80); const L = may(d); if (!doi(d, L).some(Boolean) && L.cur === d.M.cur) return; await day(d); if (d.e !== 429) return; await ngu(1500); } }   // 429: vừa ghi cách đây mấy giây, chờ rồi gửi lại
+addEventListener('tld-len', e => { const d = D; if (d && e.detail && e.detail.cho) e.detail.cho.push(Promise.resolve().then(() => guiXong(d)).catch(() => {})); });

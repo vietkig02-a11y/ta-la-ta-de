@@ -6,29 +6,29 @@
 //  Mã tặng (qua-…): ai có mã cũng nhập được, mỗi nhân vật nhận mỗi mã một lần, quà khóa theo người, không cần tài khoản chủ game, không ảnh hưởng xếp hạng. Thêm mã mới = thêm một dòng vào bảng TANG. Tặng nhiều bạc thì cộng bằng nhanBac (js/olnhan.js), đừng cộng thẳng: tăng vọt quá mức máy chủ sẽ không nhận bản lưu
 //  Không mã nào cộng điểm tiềm năng. Mã cũ admin9 tới admin14 đã gộp vào tám mã này
 // ============================================================
-import { KIN } from './hk.js?v=690544';
-import { bus } from './core.js?v=690544';
-import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=690544';
-import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=690544';
-import { so } from './olwdiem.js?v=690544';
-import { givePhu, PHU } from './olphu.js?v=690544';
-import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=690544';
-import { ORBS, orbsOf } from './olpet.js?v=690544';
-import { khoaNhip, khoaDoi } from './olkhoa.js?v=690544';
-import { hanhQua } from './olhanh.js?v=690544';
-import { giftAdmin5 } from './olng.js?v=690544';
-import { giveCos, COS, cosHop, moHetCos } from './olcos.js?v=690544';
-import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=690544';
-import { olGainExp } from './online.js?v=690544';
-import { matsOf, giveMat, allMats } from './olbreak.js?v=690544';
-import { matNeed } from './olpham.js?v=690544';
-import { K2_MS } from './olcity.js?v=690544';
-import { resetAct } from './olreset.js?v=690544';
-import { vdThu, VD_LV } from './olvdai.js?v=690544';
-import { save } from './quest.js?v=690544';
-import { thuDuoc, chuGame } from './olgg.js?v=690544';
-import { BKN, olBiKy, sk2Of } from './olsk2.js?v=690544';
-import { skPreload2 } from './olskfx.js?v=690544';
+import { KIN } from './hk.js?v=691235';
+import { bus } from './core.js?v=691235';
+import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=691235';
+import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=691235';
+import { so } from './olwdiem.js?v=691235';
+import { givePhu, PHU } from './olphu.js?v=691235';
+import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=691235';
+import { ORBS, orbsOf } from './olpet.js?v=691235';
+import { khoaNhip, khoaDoi } from './olkhoa.js?v=691235';
+import { hanhQua } from './olhanh.js?v=691235';
+import { giftAdmin5 } from './olng.js?v=691235';
+import { giveCos, COS, cosHop, moHetCos } from './olcos.js?v=691235';
+import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=691235';
+import { olGainExp } from './online.js?v=691235';
+import { matsOf, giveMat, allMats } from './olbreak.js?v=691235';
+import { matNeed } from './olpham.js?v=691235';
+import { K2_MS } from './olcity.js?v=691235';
+import { resetAct } from './olreset.js?v=691235';
+import { vdThu, VD_LV } from './olvdai.js?v=691235';
+import { save } from './quest.js?v=691235';
+import { thuDuoc, chuGame } from './olgg.js?v=691235';
+import { BKN, olBiKy, sk2Of } from './olsk2.js?v=691235';
+import { skPreload2 } from './olskfx.js?v=691235';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), them = (o, L, n) => { for (const k of L) o.items[k] = (o.items[k] || 0) + n; }, capDo = (o, T, sl) => ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1);
 // toàn bộ phù (đủ 5 cấp, cả lá đã tinh luyện), ngọc, linh châu, mỗi thứ 999, không khóa

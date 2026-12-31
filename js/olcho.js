@@ -2,23 +2,23 @@
 //  · Phải có mặt ở Vạn Bảo Phường mới mua bán được; ở nơi khác chỉ xem và gọi dịch chuyển.
 //  · Thẻ Người chơi: sạp của người thật đang trên mạng, mua là trừ thẳng món trên sạp họ. Thẻ Hàng của phường: chính Vạn Bảo Phường bán, đổi mỗi 30 phút (bật bot ở olcfg.js thì ghi tên đạo hữu máy).
 //  · Sạp của mình: Vạn Bảo Phường cũng thu mua, giá càng gần giá thị trường càng bán nhanh, đắt quá thì chỉ người chơi mua. Sạp vẫn bán khi thoát game.
-import { gioSv } from './olgio.js?v=690544';
-import { KIN } from './hk.js?v=690544';
-import { W, H, bus } from './core.js?v=690544';
-import { ui, button, toast, note, FONT } from './ui.js?v=690544';
-import { save, saveGap } from './quest.js?v=690544';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=690544';
-import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=690544';
-import { OG_Q, ogState, ogLines, ogKind, ogReq, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogTierOfLv } from './olgear.js?v=690544';
-import { randGem } from './olextra.js?v=690544';
-import { randPhu } from './olphu.js?v=690544';
-import { botAt } from './olbot.js?v=690544';
-import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=690544';
-import { askLine } from './olnhap.js?v=690544';
-import { onNet, toOne, toFast, toAll, peer, netOn } from './olnet.js?v=690544';
-import { tach } from './olngu.js?v=690544';
-import { nhanBac, quaMuc } from './olnhan.js?v=690544';
-import { OL_BOT } from './olcfg.js?v=690544';
+import { gioSv } from './olgio.js?v=691235';
+import { KIN } from './hk.js?v=691235';
+import { W, H, bus } from './core.js?v=691235';
+import { ui, button, toast, note, FONT } from './ui.js?v=691235';
+import { save, saveGap } from './quest.js?v=691235';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=691235';
+import { olBranch, OL_CLASS_IDS, OL_CLASSES } from './oldata.js?v=691235';
+import { OG_Q, ogState, ogLines, ogKind, ogReq, ogMake, ogStars, OG_STAR_COL, ogFits, ogClsName, ogTierOfLv } from './olgear.js?v=691235';
+import { randGem } from './olextra.js?v=691235';
+import { randPhu } from './olphu.js?v=691235';
+import { botAt } from './olbot.js?v=691235';
+import { NHOM, hangCua, hKey, hTen, hCol, hMo, hGia, hGia1, hIcon, hLay, hNhan, hSach, choTrong } from './olhang.js?v=691235';
+import { askLine } from './olnhap.js?v=691235';
+import { onNet, toOne, toFast, toAll, peer, netOn } from './olnet.js?v=691235';
+import { tach } from './olngu.js?v=691235';
+import { nhanBac, quaMuc } from './olnhan.js?v=691235';
+import { OL_BOT } from './olcfg.js?v=691235';
 
 const PHUONG = 'Vạn Bảo Phường';
 

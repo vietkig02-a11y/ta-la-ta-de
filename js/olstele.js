@@ -1,10 +1,10 @@
 // ============================================================
 // BIA ĐÁ PHÂN KHU (bản Online): tấm bia chấm pixel đặt gần lối vào mỗi bản đồ — chạm vào để đổi khu
 // ============================================================
-import { KIN } from './hk.js?v=690544';
-import { buf, px, rect, hex, hsh, PAL, outline, rngOf } from './pxkit.js?v=690544';
-import { nearestFree } from './olcol.js?v=690544';
-import { assets } from './core.js?v=690544';
+import { KIN } from './hk.js?v=691235';
+import { buf, px, rect, hex, hsh, PAL, outline, rngOf } from './pxkit.js?v=691235';
+import { nearestFree } from './olcol.js?v=691235';
+import { assets } from './core.js?v=691235';
 
 let ART = null;
 function art() {
