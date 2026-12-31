@@ -5,21 +5,21 @@
 //    người chỉ một dáng ngồi thiền ghép lên chỗ đệm (ng_<nhân vật>.webp hình gốc · _t Vạn Hóa Tiên Y · _m Thủy Mặc Huyền Y · _h Huyết Mặc Tà Y · _q Kỳ Bào / Ma Tướng · _s Kiếm Tiên · _d Học Phủ · _x hình ma tu · đang hiện trang bị thì dùng bộ khung mặc đồ).
 //  · Cận chiến: đánh thường là đòn của thú, người vẫn ngồi yên, tầm xa hơn một chút (thuDanh). Đánh xa: người phóng đạn từ lưng thú.
 //  · Tung chiêu: người niệm chiêu hoặc vung binh khí trên lưng thú, thú vẫn bay / chạy. Quyền sư thủ quyền ngang hông rồi tung quyền.
-import { KIN } from './hk.js?v=686640';
-import { W, H, bus, input, gfx } from './core.js?v=686640';
-import { addFx } from './combat.js?v=686640';
-import { ui, button, toast, note } from './ui.js?v=686640';
-import { save } from './quest.js?v=686640';
-import { mountAtlas, dropMount } from './pets.js?v=686640';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=686640';
-import { linhIcon, cell, art } from './olart.js?v=686640';
-import { tach } from './olngu.js?v=686640';
-import { askBox } from './olbao.js?v=686640';
-import { OL_CLASSES } from './oldata.js?v=686640';
-import { showFx } from './olshow.js?v=686640';
-import { nhMa } from './olnhuom.js?v=686640';
-import { dressOf } from './olvk.js?v=686640';
-import { veDuoi, duoiTruoc, nhipDuoi, dauChan, loLung } from './olduoi.js?v=686640';
+import { KIN } from './hk.js?v=687506';
+import { W, H, bus, input, gfx } from './core.js?v=687506';
+import { addFx } from './combat.js?v=687506';
+import { ui, button, toast, note } from './ui.js?v=687506';
+import { save } from './quest.js?v=687506';
+import { mountAtlas, dropMount } from './pets.js?v=687506';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=687506';
+import { linhIcon, cell, art } from './olart.js?v=687506';
+import { tach } from './olngu.js?v=687506';
+import { askBox } from './olbao.js?v=687506';
+import { OL_CLASSES } from './oldata.js?v=687506';
+import { showFx } from './olshow.js?v=687506';
+import { nhMa } from './olnhuom.js?v=687506';
+import { dressOf } from './olvk.js?v=687506';
+import { veDuoi, duoiTruoc, nhipDuoi, dauChan, loLung } from './olduoi.js?v=687506';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`;
 export const THU = [

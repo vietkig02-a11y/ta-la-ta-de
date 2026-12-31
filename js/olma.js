@@ -6,29 +6,29 @@
 //  Mã tặng (qua-…): ai có mã cũng nhập được, mỗi nhân vật nhận mỗi mã một lần, quà khóa theo người, không cần tài khoản chủ game, không ảnh hưởng xếp hạng. Thêm mã mới = thêm một dòng vào bảng TANG
 //  Không mã nào cộng điểm tiềm năng. Mã cũ admin9 tới admin14 đã gộp vào tám mã này
 // ============================================================
-import { KIN } from './hk.js?v=686640';
-import { bus } from './core.js?v=686640';
-import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=686640';
-import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=686640';
-import { so } from './olwdiem.js?v=686640';
-import { givePhu, PHU } from './olphu.js?v=686640';
-import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=686640';
-import { ORBS, orbsOf } from './olpet.js?v=686640';
-import { khoaNhip, khoaDoi } from './olkhoa.js?v=686640';
-import { hanhQua } from './olhanh.js?v=686640';
-import { giftAdmin5 } from './olng.js?v=686640';
-import { giveCos, COS, cosHop, moHetCos } from './olcos.js?v=686640';
-import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=686640';
-import { olGainExp } from './online.js?v=686640';
-import { matsOf, giveMat, allMats } from './olbreak.js?v=686640';
-import { matNeed } from './olpham.js?v=686640';
-import { K2_MS } from './olcity.js?v=686640';
-import { resetAct } from './olreset.js?v=686640';
-import { vdThu, VD_LV } from './olvdai.js?v=686640';
-import { save } from './quest.js?v=686640';
-import { thuDuoc, chuGame } from './olgg.js?v=686640';
-import { BKN, olBiKy, sk2Of } from './olsk2.js?v=686640';
-import { skPreload2 } from './olskfx.js?v=686640';
+import { KIN } from './hk.js?v=687506';
+import { bus } from './core.js?v=687506';
+import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=687506';
+import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=687506';
+import { so } from './olwdiem.js?v=687506';
+import { givePhu, PHU } from './olphu.js?v=687506';
+import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=687506';
+import { ORBS, orbsOf } from './olpet.js?v=687506';
+import { khoaNhip, khoaDoi } from './olkhoa.js?v=687506';
+import { hanhQua } from './olhanh.js?v=687506';
+import { giftAdmin5 } from './olng.js?v=687506';
+import { giveCos, COS, cosHop, moHetCos } from './olcos.js?v=687506';
+import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=687506';
+import { olGainExp } from './online.js?v=687506';
+import { matsOf, giveMat, allMats } from './olbreak.js?v=687506';
+import { matNeed } from './olpham.js?v=687506';
+import { K2_MS } from './olcity.js?v=687506';
+import { resetAct } from './olreset.js?v=687506';
+import { vdThu, VD_LV } from './olvdai.js?v=687506';
+import { save } from './quest.js?v=687506';
+import { thuDuoc, chuGame } from './olgg.js?v=687506';
+import { BKN, olBiKy, sk2Of } from './olsk2.js?v=687506';
+import { skPreload2 } from './olskfx.js?v=687506';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), them = (o, L, n) => { for (const k of L) o.items[k] = (o.items[k] || 0) + n; }, capDo = (o, T, sl) => ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1);
 // toàn bộ phù (đủ 5 cấp, cả lá đã tinh luyện), ngọc, linh châu, mỗi thứ 999, không khóa
@@ -80,7 +80,7 @@ async function moSkin(game, C) {
   return n ? `Đã mở đủ ${t} bộ trang phục của nhân vật này. Vào Hành trang, thẻ Trang phục để chọn bộ muốn mặc.` : `Nhân vật này đã có đủ ${t} bộ trang phục.`;
 }
 // MÃ TẶNG: băm SHA-256 của mã → [khóa ghi nhớ đã nhận (không đổi sau khi phát mã), nguyên liệu đột phá, số lượng]
-const TANG = { 'e6b5ad910555d3ca0d4d60528a5252a4580a07b59bae61e3ccdac0bc30d64137': ['tl1', 'thienlien', 1], '794de9e2dd1dccc56789e18397d7cfa3912893d66eb2e1467f627aa241861301': ['tl3', 'thienlien', 3] };
+const TANG = { 'e6b5ad910555d3ca0d4d60528a5252a4580a07b59bae61e3ccdac0bc30d64137': ['tl1', 'thienlien', 1], '794de9e2dd1dccc56789e18397d7cfa3912893d66eb2e1467f627aa241861301': ['tl3', 'thienlien', 3], '4a0c88994bd370c19ac7062b4c8e7234d468157dd933a2f834b2c8a834bd8a12': ['tl3b', 'thienlien', 3] };
 async function moTang(game, C) {
   const q = TANG[await bam(C)]; if (!q) throw new Error('Mã không đúng.'); const o = game.state.ol, D = o.maQ || (o.maQ = {}), [k, id, n] = q; if (D[k]) throw new Error('Nhân vật này đã nhận mã này rồi.');
   D[k] = 1; khoaDoi(game, () => giveMat(game, id, n));   // quà mã tặng khóa theo người: dùng được, không bán hay giao dịch được

@@ -3,26 +3,26 @@
 //  · nhiệm vụ bang mỗi ngày · cửa hàng cống hiến · chiêu mộ đạo hữu máy · bang chiến (olinst.js, olwarx.js)
 //  · Bang là bang thật: người chơi khác vào chung được, chung cấp, quỹ, kho, thú cưỡi, chức vụ (olbangt.js nối mạng, olbangs.js sổ chung). Cống hiến và kỹ năng bang là của riêng từng người
 // ============================================================
-import { gioSv, ngayK } from './olgio.js?v=686640';
-import { KIN } from './hk.js?v=686640';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=686640';
-import { askLine } from './olnhap.js?v=686640';
-import { W, H, bus } from './core.js?v=686640';
-import './combat.js?v=686640';
-import { ui, button, toast, note, portrait } from './ui.js?v=686640';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=686640';
-import { save } from './quest.js?v=686640';
-import { OL_CLASSES, olExpNeed, olXp, olXpPt } from './oldata.js?v=686640';
-import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=686640';
-import { olRefresh } from './online.js?v=686640';
-import { giveMat } from './olbreak.js?v=686640';
-import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=686640';
-import { OL_BOT, coBot } from './olcfg.js?v=686640';
-import { emblem, openAct, actState, DAILY } from './olinst.js?v=686640';
-import { NET, peer, noiO } from './olnet.js?v=686640';
-import { B_MAX, cap, needExp, TENCHUC, nguoiS, chucS, xinS, laMay, maMinh, capMay, botMay, lapSo, vaoMay, xinVao, boXin, roiBang, duyet, duoi, doiChuc, doiNhan, ganMay, tiec, dsBang, trungTen, soNguoi, conCho, banBang } from './olbangt.js?v=686640';
-import './oldanh.js?v=686640';
-import { randPhu, givePhu, phuName } from './olphu.js?v=686640';
+import { gioSv, ngayK } from './olgio.js?v=687506';
+import { KIN } from './hk.js?v=687506';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=687506';
+import { askLine } from './olnhap.js?v=687506';
+import { W, H, bus } from './core.js?v=687506';
+import './combat.js?v=687506';
+import { ui, button, toast, note, portrait } from './ui.js?v=687506';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=687506';
+import { save } from './quest.js?v=687506';
+import { OL_CLASSES, olExpNeed, olXp, olXpPt } from './oldata.js?v=687506';
+import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=687506';
+import { olRefresh } from './online.js?v=687506';
+import { giveMat } from './olbreak.js?v=687506';
+import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=687506';
+import { OL_BOT, coBot } from './olcfg.js?v=687506';
+import { emblem, openAct, actState, DAILY } from './olinst.js?v=687506';
+import { NET, peer, noiO } from './olnet.js?v=687506';
+import { B_MAX, cap, needExp, TENCHUC, nguoiS, chucS, xinS, laMay, maMinh, capMay, botMay, lapSo, vaoMay, xinVao, boXin, roiBang, duyet, duoi, doiChuc, doiNhan, ganMay, tiec, dsBang, trungTen, soNguoi, conCho, banBang } from './olbangt.js?v=687506';
+import './oldanh.js?v=687506';
+import { randPhu, givePhu, phuName } from './olphu.js?v=687506';
 
 const G = () => KIN.__tldGame, today = () => ngayK(), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const BSK = [

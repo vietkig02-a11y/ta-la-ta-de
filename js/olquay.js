@@ -5,20 +5,20 @@
 //  · Rút thăm: mỗi ngày 3 lượt miễn phí + 7 lượt trả phí giá tăng dần, ra số 1–999. Hết ngày, người giữ số cao nhất nhận toàn bộ bạc rút thăm trả phí của mọi người
 //  Chỉ có người chơi thật của server, danh sách nằm ở sổ chung máy chủ giữ (olvq.js); chưa nối được server thì chỉ xem. Lượt cược, lượt rút của mình ghi thêm ở o.quay, o.tham, o.thamCho (ngày cũ chờ kết quả)
 // ============================================================
-import { KIN } from './hk.js?v=686640';
-import { askLine } from './olnhap.js?v=686640';
-import { W, H, bus } from './core.js?v=686640';
-import { ui, button, toast, note } from './ui.js?v=686640';
-import { save } from './quest.js?v=686640';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=686640';
-import { art } from './olart.js?v=686640';
-import { rng, BANGS } from './olbot.js?v=686640';
-import { OL_BOT } from './olcfg.js?v=686640';
-import { NET, phong, myId } from './olnet.js?v=686640';
-import { gioSv, ngayVN, thuVN, phutVN } from './olgio.js?v=686640';
-import { rongVq, gopVq, sachVq, dsVong, ketQua, timVong, ngan, rongTh, gopTh, sachTh, caoNhat, quy, timNgay, giong, hash } from './olvq.js?v=686640';
-import { emblem } from './olinst.js?v=686640';
-import { loanTin } from './olbao.js?v=686640';
+import { KIN } from './hk.js?v=687506';
+import { askLine } from './olnhap.js?v=687506';
+import { W, H, bus } from './core.js?v=687506';
+import { ui, button, toast, note } from './ui.js?v=687506';
+import { save } from './quest.js?v=687506';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=687506';
+import { art } from './olart.js?v=687506';
+import { rng, BANGS } from './olbot.js?v=687506';
+import { OL_BOT } from './olcfg.js?v=687506';
+import { NET, phong, myId } from './olnet.js?v=687506';
+import { gioSv, ngayVN, thuVN, phutVN } from './olgio.js?v=687506';
+import { rongVq, gopVq, sachVq, dsVong, ketQua, timVong, ngan, rongTh, gopTh, sachTh, caoNhat, quy, timNgay, giong, hash } from './olvq.js?v=687506';
+import { emblem } from './olinst.js?v=687506';
+import { loanTin } from './olbao.js?v=687506';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), P2 = Math.PI * 2;
 const short = n => n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' triệu' : n >= 1e3 ? fmt(n / 1e3) + 'k' : fmt(n);
