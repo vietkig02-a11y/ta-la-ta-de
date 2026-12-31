@@ -1,15 +1,15 @@
 // Bản Online · BẢNG NHIỆM VỤ: mỗi ngày 6 nhiệm vụ theo cấp người chơi (săn quái từng bãi, tinh anh, boss, thăng cấp, hạ quái bất kỳ).
 // Thưởng: kinh nghiệm, đá cường hóa, trang bị theo bậc của người chơi; xong cả 6 thêm 1 món Địa phẩm.
-import { gioSv, ngayK2 } from './olgio.js?v=685508';
-import { KIN } from './hk.js?v=685508';
-import { W, H, bus } from './core.js?v=685508';
-import './data.js?v=685508';
-import { ui, button, toast, note, FONT } from './ui.js?v=685508';
-import { save } from './quest.js?v=685508';
-import { OL_MAPS, olMobExp, olGiam } from './oldata.js?v=685508';
-import { olGainExp } from './online.js?v=685508';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=685508';
-import { daoCua, addDiem, bac, PT_NAME, PT_COL } from './oldv.js?v=685508';
+import { gioSv, ngayK2 } from './olgio.js?v=686272';
+import { KIN } from './hk.js?v=686272';
+import { W, H, bus } from './core.js?v=686272';
+import './data.js?v=686272';
+import { ui, button, toast, note, FONT } from './ui.js?v=686272';
+import { save } from './quest.js?v=686272';
+import { OL_MAPS, olMobExp, olGiam } from './oldata.js?v=686272';
+import { olGainExp } from './online.js?v=686272';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=686272';
+import { daoCua, addDiem, bac, PT_NAME, PT_COL } from './oldv.js?v=686272';
 
 const today = () => ngayK2();
 const pick = (a, r) => a[Math.floor(r() * a.length)];

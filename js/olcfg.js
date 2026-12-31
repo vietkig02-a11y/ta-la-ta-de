@@ -1,6 +1,6 @@
 // MÁY CHỦ VÀ ĐỢT CHƠI của bản Online
 // Mùa (đợt chơi): tăng số này (cả MUA trong server/src/taikhoan.js) là mọi nhân vật và dữ liệu chung bắt đầu lại; bản lưu mùa trước được cất riêng chứ không xóa
-import { KIN } from './hk.js?v=685508';
+import { KIN } from './hk.js?v=686272';
 export const OL_MUA = 1, OL_DOT = 'Đợt thử nghiệm đầu tiên';
 // ĐẠO HỮU MÁY (bot): 0 là tắt, mọi nơi chỉ còn người chơi thật · 1 là bật lại như trước.
 // coBot() dùng cho các trận đánh: chủ game muốn tự thử một mình thì bật riêng trên máy mình (nút Bot trong bảng Hoạt động, olreset.js); bang hội, chợ, đạo lữ, bảng xếp hạng thì chỉ theo OL_BOT

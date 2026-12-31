@@ -4,7 +4,7 @@
 //  · amgoc.js, olamkiep.js hỏi amTat trước khi phát: loại nhạc nào tắt thì tệp của nó cũng không tải nữa. Bảng chỉnh nằm ở olam.js
 //  · Lưu theo máy (localStorage), không theo nhân vật. Thêm tiếng mới: ghi tên vào XEP, không ghi thì tính là "Bấm nút, thông báo"
 // ============================================================
-import { KIN } from './hk.js?v=685508';
+import { KIN } from './hk.js?v=686272';
 const doc = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, ghi = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* bỏ qua */ } };
 
 // mã · tên · giải thích · bài để nghe thử

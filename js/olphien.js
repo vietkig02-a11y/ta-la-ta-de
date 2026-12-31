@@ -6,21 +6,21 @@
 //  · Tổ đội ở cùng phe, hai phe cân số người · phiên có từ hai người thật thì điểm thêm một nửa
 //  · Thẻ "Lịch hôm nay" đứng đầu bảng Hoạt động · báo trước 5 phút và lúc mở
 // ============================================================
-import { KIN } from './hk.js?v=685508';
-import { bus } from './core.js?v=685508';
-import { ui, button, toast, note } from './ui.js?v=685508';
-import { txt, GOLD, INK, DIM } from './olui.js?v=685508';
-import { cover } from './olart.js?v=685508';
-import { HX } from './olx.js?v=685508';
-import { save } from './quest.js?v=685508';
-import { LICH, dot, dai, gioCua, homNay } from './ollich.js?v=685508';
-import { gioSv } from './olgio.js?v=685508';
-import { NET, netOn, myId, peer } from './olnet.js?v=685508';
-import { instKit } from './olinst.js?v=685508';
-import { serverNews, wbList } from './olbao.js?v=685508';
-import { sonPhien } from './olson.js?v=685508';
-import { lienPhien } from './ollien.js?v=685508';
-import { coBot } from './olcfg.js?v=685508';
+import { KIN } from './hk.js?v=686272';
+import { bus } from './core.js?v=686272';
+import { ui, button, toast, note } from './ui.js?v=686272';
+import { txt, GOLD, INK, DIM } from './olui.js?v=686272';
+import { cover } from './olart.js?v=686272';
+import { HX } from './olx.js?v=686272';
+import { save } from './quest.js?v=686272';
+import { LICH, dot, dai, gioCua, homNay } from './ollich.js?v=686272';
+import { gioSv } from './olgio.js?v=686272';
+import { NET, netOn, myId, peer } from './olnet.js?v=686272';
+import { instKit } from './olinst.js?v=686272';
+import { serverNews, wbList } from './olbao.js?v=686272';
+import { sonPhien } from './olson.js?v=686272';
+import { lienPhien } from './ollien.js?v=686272';
+import { coBot } from './olcfg.js?v=686272';
 
 const { TABS, VIEW, LEFT } = instKit(), G = () => KIN.__tldGame, MO = { son: sonPhien, lien: lienPhien }, NHOM = 16, now = () => performance.now();
 const ma = (k, t) => `${k}.${Math.round(t / 60000)}`, hop = g => Array.isArray(g) && LICH[g[0]] && LICH[g[0]].ghi && g[1] > gioSv() - 120000;

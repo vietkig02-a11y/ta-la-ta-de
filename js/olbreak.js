@@ -5,19 +5,19 @@
 //  · Độ kiếp diễn ra ngay tại chỗ đang đứng: linh khí tụ về, mây kiếp phủ trời (olkiep.js); xong thì bấm Tiếp tục mới quay lại game
 //  · Năm phẩm đột phá và bảng Đột phá: olpham.js · mã quà thử nghiệm: olma.js
 // ============================================================
-import { KIN } from './hk.js?v=685508';
-import { W, H, bus, input, assets } from './core.js?v=685508';
-import { addText } from './combat.js?v=685508';
-import { ui, button, toast, note, FONT } from './ui.js?v=685508';
-import { save } from './quest.js?v=685508';
-import { loanTin } from './olbao.js?v=685508';
-import { cell } from './olart.js?v=685508';
-import { OL_CAP1, OL_CAP2, olTitle, OL_PHAM, olPham, dpThuong, olDp, maRate } from './oldata.js?v=685508';
-import { olGainExp, olStats } from './online.js?v=685508';
-import './oldata.js?v=685508';
-import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=685508';
-import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=685508';
-import { OL_HIEM, hiemIcon, matNeed, tiLe, xong, lanMd, phamMd, vuotDuoc } from './olpham.js?v=685508';
+import { KIN } from './hk.js?v=686272';
+import { W, H, bus, input, assets } from './core.js?v=686272';
+import { addText } from './combat.js?v=686272';
+import { ui, button, toast, note, FONT } from './ui.js?v=686272';
+import { save } from './quest.js?v=686272';
+import { loanTin } from './olbao.js?v=686272';
+import { cell } from './olart.js?v=686272';
+import { OL_CAP1, OL_CAP2, olTitle, OL_PHAM, olPham, dpThuong, olDp, maRate } from './oldata.js?v=686272';
+import { olGainExp, olStats } from './online.js?v=686272';
+import './oldata.js?v=686272';
+import { karma, addKarma, karmaLoss, karmaCol, PK_RED } from './olpk.js?v=686272';
+import { kiepNew, kiepRelease, drawKiepSky } from './olkiep.js?v=686272';
+import { OL_HIEM, hiemIcon, matNeed, tiLe, xong, lanMd, phamMd, vuotDuoc } from './olpham.js?v=686272';
 
 export const OL_MATS = [
   { id: 'loitinh', name: 'Lôi Tinh', need: 20, col: [190, 140, 255], from: 'Quái từ cấp 35, chênh không quá 5 cấp (10%, quái tinh anh 30%)' },

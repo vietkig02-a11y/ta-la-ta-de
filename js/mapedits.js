@@ -3,9 +3,9 @@
 //  · Bản đã đăng cho mọi người: assets/me/<mã>.json (ô nén thành dãy đoạn: r) · danh mục assets/me/ds.json { v: { <mã>: [phiên bản, có mô hình hay viền] } }
 //    Trình sửa tự đăng thẳng lên kho game khi chủ game đã bật "Tự lưu vào game" (medang.js)
 //  · Hai bản cùng có thì bản sửa sau được dùng
-import { KIN } from './hk.js?v=685508';
-import { colReset } from './olcol.js?v=685508';
-import { navReset } from './olnav.js?v=685508';
+import { KIN } from './hk.js?v=686272';
+import { colReset } from './olcol.js?v=686272';
+import { navReset } from './olnav.js?v=686272';
 
 export const ME_KEY = id => 'tld_me_' + id, ME_DIR = 'assets/me/';
 export const bam = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };

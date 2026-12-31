@@ -7,16 +7,16 @@
 //  · Đồ độc quyền: Hạo Nhiên (chính), Huyết Sát (ma) — nhẫn, dây chuyền, ngọc bội; mang 2 món và 3 món có hiệu ứng bộ.
 //    Bộ pháp Kim Liên / Huyết Liên: bước chân nở hoa sen.
 // ============================================================
-import { gioSv, ngayK } from './olgio.js?v=685508';
-import { KIN } from './hk.js?v=685508';
-import { OL_BOT } from './olcfg.js?v=685508';
-import { bus, gfx } from './core.js?v=685508';
-import { note, toast } from './ui.js?v=685508';
-import { addText, addFx } from './combat.js?v=685508';
-import './quest.js?v=685508';
-import { art } from './olart.js?v=685508';
-import { HX } from './olx.js?v=685508';
-import { olBranch, OL_BRLV } from './oldata.js?v=685508';
+import { gioSv, ngayK } from './olgio.js?v=686272';
+import { KIN } from './hk.js?v=686272';
+import { OL_BOT } from './olcfg.js?v=686272';
+import { bus, gfx } from './core.js?v=686272';
+import { note, toast } from './ui.js?v=686272';
+import { addText, addFx } from './combat.js?v=686272';
+import './quest.js?v=686272';
+import { art } from './olart.js?v=686272';
+import { HX } from './olx.js?v=686272';
+import { olBranch, OL_BRLV } from './oldata.js?v=686272';
 
 KIN.__olBoDao = null;
 const G = () => KIN.__tldGame, now = () => performance.now();

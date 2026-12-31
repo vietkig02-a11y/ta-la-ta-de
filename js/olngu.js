@@ -3,7 +3,7 @@
 //   · câu khớp nguyên văn → câu có số (đổi số thành ô trống) → câu có chỗ chèn tên ("Hạ {0}") → tách theo dấu ngăn " · ", ": "… rồi dịch từng phần
 //  Đo chữ và ngắt dòng cũng dùng câu đã dịch (tach: tiếng Trung ngắt từng chữ, tiếng Thái ngắt theo từ). Tiếng Việt: không cài gì, không tốn thêm nhịp nào.
 export const TIENG = [['vi', 'Tiếng Việt', 'VI'], ['en', 'English', 'EN'], ['zh', '简体中文', '中'], ['th', 'ภาษาไทย', 'ไทย']];
-import { KIN } from './hk.js?v=685508';
+import { KIN } from './hk.js?v=686272';
 const KEY = 'tld_lang', G = KIN;
 export const NGU = (() => { try { const v = localStorage.getItem(KEY); return TIENG.some(t => t[0] === v) ? v : 'vi'; } catch (e) { return 'vi'; } })();
 G.__NGU = NGU;
