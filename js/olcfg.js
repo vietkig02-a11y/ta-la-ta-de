@@ -1,6 +1,6 @@
 // MÁY CHỦ VÀ ĐỢT CHƠI của bản Online
 // Mùa (đợt chơi): tăng số này (cả MUA và DOT trong server/src/web.js, OL_MO bên dưới) là mọi nhân vật và dữ liệu chung bắt đầu lại; bản lưu mùa trước được cất riêng chứ không xóa
-import { KIN } from './hk.js?v=724349';
+import { KIN } from './hk.js?v=728222';
 export const OL_MUA = 1, OL_DOT = 'Đợt thử nghiệm đầu tiên';
 export const OL_MO = Date.UTC(2026, 11, 30, 5);   // giờ mở mùa đang chạy (12 giờ trưa 30/12/2026), phải bằng DOT trong server/src/web.js
 // ĐẠO HỮU MÁY (bot): 0 là tắt, mọi nơi chỉ còn người chơi thật · 1 là bật lại như trước.

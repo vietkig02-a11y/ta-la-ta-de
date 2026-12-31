@@ -15,7 +15,12 @@
 //   x                                                  rời game
 //  Máy chủ trả mảng các tin [[số người gửi, q, loại, dữ liệu], …]; số 0 là chính máy chủ:
 //   C { so, gio, n, max }  đã vào · R [[số, mã, thẻ]…] thêm người · H hết danh sách đầu · D [[số, phần thẻ đổi]…] · X [số…] rời · K [khóa, chữ|null] · Y khu vừa xin vào đã đầy · T { k, L, h, n } một bảng xếp hạng · L lý do bị từ chối (day, cu, trung, thay) hoặc hỏi lại thẻ (the)
+import { NAN } from './web.js';
 export const PB = 2;
+// bảng Phú hộ và Lực chiến: ở cấp ấy mà điểm cao hơn mức này thì chỉ có thể là bản lưu bị sửa (mức đặt gấp ba, bốn lần nhân vật mạnh nhất có thể có) → không ghi tên · [dưới cấp, mức cao nhất]
+const TRAN = { phu: [[41, 6e7], [71, 2e8], [999, 1e10]], lc: [[21, 3e5], [41, 8e5], [61, 1.8e6], [91, 3.6e6], [999, 7e6]] }, tran = (k, lv) => Object.hasOwn(TRAN, k) ? TRAN[k].find(q => (+lv || 1) < q[0])[1] : Infinity;
+// bảng cất từ trước: người được chủ game chỉnh lại thì hiện số đã chỉnh, còn lại điểm vượt mức thì bỏ → có đổi gì không
+export function locXh(B) { let doi = 0; for (const k in TRAN) { const L = Array.isArray(B[k]) ? B[k] : null; if (!L || !L.some(q => q[1] > tran(k, q[4]))) continue; doi = 1; B[k] = L.map(q => { if (!(q[1] > tran(k, q[4]))) return q; const N = Object.hasOwn(NAN, q[0]) && NAN[q[0]][k]; return N ? [q[0], N, ...q.slice(2)] : null; }).filter(Boolean).sort((a, b) => b[1] - a[1]); } return doi; }
 const TO = 64 * 1024, GIU = 48 * 1024, SO_GIU = 3000, KENH = 40, THE = 1700, LENH = 60, KHUNG = 40, TIN = 160, ROI = 6000, CUC = 40 * 1024, KHU = 20, CHAM = 15000, HANG = 100, GHI_XH = 120000;   // cỡ một khung · cỡ một dữ liệu giữ · số dữ liệu giữ mỗi server · số khóa một người theo dõi · cỡ thẻ · lệnh mỗi khung · khung mỗi giây · lệnh mỗi giây · chờ người rớt mạng nối lại · cỡ một cục danh sách · người tối đa một khu (máy chơi tự tránh khu từ 15 người) · số hạng giữ mỗi bảng · bao lâu cất bảng xếp hạng một lần
 // thẻ của một người: người cùng khu thấy đủ; người ở bản đồ khác chỉ cần phần XA (báo trong một giây) và phần CH (báo mỗi 15 giây), nhờ vậy nghìn người vẫn nhẹ mạng
 const XA = new Set(['n', 'c', 'lv', 'cl', 'gid', 'gv', 's', 'hid', 'ph', 'bk', 'vd', 'pt', 'vr', 'dl', 'gd']), CH = new Set(['lc', 'mh']);
@@ -89,15 +94,16 @@ export class Tram {
   async l_k(n, [, k, s]) { if (!chu(k, 120)) return; const v = n.v, K = v.b + k, xoa = s == null || s === ''; if (!xoa && !chu(s, GIU)) return; const cu = await this.lay(v, k); if (xoa ? cu == null : cu === s) return; if (cu == null && !xoa && this.kn.size >= SO_GIU) { for (const [q, x] of this.kn) if (x == null) this.kn.delete(q); if (this.kn.size >= SO_GIU * 4) return; } this.kn.set(K, xoa ? null : s); if (xoa) this.o.kho.bo(K); else this.o.kho.dat(K, s); const W = v.W.get(k); if (W) { const t = J([[0, 0, 'K', [k, xoa ? null : s]]]); for (const m of W) if (m !== n) this.gui(m, t); } }
 
   // ---------- bảng xếp hạng: máy chủ giữ 100 người đứng đầu mỗi bảng, xếp từ cao xuống [mã, điểm, tên, hệ, cấp, bang, ghi thêm] ----------
-  async bang(b) { let X = this.xh.get(b); if (!X) { let L = null; try { L = JSON.parse(await this.o.kho.lay('~x/' + b) || 'null'); } catch (e) { /* hỏng thì làm lại */ } X = this.xh.get(b); if (!X) { if (this.xh.size > 40) this.xh.clear(); this.xh.set(b, X = { B: vat(L) ? L : {}, doi: 0 }); } } return X; }
+  async bang(b) { let X = this.xh.get(b); if (!X) { let L = null; try { L = JSON.parse(await this.o.kho.lay('~x/' + b) || 'null'); } catch (e) { /* hỏng thì làm lại */ } X = this.xh.get(b); if (!X) { if (this.xh.size > 40) this.xh.clear(); this.xh.set(b, X = { B: vat(L) ? L : {}, doi: 0 }); X.doi = locXh(X.B); if (X.doi) this.henXh(); } } return X; }
   async l_t(n, [, V, tt, G]) {
     if (!vat(V) || !Array.isArray(tt)) return; const X = await this.bang(n.v.b), S = (s, m) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, m), T = [S(tt[0], 24), S(tt[1], 16), Math.max(1, Math.min(100, tt[2] | 0)), S(tt[3], 20)]; let i = 0;
     for (const k in V) {
-      if (++i > 24 || !/^[a-z]{1,8}$/.test(k)) return; const v = +V[k], L = X.B[k] || (X.B[k] = []), c = L.findIndex(q => q[0] === n.id); if (!Number.isFinite(v)) continue; const g = G && G[k] != null ? S(G[k], 40) : ''; if (c >= 0) { if (L[c][1] === v && L[c][4] === T[2] && L[c][2] === T[0] && L[c][6] === g) continue; L.splice(c, 1); X.doi = 1; }
+      if (++i > 24 || !/^[a-z]{1,8}$/.test(k)) return; let v = +V[k]; if (v > tran(k, T[2])) v = 0; const L = X.B[k] || (X.B[k] = []), c = L.findIndex(q => q[0] === n.id); if (!Number.isFinite(v)) continue; const g = G && G[k] != null ? S(G[k], 40) : ''; if (c >= 0) { if (L[c][1] === v && L[c][4] === T[2] && L[c][2] === T[0] && L[c][6] === g) continue; L.splice(c, 1); X.doi = 1; }
       if (v <= 0 || (L.length >= HANG && L[L.length - 1][1] >= v)) continue; let a = 0, b = L.length; while (a < b) { const m = (a + b) >> 1; if (L[m][1] >= v) a = m + 1; else b = m; } L.splice(a, 0, [n.id, v, ...T, g]); if (L.length > HANG) L.length = HANG; X.doi = 1;
     }
-    if (X.doi && !this.tx) this.tx = setTimeout(() => { this.tx = null; this.luuXh(); }, GHI_XH);
+    if (X.doi) this.henXh();
   }
+  henXh() { if (!this.tx) this.tx = setTimeout(() => { this.tx = null; this.luuXh(); }, GHI_XH); }
   luuXh() { for (const [b, X] of this.xh) if (X.doi) { X.doi = 0; this.o.kho.dat('~x/' + b, J(X.B)); } }
   async l_T(n, [, k]) { if (!/^[a-z]{1,8}$/.test(k || '')) return; const X = await this.bang(n.v.b), h = {}; for (const q in X.B) { const i = X.B[q].findIndex(z => z[0] === n.id); if (i >= 0) h[q] = i + 1; } this.gui(n, J([[0, 0, 'T', { k, L: (X.B[k] || []).slice(0, 60), h, n: (X.B[k] || []).length }]])); }
 

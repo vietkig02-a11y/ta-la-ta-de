@@ -6,3 +6,5 @@ export const WEB = (o, thu) => TRANG.includes(o || '') || (!!thu && /^http:\/\/(
 //  Tăng MUA (cùng lúc với OL_MUA trong js/olcfg.js) là mọi nhân vật bắt đầu lại: bản lưu mùa trước cất sang ngăn riêng (cu<mùa>:b0…), không xóa; tài khoản và mật khẩu giữ nguyên
 //  DOT: giờ mở mùa đang chạy. Tăng MUA thì sửa luôn mốc này (kiem.js dựa vào đó để biết một nhân vật có thể đã chơi tối đa bao lâu)
 export const MUA = 1, DOT = Date.UTC(2026, 11, 30, 5);
+// Nhân vật được chủ game đưa về mức bình thường (cùng mã với NAN trong js/olnan.js) → v: lần chỉnh · phu, lc: số hiện trên bảng xếp hạng cho tới khi họ vào lại game
+export const NAN = { hz5row72zrov: { v: 1, phu: 420000, lc: 40000 } };   // LyLy (31/12/2026): 499,8 triệu bạc, lực chiến 7,68 triệu ở cấp 51

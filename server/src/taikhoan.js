@@ -15,7 +15,7 @@
 //  Chống dò mật khẩu: sai 5 lần thì tạm khóa đăng nhập tài khoản đó (1 phút, gấp đôi dần tới 15 phút); mỗi địa chỉ mạng có hạn mức số lần đăng ký và đăng nhập.
 //  Từng bản lưu được kiểm (kiem.js): sai khuôn, số trái luật game, tăng nhanh quá mức có thể, hoặc cũ hơn bản đang giữ (quay lại lúc trước) thì không nhận. Bản không nhận gần nhất của mỗi ô cất riêng ở ngăn x0…x2 để xem lại khi người chơi kêu oan. Tài khoản chủ game thì khỏi kiểm.
 import { DurableObject } from 'cloudflare:workers';
-import { WEB, MUA, DOT } from './web.js';
+import { WEB, MUA, DOT, NAN } from './web.js';
 import { luat, tomTat, tang, huDay } from './kiem.js';
 
 const CERTS = 'https://www.googleapis.com/oauth2/v3/certs', ISS = ['accounts.google.com', 'https://accounts.google.com'];
@@ -91,6 +91,7 @@ function xem(s) {   // bản lưu có đúng là của bản Online không? → 
   const l = o && o.ol; if (!o || o.v !== 3 || o.online !== true || !l || l.ver !== 2 || typeof l.cls !== 'string' || l.cls.length > 24) return null;
   if (l.mua !== MUA) return null; if (!so(l.lv, 1, MAXLV) || !Number.isInteger(l.lv) || !so(l.exp ?? 0, 0, 1e15) || !so(l.gold ?? 0, 0, 1e13)) return null; return l;
 }
+const canNan = l => Object.hasOwn(NAN, String(l.nid || '')) && l.nan !== NAN[l.nid].v;   // nhân vật phải chỉnh lại (web.js: NAN) mà bản này chưa chỉnh
 const gon = c => c ? { x: c.x, T: c.T, t: c.t } : null, lai = (c, s) => { const l = xem(s); return l ? { ...tomTat(l), t: c.t, T: huDay(l.lv), sq: 0 } : null; };   // phần cho máy chơi biết · ô ghi từ trước khi có phần kiểm: tóm tắt lại từ bản đang giữ
 export class TaiKhoan extends DurableObject {
   async fetch(req) {
@@ -169,11 +170,12 @@ export class TaiKhoan extends DurableObject {
       const m = tomTat(l), sq = Q && so(Q[i], 1, 1e12) ? Q[i] : 0, cu = c && (!c.id || !m.id || c.id === m.id) ? c : null, T = (c && c.T ? c.T : huDay(l.lv)).slice();   // cu: bản đang giữ của chính nhân vật này
       if (cu && sq && sq === cu.sq && M.ai === h && (await S.get('b' + i)) === s) { kiem[i] = gon(cu); continue; }   // gửi lại đúng bản máy chủ đã nhận (thư trả lời lần trước bị mất): coi như đã lưu
       let vi = ''; if (!chu) {
-        if (l.thuMa) vi = 'nhân vật đã dùng mã thử của chủ game'; else vi = luat(l);
+        if (l.thuMa) vi = 'nhân vật đã dùng mã thử của chủ game'; else if (canNan(l)) vi = 'nhân vật này đã được chủ game chỉnh lại, hãy tải lại trang'; else vi = luat(l);
         if (!vi && cu && ((sq && cu.sq && sq <= cu.sq) || m.x[0] < cu.x[0] - 2)) vi = 'bản này cũ hơn bản trên máy chủ';
         if (!vi) vi = tang(T, cu, m, (now - (c ? c.t : M.rev ? M.ghi || M.tao : Math.min(DOT, M.tao))) / 60e3);   // ô trống: tính từ lần ghi trước của tài khoản; tài khoản chưa ghi lần nào thì nhân vật có thể đã chơi từ đầu mùa
       }
       if (vi) { bo[i] = vi; M.nghi = (M.nghi || 0) + 1; M.nghiCuoi = { t: now, o: i, vi, tu: cu ? cu.x : null, len: m.x }; console.log('không nhận', M.ten || '', i, vi, JSON.stringify(M.nghiCuoi)); await S.put('x' + i, s); continue; }
+      if (Object.hasOwn(NAN, String(l.nid || ''))) { const b0 = await S.get('b' + i), l0 = b0 && xem(b0); if (l0 && l0.nid === l.nid && canNan(l0)) ghi['goc' + i] = b0; }   // cất bản trước khi chỉnh, lỡ cần thì lấy lại được
       C[i] = { ...m, t: now, T, sq: sq || (cu && cu.sq) || 0 }; kiem[i] = gon(C[i]); ghi['b' + i] = s;
     }
     if (Object.keys(bo).length && !Q) { await S.put('m', M); return J({ loi: 'Bản lưu không hợp lệ: ' + Object.values(bo)[0] + '.' }, 422); }   // trang game cũ, chưa hiểu mục bo

@@ -22,7 +22,7 @@ const moiDo = l => [...day(vat(l.gear) && l.gear.bag), ...day(vat(l.kho) && l.kh
 
 export function luat(l) {
   const S = SO, lv = l.lv, dp = Math.max(0, Number(l.dp) || 0);
-  if (!trong(lv, 1, S.maxlv) || !Number.isInteger(lv)) return 'cấp không hợp lệ'; if (lv > (dp >= 2 ? S.maxlv : dp >= 1 ? S.cap2 : S.cap1)) return 'cấp cao hơn cảnh giới';
+  if (!trong(lv, 1, S.maxlv) || !Number.isInteger(lv)) return 'cấp không hợp lệ'; if (lv > (dp >= 2 ? S.maxlv : dp >= 1 ? S.cap2 : S.cap1)) return 'cấp cao hơn cảnh giới'; if (l.bk != null) return 'hệ số sức mạnh không hợp lệ';   // bk: nhân sức mạnh của đạo hữu máy (olbot.js), người chơi không bao giờ có
   if (!trong(l.exp ?? 0, 0, can(lv) * 3 + 1000)) return 'kinh nghiệm vượt mức của cấp'; if (!trong(l.gold ?? 0, 0, 1e13) || !trong(l.tt ?? 0, 0, 1e7)) return 'bạc hoặc tiên thạch không hợp lệ';
   const A = vat(l.attr) ? l.attr : {}; for (const k in A) if (!trong(A[k], 0, 5000)) return 'điểm tiềm năng không hợp lệ'; if (!trong(l.pts ?? 0, 0, 5000) || !trong(l.skPts ?? 0, 0, 5000) || !trong(l.tayTuy ?? 0, 0, S.tayTuy)) return 'điểm chưa dùng không hợp lệ';
   const dung = nghe(l).reduce((s, P) => s + day(P.bp).reduce((a, v) => a + n0(v), 0), 0), tiem = cong(A) + n0(l.pts) + dung, duoc = S.ptsLv * (lv - 1) + (dp >= 1 ? S.dpPts[0] : 0) + (dp >= 2 ? S.dpPts[1] : 0) + 2 * n0(l.tayTuy) + qua(S.quaPts, lv);

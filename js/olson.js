@@ -9,31 +9,31 @@
 //  Tổ đội có bạn đang trên mạng thì cả nhóm vào chung một trận, chia đều hai phe (olquanx.js). Bật bot (olcfg.js) thì người trong trận do máy điều khiển lấp cho đủ (olquan.js), bạn bè chọn cùng phe hoặc đối đầu
 //  Trận chỉ có người thật: máu cứ điểm và hỏa lực giảm theo số người mỗi phe
 // ============================================================
-import { KIN } from './hk.js?v=724349';
-import { W, H, bus, gfx } from './core.js?v=724349';
-import { addText, addFx, fx, MAU_ST } from './combat.js?v=724349';
-import { ui, button, toast, note, FONT } from './ui.js?v=724349';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=724349';
-import { art, cover } from './olart.js?v=724349';
-import { save } from './quest.js?v=724349';
-import { serverNews } from './olbao.js?v=724349';
-import { label } from './nhe.js?v=724349';
-import { OL_MAPS, olMobGold } from './oldata.js?v=724349';
-import { spawnMob, olStats } from './online.js?v=724349';
-import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=724349';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, ogIcon } from './olgear.js?v=724349';
-import { randPhu, givePhu, phuName } from './olphu.js?v=724349';
-import { randGem, giveGem, gemName } from './olextra.js?v=724349';
-import { olBossOf } from './olquai.js?v=724349';
-import { teamOf } from './olbot.js?v=724349';
-import { walkable } from './olnav.js?v=724349';
-import { HX } from './olx.js?v=724349';
-import { TranX, KIEU, moTran, choTran, laChu, baoHet, dongBan, vangDoi, huyTran } from './olquanx.js?v=724349';
-import { coBot } from './olcfg.js?v=724349';
-import { nameOf } from './olbot.js?v=724349';
-import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=724349';
-import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=724349';
-import { tach } from './olngu.js?v=724349';
+import { KIN } from './hk.js?v=728222';
+import { W, H, bus, gfx } from './core.js?v=728222';
+import { addText, addFx, fx, MAU_ST } from './combat.js?v=728222';
+import { ui, button, toast, note, FONT } from './ui.js?v=728222';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=728222';
+import { art, cover } from './olart.js?v=728222';
+import { save } from './quest.js?v=728222';
+import { serverNews } from './olbao.js?v=728222';
+import { label } from './nhe.js?v=728222';
+import { OL_MAPS, olMobGold } from './oldata.js?v=728222';
+import { spawnMob, olStats } from './online.js?v=728222';
+import { instKit, instLeave, actState, reward, DAILY } from './olinst.js?v=728222';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, ogIcon } from './olgear.js?v=728222';
+import { randPhu, givePhu, phuName } from './olphu.js?v=728222';
+import { randGem, giveGem, gemName } from './olextra.js?v=728222';
+import { olBossOf } from './olquai.js?v=728222';
+import { teamOf } from './olbot.js?v=728222';
+import { walkable } from './olnav.js?v=728222';
+import { HX } from './olx.js?v=728222';
+import { TranX, KIEU, moTran, choTran, laChu, baoHet, dongBan, vangDoi, huyTran } from './olquanx.js?v=728222';
+import { coBot } from './olcfg.js?v=728222';
+import { nameOf } from './olbot.js?v=728222';
+import { Tran, nguon, doThi, now, rand, clamp, fmt, dist } from './olquan.js?v=728222';
+import { so, cong, wic, drawDoi, drawXH, xongTran, DIEM } from './olwdiem.js?v=728222';
+import { tach } from './olngu.js?v=728222';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, raise, banner, mark, marksTick, mmss } = K, G = () => KIN.__tldGame;
 export const SON_LV = 20, SID = 'ol_sonchien'; DAILY.son = 3;

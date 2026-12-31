@@ -7,7 +7,8 @@
 //          p đạo hữu máy { số: [còn trong bang, giờ] }, o thú cưỡi đã mở { mã: giờ }, l nhật ký [[giờ, câu]], d ngày đạo hữu máy góp quỹ gần nhất, z giờ giải tán }
 //  Giờ tính bằng giây. Chức: 3 bang chủ · 2 phó bang · 0 thành viên
 // ============================================================
-import { gioSv } from './olgio.js?v=724349';
+import { gioSv } from './olgio.js?v=728222';
+import { nanLc } from './olnan.js?v=728222';
 export const B_MAX = 10, needExp = lv => Math.round(350 * Math.pow(lv, 1.75)), cap = lv => 14 + lv * 4;
 export const tong = (lv, exp) => { let t = exp || 0; for (let i = 1; i < lv; i++) t += needExp(i); return t; };   // tổng kinh nghiệm bang từ cấp 1
 export const tach = X => { let lv = 1; while (lv < B_MAX && X >= needExp(lv)) { X -= needExp(lv); lv++; } return [lv, X]; };
@@ -21,7 +22,7 @@ export const moiS = g => ({ g, i: ['', 0, 0], b: ['', 0], a: [1, 1, 0], m: {}, x
 export function sachS(d, g) {
   if (!d || typeof d !== 'object' || d.g !== g) return null; const S = moiS(g), mang = (v, n) => Array.isArray(v) && v.length >= n ? v : null, muc = (k, n) => d[k] && typeof d[k] === 'object' && !Array.isArray(d[k]) ? Object.entries(d[k]).slice(0, n).filter(([i]) => ma(i)) : []; let v;
   if ((v = mang(d.i, 3))) S.i = [chu(v[0], 16), so(v[1], 47), giay(v[2])]; if ((v = mang(d.b, 2))) S.b = [chu(v[0], 80), giay(v[1])]; if ((v = mang(d.a, 3))) S.a = [v[0] ? 1 : 0, kep(so(v[1]), 1, 100), giay(v[2])];
-  for (const [k, q] of muc('m', 90)) if (mang(q, 8)) S.m[k] = [chu(q[0], 24) || 'Vô danh', HE.has(q[1]) ? q[1] : 'tadiem', kep(so(q[2]), 1, 100), so(q[3], 1e9), kep(so(q[4]), 0, 3), giay(q[5]), giay(q[6]), giay(q[7])];
+  for (const [k, q] of muc('m', 90)) if (mang(q, 8)) S.m[k] = [chu(q[0], 24) || 'Vô danh', HE.has(q[1]) ? q[1] : 'tadiem', kep(so(q[2]), 1, 100), nanLc(k, so(q[3], 1e9)), kep(so(q[4]), 0, 3), giay(q[5]), giay(q[6]), giay(q[7])];
   for (const [k, q] of muc('q', 40)) if (mang(q, 6)) S.q[k] = [chu(q[0], 24) || 'Vô danh', HE.has(q[1]) ? q[1] : 'tadiem', kep(so(q[2]), 1, 100), so(q[3], 1e9), giay(q[4]), q[5] ? 1 : 0];
   for (const [k, q] of muc('c', 200)) if (mang(q, 1)) S.c[k] = [0, 1, 2, 3, 4, 5, 6].map(i => so(q[i])); for (const [k, q] of muc('w', 200)) if (mang(q, 2)) S.w[k] = [so(q[0], 1e6), so(q[1], 1e6)]; for (const [k, t] of muc('x', 200)) if (giay(t)) S.x[k] = giay(t);
   for (const [k, q] of muc('p', 160)) if (/^\d+$/.test(k) && mang(q, 2)) S.p[k] = [q[0] ? 1 : 0, giay(q[1])]; for (const [k, t] of muc('o', 20)) if (giay(t)) S.o[k] = giay(t); if (Array.isArray(d.l)) S.l = d.l.filter(q => mang(q, 2) && giay(q[0])).slice(-16).map(q => [giay(q[0]), chu(q[1], 90)]);

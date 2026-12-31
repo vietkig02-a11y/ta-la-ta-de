@@ -4,11 +4,11 @@
 //  Boss chịu nửa thời gian, Yêu Đế hai phần năm, người chơi ba phần năm; hết trạng thái thì miễn nhiễm vài giây. Hộ Thần Phù chặn tất cả.
 //  Ảnh: olu_cc_ngu, olu_cc_choang (4×2 khung) · olu_cc (3×2 dấu ấn) — Gemini vẽ
 // ============================================================
-import { KIN } from './hk.js?v=724349';
-import { bus, gfx } from './core.js?v=724349';
-import { addText, addFx } from './combat.js?v=724349';
-import { art, cell } from './olart.js?v=724349';
-import { skImg } from './olskfx.js?v=724349';
+import { KIN } from './hk.js?v=728222';
+import { bus, gfx } from './core.js?v=728222';
+import { addText, addFx } from './combat.js?v=728222';
+import { art, cell } from './olart.js?v=728222';
+import { skImg } from './olskfx.js?v=728222';
 
 export const CC = {
   ngu: { name: 'Ngủ mê', col: [190, 140, 255], stop: 1, sh: 'olu_cc_ngu', wake: 3, w: 118, up: 26 },

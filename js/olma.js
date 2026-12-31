@@ -6,29 +6,32 @@
 //  Mã tặng (qua-…): ai có mã cũng nhập được, mỗi nhân vật nhận mỗi mã một lần, quà khóa theo người, không cần tài khoản chủ game, không ảnh hưởng xếp hạng. Thêm mã mới = thêm một dòng vào bảng TANG. Tặng nhiều bạc thì cộng bằng nhanBac (js/olnhan.js), đừng cộng thẳng: tăng vọt quá mức máy chủ sẽ không nhận bản lưu
 //  Không mã nào cộng điểm tiềm năng. Mã cũ admin9 tới admin14 đã gộp vào tám mã này
 // ============================================================
-import { KIN } from './hk.js?v=724349';
-import { bus } from './core.js?v=724349';
-import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, OG_SLOTS } from './olgear.js?v=724349';
-import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=724349';
-import { so } from './olwdiem.js?v=724349';
-import { givePhu, PHU } from './olphu.js?v=724349';
-import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=724349';
-import { ORBS, orbsOf } from './olpet.js?v=724349';
-import { khoaNhip, khoaDoi } from './olkhoa.js?v=724349';
-import { hanhQua } from './olhanh.js?v=724349';
-import { giftAdmin5 } from './olng.js?v=724349';
-import { giveCos, COS, cosHop, moHetCos } from './olcos.js?v=724349';
-import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=724349';
-import { olGainExp } from './online.js?v=724349';
-import { matsOf, giveMat, allMats } from './olbreak.js?v=724349';
-import { matNeed } from './olpham.js?v=724349';
-import { K2_MS } from './olcity.js?v=724349';
-import { resetAct } from './olreset.js?v=724349';
-import { vdThu, VD_LV } from './olvdai.js?v=724349';
-import { save } from './quest.js?v=724349';
-import { thuDuoc, chuGame } from './olgg.js?v=724349';
-import { BKN, olBiKy, sk2Of } from './olsk2.js?v=724349';
-import { skPreload2 } from './olskfx.js?v=724349';
+import { KIN } from './hk.js?v=728222';
+import { bus } from './core.js?v=728222';
+import { ogState, ogMake, ogTierOfLv, ogReq, ogAllKinds, ogFits, ogIcon, OG_SLOTS, OG_T } from './olgear.js?v=728222';
+import { HX } from './olx.js?v=728222';
+import { ui } from './ui.js?v=728222';
+import { askBox } from './olbao.js?v=728222';
+import { AO, MOC, VK, capAo, tongNghe } from './olnghe.js?v=728222';
+import { so } from './olwdiem.js?v=728222';
+import { givePhu, PHU } from './olphu.js?v=728222';
+import { GEMS, GEM_MAX, giveGem } from './olextra.js?v=728222';
+import { ORBS, orbsOf } from './olpet.js?v=728222';
+import { khoaNhip, khoaDoi } from './olkhoa.js?v=728222';
+import { hanhQua } from './olhanh.js?v=728222';
+import { giftAdmin5 } from './olng.js?v=728222';
+import { giveCos, COS, cosHop, moHetCos } from './olcos.js?v=728222';
+import { olBranch, olCap, olExpNeed, OL_CLASS_IDS } from './oldata.js?v=728222';
+import { olGainExp } from './online.js?v=728222';
+import { matsOf, giveMat, allMats } from './olbreak.js?v=728222';
+import { matNeed } from './olpham.js?v=728222';
+import { K2_MS } from './olcity.js?v=728222';
+import { resetAct } from './olreset.js?v=728222';
+import { vdThu, VD_LV } from './olvdai.js?v=728222';
+import { save } from './quest.js?v=728222';
+import { thuDuoc, chuGame } from './olgg.js?v=728222';
+import { BKN, olBiKy, sk2Of } from './olsk2.js?v=728222';
+import { skPreload2 } from './olskfx.js?v=728222';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN'), them = (o, L, n) => { for (const k of L) o.items[k] = (o.items[k] || 0) + n; }, capDo = (o, T, sl) => ogReq(T, sl) <= o.lv ? T : Math.max(1, T - 1);
 // toàn bộ phù (đủ 5 cấp, cả lá đã tinh luyện), ngọc, linh châu, mỗi thứ 999, không khóa
@@ -91,3 +94,10 @@ export function redeem(game, code) {
   const s = f(game); if (KIN.__olRefresh) KIN.__olRefresh(); save(game.state); bus.emit('sfx', 'upgrade'); return s;
 }
 KIN.__olMa = redeem;
+// nhân vật vừa được đưa về mức bình thường (olnan.js): phát một bộ đồ Lương phẩm đúng cấp, mặc sẵn, rồi báo cho người chơi biết
+HX.tick.push(game => {
+  const st = game.state, o = st && st.online && st.ol; if (!o || !o.nanDo || game.mode !== 'play' || game.cutscene || ui.ask) return; delete o.nanDo; const g = ogState(st); let vk = null;
+  for (const [sl] of OG_SLOTS) { let t = 1, it = null; while (t < OG_T && ogReq(t + 1, sl) <= o.lv) t++; for (let i = 0; i < 30 && !(it && ogFits(st, it)); i++) it = ogMake(st, sl, t, 1, { cls: o.cls, bd: 1 }); g.bag.push(it); g.on[sl] = it.uid; if (sl === 'vukhi') vk = it; }
+  g.stone = Math.max(g.stone || 0, 100); if (KIN.__olRefresh) KIN.__olRefresh(); save(st);
+  askBox({ title: 'Nhân vật đã được chỉnh lại', icon: vk ? (c, x, y, s) => ogIcon(c, vk, x, y, s) : null, lines: [[`Số liệu của nhân vật này vượt xa mức có thể có ở cấp ${o.lv}, nên chủ game đã đưa về mức bình thường.`, '#ffe9b0', true], [`Còn lại: ${fmt(o.gold)} bạc và một bộ đồ Lương phẩm đúng cấp, đã mặc sẵn.`], [`Điểm tiềm năng (${fmt(o.pts)}) và điểm kỹ năng (${fmt(o.skPts)}) đã trả lại đủ, mở bảng Nhân vật và bảng Kỹ năng để cộng lại.`], ['Cấp độ, bang hội, đạo lữ, nhiệm vụ chính và trang phục giữ nguyên.', '#9fe68a']], no: 'Đóng', btn: 'Đã hiểu', fn: () => {} });
+});
