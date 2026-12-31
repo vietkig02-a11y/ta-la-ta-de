@@ -4,24 +4,24 @@
 //   Mỗi ngày hấp thụ tối đa 100 năng lượng; mỗi dòng tiềm năng chứa được bao nhiêu điểm tùy cấp linh thú, cả bốn dòng đều đầy được. Linh châu không khóa, đem bán ở chợ được.
 // · Thôn phệ: cho linh thú ăn trang bị thừa, mỗi món cho năng lượng theo phẩm và bậc; có độ no vơi dần theo giờ và giới hạn mỗi ngày.
 // · Danh hiệu: đạt thành tích thì mở, đeo một danh hiệu để nhận chỉ số và hiện trên đầu
-import { gioSv, ngayK } from './olgio.js?v=728222';
-import { KIN } from './hk.js?v=728222';
-import './oldata.js?v=728222';
-import { orbTru } from './olkhoa.js?v=728222';
-import { W, H, bus } from './core.js?v=728222';
-import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=728222';
-import { ui, button, toast, note, FONT } from './ui.js?v=728222';
-import { save } from './quest.js?v=728222';
-import { PETS, EGGS, drawPet, addPet } from './pets.js?v=728222';
-import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=728222';
-import { olState } from './online.js?v=728222';
-import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=728222';
-import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=728222';
-import { panel, txt, gbar } from './olui.js?v=728222';
-import { linhIcon, cell } from './olart.js?v=728222';
-import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=728222';
-import { serverNews, loanTin, askBox } from './olbao.js?v=728222';
-import { tach } from './olngu.js?v=728222';
+import { gioSv, ngayK } from './olgio.js?v=742025';
+import { KIN } from './hk.js?v=742025';
+import './oldata.js?v=742025';
+import { orbTru } from './olkhoa.js?v=742025';
+import { W, H, bus } from './core.js?v=742025';
+import { addText, addFx, pfx, fitS, PFX } from './combat.js?v=742025';
+import { ui, button, toast, note, FONT } from './ui.js?v=742025';
+import { save } from './quest.js?v=742025';
+import { PETS, EGGS, drawPet, addPet } from './pets.js?v=742025';
+import { OPET, NEWPET, PIDS, SIDS, PET_LV, petSay, petProc, petBonus, eggRoll, eggOdds } from './olpetd.js?v=742025';
+import { olState } from './online.js?v=742025';
+import { OG_Q, ogState, ogWorn, ogFits, ogIcon, ogBackGems } from './olgear.js?v=742025';
+import { TITLES, TB, titleStat, drawPlaque } from './oldanh.js?v=742025';
+import { panel, txt, gbar } from './olui.js?v=742025';
+import { linhIcon, cell } from './olart.js?v=742025';
+import { mountTick, mountSpd, toggleMount, thuK } from './olthu.js?v=742025';
+import { serverNews, loanTin, askBox } from './olbao.js?v=742025';
+import { tach } from './olngu.js?v=742025';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const rgb = (c, a = 1) => `rgba(${c.join(',')},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
@@ -123,7 +123,7 @@ export function olPetTick(game, dt) {
   const pet = actPet(o); if (!pet || !PB[pet.id]) { RT.a = null; return; }
   let a = RT.a; if (!a || a.pet !== pet) a = RT.a = { isPet: true, pet, x: p.x - 70, y: p.y + 20, cd: 1, t: 0, face: 1, hop: 0, dir: 0, draw(ctx) { drawPet(ctx, this); } };
   const E = OPET[pet.id] || {}; a.col = colOf(pet.id); a.t += dt; a.cd -= dt; a.sz = petSz(pet); a.hidden = !!(p.hidden || game.cutscene);
-  let tg = null, bd = 450; for (const e of [...game.enemies, ...(KIN.__olPvpList ? KIN.__olPvpList() : [])]) { if (e.dead || e.friendly || e.yielded) continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { bd = d; tg = e; } }
+  let tg = null, bd = 450; for (const e of [...game.enemies, ...(KIN.__olPvpList ? KIN.__olPvpList(1) : [])]) { if (e.dead || e.friendly || e.yielded) continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { bd = d; tg = e; } }
   const tx = tg ? tg.x + (a.x < tg.x ? -60 : 60) : p.x - 70, ty = tg ? tg.y + 6 : p.y + 24, dx = tx - a.x, dy = ty - a.y, l = Math.hypot(dx, dy), sp = Math.max(280, p.speed * 1.1);
   if (l > 8) { const k = Math.min(l, sp * dt * (l > 500 ? 3 : 1)); a.x += dx / l * k; a.y += dy / l * k; if (Math.abs(dx) > 3) a.face = dx < 0 ? -1 : 1; a.dir = dir8(dx, dy); a.hop += dt * 10; a.movT = 0.15; }
   a.movT = (a.movT || 0) - dt; if (l > 900) { a.x = p.x - 60; a.y = p.y + 20; }

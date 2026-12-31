@@ -1,5 +1,5 @@
 // Lõi: EventBus, Input, Assets, tiện ích.
-import { KIN } from './hk.js?v=728222';
+import { KIN } from './hk.js?v=742025';
 export const W = 1280, H = 720;
 
 export const bus = {

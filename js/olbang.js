@@ -3,26 +3,26 @@
 //  · nhiệm vụ bang mỗi ngày · cửa hàng cống hiến · chiêu mộ đạo hữu máy · bang chiến (olinst.js, olwarx.js)
 //  · Bang là bang thật: người chơi khác vào chung được, chung cấp, quỹ, kho, thú cưỡi, chức vụ (olbangt.js nối mạng, olbangs.js sổ chung). Cống hiến và kỹ năng bang là của riêng từng người
 // ============================================================
-import { gioSv, ngayK } from './olgio.js?v=728222';
-import { KIN } from './hk.js?v=728222';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=728222';
-import { askLine } from './olnhap.js?v=728222';
-import { W, H, bus } from './core.js?v=728222';
-import './combat.js?v=728222';
-import { ui, button, toast, note, portrait } from './ui.js?v=728222';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=728222';
-import { save } from './quest.js?v=728222';
-import { OL_CLASSES, olExpNeed, olXp, olXpPt } from './oldata.js?v=728222';
-import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=728222';
-import { olRefresh } from './online.js?v=728222';
-import { giveMat } from './olbreak.js?v=728222';
-import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=728222';
-import { OL_BOT, coBot } from './olcfg.js?v=728222';
-import { emblem, openAct, actState, DAILY } from './olinst.js?v=728222';
-import { NET, peer, noiO } from './olnet.js?v=728222';
-import { B_MAX, cap, needExp, TENCHUC, nguoiS, chucS, xinS, laMay, maMinh, capMay, botMay, lapSo, vaoMay, xinVao, boXin, roiBang, duyet, duoi, doiChuc, doiNhan, ganMay, tiec, dsBang, trungTen, soNguoi, conCho, banBang } from './olbangt.js?v=728222';
-import './oldanh.js?v=728222';
-import { randPhu, givePhu, phuName } from './olphu.js?v=728222';
+import { gioSv, ngayK } from './olgio.js?v=742025';
+import { KIN } from './hk.js?v=742025';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=742025';
+import { askLine } from './olnhap.js?v=742025';
+import { W, H, bus } from './core.js?v=742025';
+import './combat.js?v=742025';
+import { ui, button, toast, note, portrait } from './ui.js?v=742025';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=742025';
+import { save } from './quest.js?v=742025';
+import { OL_CLASSES, olExpMoc, olXp, olXpPt } from './oldata.js?v=742025';
+import { ogMake, ogGive, ogState, ogTierOfLv } from './olgear.js?v=742025';
+import { olRefresh } from './online.js?v=742025';
+import { giveMat } from './olbreak.js?v=742025';
+import { BANGS, botAt, rng, inspectBot } from './olbot.js?v=742025';
+import { OL_BOT, coBot } from './olcfg.js?v=742025';
+import { emblem, openAct, actState, DAILY } from './olinst.js?v=742025';
+import { NET, peer, noiO } from './olnet.js?v=742025';
+import { B_MAX, cap, needExp, TENCHUC, nguoiS, chucS, xinS, laMay, maMinh, capMay, botMay, lapSo, vaoMay, xinVao, boXin, roiBang, duyet, duoi, doiChuc, doiNhan, ganMay, tiec, dsBang, trungTen, soNguoi, conCho, banBang } from './olbangt.js?v=742025';
+import './oldanh.js?v=742025';
+import { randPhu, givePhu, phuName } from './olphu.js?v=742025';
 
 const G = () => KIN.__tldGame, today = () => ngayK(), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const BSK = [
@@ -120,9 +120,8 @@ const VIEW = {
     const nl = soLan(); nutSoLan(ctx, x + w - 170, y + Math.ceil(SHOP.length / 5) * 200 + 2, 170, 34); SHOP.forEach((S, i) => { const cx = x + (i % 5) * 219, cy = y + Math.floor(i / 5) * 200, lock = B.lv < (S.lv || 1); card(ctx, cx, cy, 211, 188); txt(ctx, S.name, cx + 105, cy + 36, 16, lock ? DIM : '#ffe9b0', { align: 'center', bold: true, max: 200 }); txt(ctx, S.desc, cx + 105, cy + 64, 12.5, DIM, { align: 'center', max: 200 }); txt(ctx, `${fmt(S.c * nl)} cống hiến`, cx + 105, cy + 94, 15, '#ffd76a', { align: 'center', bold: true }); txt(ctx, lock ? `Cần bang cấp ${S.lv}` : 'không giới hạn số lần', cx + 105, cy + 118, 12.5, lock ? '#ff9a7a' : INK, { align: 'center' }); button(ctx, 'Đổi', cx + 45, cy + 132, 120, 38, () => { if (lock) return toast(`Cần bang cấp ${S.lv}.`, false); muaPhan(game, { n: S.name, c: S.c, co: B.cong || 0, don: 'cống hiến', gear: /trang bị/i.test(S.name), tru: v => { B.cong -= v; }, give: S.give }); }, { size: 14, primary: !lock && (B.cong || 0) >= S.c * nl }); });
   },
 };
-const expNeed = o => olExpNeed(o.lv);
 function huongTiec(game, ten) {
-  const o = game.state.ol, B = o.bang, p = game.player; if (!B || !p || B.feast === today()) return; B.feast = today(); B.cong = (B.cong || 0) + 30; if (!p.dead) { p.hp = p.maxHp; p.qi = p.maxQi; } if (KIN.__olGainExp) KIN.__olGainExp(game, olXp(o, expNeed(o) * 0.04)); if (ten) note(`${ten} mở Yến Tiệc Bang: +${olXpPt(0.04, o.lv)} kinh nghiệm, +30 cống hiến`, [255, 226, 138]); bus.emit('sfx', 'upgrade'); save(game.state);
+  const o = game.state.ol, B = o.bang, p = game.player; if (!B || !p || B.feast === today()) return; B.feast = today(); B.cong = (B.cong || 0) + 30; if (!p.dead) { p.hp = p.maxHp; p.qi = p.maxQi; } if (KIN.__olGainExp) KIN.__olGainExp(game, olXp(o, olExpMoc(o.lv) * 0.04)); if (ten) note(`${ten} mở Yến Tiệc Bang: +${olXpPt(0.04, o.lv)} kinh nghiệm, +30 cống hiến`, [255, 226, 138]); bus.emit('sfx', 'upgrade'); save(game.state);
 }
 KIN.__olHuongTiec = huongTiec;
 const truoc = (t, gon) => { const s = Math.max(0, gioSv() / 1000 - t), v = s < 90 ? 'vừa xong' : s < 5400 ? `${Math.round(s / 60)} phút` : s < 129600 ? `${Math.round(s / 3600)} giờ` : `${Math.round(s / 86400)} ngày`; return gon || s < 90 ? v : v + ' trước'; };

@@ -1,19 +1,19 @@
 // SẢNH bản Online: mỗi nhân vật một cảnh riêng (olu_sanh_<hệ>, tranh AI vẽ), nhân vật đứng thở giữa sảnh cùng thần binh
 //  · Chọn nhân vật: 3 ô bên trái, thông tin bên phải · Tạo nhân vật: sáu người trên sáu ngọn núi, chạm để lại gần, đặt tên rồi vào game
-import { KIN } from './hk.js?v=728222';
-import { W, H, input } from './core.js?v=728222';
-import { ui, button, portrait, FONT } from './ui.js?v=728222';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=728222';
-import { art } from './olart.js?v=728222';
-import { atlases } from './entities.js?v=728222';
-import { idlePose } from './sprites.js?v=728222';
-import { lonVe } from './ollon.js?v=728222';
-import { OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SECT, OL_HOME, OL_BRANCH, olTitle } from './oldata.js?v=728222';
-import { ROLE, ROLE_OF, MELEE_K, isMelee } from './olluat.js?v=728222';
-import { drawVk, vkInfo } from './olvk.js?v=728222';
-import { askName } from './olnhap.js?v=728222';
-import { skImg } from './olskfx.js?v=728222';
-import { tach } from './olngu.js?v=728222';
+import { KIN } from './hk.js?v=742025';
+import { W, H, input } from './core.js?v=742025';
+import { ui, button, portrait, FONT } from './ui.js?v=742025';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=742025';
+import { art } from './olart.js?v=742025';
+import { atlases } from './entities.js?v=742025';
+import { idlePose } from './sprites.js?v=742025';
+import { lonVe } from './ollon.js?v=742025';
+import { OL_CLASSES, OL_CLASS_IDS, OL_SKILLS, OL_SECT, OL_HOME, OL_BRANCH, olTitle } from './oldata.js?v=742025';
+import { ROLE, ROLE_OF, MELEE_K, isMelee } from './olluat.js?v=742025';
+import { drawVk, vkInfo } from './olvk.js?v=742025';
+import { askName } from './olnhap.js?v=742025';
+import { skImg } from './olskfx.js?v=742025';
+import { tach } from './olngu.js?v=742025';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const BG = { cur: null, prev: null, t: 0 };

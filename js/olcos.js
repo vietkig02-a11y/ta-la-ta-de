@@ -1,16 +1,16 @@
 // Bản Online · TRANG PHỤC: mặc lên thì thay hẳn hình hiển thị của nhân vật (không ảnh hưởng chỉ số trang bị), kèm một chút chỉ số.
 // Các bộ chung: Vạn Hóa Tiên Y, Thủy Mặc Huyền Y, Huyết Mặc Tà Y, Lăng Ba Kiếm Tiên, Thanh Xuân Học Phủ (ai cũng mặc được), Quốc Sắc Kỳ Bào, Bích Đào Điệp Mộng, Hồng Mai Ánh Tuyết (bốn nữ), Vạn Ma Tướng Khải, Long Thần Giáng Thế, Hồng Trần Lãng Khách (hai nam); bộ riêng: Ngọc Thiền Hắc Y (Tạ Diệm, mã thuphong), Kim Ô, Dạ Yến Tường Vi (Ngụy Khi Sương), Tố Nguyệt (Ngụy Khi Sương, Tạ Đạo Uẩn), Kim Điệp, Băng Phách Ngọc Tiêu, Dạ Hồ Linh Diệm (Tần Tâm Từ), Bạch Lộc, Yên Vũ Mặc Tán, Tuyết Hồ Vân Thường, Bích Hải Triều Sinh (Tạ Đạo Uẩn), Tinh Hà, Tinh Hoàn Huyễn Mộng, Trúc Ảnh Kim Mặc (Dục Hồng Nhan), Tử Vi (Cơ Vân Đào); đợt 28: Thanh Loan Vũ Y (Tần Tâm Từ), Kim Sa Vũ Lạp (Ngụy Khi Sương), Lam Tinh Ngân Sa (Dục Hồng Nhan), Tố Y Trà Vận (Dục Hồng Nhan), Hải Nguyệt Phi Thiên (Tạ Đạo Uẩn), Nguyệt Nha Thiên Nga (Tần Tâm Từ), Phỉ Thúy Khổng Tước (Dục Hồng Nhan), Ngân Tuyến Sương Hoa (Ngụy Khi Sương), Thiên Quang Vô Tướng (Tạ Đạo Uẩn), Xích Châu San Hô (Ngụy Khi Sương), Xuân Yến Đào Sa (Tần Tâm Từ), Thiên Thanh Hạc Vũ (Tạ Đạo Uẩn), Cẩm Lý Lưu Vân (Tạ Đạo Uẩn), Hải Đường Xuân Túy (Tần Tâm Từ); đợt 47: Yên Chi Linh Hồ (Tạ Đạo Uẩn, Dục Hồng Nhan), Tử Sa Triều Ca (Dục Hồng Nhan), Giang Sơn Mặc Vận (Tạ Đạo Uẩn, Dục Hồng Nhan), Tuyết Phiến Linh Lung (Tạ Đạo Uẩn), Huyền Lân Dạ Kiếm (Tạ Đạo Uẩn), Đào Đăng Miên Mộng (Tạ Đạo Uẩn), Thiên Xứng Lưu Quang (Tạ Đạo Uẩn, Tần Tâm Từ), Lưu Ly Phi Dực (Tạ Đạo Uẩn, Tần Tâm Từ); đợt 43: Lam Điệp Bách Hợp (Tạ Đạo Uẩn), Huyết Điệp Hồ Cơ (Tạ Đạo Uẩn), Thanh Ngọc Vân Thủy (Tạ Đạo Uẩn), Hồng Lăng Bạch Yến (Tạ Đạo Uẩn), Bạch Hoa Vân Mộng (Dục Hồng Nhan), Lam Ảnh Cuồng Đao (Tạ Diệm); đợt 35: Hồng Trần Dạ Yến (Dục Hồng Nhan, Tạ Đạo Uẩn), Mặc Kim Thư Sam (Dục Hồng Nhan, Tạ Đạo Uẩn), Tinh Lộ Lưu Sa (Ngụy Khi Sương), Kim Linh Hồng Tuyến (Tần Tâm Từ), Kim Hạnh Thu Ca (Ngụy Khi Sương), U Lan Dạ Điệp (Dục Hồng Nhan), Huyền Sa Dạ Ảnh (Tần Tâm Từ); đợt 34: Ngân Nguyệt Đoạn Y (Dục Hồng Nhan), Ngân Lang Tuyết Cừu (Dục Hồng Nhan), Thiên Kỳ Ngân Vũ (Dục Hồng Nhan), Tử Đằng Thánh Y (Tần Tâm Từ), Hồng Phong Kim Giáp (Tần Tâm Từ), Lê Hoa Vân Cẩm (Tạ Đạo Uẩn, Ngụy Khi Sương), Thiền Tâm Ngọc Địch (Tạ Đạo Uẩn), Đan Thanh Họa Ảnh (Tạ Đạo Uẩn), Đô Thị Tu Tiên (Tạ Đạo Uẩn), Kim Liên Bảo Kính (Ngụy Khi Sương), Thương Lan Kiếm Vũ (Ngụy Khi Sương), Xích Văn Huyền Bào (Tạ Diệm). Trừ Tiên Y, bộ nào cũng giảm 8% sát thương phải nhận và hiệu ứng riêng (olmuc.js). Mỗi nhân vật một kiểu riêng. Bộ nào cũng đổi màu đánh thường (olnhuom.js) và có danh hiệu chữ đi kèm (olchu.js). Hình trong trận là bộ hoạt ảnh vẽ riêng từng khung như model gốc (assets/tiny, js/olvk.js).
-import { KIN } from './hk.js?v=728222';
-import { bus } from './core.js?v=728222';
-import { ui, button, toast, note } from './ui.js?v=728222';
-import { save } from './quest.js?v=728222';
-import { txt, GOLD, INK, DIM } from './olui.js?v=728222';
-import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=728222';
-import { cell } from './olart.js?v=728222';
-import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=728222';
-import { tach } from './olngu.js?v=728222';
-import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=728222';
-import { ptCos, ptTen, ptSan, ptBang, ptNut } from './olphap.js?v=728222';
+import { KIN } from './hk.js?v=742025';
+import { bus } from './core.js?v=742025';
+import { ui, button, toast, note } from './ui.js?v=742025';
+import { save } from './quest.js?v=742025';
+import { txt, GOLD, INK, DIM } from './olui.js?v=742025';
+import { OL_CLASSES, OL_CLASS_IDS } from './oldata.js?v=742025';
+import { cell } from './olart.js?v=742025';
+import { ogRollSub, ogSubVal, ogTierOfLv, ogPctTxt, OG_STAT, OG_STAR_COL } from './olgear.js?v=742025';
+import { tach } from './olngu.js?v=742025';
+import { titleCos, drawPlaque, titleStat } from './oldanh.js?v=742025';
+import { ptCos, ptTen, ptSan, ptBang, ptNut } from './olphap.js?v=742025';
 
 const vn = n => Math.round(n).toLocaleString('vi-VN'), rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 // ma: chữ đầu trong mã ngoại hình gửi cho người khác (olvk.js) · art: tờ hình lớn 6 nhân vật · nm: tên riêng của từng nhân vật

@@ -1,28 +1,28 @@
 // NHIỆM VỤ CHÍNH bản Online: cốt truyện 9 hồi, 28 nhiệm vụ nhiều bước, cấp 1 → 100 (nội dung ở olcot.js).
 // NPC có dấu ! (giao) và ? (bước kế tiếp). "Chỉ đường": vẽ lối đi tới bước đang làm. "Tự đi": người tự chạy tới đó (omRoute).
 // Bước: gặp người · hạ quái · nhặt tang vật · xem xét hiện trường · giao đấu nhân vật cốt truyện · lựa chọn · làm một việc (rèn, đột phá)
-import { KIN } from './hk.js?v=728222';
-import { panel } from './olui.js?v=728222';
-import { W, H as SH, bus, input } from './core.js?v=728222';
-import { SCENES, CHARACTERS, ENEMIES, NPC_SPOTS } from './data.js?v=728222';
-import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=728222';
-import { addFx, addText, pfx, fx } from './combat.js?v=728222';
-import { save } from './quest.js?v=728222';
-import { atlases } from './entities.js?v=728222';
-import { olExpNeed, olGiam, OL_MAPS, OL_LOCKED, OL_ITEMS, OL_SECT, OL_REGION, OL_CLASSES, olHome, olDp } from './oldata.js?v=728222';
-import { OL_LOAI } from './olquai.js?v=728222';
-import { olGainExp, olState, spawnMob, statsNow } from './online.js?v=728222';
-import { judge } from './olluat.js?v=728222';
-import { ccOf } from './olcc.js?v=728222';
-import { skCast, skImg } from './olskfx.js?v=728222';
-import { drawMark, boomMark } from './olketlieu.js?v=728222';
-import { ogMake, ogGive, ogState, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=728222';
-import { spreadPoints, navSteer, navClear, walkable, los } from './olnav.js?v=728222';
-import { teleBusy } from './oltele.js?v=728222';
-import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=728222';
-import { art } from './olart.js?v=728222';
-import { OM, OM_HOI, OL_QITEMS, OL_QIC, OL_DICH, H, HS } from './olcot.js?v=728222';
-import { tach } from './olngu.js?v=728222';
+import { KIN } from './hk.js?v=742025';
+import { panel } from './olui.js?v=742025';
+import { W, H as SH, bus, input } from './core.js?v=742025';
+import { SCENES, CHARACTERS, ENEMIES, NPC_SPOTS } from './data.js?v=742025';
+import { ui, button, toast, note, FONT, startDialog } from './ui.js?v=742025';
+import { addFx, addText, pfx, fx } from './combat.js?v=742025';
+import { save } from './quest.js?v=742025';
+import { atlases } from './entities.js?v=742025';
+import { olExpNeed, olGiam, OL_MAPS, OL_LOCKED, OL_ITEMS, OL_SECT, OL_REGION, OL_CLASSES, olHome, olDp } from './oldata.js?v=742025';
+import { OL_LOAI } from './olquai.js?v=742025';
+import { olGainExp, olState, spawnMob, statsNow } from './online.js?v=742025';
+import { judge } from './olluat.js?v=742025';
+import { ccOf } from './olcc.js?v=742025';
+import { skCast, skImg } from './olskfx.js?v=742025';
+import { drawMark, boomMark } from './olketlieu.js?v=742025';
+import { ogMake, ogGive, ogState, ogName, OG_Q, OG_SLOTS } from './olgear.js?v=742025';
+import { spreadPoints, navSteer, navClear, walkable, los } from './olnav.js?v=742025';
+import { teleBusy } from './oltele.js?v=742025';
+import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=742025';
+import { art } from './olart.js?v=742025';
+import { OM, OM_HOI, OL_QITEMS, OL_QIC, OL_DICH, H, HS } from './olcot.js?v=742025';
+import { tach } from './olngu.js?v=742025';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e', OKC = '#9fe68a';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.textAlign = o.align || 'left'; ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillText(s, x + 1, y + 1.5, o.max); ctx.fillStyle = col; ctx.fillText(s, x, y, o.max); }
@@ -92,6 +92,11 @@ export function omGoalText(st) {
 }
 
 // ---------- tiến độ ----------
+// tiên thạch cuối hồi mới có từ 01/01/2027: ai đã qua các nhiệm vụ ấy từ trước thì được trả bù một lần (người đã xong nhiệm vụ cuối cùng từng nhận 20 viên nên không bù phần cuối)
+function buTT(game) {
+  const st = game.state, o = st && st.ol; if (!o || !o.mq) return; const m = omState(st); if (m.tp) return; m.tp = 1; const n = OM.slice(0, Math.min(m.i, OM.length - 1)).reduce((a, q) => a + ((q.rew || {}).tt || 0), 0);
+  if (n > 0) { o.tt = (o.tt || 0) + n; note(`Tuyến nhiệm vụ chính có thêm thưởng tiên thạch ở cuối mỗi hồi. Các hồi đã qua: trả bù ${n} tiên thạch`, [255, 226, 138]); save(st); }
+}
 function nextStep(game) {
   const st = game.state, c = omCur(st); if (!c) return; const { q, m } = c; m.k++; m.n = 0; m.sp = 0; R.foe = null;
   if (m.k >= q.steps.length) return finish(game);
@@ -170,7 +175,7 @@ function foeTick(game, dt) {
 // không gọi được đối thủ (thiếu dữ liệu) thì coi như đã qua, không để cả chuỗi nhiệm vụ đứng lại
 function goi(game, c, s, at) { R.foe = spawnFoe(game, c, s, at); if (!R.foe) startDialog(lines(game, s.end), () => nextStep(G())); }
 export function omTick(game, dt) {
-  const st = game.state, c = omCur(st); if (R.act) { R.act.t += dt; if (R.act.t > 4.2) R.act = null; } if (!c) return; const o = olState(st), m = c.m, p = game.player;
+  buTT(game); const st = game.state, c = omCur(st); if (R.act) { R.act.t += dt; if (R.act.t > 4.2) R.act = null; } if (!c) return; const o = olState(st), m = c.m, p = game.player;
   if (R.foe || R.mk.length) { if (R.foe && (R.foe.dead || !game.enemies.includes(R.foe))) R.foe = null; if (!ui.dialog && !(game.scene && game.scene.loading)) foeTick(game, dt); }
   if (R.tiep && !ui.panel && !ui.dialog) { if (m.s === 'doing' && stepOf(c) && stepOf(c).t !== 'do') { R.tiep = 0; if (!game._olRoute) omAuto(game); } else if ((R.tiep -= dt) <= 0) R.tiep = 0; }   // rèn xong, đóng bảng lại thì đi tiếp
   if (m.s === 'avail') { if (o.lv >= c.q.lv && !m.told) { m.told = true; note(`Nhiệm vụ mới: ${c.q.name} · gặp ${npcName(c.q.giver[1], c.q.giver[0])}`, [255, 226, 138]); } return; }

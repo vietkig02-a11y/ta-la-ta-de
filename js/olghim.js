@@ -5,11 +5,11 @@
 //  · Người chơi KHÔNG ghim được: chạm vào người thì bỏ ghim, ưu tiên nhắm người đó 3 giây
 //  p._ghim: mục tiêu · p._ghimC: ghim chắc · p._ghimT: lần đánh trúng cuối · p._ngam: [người, hạn]
 // ============================================================
-import { KIN } from './hk.js?v=728222';
-import { W, H, bus, input, gfx } from './core.js?v=728222';
-import { ui, toast } from './ui.js?v=728222';
-import { cell } from './olart.js?v=728222';
-import { HX } from './olx.js?v=728222';
+import { KIN } from './hk.js?v=742025';
+import { W, H, bus, input, gfx } from './core.js?v=742025';
+import { ui, toast } from './ui.js?v=742025';
+import { cell } from './olart.js?v=742025';
+import { HX } from './olx.js?v=742025';
 
 const now = () => performance.now(), XA = 1500, NHE = 4000;
 export const laNguoi = e => !!(e && (e.isHero || e.isPlayer || e._net));
@@ -28,6 +28,7 @@ export function boGhim(p) { if (p) { p._ghim = null; p._ghimC = 0; } }
 // chọn mục tiêu cho một đòn: đang ghim và trong tầm thì đúng con đó; không thì b (con gần nhất người gọi tìm được), rồi ghim luôn con ấy
 export function theoGhim(game, p, R, tim) {
   const n = p._ngam; if (n) { if (song(n[0]) && now() < n[1]) { if (cach(p, n[0]) <= R) return n[0]; } else p._ngam = null; }
+  const bn = KIN.__olBuonNham ? KIN.__olBuonNham(p, R + 20) : null; if (bn) { p._ghimT = now(); return bn; }   // Cướp trên đường buôn: nhắm thẳng con thú hoặc nhắm người, tùy nút Nhắm (olbuon.js)
   const g = conGhim(game, p); if (g && cach(p, g) <= R + (g.r || 0) * 0.6) { p._ghimT = now(); return g; }
   const b = tim(); if (b && !g && !laNguoi(b)) ghim(p, b); return b;
 }

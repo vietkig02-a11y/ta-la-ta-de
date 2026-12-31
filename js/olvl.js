@@ -1,31 +1,29 @@
 // ============================================================
 // VÔ LUẬT THÀNH (bản Online): ba vùng không luật lệ, bãi quái cách nhau 5 cấp (5 · 10 · 15 … 100), kinh nghiệm · bạc · rơi đồ gấp ba
 //  · Bật bot (olcfg.js) thì có thêm người luyện võ do máy điều khiển của hai đạo tới săn quái và hạ nhau, thợ săn tiền thưởng lần theo kẻ giết nhiều. Tắt bot thì ở đây chỉ có người chơi thật, quái và mục tiêu của lệnh truy nã, truy tung
-//  · Ma đạo ra tay với chính phái lúc nào cũng được. Chính đạo cần 100 danh vọng mới được ra tay trước;
-//    bị đánh trước, gặp kẻ từng giết mình, hoặc đang giữ lệnh truy nã người đó thì ai cũng được đánh trả
-//  · Nút "Ra tay": tắt thì chỉ đánh trả kẻ tấn công mình, bật thì chủ động đánh người khác đạo
+//  · Tự do đánh nhau: từ cấp 10, ai cũng đánh được ai, không cần bật PK hay bật gì khác. Đồng đội, cùng bang, đạo lữ thì không đánh trúng nhau. Tự đánh và linh thú chỉ nhắm vào người đang giao đấu với mình
 //  · Vòng Trung Lập quanh chỗ dịch chuyển và chợ: không ai đánh được ai · dưới cấp 10 chưa theo đạo nào nên không dính vào
 //  · Bị hạ mất 3% điểm đang có, không mất kinh nghiệm, không tính điểm đồ sát
 // ============================================================
-import { gioSv } from './olgio.js?v=728222';
-import { KIN } from './hk.js?v=728222';
-import { bus, gfx, W, H } from './core.js?v=728222';
-import './data.js?v=728222';
-import { addText, addFx } from './combat.js?v=728222';
-import { ui, button, toast, note, FONT } from './ui.js?v=728222';
-import { save } from './quest.js?v=728222';
-import { txt, panel, INK, DIM } from './olui.js?v=728222';
-import { label } from './nhe.js?v=728222';
-import { OL_MAPS, olMobGold, olMobExp, olXp } from './oldata.js?v=728222';
-import { olGainExp } from './online.js?v=728222';
-import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState } from './olgear.js?v=728222';
-import { Hero, botFit, heroOf, rng, drawHero, topOf, brOf } from './olbot.js?v=728222';
-import { findPath, walkable, los } from './olnav.js?v=728222';
-import { skPreloadFar } from './olskfx.js?v=728222';
-import { teleOut } from './oltele.js?v=728222';
-import { HX } from './olx.js?v=728222';
-import { coBot } from './olcfg.js?v=728222';
-import { ghOf, daoCua, diem, bac, addDiem, DV_ATK, PT_NAME, PT_COL, daoIcon, haGuc } from './oldv.js?v=728222';
+import { gioSv } from './olgio.js?v=742025';
+import { KIN } from './hk.js?v=742025';
+import { bus, gfx, W, H } from './core.js?v=742025';
+import './data.js?v=742025';
+import { addText, addFx } from './combat.js?v=742025';
+import { ui, button, toast, note, FONT } from './ui.js?v=742025';
+import { save } from './quest.js?v=742025';
+import { txt, panel, INK, DIM } from './olui.js?v=742025';
+import { label } from './nhe.js?v=742025';
+import { OL_MAPS, olMobGold, olMobExp, olXp } from './oldata.js?v=742025';
+import { olGainExp } from './online.js?v=742025';
+import { ogMake, ogGive, ogTierOfLv, ogName, ogIcon, ogState } from './olgear.js?v=742025';
+import { Hero, botFit, heroOf, rng, drawHero, topOf, brOf } from './olbot.js?v=742025';
+import { findPath, walkable, los } from './olnav.js?v=742025';
+import { skPreloadFar } from './olskfx.js?v=742025';
+import { teleOut } from './oltele.js?v=742025';
+import { HX } from './olx.js?v=742025';
+import { coBot } from './olcfg.js?v=742025';
+import { ghOf, daoCua, diem, bac, addDiem, DV_ATK, PT_NAME, PT_COL, daoIcon, haGuc } from './oldv.js?v=742025';
 
 const G = () => KIN.__tldGame, now = () => performance.now(), rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.25);
@@ -145,6 +143,8 @@ function minhNga(game, by) {   // người chơi bị hạ
 // hạ người chơi thật khác đạo ở đây: thêm điểm của đạo mình, cùng một người thì điểm giảm dần trong ngày
 export const oVoLuat = () => !!V.sid;
 KIN.__olOVl = oVoLuat;
+// đánh nhau tự do giữa người chơi thật: undefined = không ở đây · true = đánh được · false = đang trong vòng trung lập hoặc dưới cấp 10. Không có r thì chỉ hỏi phía mình
+KIN.__olVlTuDo = r => { if (!V.sid) return undefined; const g = G(), p = g && g.player; if (!p || g._inst || (g.state.ol.lv || 1) < 10 || anToan(V.sid, p.x, p.y)) return false; return !r || ((r.lv || (r.i && r.i.lv) || 1) >= 10 && !anToan(V.sid, r.x, r.y)); };
 bus.on('ol_pk_win', w => {
   const g0 = G(), o = g0 && g0.state && g0.state.ol; if (!V.sid || !w || !w.net || !o) return; const br = daoCua(o), kia = w.br === 'm' ? 'm' : 'p'; if (!br || kia === br || !(w.lv >= 10)) return; const g = ghOf(o), M = g.day.kn || (g.day.kn = {}), k = M[w.net] = (M[w.net] || 0) + 1, gap = w.lv - o.lv, base = gap < -10 ? 1 : gap < -5 ? 5 : 10 + clamp(gap, 0, 8);
   haGuc(g0); addDiem(o, Math.max(1, base * 0.6 ** (k - 1)), `hạ ${w.of}`); g.ha = (g.ha || 0) + 1; if (k <= 3) bus.emit('ol_vl_ha', { h: { id: 'n' + w.net, n: w.of, lv: w.lv, br: kia }, a: null, dao: kia }); save(g0.state);
@@ -156,13 +156,13 @@ export const DAU_MIN = lv => olMobGold(lv) * 60;   // giá đầu từ mức nà
 export function vlTick(game, dt) {
   const sid = game.scene && game.scene.id, st = game.state, o = st && st.ol, p = game.player; if (!o || !p) return; if (V.st !== st) { V.st = st; V.sid = null; V.L = []; V.kl = {}; }
   if (!VL[sid] || game._inst || game._kiep) { if (V.sid) { V.sid = null; V.L = []; } return; }
-  if (V.sid !== sid) { V.sid = sid; V.L = []; V.spT = 0.6; V.peace = now() + 9000; V.huntT = rand(50, 110); V.pd = 0; V.warn = null; bus.emit('ol_vl_vao', sid); if (!(o.gh && o.gh.biet)) { ghOf(o).biet = 1; toast(daoCua(o) ? 'Vô Luật Thành: kinh nghiệm, bạc, rơi đồ ×3. Người khác đạo có thể tấn công ngươi. Vòng sáng là chỗ trung lập.' : 'Vô Luật Thành: kinh nghiệm, bạc, rơi đồ ×3. Cấp 10 chọn đạo rồi mới dính vào chuyện chính tà.', true); } }
+  if (V.sid !== sid) { V.sid = sid; V.L = []; V.spT = 0.6; V.peace = now() + 9000; V.huntT = rand(50, 110); V.pd = 0; V.warn = null; bus.emit('ol_vl_vao', sid); if (!(o.gh && o.gh.biet)) { ghOf(o).biet = 1; toast(daoCua(o) ? 'Vô Luật Thành: kinh nghiệm, bạc, rơi đồ ×3. Ở đây ai cũng đánh được ai, không cần bật PK. Vòng sáng là chỗ trung lập.' : 'Vô Luật Thành: kinh nghiệm, bạc, rơi đồ ×3. Cấp 10 chọn đạo rồi mới dính vào chuyện chính tà.', true); } }
   // người gục ngã
   for (const a of V.L) if (a.dead && !a.dem) { a.dem = 1; const by = a.by; for (const b of V.L) if (b.vs === a) thaThu(b); if (by && by.isPlayer) minhHa(game, a); else if (by && by.h) { say(`${by.h.n} hạ gục ${a.h.n}`, by.h.br === 'm' ? '#ffb0a0' : '#ffe9b0'); if (a.tn) bus.emit('ol_vl_hut', a); } }
   V.L = V.L.filter(a => !a.dead || a.deadT < 2.4); game.allies = game.allies.filter(a => !a.rv || !a.dead || a.deadT < 2.4);
   if (p.dead) { if (!V.pd) { V.pd = 1; const by = p._by; minhNga(game, by && (by.rv || by.isRemote) ? by : null); } } else V.pd = 0;
   // ai đánh được lúc này
-  const br = daoCua(o), ps = anToan(sid, p.x, p.y); for (const a of V.L) if (a.side === 'foe') a.friendly = a.dead || ps || anToan(sid, a.x, a.y) || !(br && a.h.br !== br && a.h.lv >= 10 && (a.vs === p || a.tn || (o.pk && duocDanh(o, a))));
+  const br = daoCua(o), ps = anToan(sid, p.x, p.y); for (const a of V.L) if (a.side === 'foe') a.friendly = a.dead || ps || anToan(sid, a.x, a.y) || !(br && a.h.br !== br && a.h.lv >= 10 && (a.vs === p || a.tn || (!st.autoFight && duocDanh(o, a))));
   // bù người
   if (coBot()) V.spT -= dt; if (coBot() && V.spT <= 0) { const n = V.L.filter(a => !a.dead && !a.tn && !a.san && !a.cn).length; if (n < count()) { sinh(game); V.spT = V.L.length < 3 ? 0.5 : rand(6, 14); } else V.spT = 5; }
   // thợ săn tiền thưởng tìm tới khi giá đầu đủ cao
@@ -181,12 +181,11 @@ KIN.__olVlGround = g => {
 };
 
 // ---------- GIAO DIỆN TRONG THÀNH ----------
-export function batTay(game) { const o = game.state.ol, br = daoCua(o); if (!br) return toast('Cấp 10 chọn đạo rồi mới được ra tay.', false); o.pk = !o.pk; if (o.pk && br === 'p' && diem(o, 'p') < DV_ATK) toast(`Đã bật ra tay, nhưng chính đạo cần ${DV_ATK} danh vọng mới đánh trước được (đang có ${diem(o, 'p')}). Bị đánh thì vẫn đánh trả được.`, false); else toast(o.pk ? `Ra tay: BẬT · đánh được ${br === 'm' ? 'chính phái' : 'ma tu'} trong Vô Luật Thành` : 'Ra tay: TẮT · chỉ đánh trả kẻ tấn công ngươi', false); save(game.state); }
 export function drawVlHud(ctx, game) {
   if (!V.sid || game._inst || game._dg) return; const o = game.state.ol, p = game.player, br = daoCua(o), x = 372, y = 88, w = 610; if (!p) return; game._vlHud = now(); panel(ctx, x, y, w, 42, { alpha: 0.82, col: br ? PT_COL[br] : '#9fd8ff' });
   if (br) { const B = bac(o, br); daoIcon(ctx, br === 'm' ? 9 : 8, x + 8, y + 5, 32); txt(ctx, `${PT_NAME[br]} ${fmt(B.n)}`, x + 46, y + 19, 14, PT_COL[br], { bold: true, max: 150 }); txt(ctx, B.name + (B.next ? ` · còn ${fmt(B.next[0] - B.n)}` : ''), x + 46, y + 35, 11.5, INK, { max: 150 }); } else { txt(ctx, 'Chưa theo đạo nào', x + 16, y + 19, 14, '#9fd8ff', { bold: true }); txt(ctx, 'cấp 10 mới dính chuyện chính tà', x + 16, y + 35, 11.5, DIM); }
-  txt(ctx, 'Kinh nghiệm · bạc · rơi đồ ×3', x + 208, y + 19, 13, '#ffe9b0', { bold: true, max: 178 }); const safe = anToan(V.sid, p.x, p.y), gd = br ? giaDau(o) : 0; txt(ctx, safe ? 'Trung lập: không ai đánh được ai' : gd > 0 ? `Đầu ngươi trị giá ${fmt(gd)} bạc` : 'Không luật lệ', x + 208, y + 35, 11.5, safe ? '#9fe6ff' : gd > 0 ? '#ff9a7a' : DIM, { max: 178 });
-  button(ctx, o.pk ? '⚔ Ra tay: BẬT' : '⚔ Ra tay: tắt', x + 396, y + 5, 118, 32, () => batTay(game), { size: 13, primary: !!o.pk }); button(ctx, 'Giang hồ', x + 520, y + 5, 82, 32, () => { ui.ghTab = 'treo'; ui.panel = 'olgh'; }, { size: 13 });
+  txt(ctx, 'Kinh nghiệm · bạc · rơi đồ ×3', x + 208, y + 19, 13, '#ffe9b0', { bold: true, max: 178 }); const safe = anToan(V.sid, p.x, p.y), gd = br ? giaDau(o) : 0; txt(ctx, safe ? 'Trung lập: không ai đánh được ai' : gd > 0 ? `Đầu ngươi trị giá ${fmt(gd)} bạc` : 'Ai cũng đánh được ai', x + 208, y + 35, 11.5, safe ? '#9fe6ff' : gd > 0 ? '#ff9a7a' : DIM, { max: 178 });
+  txt(ctx, '⚔ Tự do', x + 455, y + 19, 13.5, safe ? DIM : '#ff9a7a', { align: 'center', bold: true }); txt(ctx, 'không cần bật PK', x + 455, y + 35, 11, DIM, { align: 'center', max: 116 }); button(ctx, 'Giang hồ', x + 520, y + 5, 82, 32, () => { ui.ghTab = 'treo'; ui.panel = 'olgh'; }, { size: 13 });
   const t = now(), A = V.L.filter(a => a.vs === p && !a.dead); if (A.length) { const k = 0.6 + 0.4 * Math.sin(t / 180); ctx.save(); ctx.globalAlpha = k; txt(ctx, `⚔ ${A.map(a => a.h.n).join(', ')} đang truy sát ngươi!`, x + w / 2, y + 62, 15, '#ff6a5a', { align: 'center', bold: true, stroke: 4, max: w }); ctx.restore(); }
 }
 // chạm vào người không đánh mình để xem thông tin

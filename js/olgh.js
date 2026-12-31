@@ -1,26 +1,26 @@
 // ============================================================
 // BẢNG GIANG HỒ (bản Online): Vô Luật Thành · Treo thưởng · Truy nã · Đổi điểm · Bảng vàng
 // ============================================================
-import { gioSv } from './olgio.js?v=728222';
-import { KIN } from './hk.js?v=728222';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=728222';
-import { bus, W, H } from './core.js?v=728222';
-import { ui, button, toast, note, portrait } from './ui.js?v=728222';
-import { save } from './quest.js?v=728222';
-import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=728222';
-import { art, cell } from './olart.js?v=728222';
-import { OL_CLASSES, OL_ITEMS } from './oldata.js?v=728222';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogReq, ogName, ogIcon, OG_Q } from './olgear.js?v=728222';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=728222';
-import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=728222';
-import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=728222';
-import { heroOf, nameOf, inspectBot, botFit } from './olbot.js?v=728222';
-import { drawPlaque, TB } from './oldanh.js?v=728222';
-import { OL_BOT, coBot } from './olcfg.js?v=728222';
-import { ghOf, daoCua, diem, tong, bac, bacCua, bacText, tieuDiem, PT_NAME, PT_COL, DAO_NAME, BO_DAO, BUOC, DAN_DAO, uongDan, daoIcon, bangVang, DV_ATK, danCon } from './oldv.js?v=728222';
-import { VL, VL_IDS, vlToi, giaDau, DAU_MIN, batTay } from './olvl.js?v=728222';
-import { GIA, giaTxt, treo, huyLenh, truyTung, phiTung, bangTruyNa, thuongTN, SAO, TN_NGAY, soTN, daXong, nhanTN, traTN, toiTN, xoaDau, xoaDauPhi } from './oltt.js?v=728222';
-import { tach } from './olngu.js?v=728222';
+import { gioSv } from './olgio.js?v=742025';
+import { KIN } from './hk.js?v=742025';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=742025';
+import { bus, W, H } from './core.js?v=742025';
+import { ui, button, toast, note, portrait } from './ui.js?v=742025';
+import { save } from './quest.js?v=742025';
+import { txt, panel, gbar, GOLD, INK, DIM } from './olui.js?v=742025';
+import { art, cell } from './olart.js?v=742025';
+import { OL_CLASSES, OL_ITEMS } from './oldata.js?v=742025';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogReq, ogName, ogIcon, OG_Q } from './olgear.js?v=742025';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=742025';
+import { randPhu, givePhu, phuName, phuIcon } from './olphu.js?v=742025';
+import { randGem, giveGem, gemName, gemIcon, dgItemIcon } from './olextra.js?v=742025';
+import { heroOf, nameOf, inspectBot, botFit } from './olbot.js?v=742025';
+import { drawPlaque, TB } from './oldanh.js?v=742025';
+import { OL_BOT, coBot } from './olcfg.js?v=742025';
+import { ghOf, daoCua, diem, tong, bac, bacCua, bacText, tieuDiem, PT_NAME, PT_COL, DAO_NAME, BO_DAO, BUOC, DAN_DAO, uongDan, daoIcon, bangVang, danCon } from './oldv.js?v=742025';
+import { VL, VL_IDS, vlToi, giaDau, DAU_MIN } from './olvl.js?v=742025';
+import { GIA, giaTxt, treo, huyLenh, truyTung, phiTung, bangTruyNa, thuongTN, SAO, TN_NGAY, soTN, daXong, nhanTN, traTN, toiTN, xoaDau, xoaDauPhi } from './oltt.js?v=742025';
+import { tach } from './olngu.js?v=742025';
 
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
 const box = (ctx, x, y, w, h, on, col) => { ctx.fillStyle = on ? 'rgba(255,215,120,0.13)' : 'rgba(255,255,255,0.05)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill(); if (on || col) { ctx.strokeStyle = col || '#ffd76a'; ctx.lineWidth = 1.6; ctx.stroke(); } };
@@ -45,8 +45,8 @@ const VIEW = {
     const im = art('olu_vltg'); VL_IDS.forEach((id, i) => { const q = VL[id], cx = x + i * 310, cy = y + 74, ok = o.lv >= [5, 37, 72][i], here = game.scene.id === id, fit = o.lv >= q.lv[0] - 3 && o.lv <= q.lv[1] + 3; ctx.save(); ctx.beginPath(); ctx.roundRect(cx, cy, 300, 196, 12); ctx.clip(); if (im) { ctx.globalAlpha = ok ? 1 : 0.35; ctx.drawImage(im, i * im.width / 3, 0, im.width / 3, im.height, cx, cy, 300, 196); ctx.globalAlpha = 1; } const gr = ctx.createLinearGradient(0, cy + 70, 0, cy + 196); gr.addColorStop(0, 'rgba(8,4,6,0)'); gr.addColorStop(1, 'rgba(8,4,6,0.94)'); ctx.fillStyle = gr; ctx.fillRect(cx, cy, 300, 196); ctx.restore(); ctx.strokeStyle = fit ? '#ffd76a' : 'rgba(217,181,106,0.4)'; ctx.lineWidth = fit ? 2.6 : 1; ctx.beginPath(); ctx.roundRect(cx, cy, 300, 196, 12); ctx.stroke();
       txt(ctx, q.name, cx + 14, cy + 122, 20, '#ffe9a0', { bold: true, stroke: 4 }); txt(ctx, `bãi quái cấp ${q.lv[0]}–${q.lv[1]}${fit ? ' · hợp cấp ngươi' : ''}`, cx + 14, cy + 144, 14, fit ? '#9fe68a' : INK, { stroke: 3, max: 270 }); if (here) txt(ctx, '● Đang ở đây', cx + 14, cy + 178, 15, '#9fe68a', { bold: true, stroke: 3 }); else button(ctx, ok ? 'Tới đây' : `Cần cấp ${[5, 37, 72][i]}`, cx + 14, cy + 154, 272, 34, () => vlToi(game, id), { size: 15, primary: ok && fit }); });
     const y1 = y + 290; box(ctx, x, y1, w, 200); txt(ctx, 'Luật của nơi không có luật', x + 18, y1 + 30, 17, GOLD, { bold: true });
-    [`Ma đạo ra tay với chính phái lúc nào cũng được. Chính đạo cần ${DV_ATK} danh vọng mới được đánh trước.`, 'Bị đánh trước, gặp kẻ từng hạ mình, hoặc đang giữ lệnh truy nã người đó: ai cũng được đánh trả.', 'Hạ người khác đạo: chính đạo thêm danh vọng, ma đạo thêm sát nghiệp, kèm bạc và đồ rơi. ' + (coBot() ? 'Hạ nhiều thì đầu mình cũng có giá.' : 'Kẻ bị truy nã cũng tính.'), 'Bị hạ mất 3% điểm đang có, không mất kinh nghiệm, không tính điểm đồ sát. Khu 2 không cộng thêm ở đây.', 'Trong vòng sáng quanh chợ và trận truyền tống không ai đánh được ai.'].forEach((s, i) => txt(ctx, '• ' + s, x + 18, y1 + 58 + i * 28, 14.5, INK, { max: w - 36 }));
-    const y2 = y1 + 212, d = giaDau(o); box(ctx, x, y2, w, 72); if (!br) return txt(ctx, 'Cấp 10 chọn đạo rồi mới bật được Ra tay.', x + 18, y2 + 42, 15, DIM); button(ctx, o.pk ? '⚔ Ra tay: BẬT' : '⚔ Ra tay: tắt', x + 16, y2 + 14, 180, 44, () => batTay(game), { size: 16, primary: !!o.pk }); txt(ctx, o.pk ? 'Tự đánh sẽ đánh cả người khác đạo ở gần' : 'Chỉ đánh trả kẻ tấn công mình', x + 210, y2 + 42, 14, DIM, { max: 290 });
+    ['Tự do đánh nhau: từ cấp 10, ai cũng đánh được ai, không cần bật PK. Đồng đội, cùng bang, đạo lữ không đánh trúng nhau.', 'Tự đánh và linh thú không tự gây sự, chỉ đánh trả người đang giao đấu với ngươi.', 'Hạ người khác đạo: chính đạo thêm danh vọng, ma đạo thêm sát nghiệp, kèm bạc và đồ rơi. ' + (coBot() ? 'Hạ nhiều thì đầu mình cũng có giá.' : 'Kẻ bị truy nã cũng tính.'), 'Bị hạ mất 3% điểm đang có, không mất kinh nghiệm, không tính điểm đồ sát. Khu 2 không cộng thêm ở đây.', 'Trong vòng sáng quanh chợ và trận truyền tống không ai đánh được ai.'].forEach((s, i) => txt(ctx, '• ' + s, x + 18, y1 + 58 + i * 28, 14.5, INK, { max: w - 36 }));
+    const y2 = y1 + 212, d = giaDau(o); box(ctx, x, y2, w, 72); txt(ctx, '⚔ Không cần bật PK', x + 18, y2 + 32, 16, '#ff9a7a', { bold: true }); txt(ctx, br ? 'Bấm đánh hoặc ra chiêu gần ai là đánh người đó' : 'Chọn đạo (cấp 10) để nhận danh vọng, sát nghiệp', x + 18, y2 + 54, 14, DIM, { max: 480 });
     if (d || coBot()) txt(ctx, d ? `Đầu ngươi trị giá ${fmt(d)} bạc${d >= DAU_MIN(o.lv) ? ' · thợ săn đang tìm' : ''}` : 'Đầu ngươi chưa có giá', x + 520, y2 + 42, 15, d ? '#ff9a7a' : '#9fe68a', { bold: true, max: 250 }); if (d) button(ctx, `Gỡ · ${fmt(xoaDauPhi(o))} bạc`, x + w - 156, y2 + 14, 142, 44, () => xoaDau(game), { size: 14 });
   },
   treo(ctx, game, o, g, br, x, y, w, h) {

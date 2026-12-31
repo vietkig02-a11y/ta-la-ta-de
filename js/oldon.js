@@ -8,23 +8,23 @@
 //   loại: 0 đòn, chiêu · 1 phản đòn dội lại · 2 sát thương thuần (phản ứng ngũ hành) · 3 linh thú, pháp bảo, thiên lôi (không chí mạng, không bị phản)
 //  Gói hq: [số gói, máu mất, cờ (1 né · 2 chí mạng · 4 xuyên giáp · 8 bị chặn hết · 16 gục · 32 đã trừ sát thương chuẩn), khí huyết còn, khí huyết tối đa]
 // ============================================================
-import { KIN } from './hk.js?v=728222';
-import { bus } from './core.js?v=728222';
-import { addText, MAU_ST } from './combat.js?v=728222';
-import { HX } from './olx.js?v=728222';
-import { OL_SAFE, OL_VITAL } from './oldata.js?v=728222';
-import { CAP, CRIT_K, REFLECT, pvpK, olTaken } from './olluat.js?v=728222';
-import { PVP, pvpGuard, gapK } from './olpvp.js?v=728222';
-import { phuAtk, phuTrue, phuVal, phuTake, phuDef } from './olphu.js?v=728222';
-import { pbHurt } from './olphapbao.js?v=728222';
-import { ngDeal, ngTake, ngShield } from './olng.js?v=728222';
-import { ncDeal, ncTake, ncCrit, ncSoft, ncShield } from './olnc.js?v=728222';
-import { dvDeal, dvTake, dvShield } from './oldv.js?v=728222';
-import { dtProc, dtTake, dtDeal } from './oldt.js?v=728222';
-import { ccTake, ccHit } from './olcc.js?v=728222';
-import { vitalHit } from './olvital.js?v=728222';
-import { NET, onNet, toOne, toFast, toHere, pvpOk, lcMinh } from './olnet.js?v=728222';
-import { statsNow, sideOf, hxDeal, petGuard } from './online.js?v=728222';
+import { KIN } from './hk.js?v=742025';
+import { bus } from './core.js?v=742025';
+import { addText, MAU_ST } from './combat.js?v=742025';
+import { HX } from './olx.js?v=742025';
+import { OL_SAFE, OL_VITAL } from './oldata.js?v=742025';
+import { CAP, CRIT_K, REFLECT, pvpK, olTaken } from './olluat.js?v=742025';
+import { PVP, pvpGuard, gapK } from './olpvp.js?v=742025';
+import { phuAtk, phuTrue, phuVal, phuTake, phuDef } from './olphu.js?v=742025';
+import { pbHurt } from './olphapbao.js?v=742025';
+import { ngDeal, ngTake, ngShield } from './olng.js?v=742025';
+import { ncDeal, ncTake, ncCrit, ncSoft, ncShield } from './olnc.js?v=742025';
+import { dvDeal, dvTake, dvShield } from './oldv.js?v=742025';
+import { dtProc, dtTake, dtDeal } from './oldt.js?v=742025';
+import { ccTake, ccHit } from './olcc.js?v=742025';
+import { vitalHit } from './olvital.js?v=742025';
+import { NET, onNet, toOne, toFast, toHere, pvpOk, lcMinh } from './olnet.js?v=742025';
+import { statsNow, sideOf, hxDeal, petGuard } from './online.js?v=742025';
 
 const G = () => KIN.__tldGame, T9 = () => performance.now(), fmt = n => Math.round(n).toLocaleString('vi-VN'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? clamp(v, a, b) : d; }, trung = p => Math.random() * 100 < p;
 const vdDoi = () => KIN.__olVdDoi ? KIN.__olVdDoi() : undefined, tran = g => KIN.__olTran ? KIN.__olTran(g) : null;   // tran: đang ở chiến trường đánh chung (olquanx.js)
@@ -55,6 +55,7 @@ function gui(game, { t, src, k, o }) {
 export function pkThuan(t, v) { const g = G(); if (!g || t.dead || !(v >= 1) || !pvpOk(t)) return; const id = SQ++; CHO.set(id, { t, k: 0, o: { nh: 1 }, at: T9(), nh: 1 }); toOne(t.id, 'hit', [Math.round(v), 0, 0, g.state.ol.lv, 2, 0, id, 0, 0, 1, id]); }
 const DANH = new Map();   // mình vừa đánh ai, lúc nào: chỉ công nhận hạ gục người mình vừa đánh
 export const vuaDanh = id => T9() - DANH.get(id) < 20000;
+const BIDANH = new Map(); KIN.__olVuaDanhNhau = id => vuaDanh(id) || T9() - BIDANH.get(id) < 15000;   // mình vừa đánh người ấy, hoặc vừa bị người ấy đánh
 
 // kết quả thật: hiện số, khí huyết còn lại, rồi mới tới các hiệu ứng ăn theo đòn trúng
 onNet('hq', ({ game, d }) => {
@@ -69,7 +70,7 @@ onNet('hq', ({ game, d }) => {
 // ---------- BÊN ĐỠ ----------
 const RID = new Map();   // phán định của bên đỡ: một lần cho cả lần ra chiêu, dù nhiều nhát
 onNet('hit', ({ game, from, d, r, p: pr }) => {
-  if (!Array.isArray(d) || !game || !game.player || !game.scene) return; const T = tran(game), vd = vdDoi(), t = game.player; if (vd !== undefined && vd !== from) return; if (t.dead) return; NET.danhT = T9(); if (!T && OL_SAFE[game.scene.id] && !(game._inst && game._inst.pkNet)) return; const bong = T && T.bongNg(from); if (T && !(bong && T.R.thu(T.me, bong.l))) return;
+  if (!Array.isArray(d) || !game || !game.player || !game.scene) return; const T = tran(game), vd = vdDoi(), t = game.player; if (vd !== undefined && vd !== from) return; if (t.dead) return; NET.danhT = T9(); if (!T && OL_SAFE[game.scene.id] && !(game._inst && game._inst.pkNet)) return; if (!T && vd === undefined && KIN.__olVlTuDo && KIN.__olVlTuDo() === false) return; BIDANH.set(from, T9()); const bong = T && T.bongNg(from); if (T && !(bong && T.R.thu(T.me, bong.l))) return;
   const [dmg, cr, pe, aLv, loai, kk, id, chuan, exec, sure, rid] = d, D = sideOf(game, t), S = D.S, st = game.state, he = HE(game), i = pr.i || {}, br = i.br, now = T9(); let co = 0; const tra = (n, f) => { if (id) toFast(from, 'hq', [id, n, f | co | (t.dead ? 16 : 0), Math.max(0, Math.round(t.hp)), Math.round(t.maxHp)]); };
   // vị trí và hồ sơ của kẻ đánh, đủ cho hiệu ứng, bị động của phái, kháng
   const src = bong || { isHero: true, isXa: 1, cls: r && r.c || i.c, x: r && !r.first ? r.x : t.x + 60, y: r && !r.first ? r.y : t.y, h: r && r.h && r.h.st ? r.h : { br, cls: i.c, st: { ol: { cls: i.c, br, lv: i.lv, pas: [0, 0, 0, Math.max(1, Math.min(10, 1 + Math.floor(((i.lv || 1) - 10) / 6)))], gb: {} } } }, nid: from, n: i.n };

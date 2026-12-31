@@ -1,16 +1,16 @@
 // THĂNG CẤP bản Online: cảnh giới cộng chỉ số, tâm pháp (kỹ năng bị động), Song Bội Kinh Nghiệm Đan, tốc độ kinh nghiệm,
 // màn ăn mừng lên cấp / đột phá cảnh giới, quà mốc cấp (5·10·15·20·25·30), bảng Thăng cấp (phím L).
-import { KIN } from './hk.js?v=728222';
-import { W, H, bus } from './core.js?v=728222';
-import { addText, pfx } from './combat.js?v=728222';
-import { ui, button, toast, note, FONT } from './ui.js?v=728222';
-import { save } from './quest.js?v=728222';
-import { PK_RED } from './olpk.js?v=728222';
-import { olBiKy } from './olsk2.js?v=728222';
-import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, OL_SKTOP } from './oldata.js?v=728222';
-import { ogMake, ogState, OG_Q, ogName } from './olgear.js?v=728222';
-import { giveGem, GEMS } from './olextra.js?v=728222';
-import { play, cell } from './olart.js?v=728222';
+import { KIN } from './hk.js?v=742025';
+import { W, H, bus } from './core.js?v=742025';
+import { addText, pfx } from './combat.js?v=742025';
+import { ui, button, toast, note, FONT } from './ui.js?v=742025';
+import { save } from './quest.js?v=742025';
+import { PK_RED } from './olpk.js?v=742025';
+import { olBiKy } from './olsk2.js?v=742025';
+import { OL_MAXLV, olCap, OL_RULE, olSkills, OL_PASSIVES, olPas, OL_BRLV, OL_REALMS, OL_LVGIFT, OL_ITEMS, olExpNeed, olTitle, OL_SKTOP } from './oldata.js?v=742025';
+import { ogMake, ogState, OG_Q, ogName } from './olgear.js?v=742025';
+import { giveGem, GEMS } from './olextra.js?v=742025';
+import { play, cell } from './olart.js?v=742025';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 const fmt = n => Math.round(n).toLocaleString('vi-VN');
@@ -122,7 +122,7 @@ export function drawLevelPanel(ctx, game) {
   box(ctx, lx, y + 214, lw, 58, 10, dbl ? 'rgba(255,210,90,0.12)' : 'rgba(255,255,255,0.05)');
   if (KIN.__olPotIcon) KIN.__olPotIcon(ctx, OL_ITEMS.dbl, lx + 8, y + 218, 50);
   text(ctx, dbl ? `Song bội kinh nghiệm: còn ${mm}:${String(ss).padStart(2, '0')}` : 'Song Bội Kinh Nghiệm Đan: kinh nghiệm đánh quái ×2 trong 30 phút', lx + 64, y + 238, 13, dbl ? '#ffd76a' : INK, { bold: dbl, max: 290 });
-  text(ctx, `Có ${o.items.dbl || 0} viên · mua ${OL_ITEMS.dbl.price} bạc ở Dược sư`, lx + 64, y + 260, 11, DIM);
+  text(ctx, `Có ${o.items.dbl || 0} viên · ${OL_ITEMS.dbl.tt} tiên thạch một viên ở Kỳ Trân Các`, lx + 64, y + 260, 11, DIM);
   button(ctx, 'Dùng', lx + lw - 84, y + 228, 72, 30, () => useDbl(game), { size: 12, primary: (o.items.dbl || 0) > 0 });
   // mỗi cấp được gì
   text(ctx, 'Mỗi lần lên cấp', lx, y + 298, 15, GOLD, { bold: true });

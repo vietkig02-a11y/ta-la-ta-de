@@ -5,39 +5,39 @@
 //  · Hero: thực thể biết đánh (đủ 8 chiêu của hệ), dùng cho thách đấu, phó bản tổ đội, bang chiến, Đăng Tiên Lộ
 //  Luôn ghi rõ là "máy": đây không phải người chơi thật. Bật tắt ở olcfg.js (OL_BOT, coBot); lúc tắt thì phần Hero ở đây vẫn dùng cho người gác ải, tâm ma, kẻ bị truy nã…
 // ============================================================
-import { gioSv } from './olgio.js?v=728222';
-import { KIN } from './hk.js?v=728222';
-import { mucAura, mucKieu, mucSau } from './olmuc.js?v=728222';
-import { phuCalc } from './olphu.js?v=728222';
-import { ccOf, ccSet, fleeDir } from './olcc.js?v=728222';
-import { OPET } from './olpetd.js?v=728222';
-import { gfx, dir8, W, H, bus } from './core.js?v=728222';
-import { Actor, atlases } from './entities.js?v=728222';
-import { idlePose } from './sprites.js?v=728222';
-import { addText, addFx, PFX, tickStatus, isStunned, MAU_ST } from './combat.js?v=728222';
-import { skBuff, skShot, skDon, skPreload2 } from './olskfx.js?v=728222';
-import { BK0, BKN, olBiKy, moiChieu, skLvI, oDoi } from './olsk2.js?v=728222';
-import { shot, bite } from './olfx.js?v=728222';
-import { ui, button, toast, FONT } from './ui.js?v=728222';
-import { o6, mayAo, VK, AO, vaiCua } from './olnghe.js?v=728222';
-import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=728222';
-import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=728222';
-import { powerOf } from './olluat.js?v=728222';
-import { dtHeal } from './oldt.js?v=728222';
-import { olStats, castHit, buffVals, nhanTuDoi, dongDoi, PT_R } from './online.js?v=728222';
-import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura, laCos } from './olvk.js?v=728222';
-import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=728222';
-import { TITLES, drawPlaque } from './oldanh.js?v=728222';
-import { addSpots } from './olnav.js?v=728222';
-import { label } from './nhe.js?v=728222';
-import { ofSetInfo } from './olforge.js?v=728222';
-import { OL_ITEMS } from './oldata.js?v=728222';
-import { extCast } from './olng.js?v=728222';
-import { pillOf } from './olvital.js?v=728222';
-import { healK } from './olpvp.js?v=728222';
-import { goiPT, vePT, ptMa, ptTen, ptTranh } from './olphap.js?v=728222';
-import { coBot, coBot6 } from './olcfg.js?v=728222';
-import { sockets, gk } from './olextra.js?v=728222';
+import { gioSv } from './olgio.js?v=742025';
+import { KIN } from './hk.js?v=742025';
+import { mucAura, mucKieu, mucSau } from './olmuc.js?v=742025';
+import { phuCalc } from './olphu.js?v=742025';
+import { ccOf, ccSet, fleeDir } from './olcc.js?v=742025';
+import { OPET } from './olpetd.js?v=742025';
+import { gfx, dir8, W, H, bus } from './core.js?v=742025';
+import { Actor, atlases } from './entities.js?v=742025';
+import { idlePose } from './sprites.js?v=742025';
+import { addText, addFx, PFX, tickStatus, isStunned, MAU_ST } from './combat.js?v=742025';
+import { skBuff, skShot, skDon, skPreload2 } from './olskfx.js?v=742025';
+import { BK0, BKN, olBiKy, moiChieu, skLvI, oDoi } from './olsk2.js?v=742025';
+import { shot, bite } from './olfx.js?v=742025';
+import { ui, button, toast, FONT } from './ui.js?v=742025';
+import { o6, mayAo, VK, AO, vaiCua } from './olnghe.js?v=742025';
+import { OL_CLASSES, OL_CLASS_IDS, olSkills, OL_RANGE, OL_SAFE, OL_BUFF_CAST, OL_BRLV, OL_SKSET, OL_CAP1, OL_CAP2, skCdK } from './oldata.js?v=742025';
+import { ogState, ogMake, ogRecalc, ogTierOfLv, OG_SLOTS } from './olgear.js?v=742025';
+import { powerOf } from './olluat.js?v=742025';
+import { dtHeal } from './oldt.js?v=742025';
+import { olStats, castHit, buffVals, nhanTuDoi, dongDoi, PT_R } from './online.js?v=742025';
+import { drawVk, dressOf, vkInfo, outfitCode, wlOf, vkHeld, inHand, setAura, laCos } from './olvk.js?v=742025';
+import { drawMounted, thuOf, thuReady, UP } from './olthu.js?v=742025';
+import { TITLES, drawPlaque } from './oldanh.js?v=742025';
+import { addSpots } from './olnav.js?v=742025';
+import { label } from './nhe.js?v=742025';
+import { ofSetInfo } from './olforge.js?v=742025';
+import { OL_ITEMS } from './oldata.js?v=742025';
+import { extCast } from './olng.js?v=742025';
+import { pillOf } from './olvital.js?v=742025';
+import { healK } from './olpvp.js?v=742025';
+import { goiPT, vePT, ptMa, ptTen, ptTranh } from './olphap.js?v=742025';
+import { coBot, coBot6 } from './olcfg.js?v=742025';
+import { sockets, gk } from './olextra.js?v=742025';
 
 const WALK = { tadiem: 'tadiem', duchongnhan: 'duchongnhan', tantamtu: 'tantamtu', tadaouan: 'nv_tadaouan', nguykhisuong: 'nv_nguykhisuong', covandao: 'covandao' };
 const FIGHT = { tadiem: 'hf_tadiem', duchongnhan: 'm_dhn1', tantamtu: 'tantamtu2', tadaouan: 'cb_tadaouan', nguykhisuong: 'cb_nguykhisuong', covandao: 'm_cvd' };
@@ -190,7 +190,7 @@ export class Hero extends Actor {
 function heroPet(ctx, a) { if (!KIN.__olDrawPet) return; const n = performance.now(), P = a._pa || (a._pa = { isPet: true, noName: 1, pet: { id: a.pt, lv: a.olLv }, x: a.x - 60, y: a.y + 16, hop: 0, t: 0, face: 1, dir: 0, movT: 0, sz: 51 + 0.14 * a.olLv, col: OPET[a.pt].col, n }), dt = Math.min(0.1, (n - P.n) / 1000); P.n = n; P.t += dt; const tx = a.x - 64 * (P.face || 1), ty = a.y + 16, dx = tx - P.x, dy = ty - P.y, l = Math.hypot(dx, dy); if (l > 6) { const k = Math.min(l, 290 * dt); P.x += dx / l * k; P.y += dy / l * k; if (Math.abs(dx) > 40) P.face = dx < 0 ? -1 : 1; P.dir = dir8(dx, dy); P.hop += dt * 10; P.movT = 0.15; } else P.movT -= dt; KIN.__olDrawPet(ctx, P); }
 const duel1 = () => { const g = G(), k = g && g._inst && g._inst.kind; return k === 'duel' || k === 'tamma' || k === 'thi' || (k === 'vodai' && !!g._inst.T); };   // đấu 1 chọi 1: đối thủ vẽ đủ chi tiết
 export function drawHero(ctx, a) {
-  const h = a.h, d1 = duel1(), lite = gfx.many || (gfx.low && !d1), dr = h.of && !a.dead && (!gfx.many || d1 || (laCos(h.of) && !gfx.war && gfx.crowd < 9)) ? dressOf(h.cls, h.of) : null, R = dr && (d1 ? dr.walk : dr.bake), A = R || heroArt(h.cls, 0) || atlases.tadiem, F = R || (a.pose || a.dead ? heroArt(h.cls, 1) : null), al = a.dead ? Math.max(0, 0.9 - Math.max(0, a.deadT - 0.6) * 1.8) : a.invuln > 0 ? 0.6 : 1; if (al <= 0) return;
+  const h = a.h, d1 = duel1(), lite = gfx.many || (gfx.low && !d1), dr = h.of && !a.dead && (!gfx.many || d1 || h.of[0] === 'j' || (laCos(h.of) && !gfx.war && gfx.crowd < 9)) ? dressOf(h.cls, h.of) : null, R = dr && (d1 ? dr.walk : dr.bake), A = R || heroArt(h.cls, 0) || atlases.tadiem, F = R || (a.pose || a.dead ? heroArt(h.cls, 1) : null), al = a.dead ? Math.max(0, 0.9 - Math.max(0, a.deadT - 0.6) * 1.8) : a.invuln > 0 ? 0.6 : 1; if (al <= 0) return;
   if (dr) { dr.walk.br = h.br; dr.walk.noW = false; if (dr.ty && a.pose) dr.walk.nap(); } const held = a.pose && vkHeld(h.cls, h.br) && inHand(h.cls, dr ? dr.walk : F, a.pose.anim), wl = h.wl ?? (h.wl = wlOf(h.of));   // người khác dùng bản chụp sẵn; đấu 1 chọi 1 thì vẽ đủ
   const o = { flash: a.flash > 0, alpha: al }; if (a._pt) vePT(ctx, a, a.x, a.y - (a.mt ? a._up || 0 : 0), a.scale); a._up = 0;
   if (a.mt && !a.dead && thuReady(h.cls, a.mt, false, h.of)) { drawMounted(ctx, thuOf(a.mt), h.cls, a.x, a.y, a.dir, a.scale, { who: a, of: h.of, moving: a.moving, alpha: al, act: a.pose ? { k: a.pose.t / a.pose.dur, anim: a.pose.anim, loai: a.pose.anim === 'cast' ? 'chieu' : a.C && a.C.ranged ? 'ban' : 'thu' } : null }); a._up = UP.v; return; }

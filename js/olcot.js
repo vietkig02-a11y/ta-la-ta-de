@@ -1,4 +1,5 @@
 // CỐT TRUYỆN bản Online — "Bảy mảnh Huyền Lệnh" (cải biên từ mạch truyện của bản cốt truyện), cấp 1 → 100, 9 hồi, mỗi hồi 2–4 nhiệm vụ nhiều bước.
+// Nhiệm vụ cuối mỗi hồi thưởng tiên thạch (tt), đi hết chín hồi được 30 viên
 // H = tông môn của người chơi · HS = hậu sơn của tông môn · {S} tên tông môn · {D} tên đài chính · {R} tên hậu sơn
 // Bước: talk gặp người · kill hạ quái · item nhặt tang vật · go xem xét hiện trường · duel giao đấu nhân vật cốt truyện · ask lựa chọn · do làm một việc (rèn, đột phá…)
 export const H = '@H', HS = '@HS';
@@ -29,7 +30,7 @@ export const OM = [
     talk: [['dongmon', 'Phan Úy biết mình bị lộ, đêm qua đánh ngã hai sư đệ rồi trốn ra {R}!'], ['dongmon', 'Hắn từng là cao thủ ngoại môn. Chấp sự dặn: bắt sống được thì tốt, không được thì cũng phải lấy lại thứ hắn mang theo.']],
     steps: [K('ol_n6', 6, HS), DU(HS, 0.95, 'dq_phanuy', 'Phan Úy', 8, [['phanuy', 'Tông môn phái một tân đệ tử tới bắt ta? Buồn cười!'], [me, 'Đưa thứ ngươi trộm ra đây.'], ['phanuy', 'Ngươi biết đó là gì không? Bảy mảnh hợp lại, cửa trời cũng phải mở!']], [['phanuy', 'Ta… không phải kẻ duy nhất. Trong tông môn nào cũng có người của họ…'], ['narrator', 'Trong ngực áo hắn có một mảnh lệnh bài đen, lạnh ngắt, bên trong như có vật gì đang thở.']], 1),
       T([H, 'truonglao_b'], ['truonglao_b', 'Mảnh Huyền Lệnh! Ta cứ tưởng nó chỉ là lời đồn.'], ['truonglao_b', 'Nó đã chọn đi cùng ngươi thì ngươi giữ lấy. Đừng nói với ai, kể cả người trong tông môn.'])],
-    give: 'huyenlenh', rew: { exp: 1, gold: 150, gear: ['vukhi', 2, 2], stone: 8 } },
+    give: 'huyenlenh', rew: { exp: 1, gold: 150, gear: ['vukhi', 2, 2], stone: 8, tt: 2 } },
   // ---------- HỒI II ----------
   { id: 'xuongnui', h: 1, name: 'Xuống núi', lv: 9, giver: [H, 'truonglao_b'], xn: 1,
     talk: [['truonglao_b', 'Theo bậc đá phía nam {D} xuống là Thành Vân Sơn. Tìm Lính gác bậc đá, hắn sẽ dẫn ngươi tới gặp La Tiểu Vân.']],
@@ -50,7 +51,7 @@ export const OM = [
     talk: [[LTV, 'Ngọc lạnh chỉ có ở Băng Phong Cốc. Đêm qua ta mơ thấy cha đứng trong tuyết, gọi tên ta.'], [LTV, 'Ta biết đó là bẫy. Nhưng nếu ta không đi, ta sẽ hối hận cả đời. Ngươi đi trước giúp ta một bước.']],
     steps: [I('hanngoc', 'ol_n19', 5, 'ol_bangphong', 0.5), GO('ol_bangphong', 0.9, 'Xem người bị đóng băng trong hang', [['narrator', 'Sau lớp băng là một lão nhân ôm kiếm. Mắt nhắm, nhưng kiếm ý vẫn còn ấm.'], ['laogia', 'Hậu bối… Bảy mảnh lệnh ấy không phải chìa khóa. Chớ gom đủ…'], [me, 'Tiền bối là ai? Vì sao chớ gom đủ?'], ['narrator', 'Không ai đáp. Trên chuôi kiếm khắc hai chữ: Kiếm Thánh.']]),
       T([VS, LTV], [LTV, 'Không phải cha ta… nhưng là người cha ta từng đi theo.'], [LTV, 'Kiếm Thánh bảo chớ gom đủ? Vậy thì chúng ta giữ lấy từng mảnh, để không ai gom được nữa.'])],
-    rew: { exp: 1, gold: 520, gear: ['hoyen', 2, 3], items: { hp2: 10, mp2: 8 } } },
+    rew: { exp: 1, gold: 520, gear: ['hoyen', 2, 3], items: { hp2: 10, mp2: 8 }, tt: 2 } },
   // ---------- HỒI III ----------
   { id: 'quanhung', h: 2, name: 'Bá chủ Quần Hùng cốc', lv: 21, giver: [VS, 'giangho'],
     talk: [['giangho', 'Vương Hùng Thiên bày lôi đài ở Quần Hùng cốc, treo thưởng một mảnh lệnh bài đen cho ai đỡ nổi ba quyền của hắn.'], ['giangho', 'Tới giờ chưa ai đỡ nổi hai quyền. Dạ Hành Thích Khách thì lảng vảng đầy cốc, chỉ chờ nhặt xác.']],
@@ -67,7 +68,7 @@ export const OM = [
     talk: [['truonglao_b', 'Lửa trong núi này ngủ ba trăm năm. Từ khi đám áo đỏ tới, nó thức.', 'Lão nhân giữ núi'], ['truonglao_b', 'Chúng ném người có linh căn xuống miệng núi, gọi là "Vãng Sinh". Ngươi lấy Hỏa Tâm Thạch trên người Viêm Ma, dập lò của chúng giúp lão.', 'Lão nhân giữ núi']],
     steps: [I('hoatam', 'ol_n30', 5, 'ol_hoadiem', 0.5), DU('ol_hoadiem', 0.95, 'hitammuoi_b', 'Hỉ Tam Muội', 30, [['hitammuoi', 'Khóc đi, rồi ta tặng ngươi nụ cười vĩnh viễn!'], [me, 'Những người ngươi ném xuống kia, có ai cười không?'], ['hitammuoi', 'Ở Cực Lạc, ai cũng phải cười.']], [['hitammuoi', 'Quán chủ… sẽ thay ta cười…'], ['narrator', 'Lửa trong miệng núi lắng xuống. Giữa tro nguội còn nguyên một mảnh lệnh bài đen.']], 1),
       T(['ol_hoadiem', 'truonglao_b'], ['truonglao_b', 'Lửa ngủ lại rồi. Người dưới núi sẽ có một mùa đông ấm mà không phải sợ.', 'Lão nhân giữ núi'], ['truonglao_b', 'Mảnh lệnh ấy, lão trông nó còn đáng sợ hơn cả núi lửa. Ngươi giữ cho kỹ.', 'Lão nhân giữ núi'])],
-    give: 'huyenlenh', rew: { exp: 1, gold: 1200, gear: ['vukhi', 4, 3], stone: 16 } },
+    give: 'huyenlenh', rew: { exp: 1, gold: 1200, gear: ['vukhi', 4, 3], stone: 16, tt: 3 } },
   // ---------- HỒI IV ----------
   { id: 'phudao', h: 3, name: 'Đảo treo giữa trời', lv: 32, giver: ['ol_thienkiem', 'cotruongvo'],
     talk: [['cotruongvo', 'Kiếm Thánh mà ngươi thấy trong băng là sư tổ của ta. Người để lại ba đạo phù văn trên Cửu Thiên Phù Đảo, ghi lại chuyện năm xưa.'], ['cotruongvo', 'Phong Linh trên đảo mang phù văn trong thân. Đem về đây, ta đọc cho ngươi nghe.']],
@@ -83,7 +84,7 @@ export const OM = [
     talk: [['nguhuyenco', 'Dược đường của ta nhận bảy người bệnh cùng một chứng: da lạnh, mắt đỏ, đêm trăng thì cắn người.'], ['nguhuyenco', 'Độc này từ Huyết Nguyệt Ma Vực. Ta cần huyết châu của Lang Nhân để bào chế thuốc giải.']],
     steps: [I('huyetchau', 'ol_n39', 6, 'ol_mavuc', 0.5), DU('ol_mavuc', 0.95, 'lieuthanhmi_b', 'Liễu Thanh Mi', 40, [['lieuthanhmi', 'Trăng đẹp thế này, vội gì đánh nhau?'], [me, 'Ngươi thả độc vào giếng thành Lạc Dương.'], ['lieuthanhmi', 'Ta chỉ cho họ thấy bản thân mình khi không còn lý trí. Ngươi có dám nhìn không?']], [['lieuthanhmi', 'Lạ thật… Trong lòng ngươi không có bóng trăng nào cả…'], [LTV, 'Mảnh thứ sáu ở trên người nàng ta! Chỉ còn một mảnh nữa thôi.']], 1),
       T(['ol_lacduong', 'nguhuyenco'], ['nguhuyenco', 'Bảy người bệnh đều tỉnh. Người đầu tiên mở mắt đã đòi ăn mì, vậy là khỏi rồi.'], ['nguhuyenco', 'Đây là linh dược ta để dành cho người đáng dùng nhất.'])],
-    give: 'huyenlenh', rew: { exp: 1, gold: 2400, gear: ['ngocboi', 4, 3], items: { hp3: 10, mp3: 8 } } },
+    give: 'huyenlenh', rew: { exp: 1, gold: 2400, gear: ['ngocboi', 4, 3], items: { hp3: 10, mp3: 8 }, tt: 3 } },
   // ---------- HỒI V ----------
   { id: 'loitrach', h: 4, name: 'Mắt bão Lôi Trạch', lv: 43, giver: [VS, LTV],
     talk: [[LTV, 'Ta tìm ra Cực Lạc Quan rồi! Nó nằm sau mắt bão của Lôi Trạch Thiên Uyên, nên ngàn năm không ai thấy.'], [LTV, 'Muốn qua mắt bão phải mang theo Ngọc Sấm để sấm sét nhận nhầm ngươi là người nhà.']],
@@ -99,7 +100,7 @@ export const OM = [
     talk: [[LTV, 'Đặng Hồng Trần, quán chủ Cực Lạc Quan, đang ở Thiên Kiếp Cổ Chiến Trường. Y giữ mảnh lệnh thứ bảy.'], ['vuonghungthien', 'Lão tử tới rồi đây! Ai chặn đám đệ tử, ai đánh quán chủ, chia đi!'], [me, 'Các vị giữ vòng ngoài. Để ta gặp y.']],
     steps: [K('ol_ma_tuong', 12, 'ol_thienkiep'), DU('ol_thienkiep', 0.92, 'ar_danghongtran', 'Đặng Hồng Trần', 50, [['danghongtran', 'Chúng sinh khổ vì có tâm. Ta mở cửa, lấy đi cái tâm ấy, thế gian sẽ không còn ai khóc.'], [me, 'Cũng không còn ai cười thật nữa.'], ['danghongtran', 'Vậy ngươi hãy khóc nốt lần cuối đi.']], [['danghongtran', 'Bảy mảnh đã tụ về một chỗ… Ngươi thắng ta, nhưng chính ngươi đã mở khóa…'], ['narrator', 'Bảy mảnh lệnh cùng rung lên. Trên trời, mây kiếp cuộn lại quanh ngươi.']], 1.25),
       DO('dp1', 'Đột phá Tiên Thiên lôi kiếp (cấp 50, mục Đột phá)')],
-    give: 'huyenlenh', rew: { gold: 6000, stone: 40, gear: ['daychuyen', 5, 4], mats: { huyentinh: 3 } } },
+    give: 'huyenlenh', rew: { gold: 6000, stone: 40, gear: ['daychuyen', 5, 4], mats: { huyentinh: 3 }, tt: 4 } },
   // ---------- HỒI VI ----------
   { id: 'thuongthanh', h: 5, name: 'Thượng Thành mở cửa', lv: 51, giver: ['ol_thuongthanh', 'ol_suGia'],
     talk: [['ol_suGia', 'Người mang đủ bảy mảnh Huyền Lệnh… Tiên Đình chờ ngươi, mà cũng sợ ngươi.', 'Tiên sứ truyền tống'], ['ol_suGia', 'Khi bảy mảnh lìa nhau, phong ấn còn bền. Nay chúng tụ lại, những thứ bị nhốt đang cựa mình. Hỗn Độn Tiên Khư đã nứt.', 'Tiên sứ truyền tống']],
@@ -115,7 +116,7 @@ export const OM = [
     talk: [['ol_phoBan', 'Tu La Chiến Thần Trần Hoàng chiếm Cửu Tiêu Lôi Đài, tuyên bố ai thắng y thì được hỏi y một câu.', 'Tiên tôn thử luyện'], ['ol_phoBan', 'Y là người cuối cùng từng gặp Thiên Môn Thần Vương mà còn sống.', 'Tiên tôn thử luyện']],
     steps: [K('ol_n60', 14, 'ol_loidai'), DU('ol_loidai', 0.95, 'dq_tranhoang', 'Trần Hoàng', 61, [['tranhoang', 'Ta đợi một đối thủ đã bảy mươi năm. Đừng làm ta ngáp.'], [me, 'Đánh xong ta hỏi một câu.'], ['tranhoang', 'Đánh xong mà ngươi còn nói được, hỏi mười câu cũng được!']], [['tranhoang', 'Hỏi đi.'], [me, 'Làm sao gặp được Thiên Môn Thần Vương?'], ['tranhoang', 'Tìm sáu người đúc lệnh đã chết. Họ ở dưới Hoàng Tuyền, vẫn còn cãi nhau.']], 1.1),
       T(['ol_thuongthanh', 'ol_phoBan'], ['ol_phoBan', 'Xuống Hoàng Tuyền thì dễ, trở lên mới khó. Phải đi qua Thái Cổ Man Hoang tìm Độ Hồn Đăng trước đã.', 'Tiên tôn thử luyện'])],
-    rew: { exp: 0.9, gold: 8000, gear: ['vukhi', 6, 4], stone: 28 } },
+    rew: { exp: 0.9, gold: 8000, gear: ['vukhi', 6, 4], stone: 28, tt: 4 } },
   // ---------- HỒI VII ----------
   { id: 'manhoang', h: 6, name: 'Độ Hồn Đăng', lv: 64, giver: ['ol_thuongthanh', 'ol_suGia'],
     talk: [['ol_suGia', 'Man Tộc ở Thái Cổ Man Hoang thờ những ngọn đèn không tắt. Có đèn ấy, hồn người sống mới không lạc dưới Hoàng Tuyền.', 'Tiên sứ truyền tống']],
@@ -136,7 +137,7 @@ export const OM = [
     talk: [['cotruongvo', 'Thiên Cơ Cổ Trận do một người không có thân xác trông coi. Nó gọi mình là Vạn Pháp Võ Linh, nhớ mọi chiêu thức trên đời.'], ['cotruongvo', 'Trận Linh giữ Cơ Quan Tỏa. Mở đủ khóa, ngươi sẽ gặp được nó.']],
     steps: [I('coquan', 'ol_tc_tran', 6, 'ol_thienco', 0.45), DU('ol_thienco', 0.95, 'dq_vanphap', 'Vạn Pháp Võ Linh', 80, [['vanphap', 'Ta biết một vạn chiêu. Ngươi biết mấy chiêu?', 'Vạn Pháp Võ Linh'], [me, 'Đủ để qua đây.']], [['vanphap', 'Một vạn chiêu của ta không có chiêu nào là của ta. Khuôn đúc này, ngươi mang đi, đúc thứ của ngươi.', 'Vạn Pháp Võ Linh']], 1.1),
       T(['ol_thienkiem', 'cotruongvo'], ['cotruongvo', 'Khuôn, lửa, nước đều đủ. Lần này khóa sẽ do người thời nay đúc.'], ['longtieuthien', 'Tính cả ta vào. Ta vừa học được cách cười.'])],
-    rew: { exp: 0.8, gold: 16000, gear: ['ngocboi', 7, 4], stone: 36 } },
+    rew: { exp: 0.8, gold: 16000, gear: ['ngocboi', 7, 4], stone: 36, tt: 4 } },
   // ---------- HỒI VIII ----------
   { id: 'tinhha', h: 7, name: 'Lò đúc giữa Tinh Hà', lv: 84, giver: ['ol_thienkiem', 'cotruongvo'],
     talk: [['cotruongvo', 'Lò đúc phải đặt ở nơi không có đêm ngày. Chỉ Tinh Hà Toái Vực là hợp.'], ['cotruongvo', 'Mang về Tinh Sa để rải quanh lò. Chúng ta ai cũng góp vào đó một niềm vui của mình.']],
@@ -146,7 +147,7 @@ export const OM = [
     talk: [['ol_phoBan', 'Huyền Lệnh mới đã đúc xong. Giờ chỉ còn phải đặt nó vào tay người giữ cửa.', 'Tiên tôn thử luyện'], ['ol_phoBan', 'Nếu sư huynh ta còn nhớ được, hãy nói với hắn: sư đệ vẫn để dành cho hắn một vò rượu.', 'Tiên tôn thử luyện']],
     steps: [K('ol_n88', 14, 'ol_dangtien'), DU('ol_dangtien', 0.95, 'ar_detieudao', 'Hóa thân Thiên Môn', 90, [['detieudao', 'Ta giữ cửa một vạn năm. Không ai tới, không ai đi. Ngươi nói xem, giữ để làm gì?', 'Hóa thân Thiên Môn'], [me, 'Để hôm nay có người mang rượu tới.']], [['detieudao', 'Rượu… Sư đệ vẫn còn nhớ… Ha ha, ta cứ tưởng mình chỉ còn là một cánh cửa.', 'Hóa thân Thiên Môn'], ['detieudao', 'Khóa mới rất đẹp. Để ta giữ. Còn ngươi, hãy vượt Đăng Tiên Kiếp, bước qua cửa này bằng chính chân mình.', 'Hóa thân Thiên Môn']], 1.1),
       DO('dp2', 'Vượt Đăng Tiên Kiếp (cấp 90, mục Đột phá)')],
-    rew: { gold: 30000, stone: 60, gear: ['vukhi', 9, 4], mats: { ngoctuy: 3 } } },
+    rew: { gold: 30000, stone: 60, gear: ['vukhi', 9, 4], mats: { ngoctuy: 3 }, tt: 4 } },
   // ---------- HỒI IX ----------
   { id: 'bonglai', h: 8, name: 'Bồng Lai không có tiên', lv: 94, giver: ['ol_tiencung', 'ol_suGia'],
     talk: [['ol_suGia', 'Chúc mừng đăng tiên. Nhưng nói trước để ngươi khỏi thất vọng: tiên giới đã vắng từ lâu.', 'Tiên sứ tiếp dẫn'], ['ol_suGia', 'Các vị tiên bỏ tâm để khỏi già. Bỏ tâm rồi thì cũng chẳng còn ai muốn làm gì. Họ hóa thành hoa cỏ ở Bồng Lai cả.', 'Tiên sứ tiếp dẫn']],
@@ -157,7 +158,7 @@ export const OM = [
     talk: [['ol_suGia', 'Dao Trì phản chiếu lòng người. Ai tới đó cũng chỉ gặp đúng một kẻ địch.', 'Tiên sứ tiếp dẫn'], ['ol_suGia', 'Đọa Tiên Đế năm xưa thua kẻ địch ấy, nên mới chặt bỏ tâm mình. Còn ngươi?', 'Tiên sứ tiếp dẫn']],
     steps: [K('ol_n99', 14, 'ol_daotri'), DU('ol_daotri', 0.95, '@me', 'Tâm Ma', 100, [['@ma', 'Cuối cùng cũng gặp. Ta là mọi lần ngươi sợ, mọi lần ngươi muốn bỏ cuộc.'], [me, 'Ta biết. Ngươi đã đi cùng ta từ ngày đầu lên núi.'], ['@ma', 'Vậy giết ta đi, rồi ngươi sẽ thành tiên.']], [['@ma', 'Ngươi dừng tay? Vì sao?'], [me, 'Không có ngươi, ta không đi được tới đây. Về thôi.'], ['narrator', 'Bóng hình trong nước nhìn ngươi, rồi mỉm cười. Mặt hồ lặng như gương, chỉ còn một người.']], 1.3),
       T(['ol_tiencung', 'ol_suGia'], ['ol_suGia', 'Có một kẻ tên Cát Hoài Ngọc nhờ ngươi hỏi trời một câu, phải không?', 'Tiên sứ tiếp dẫn'], [me, 'Hắn hỏi: ta là ai.'], ['ol_suGia', 'Trời đáp: đi hết đường của mình thì biết.', 'Tiên sứ tiếp dẫn'], [me, 'Vậy ta còn phải đi tiếp.'])],
-    rew: { gold: 60000, stone: 100, gear: ['vukhi', 11, 5], tt: 20 } },
+    rew: { gold: 60000, stone: 100, gear: ['vukhi', 11, 5], tt: 4 } },
 ];
 
 // ĐỐI THỦ CỐT TRUYỆN: mười ba trận giao đấu (bước 'duel'), mượn đúng hình của người ấy trong truyện.

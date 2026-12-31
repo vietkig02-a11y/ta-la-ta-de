@@ -15,7 +15,8 @@ export const SO = {
 const DIEM = new Set(['str', 'agi', 'vit', 'int']), vat = o => !!o && typeof o === 'object' && !Array.isArray(o), day = a => Array.isArray(a) ? a : [];
 const so = v => typeof v === 'number' && Number.isFinite(v), trong = (v, a, b) => so(v) && v >= a && v <= b, n0 = v => so(v) ? v : 0, cong = o => vat(o) ? Object.values(o).reduce((s, v) => s + Math.max(0, n0(v)), 0) : 0;
 const need60 = L => { const b = 60 * L ** 1.6 + 40; return L <= 35 ? b : b * 2 * 1.12 ** (L - 36); };
-export const can = L => L <= 60 ? need60(L) : need60(60) * 1.038 ** (L - 60) * (L / 60) ** 1.6;   // kinh nghiệm cần để lên từ cấp L (oldata.js: olExpNeed)
+const he = L => L < 30 ? 1 : L < 50 ? 2 + 1.5 * (L - 30) / 19 : L <= 90 ? 4.5 + 2 * (L - 50) / 40 : 14 + 8 * Math.min(1, (L - 91) / 8);   // oldata.js: olExpHe
+export const can = L => (L <= 60 ? need60(L) : need60(60) * 1.038 ** (L - 60) * (L / 60) ** 1.6) * he(L);   // kinh nghiệm cần để lên từ cấp L (oldata.js: olExpNeed)
 const qua = (Q, lv) => Object.entries(Q).reduce((s, [l, n]) => s + (+l <= lv ? n : 0), 0), TF = t => t <= 10 ? 0.4 + 0.6 * (t - 1) / 9 : 1 + 0.01 * (t - 10);
 const nghe = l => [l.ngh, l.thl].flatMap(T => vat(T) && vat(T.p) ? Object.values(T.p).filter(vat) : []);   // nghề ẩn, thế lực đã theo
 const moiDo = l => [...day(vat(l.gear) && l.gear.bag), ...day(vat(l.kho) && l.kho.gear)].filter(vat);

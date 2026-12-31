@@ -1,20 +1,20 @@
 // BẢNG KỸ NĂNG bản Online: người nửa sáng nửa tối (olu_kinhmach) với 8 huyệt chiêu + 3 huyệt tâm pháp bên trái,
 // danh sách chiêu dạng thẻ lớn bên phải (bấm + để nâng ngay), chi tiết chiêu đang chọn ở dưới. Chữ to, không ô nào che nhau.
-import { W, H } from './core.js?v=728222';
-import { ui, button, toast } from './ui.js?v=728222';
-import './quest.js?v=728222';
-import { panel, txt, GOLD, INK, DIM } from './olui.js?v=728222';
-import { art } from './olart.js?v=728222';
-import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=728222';
-import { dtIcon, dtText } from './oldt.js?v=728222';
-import { ptTen } from './olphap.js?v=728222';
-import { olState, olStats, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=728222';
-import { skIcon, skArt } from './olcity.js?v=728222';
-import { askTay } from './olbranch.js?v=728222';
-import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=728222';
-import { extIcon } from './olngui.js?v=728222';
-import { BK0, olBiKy, skLvI } from './olsk2.js?v=728222';
-import { tach } from './olngu.js?v=728222';
+import { W, H } from './core.js?v=742025';
+import { ui, button, toast } from './ui.js?v=742025';
+import './quest.js?v=742025';
+import { panel, txt, GOLD, INK, DIM } from './olui.js?v=742025';
+import { art } from './olart.js?v=742025';
+import { OL_CLASSES, OL_SKMAX, OL_SKTOP, OL_BRNAME, OL_BRANCH, olSkills, olPas, olBranch, olSkNeed, olPasNeed, olSkGold, skCdK } from './oldata.js?v=742025';
+import { dtIcon, dtText } from './oldt.js?v=742025';
+import { ptTen } from './olphap.js?v=742025';
+import { olState, olStats, skLvOf, skK, buffVals, buffText, learnSk, learnPas, TYPE_NAME, PAS_NAME, fmtB, NODMG, OBJ_T } from './online.js?v=742025';
+import { skIcon, skArt } from './olcity.js?v=742025';
+import { askTay } from './olbranch.js?v=742025';
+import { olSlot, slotOpts, setSlot, extText } from './olng.js?v=742025';
+import { extIcon } from './olngui.js?v=742025';
+import { BK0, olBiKy, skLvI } from './olsk2.js?v=742025';
+import { tach } from './olngu.js?v=742025';
 
 const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, vn = n => Math.round(n).toLocaleString('vi-VN');
 // vị trí huyệt trên tranh (phần trăm ngang, dọc) và tên huyệt
@@ -50,7 +50,7 @@ export function drawOlSkill(ctx, game) {
   [['Chiêu gốc', 0], ['Bí kỹ', 1]].forEach(([nm, j]) => { const X = j ? bx + bw - 126 : bx + 8, on = (ui.skTab === 1 ? 1 : 0) === j, moi = j && o.lv >= 30 && o.skPts > 0 && !o.sk2.some(Boolean); button(ctx, nm, X, by + 8, 118, 38, () => { if (!on) { ui.skTab = j; ui.skSel = 0; } }, { size: 15, primary: on }); if (moi && !on) { ctx.fillStyle = '#ff5a3c'; ctx.beginPath(); ctx.arc(X + 112, by + 12, 6, 0, 7); ctx.fill(); } });
   // ===== phải: đầu bảng =====
   const px = x + 464, pw = w - 482; txt(ctx, 'Điểm kỹ năng', px + 6, y + 40, 16, INK); txt(ctx, String(o.skPts), px + 116, y + 42, 26, o.skPts ? '#ffe28a' : DIM, { bold: true }); txt(ctx, `Bạc ${vn(o.gold)}`, px + 176, y + 40, 16, '#ffd76a', { bold: true, max: 190 });
-  button(ctx, `Tẩy kỹ năng · có ${o.items.tayky || 0} viên`, px + pw - 270, y + 14, 210, 34, () => askTay(game, 'tayky'), { size: 14 });
+  button(ctx, o.items.tayky ? `Tẩy kỹ năng · có ${o.items.tayky} viên` : 'Tẩy kỹ năng · 2 tiên thạch', px + pw - 270, y + 14, 210, 34, () => askTay(game, 'tayky'), { size: 14 });
   // thẻ chiêu 2 cột × 4, dưới là chiêu 9 và các tâm pháp
   const cw = (pw - 10) / 2, chh = 58, y0 = y + 58, card = (k, cx, cy, wd, hg) => { const I = info(k), on = ui.skSel === k, lock = !I.lv && o.lv < I.s.lv; ctx.fillStyle = on ? 'rgba(255,214,130,0.2)' : 'rgba(255,255,255,0.055)'; ctx.beginPath(); ctx.roundRect(cx, cy, wd, hg, 10); ctx.fill(); if (on) { ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 2; ctx.stroke(); }
     const lo = hg < 56, r = lo ? 21 : 24; icon(I, cx + r + 10, cy + hg / 2, r); ctx.strokeStyle = I.lv ? '#e0b566' : '#6d6355'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + r + 10, cy + hg / 2, r + 1, 0, 7); ctx.stroke(); const tx = cx + r * 2 + 24, mw = wd - r * 2 - 82;

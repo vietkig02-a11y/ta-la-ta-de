@@ -2,24 +2,24 @@
 //  · Phòng chung: olp2p.js · máy chủ: server/src/tram.js (chạy trên Cloudflare hoặc VPS, địa chỉ ở OL_SERVER trong js/olcfg.js) · chọn server: olsv.js
 //  · Thử địa chỉ khác (chỉ ở trang chạy thử trên localhost): thêm ?olserver=ws://… vào thanh địa chỉ (nhiều địa chỉ cách nhau bằng dấu phẩy, ?olserver=0 để về mặc định)
 //  Nhân vật lưu trên máy của từng người, có tài khoản thì lưu cả trên máy chủ. Quái chung, trùm chung: oldoi.js · danh sách người chơi, chat: olban.js · giao dịch: olgd.js · đạo lữ: olyen.js · đi buôn: olbuon.js
-import { KIN } from './hk.js?v=728222';
-import { Phong } from './olp2p.js?v=728222';
-import { W, H, bus, input, gfx } from './core.js?v=728222';
-import { addText } from './combat.js?v=728222';
-import { ui, note, FONT } from './ui.js?v=728222';
-import { save } from './quest.js?v=728222';
-import { urls, svNow, svTen } from './olsv.js?v=728222';
-import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS, olXp } from './oldata.js?v=728222';
-import { ogState } from './olgear.js?v=728222';
-import { powerOf } from './olluat.js?v=728222';
-import { vkInfo, outfitCode } from './olvk.js?v=728222';
-import { ofSetInfo } from './olforge.js?v=728222';
-import { titleByName, drawPlaque } from './oldanh.js?v=728222';
-import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=728222';
-import { extOf } from './olng.js?v=728222';
-import { HX } from './olx.js?v=728222';
-import { BK0, olSkI } from './olsk2.js?v=728222';
-import { skImg } from './olskfx.js?v=728222';
+import { KIN } from './hk.js?v=742025';
+import { Phong } from './olp2p.js?v=742025';
+import { W, H, bus, input, gfx } from './core.js?v=742025';
+import { addText } from './combat.js?v=742025';
+import { ui, note, FONT } from './ui.js?v=742025';
+import { save } from './quest.js?v=742025';
+import { urls, svNow, svTen } from './olsv.js?v=742025';
+import { OL_CLASSES, OL_SAFE, olSkills, OL_MAPS, olXp } from './oldata.js?v=742025';
+import { ogState } from './olgear.js?v=742025';
+import { powerOf } from './olluat.js?v=742025';
+import { vkInfo, outfitCode } from './olvk.js?v=742025';
+import { ofSetInfo } from './olforge.js?v=742025';
+import { titleByName, drawPlaque } from './oldanh.js?v=742025';
+import { Hero, drawHero, heroArt, topOf } from './olbot.js?v=742025';
+import { extOf } from './olng.js?v=742025';
+import { HX } from './olx.js?v=742025';
+import { BK0, olSkI } from './olsk2.js?v=742025';
+import { skImg } from './olskfx.js?v=742025';
 
 const G = () => KIN.__tldGame, T9 = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 export const NET = { ph: null, on: false, remotes: new Map(), chat: [], unread: 0, invites: [], party: { lead: '', mem: [] }, posT: 0, danhT: -1e9, st: null, h: new Map() };
@@ -140,7 +140,7 @@ export function netTick(game, dt) {
   if (p.combo !== CB) { if (p.combo && !p.dead) { const t = p.combo.tg || (KIN.__olGhimCan && KIN.__olGhimCan(game)) || gan(game, p); netAct(-1, 1, [t || { x: p.x + 70, y: p.y }]); } CB = p.combo; }
   NET.qT = (NET.qT || 0) - dt; if (NET.qT <= 0) { NET.qT = 2.5; if (NET.ph.pt) { const hp = Math.round(clamp(p.hp / Math.max(1, p.maxHp), 0, 1) * 100); if (hp !== NET.q0 || (NET.qn = (NET.qn || 0) + 1) > 5) { NET.q0 = hp; NET.qn = 0; toTeam('q', hp); } party(); } }
   // PK: đạn đánh thường của mình trúng người khác
-  if ((vdDoi() ?? (o.pk || tieuPk())) && !OL_SAFE[game.scene.id]) for (const pj of game.projectiles) { if (pj.owner !== p) continue; pj._pvp = pj._pvp || new Set(); for (const r of netActors(game)) { if (r.dead || pj._pvp.has(r.id) || !pvpOk(r)) continue; if (Math.hypot(r.x - pj.x, r.y - 40 - pj.y) < 40) { pj._pvp.add(r.id); KIN.__olPvpHit(r, (pj.dmg || 14) / 14); if (!pj.pierce) pj.life = 0; } } }
+  if ((vdDoi() ?? (o.pk || tieuPk() || voLuat())) && !OL_SAFE[game.scene.id]) for (const pj of game.projectiles) { if (pj.owner !== p) continue; pj._pvp = pj._pvp || new Set(); for (const r of netActors(game)) { if (r.dead || pj._pvp.has(r.id) || !pvpOk(r)) continue; if (Math.hypot(r.x - pj.x, r.y - 40 - pj.y) < 40) { pj._pvp.add(r.id); KIN.__olPvpHit(r, (pj.dmg || 14) / 14); if (!pj.pierce) pj.life = 0; } } }
   if (PX.v && (PX.t -= dt) <= 0) { for (const q of mates()) if (q.i.s === NET.ph.s) toOne(q.id, 'px', Math.round(PX.v)); PX.v = 0; } const n = Date.now(); NET.invites = NET.invites.filter(v => n - v.t < 30000);
 }
 const gan = (game, p) => { let b = null, bd = 420; for (const e of game.enemies) if (!e.dead && !e.friendly) { const q = Math.hypot(e.x - p.x, e.y - p.y); if (q < bd) { bd = q; b = e; } } return b; };
@@ -154,11 +154,13 @@ const safeB = b => { const M = { t: 40, crit: 40, pen: 40, dodge: 40, counter: 5
 
 // ---------- PK ----------
 const tieuPk = r => !!(KIN.__olTieuPk && KIN.__olTieuPk(r && r.id));   // đi buôn: thương nhân, cướp, hiệp sĩ đánh nhau ngoài thành không cần bật PK
+const voLuat = r => KIN.__olVlTuDo ? KIN.__olVlTuDo(r) : undefined;   // Vô Luật Thành: tự do đánh nhau, không cần bật PK (olvl.js)
 const tranPhe = r => KIN.__olTranPhe ? KIN.__olTranPhe(r) : undefined;   // chiến trường đánh chung (olquanx.js): true là địch, false là phe mình, undefined là không ở chiến trường
 const vdDoi = () => KIN.__olVdDoi ? KIN.__olVdDoi() : undefined;   // Võ Đài: mã người đang đấu với mình, '' là chưa vào hiệp, undefined là không ở Võ Đài
-export const pvpOk = r => tranPhe(r) !== undefined ? tranPhe(r) : vdDoi() !== undefined ? r.id === vdDoi() : tieuPk(r) || (NET.st.ol.pk && !isMate(r.id) && !cungBang(r.i) && !(NET.st.ol.dl && NET.st.ol.dl.id === r.id));   // đi buôn khác phe: cùng bang, cùng đội, đạo lữ cũng đánh nhau được
-const canPk = () => { const g = G(), v = vdDoi(); if (KIN.__olTran && KIN.__olTran(g)) return NET.on ? g : null; if (v !== undefined) return v && NET.on ? g : null; return NET.on && g && g.state && g.state.ol && (g.state.ol.pk || tieuPk()) && g.scene && !OL_SAFE[g.scene.id] && !(g._inst && !g._inst.pkNet) ? g : null; };
-KIN.__olPvpList = () => { const g = canPk(); return g ? netActors(g).filter(r => !r.dead && pvpOk(r)) : []; };
+export const pvpOk = r => tranPhe(r) !== undefined ? tranPhe(r) : vdDoi() !== undefined ? r.id === vdDoi() : tieuPk(r) || ((voLuat(r) ?? NET.st.ol.pk) && !isMate(r.id) && !cungBang(r.i) && !(NET.st.ol.dl && NET.st.ol.dl.id === r.id));   // đi buôn khác phe: cùng bang, cùng đội, đạo lữ cũng đánh nhau được
+const canPk = () => { const g = G(), v = vdDoi(); if (KIN.__olTran && KIN.__olTran(g)) return NET.on ? g : null; if (v !== undefined) return v && NET.on ? g : null; return NET.on && g && g.state && g.state.ol && (g.state.ol.pk || tieuPk() || voLuat()) && g.scene && !OL_SAFE[g.scene.id] && !(g._inst && !g._inst.pkNet) ? g : null; };
+// tuDong: linh thú, pháp bảo, tự đánh hỏi. Ở Vô Luật Thành mà chưa bật PK thì chúng chỉ nhắm người vừa giao đấu với mình (KIN.__olVuaDanhNhau: oldon.js), không tự gây sự với người qua đường
+KIN.__olPvpList = tuDong => { const g = canPk(); if (!g) return []; const L = netActors(g).filter(r => !r.dead && pvpOk(r)); return voLuat() && !NET.st.ol.pk && (tuDong || g.state.autoFight) ? L.filter(r => KIN.__olVuaDanhNhau && KIN.__olVuaDanhNhau(r.id)) : L; };
 
 // ---------- nhãn trên đầu + bấm chọn ----------
 export function drawNetLabels(ctx, game) {

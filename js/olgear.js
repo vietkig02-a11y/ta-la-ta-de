@@ -8,14 +8,14 @@
 //  · Cộng dồn từ trang bị: hồi máu, hồi chân khí, né đòn không quá 70%, mỗi chỉ số phần trăm khác không quá 80%
 // Ảnh: ol_eqs_<phái>.webp (đồ trường phái khóa nhân vật: 4 cột trường phái × mũ, áo, quần, vũ khí) · ol_eqsp.webp (giày, găng, nhẫn Sát Phạt) · ol_eqs1/2.webp (đồ trường phái chung, bậc thấp / cao)
 //      ol_eqc_<phái>.webp (đồ khóa phái, 10 cột ô × 6 hàng kiểu) · ol_eqd1/2.webp (đồ chung đặc biệt) · ol_eq_icons.webp (đồ chung thường).
-import { KIN } from './hk.js?v=728222';
-import { bus, assets } from './core.js?v=728222';
-import { addText } from './combat.js?v=728222';
-import { ui, toast, note, FONT } from './ui.js?v=728222';
-import { save } from './quest.js?v=728222';
-import { OL_CLASSES, OL_CLASS_IDS, olBranch } from './oldata.js?v=728222';
-import { roleOf, ROLE_OF, powerOf } from './olluat.js?v=728222';
-import { art } from './olart.js?v=728222';
+import { KIN } from './hk.js?v=742025';
+import { bus, assets } from './core.js?v=742025';
+import { addText } from './combat.js?v=742025';
+import { ui, toast, note, FONT } from './ui.js?v=742025';
+import { save } from './quest.js?v=742025';
+import { OL_CLASSES, OL_CLASS_IDS, olBranch } from './oldata.js?v=742025';
+import { roleOf, ROLE_OF, powerOf } from './olluat.js?v=742025';
+import { art } from './olart.js?v=742025';
 
 export const OG_SLOTS = [['vukhi', 'Vũ khí'], ['mu', 'Mũ'], ['ao', 'Y phục'], ['hoyen', 'Hộ uyển'], ['dai', 'Đai lưng'], ['quan', 'Hạ y'], ['giay', 'Giày'], ['daychuyen', 'Dây chuyền'], ['nhan', 'Nhẫn'], ['ngocboi', 'Ngọc bội']];
 // TRANG BỊ 2: bốn món mặc THÊM ngoài 10 món chính, lúc nào cũng có tác dụng, đổi bộ 1 ⇄ bộ 2 vẫn giữ nguyên, không tính vào các bộ 10 món, không khảm ngọc, không yếm phù (tranh: ol_eqt2.webp, 4 cột món × 4 hàng bậc)
@@ -106,7 +106,9 @@ export const ogTierOfLv = L => Math.max(1, Math.min(OG_T, Math.floor((L - 1) / 1
 export const ogCost = it => Math.ceil((1 + it.lv) * (1 + it.t / 4) * (it.lv >= 9 ? 1.6 : 1));
 export const ogGoldCost = it => Math.round(40 * (it.lv + 1) * (it.lv + 2) * (1 + it.t * 0.12));
 // bán cho cửa hàng: bạc theo bậc, phẩm, cấp cường hóa
-export const ogPrice = it => it.x2 ? 10 : Math.round((12 + 9 * it.t ** 1.7) * [1, 2.2, 5, 14, 45, 160][it.q] * (1 + 0.25 * (it.lv || 0)));
+export const ogGiaGoc = it => it.x2 ? 10 : Math.round((12 + 9 * it.t ** 1.7) * [1, 2.2, 5, 14, 45, 160][it.q] * (1 + 0.25 * (it.lv || 0)));   // giá trị thật của món đồ, để định giá ở chợ
+// giá cửa hàng thu lại (01/01/2027 hạ mạnh): đồ thường còn một nửa, đồ càng xịn càng nên treo chợ hoặc phân giải chứ đừng bán cho cửa hàng
+export const ogPrice = it => it.x2 ? 2 : Math.max(2, Math.round((12 + 9 * it.t ** 1.7) * [0.5, 0.9, 1.6, 3.2, 8, 20][it.q] * (1 + 0.1 * (it.lv || 0))));
 export const ogSalvage = it => it.x2 ? 1 + (it.lv || 0) : (it.q + 1) * (1 + Math.floor(it.t / 3)) + (it.lv || 0);
 // ---------- kiểu dáng và tên ----------
 // mặc lên người: bậc 1–2 kiểu 1 · 3–4 kiểu 2 · 5–6 kiểu 3 · 7–8 kiểu 4 · 9 trở lên kiểu 5 · đồ khóa phái phẩm Thiên: kiểu riêng của bộ đặc thù (kiểu 7)

@@ -3,20 +3,20 @@
 // · HỢP THÀNH: 3 món cùng bậc, cùng phẩm (không mặc, không khóa) → 1 món phẩm cao hơn
 // · PHÓ BẢN Ải Thử Luyện: 2 lượt mỗi ngày, 5 đợt quái theo cấp người chơi, đợt cuối có boss, giới hạn 5 phút
 // · ĐIỂM DANH 7 ngày + QUÀ ONLINE theo số phút chơi trong ngày
-import { gioSv, ngayK2 } from './olgio.js?v=728222';
-import { KIN } from './hk.js?v=728222';
-import { gemTru, gemGanKhoa } from './olkhoa.js?v=728222';
-import { soLan, nutSoLan, muaPhan } from './olmua.js?v=728222';
-import { cell } from './olart.js?v=728222';
-import { W, H, bus, assets } from './core.js?v=728222';
-import { addText, pfx } from './combat.js?v=728222';
-import { ui, button, toast, note, FONT } from './ui.js?v=728222';
-import { save } from './quest.js?v=728222';
-import { capTrum } from './olluat.js?v=728222';
-import { PNU, olExpNeed, olXp, olXpPt, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=728222';
-import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=728222';
-import { OF_MATS, ofMatIcon } from './olforge.js?v=728222';
-import { ogState, ogMake, ogGive, ogName, ogTierOfLv, OG_Q, OG_SLOTS, laThem } from './olgear.js?v=728222';
+import { gioSv, ngayK2 } from './olgio.js?v=742025';
+import { KIN } from './hk.js?v=742025';
+import { gemTru, gemGanKhoa } from './olkhoa.js?v=742025';
+import { soLan, nutSoLan, muaPhan } from './olmua.js?v=742025';
+import { cell } from './olart.js?v=742025';
+import { W, H, bus, assets } from './core.js?v=742025';
+import { addText, pfx } from './combat.js?v=742025';
+import { ui, button, toast, note, FONT } from './ui.js?v=742025';
+import { save } from './quest.js?v=742025';
+import { capTrum } from './olluat.js?v=742025';
+import { PNU, olExpNeed, olExpMoc, olXp, olXpPt, olCap, OL_MAPS, OL_ITEMS, olMobGold } from './oldata.js?v=742025';
+import { olState, olGainExp, spawnMob, olRefresh } from './online.js?v=742025';
+import { OF_MATS, ofMatIcon } from './olforge.js?v=742025';
+import { ogState, ogMake, ogGive, ogName, ogTierOfLv, OG_Q, OG_SLOTS, laThem } from './olgear.js?v=742025';
 
 const GOLD = '#d9b56a', INK = '#f3e9d2', DIM = '#b9ab8e';
 function text(ctx, s, x, y, sz = 16, col = INK, o = {}) { ctx.font = `${o.bold ? 'bold ' : ''}${sz}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = o.align || 'left'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 4; ctx.fillText(s, x, y, o.max); ctx.shadowBlur = 0; }
@@ -33,8 +33,8 @@ function frame(ctx, title, w = 940, h = 580) {
   return [x, y, w, h];
 }
 
-import { olBossOf } from './olquai.js?v=728222';
-import { pillOf } from './olvital.js?v=728222';
+import { olBossOf } from './olquai.js?v=742025';
+import { pillOf } from './olvital.js?v=742025';
 // =================== NGỌC ===================
 // v: giá trị theo cấp 1…5 (cộng thẳng, không ăn vào trần 80% của trang bị)
 export const GEMS = [
@@ -123,11 +123,12 @@ export const DG_SCALE = f => ({ hp: 1 + 0.15 * (f - 1), atk: 1 + 0.08 * (f - 1),
 const NHE = { hp: [0.7, 0.42], atk: [0.72, 0.5] };
 export const dgNhe = (L, boss) => { const k = Math.max(0, Math.min(1, (70 - L) / 15)), i = boss ? 1 : 0; return { hp: 1 - (1 - NHE.hp[i]) * k, atk: 1 - (1 - NHE.atk[i]) * k }; };
 export const DG_ITEMS = {
-  thu_lua: { name: 'Lừa thồ', desc: 'Chở 6 viên ngọc, đi nhanh nhất trong ba loài. Dùng: thú hiện ra ngay bên cạnh. Dùng lần nữa: cất đi, đang chở hàng thì hàng rơi ra đất. Trúng 150 đòn thì gục, mất con thú.', col: [236, 196, 120], th: 0 },
-  thu_lacda: { name: 'Lạc đà thồ', desc: 'Chở 12 viên ngọc. Dùng: thú hiện ra ngay bên cạnh. Dùng lần nữa: cất đi, đang chở hàng thì hàng rơi ra đất. Trúng 150 đòn thì gục, mất con thú.', col: [240, 180, 90], th: 1 },
-  thu_bo: { name: 'Bò rừng thồ', desc: 'Chở 24 viên ngọc, đi chậm nhất. Dùng: thú hiện ra ngay bên cạnh. Dùng lần nữa: cất đi, đang chở hàng thì hàng rơi ra đất. Trúng 150 đòn thì gục, mất con thú.', col: [226, 150, 80], th: 2 },
+  thu_lua: { name: 'Lừa thồ', desc: 'Chở 6 viên ngọc, đi nhanh nhất trong ba loài. Dùng: thú hiện ra bên cạnh, sống tối đa 30 phút, trúng 150 đòn thì gục, không tự hồi máu. Đang có thú mà dùng lần nữa: con cũ biến mất, hàng rơi ra; dùng tiếp thì con mới hiện ra và tự hút hàng lên lưng.', col: [236, 196, 120], th: 0 },
+  thu_lacda: { name: 'Lạc đà thồ', desc: 'Chở 12 viên ngọc. Dùng: thú hiện ra bên cạnh, sống tối đa 30 phút, trúng 150 đòn thì gục, không tự hồi máu. Đang có thú mà dùng lần nữa: con cũ biến mất, hàng rơi ra; dùng tiếp thì con mới hiện ra và tự hút hàng lên lưng.', col: [240, 180, 90], th: 1 },
+  thu_bo: { name: 'Bò rừng thồ', desc: 'Chở 24 viên ngọc, đi chậm nhất. Dùng: thú hiện ra bên cạnh, sống tối đa 30 phút, trúng 150 đòn thì gục, không tự hồi máu. Đang có thú mà dùng lần nữa: con cũ biến mất, hàng rơi ra; dùng tiếp thì con mới hiện ra và tự hút hàng lên lưng.', col: [226, 150, 80], th: 2 },
+  vebuon: { name: 'Vé đi buôn', desc: 'Có vé trong hành trang thì chuyến bán hàng kế tiếp nhận gấp đôi bạc, mỗi chuyến trừ một vé. Dùng được cho cả Thương Nhân và Cướp. Đổi ở Kỳ Trân Các hoặc nhận khi đánh Yêu Đế.', col: [255, 214, 120], bu: 9 },
   vbr: { name: 'Vạn Bảo Rương', desc: 'Mở ra một món trang bị đúng cấp: 50% Huyền phẩm, 33% Địa phẩm, 17% Thiên phẩm, 40% không khóa. Nhận từ các hoạt động lớn, Yêu Đế, tán thưởng, Kỳ Trân Các và cửa hàng điểm.', col: [255, 205, 100], sh: 'olu_ruong', c: 1 },
-  ngodao: { name: 'Ngộ Đạo Đan', desc: 'Dùng: nhận ngay 10% kinh nghiệm của cấp hiện tại. Chỉ rơi trong Phó bản.', col: [255, 210, 90], ic: 0 },
+  ngodao: { name: 'Ngộ Đạo Đan', desc: 'Dùng: nhận ngay một lượng kinh nghiệm lớn theo cấp hiện tại (cấp càng cao càng nhiều). Chỉ rơi trong Phó bản.', col: [255, 210, 90], ic: 0 },
   taytuy: { name: 'Tẩy Tủy Đan', desc: 'Dùng: +2 điểm tiềm năng (cả đời tối đa 25 viên). Chỉ rơi trong Phó bản.', col: [150, 230, 240], ic: 1 },
   tllenh: { name: 'Thí Luyện Lệnh', desc: 'Đổi Phượng Vũ, Đá may mắn, Ngộ Đạo Đan hoặc trang bị Địa phẩm ở bảng Phó bản.', col: [225, 175, 95], ic: 2 },
   bcve: { name: 'Mảnh Bản Đồ Bí Cảnh', desc: 'Hết hai chuyến trong ngày, mỗi mảnh cho thêm một chuyến Thám Hiểm Bí Cảnh. Rơi từ trùm bí cảnh, đổi bằng danh vọng hoặc sát nghiệp.', col: [150, 225, 200], dao: 15 },
@@ -139,6 +140,7 @@ export function dgItemIcon(ctx, id, x, y, s) {
   ctx.fillStyle = 'rgba(16,11,8,0.92)'; ctx.beginPath(); ctx.roundRect(x, y, s, s, 7); ctx.fill();
   const gr = ctx.createRadialGradient(x + s / 2, y + s / 2, 1, x + s / 2, y + s / 2, s * 0.55); gr.addColorStop(0, `rgba(${c},0.35)`); gr.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = gr; ctx.fillRect(x, y, s, s);
   if (M.th != null) cell(ctx, 'olu_thule', 3, 2, M.th, x + s / 2, y + s / 2, s - 2);
+  else if (M.bu != null) cell(ctx, 'olu_buon', 4, 3, M.bu, x + s / 2, y + s / 2, s - 2);
   else if (M.sh) cell(ctx, M.sh, 4, 2, M.c, x + s / 2, y + s / 2, s * 1.22);
   else if (M.dao != null) cell(ctx, 'olu_dao', 4, 4, M.dao, x + s / 2, y + s / 2, s - 4);
   else if (im && im.width > M.ic * 128) ctx.drawImage(im, M.ic * 128, 0, 128, 128, x + 2, y + 2, s - 4, s - 4);
@@ -146,8 +148,8 @@ export function dgItemIcon(ctx, id, x, y, s) {
   ctx.strokeStyle = `rgba(${c},0.85)`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x + 1, y + 1, s - 2, s - 2, 7); ctx.stroke();
 }
 export function useDgItem(game, id) {
-  const st = game.state, o = olState(st); if (id.startsWith('thu_')) return KIN.__olDungThu(game, id.slice(4)); if (!(o.items[id] > 0)) return;
-  if (id === 'ngodao') { if (o.lv >= olCap(o) && o.exp >= olExpNeed(o.lv)) { toast('Kinh nghiệm đã đầy, hãy đột phá trước.', false); return; } o.items[id]--; olGainExp(game, Math.round(olExpNeed(o.lv) * 0.1)); bus.emit('sfx', 'hoc_chieu'); }
+  const st = game.state, o = olState(st); if (id.startsWith('thu_')) return KIN.__olDungThu(game, id.slice(4)); if (!(o.items[id] > 0)) return; if (id === 'vebuon') return toast('Vé tự dùng khi bán hàng đi buôn: chuyến đó nhận gấp đôi bạc.', true);
+  if (id === 'ngodao') { if (o.lv >= olCap(o) && o.exp >= olExpNeed(o.lv)) { toast('Kinh nghiệm đã đầy, hãy đột phá trước.', false); return; } o.items[id]--; olGainExp(game, Math.round(olExpMoc(o.lv) * 0.1)); bus.emit('sfx', 'hoc_chieu'); }
   else if (id === 'taytuy') { if ((o.tayTuy || 0) >= 25) { toast('Đã dùng đủ 25 viên Tẩy Tủy Đan.', false); return; } o.items[id]--; o.tayTuy = (o.tayTuy || 0) + 1; o.pts += 2; olRefresh(game); toast(`+2 điểm tiềm năng (${o.tayTuy}/25)`, true); bus.emit('sfx', 'hoc_chieu'); }
   save(st);
 }
@@ -163,7 +165,7 @@ function matDrop(st, id, x, y) {
 bus.on('enemy_dead', ({ e }) => {
   const game = G(); if (!game || !game._dg || !e || !e._dgMob || e._dgPaid) return; e._dgPaid = true;
   const st = game.state, o = olState(st), k = e.olKind || 'mob', R = Math.random;
-  if (k !== 'boss') { const v = olXp(o, olExpNeed(o.lv) * DG.expPct); olGainExp(game, v, true); addText(e.x, e.y - 172, `+${fmt(v)} kinh nghiệm`, '#c9f3ff', 14); }
+  if (k !== 'boss') { const v = olXp(o, olExpMoc(o.lv) * DG.expPct); olGainExp(game, v, true); addText(e.x, e.y - 172, `+${fmt(v)} kinh nghiệm`, '#c9f3ff', 14); }
   if (k === 'boss') { dgDrop(st, 'tllenh', 8, e.x - 50, e.y); dgDrop(st, 'ngodao', 1, e.x, e.y + 20); dgDrop(st, 'taytuy', 1, e.x + 50, e.y); matDrop(st, 'da_mm', e.x + 90, e.y + 10); dgDrop(st, 'phuongvu', 2, e.x - 90, e.y + 16); }
   else if (k === 'elite') { if (R() < 0.3) dgDrop(st, 'phuongvu', 1, e.x - 56, e.y + 14); if (R() < 0.6) dgDrop(st, 'tllenh', 1 + (R() < 0.5 ? 1 : 0), e.x - 30, e.y); if (R() < 0.25) dgDrop(st, 'ngodao', 1, e.x + 30, e.y); if (R() < 0.1) dgDrop(st, 'taytuy', 1, e.x, e.y + 20); if (R() < 0.3) matDrop(st, 'da_mm', e.x + 50, e.y + 10); }
   else { if (R() < 0.015) dgDrop(st, 'phuongvu', 1, e.x - 46, e.y + 12); if (R() < 0.25) dgDrop(st, 'tllenh', 1, e.x - 24, e.y); if (R() < 0.025) dgDrop(st, 'ngodao', 1, e.x + 24, e.y); if (R() < 0.012) dgDrop(st, 'taytuy', 1, e.x, e.y + 18); if (R() < 0.04) matDrop(st, 'da_mm', e.x + 40, e.y); if (R() < 0.008) matDrop(st, 'bua_bh', e.x - 40, e.y); }
@@ -196,7 +198,7 @@ function dgEnd(game, win) {
   for (const e of game.enemies) if (e.group === 'ol') e.dead = true, e.deadT = 9;
   const floor = win ? DG.floors : Math.max(0, D.wave - 1); dg.top = Math.max(dg.top || 0, floor);
   if (win) { bus.emit('ol_dg_win');
-    const exp = olXp(o, olExpNeed(o.lv) * 0.1), gold = dgGold(o.lv), stone = 20;
+    const exp = olXp(o, olExpMoc(o.lv) * 0.1), gold = dgGold(o.lv), stone = 20;
     o.gold += Math.round(gold * (KIN.__olPetGold ? KIN.__olPetGold(o) : 1)); ogState(st).stone += stone; const gems = [randGem(o.lv >= 18 ? 2 : 1), randGem(o.lv >= 18 ? 2 : 1), randGem(1)]; gems.forEach(k => giveGem(st, k));
     const it = ogMake(st, null, ogTierOfLv(o.lv), Math.random() < 0.25 ? 4 : 3); ogGive(game, it, p.x, p.y); o.items.tllenh = (o.items.tllenh || 0) + 10; o.items.phuongvu = (o.items.phuongvu || 0) + 1; o.items.thanmoc = (o.items.thanmoc || 0) + 6;
     olGainExp(game, exp); const used = Math.round(DG.time - D.t); dg.best = dg.best ? Math.min(dg.best, used) : used;
@@ -250,7 +252,7 @@ export function dgBody(ctx, game, x, y, w) {
   const L = [
     'Một mình vượt 10 tầng trong Luận Võ Đài. Tầng sau mạnh hơn tầng trước (máu, công, thủ).',
     `Quái cấp ${o.lv}: ${m.mobs.slice(0, 3).map(x => x[1]).join(', ')}… · tầng 10 có ${(m.boss || olBossOf(o.lv))[1]} trấn ải.`,
-    `Mỗi quái hạ được: +${fmt(olXp(o, olExpNeed(o.lv) * DG.expPct))} kinh nghiệm (${olXpPt(DG.expPct, o.lv)} cấp hiện tại). Đồ rơi nhiều hơn ngoài bãi.`,
+    `Mỗi quái hạ được: +${fmt(olXp(o, olExpMoc(o.lv) * DG.expPct))} kinh nghiệm (${olXpPt(DG.expPct, o.lv)} cấp hiện tại). Đồ rơi nhiều hơn ngoài bãi.`,
     'Chỉ trong phó bản: Phượng Vũ, Ngộ Đạo Đan, Tẩy Tủy Đan, Thí Luyện Lệnh. Giới hạn 10 phút, gục ngã có thể hồi sinh đi tiếp.',
     `Thưởng đủ 10 tầng: +${olXpPt(0.1, o.lv)} kinh nghiệm, ${fmt(dgGold(o.lv))} bạc, 20 đá, 3 ngọc, 10 lệnh, 1 Phượng Vũ, 1 trang bị Huyền/Địa phẩm.`,
   ];

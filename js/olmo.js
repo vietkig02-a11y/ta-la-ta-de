@@ -4,15 +4,15 @@
 //  · Trong lúc gục: kéo màn hình (hoặc nút di chuyển, W A S D) để đưa mắt đi khắp bản đồ. Bấm "Hồi sinh" mới hiện bảng hồi sinh (olsinh.js)
 //  Tranh: olu_bia (4 khung lửa × 2 hàng: bia đá, bia ma)
 // ============================================================
-import { KIN } from './hk.js?v=728222';
-import { W, H, bus, input, gfx } from './core.js?v=728222';
-import { ui, button } from './ui.js?v=728222';
-import { addFx } from './combat.js?v=728222';
-import { panel, txt, DIM } from './olui.js?v=728222';
-import { art, cell } from './olart.js?v=728222';
-import { HX } from './olx.js?v=728222';
-import { olBranch } from './oldata.js?v=728222';
-import { netActors } from './olnet.js?v=728222';
+import { KIN } from './hk.js?v=742025';
+import { W, H, bus, input, gfx } from './core.js?v=742025';
+import { ui, button } from './ui.js?v=742025';
+import { addFx } from './combat.js?v=742025';
+import { panel, txt, DIM } from './olui.js?v=742025';
+import { art, cell } from './olart.js?v=742025';
+import { HX } from './olx.js?v=742025';
+import { olBranch } from './oldata.js?v=742025';
+import { netActors } from './olnet.js?v=742025';
 
 const G = () => KIN.__tldGame, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const MOC = 0.7, GIU = 16000, DAU = { duel: 1, vodai: 1, tamma: 1, thi: 1 }, RONG = 128;   // gục bao lâu thì bia mọc · bia của đạo hữu máy đứng bao lâu · bề ngang bia
@@ -22,7 +22,7 @@ function dung(a) {
   const q = { a, x: a.x, y: a.y, ma: maCua(a), n: tenCua(a), t: now(), het: 0, xa: !!a.isRemote }; L.push(q); if (L.length > 14) { const i = L.findIndex(z => !z.a.isPlayer && z !== q); if (i >= 0) L.splice(i, 1); }
   art('olu_bia'); if (!gfx.many || a.isPlayer) addFx('mist', q.x, q.y - 12, { life: 0.7 }); if (a.isPlayer) { addFx('shock', q.x, q.y, { life: 0.5, R: 90, col: q.ma ? [220, 60, 160] : [150, 200, 235], world: true }); bus.emit('sfx', { n: 'bia_mo', v: 0.9 }); } return q;
 }
-const xet = a => { if (a.dead && a.deadT > MOC && !a._mo && !a.hidden) a._mo = dung(a); };
+const xet = a => { if (a.dead && a.deadT > MOC && !a._mo && !a.hidden && !a.nb) a._mo = dung(a); };   // nb: nhân bản trên đường buôn, tan thành khói
 // ---------- ĐƯA MẮT QUAN SÁT ----------
 const huong = () => { const j = KIN.__joy; if (j && (j[0] || j[1])) return j; const k = (a, b) => input.down(a) || input.down(b) ? 1 : 0, x = k('d', 'arrowright') - k('a', 'arrowleft'), y = k('s', 'arrowdown') - k('w', 'arrowup'); return x || y ? [x, y] : null; };
 const ranh = () => !ui.panel && !ui.menu && !ui.map && !ui.dialog && !ui.ask;

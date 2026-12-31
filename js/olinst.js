@@ -4,38 +4,38 @@
 //  · Đăng Tiên Lộ: 100 tầng, leo dần lên 5 đài     · Bang chiến: 3 linh kỳ, hai phe giao tranh
 //  Đồng đội và đối thủ là người chơi thật (olcung.js, oltithi.js, olwarx.js); lúc bật bot thì thêm người luyện võ do máy điều khiển (olbot.js).
 // ============================================================
-import { gioSv, ngayK } from './olgio.js?v=728222';
-import { KIN } from './hk.js?v=728222';
-import { warPoint, bangRank } from './olquay.js?v=728222';
-import { petGold, PIDS, OPET } from './olpetd.js?v=728222';
-import { drawMark, boomMark, klMark, klTick, klBlast, KL_T } from './olketlieu.js?v=728222';
-import { W, H, bus, assets, gfx } from './core.js?v=728222';
-import './data.js?v=728222';
-import { addText, addFx, pfx, fx } from './combat.js?v=728222';
-import { ui, button, toast, note, portrait } from './ui.js?v=728222';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=728222';
-import { cell, cover } from './olart.js?v=728222';
-import { save } from './quest.js?v=728222';
-import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpNeed, olXp, olXpPt, olDp, olMobGold } from './oldata.js?v=728222';
-import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=728222';
-import { spawnMob, olGainExp, olStats } from './online.js?v=728222';
-import { vitalRevive } from './olvital.js?v=728222';
-import { giveGem, randGem, gemName, DG_ITEMS, dgBody } from './olextra.js?v=728222';
-import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=728222';
-import { OF_MATS } from './olforge.js?v=728222';
-import { spreadPoints, walkable } from './olnav.js?v=728222';
-import { olBossOf, OL_LOAI } from './olquai.js?v=728222';
-import { askReset } from './olreset.js?v=728222';
-import { thuDuoc } from './olgg.js?v=728222';
-import { PB_MATS } from './olphapbao.js?v=728222';
-import { skCast, skPreload, skPreloadFar, skTrim, skImg } from './olskfx.js?v=728222';
-import { olFxClear } from './olfx.js?v=728222';
-import { lootAll } from './olloot.js?v=728222';
-import { Hero, heroOf, botAt, botFit, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=728222';
-import { OL_BOT, coBot } from './olcfg.js?v=728222';
-import { drawPlaque, TB } from './oldanh.js?v=728222';
-import { drawBossTab, drawWbTab } from './olboss.js?v=728222';
-import { wbList } from './olbao.js?v=728222';
+import { gioSv, ngayK } from './olgio.js?v=742025';
+import { KIN } from './hk.js?v=742025';
+import { warPoint, bangRank } from './olquay.js?v=742025';
+import { petGold, PIDS, OPET } from './olpetd.js?v=742025';
+import { drawMark, boomMark, klMark, klTick, klBlast, KL_T } from './olketlieu.js?v=742025';
+import { W, H, bus, assets, gfx } from './core.js?v=742025';
+import './data.js?v=742025';
+import { addText, addFx, pfx, fx } from './combat.js?v=742025';
+import { ui, button, toast, note, portrait } from './ui.js?v=742025';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=742025';
+import { cell, cover } from './olart.js?v=742025';
+import { save } from './quest.js?v=742025';
+import { OL_MAPS, OL_SAFE, OL_CLASSES, olExpMoc, olXp, olXpPt, olDp, olMobGold, OL_ITEMS } from './oldata.js?v=742025';
+import { ogMake, ogGive, ogState, ogTierOfLv, ogName, OG_Q } from './olgear.js?v=742025';
+import { spawnMob, olGainExp, olStats } from './online.js?v=742025';
+import { vitalRevive } from './olvital.js?v=742025';
+import { giveGem, randGem, gemName, DG_ITEMS, dgBody } from './olextra.js?v=742025';
+import { giveMat, OL_MATS, OL_MATS2 } from './olbreak.js?v=742025';
+import { OF_MATS } from './olforge.js?v=742025';
+import { spreadPoints, walkable } from './olnav.js?v=742025';
+import { olBossOf, OL_LOAI } from './olquai.js?v=742025';
+import { askReset } from './olreset.js?v=742025';
+import { thuDuoc } from './olgg.js?v=742025';
+import { PB_MATS } from './olphapbao.js?v=742025';
+import { skCast, skPreload, skPreloadFar, skTrim, skImg } from './olskfx.js?v=742025';
+import { olFxClear } from './olfx.js?v=742025';
+import { lootAll } from './olloot.js?v=742025';
+import { Hero, heroOf, botAt, botFit, teamOf, autoTeam, teamToggle, BANGS, powerOf, rng, inspectBot } from './olbot.js?v=742025';
+import { OL_BOT, coBot } from './olcfg.js?v=742025';
+import { drawPlaque, TB } from './oldanh.js?v=742025';
+import { drawBossTab, drawWbTab } from './olboss.js?v=742025';
+import { wbList } from './olbao.js?v=742025';
 
 const G = () => KIN.__tldGame, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN');
 const lazy = n => { const im = assets.real(n); if (!im && !lazy[n]) { lazy[n] = 1; assets.lazy(n).catch(() => { lazy[n] = 0; }); } return im; };
@@ -49,17 +49,18 @@ export function actState(o) { const d = today(); if (!o.act || o.act.day !== d) 
 // ---------- thưởng ----------
 export function reward(game, R) {
   const st = game.state, o = st.ol, p = game.player, L = [], add = (s, c) => L.push([s, c || INK]);
-  if (R.exp) { const v = olXp(o, olExpNeed(o.lv) * R.exp); olGainExp(game, v, true); add(`+${fmt(v)} kinh nghiệm`, '#9fe6ff'); }
+  if (R.exp) { const v = olXp(o, olExpMoc(o.lv) * R.exp); olGainExp(game, v, true); add(`+${fmt(v)} kinh nghiệm`, '#9fe6ff'); }
   if (R.gold) { const v = Math.round(R.gold * petGold(o)); o.gold += v; add(`+${fmt(v)} bạc`, '#ffd76a'); }
   if (R.stone) { ogState(st).stone += Math.round(R.stone); add(`+${Math.round(R.stone)} đá cường hóa`, '#bfe3ff'); }
   for (const [k, n] of Object.entries(R.mats || {})) if (n >= 1) { giveMat(game, k, Math.floor(n)); add(`+${Math.floor(n)} ${MATN[k]}`, '#e6c2ff'); }
-  for (const [k, n] of Object.entries(R.items || {})) { o.items[k] = (o.items[k] || 0) + n; add(`+${n} ${(OF_MATS[k] || DG_ITEMS[k] || PB_MATS[k] || { name: k }).name}`, '#ffe9b0'); }
+  for (const [k, n] of Object.entries(R.items || {})) { o.items[k] = (o.items[k] || 0) + n; add(`+${n} ${(OF_MATS[k] || DG_ITEMS[k] || PB_MATS[k] || OL_ITEMS[k] || { name: k }).name}`, '#ffe9b0'); }
   for (let i = 0; i < (R.gems || 0); i++) { const k = randGem(R.gemL || 1); giveGem(st, k); add(`+1 ${gemName(k)}`, '#d9b0ff'); }
   for (const q of R.gear || []) { const it = ogMake(st, null, ogTierOfLv(o.lv), q); ogGive(game, it, p.x, p.y); add(`${ogName(it)} · ${OG_Q[q].name} phẩm`, OG_Q[q].col); }
   if (R.cong && o.bang) { o.bang.cong = (o.bang.cong || 0) + R.cong; add(`+${R.cong} cống hiến bang`, '#9fe68a'); }
   if (R.bexp && KIN.__olBangGain) KIN.__olBangGain(game, R.bexp, R.fund || 0);
   save(st); return L;
 }
+KIN.__olThuong = reward;
 
 const big = (game, k, d) => KIN.__olBig ? KIN.__olBig(game, k, d) : [];   // vật liệu nghề ẩn, thế lực, nội công (olng.js)
 

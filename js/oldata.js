@@ -1,7 +1,7 @@
 // DỮ LIỆU BẢN ONLINE — game riêng, không dùng bất kỳ chỉ số / công pháp / cảnh giới sức mạnh nào của bản cốt truyện.
 // Thiết kế theo lối Hiệp Sĩ Online: chọn hệ khi tạo nhân vật, đánh quái lấy kinh nghiệm, lên cấp được điểm tiềm năng + điểm kỹ năng,
 // nhiệm vụ chính dẫn đường tới cấp 30, cấp 31–100 luyện ở các vùng trên cao. Tên cảnh giới chỉ là danh hiệu theo cấp. Model/hiệu ứng tạm mượn của bản cốt truyện.
-import { OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=728222';
+import { OL_BOSS, OL_WBOSS, quaiOf } from './olquai.js?v=742025';
 const NUM = ['nhất', 'nhị', 'tam', 'tứ', 'ngũ', 'lục', 'thất', 'bát', 'cửu'];
 export const OL_MAXLV = 100, OL_CAP1 = 50, OL_CAP2 = 90;   // cấp 50 độ kiếp vào Tiên Thiên (tu tới 90) · cấp 90 Đăng Tiên Kiếp vào Địa Tiên (tu tới 100)
 export const OL_DP = { atk: 1.35, hp: 1.4, mp: 1.3, def: 1.35, crit: 4, pts: 30 };   // thưởng chỉ số cơ bản sau đột phá
@@ -19,13 +19,19 @@ export const olStage = lv => Math.floor(lv / 10);          // 1–9 Phàm thể 
 export const olTitle = lv => lv > OL_CAP2 ? `Địa Tiên ${NUM[Math.min(8, Math.floor((lv - 91) * 0.9))]} trọng` : lv > 68 ? `Tông Sư ${NUM[Math.min(8, Math.floor((lv - 69) * 9 / 22))]} trọng` : lv > OL_CAP1 ? `Tiên Thiên ${NUM[Math.min(8, Math.floor((lv - OL_CAP1 - 1) / 2))]} trọng` : OL_STAGE(olStage(lv));
 // kinh nghiệm cần để lên từ cấp L → L+1 (từ cấp 36 tăng mạnh), và kinh nghiệm quái cấp L
 const need60 = L => { const b = 60 * L ** 1.6 + 40; return L <= 35 ? b : b * 2 * 1.12 ** (L - 36); };
-export const olExpNeed = L => Math.round(L <= 60 ? need60(L) : need60(60) * 1.038 ** (L - 60) * (L / 60) ** 1.6);   // sau cấp 60 tăng đều, không dựng đứng
+export const olExpGoc = L => L <= 60 ? need60(L) : need60(60) * 1.038 ** (L - 60) * (L / 60) ** 1.6;   // mức gốc (trước 01/01/2027): sau cấp 60 tăng đều, không dựng đứng
+// nhân thêm lên mức gốc: cấp 30–49 ×2 → ×3,5 · cấp 50–90 ×4,5 → ×6,5 · cấp 91–99 ×14 → ×22. Muốn lên cấp nhanh hay chậm hơn thì sửa dòng này VÀ dòng y hệt trong server/src/kiem.js
+export const olExpHe = L => L < 30 ? 1 : L < 50 ? 2 + 1.5 * (L - 30) / 19 : L <= 90 ? 4.5 + 2 * (L - 50) / 40 : 14 + 8 * Math.min(1, (L - 91) / 8);
+export const olExpNeed = L => Math.round(olExpGoc(L) * olExpHe(L));
+export const olExpMoc = L => olExpGoc(L) * Math.sqrt(olExpHe(L));   // mốc để tính thưởng "phần trăm một cấp" của hoạt động, phó bản: tăng theo nhưng chậm hơn lượng cần
 // từ cấp 50 trở xuống kinh nghiệm NHẬN được ít đi: cấp 1–35 còn 40%, từ cấp 36 mỗi cấp thêm 2%, cấp 50 còn 70% · trên cấp 50 nhận đủ. Muốn chỉnh nhanh chậm chỉ sửa hàm này.
 export const olGiam = L => L > OL_CAP1 ? 1 : 0.4 + Math.max(0, L - 35) * 0.02;
 export const olXp = (o, v) => v > 0 ? Math.max(1, Math.round(v * olGiam(o.lv))) : 0;
-export const olXpPt = (k, L) => `${(Math.round(k * olGiam(L) * 1000) / 10).toLocaleString('vi-VN')}%`;   // phần trăm của một cấp, để hiện trên bảng
+export const olXpPt = (k, L) => { const v = k * olGiam(L) / Math.sqrt(olExpHe(L)) * 100; return `${(v >= 1 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100).toLocaleString('vi-VN')}%`; };   // thưởng k mốc (olExpMoc) là bao nhiêu phần trăm của một cấp, để hiện trên bảng
 export const olMobExp = L => Math.round((10 + 4 * L + 0.25 * L * L) * (L > 60 ? 1.035 ** (L - 60) : 1));
 export const olMobGold = L => Math.round(3 + 1.6 * L + 0.12 * Math.max(0, L - 30) ** 2);   // từ cấp 30 bạc tăng nhanh: đủ nuôi yếm phù, vòng quay
+// bạc rơi từ quái khi luyện cấp chỉ còn từng này phần của olMobGold (01/01/2027): cấp thấp còn 60% để đủ mua đan, từ cấp 40 còn 30%
+export const olBacK = L => L <= 15 ? 0.6 : L >= 40 ? 0.3 : 0.6 - 0.3 * (L - 15) / 25;
 // chỉ số quái, boss: olluat.js
 export const OL_RULE = { ptsLv: 5, skLv: 2, potCd: 1.2 };
 
@@ -370,9 +376,9 @@ export const OL_ITEMS = {
   mp4: { name: 'Long Tức Đan', desc: 'Hồi dần 2.500 chân khí trong 3 giây', k: 'mp', mp: 2500, lv: 40, price: 200, col: [90, 140, 255], im: 'olu_dan3', ic: 9, glow: [120, 170, 255] },
   mp5: { name: 'Tinh Hà Đan', desc: 'Hồi dần 5.000 chân khí trong 3 giây', k: 'mp', mp: 5000, lv: 60, price: 320, col: [130, 170, 255], im: 'olu_dan3', ic: 10, glow: [160, 190, 255] },
   mp6: { name: 'Thái Hư Ngưng Thần Đan', desc: 'Hồi dần 10.000 chân khí trong 3 giây', k: 'mp', mp: 10000, lv: 80, price: 480, col: [190, 170, 255], im: 'olu_dan3', ic: 11, glow: [200, 190, 255] },
-  dbl: { name: 'Song Bội Kinh Nghiệm Đan', desc: 'Kinh nghiệm đánh quái ×2 trong 30 phút (cộng dồn thời gian)', k: 'dbl', lv: 1, price: 600, col: [255, 210, 90], im: 'olu_dan3', ic: 12, glow: [255, 220, 120] },
-  tayta: { name: 'Tẩy Tiềm Năng Đan', desc: 'Hoàn lại toàn bộ điểm tiềm năng đã cộng để cộng lại từ đầu', k: 'tayta', lv: 1, price: 6000, col: [150, 235, 200], im: 'olu_dan2', ic: 0, nb: 1, glow: [170, 240, 210] },
-  tayky: { name: 'Tẩy Kỹ Năng Đan', desc: 'Hoàn lại toàn bộ điểm kỹ năng, được chọn lại chính đạo hoặc ma đạo', k: 'tayky', lv: 1, price: 6000, col: [190, 160, 255], im: 'olu_dan2', ic: 1, nb: 1, glow: [170, 140, 255] },
+  dbl: { name: 'Song Bội Kinh Nghiệm Đan', desc: 'Kinh nghiệm đánh quái ×2 trong 30 phút (cộng dồn thời gian). Đổi bằng tiên thạch ở Kỳ Trân Các', k: 'dbl', lv: 1, tt: 2, col: [255, 210, 90], im: 'olu_dan3', ic: 12, glow: [255, 220, 120] },
+  tayta: { name: 'Tẩy Tiềm Năng Đan', desc: 'Hoàn lại toàn bộ điểm tiềm năng đã cộng để cộng lại từ đầu', k: 'tayta', lv: 1, tt: 2, col: [150, 235, 200], im: 'olu_dan2', ic: 0, nb: 1, glow: [170, 240, 210] },
+  tayky: { name: 'Tẩy Kỹ Năng Đan', desc: 'Hoàn lại toàn bộ điểm kỹ năng để cộng lại từ đầu', k: 'tayky', lv: 1, tt: 2, col: [190, 160, 255], im: 'olu_dan2', ic: 1, nb: 1, glow: [170, 140, 255] },
 };
 // nhịp hồi phục: hồi tự nhiên mỗi 5 giây; thoát chiến sau 5 giây không giao chiến; trong thành và lúc đả tọa hồi mỗi giây
 export const OL_VITAL = { tick: 5, outT: 5, potT: 3, potCd: 3, outHp: 0.03, outMp: 0.04, townP: 0.04, sitP: 0.03, basicMp: 0.015, revive: 0.5 };

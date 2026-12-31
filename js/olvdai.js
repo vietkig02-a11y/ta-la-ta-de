@@ -13,27 +13,27 @@
 //  · Bảng điểm chung: dữ liệu giữ lại trên máy chủ, khóa 'vd<mùa>'. Thêm một ít đạo hữu máy cho bảng khỏi trống, điểm của họ cũng thắng thua theo đúng luật trên
 //  · Áo nghề không vào được (olnghe.js)
 // ============================================================
-import { gioSv } from './olgio.js?v=728222';
-import { KIN } from './hk.js?v=728222';
-import { W, H, bus, gfx } from './core.js?v=728222';
-import { SCENES } from './data.js?v=728222';
-import { addFx, pfx } from './combat.js?v=728222';
-import { ui, button, toast, note, portrait, FONT } from './ui.js?v=728222';
-import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=728222';
-import { save } from './quest.js?v=728222';
-import { thuDuoc } from './olgg.js?v=728222';
-import { art } from './olart.js?v=728222';
-import { label } from './nhe.js?v=728222';
-import { HX } from './olx.js?v=728222';
-import { OL_CLASSES } from './oldata.js?v=728222';
-import { skPreload, skPreloadFar } from './olskfx.js?v=728222';
-import { instKit, reward } from './olinst.js?v=728222';
-import { Hero, Wander, heroOf, botFit, nameOf, rng, topOf, inspectBot } from './olbot.js?v=728222';
-import { OL_BOT, coBot } from './olcfg.js?v=728222';
-import { NET, netOn, onNet, toOne, toFast, toHere, peers, peer, myId, phong, nguoiAo, mates, moi } from './olnet.js?v=728222';
-import { pbmIcon } from './olphapbao.js?v=728222';
-import { dgItemIcon } from './olextra.js?v=728222';
-import { askBox } from './olbao.js?v=728222';
+import { gioSv } from './olgio.js?v=742025';
+import { KIN } from './hk.js?v=742025';
+import { W, H, bus, gfx } from './core.js?v=742025';
+import { SCENES } from './data.js?v=742025';
+import { addFx, pfx } from './combat.js?v=742025';
+import { ui, button, toast, note, portrait, FONT } from './ui.js?v=742025';
+import { panel, txt, gbar, GOLD, INK, DIM } from './olui.js?v=742025';
+import { save } from './quest.js?v=742025';
+import { thuDuoc } from './olgg.js?v=742025';
+import { art } from './olart.js?v=742025';
+import { label } from './nhe.js?v=742025';
+import { HX } from './olx.js?v=742025';
+import { OL_CLASSES } from './oldata.js?v=742025';
+import { skPreload, skPreloadFar } from './olskfx.js?v=742025';
+import { instKit, reward } from './olinst.js?v=742025';
+import { Hero, Wander, heroOf, botFit, nameOf, rng, topOf, inspectBot } from './olbot.js?v=742025';
+import { OL_BOT, coBot } from './olcfg.js?v=742025';
+import { NET, netOn, onNet, toOne, toFast, toHere, peers, peer, myId, phong, nguoiAo, mates, moi } from './olnet.js?v=742025';
+import { pbmIcon } from './olphapbao.js?v=742025';
+import { dgItemIcon } from './olextra.js?v=742025';
+import { askBox } from './olbao.js?v=742025';
 
 const K = instKit(), { MODE, TABS, VIEW, LEFT, begin, raise, banner, putHero, versus, head, mmss } = K;
 const G = () => KIN.__tldGame, now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), fmt = n => Math.round(n).toLocaleString('vi-VN'), rand = (a, b) => a + Math.random() * (b - a);
